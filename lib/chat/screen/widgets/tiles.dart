@@ -639,7 +639,8 @@ class Tiles {
     final normalized = path.split('?').first.toLowerCase();
     if (normalized.startsWith('data:image')) return true;
     final ext = p.extension(normalized).toLowerCase().replaceAll('.', '');
-    return ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'heic'].contains(ext);
+    return ['jpg', 'jpeg', 'png', 'webp', 'gif', 'bmp', 'heic', 'heif']
+        .contains(ext);
   }
 
   static bool _isVideoFile(String path) {

@@ -10,9 +10,11 @@ import 'package:cortex/server/subscription.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:uuid/uuid.dart';
+import 'attachment_storage.dart';
 import '../panels/selection/sheet.dart';
 
 /// Service responsible for handling input actions:
@@ -99,7 +101,7 @@ class InputService {
           // this again from a temporary cache filename, which may have a
           // generic or missing extension on some Android/iOS devices.
           await _validateAndAddAttachment(context, inputProvider, file,
-              isImage: pickedImages);
+              isImage: pickedImages, mimeType: pickedFile.mimeType);
         }
 
         if (pickedImages && context.mounted) {
@@ -125,7 +127,7 @@ class InputService {
 
         final File file = File(pickedFile.path);
         await _validateAndAddAttachment(context, inputProvider, file,
-            isImage: pickedImage);
+            isImage: pickedImage, mimeType: pickedFile.mimeType);
         if (pickedImage && context.mounted) {
           _promoteSelectedSeriesForImage(context);
         }
@@ -196,7 +198,7 @@ class InputService {
   /// Validates file size and adds it to the provider if safe.
   Future<void> _validateAndAddAttachment(
       BuildContext context, InputProvider inputProvider, File file,
-      {required bool isImage}) async {
+      {required bool isImage, String? mimeType}) async {
     try {
       final int sizeInBytes = await file.length();
 
@@ -216,7 +218,11 @@ class InputService {
       // attachment and the chat history that references it have to survive
       // app restarts, so the file is copied into app Documents before it
       // becomes an attachment.
-      final durableFile = await _copyToDurableStorage(file);
+      final durableFile = await _copyToDurableStorage(
+        file,
+        isImage: isImage,
+        mimeType: mimeType,
+      );
 
       // Add to provider
       debugPrint(
@@ -240,18 +246,29 @@ class InputService {
   /// `<appDocuments>/attachments/` so the path stored in the message stays
   /// valid across restarts. Falls back to the original path when the copy
   /// fails, so a valid pick is never lost to disk trouble.
-  Future<File> _copyToDurableStorage(File source) async {
+  Future<File> _copyToDurableStorage(
+    File source, {
+    required bool isImage,
+    String? mimeType,
+  }) async {
     try {
       final dir = await getApplicationDocumentsDirectory();
       final attachmentsDir = Directory('${dir.path}/attachments');
       if (!await attachmentsDir.exists()) {
         await attachmentsDir.create(recursive: true);
       }
-      final int lastSlash = source.path.lastIndexOf('/');
-      final int lastDot = source.path.lastIndexOf('.');
-      final String ext = (lastDot > lastSlash && lastDot >= 0)
-          ? source.path.substring(lastDot)
-          : '';
+      final headerBytes = isImage && p.extension(source.path).isEmpty
+          ? await source.openRead(0, 32).fold<List<int>>(
+              <int>[],
+              (bytes, chunk) => bytes..addAll(chunk),
+            )
+          : null;
+      final ext = AttachmentStorage.extensionFor(
+        sourcePath: source.path,
+        isImage: isImage,
+        mimeType: mimeType,
+        headerBytes: headerBytes,
+      );
       return await source
           .copy('${attachmentsDir.path}/${const Uuid().v4()}$ext');
     } catch (e) {
