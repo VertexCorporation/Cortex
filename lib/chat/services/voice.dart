@@ -10,6 +10,7 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 import 'package:cortex/chat/services/speech.dart';
 import 'package:cortex/chat/services/stt_remote.dart';
@@ -753,6 +754,30 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
     // -------------------------------------------------------------------------
     if (context != null && !_checkLimits(context)) return;
 
+    // Android 14+ requires RECORD_AUDIO to be granted before a microphone
+    // foreground service is started. Request it before the native bridge calls
+    // startForegroundService; otherwise a fresh install can be killed by a
+    // SecurityException as soon as Voice is tapped.
+    if (context != null &&
+        !kIsWeb &&
+        defaultTargetPlatform == TargetPlatform.android) {
+      try {
+        final microphone = await Permission.microphone.request();
+        if (!microphone.isGranted) {
+          lastEndReason = VoiceEndReason.error;
+          _updateState(VoiceState.failed);
+          notifyListeners();
+          return;
+        }
+      } catch (error) {
+        debugPrint('[VoiceService] Microphone permission request failed: $error');
+        lastEndReason = VoiceEndReason.error;
+        _updateState(VoiceState.failed);
+        notifyListeners();
+        return;
+      }
+    }
+
     _lastContext = context;
     _currentLocale = locale;
     _onFinalSentence = onFinalSentence;
@@ -834,24 +859,9 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
       return false;
     }
 
-    // Daily realtime voice allowance. The client mirrors what the server
-    // published (`creditLimits.voiceDailySeconds` + `voiceUsage`); the server
-    // re-checks the pool at every token mint, so this is a UX early-out, not
-    // a security boundary.
-    try {
-      final user = context.read<UserProvider>();
-      final allowance = user.creditLimits.voiceDailySeconds ?? 0;
-      final usage = user.voiceUsage;
-      if (allowance > 0 && usage.remainingToday(allowance) <= 0) {
-        debugPrint("[VoiceService] Daily voice allowance exhausted.");
-        lastEndReason = VoiceEndReason.limit;
-        _updateState(VoiceState.failed);
-        notifyListeners();
-        return false;
-      }
-    } catch (_) {
-      // UserProvider unavailable (tests) — the server still enforces at mint.
-    }
+    // Do not reject from a cached Firestore allowance here. Tier caps can
+    // change before an existing profile/cache is refreshed; the token-mint
+    // response is authoritative and reports the current server allowance.
 
     // Credits: generation-time charging stays authoritative in the send
     // pipeline (sendMessage charges the LLM turn exactly once); speech-layer

@@ -615,6 +615,9 @@
   "guest": "Guest",
   "betterWithAnAccount": "This section is better with an account!",
   "restorePurchases": "Restore Purchases",
+  "restoringPurchases": "Checking purchases…",
+  "restorePurchasesSignInRequired": "Sign in to Cortex before restoring purchases.",
+  "restorePurchasesNoResults": "No previous purchases were found for this store account.",
   "annualTotalDescription": "{price}/year, billed annually",
   "@annualTotalDescription": {
     "placeholders": {

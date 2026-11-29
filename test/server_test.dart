@@ -181,6 +181,24 @@ void main() {
       expect(userProvider.subscription.effectiveTier, SubscriptionTier.free);
     });
 
+    test('a Firebase account is logged in before its Firestore profile loads', () {
+      final account = _FakeFirebaseUser();
+      final provider = UserProvider(auth: _FakeFirebaseAuth(account));
+      addTearDown(provider.dispose);
+
+      expect(provider.isLoggedIn, isTrue);
+      expect(provider.isUserStateReady, isFalse);
+      expect(provider.username, 'fatih');
+    });
+
+    test('anonymous Firebase sessions are not treated as logged in', () {
+      final account = _FakeFirebaseUser(isAnonymous: true);
+      final provider = UserProvider(auth: _FakeFirebaseAuth(account));
+      addTearDown(provider.dispose);
+
+      expect(provider.isLoggedIn, isFalse);
+    });
+
     test('Anonymous User Logic', () {
       userProvider.userData = {
         'accountType': 'anonymous',

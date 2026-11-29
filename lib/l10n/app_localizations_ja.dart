@@ -1526,6 +1526,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String get restorePurchases => '購入を復元する';
 
   @override
+  String get restoringPurchases => 'Checking purchases…';
+
+  @override
+  String get restorePurchasesSignInRequired =>
+      'Sign in to Cortex before restoring purchases.';
+
+  @override
+  String get restorePurchasesNoResults =>
+      'No previous purchases were found for this store account.';
+
+  @override
   String annualTotalDescription(Object price) {
     return '$price/年、年払い';
   }
