@@ -173,31 +173,6 @@ class ChatStorageService {
     }
   }
 
-  static Future<String> _uniqueConversationTitle(
-    DatabaseExecutor executor,
-    String requestedTitle,
-    String conversationId,
-  ) async {
-    final baseTitle = requestedTitle.trim().isEmpty
-        ? 'New Chat'
-        : requestedTitle.trim();
-    var candidate = baseTitle;
-    var suffix = 2;
-
-    while ((await executor.query(
-      'conversations',
-      columns: ['id'],
-      where: 'id != ? AND title = ? COLLATE NOCASE',
-      whereArgs: [conversationId, candidate],
-      limit: 1,
-    )).isNotEmpty) {
-      candidate = '$baseTitle ($suffix)';
-      suffix++;
-    }
-
-    return candidate;
-  }
-
   // --- FEATURE: Deep Search ---
   /// Searches for conversations containing messages matching the query.
   /// Returns a list of conversation IDs.

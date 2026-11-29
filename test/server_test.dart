@@ -22,13 +22,13 @@ class _FakeFirebaseAuth implements FirebaseAuth {
 }
 
 class _FakeFirebaseUser implements User {
-  _FakeFirebaseUser({this.displayName});
+  _FakeFirebaseUser({this.displayName, this.isAnonymous = false});
 
   @override
   String get uid => 'test-uid';
 
   @override
-  bool get isAnonymous => false;
+  final bool isAnonymous;
 
   @override
   final String? displayName;
