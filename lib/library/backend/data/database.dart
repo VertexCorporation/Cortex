@@ -113,7 +113,7 @@ class DatabaseHelper {
           rawJson != null &&
           (modelId?.startsWith('self_') == true ||
               modelId?.startsWith('local_') == true)) {
-        final encryptedJson = CryptoHelper.encrypt(rawJson, userId);
+        final encryptedJson = await CryptoHelper.encrypt(rawJson, userId);
         if (encryptedJson != null) {
           values['raw_json'] =
               encryptedJson; // Replace raw JSON with encrypted data
@@ -274,7 +274,7 @@ class DatabaseHelper {
       if (userId != null &&
           (modelId.startsWith('self_') || modelId.startsWith('local_'))) {
         // This is a user-created model. Attempt to decrypt it.
-        final decryptedJson = CryptoHelper.decrypt(rawJsonString, userId);
+        final decryptedJson = await CryptoHelper.decrypt(rawJsonString, userId);
         if (decryptedJson != null) {
           // Success! This model belongs to the current user.
           try {
