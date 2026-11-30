@@ -2,6 +2,12 @@ name: Flutter Build & Release
 
 on:
   workflow_dispatch:
+    inputs:
+      android_only:
+        description: Build Android artifacts only; skip the iOS/TestFlight job
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -113,6 +119,7 @@ jobs:
           retention-days: 14
 
   build-ios:
+    if: ${{ inputs.android_only != true }}
     name: Build iOS (IPA)
     runs-on: macos-latest
     timeout-minutes: 110
