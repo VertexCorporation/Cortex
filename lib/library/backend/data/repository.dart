@@ -174,7 +174,7 @@ class ModelRepository {
         }
 
         final decryptedJson =
-            CryptoHelper.decrypt(rawJsonString, currentUser.uid);
+            await CryptoHelper.decrypt(rawJsonString, currentUser.uid);
         if (decryptedJson == null) {
           throw Exception("Failed to decrypt model data for '$modelId'.");
         }
@@ -185,8 +185,10 @@ class ModelRepository {
           throw Exception("Failed to parse decrypted JSON for '$modelId'.");
         }
         updatedJsonData['baseModelId'] = newBaseModelId;
-        finalJsonToSave =
-            CryptoHelper.encrypt(json.encode(updatedJsonData), currentUser.uid);
+        finalJsonToSave = await CryptoHelper.encrypt(
+          json.encode(updatedJsonData),
+          currentUser.uid,
+        );
       } else {
         try {
           updatedJsonData = json.decode(rawJsonString);
