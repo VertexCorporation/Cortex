@@ -65,14 +65,11 @@ const Color voicePastelLavender = Color(0xFFC9B6F2);
 const Color voicePastelPowderBlue = Color(0xFFAEC8F5);
 const Color voicePastelBlushPink = Color(0xFFF3C3D9);
 
-/// The server's terminal response wins. A healthy reserved window may keep
-/// running even when the user snapshot shows no unreserved seconds left.
+/// Only the server's explicit limit response ends daily voice access. The
+/// profile's usage snapshot can be stale after an entitlement refresh, so it
+/// must not block a paid user before a new server lease is requested.
 bool voiceAllowanceExhausted(VoiceService voice, UserProvider? user) {
-  final allowance = user?.creditLimits.voiceDailySeconds;
-  return voice.voiceLimitReached ||
-      (!voice.isSessionActive &&
-          allowance != null &&
-          user!.voiceUsage.remainingToday(allowance) <= 0);
+  return voice.voiceLimitReached;
 }
 
 /// The plan the exhausted-allowance sheet pre-selects for this tier —

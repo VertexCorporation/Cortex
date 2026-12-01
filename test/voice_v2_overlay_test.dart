@@ -242,7 +242,7 @@ void main() {
   );
 
   test(
-    'authoritative allowance respects live reservations and daily renewal',
+    'cached allowance never blocks a new session before the server responds',
     () {
       tz.initializeTimeZones();
       final user = _VoiceUser(
@@ -250,7 +250,7 @@ void main() {
         VoiceUsage(day: VoiceUsage.todayIstanbulKey(), consumedSeconds: 60),
       );
       final stopped = _OverlayVoice(VoiceState.idle, activeSession: false);
-      expect(voiceAllowanceExhausted(stopped, user), isTrue);
+      expect(voiceAllowanceExhausted(stopped, user), isFalse);
       expect(
         voiceAllowanceExhausted(_OverlayVoice(VoiceState.listening), user),
         isFalse,
@@ -271,6 +271,13 @@ void main() {
       );
       expect(
         voiceAllowanceExhausted(stopped, _VoiceUser(0, const VoiceUsage())),
+        isFalse,
+      );
+      expect(
+        voiceAllowanceExhausted(
+          _OverlayVoice(VoiceState.failed, exhausted: true),
+          user,
+        ),
         isTrue,
       );
     },
