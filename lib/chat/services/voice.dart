@@ -4,7 +4,6 @@ import 'dart:math' as math;
 import 'package:cortex/chat/providers/conversation.dart';
 import 'package:cortex/chat/providers/input.dart';
 import 'package:cortex/chat/providers/session.dart';
-import 'package:cortex/server/user.dart';
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -834,24 +833,13 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
       return false;
     }
 
-    // Daily realtime voice allowance. The client mirrors what the server
-    // published (`creditLimits.voiceDailySeconds` + `voiceUsage`); the server
-    // re-checks the pool at every token mint, so this is a UX early-out, not
-    // a security boundary.
-    try {
-      final user = context.read<UserProvider>();
-      final allowance = user.creditLimits.voiceDailySeconds ?? 0;
-      final usage = user.voiceUsage;
-      if (allowance > 0 && usage.remainingToday(allowance) <= 0) {
-        debugPrint("[VoiceService] Daily voice allowance exhausted.");
-        lastEndReason = VoiceEndReason.limit;
-        _updateState(VoiceState.failed);
-        notifyListeners();
-        return false;
-      }
-    } catch (_) {
-      // UserProvider unavailable (tests) — the server still enforces at mint.
-    }
+    // Do not block a new session from the locally cached allowance snapshot.
+    // The cache can lag behind a Play Store entitlement upgrade or a server
+    // settlement/refund, which made paid accounts appear to have exhausted
+    // their daily pool. Fulcrum checks the authoritative tier and usage before
+    // minting every STT lease and returns the explicit voice_daily_limit code
+    // only when the pool is truly empty. The cached values remain useful for
+    // display, but they are not an authorization decision.
 
     // Credits: generation-time charging stays authoritative in the send
     // pipeline (sendMessage charges the LLM turn exactly once); speech-layer
