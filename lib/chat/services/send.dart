@@ -993,6 +993,17 @@ class SendService {
           String? notice,
           Object? reason,
         }) async {
+          // A generation request must never silently become a text chat. Apart
+          // from confusing users, that fallback made failed image requests
+          // look like the model was refusing to create the image. Keep the
+          // provider error visible so the failed generation can be diagnosed.
+          if (generationTarget != null) {
+            throw reason ?? ApiException(
+              localizations.requestFailed,
+              code: 'MEDIA_GENERATION_FAILED',
+            );
+          }
+
           // An audio fallback may be TTS or sound effects. Preserve the
           // music contract and show the provider error rather than substitute.
           if (activeMode == ChatInputMode.musicGeneration) {
