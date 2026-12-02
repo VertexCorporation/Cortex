@@ -46,63 +46,161 @@ class _TasksScreenState extends State<TasksScreen> {
     final title = await showDialog<String>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
-        builder: (context, refresh) => AlertDialog(
-          title: Text(l10n.taskNewTitle),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: controller,
-                autofocus: true,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: InputDecoration(hintText: l10n.taskInputHint),
-                onSubmitted: (value) => Navigator.pop(dialogContext, value),
-              ),
-              TextButton.icon(
-                onPressed: () async {
-                  final now = DateTime.now();
-                  final date = await showDatePicker(
-                    context: dialogContext,
-                    initialDate: now,
-                    firstDate: now,
-                    lastDate: now.add(const Duration(days: 3650)),
-                  );
-                  if (date == null || !dialogContext.mounted) return;
-                  final time = await showTimePicker(
-                    context: dialogContext,
-                    initialTime: TimeOfDay.fromDateTime(now),
-                  );
-                  if (time == null) return;
-                  refresh(
-                    () => reminder = DateTime(
-                      date.year,
-                      date.month,
-                      date.day,
-                      time.hour,
-                      time.minute,
+        builder: (context, refresh) {
+          final textColor = AppColors.primaryColor.inverted;
+          final accent = AppColors.senaryColor;
+          return Dialog(
+            backgroundColor: AppColors.secondaryColor,
+            elevation: 0,
+            insetPadding: const EdgeInsets.symmetric(
+              horizontal: 24,
+              vertical: 20,
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(CortexDesign.cardRadius),
+              side: BorderSide(color: AppColors.border.withValues(alpha: 0.7)),
+            ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 440),
+              child: Padding(
+                padding: const EdgeInsets.all(22),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          width: 38,
+                          height: 38,
+                          decoration: BoxDecoration(
+                            color: accent.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Icon(
+                            Icons.checklist_rounded,
+                            color: accent,
+                            size: 21,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            l10n.taskNewTitle,
+                            style: TextStyle(
+                              fontFamily: 'Inter',
+                              fontSize: 19,
+                              fontWeight: FontWeight.w600,
+                              color: textColor,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  );
-                },
-                icon: const Icon(Icons.notifications_outlined),
-                label: Text(
-                  reminder == null
-                      ? l10n.taskReminderAdd
-                      : '${MaterialLocalizations.of(context).formatShortDate(reminder!)} ${TimeOfDay.fromDateTime(reminder!).format(context)}',
+                    const SizedBox(height: 20),
+                    TextField(
+                      controller: controller,
+                      autofocus: true,
+                      textCapitalization: TextCapitalization.sentences,
+                      textInputAction: TextInputAction.done,
+                      onSubmitted: (value) =>
+                          Navigator.pop(dialogContext, value),
+                      style: TextStyle(color: textColor, fontFamily: 'Inter'),
+                      decoration: InputDecoration(
+                        hintText: l10n.taskInputHint,
+                        filled: true,
+                        fillColor: AppColors.background,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 14,
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(
+                            CortexDesign.radius,
+                          ),
+                          borderSide: BorderSide(
+                            color: AppColors.border.withValues(alpha: 0.65),
+                          ),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(
+                            CortexDesign.radius,
+                          ),
+                          borderSide: BorderSide(color: accent, width: 1.4),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: TextButton.icon(
+                        style: TextButton.styleFrom(foregroundColor: accent),
+                        onPressed: () async {
+                          final now = DateTime.now();
+                          final date = await showDatePicker(
+                            context: dialogContext,
+                            initialDate: now,
+                            firstDate: now,
+                            lastDate: now.add(const Duration(days: 3650)),
+                          );
+                          if (date == null || !dialogContext.mounted) return;
+                          final time = await showTimePicker(
+                            context: dialogContext,
+                            initialTime: TimeOfDay.fromDateTime(now),
+                          );
+                          if (time == null) return;
+                          refresh(
+                            () => reminder = DateTime(
+                              date.year,
+                              date.month,
+                              date.day,
+                              time.hour,
+                              time.minute,
+                            ),
+                          );
+                        },
+                        icon: const Icon(
+                          Icons.notifications_outlined,
+                          size: 19,
+                        ),
+                        label: Text(
+                          reminder == null
+                              ? l10n.taskReminderAdd
+                              : '${MaterialLocalizations.of(context).formatShortDate(reminder!)} · ${TimeOfDay.fromDateTime(reminder!).format(context)}',
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(dialogContext),
+                          child: Text(l10n.cancel),
+                        ),
+                        const SizedBox(width: 8),
+                        FilledButton(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: accent,
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(
+                                CortexDesign.radius,
+                              ),
+                            ),
+                          ),
+                          onPressed: () =>
+                              Navigator.pop(dialogContext, controller.text),
+                          child: Text(l10n.add),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: Text(l10n.cancel),
             ),
-            FilledButton(
-              onPressed: () => Navigator.pop(dialogContext, controller.text),
-              child: Text(l10n.add),
-            ),
-          ],
-        ),
+          );
+        },
       ),
     );
     controller.dispose();
