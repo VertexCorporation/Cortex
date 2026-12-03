@@ -166,6 +166,8 @@ jobs:
           BUILD_CERTIFICATE_BASE64: ${{ secrets.APPLE_CERTIFICATE_P12_BASE64 }}
           P12_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASS }}
           BUILD_PROVISION_PROFILE_BASE64: ${{ secrets.APPLE_PROVISIONING_PROFILE_BASE64 }}
+          APPLE_QUICK_CHAT_PROFILE_BASE64: ${{ secrets.APPLE_QUICK_CHAT_PROFILE_BASE64 }}
+          APPLE_TASKS_PROFILE_BASE64: ${{ secrets.APPLE_TASKS_PROFILE_BASE64 }}
           KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
         run: bash scripts/ci/check_ios_signing.sh
 
@@ -176,6 +178,8 @@ jobs:
           BUILD_CERTIFICATE_BASE64: ${{ secrets.APPLE_CERTIFICATE_P12_BASE64 }}
           P12_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASS }}
           BUILD_PROVISION_PROFILE_BASE64: ${{ secrets.APPLE_PROVISIONING_PROFILE_BASE64 }}
+          APPLE_QUICK_CHAT_PROFILE_BASE64: ${{ secrets.APPLE_QUICK_CHAT_PROFILE_BASE64 }}
+          APPLE_TASKS_PROFILE_BASE64: ${{ secrets.APPLE_TASKS_PROFILE_BASE64 }}
           KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
         run: bash scripts/ci/install_ios_signing.sh
 
@@ -213,19 +217,25 @@ jobs:
         shell: bash
         env:
           APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
         run: |
           mkdir -p "$HOME/.appstoreconnect/private_keys"
           printf '%s' "$APP_STORE_CONNECT_PRIVATE_KEY" > "$HOME/.appstoreconnect/private_keys/AuthKey_${APP_STORE_CONNECT_KEY_ID}.p8"
           chmod 600 "$HOME/.appstoreconnect/private_keys/AuthKey_${APP_STORE_CONNECT_KEY_ID}.p8"
 
+          ipa_files=(build/ios/ipa/*.ipa)
+          [[ ${#ipa_files[@]} -eq 1 && -f "${ipa_files[0]}" ]] || { echo "Expected one exported IPA"; exit 1; }
+          auth=(--api-key-subject user)
+          if [[ -n "$APP_STORE_CONNECT_ISSUER_ID" ]]; then
+            auth=(--apiIssuer "$APP_STORE_CONNECT_ISSUER_ID")
+          fi
           xcrun altool \
             --upload-app \
             --type ios \
-            --file build/ios/ipa/cortex.ipa \
+            --file "${ipa_files[0]}" \
             --apiKey "$APP_STORE_CONNECT_KEY_ID" \
-            --apiIssuer "$APP_STORE_CONNECT_KEY_ID" \
-            --api-key-subject user
+            "${auth[@]}"
 
       - name: Upload signed IPA
         if: steps.signing.outputs.release_ready == 'true' && success()
@@ -262,5 +272,5 @@ jobs:
             security delete-keychain "$RUNNER_TEMP/cortex-build-signing.keychain-db" || true
           fi
           rm -f "$RUNNER_TEMP/cortex-build-certificate.p12" \
-                "$RUNNER_TEMP/cortex-build-profile.mobileprovision" \
-                "$RUNNER_TEMP/cortex-build-profile.plist"
+                "$RUNNER_TEMP"/cortex-build-profile-*.mobileprovision \
+                "$RUNNER_TEMP"/cortex-build-profile-*.plist

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-names=(BUILD_CERTIFICATE_BASE64 P12_PASSWORD BUILD_PROVISION_PROFILE_BASE64 KEYCHAIN_PASSWORD)
+names=(BUILD_CERTIFICATE_BASE64 P12_PASSWORD BUILD_PROVISION_PROFILE_BASE64 APPLE_QUICK_CHAT_PROFILE_BASE64 APPLE_TASKS_PROFILE_BASE64 KEYCHAIN_PASSWORD)
 present=0
 missing=()
 for name in "${names[@]}"; do
@@ -19,7 +19,7 @@ if [[ $present -eq 0 ]]; then
 fi
 if [[ $present -ne ${#names[@]} ]]; then
   echo "ERROR: Incomplete Apple signing setup. Missing: ${missing[*]}" >&2
-  echo 'These variables map to GitHub secrets APPLE_CERTIFICATE_P12_BASE64, APPLE_CERTIFICATE_PASS, APPLE_PROVISIONING_PROFILE_BASE64, KEYCHAIN_PASSWORD.' >&2
+  echo 'These variables map to GitHub secrets APPLE_CERTIFICATE_P12_BASE64, APPLE_CERTIFICATE_PASS, APPLE_PROVISIONING_PROFILE_BASE64, APPLE_QUICK_CHAT_PROFILE_BASE64, APPLE_TASKS_PROFILE_BASE64, KEYCHAIN_PASSWORD.' >&2
   exit 1
 fi
 
