@@ -8,12 +8,18 @@ on:
         required: false
         type: boolean
         default: false
+      ios_only:
+        description: Build only the iOS IPA and skip Android artifacts
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 jobs:
   build-android:
+    if: ${{ inputs.ios_only != true }}
     name: Build Android (APK & AAB)
     runs-on: ubuntu-latest
     timeout-minutes: 100
