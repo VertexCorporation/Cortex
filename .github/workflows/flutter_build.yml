@@ -138,8 +138,9 @@ jobs:
       - name: Verify Xcode 27 and iOS 27 SDK
         shell: bash
         run: |
-          xcodebuild -version
-          xcodebuild -version | grep -Eq '^Xcode 27([.]|$)'
+          version=$(xcodebuild -version)
+          echo "$version"
+          grep -Eq '^Xcode 27([.]|$)' <<< "$version"
           sdk=$(xcrun --sdk iphoneos --show-sdk-version)
           echo "iPhoneOS SDK $sdk"
           [[ "${sdk%%.*}" == 27 ]]
