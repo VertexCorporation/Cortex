@@ -1,78 +1,162 @@
 #!/usr/bin/env python3
-"""Prepare manual-signing settings for CI from the installed iOS profile."""
+"""Validate and configure the App Store provisioning profiles for Cortex targets."""
 from __future__ import annotations
 
-import os
-from pathlib import Path
+from datetime import datetime, timezone
 import plistlib
+from pathlib import Path
 import re
 import shutil
 import sys
 
 
-def main() -> None:
-    if len(sys.argv) != 3:
-        raise SystemExit("Usage: prepare_ios_signing.py PROFILE.plist PROFILE.mobileprovision")
+TARGETS = (
+    ("app", "com.vertex.cortex"),
+    ("quick chat widget", "com.vertex.cortex.CortexQuickChatSchemaHomeWidget"),
+    ("tasks widget", "com.vertex.cortex.CortexTasksSchemaHomeWidget"),
+)
 
-    with open(sys.argv[1], "rb") as fh:
+
+def _configuration_blocks(project: str):
+    """Yield (start, end, text) for each PBXBuildConfiguration object."""
+    marker = re.compile(r"(?m)^[ \t]*[A-F0-9]{24} /\* .*? \*/ = \{[ \t]*$")
+    for match in marker.finditer(project):
+        depth = 0
+        end = None
+        for line_match in re.finditer(r"[^\n]*\n?", project[match.start():]):
+            line = line_match.group(0)
+            depth += line.count("{") - line.count("}")
+            if depth == 0 and line.strip().endswith("};"):
+                end = match.start() + line_match.end()
+                break
+        if end is not None:
+            yield match.start(), end, project[match.start():end]
+
+
+def _validate_profile(path: str, bundle_id: str):
+    with open(path, "rb") as fh:
         profile = plistlib.load(fh)
-    team = profile["TeamIdentifier"][0]
-    name = profile["Name"]
-    uuid = profile["UUID"]
-    app_identifier = profile.get("Entitlements", {}).get("application-identifier", "")
-    expected_identifier = f"{team}.com.vertex.cortex"
+    try:
+        team = profile["TeamIdentifier"][0]
+        name = profile["Name"]
+        uuid = profile["UUID"]
+        expiration = profile["ExpirationDate"]
+        app_identifier = profile["Entitlements"]["application-identifier"]
+    except (KeyError, IndexError, TypeError) as error:
+        raise SystemExit(f"ERROR: Provisioning profile for {bundle_id} is incomplete.") from error
+
+    expected_identifier = f"{team}.{bundle_id}"
     if app_identifier != expected_identifier:
         raise SystemExit(
-            "ERROR: The Apple provisioning profile is not for com.vertex.cortex "
-            f"(expected {expected_identifier}, received {app_identifier!r})."
+            f"ERROR: Provisioning profile for {bundle_id} has application ID "
+            f"{app_identifier!r}; expected {expected_identifier!r}."
         )
     if not re.fullmatch(r"[A-Z0-9]{10}", team):
-        raise SystemExit("ERROR: Invalid Apple Team ID in provisioning profile")
+        raise SystemExit(f"ERROR: Invalid Apple Team ID in profile for {bundle_id}.")
     if not re.fullmatch(r"[A-Fa-f0-9-]{36}", uuid):
-        raise SystemExit("ERROR: Invalid UUID in provisioning profile")
-    if any(c in name for c in ['"', "\n", "\r", "\\"]):
-        raise SystemExit("ERROR: Unexpected characters in provisioning profile name")
+        raise SystemExit(f"ERROR: Invalid UUID in profile for {bundle_id}.")
+    if not isinstance(expiration, datetime) or expiration.replace(tzinfo=timezone.utc) <= datetime.now(timezone.utc):
+        raise SystemExit(f"ERROR: Provisioning profile for {bundle_id} is expired or has no expiry date.")
+    if any(character in name for character in ['"', "\n", "\r", "\\"]):
+        raise SystemExit(f"ERROR: Unexpected characters in profile name for {bundle_id}.")
 
-    destination = (
-        Path.home() / "Library" / "MobileDevice" / "Provisioning Profiles" / f"{uuid}.mobileprovision"
-    )
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(sys.argv[2], destination)
+    groups = profile.get("Entitlements", {}).get("com.apple.security.application-groups", [])
+    if "group.com.vertex.cortex" not in groups:
+        raise SystemExit(f"ERROR: Provisioning profile for {bundle_id} lacks Cortex's app group.")
+    return {"team": team, "name": name, "uuid": uuid}
 
-    # The committed Xcode project has a fixed team/profile name. Set the exact
-    # values from the supplied signing profile in the runner's checkout only.
-    project = Path("ios/Runner.xcodeproj/project.pbxproj")
-    original = project.read_text(encoding="utf-8")
-    edited, profile_matches = re.subn(
-        r'("PROVISIONING_PROFILE_SPECIFIER\[sdk=iphoneos\*\]" = )"[^"]*";',
-        lambda match: f'{match.group(1)}"{name}";',
-        original,
+
+def _configure_target(project: str, bundle_id: str, profile_name: str, team: str) -> tuple[str, int]:
+    output = []
+    cursor = 0
+    updated = 0
+    bundle_pattern = re.compile(
+        rf"(?m)^\s*PRODUCT_BUNDLE_IDENTIFIER = {re.escape(bundle_id)};\s*$"
     )
-    edited, team_matches = re.subn(
-        r'("DEVELOPMENT_TEAM\[sdk=iphoneos\*\]" = )[A-Za-z0-9]*;',
-        lambda match: f"{match.group(1)}{team};",
-        edited,
+    profile_pattern = re.compile(
+        r'("PROVISIONING_PROFILE_SPECIFIER\[sdk=iphoneos\*\]" = )"[^"]*";'
     )
-    edited = edited.replace(
-        '"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";',
-        '"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "Apple Distribution";',
+    team_pattern = re.compile(r'("DEVELOPMENT_TEAM\[sdk=iphoneos\*\]" = )[A-Za-z0-9]*;')
+    identity_pattern = re.compile(
+        r'("CODE_SIGN_IDENTITY\[sdk=iphoneos\*\]" = )"[^"]*";'
     )
-    if profile_matches < 1 or team_matches < 1:
-        raise SystemExit("ERROR: Expected manual signing settings not found in Xcode project")
-    project.write_text(edited, encoding="utf-8")
+
+    for start, end, block in _configuration_blocks(project):
+        if not bundle_pattern.search(block):
+            continue
+        block, profile_count = profile_pattern.subn(
+            lambda match: f'{match.group(1)}"{profile_name}";', block
+        )
+        block, team_count = team_pattern.subn(lambda match: f"{match.group(1)}{team};", block)
+        block, identity_count = identity_pattern.subn(
+            lambda match: f'{match.group(1)}"Apple Distribution";', block
+        )
+        if profile_count != 1 or team_count != 1 or identity_count != 1:
+            raise SystemExit(
+                f"ERROR: Expected one iOS signing setting for {bundle_id}; "
+                f"got profile={profile_count}, team={team_count}, identity={identity_count}."
+            )
+        output.append(project[cursor:start])
+        output.append(block)
+        cursor = end
+        updated += 1
+    output.append(project[cursor:])
+
+    if updated < 3:
+        raise SystemExit(f"ERROR: Expected Debug, Profile and Release configurations for {bundle_id}.")
+    return "".join(output), updated
+
+
+def main() -> None:
+    if len(sys.argv) != 7:
+        raise SystemExit(
+            "Usage: prepare_ios_signing.py APP.plist APP.mobileprovision "
+            "QUICK_CHAT.plist QUICK_CHAT.mobileprovision TASKS.plist TASKS.mobileprovision"
+        )
+
+    profiles = {}
+    team_id = None
+    for index, (label, bundle_id) in enumerate(TARGETS):
+        profile = _validate_profile(sys.argv[1 + index * 2], bundle_id)
+        if team_id is None:
+            team_id = profile["team"]
+        elif profile["team"] != team_id:
+            raise SystemExit(f"ERROR: Apple Team ID differs in the {label} provisioning profile.")
+
+        mobileprovision = Path(sys.argv[2 + index * 2])
+        destination = (
+            Path.home()
+            / "Library"
+            / "MobileDevice"
+            / "Provisioning Profiles"
+            / f"{profile['uuid']}.mobileprovision"
+        )
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(mobileprovision, destination)
+        profiles[bundle_id] = profile["name"]
+
+    project_path = Path("ios/Runner.xcodeproj/project.pbxproj")
+    project = project_path.read_text(encoding="utf-8")
+    total_configurations = 0
+    for (_, bundle_id), profile_name in zip(TARGETS, profiles.values()):
+        project, count = _configure_target(project, bundle_id, profile_name, team_id)
+        total_configurations += count
+    project_path.write_text(project, encoding="utf-8")
 
     options = {
         "method": "app-store-connect",
         "signingStyle": "manual",
-        "teamID": team,
+        "teamID": team_id,
         "destination": "export",
         "uploadSymbols": True,
-        "provisioningProfiles": {"com.vertex.cortex": name},
+        "provisioningProfiles": profiles,
     }
     with open("ios/ExportOptions.plist", "wb") as fh:
         plistlib.dump(options, fh, sort_keys=False)
-    print(f"Apple profile installed: {name!r}; team {team}; bundle com.vertex.cortex")
-    print("Xcode signing settings and ios/ExportOptions.plist prepared.")
+    print(
+        "Validated and installed App Store profiles for the app and both widgets; "
+        f"configured {total_configurations} Xcode targets."
+    )
 
 
 if __name__ == "__main__":

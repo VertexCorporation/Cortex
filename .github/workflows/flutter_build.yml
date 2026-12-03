@@ -159,6 +159,9 @@ jobs:
           flutter gen-l10n 2>&1 | tee build-logs/ios-gen-l10n.log
           (cd ios && pod install --repo-update) 2>&1 | tee build-logs/ios-pod-install.log
 
+      - name: Test iOS signing profile mapping
+        run: python3 scripts/ci/test_prepare_ios_signing.py
+
       - name: Check iOS signing credentials
         id: signing
         shell: bash
@@ -166,6 +169,8 @@ jobs:
           BUILD_CERTIFICATE_BASE64: ${{ secrets.APPLE_CERTIFICATE_P12_BASE64 }}
           P12_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASS }}
           BUILD_PROVISION_PROFILE_BASE64: ${{ secrets.APPLE_PROVISIONING_PROFILE_BASE64 }}
+          BUILD_QUICK_CHAT_WIDGET_PROFILE_BASE64: ${{ secrets.APPLE_QUICK_CHAT_WIDGET_PROFILE_BASE64 }}
+          BUILD_TASKS_WIDGET_PROFILE_BASE64: ${{ secrets.APPLE_TASKS_WIDGET_PROFILE_BASE64 }}
           KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
         run: bash scripts/ci/check_ios_signing.sh
 
@@ -176,6 +181,8 @@ jobs:
           BUILD_CERTIFICATE_BASE64: ${{ secrets.APPLE_CERTIFICATE_P12_BASE64 }}
           P12_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASS }}
           BUILD_PROVISION_PROFILE_BASE64: ${{ secrets.APPLE_PROVISIONING_PROFILE_BASE64 }}
+          BUILD_QUICK_CHAT_WIDGET_PROFILE_BASE64: ${{ secrets.APPLE_QUICK_CHAT_WIDGET_PROFILE_BASE64 }}
+          BUILD_TASKS_WIDGET_PROFILE_BASE64: ${{ secrets.APPLE_TASKS_WIDGET_PROFILE_BASE64 }}
           KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
         run: bash scripts/ci/install_ios_signing.sh
 
@@ -262,5 +269,9 @@ jobs:
             security delete-keychain "$RUNNER_TEMP/cortex-build-signing.keychain-db" || true
           fi
           rm -f "$RUNNER_TEMP/cortex-build-certificate.p12" \
-                "$RUNNER_TEMP/cortex-build-profile.mobileprovision" \
-                "$RUNNER_TEMP/cortex-build-profile.plist"
+                "$RUNNER_TEMP/cortex-build-profile-app.mobileprovision" \
+                "$RUNNER_TEMP/cortex-build-profile-quick-chat.mobileprovision" \
+                "$RUNNER_TEMP/cortex-build-profile-tasks.mobileprovision" \
+                "$RUNNER_TEMP/cortex-build-profile-app.plist" \
+                "$RUNNER_TEMP/cortex-build-profile-quick-chat.plist" \
+                "$RUNNER_TEMP/cortex-build-profile-tasks.plist"
