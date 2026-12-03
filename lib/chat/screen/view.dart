@@ -733,7 +733,12 @@ class _BriefingOverlayWrapper extends StatelessWidget {
           session.modelId!,
           langCode: langCode,
         );
-        isCurrentModelFal = model.source.toLowerCase() == 'fal';
+        final isImageOutput =
+            model.outputs['image'] == true || model.category == 'image';
+        // Image generation may use the server's alternate providers, so Fal
+        // maintenance should not block the fallback route for image models.
+        isCurrentModelFal =
+            model.source.toLowerCase() == 'fal' && !isImageOutput;
       } catch (_) {}
     }
 
