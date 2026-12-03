@@ -14,12 +14,13 @@ GROUP = "group.com.vertex.cortex"
 
 
 def main(paths):
-    if len(paths) != len(BUNDLES):
-        raise SystemExit("Expected profiles for Runner, Quick Chat and Tasks, in that order.")
+    if len(paths) not in (1, len(BUNDLES)):
+        raise SystemExit("Expected a Runner profile, optionally followed by both widget profiles.")
+    bundles = BUNDLES[:len(paths)]
 
     teams = set()
     profiles = {}
-    for bundle, path in zip(BUNDLES, paths):
+    for bundle, path in zip(bundles, paths):
         profile = plistlib.loads(path.with_suffix(".plist").read_bytes())
         team = profile["TeamIdentifier"][0]
         teams.add(team)
@@ -29,7 +30,10 @@ def main(paths):
         identifiers = [prefix + "." + bundle for prefix in profile["ApplicationIdentifierPrefix"]]
         if entitlements.get("application-identifier") not in identifiers:
             raise SystemExit(f"{bundle}: supplied profile is for another bundle ID")
-        if GROUP not in entitlements.get("com.apple.security.application-groups", []):
+        groups = entitlements.get("com.apple.security.application-groups", [])
+        if bundle == APP:
+            app_has_group = GROUP in groups
+        if len(bundles) > 1 and GROUP not in groups:
             raise SystemExit(f"{bundle}: regenerate the distribution profile with App Group {GROUP}")
         profiles[bundle] = str(UUID(profile["UUID"])).upper()
     if len(teams) != 1:
@@ -37,7 +41,7 @@ def main(paths):
     team = teams.pop()
 
     project = Path("ios/Runner.xcodeproj/project.pbxproj")
-    counts = dict.fromkeys(BUNDLES, 0)
+    counts = dict.fromkeys(bundles, 0)
 
     def configure(match):
         settings = match.group()
@@ -59,9 +63,35 @@ def main(paths):
     if not all(counts.values()):
         raise SystemExit(f"Missing Xcode target signing settings: {counts}")
 
+    if len(bundles) == 1:
+        # Detach the explicit dependencies and embedded products from Runner in
+        # this CI checkout. Other targets, configurations and schemes stay intact.
+        for widget_bundle in BUNDLES[1:]:
+            widget = re.escape(widget_bundle.split(".")[-1])
+            dep = re.search(
+                rf'([A-F0-9]+) /\* PBXTargetDependency \*/ = \{{[^}}]*'
+                rf'target = [A-F0-9]+ /\* {widget} \*/;', edited)
+            if not dep:
+                raise SystemExit(f"Cannot locate dependency for {widget_bundle}")
+            for reference in (rf'{dep[1]} /\* PBXTargetDependency \*/',
+                              rf'[A-F0-9]+ /\* {widget}\.appex in Embed Foundation Extensions \*/'):
+                edited, hits = re.subn(rf'^[ \t]+{reference},\n', '', edited, flags=re.M)
+                if hits != 1:
+                    raise SystemExit(f"Cannot detach {widget_bundle} from Runner")
+
+        if not app_has_group:
+            entitlements_path = Path("ios/Runner/Runner.entitlements")
+            runner = plistlib.loads(entitlements_path.read_bytes())
+            groups = runner.get("com.apple.security.application-groups", [])
+            if GROUP in groups:
+                groups.remove(GROUP)
+                if not groups:
+                    del runner["com.apple.security.application-groups"]
+                entitlements_path.write_bytes(plistlib.dumps(runner))
+
     directory = Path.home() / "Library/MobileDevice/Provisioning Profiles"
     directory.mkdir(parents=True, exist_ok=True)
-    for bundle, path in zip(BUNDLES, paths):
+    for bundle, path in zip(bundles, paths):
         shutil.copy2(path, directory / (profiles[bundle] + ".mobileprovision"))
     project.write_text(edited, encoding="utf-8")
     options = {

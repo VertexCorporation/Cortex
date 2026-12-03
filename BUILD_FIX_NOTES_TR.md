@@ -31,7 +31,7 @@ iOS dağıtım için:
 - `APPLE_PROVISIONING_PROFILE_BASE64`: `com.vertex.cortex` için App Store dağıtım `.mobileprovision` dosyasının base64 içeriği.
 - `APPLE_QUICK_CHAT_PROFILE_BASE64`: `com.vertex.cortex.CortexQuickChatSchemaHomeWidget` profili (base64).
 - `APPLE_TASKS_PROFILE_BASE64`: `com.vertex.cortex.CortexTasksSchemaHomeWidget` profili (base64).
-- Apple Developer'da üç App ID için de `group.com.vertex.cortex` grubunu etkinleştirip App Store Connect dağıtım profillerini aynı dağıtım sertifikasıyla yeniden oluştur.
+- Widget profillerinden biri veya ikisi eksikse CI ana uygulamayı widget içermeyen imzalı bir IPA olarak hazırlar. İki widget ile dağıtmak için Apple Developer'da üç App ID için de `group.com.vertex.cortex` grubunu etkinleştirip App Store Connect dağıtım profillerini aynı dağıtım sertifikasıyla yeniden oluştur.
 - TestFlight için `APP_STORE_CONNECT_KEY_ID` ve `APP_STORE_CONNECT_PRIVATE_KEY` kullanılır. Takım API anahtarında ayrıca `APP_STORE_CONNECT_ISSUER_ID` gerekir. Bireysel anahtarda issuer alanını boş bırak.
 - `KEYCHAIN_PASSWORD`: CI temporary keychain için güçlü, geçici depolanan parola.
 
@@ -40,7 +40,7 @@ iOS dağıtım için:
 ## Yeni build'i çalıştırma
 
 1. Düzeltilmiş projeyi ilgili GitHub repo dalına push et.
-2. **Actions → Flutter Build & Release → Run workflow**.
+2. **Actions → Flutter Build & Release → Run workflow**. Yalnızca iOS için `ios_only`, yalnızca Android için `android_only` seç. İkisi de boşsa iki platform çalışır.
 3. İş bittikten sonra **Artifacts** bölümündeki release dosyalarını veya hatada logları indir.
 
 Android sırf debug APK üretmişse bunu Play Store'a yükleyemezsin. iOS imzasız `.app` de gerçek kullanıcıya gönderilecek `.ipa` değildir. Distribütif yayın için secrets gereklidir.

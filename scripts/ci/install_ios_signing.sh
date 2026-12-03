@@ -19,7 +19,13 @@ security set-key-partition-list -S apple-tool:,apple: -s -k "$KEYCHAIN_PASSWORD"
 
 # Parse the .mobileprovision as a proper plist (no unsafe shell substitution).
 profile_paths=()
-for variable in BUILD_PROVISION_PROFILE_BASE64 APPLE_QUICK_CHAT_PROFILE_BASE64 APPLE_TASKS_PROFILE_BASE64; do
+variables=(BUILD_PROVISION_PROFILE_BASE64)
+if [[ -n "${APPLE_QUICK_CHAT_PROFILE_BASE64:-}" && -n "${APPLE_TASKS_PROFILE_BASE64:-}" ]]; then
+  variables+=(APPLE_QUICK_CHAT_PROFILE_BASE64 APPLE_TASKS_PROFILE_BASE64)
+else
+  echo "::notice::Building the signed app without home screen widgets because the widget profile pair is incomplete."
+fi
+for variable in "${variables[@]}"; do
   profile="$RUNNER_TEMP/cortex-build-profile-$variable.mobileprovision"
   printf '%s' "${!variable}" | base64 -D > "$profile"
   security cms -D -i "$profile" > "${profile%.mobileprovision}.plist"
