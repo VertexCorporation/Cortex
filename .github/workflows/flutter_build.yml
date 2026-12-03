@@ -226,8 +226,13 @@ jobs:
         shell: bash
         env:
           APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
         run: |
+          if [[ -z "$APP_STORE_CONNECT_KEY_ID" || -z "$APP_STORE_CONNECT_ISSUER_ID" || -z "$APP_STORE_CONNECT_PRIVATE_KEY" ]]; then
+            echo 'ERROR: Missing App Store Connect API credentials.' >&2
+            exit 1
+          fi
           mkdir -p "$HOME/.appstoreconnect/private_keys"
           printf '%s' "$APP_STORE_CONNECT_PRIVATE_KEY" > "$HOME/.appstoreconnect/private_keys/AuthKey_${APP_STORE_CONNECT_KEY_ID}.p8"
           chmod 600 "$HOME/.appstoreconnect/private_keys/AuthKey_${APP_STORE_CONNECT_KEY_ID}.p8"
@@ -237,8 +242,7 @@ jobs:
             --type ios \
             --file build/ios/ipa/cortex.ipa \
             --apiKey "$APP_STORE_CONNECT_KEY_ID" \
-            --apiIssuer "$APP_STORE_CONNECT_KEY_ID" \
-            --api-key-subject user
+            --apiIssuer "$APP_STORE_CONNECT_ISSUER_ID"
 
       - name: Upload signed IPA
         if: steps.signing.outputs.release_ready == 'true' && success()
