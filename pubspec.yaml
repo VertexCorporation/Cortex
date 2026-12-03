@@ -3,7 +3,7 @@ description: "Core of Artificial Intelligence"
 
 publish_to: 'none'
 
-version: 8.8.15+896
+version: 8.9.0+896
 
 environment:
   sdk: '>=3.13.0 <4.0.0'
@@ -138,15 +138,15 @@ flutter_launcher_icons:
   image_path: "assets/cortexlogo.png"
 
 flutter_native_splash:
-  # —─────────── Global light-mode splash (required) ───────────—
+  # â€”â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Global light-mode splash (required) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â€”
   color: "#FFFFFF"              # Light-mode background
   image: assets/startup/black.png
 
-  # —────────────── Dark-mode splash overrides ───────────────—
+  # â€”â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Dark-mode splash overrides â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â€”
   color_dark: "#000000"         # Dark-mode background
   image_dark: assets/startup/white.png
 
-  # —────────── Android 12+ specific settings ─────────—
+  # â€”â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Android 12+ specific settings â”€â”€â”€â”€â”€â”€â”€â”€â”€â€”
   android_12:
     # Light-mode icon & window color
     image: assets/startup/android12-black.png

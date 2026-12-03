@@ -20,6 +20,7 @@ def main(paths):
 
     teams = set()
     profiles = {}
+    profile_ids = {}
     for bundle, path in zip(bundles, paths):
         profile = plistlib.loads(path.with_suffix(".plist").read_bytes())
         team = profile["TeamIdentifier"][0]
@@ -35,7 +36,11 @@ def main(paths):
             app_has_group = GROUP in groups
         if len(bundles) > 1 and GROUP not in groups:
             raise SystemExit(f"{bundle}: regenerate the distribution profile with App Group {GROUP}")
-        profiles[bundle] = str(UUID(profile["UUID"])).upper()
+        name = profile["Name"]
+        if not name or any(c in name for c in ('"', "\\", "\n", "\r")):
+            raise SystemExit(f"{bundle}: invalid profile name")
+        profiles[bundle] = name
+        profile_ids[bundle] = str(UUID(profile["UUID"])).upper()
     if len(teams) != 1:
         raise SystemExit("All three profiles must belong to the same Apple Developer team.")
     team = teams.pop()
@@ -89,10 +94,10 @@ def main(paths):
                     del runner["com.apple.security.application-groups"]
                 entitlements_path.write_bytes(plistlib.dumps(runner))
 
-    directory = Path.home() / "Library/MobileDevice/Provisioning Profiles"
+    directory = Path.home() / "Library/Developer/Xcode/UserData/Provisioning Profiles"
     directory.mkdir(parents=True, exist_ok=True)
     for bundle, path in zip(bundles, paths):
-        shutil.copy2(path, directory / (profiles[bundle] + ".mobileprovision"))
+        shutil.copy2(path, directory / (profile_ids[bundle] + ".mobileprovision"))
     project.write_text(edited, encoding="utf-8")
     options = {
         "method": "app-store-connect",

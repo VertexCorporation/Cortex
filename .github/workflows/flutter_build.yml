@@ -193,7 +193,7 @@ jobs:
         if: steps.signing.outputs.release_ready == 'true'
         shell: bash
         env:
-          IOS_BUILD_NUMBER: ${{ github.run_id }}.${{ github.run_attempt }}
+          IOS_BUILD_NUMBER: 896.${{ github.run_number }}.${{ github.run_attempt }}
         run: |
           set -o pipefail
           echo "Building iOS bundle version ${IOS_BUILD_NUMBER}" | tee build-logs/ios-build-number.log
@@ -207,7 +207,7 @@ jobs:
         if: steps.signing.outputs.release_ready == 'false'
         shell: bash
         env:
-          IOS_BUILD_NUMBER: ${{ github.run_id }}.${{ github.run_attempt }}
+          IOS_BUILD_NUMBER: 896.${{ github.run_number }}.${{ github.run_attempt }}
         run: |
           set -o pipefail
           echo 'No Apple signing secrets. Compiling unsigned iOS .app; no distributable IPA can be created.' | tee build-logs/ios-signing-status.log
@@ -217,6 +217,15 @@ jobs:
             --no-codesign \
             --build-number="${IOS_BUILD_NUMBER}" \
             2>&1 | tee build-logs/ios-unsigned-app.log
+
+      - name: Upload signed IPA
+        if: steps.signing.outputs.release_ready == 'true' && success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-release-artifacts
+          if-no-files-found: error
+          retention-days: 14
+          path: build/ios/ipa/*.ipa
 
       - name: Upload IPA to TestFlight
         if: steps.signing.outputs.release_ready == 'true' && success()
@@ -242,15 +251,6 @@ jobs:
             --file "${ipa_files[0]}" \
             --apiKey "$APP_STORE_CONNECT_KEY_ID" \
             "${auth[@]}"
-
-      - name: Upload signed IPA
-        if: steps.signing.outputs.release_ready == 'true' && success()
-        uses: actions/upload-artifact@v4
-        with:
-          name: ios-release-artifacts
-          if-no-files-found: error
-          retention-days: 14
-          path: build/ios/ipa/*.ipa
 
       - name: Upload unsigned iOS app (NOT an IPA)
         if: steps.signing.outputs.release_ready == 'false' && success()
