@@ -73,6 +73,9 @@ jobs:
           JKS_PASSWORD: ${{ secrets.JKS_PASSWORD }}
         run: bash scripts/ci/configure_android_signing.sh
 
+      - name: Check startup, storage and shared gateway regressions
+        run: flutter test test/startup_test.dart test/crypto_helper_test.dart test/conversation_title_uniqueness_test.dart test/fulcrum_http_test.dart
+
       - name: Build signed release APK
         if: steps.signing.outputs.release_ready == 'true'
         shell: bash
@@ -105,6 +108,19 @@ jobs:
           path: |
             build/app/outputs/flutter-apk/app-release.apk
             build/app/outputs/bundle/release/app-release.aab
+
+      - name: Enable KVM for the Android launch test
+        if: steps.signing.outputs.release_ready == 'true'
+        run: sudo setfacl -m u:"$(whoami)":rw /dev/kvm
+
+      - name: Launch the signed APK on Android
+        if: steps.signing.outputs.release_ready == 'true'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_6
+          script: bash scripts/ci/check_android_launch.sh
 
       - name: Upload Android debug APK
         if: steps.signing.outputs.release_ready == 'false' && success()

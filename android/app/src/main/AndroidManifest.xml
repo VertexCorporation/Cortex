@@ -140,10 +140,10 @@
             android:name="flutterEmbedding"
             android:value="2" />
 
-        <!-- Enable Impeller rendering engine for smooth 120Hz GPU performance -->
+        <!-- Avoid the Impeller EGL teardown crash reported on PowerVR Android drivers. -->
         <meta-data
             android:name="io.flutter.embedding.android.EnableImpeller"
-            android:value="true" />
+            android:value="false" />
 
         <!-- ========================================== -->
         <!-- CUSTOM SERVICES -->
