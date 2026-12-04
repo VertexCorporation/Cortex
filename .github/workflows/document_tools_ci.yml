@@ -1,7 +1,7 @@
 name: Document tools validation
 on:
   push:
-    branches: [feat/document-tools]
+    branches: [feat/document-tools, fix/internal-voice-allowance-test]
   pull_request:
     branches: [main]
     paths:

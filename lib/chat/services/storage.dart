@@ -20,6 +20,16 @@ import 'package:cortex/axon/inbox/logic/search_hit.dart';
 class ChatStorageService {
   /* ---------- conversation ---------- */
 
+  static String? get _currentOwnerUid {
+    try {
+      return FirebaseAuth.instance.currentUser?.uid;
+    } catch (_) {
+      // Local chat persistence must keep working during startup and in
+      // environments where Firebase Auth has not been initialized yet.
+      return null;
+    }
+  }
+
   static final _titleController =
       StreamController<Map<String, String>>.broadcast();
 
@@ -64,7 +74,7 @@ class ChatStorageService {
         final uniqueTitle = await _uniqueConversationTitle(txn, title, id);
         await txn.insert('conversations', {
           'id': id,
-          'ownerUid': FirebaseAuth.instance.currentUser?.uid,
+          'ownerUid': _currentOwnerUid,
           'title': uniqueTitle,
           'modelId': modelId,
           'modelTitle': modelTitle ?? '',

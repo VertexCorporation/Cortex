@@ -1,6 +1,9 @@
 name: Flutter Build & Release
 
 on:
+  push:
+    branches:
+      - fix/internal-voice-allowance-test
   workflow_dispatch:
     inputs:
       android_only:
@@ -125,7 +128,7 @@ jobs:
           retention-days: 14
 
   build-ios:
-    if: ${{ inputs.android_only != true }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.android_only != true }}
     name: Build iOS (IPA)
     runs-on: macos-latest
     timeout-minutes: 110
