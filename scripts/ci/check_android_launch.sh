@@ -51,6 +51,16 @@ PY
     echo "Cortex rendered an interactive control after a cold start."
     exit 0
   fi
+  # Flutter can draw the editable chat box without exposing its controls
+  # to UIAutomator. Exercise the focused field and verify the rendered text.
+  if grep -q 'package="com.vertex.cortex"' build-logs/android-launch.xml; then
+    adb shell input text CortexLaunchCheck
+    adb exec-out screencap -p > build-logs/android-launch.png
+    if tesseract build-logs/android-launch.png stdout 2>/dev/null | tr -d ' ' | grep -iq CortexLaunchCheck; then
+      echo "Cortex accepted text in the chat composer after a cold start."
+      exit 0
+    fi
+  fi
   sleep 2
 done
 adb exec-out screencap -p > build-logs/android-launch.png

@@ -111,7 +111,9 @@ jobs:
 
       - name: Enable KVM for the Android launch test
         if: steps.signing.outputs.release_ready == 'true'
-        run: sudo setfacl -m u:"$(whoami)":rw /dev/kvm
+        run: |
+          sudo setfacl -m u:"$(whoami)":rw /dev/kvm
+          command -v tesseract || sudo apt-get install -y tesseract-ocr
 
       - name: Launch the signed APK on Android
         if: steps.signing.outputs.release_ready == 'true'
