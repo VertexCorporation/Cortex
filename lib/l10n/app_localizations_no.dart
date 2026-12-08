@@ -84,6 +84,12 @@ class AppLocalizationsNo extends AppLocalizations {
   String get messageHintShort => 'Spør';
 
   @override
+  String get imagePromptHint => 'Beskriv bildet du ønsker';
+
+  @override
+  String get imagePromptHintShort => 'Beskriv bildet';
+
+  @override
   String get messageCopied => 'Meldingen er kopiert til utklippstavlen.';
 
   @override
@@ -1563,6 +1569,9 @@ class AppLocalizationsNo extends AppLocalizations {
   String get restorePurchases => 'Gjenopprett kjøp';
 
   @override
+  String get restoringPurchases => 'Gjenoppretter kjøp…';
+
+  @override
   String annualTotalDescription(Object price) {
     return '$price/år, faktureres årlig';
   }
@@ -1684,6 +1693,12 @@ class AppLocalizationsNo extends AppLocalizations {
 
   @override
   String get voiceSpeaking => 'Speaking';
+
+  @override
+  String get voiceActiveNotificationTitle => 'Cortex-talechatten er aktiv';
+
+  @override
+  String get voiceActiveNotificationBody => 'Talechatten pågår';
 
   @override
   String get voiceUnavailable => 'Microphone unavailable';

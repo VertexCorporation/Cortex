@@ -84,6 +84,12 @@ class AppLocalizationsAz extends AppLocalizations {
   String get messageHintShort => 'Soruş';
 
   @override
+  String get imagePromptHint => 'Yaratmaq istədiyiniz şəkli təsvir edin';
+
+  @override
+  String get imagePromptHintShort => 'Şəkli təsvir edin';
+
+  @override
   String get messageCopied => 'Mesaj mübadilə buferinə kopyalandı.';
 
   @override
@@ -1566,6 +1572,9 @@ class AppLocalizationsAz extends AppLocalizations {
   String get restorePurchases => 'Satınalmaları bərpa edin';
 
   @override
+  String get restoringPurchases => 'Alışlar bərpa olunur…';
+
+  @override
   String annualTotalDescription(Object price) {
     return '$price/il, illik hesablanır';
   }
@@ -1690,6 +1699,12 @@ class AppLocalizationsAz extends AppLocalizations {
 
   @override
   String get voiceSpeaking => 'Speaking';
+
+  @override
+  String get voiceActiveNotificationTitle => 'Cortex səsli söhbəti aktivdir';
+
+  @override
+  String get voiceActiveNotificationBody => 'Səsli söhbət davam edir';
 
   @override
   String get voiceUnavailable => 'Microphone unavailable';

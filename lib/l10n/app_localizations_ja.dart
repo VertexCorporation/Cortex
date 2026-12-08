@@ -84,6 +84,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get messageHintShort => '聞いてください';
 
   @override
+  String get imagePromptHint => '作りたい画像を説明してください';
+
+  @override
+  String get imagePromptHintShort => '画像を説明';
+
+  @override
   String get messageCopied => 'メッセージをクリップボードにコピーしました。';
 
   @override
@@ -1526,6 +1532,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get restorePurchases => '購入を復元する';
 
   @override
+  String get restoringPurchases => '購入を復元しています…';
+
+  @override
   String annualTotalDescription(Object price) {
     return '$price/年、年払い';
   }
@@ -1645,6 +1654,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get voiceSpeaking => 'Speaking';
+
+  @override
+  String get voiceActiveNotificationTitle => 'Cortexの音声チャットは有効です';
+
+  @override
+  String get voiceActiveNotificationBody => '音声チャットを実行中';
 
   @override
   String get voiceUnavailable => 'Microphone unavailable';

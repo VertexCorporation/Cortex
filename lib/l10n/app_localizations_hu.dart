@@ -84,6 +84,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String get messageHintShort => 'Kérdezz';
 
   @override
+  String get imagePromptHint => 'Írd le, milyen képet szeretnél';
+
+  @override
+  String get imagePromptHintShort => 'Kép leírása';
+
+  @override
   String get messageCopied => 'Az üzenet a vágólapra másolva.';
 
   @override
@@ -1570,6 +1576,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get restorePurchases => 'Vásárlások visszaállítása';
 
   @override
+  String get restoringPurchases => 'Vásárlások visszaállítása…';
+
+  @override
   String annualTotalDescription(Object price) {
     return '$price/év, évente számlázva';
   }
@@ -1695,6 +1704,12 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get voiceSpeaking => 'Speaking';
+
+  @override
+  String get voiceActiveNotificationTitle => 'A Cortex hangcsevegés aktív';
+
+  @override
+  String get voiceActiveNotificationBody => 'A hangcsevegés folyamatban van';
 
   @override
   String get voiceUnavailable => 'Microphone unavailable';

@@ -278,6 +278,18 @@ abstract class AppLocalizations {
   /// **'Ask'**
   String get messageHintShort;
 
+  /// No description provided for @imagePromptHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe the image you want'**
+  String get imagePromptHint;
+
+  /// No description provided for @imagePromptHintShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe image'**
+  String get imagePromptHintShort;
+
   /// No description provided for @messageCopied.
   ///
   /// In en, this message translates to:
@@ -2928,6 +2940,12 @@ abstract class AppLocalizations {
   /// **'Restore Purchases'**
   String get restorePurchases;
 
+  /// No description provided for @restoringPurchases.
+  ///
+  /// In en, this message translates to:
+  /// **'Restoring purchases…'**
+  String get restoringPurchases;
+
   /// No description provided for @annualTotalDescription.
   ///
   /// In en, this message translates to:
@@ -3143,6 +3161,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Speaking'**
   String get voiceSpeaking;
+
+  /// No description provided for @voiceActiveNotificationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cortex voice chat is active'**
+  String get voiceActiveNotificationTitle;
+
+  /// No description provided for @voiceActiveNotificationBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice chat is running'**
+  String get voiceActiveNotificationBody;
 
   /// No description provided for @voiceUnavailable.
   ///

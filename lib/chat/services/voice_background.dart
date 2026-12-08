@@ -10,6 +10,15 @@ class VoiceBackgroundService {
   );
 
   VoidCallback? onStopRequested;
+  Map<String, String>? _notificationText;
+
+  void setNotificationText({
+    required String title,
+    required String body,
+    required String stopLabel,
+  }) {
+    _notificationText = {'title': title, 'body': body, 'stop': stopLabel};
+  }
 
   VoiceBackgroundService() {
     _channel.setMethodCallHandler(_handlePlatformCall);
@@ -25,7 +34,7 @@ class VoiceBackgroundService {
   Future<bool> start() async {
     if (kIsWeb) return false;
     try {
-      await _channel.invokeMethod<void>('start');
+      await _channel.invokeMethod<void>('start', _notificationText);
       return true;
     } on MissingPluginException {
       // iOS uses its AVAudioSession/background mode instead of an Android

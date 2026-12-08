@@ -84,6 +84,12 @@ class AppLocalizationsCs extends AppLocalizations {
   String get messageHintShort => 'Zeptejte se';
 
   @override
+  String get imagePromptHint => 'Popište obrázek, který chcete vytvořit';
+
+  @override
+  String get imagePromptHintShort => 'Popište obrázek';
+
+  @override
   String get messageCopied => 'Zpráva zkopírována do schránky.';
 
   @override
@@ -1566,6 +1572,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get restorePurchases => 'Obnovit nákupy';
 
   @override
+  String get restoringPurchases => 'Obnovují se nákupy…';
+
+  @override
   String annualTotalDescription(Object price) {
     return '$price/rok, účtováno ročně';
   }
@@ -1688,6 +1697,12 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get voiceSpeaking => 'Speaking';
+
+  @override
+  String get voiceActiveNotificationTitle => 'Hlasový chat Cortex je aktivní';
+
+  @override
+  String get voiceActiveNotificationBody => 'Hlasový chat probíhá';
 
   @override
   String get voiceUnavailable => 'Microphone unavailable';

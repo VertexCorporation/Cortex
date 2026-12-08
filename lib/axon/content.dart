@@ -10,9 +10,9 @@ import 'package:cortex/notifications/introvert.dart';
 
 // Theme & Logic
 import 'package:cortex/theme.dart';
+import 'package:cortex/fog.dart';
 import 'package:cortex/l10n/app_localizations.dart';
 import 'package:cortex/chat/providers/conversation.dart';
-// import 'package:cortex/fog.dart';
 import 'package:cortex/server/user.dart';
 import 'package:cortex/login/upgrade.dart';
 import 'package:cortex/funds/funds.dart';
@@ -24,6 +24,7 @@ import '../../navigation.dart';
 import 'widgets/header.dart';
 import 'widgets/menu.dart';
 import 'widgets/list.dart';
+import 'helpers.dart';
 
 class AxonContent extends StatelessWidget {
   final double referenceWidth;
@@ -71,15 +72,12 @@ class AxonContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return RepaintBoundary(
-      child: _buildBody(context),
-    );
+    return RepaintBoundary(child: _buildBody(context));
   }
 
   Widget _buildBody(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
     final screenHeight = MediaQuery.sizeOf(context).height;
-    final screenWidth = referenceWidth;
 
     final inboxViewModel = context.watch<InboxViewModel>();
 
@@ -87,16 +85,24 @@ class AxonContent extends StatelessWidget {
 
     // PERFORMANCE: Granular selects instead of full watch to prevent
     // unnecessary rebuilds when unrelated UserProvider fields change.
-    final isUserStateReady =
-        context.select<UserProvider, bool>((u) => u.isUserStateReady);
-    final isAnonymous =
-        context.select<UserProvider, bool>((u) => u.isAnonymous);
-    final isSubscribed =
-        context.select<UserProvider, bool>((u) => u.subscription.isActive);
-    final shouldShowSpecialOfferEntryPoint = context
-        .select<FundsBackend, bool>((f) => f.shouldShowSpecialOfferEntryPoint);
-    final hasFreeTrial =
-        context.select<FundsBackend, bool>((f) => f.hasFreeTrial);
+    final isUserStateReady = context.select<UserProvider, bool>(
+      (u) => u.isUserStateReady,
+    );
+    final isAnonymous = context.select<UserProvider, bool>(
+      (u) => u.isAnonymous,
+    );
+    final profileInitial = context.select<UserProvider, String>(
+      (u) => u.profileInitial,
+    );
+    final isSubscribed = context.select<UserProvider, bool>(
+      (u) => u.subscription.isActive,
+    );
+    final shouldShowSpecialOfferEntryPoint = context.select<FundsBackend, bool>(
+      (f) => f.shouldShowSpecialOfferEntryPoint,
+    );
+    final hasFreeTrial = context.select<FundsBackend, bool>(
+      (f) => f.hasFreeTrial,
+    );
 
     final double horizontalPadding = CortexDesign.gutter(referenceWidth);
     final double fontSizeBody = referenceWidth * 0.04;
@@ -104,429 +110,380 @@ class AxonContent extends StatelessWidget {
     return Stack(
       children: [
         Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 1. HEADER
-            AxonHeader(
-              referenceWidth: referenceWidth,
-              screenHeight: screenHeight,
-              screenWidth: screenWidth,
-              searchController: searchController,
-              searchFocusNode: searchFocusNode,
-              searchModeAnimation: searchModeAnimation,
-              isSearchActive: isSearchActive,
-              onExitSearchTap: onExitSearchTap,
-              onCloseAxon: onCloseAxon,
-              onSearchChanged: onSearchChanged,
-              onSettingsTap: onSettingsTap,
-            ),
-
-            // 2-4. COLLAPSIBLE SECTION
-            // PERFORMANCE: Consolidated from 9 implicit animations (3 sections
-            // × AnimatedSlide+AnimatedOpacity+AnimatedSize) into 3 total.
-            // This reduces from 9 independent AnimationControllers to 3.
-            AnimatedSlide(
-              offset: (isSearchActive || inboxViewModel.isSelectionMode)
-                  ? const Offset(0, -0.3)
-                  : Offset.zero,
-              duration: const Duration(milliseconds: 150),
-              curve: Curves.easeOut,
-              child: AnimatedOpacity(
-                duration: const Duration(milliseconds: 100),
-                opacity: (isSearchActive || inboxViewModel.isSelectionMode)
-                    ? 0.0
-                    : 1.0,
-                child: AnimatedSize(
-                  duration: const Duration(milliseconds: 150),
-                  curve: Curves.easeInOutCubic,
-                  alignment: Alignment.topCenter,
-                  child: (isSearchActive || inboxViewModel.isSelectionMode)
-                      ? const SizedBox(width: double.infinity, height: 0)
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // SHORTCUTS HEADER
-                            Padding(
-                              padding: EdgeInsets.only(
-                                left: horizontalPadding * 1.5,
-                                right: horizontalPadding,
-                                bottom: screenHeight * 0.008,
-                              ),
-                              child: Row(
-                                children: [
-                                  Text(
-                                    localizations.shortcuts,
-                                    style: TextStyle(
-                                      fontFamily: 'Inter',
-                                      color: AppColors.primaryColor.inverted,
-                                      fontSize: fontSizeBody * 0.95,
-                                      fontWeight: FontWeight.bold,
-                                      letterSpacing: 0.5,
-                                    ),
-                                  ),
-                                  SizedBox(width: referenceWidth * 0.04),
-                                  Expanded(
-                                    child: Container(
-                                      height: 0.8,
-                                      margin: EdgeInsets.only(
-                                          right: horizontalPadding * 0.5),
-                                      decoration: BoxDecoration(
-                                        color: const Color(0xFF333333),
-                                        borderRadius:
-                                            BorderRadius.circular(2.0),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-
-                            // MENU
-                            AxonMenu(
-                              referenceWidth: referenceWidth,
-                              screenHeight: screenHeight,
-                              activeTab: activeTab,
-                              onLibraryTap: onLibraryTap,
-                              onTasksTap: onTasksTap,
-                              onDocumentsTap: onDocumentsTap,
-                              onCreateAITap: onCreateAITap,
-                              onArtsTap: onArtsTap,
-                              onRoleplayTap: onRoleplayTap,
-                              onNewsTap: onNewsTap,
-                            ),
-                          ],
-                        ),
-                ),
-              ),
-            ),
-
-            // 3. RECENTS / SELECTION HEADER (Visible unless searching)
-            if (!isSearchActive)
-              Padding(
-                padding: EdgeInsets.only(
-                  left: inboxViewModel.isSelectionMode
-                      ? horizontalPadding * 0.5
-                      : horizontalPadding * 1.5,
-                  right: horizontalPadding,
-                  top: inboxViewModel.isSelectionMode ? 8.0 : 0.0,
-                  bottom: screenHeight * 0.008,
-                ),
-                child: inboxViewModel.isSelectionMode
-                    ? Row(
+            Expanded(
+              child: ScrollFog(
+                scrollController: scrollController,
+                topFogHeight: 24,
+                bottomFogHeight: 48,
+                child: CustomScrollView(
+                  controller: scrollController,
+                  physics: const BouncingScrollPhysics(),
+                  slivers: [
+                    SliverToBoxAdapter(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          IconButton(
-                            icon: Icon(
-                              Icons.close_rounded,
-                              color: AppColors.primaryColor.inverted,
-                              size: CortexDesign.icon,
-                            ),
-                            onPressed: () {
-                              HapticFeedback.lightImpact();
-                              inboxViewModel.setSelectionMode(false);
-                            },
+                          // The header, shortcuts, section labels and chats share
+                          // one scroll surface so the sidebar moves as a whole.
+                          AxonHeader(
+                            referenceWidth: referenceWidth,
+                            screenHeight: screenHeight,
+                            searchController: searchController,
+                            searchFocusNode: searchFocusNode,
+                            searchModeAnimation: searchModeAnimation,
+                            isSearchActive: isSearchActive,
+                            onExitSearchTap: onExitSearchTap,
+                            onCloseAxon: onCloseAxon,
+                            onSearchChanged: onSearchChanged,
                           ),
-                          const SizedBox(width: 8.0),
-                          Text(
-                            localizations.localeName == 'tr'
-                                ? '${inboxViewModel.selectedIDs.length} Seçildi'
-                                : '${inboxViewModel.selectedIDs.length} Selected',
-                            style: TextStyle(
-                              fontFamily: 'Inter',
-                              color: AppColors.primaryColor.inverted,
-                              fontSize: fontSizeBody * 0.95,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          const Spacer(),
-                          // Select All / Deselect All
-                          IconButton(
-                            icon: Icon(
-                              inboxViewModel.selectedIDs.length ==
-                                      inboxViewModel.conversations.length
-                                  ? Icons.deselect_rounded
-                                  : Icons.select_all_rounded,
-                              color: AppColors.primaryColor.inverted,
-                              size: CortexDesign.icon,
-                            ),
-                            onPressed: () {
-                              HapticFeedback.lightImpact();
-                              if (inboxViewModel.selectedIDs.length ==
-                                  inboxViewModel.conversations.length) {
-                                inboxViewModel.clearSelection();
-                              } else {
-                                inboxViewModel.selectAllConversations();
-                              }
-                            },
-                          ),
-                          // Delete Selected
-                          IconButton(
-                            icon: Icon(
-                              Icons.delete_outline_rounded,
-                              color: inboxViewModel.selectedIDs.isEmpty
-                                  ? AppColors.primaryColor.inverted
-                                      .withValues(alpha: 0.3)
-                                  : Colors.redAccent,
-                              size: CortexDesign.icon,
-                            ),
-                            onPressed: inboxViewModel.selectedIDs.isEmpty
-                                ? null
-                                : () {
-                                    HapticFeedback.heavyImpact();
-                                    showDialog(
-                                      context: context,
-                                      builder: (BuildContext dialogContext) {
-                                        return AlertDialog(
-                                          backgroundColor:
-                                              AppColors.secondaryColor,
-                                          title: Text(
-                                            localizations.localeName == 'tr'
-                                                ? 'Seçilenleri Sil?'
-                                                : 'Delete Selected?',
-                                            style: TextStyle(
-                                                color: AppColors
-                                                    .primaryColor.inverted),
-                                          ),
-                                          content: Text(
-                                            localizations.localeName == 'tr'
-                                                ? 'Seçili ${inboxViewModel.selectedIDs.length} sohbeti silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.'
-                                                : 'Are you sure you want to delete the selected ${inboxViewModel.selectedIDs.length} chats? This action cannot be undone.',
-                                            style: TextStyle(
-                                                color: AppColors
-                                                    .primaryColor.inverted
-                                                    .withValues(alpha: 0.8)),
-                                          ),
-                                          actions: [
-                                            TextButton(
-                                              onPressed: () =>
-                                                  Navigator.pop(dialogContext),
-                                              child: Text(
-                                                localizations.localeName == 'tr'
-                                                    ? 'Vazgeç'
-                                                    : 'Cancel',
-                                                style: TextStyle(
+
+                          // 2-4. COLLAPSIBLE SECTION
+                          // PERFORMANCE: Consolidated from 9 implicit animations (3 sections
+                          // × AnimatedSlide+AnimatedOpacity+AnimatedSize) into 3 total.
+                          // This reduces from 9 independent AnimationControllers to 3.
+                          AnimatedSlide(
+                            offset:
+                                (isSearchActive ||
+                                    inboxViewModel.isSelectionMode)
+                                ? const Offset(0, -0.3)
+                                : Offset.zero,
+                            duration: const Duration(milliseconds: 150),
+                            curve: Curves.easeOut,
+                            child: AnimatedOpacity(
+                              duration: const Duration(milliseconds: 100),
+                              opacity:
+                                  (isSearchActive ||
+                                      inboxViewModel.isSelectionMode)
+                                  ? 0.0
+                                  : 1.0,
+                              child: AnimatedSize(
+                                duration: const Duration(milliseconds: 150),
+                                curve: Curves.easeInOutCubic,
+                                alignment: Alignment.topCenter,
+                                child:
+                                    (isSearchActive ||
+                                        inboxViewModel.isSelectionMode)
+                                    ? const SizedBox(
+                                        width: double.infinity,
+                                        height: 0,
+                                      )
+                                    : Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          // SHORTCUTS HEADER
+                                          Padding(
+                                            padding: EdgeInsets.only(
+                                              left: horizontalPadding * 1.5,
+                                              right: horizontalPadding,
+                                              bottom: screenHeight * 0.008,
+                                            ),
+                                            child: Row(
+                                              children: [
+                                                Text(
+                                                  localizations.shortcuts,
+                                                  style: TextStyle(
+                                                    fontFamily: 'Inter',
                                                     color: AppColors
-                                                        .primaryColor.inverted),
-                                              ),
-                                            ),
-                                            TextButton(
-                                              onPressed: () {
-                                                Navigator.pop(dialogContext);
-                                                inboxViewModel
-                                                    .deleteSelectedConversations();
-                                                Provider.of<IntrovertNotificationService>(
-                                                        context,
-                                                        listen: false)
-                                                    .showNotification(
-                                                  message: localizations
-                                                              .localeName ==
-                                                          'tr'
-                                                      ? 'Seçili sohbetler silindi'
-                                                      : 'Selected chats deleted',
-                                                  type:
-                                                      NotificationType.success,
-                                                  isAxonMode: true,
-                                                  axonWidth: referenceWidth,
-                                                );
-                                              },
-                                              child: const Text(
-                                                'Sil',
-                                                style: TextStyle(
-                                                  color: Colors.redAccent,
-                                                  fontWeight: FontWeight.bold,
+                                                        .primaryColor
+                                                        .inverted,
+                                                    fontSize:
+                                                        fontSizeBody * 0.95,
+                                                    fontWeight: FontWeight.bold,
+                                                    letterSpacing: 0.5,
+                                                  ),
                                                 ),
-                                              ),
+                                                SizedBox(
+                                                  width: referenceWidth * 0.04,
+                                                ),
+                                                Expanded(
+                                                  child: Container(
+                                                    height: 0.8,
+                                                    margin: EdgeInsets.only(
+                                                      right:
+                                                          horizontalPadding *
+                                                          0.5,
+                                                    ),
+                                                    decoration: BoxDecoration(
+                                                      color: const Color(
+                                                        0xFF333333,
+                                                      ),
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                            2.0,
+                                                          ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ],
                                             ),
-                                          ],
-                                        );
-                                      },
-                                    );
-                                  },
-                          ),
-                        ],
-                      )
-                    : Row(
-                        children: [
-                          Text(
-                            localizations.chats,
-                            style: TextStyle(
-                              fontFamily: 'Inter',
-                              color: AppColors.primaryColor.inverted,
-                              fontSize: fontSizeBody * 0.95,
-                              fontWeight: FontWeight.bold,
-                              letterSpacing: 0.5,
-                            ),
-                          ),
-                          SizedBox(width: referenceWidth * 0.04),
-                          Expanded(
-                            child: Container(
-                              height: 0.8,
-                              margin: EdgeInsets.only(
-                                  right: horizontalPadding * 0.5),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFF333333),
-                                borderRadius: BorderRadius.circular(2.0),
+                                          ),
+
+                                          // MENU
+                                          AxonMenu(
+                                            referenceWidth: referenceWidth,
+                                            screenHeight: screenHeight,
+                                            activeTab: activeTab,
+                                            onLibraryTap: onLibraryTap,
+                                            onTasksTap: onTasksTap,
+                                            onDocumentsTap: onDocumentsTap,
+                                            onCreateAITap: onCreateAITap,
+                                            onArtsTap: onArtsTap,
+                                            onRoleplayTap: onRoleplayTap,
+                                            onNewsTap: onNewsTap,
+                                          ),
+                                        ],
+                                      ),
                               ),
                             ),
                           ),
                         ],
                       ),
-              ),
+                    ),
 
-            // 4. LIST AREA
-            Expanded(
-              child: AxonConversationList(
-                referenceWidth: referenceWidth,
-                screenHeight: screenHeight,
-                scrollController: scrollController,
-                isSearchActive: isSearchActive,
-                searchController: searchController,
+                    // 3. RECENTS / SELECTION HEADER (Visible unless searching)
+                    if (!isSearchActive)
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: EdgeInsets.only(
+                            left: inboxViewModel.isSelectionMode
+                                ? horizontalPadding * 0.5
+                                : horizontalPadding * 1.5,
+                            right: horizontalPadding,
+                            top: inboxViewModel.isSelectionMode ? 8.0 : 0.0,
+                            bottom: screenHeight * 0.008,
+                          ),
+                          child: inboxViewModel.isSelectionMode
+                              ? Row(
+                                  children: [
+                                    IconButton(
+                                      icon: Icon(
+                                        Icons.close_rounded,
+                                        color: AppColors.primaryColor.inverted,
+                                        size: CortexDesign.icon,
+                                      ),
+                                      onPressed: () {
+                                        HapticFeedback.lightImpact();
+                                        inboxViewModel.setSelectionMode(false);
+                                      },
+                                    ),
+                                    const SizedBox(width: 8.0),
+                                    Text(
+                                      localizations.localeName == 'tr'
+                                          ? '${inboxViewModel.selectedIDs.length} Seçildi'
+                                          : '${inboxViewModel.selectedIDs.length} Selected',
+                                      style: TextStyle(
+                                        fontFamily: 'Inter',
+                                        color: AppColors.primaryColor.inverted,
+                                        fontSize: fontSizeBody * 0.95,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                    const Spacer(),
+                                    // Select All / Deselect All
+                                    IconButton(
+                                      icon: Icon(
+                                        inboxViewModel.selectedIDs.length ==
+                                                inboxViewModel
+                                                    .conversations
+                                                    .length
+                                            ? Icons.deselect_rounded
+                                            : Icons.select_all_rounded,
+                                        color: AppColors.primaryColor.inverted,
+                                        size: CortexDesign.icon,
+                                      ),
+                                      onPressed: () {
+                                        HapticFeedback.lightImpact();
+                                        if (inboxViewModel.selectedIDs.length ==
+                                            inboxViewModel
+                                                .conversations
+                                                .length) {
+                                          inboxViewModel.clearSelection();
+                                        } else {
+                                          inboxViewModel
+                                              .selectAllConversations();
+                                        }
+                                      },
+                                    ),
+                                    // Delete Selected
+                                    IconButton(
+                                      icon: Icon(
+                                        Icons.delete_outline_rounded,
+                                        color:
+                                            inboxViewModel.selectedIDs.isEmpty
+                                            ? AppColors.primaryColor.inverted
+                                                  .withValues(alpha: 0.3)
+                                            : Colors.redAccent,
+                                        size: CortexDesign.icon,
+                                      ),
+                                      onPressed:
+                                          inboxViewModel.selectedIDs.isEmpty
+                                          ? null
+                                          : () {
+                                              HapticFeedback.heavyImpact();
+                                              showDialog(
+                                                context: context,
+                                                builder: (BuildContext dialogContext) {
+                                                  return AlertDialog(
+                                                    backgroundColor: AppColors
+                                                        .secondaryColor,
+                                                    title: Text(
+                                                      localizations
+                                                                  .localeName ==
+                                                              'tr'
+                                                          ? 'Seçilenleri Sil?'
+                                                          : 'Delete Selected?',
+                                                      style: TextStyle(
+                                                        color: AppColors
+                                                            .primaryColor
+                                                            .inverted,
+                                                      ),
+                                                    ),
+                                                    content: Text(
+                                                      localizations
+                                                                  .localeName ==
+                                                              'tr'
+                                                          ? 'Seçili ${inboxViewModel.selectedIDs.length} sohbeti silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.'
+                                                          : 'Are you sure you want to delete the selected ${inboxViewModel.selectedIDs.length} chats? This action cannot be undone.',
+                                                      style: TextStyle(
+                                                        color: AppColors
+                                                            .primaryColor
+                                                            .inverted
+                                                            .withValues(
+                                                              alpha: 0.8,
+                                                            ),
+                                                      ),
+                                                    ),
+                                                    actions: [
+                                                      TextButton(
+                                                        onPressed: () =>
+                                                            Navigator.pop(
+                                                              dialogContext,
+                                                            ),
+                                                        child: Text(
+                                                          localizations
+                                                                      .localeName ==
+                                                                  'tr'
+                                                              ? 'Vazgeç'
+                                                              : 'Cancel',
+                                                          style: TextStyle(
+                                                            color: AppColors
+                                                                .primaryColor
+                                                                .inverted,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      TextButton(
+                                                        onPressed: () {
+                                                          Navigator.pop(
+                                                            dialogContext,
+                                                          );
+                                                          inboxViewModel
+                                                              .deleteSelectedConversations();
+                                                          Provider.of<IntrovertNotificationService>(
+                                                            context,
+                                                            listen: false,
+                                                          ).showNotification(
+                                                            message:
+                                                                localizations
+                                                                        .localeName ==
+                                                                    'tr'
+                                                                ? 'Seçili sohbetler silindi'
+                                                                : 'Selected chats deleted',
+                                                            type:
+                                                                NotificationType
+                                                                    .success,
+                                                            isAxonMode: true,
+                                                            axonWidth:
+                                                                referenceWidth,
+                                                          );
+                                                        },
+                                                        child: const Text(
+                                                          'Sil',
+                                                          style: TextStyle(
+                                                            color: Colors
+                                                                .redAccent,
+                                                            fontWeight:
+                                                                FontWeight.bold,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ],
+                                                  );
+                                                },
+                                              );
+                                            },
+                                    ),
+                                  ],
+                                )
+                              : Row(
+                                  children: [
+                                    Text(
+                                      localizations.chats,
+                                      style: TextStyle(
+                                        fontFamily: 'Inter',
+                                        color: AppColors.primaryColor.inverted,
+                                        fontSize: fontSizeBody * 0.95,
+                                        fontWeight: FontWeight.bold,
+                                        letterSpacing: 0.5,
+                                      ),
+                                    ),
+                                    SizedBox(width: referenceWidth * 0.04),
+                                    Expanded(
+                                      child: Container(
+                                        height: 0.8,
+                                        margin: EdgeInsets.only(
+                                          right: horizontalPadding * 0.5,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFF333333),
+                                          borderRadius: BorderRadius.circular(
+                                            2.0,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                        ),
+                      ),
+
+                    // 4. LIST AREA
+                    AxonConversationList(
+                      referenceWidth: referenceWidth,
+                      screenHeight: screenHeight,
+                      scrollController: scrollController,
+                      isSearchActive: isSearchActive,
+                      searchController: searchController,
+                    ),
+                    SliverToBoxAdapter(
+                      child: SizedBox(height: screenHeight * 0.13),
+                    ),
+                  ],
+                ),
               ),
             ),
           ],
         ),
-        if (!inboxViewModel.isSelectionMode)
-          Positioned(
-            right: horizontalPadding,
-            bottom: screenHeight * 0.03,
-            child: Material(
-              color: AppColors.primaryColor.inverted,
-              shape: StadiumBorder(
-                  side: BorderSide(color: AppColors.primaryColor.inverted)),
-              elevation: 0,
-              shadowColor: Colors.black54,
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: () {
-                  HapticFeedback.lightImpact();
-                  onNewChatTap();
-                },
-                customBorder: const StadiumBorder(),
-                splashFactory: InkRipple.splashFactory,
-                splashColor: AppColors.primaryColor.withValues(alpha: 0.15),
-                highlightColor: AppColors.primaryColor.withValues(alpha: 0.05),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: referenceWidth * 0.05,
-                    vertical: referenceWidth * 0.035,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      SvgPicture.asset(
-                        'assets/icons/new.svg',
-                        width: CortexDesign.icon,
-                        height: CortexDesign.icon,
-                        colorFilter: ColorFilter.mode(
-                          AppColors.primaryColor,
-                          BlendMode.srcIn,
-                        ),
-                      ),
-                      SizedBox(width: referenceWidth * 0.02),
-                      Text(
-                        localizations.newChat,
-                        style: TextStyle(
-                          color: AppColors.primaryColor,
-                          fontSize: referenceWidth * 0.04,
-                          fontWeight: FontWeight.w600,
-                          fontFamily: 'Inter',
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-
-        // Login Button — bottom-left, shown only for anonymous users
-        if (isUserStateReady && isAnonymous)
-          Positioned(
-            left: horizontalPadding,
-            bottom: screenHeight * 0.03,
-            child: Material(
-              color: AppColors.primaryColor.inverted,
-              shape: StadiumBorder(
-                  side: BorderSide(color: AppColors.primaryColor.inverted)),
-              elevation: 0,
-              shadowColor: Colors.black54,
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: () {
-                  HapticFeedback.lightImpact();
-                  navigateToScreen(
-                    const UpgradeAccountScreen(showLoginFirst: true),
-                    direction: const Offset(0.0, 1.0),
-                  );
-                },
-                customBorder: const StadiumBorder(),
-                splashColor: AppColors.primaryColor.withValues(alpha: 0.15),
-                highlightColor: AppColors.primaryColor.withValues(alpha: 0.05),
-                child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: referenceWidth * 0.05,
-                    vertical: referenceWidth * 0.035,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.person_rounded,
-                        color: AppColors.primaryColor,
-                        size: CortexDesign.icon,
-                      ),
-                      SizedBox(width: referenceWidth * 0.02),
-                      Text(
-                        localizations.logIn,
-                        style: TextStyle(
-                          color: AppColors.primaryColor,
-                          fontSize: referenceWidth * 0.04,
-                          fontWeight: FontWeight.w600,
-                          fontFamily: 'Inter',
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-
-        // Special Offer Button — bottom-left
-        if (isUserStateReady &&
-            !isAnonymous &&
-            !isSubscribed &&
-            (shouldShowSpecialOfferEntryPoint || hasFreeTrial))
-          Positioned(
-            left: horizontalPadding,
-            bottom: screenHeight * 0.03,
-            child: Builder(
-              builder: (context) {
-                // Glassmorphism: same formula as the appbar ClaimOfferButton
-                final Color glassBackground = AppColors.background;
-                final Color borderColor = AppColors.border;
-                final Color contentColor = AppColors.primaryColor.inverted;
-
-                return Material(
-                  color: glassBackground,
-                  shape: StadiumBorder(
-                    side: BorderSide(
-                      color: borderColor,
-                      width: 0.8,
-                    ),
-                  ),
-                  elevation: 0.0,
+        Positioned(
+          left: horizontalPadding,
+          right: horizontalPadding,
+          bottom: screenHeight * 0.03,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              if (!inboxViewModel.isSelectionMode)
+                Material(
+                  color: AppColors.primaryColor.inverted,
+                  shape: const StadiumBorder(),
                   clipBehavior: Clip.antiAlias,
                   child: InkWell(
                     onTap: () {
                       HapticFeedback.lightImpact();
-                      navigateToScreen(
-                        const FundsScreen(),
-                        direction: const Offset(1.0, 0.0),
-                      );
+                      onNewChatTap();
                     },
                     customBorder: const StadiumBorder(),
-                    splashColor: contentColor.withValues(alpha: 0.2),
-                    highlightColor: contentColor.withValues(alpha: 0.1),
                     child: Padding(
                       padding: EdgeInsets.symmetric(
                         horizontal: referenceWidth * 0.05,
@@ -535,18 +492,20 @@ class AxonContent extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(
-                            Icons.card_giftcard_rounded,
-                            color: contentColor,
-                            size: CortexDesign.icon,
+                          SvgPicture.asset(
+                            'assets/icons/new.svg',
+                            width: CortexDesign.icon,
+                            height: CortexDesign.icon,
+                            colorFilter: ColorFilter.mode(
+                              AppColors.primaryColor,
+                              BlendMode.srcIn,
+                            ),
                           ),
                           SizedBox(width: referenceWidth * 0.02),
                           Text(
-                            shouldShowSpecialOfferEntryPoint
-                                ? AppLocalizations.of(context)!.claimOffer
-                                : AppLocalizations.of(context)!.freeOffer,
+                            localizations.newChat,
                             style: TextStyle(
-                              color: contentColor,
+                              color: AppColors.primaryColor,
                               fontSize: referenceWidth * 0.04,
                               fontWeight: FontWeight.w600,
                               fontFamily: 'Inter',
@@ -556,11 +515,116 @@ class AxonContent extends StatelessWidget {
                       ),
                     ),
                   ),
-                );
-              },
+                )
+              else
+                const SizedBox.shrink(),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (isUserStateReady &&
+                      !isAnonymous &&
+                      !isSubscribed &&
+                      (shouldShowSpecialOfferEntryPoint || hasFreeTrial)) ...[
+                    _CircleAction(
+                      label: shouldShowSpecialOfferEntryPoint
+                          ? localizations.claimOffer
+                          : localizations.freeOffer,
+                      icon: Icons.card_giftcard_rounded,
+                      onTap: () => navigateToScreen(
+                        const FundsScreen(),
+                        direction: const Offset(1.0, 0.0),
+                      ),
+                    ),
+                    SizedBox(width: referenceWidth * 0.025),
+                  ],
+                  Material(
+                    color: AppColors.background,
+                    shape: CircleBorder(
+                      side: BorderSide(color: AppColors.border, width: 0.8),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: () {
+                        HapticFeedback.lightImpact();
+                        if (isAnonymous) {
+                          navigateToScreen(
+                            const UpgradeAccountScreen(showLoginFirst: true),
+                            direction: const Offset(0.0, 1.0),
+                          );
+                        } else {
+                          onSettingsTap();
+                        }
+                      },
+                      child: SizedBox(
+                        width: screenHeight * 0.054,
+                        height: screenHeight * 0.054,
+                        child: Center(
+                          child: AxonAvatar(
+                            initials: !isUserStateReady
+                                ? ''
+                                : isAnonymous
+                                ? (localizations.guest.isNotEmpty
+                                      ? localizations.guest[0].toUpperCase()
+                                      : '?')
+                                : profileInitial,
+                            isSubscribed: isUserStateReady && isSubscribed,
+                            size: screenHeight * 0.054,
+                            fontSize: screenHeight * 0.019,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _CircleAction extends StatelessWidget {
+  final String label;
+  final IconData icon;
+  final VoidCallback onTap;
+
+  const _CircleAction({
+    required this.label,
+    required this.icon,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final size = MediaQuery.sizeOf(context).height * 0.054;
+    return Tooltip(
+      message: label,
+      child: Material(
+        color: AppColors.background,
+        shape: CircleBorder(
+          side: BorderSide(color: AppColors.border, width: 0.8),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: () {
+            HapticFeedback.lightImpact();
+            onTap();
+          },
+          child: SizedBox(
+            width: size,
+            height: size,
+            child: Icon(
+              icon,
+              color: AppColors.primaryColor.inverted,
+              size: CortexDesign.icon,
             ),
           ),
-      ],
+        ),
+      ),
     );
   }
 }

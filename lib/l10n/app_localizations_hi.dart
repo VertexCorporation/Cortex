@@ -84,6 +84,12 @@ class AppLocalizationsHi extends AppLocalizations {
   String get messageHintShort => 'पूछें';
 
   @override
+  String get imagePromptHint => 'अपनी मनचाही छवि का वर्णन करें';
+
+  @override
+  String get imagePromptHintShort => 'छवि का वर्णन करें';
+
+  @override
   String get messageCopied => 'संदेश क्लिपबोर्ड पर कॉपी किया गया।';
 
   @override
@@ -1565,6 +1571,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get restorePurchases => 'खरीदारी वापस लौटाएं';
 
   @override
+  String get restoringPurchases => 'खरीदारी बहाल की जा रही है…';
+
+  @override
   String annualTotalDescription(Object price) {
     return '$price/वर्ष, वार्षिक बिल';
   }
@@ -1685,6 +1694,12 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get voiceSpeaking => 'Speaking';
+
+  @override
+  String get voiceActiveNotificationTitle => 'Cortex वॉइस चैट सक्रिय है';
+
+  @override
+  String get voiceActiveNotificationBody => 'वॉइस चैट चल रही है';
 
   @override
   String get voiceUnavailable => 'Microphone unavailable';

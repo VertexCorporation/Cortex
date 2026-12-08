@@ -84,6 +84,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get messageHintShort => 'Tanya';
 
   @override
+  String get imagePromptHint => 'Jelaskan gambar yang Anda inginkan';
+
+  @override
+  String get imagePromptHintShort => 'Jelaskan gambar';
+
+  @override
   String get messageCopied => 'Pesan disalin ke papan klip.';
 
   @override
@@ -1574,6 +1580,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get restorePurchases => 'Pulihkan Pembelian';
 
   @override
+  String get restoringPurchases => 'Memulihkan pembelian…';
+
+  @override
   String annualTotalDescription(Object price) {
     return '$price/tahun, ditagih setiap tahun';
   }
@@ -1697,6 +1706,12 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get voiceSpeaking => 'Speaking';
+
+  @override
+  String get voiceActiveNotificationTitle => 'Obrolan suara Cortex aktif';
+
+  @override
+  String get voiceActiveNotificationBody => 'Obrolan suara sedang berlangsung';
 
   @override
   String get voiceUnavailable => 'Microphone unavailable';

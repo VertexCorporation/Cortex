@@ -4,6 +4,7 @@ import 'package:cortex/performance/frame_coalescer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:speech_to_text/speech_to_text.dart';
+import 'package:record/record.dart';
 
 import 'stt_remote.dart';
 import 'stt_route.dart';
@@ -93,6 +94,20 @@ class SpeechService with ChangeNotifier {
   /// True when the most recent remote mint was refused because the daily
   /// realtime-voice allowance is exhausted (server 403 voice_daily_limit).
   bool get remoteVoiceLimitReached => _remote.dailyVoiceLimitReached;
+
+  /// Requests voice-capture permission before Android starts its microphone
+  /// foreground service. The actual capture remains owned by
+  /// [startListening].
+  Future<bool> requestMicrophonePermission() async {
+    final recorder = AudioRecorder();
+    try {
+      return await recorder.hasPermission();
+    } catch (_) {
+      return false;
+    } finally {
+      await recorder.dispose();
+    }
+  }
 
   /// Whether the CURRENT capture is running on a remote provider (vs native).
   bool get isRemoteActive => _usingRemote && _isListening;

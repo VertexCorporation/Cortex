@@ -23,6 +23,8 @@ class _TextFieldSection extends StatelessWidget {
   /// focus for the whole voice session, so the keyboard can never open over
   /// the orb.
   final bool isVoiceLocked;
+  final String? featureHint;
+  final String? shortFeatureHint;
 
   const _TextFieldSection({
     super.key,
@@ -36,6 +38,8 @@ class _TextFieldSection extends StatelessWidget {
     this.isComposerExpanded = false,
     this.isDictating = false,
     this.isVoiceLocked = false,
+    this.featureHint,
+    this.shortFeatureHint,
   });
 
   @override
@@ -43,9 +47,10 @@ class _TextFieldSection extends StatelessWidget {
     final double fontSize = isTablet ? screenWidth * 0.025 : screenWidth * 0.04;
     const double verticalPadding = 8.0;
     const double horizontalPadding = 4.0;
-    final String hintLabel = isComposerExpanded
-        ? localizations.messageHint
-        : localizations.messageHintShort;
+    final String fullHint = featureHint ?? localizations.messageHint;
+    final String compactHint =
+        shortFeatureHint ?? localizations.messageHintShort;
+    final String hintLabel = isComposerExpanded ? fullHint : compactHint;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 2.0),
@@ -126,8 +131,8 @@ class _TextFieldSection extends StatelessWidget {
                 // into the fog strip above).
                 hint: showHintText
                     ? _ComposerHint(
-                        short: localizations.messageHintShort,
-                        full: localizations.messageHint,
+                        short: compactHint,
+                        full: fullHint,
                         expanded: isComposerExpanded,
                         fontSize: fontSize,
                         color: Colors.grey[600]!,

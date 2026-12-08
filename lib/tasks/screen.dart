@@ -19,8 +19,18 @@ class TasksScreen extends StatefulWidget {
 
 class _TasksScreenState extends State<TasksScreen> {
   final _service = TaskService();
+  // The dialog's reverse transition can keep its TextField mounted for a
+  // frame after showDialog completes. Keep the draft controller owned by
+  // this route instead of disposing it while that transition is running.
+  final _taskDraftController = TextEditingController();
   List<CortexTask> _tasks = [];
   bool _loading = true;
+
+  @override
+  void dispose() {
+    _taskDraftController.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -41,7 +51,7 @@ class _TasksScreenState extends State<TasksScreen> {
 
   Future<void> _addTask() async {
     final l10n = AppLocalizations.of(context)!;
-    final controller = TextEditingController();
+    _taskDraftController.clear();
     DateTime? reminder;
     final title = await showDialog<String>(
       context: context,
@@ -99,7 +109,7 @@ class _TasksScreenState extends State<TasksScreen> {
                     ),
                     const SizedBox(height: 20),
                     TextField(
-                      controller: controller,
+                      controller: _taskDraftController,
                       autofocus: true,
                       textCapitalization: TextCapitalization.sentences,
                       textInputAction: TextInputAction.done,
@@ -189,8 +199,10 @@ class _TasksScreenState extends State<TasksScreen> {
                               ),
                             ),
                           ),
-                          onPressed: () =>
-                              Navigator.pop(dialogContext, controller.text),
+                          onPressed: () => Navigator.pop(
+                            dialogContext,
+                            _taskDraftController.text,
+                          ),
                           child: Text(l10n.add),
                         ),
                       ],
@@ -203,7 +215,6 @@ class _TasksScreenState extends State<TasksScreen> {
         },
       ),
     );
-    controller.dispose();
     final cleanTitle = title?.trim() ?? '';
     if (cleanTitle.isEmpty || !mounted) return;
 

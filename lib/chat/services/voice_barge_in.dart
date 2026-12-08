@@ -48,6 +48,11 @@ class BargeInDetector {
 
   final DateTime Function() _clock;
 
+  /// Retained for callers that feed microphone level updates. Transcript
+  /// confidence and echo checks remain the actual barge-in gate because some
+  /// Android audio stacks report a zero level while TTS is playing.
+  void onLevel(double level) {}
+
   /// Normalized text of the most recently spoken assistant sentences — the
   /// echo fingerprint. Bounded: only the last few sentences can still be
   /// audibly bleeding into the mic.
@@ -109,9 +114,24 @@ class BargeInDetector {
     // interruption commands even if the assistant sentence contains them.
     final normalizedText = _normalize(text);
     const interruptCues = {
-      'stop', 'wait', 'pause', 'hold on', 'no', 'hey', 'enough',
-      'dur', 'bekle', 'yeter', 'hayır', 'hayir', 'kes', 'sus',
-      'devam', 'tamam', 'bırak', 'birak',
+      'stop',
+      'wait',
+      'pause',
+      'hold on',
+      'no',
+      'hey',
+      'enough',
+      'dur',
+      'bekle',
+      'yeter',
+      'hayır',
+      'hayir',
+      'kes',
+      'sus',
+      'devam',
+      'tamam',
+      'bırak',
+      'birak',
     };
     final isInterruptCue = interruptCues.contains(normalizedText);
     for (final fingerprint in _assistantFingerprints) {

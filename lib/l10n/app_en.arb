@@ -33,6 +33,8 @@
   "searchHint": "Search",
   "messageHint": "Ask anything",
   "messageHintShort": "Ask",
+  "imagePromptHint": "Describe the image you want",
+  "imagePromptHintShort": "Describe image",
   "messageCopied": "Message copied to clipboard.",
   "retry": "Retry",
   "systemInfo": "System Information",
@@ -615,6 +617,7 @@
   "guest": "Guest",
   "betterWithAnAccount": "This section is better with an account!",
   "restorePurchases": "Restore Purchases",
+  "restoringPurchases": "Restoring purchases…",
   "annualTotalDescription": "{price}/year, billed annually",
   "@annualTotalDescription": {
     "placeholders": {
@@ -669,6 +672,8 @@
   "listening": "Listening",
   "voiceConnecting": "Connecting to microphone",
   "voiceSpeaking": "Speaking",
+  "voiceActiveNotificationTitle": "Cortex voice chat is active",
+  "voiceActiveNotificationBody": "Voice chat is running",
   "voiceUnavailable": "Microphone unavailable",
   "defaultViewTitle": "What's Up?",
   "defaultViewDescription": "Cortex is always by your side with hundreds of AI models, offline capabilities, dynamic chat, and much more.",

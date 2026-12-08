@@ -84,6 +84,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get messageHintShort => 'Спросите';
 
   @override
+  String get imagePromptHint => 'Опишите изображение, которое хотите создать';
+
+  @override
+  String get imagePromptHintShort => 'Опишите изображение';
+
+  @override
   String get messageCopied => 'Сообщение скопировано в буфер обмена.';
 
   @override
@@ -1575,6 +1581,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get restorePurchases => 'Восстановить покупки';
 
   @override
+  String get restoringPurchases => 'Восстанавливаем покупки…';
+
+  @override
   String annualTotalDescription(Object price) {
     return '$price/год, оплата производится ежегодно';
   }
@@ -1698,6 +1707,12 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get voiceSpeaking => 'Speaking';
+
+  @override
+  String get voiceActiveNotificationTitle => 'Голосовой чат Cortex активен';
+
+  @override
+  String get voiceActiveNotificationBody => 'Голосовой чат работает';
 
   @override
   String get voiceUnavailable => 'Microphone unavailable';

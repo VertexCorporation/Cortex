@@ -84,6 +84,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get messageHintShort => '물어보세요';
 
   @override
+  String get imagePromptHint => '원하는 이미지를 설명해 주세요';
+
+  @override
+  String get imagePromptHintShort => '이미지 설명';
+
+  @override
   String get messageCopied => '메시지가 클립보드에 복사되었습니다.';
 
   @override
@@ -1529,6 +1535,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get restorePurchases => '구매 복원';
 
   @override
+  String get restoringPurchases => '구매 복원 중…';
+
+  @override
   String annualTotalDescription(Object price) {
     return '$price/년, 연간 청구';
   }
@@ -1648,6 +1657,12 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get voiceSpeaking => 'Speaking';
+
+  @override
+  String get voiceActiveNotificationTitle => 'Cortex 음성 채팅이 활성화되어 있습니다';
+
+  @override
+  String get voiceActiveNotificationBody => '음성 채팅이 실행 중입니다';
 
   @override
   String get voiceUnavailable => 'Microphone unavailable';

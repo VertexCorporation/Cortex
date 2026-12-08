@@ -603,6 +603,8 @@ class InputFieldState extends State<InputField> with TickerProviderStateMixin {
     required bool isVoiceMode,
   }) {
     final inputProvider = context.read<InputProvider>();
+    final bool imagePromptMode =
+        inputProvider.featureMode == ChatInputMode.imageGeneration;
     // Dictation expands the capsule as well, so the speech transcript
     // lands in the roomy field instead of the compact pill.
     final bool isDictating = inputProvider.isVoiceRecording;
@@ -742,6 +744,12 @@ class InputFieldState extends State<InputField> with TickerProviderStateMixin {
                             controller: widget.controller,
                             focusNode: widget.textFieldFocusNode,
                             localizations: widget.localizations,
+                            featureHint: imagePromptMode
+                                ? widget.localizations.imagePromptHint
+                                : null,
+                            shortFeatureHint: imagePromptMode
+                                ? widget.localizations.imagePromptHintShort
+                                : null,
                             screenWidth: screenWidth,
                             isTablet: isTablet,
                             showHintText: true,

@@ -68,7 +68,7 @@ const Color voicePastelBlushPink = Color(0xFFF3C3D9);
 /// Only the server's explicit limit response ends daily voice access. The
 /// profile's usage snapshot can be stale after an entitlement refresh, so it
 /// must not block a paid user before a new server lease is requested.
-bool voiceAllowanceExhausted(VoiceService voice, UserProvider? user) {
+bool voiceAllowanceExhausted(VoiceService voice, [UserProvider? user]) {
   return voice.voiceLimitReached;
 }
 

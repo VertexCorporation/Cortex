@@ -84,6 +84,12 @@ class AppLocalizationsNl extends AppLocalizations {
   String get messageHintShort => 'Vraag';
 
   @override
+  String get imagePromptHint => 'Beschrijf de afbeelding die je wilt';
+
+  @override
+  String get imagePromptHintShort => 'Afbeelding beschrijven';
+
+  @override
   String get messageCopied => 'Bericht gekopieerd naar klembord.';
 
   @override
@@ -1576,6 +1582,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get restorePurchases => 'Aankopen herstellen';
 
   @override
+  String get restoringPurchases => 'Aankopen herstellen…';
+
+  @override
   String annualTotalDescription(Object price) {
     return '$price/jaar, jaarlijks gefactureerd';
   }
@@ -1699,6 +1708,12 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get voiceSpeaking => 'Speaking';
+
+  @override
+  String get voiceActiveNotificationTitle => 'Cortex-spraakchat is actief';
+
+  @override
+  String get voiceActiveNotificationBody => 'Spraakchat is bezig';
 
   @override
   String get voiceUnavailable => 'Microphone unavailable';

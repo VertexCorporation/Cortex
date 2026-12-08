@@ -84,6 +84,12 @@ class AppLocalizationsTr extends AppLocalizations {
   String get messageHintShort => 'Sor';
 
   @override
+  String get imagePromptHint => 'Nasıl bir görsel istediğinizi yazın';
+
+  @override
+  String get imagePromptHintShort => 'Görseli tarif edin';
+
+  @override
   String get messageCopied => 'Mesaj panoya kopyalandı.';
 
   @override
@@ -1563,6 +1569,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get restorePurchases => 'Satın Alımları Geri Yükle';
 
   @override
+  String get restoringPurchases => 'Satın alımlar geri yükleniyor…';
+
+  @override
   String annualTotalDescription(Object price) {
     return '$price/yıl, yıllık faturalandırılır';
   }
@@ -1686,6 +1695,12 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get voiceSpeaking => 'Konuşuyor';
+
+  @override
+  String get voiceActiveNotificationTitle => 'Cortex sesli sohbeti etkin';
+
+  @override
+  String get voiceActiveNotificationBody => 'Sesli sohbet devam ediyor';
 
   @override
   String get voiceUnavailable => 'Mikrofon kullanılamıyor';

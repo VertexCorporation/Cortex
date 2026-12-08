@@ -2,6 +2,7 @@ package com.vertex.cortex
 
 import android.annotation.SuppressLint
 import android.app.ActivityManager
+import android.app.ForegroundServiceStartNotAllowedException
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
@@ -141,6 +142,19 @@ class MainActivity : FlutterFragmentActivity() {
             when (call.method) {
                 "start" -> {
                     val intent = Intent(this, VoiceForegroundService::class.java)
+                    val notification = call.arguments as? Map<*, *>
+                    intent.putExtra(
+                        VoiceForegroundService.EXTRA_TITLE,
+                        notification?.get("title") as? String,
+                    )
+                    intent.putExtra(
+                        VoiceForegroundService.EXTRA_BODY,
+                        notification?.get("body") as? String,
+                    )
+                    intent.putExtra(
+                        VoiceForegroundService.EXTRA_STOP_LABEL,
+                        notification?.get("stop") as? String,
+                    )
                     try {
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                             startForegroundService(intent)
@@ -150,7 +164,19 @@ class MainActivity : FlutterFragmentActivity() {
                         result.success(null)
                     } catch (error: SecurityException) {
                         Log.e(TAG, "Could not start Voice foreground service", error)
+                        com.google.firebase.crashlytics.FirebaseCrashlytics.getInstance()
+                            .recordException(error)
                         result.error("VOICE_SERVICE_START_FAILED", "Permission denied", null)
+                    } catch (error: ForegroundServiceStartNotAllowedException) {
+                        Log.e(TAG, "Voice foreground service start is not allowed", error)
+                        com.google.firebase.crashlytics.FirebaseCrashlytics.getInstance()
+                            .recordException(error)
+                        result.error("VOICE_SERVICE_START_NOT_ALLOWED", "Voice service unavailable", null)
+                    } catch (error: IllegalStateException) {
+                        Log.e(TAG, "Voice foreground service start was rejected", error)
+                        com.google.firebase.crashlytics.FirebaseCrashlytics.getInstance()
+                            .recordException(error)
+                        result.error("VOICE_SERVICE_START_NOT_ALLOWED", "Voice service unavailable", null)
                     }
                 }
                 "stop" -> {

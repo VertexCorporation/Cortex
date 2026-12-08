@@ -5,11 +5,13 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.app.ForegroundServiceStartNotAllowedException
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import androidx.core.app.ServiceCompat
+import com.google.firebase.crashlytics.FirebaseCrashlytics
 
 /**
  * Keeps the already-running Flutter Voice session eligible to continue while
@@ -19,6 +21,9 @@ import androidx.core.app.ServiceCompat
 class VoiceForegroundService : Service() {
     companion object {
         const val ACTION_STOP = "com.vertex.cortex.voice.STOP"
+        const val EXTRA_TITLE = "notification_title"
+        const val EXTRA_BODY = "notification_body"
+        const val EXTRA_STOP_LABEL = "notification_stop_label"
         private const val CHANNEL_ID = "cortex_voice_active"
         private const val NOTIFICATION_ID = 4207
 
@@ -38,7 +43,11 @@ class VoiceForegroundService : Service() {
             return START_NOT_STICKY
         }
 
-        val notification = buildNotification()
+        val notification = buildNotification(
+            title = intent?.getStringExtra(EXTRA_TITLE) ?: "Cortex Voice active",
+            body = intent?.getStringExtra(EXTRA_BODY) ?: "Voice is listening in the background",
+            stopLabel = intent?.getStringExtra(EXTRA_STOP_LABEL) ?: "Stop",
+        )
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 ServiceCompat.startForeground(
@@ -54,12 +63,19 @@ class VoiceForegroundService : Service() {
             // A denied/revoked microphone permission must end this service
             // cleanly rather than crashing the whole Cortex process.
             android.util.Log.e("CortexVoiceService", "Cannot start microphone foreground service", error)
+            FirebaseCrashlytics.getInstance().recordException(error)
+            stopSelf(startId)
+            return START_NOT_STICKY
+        } catch (error: ForegroundServiceStartNotAllowedException) {
+            android.util.Log.e("CortexVoiceService", "Microphone foreground service start is not allowed", error)
+            FirebaseCrashlytics.getInstance().recordException(error)
             stopSelf(startId)
             return START_NOT_STICKY
         } catch (error: IllegalStateException) {
             // Android can reject foreground-service startup when the app is no
             // longer in an eligible state. Do not let it crash the app.
             android.util.Log.e("CortexVoiceService", "Foreground service start rejected", error)
+            FirebaseCrashlytics.getInstance().recordException(error)
             stopSelf(startId)
             return START_NOT_STICKY
         }
@@ -68,7 +84,7 @@ class VoiceForegroundService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
-    private fun buildNotification(): Notification {
+    private fun buildNotification(title: String, body: String, stopLabel: String): Notification {
         val openIntent = PendingIntent.getActivity(
             this,
             0,
@@ -88,12 +104,12 @@ class VoiceForegroundService : Service() {
 
         return Notification.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("Cortex Voice active")
-            .setContentText("Voice is listening in the background")
+            .setContentTitle(title)
+            .setContentText(body)
             .setContentIntent(openIntent)
             .setOngoing(true)
             .setCategory(Notification.CATEGORY_CALL)
-            .addAction(Notification.Action.Builder(null, "Stop", stopIntent).build())
+            .addAction(Notification.Action.Builder(null, stopLabel, stopIntent).build())
             .build()
     }
 

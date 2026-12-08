@@ -16,11 +16,12 @@ import 'package:cortex/axon/inbox/empty.dart';
 import 'package:cortex/axon/inbox/tile/view.dart';
 import 'package:cortex/axon/widgets/search.dart';
 import 'package:cortex/axon/inbox/logic/search_hit.dart';
+
 import '../../main.dart';
 
 import 'package:shimmer/shimmer.dart';
+
 import '../../app.dart';
-import '../../fog.dart';
 import '../../notifications/introvert.dart';
 
 class AxonConversationList extends StatefulWidget {
@@ -133,6 +134,10 @@ class _AxonConversationListState extends State<AxonConversationList> {
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
+    final notifications = Provider.of<IntrovertNotificationService>(
+      context,
+      listen: false,
+    );
     // Use context.select to only rebuild when isLoading changes.
     final bool isLoading = context.select<InboxViewModel, bool>(
       (vm) => vm.isLoading,
@@ -141,60 +146,44 @@ class _AxonConversationListState extends State<AxonConversationList> {
     final double horizontalPadding = widget.referenceWidth * 0.05;
     final bool showSkeletons = isLoading && _displayedIds.isEmpty;
 
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 200),
-      switchInCurve: Curves.easeOutCubic,
-      switchOutCurve: Curves.easeInCubic,
-      transitionBuilder: (Widget child, Animation<double> animation) {
-        return FadeTransition(
-          opacity: animation,
-          child: child,
-        );
-      },
-      layoutBuilder: (Widget? currentChild, List<Widget> previousChildren) {
-        return Stack(
-          alignment: Alignment.topCenter,
-          children: <Widget>[
-            ...previousChildren,
-            ?currentChild,
-          ],
-        );
-      },
-      child: showSkeletons
-          ? Shimmer.fromColors(
-              key: const ValueKey('loading_skeletons'),
-              baseColor: AppColors.secondaryColor,
-              highlightColor: AppColors.tertiaryColor.withValues(alpha: 0.1),
-              child: ListView.separated(
-                padding: EdgeInsets.fromLTRB(
-                  horizontalPadding * 0.5,
-                  0,
-                  horizontalPadding * 0.5,
-                  0,
+    if (showSkeletons) {
+      return SliverToBoxAdapter(
+        child: Shimmer.fromColors(
+          baseColor: AppColors.secondaryColor,
+          highlightColor: AppColors.tertiaryColor.withValues(alpha: 0.1),
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: horizontalPadding * 0.5),
+            child: Column(
+              children: List.generate(
+                8,
+                (_) => _SkeletonTilePlain(
+                  referenceWidth: widget.referenceWidth,
+                  screenHeight: widget.screenHeight,
                 ),
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: 8,
-                separatorBuilder: (context, index) => const SizedBox(height: 0),
-                itemBuilder: (context, index) {
-                  return _SkeletonTilePlain(
-                    referenceWidth: widget.referenceWidth,
-                    screenHeight: widget.screenHeight,
-                  );
-                },
               ),
-            )
-          : _buildListContent(
-              localizations,
-              context.read<InboxViewModel>(),
-              horizontalPadding,
             ),
+          ),
+        ),
+      );
+    }
+
+    return _buildListContent(
+      localizations,
+      context.read<InboxViewModel>(),
+      notifications,
+      horizontalPadding,
     );
   }
 
-  Widget _buildListContent(AppLocalizations localizations,
-      InboxViewModel inboxViewModel, double horizontalPadding) {
+  Widget _buildListContent(
+    AppLocalizations localizations,
+    InboxViewModel inboxViewModel,
+    IntrovertNotificationService notifications,
+    double horizontalPadding,
+  ) {
     final bool hasSearchText = widget.searchController.text.trim().isNotEmpty;
-    final bool isDeepSearch = widget.isSearchActive &&
+    final bool isDeepSearch =
+        widget.isSearchActive &&
         hasSearchText &&
         widget.searchController.text.trim().length >= 2;
 
@@ -208,114 +197,94 @@ class _AxonConversationListState extends State<AxonConversationList> {
     final bool showNoResults =
         widget.isSearchActive && hasSearchText && isEmpty;
 
-    return Stack(
-      key: const ValueKey('loaded_content'),
-      children: [
-        Positioned.fill(
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 150),
-            child: isEmpty
-                ? Center(
-                    key: ValueKey(showNoResults ? 'no_results' : 'empty'),
-                    child: showNoResults
-                        ? _buildNoResultsFound(context, localizations)
-                        : const EmptyStateView(isForStarred: false),
-                  )
-                : const SizedBox.shrink(key: ValueKey('not_empty')),
+    if (isEmpty) {
+      return SliverToBoxAdapter(
+        child: SizedBox(
+          width: double.infinity,
+          height: widget.screenHeight * 0.32,
+          child: Center(
+            child: showNoResults
+                ? _buildNoResultsFound(context, localizations)
+                : const EmptyStateView(isForStarred: false),
           ),
         ),
-        Positioned.fill(
-          child: ScrollFog(
-            key: const ValueKey('list'),
-            scrollController: widget.scrollController,
-            topFogHeight: 15,
-            bottomFogHeight: 30,
-            showTop: true,
-            showBottom: true,
-            child: isDeepSearch
-                ? ListView.builder(
-                    controller: widget.scrollController,
-                    padding: EdgeInsets.fromLTRB(
-                        horizontalPadding * 0.5, 0, horizontalPadding * 0.5, 0),
-                    itemCount: searchHits.length,
-                    itemBuilder: (context, index) {
-                      final hit = searchHits[index];
-                      return SearchHitTile(
-                        hit: hit,
-                        onTap: () {
-                          mainScreenKey.currentState?.closeAxon();
-                          final manager = inboxViewModel
-                              .conversationManagers[hit.conversationId];
-                          if (manager != null) {
-                            mainScreenKey.currentState
-                                ?.openConversation(manager);
-                          }
-                        },
-                      );
-                    },
-                  )
-                : ListView.builder(
-                    controller: widget.scrollController,
-                    addAutomaticKeepAlives: false,
-                    addRepaintBoundaries: true,
-                    padding: EdgeInsets.fromLTRB(
-                      horizontalPadding * 0.5,
-                      0,
-                      horizontalPadding * 0.5,
-                      0,
-                    ),
-                    itemCount: _displayedIds.length,
-                    itemBuilder: (context, index) {
-                      if (index >= _displayedIds.length) {
-                        return const SizedBox.shrink();
-                      }
-                      final id = _displayedIds[index];
-                      final manager = inboxViewModel.conversationManagers[id];
+      );
+    }
 
-                      if (manager == null) return const SizedBox.shrink();
-
-                      return AxonConversationTile(
-                        key: ValueKey(id),
-                        manager: manager,
-                        onDelete: () {
-                          inboxViewModel.deleteConversation(id);
-                          Provider.of<IntrovertNotificationService>(context,
-                                  listen: false)
-                              .showNotification(
-                            message: localizations.conversationDeleted,
-                            type: NotificationType.success,
-                            isAxonMode: true,
-                            axonWidth: widget.referenceWidth,
-                          );
-                        },
-                        onEdit: (newTitle) =>
-                            inboxViewModel.editConversation(id, newTitle),
-                        onTogglePin: () async {
-                          bool success =
-                              await inboxViewModel.togglePinStatus(id);
-                          if (!success) {
-                            if (!context.mounted) return;
-                            Provider.of<IntrovertNotificationService>(context,
-                                    listen: false)
-                                .showNotification(
-                              message: localizations.pinLimitReached,
-                              type: NotificationType.error,
-                              isAxonMode: true,
-                              axonWidth: widget.referenceWidth,
-                            );
-                          }
-                        },
-                      );
-                    },
-                  ),
-          ),
+    if (isDeepSearch) {
+      return SliverPadding(
+        padding: EdgeInsets.symmetric(horizontal: horizontalPadding * 0.5),
+        sliver: SliverList(
+          delegate: SliverChildBuilderDelegate((context, index) {
+            final hit = searchHits[index];
+            return SearchHitTile(
+              hit: hit,
+              onTap: () {
+                mainScreenKey.currentState?.closeAxon();
+                final manager =
+                    inboxViewModel.conversationManagers[hit.conversationId];
+                if (manager != null) {
+                  mainScreenKey.currentState?.openConversation(manager);
+                }
+              },
+            );
+          }, childCount: searchHits.length),
         ),
-      ],
+      );
+    }
+
+    return SliverPadding(
+      padding: EdgeInsets.symmetric(horizontal: horizontalPadding * 0.5),
+      sliver: SliverList(
+        delegate: SliverChildBuilderDelegate(
+          (context, index) {
+            final id = _displayedIds[index];
+            final manager = inboxViewModel.conversationManagers[id];
+            if (manager == null) return const SizedBox.shrink();
+
+            return AxonConversationTile(
+              key: ValueKey(id),
+              manager: manager,
+              onDelete: () {
+                inboxViewModel.deleteConversation(id);
+                Provider.of<IntrovertNotificationService>(
+                  context,
+                  listen: false,
+                ).showNotification(
+                  message: localizations.conversationDeleted,
+                  type: NotificationType.success,
+                  isAxonMode: true,
+                  axonWidth: widget.referenceWidth,
+                );
+              },
+              onEdit: (newTitle) =>
+                  inboxViewModel.editConversation(id, newTitle),
+              onTogglePin: () async {
+                final success = await inboxViewModel.togglePinStatus(id);
+                if (!success) {
+                  if (!mounted) return;
+                  notifications.showNotification(
+                    message: localizations.pinLimitReached,
+                    type: NotificationType.error,
+                    isAxonMode: true,
+                    axonWidth: widget.referenceWidth,
+                  );
+                }
+              },
+            );
+          },
+          childCount: _displayedIds.length,
+          addAutomaticKeepAlives: false,
+          addRepaintBoundaries: true,
+        ),
+      ),
     );
   }
 
   Widget _buildNoResultsFound(
-      BuildContext context, AppLocalizations localizations) {
+    BuildContext context,
+    AppLocalizations localizations,
+  ) {
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
 
     return AnimatedPadding(

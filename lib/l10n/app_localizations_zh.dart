@@ -84,6 +84,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get messageHintShort => '问';
 
   @override
+  String get imagePromptHint => '描述你想要的图像';
+
+  @override
+  String get imagePromptHintShort => '描述图像';
+
+  @override
   String get messageCopied => '消息已复制到剪贴板。';
 
   @override
@@ -1481,6 +1487,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get restorePurchases => '恢复购买';
 
   @override
+  String get restoringPurchases => '正在恢复购买…';
+
+  @override
   String annualTotalDescription(Object price) {
     return '$price/年，按年计费';
   }
@@ -1599,6 +1608,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get voiceSpeaking => 'Speaking';
+
+  @override
+  String get voiceActiveNotificationTitle => 'Cortex 语音聊天正在运行';
+
+  @override
+  String get voiceActiveNotificationBody => '语音聊天进行中';
 
   @override
   String get voiceUnavailable => 'Microphone unavailable';

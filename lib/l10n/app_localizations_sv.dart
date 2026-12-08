@@ -84,6 +84,12 @@ class AppLocalizationsSv extends AppLocalizations {
   String get messageHintShort => 'Fråga';
 
   @override
+  String get imagePromptHint => 'Beskriv bilden du vill ha';
+
+  @override
+  String get imagePromptHintShort => 'Beskriv bilden';
+
+  @override
   String get messageCopied => 'Meddelandet har kopierats till urklipp.';
 
   @override
@@ -1570,6 +1576,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get restorePurchases => 'Återställ inköp';
 
   @override
+  String get restoringPurchases => 'Återställer köp…';
+
+  @override
   String annualTotalDescription(Object price) {
     return '$price/år, faktureras årligen';
   }
@@ -1691,6 +1700,12 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get voiceSpeaking => 'Speaking';
+
+  @override
+  String get voiceActiveNotificationTitle => 'Cortex-röstsamtal är aktivt';
+
+  @override
+  String get voiceActiveNotificationBody => 'Röstsamtalet pågår';
 
   @override
   String get voiceUnavailable => 'Microphone unavailable';

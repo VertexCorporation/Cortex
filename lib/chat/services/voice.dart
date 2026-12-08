@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show Platform;
 import 'dart:math' as math;
 
 import 'package:cortex/chat/providers/conversation.dart';
@@ -9,6 +10,8 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
+import 'package:permission_handler/permission_handler.dart';
+import 'package:cortex/l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import 'package:cortex/chat/services/speech.dart';
 import 'package:cortex/chat/services/stt_remote.dart';
@@ -752,6 +755,28 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
     // -------------------------------------------------------------------------
     if (context != null && !_checkLimits(context)) return;
 
+    // Ask for the Android microphone permission before requesting a
+    // microphone foreground service. Starting that service without the
+    // runtime permission caused Android to terminate the process on some
+    // devices (reported in Crashlytics as VoiceForegroundService.onStart).
+    if (!kIsWeb && Platform.isAndroid) {
+      var microphone = await Permission.microphone.status;
+      if (!microphone.isGranted) {
+        microphone = await Permission.microphone.request();
+      }
+      if (!microphone.isGranted) {
+        lastEndReason = VoiceEndReason.error;
+        _updateState(VoiceState.failed);
+        return;
+      }
+      // The session can still capture if notification visibility was denied,
+      // but request it before starting the service so Android can show its
+      // persistent system notification whenever the user allows it.
+      if (!await Permission.notification.isGranted) {
+        await Permission.notification.request();
+      }
+    }
+
     _lastContext = context;
     _currentLocale = locale;
     _onFinalSentence = onFinalSentence;
@@ -810,6 +835,16 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
     final teardown = _sessionTeardown;
     if (teardown != null) await teardown;
     if (gen != _activeGeneration) return;
+    if (context != null && context.mounted) {
+      final localizations = AppLocalizations.of(context);
+      if (localizations != null) {
+        _backgroundService.setNotificationText(
+          title: localizations.voiceActiveNotificationTitle,
+          body: localizations.voiceActiveNotificationBody,
+          stopLabel: localizations.stop,
+        );
+      }
+    }
     await _backgroundService.start();
     if (gen != _activeGeneration) return;
     if (context != null && !context.mounted) {

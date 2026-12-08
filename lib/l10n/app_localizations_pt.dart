@@ -84,6 +84,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get messageHintShort => 'Pergunte';
 
   @override
+  String get imagePromptHint => 'Descreva a imagem que você quer';
+
+  @override
+  String get imagePromptHintShort => 'Descreva a imagem';
+
+  @override
   String get messageCopied => 'Mensagem copiada para a área de transferência.';
 
   @override
@@ -1574,6 +1580,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get restorePurchases => 'Restaurar compras';
 
   @override
+  String get restoringPurchases => 'Restaurando compras…';
+
+  @override
   String annualTotalDescription(Object price) {
     return '$price/ano, faturado anualmente';
   }
@@ -1698,6 +1707,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get voiceSpeaking => 'Speaking';
+
+  @override
+  String get voiceActiveNotificationTitle =>
+      'O chat de voz do Cortex está ativo';
+
+  @override
+  String get voiceActiveNotificationBody => 'O chat de voz está em andamento';
 
   @override
   String get voiceUnavailable => 'Microphone unavailable';

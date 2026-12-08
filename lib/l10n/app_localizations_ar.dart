@@ -84,6 +84,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get messageHintShort => 'اسأل';
 
   @override
+  String get imagePromptHint => 'اكتب وصف الصورة التي تريدها';
+
+  @override
+  String get imagePromptHintShort => 'وصف الصورة';
+
+  @override
   String get messageCopied => 'تم نسخ الرسالة إلى الحافظة.';
 
   @override
@@ -1553,6 +1559,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get restorePurchases => 'استعادة المشتريات';
 
   @override
+  String get restoringPurchases => 'جارٍ استعادة المشتريات…';
+
+  @override
   String annualTotalDescription(Object price) {
     return '$price/سنة، يتم دفعها سنويًا';
   }
@@ -1675,6 +1684,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get voiceSpeaking => 'Speaking';
+
+  @override
+  String get voiceActiveNotificationTitle => 'محادثة Cortex الصوتية نشطة';
+
+  @override
+  String get voiceActiveNotificationBody => 'المحادثة الصوتية مستمرة';
 
   @override
   String get voiceUnavailable => 'Microphone unavailable';
