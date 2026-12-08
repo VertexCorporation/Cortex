@@ -768,6 +768,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get requestFailed => 'Bir hata oluştu, lütfen tekrar deneyin.';
 
   @override
+  String get errorDetailsHint => 'Detayları görmek için dokunun.';
+
+  @override
   String get changeModel => 'Değiştir';
 
   @override
@@ -1560,17 +1563,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get restorePurchases => 'Satın Alımları Geri Yükle';
 
   @override
-  String get restoringPurchases => 'Satın alımlar kontrol ediliyor…';
-
-  @override
-  String get restorePurchasesSignInRequired =>
-      'Satın alımları geri yüklemek için önce Cortex hesabınıza giriş yapın.';
-
-  @override
-  String get restorePurchasesNoResults =>
-      'Bu mağaza hesabında geri yüklenecek bir satın alım bulunamadı.';
-
-  @override
   String annualTotalDescription(Object price) {
     return '$price/yıl, yıllık faturalandırılır';
   }
@@ -2332,9 +2324,8 @@ class AppLocalizationsTr extends AppLocalizations {
   String get examReminderAction => 'Hatırlat';
 
   @override
-  String get examReminderTaskTitle => 'Sınav notlarını tekrar et';
+  String get examReminderTaskTitle => 'Bunun için takip hatırlatması';
 
   @override
-  String get examReminderNotification =>
-      'Sınav notlarının üstünden geçmeye hazır mısın?';
+  String get examReminderNotification => 'Takip etme zamanı';
 }

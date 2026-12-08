@@ -4,7 +4,7 @@
 
 - `.github/workflows/flutter_build.yml`: Android CI Java 17'den Java 21'e çıkarıldı. Projenin `android/app/build.gradle` ve `android/llama/build.gradle.kts` dosyaları Java 21 hedefliyor.
 - Android imzalama: `CORTEX_JKS` ve `JKS_PASSWORD` birlikte yoksa **debug APK** üretilir; eksik / hatalı keystore durumunda anlaşılır hata verilir. Release APK ve AAB yalnızca geçerli anahtarla üretilir. JKS içindeki alias `ai` olmalı ve anahtar şifresi store şifresiyle aynı olmalı (mevcut proje beklentisi).
-- iOS imzalama: dört secret birlikte mevcutsa `.p12` ve `.mobileprovision` doğrulanır; profile'dan Team ID, bundle ID ve profil adı alınarak runner üzerindeki Xcode projesi uyarlanır; export plist güvenli biçimde oluşturulur. Hiç secret yoksa imzasız iOS uygulaması derlenir, **IPA üretilmiş gibi gösterilmez**. Secret'ların bir kısmı varsa sebebi açık bir hata üretilir.
+- iOS dağıtımında Runner ve iki widget kendi App Store profilleriyle imzalanır. CI, her profilin hedefini, ekibini ve ortak App Group yetkisini arşivleme öncesinde doğrular.
 - `ios/Podfile.lock` artık her çalıştırmada silinmiyor; CocoaPods kurulumu mevcut kilitli bağımlılıklarla yapılır.
 - Build logları hem Android hem iOS için `build-logs/` içinde dosyalanır; hata alsa bile Actions artifact'ı olarak yüklenir.
 - Native llama kaynak dosyaları için basit CI ön kontrolü eklendi. Mevcut uygulama mantığına, Flutter paket sürümlerine ve native C++/Swift kaynaklarına dokunulmadı.
@@ -29,6 +29,10 @@ iOS dağıtım için:
 - `APPLE_CERTIFICATE_P12_BASE64`: Apple Distribution `.p12` dosyasının base64 içeriği.
 - `APPLE_CERTIFICATE_PASS`: `.p12` şifresi.
 - `APPLE_PROVISIONING_PROFILE_BASE64`: `com.vertex.cortex` için App Store dağıtım `.mobileprovision` dosyasının base64 içeriği.
+- `APPLE_QUICK_CHAT_PROFILE_BASE64`: `com.vertex.cortex.CortexQuickChatSchemaHomeWidget` profili (base64).
+- `APPLE_TASKS_PROFILE_BASE64`: `com.vertex.cortex.CortexTasksSchemaHomeWidget` profili (base64).
+- Widget profillerinden biri veya ikisi eksikse CI ana uygulamayı widget içermeyen imzalı bir IPA olarak hazırlar. İki widget ile dağıtmak için Apple Developer'da üç App ID için de `group.com.vertex.cortex` grubunu etkinleştirip App Store Connect dağıtım profillerini aynı dağıtım sertifikasıyla yeniden oluştur.
+- TestFlight için `APP_STORE_CONNECT_KEY_ID` ve `APP_STORE_CONNECT_PRIVATE_KEY` kullanılır. Takım API anahtarında ayrıca `APP_STORE_CONNECT_ISSUER_ID` gerekir. Bireysel anahtarda issuer alanını boş bırak.
 - `KEYCHAIN_PASSWORD`: CI temporary keychain için güçlü, geçici depolanan parola.
 
 **Uyarı:** İmzalama anahtarlarını veya parolalarını sohbet içinde veya ZIP'e koyma. Yalnızca GitHub Secrets'a ekle.
@@ -36,7 +40,7 @@ iOS dağıtım için:
 ## Yeni build'i çalıştırma
 
 1. Düzeltilmiş projeyi ilgili GitHub repo dalına push et.
-2. **Actions → Flutter Build & Release → Run workflow**.
+2. **Actions → Flutter Build & Release → Run workflow**. Yalnızca iOS için `ios_only`, yalnızca Android için `android_only` seç. İkisi de boşsa iki platform çalışır.
 3. İş bittikten sonra **Artifacts** bölümündeki release dosyalarını veya hatada logları indir.
 
 Android sırf debug APK üretmişse bunu Play Store'a yükleyemezsin. iOS imzasız `.app` de gerçek kullanıcıya gönderilecek `.ipa` değildir. Distribütif yayın için secrets gereklidir.

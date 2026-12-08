@@ -768,6 +768,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get requestFailed => 'Došlo k chybě, zkuste to prosím znovu.';
 
   @override
+  String get errorDetailsHint => 'Klepnutím zobrazíte podrobnosti.';
+
+  @override
   String get changeModel => 'Změnit';
 
   @override
@@ -1563,17 +1566,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get restorePurchases => 'Obnovit nákupy';
 
   @override
-  String get restoringPurchases => 'Checking purchases…';
-
-  @override
-  String get restorePurchasesSignInRequired =>
-      'Sign in to Cortex before restoring purchases.';
-
-  @override
-  String get restorePurchasesNoResults =>
-      'No previous purchases were found for this store account.';
-
-  @override
   String annualTotalDescription(Object price) {
     return '$price/rok, účtováno ročně';
   }
@@ -2333,8 +2325,8 @@ class AppLocalizationsCs extends AppLocalizations {
   String get examReminderAction => 'Set reminder';
 
   @override
-  String get examReminderTaskTitle => 'Review exam notes';
+  String get examReminderTaskTitle => 'Follow up on this';
 
   @override
-  String get examReminderNotification => 'Ready to go over your exam notes?';
+  String get examReminderNotification => 'Time to follow up';
 }

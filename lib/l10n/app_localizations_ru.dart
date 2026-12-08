@@ -773,6 +773,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get requestFailed => 'Произошла ошибка, попробуйте еще раз.';
 
   @override
+  String get errorDetailsHint => 'Нажмите, чтобы увидеть подробности.';
+
+  @override
   String get changeModel => 'Изменить';
 
   @override
@@ -1572,17 +1575,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get restorePurchases => 'Восстановить покупки';
 
   @override
-  String get restoringPurchases => 'Checking purchases…';
-
-  @override
-  String get restorePurchasesSignInRequired =>
-      'Sign in to Cortex before restoring purchases.';
-
-  @override
-  String get restorePurchasesNoResults =>
-      'No previous purchases were found for this store account.';
-
-  @override
   String annualTotalDescription(Object price) {
     return '$price/год, оплата производится ежегодно';
   }
@@ -2347,8 +2339,8 @@ class AppLocalizationsRu extends AppLocalizations {
   String get examReminderAction => 'Set reminder';
 
   @override
-  String get examReminderTaskTitle => 'Review exam notes';
+  String get examReminderTaskTitle => 'Follow up on this';
 
   @override
-  String get examReminderNotification => 'Ready to go over your exam notes?';
+  String get examReminderNotification => 'Time to follow up';
 }

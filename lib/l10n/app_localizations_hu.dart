@@ -772,6 +772,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get requestFailed => 'Hiba történt. Kérjük, próbálja újra.';
 
   @override
+  String get errorDetailsHint => 'Koppintson a részletek megtekintéséhez.';
+
+  @override
   String get changeModel => 'Változás';
 
   @override
@@ -1567,17 +1570,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get restorePurchases => 'Vásárlások visszaállítása';
 
   @override
-  String get restoringPurchases => 'Checking purchases…';
-
-  @override
-  String get restorePurchasesSignInRequired =>
-      'Sign in to Cortex before restoring purchases.';
-
-  @override
-  String get restorePurchasesNoResults =>
-      'No previous purchases were found for this store account.';
-
-  @override
   String annualTotalDescription(Object price) {
     return '$price/év, évente számlázva';
   }
@@ -2341,8 +2333,8 @@ class AppLocalizationsHu extends AppLocalizations {
   String get examReminderAction => 'Set reminder';
 
   @override
-  String get examReminderTaskTitle => 'Review exam notes';
+  String get examReminderTaskTitle => 'Follow up on this';
 
   @override
-  String get examReminderNotification => 'Ready to go over your exam notes?';
+  String get examReminderNotification => 'Time to follow up';
 }

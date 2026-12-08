@@ -710,11 +710,9 @@
   "reportNotTrue": "Bu doğru değil",
   "reportSubmitted": "Rapor başarıyla gönderildi.",
   "requestFailed": "Bir hata oluştu, lütfen tekrar deneyin.",
+  "errorDetailsHint": "Detayları görmek için dokunun.",
   "resendCode": "Doğrulama e-postasını yeniden gönder",
   "restorePurchases": "Satın Alımları Geri Yükle",
-  "restoringPurchases": "Satın alımlar kontrol ediliyor…",
-  "restorePurchasesSignInRequired": "Satın alımları geri yüklemek için önce Cortex hesabınıza giriş yapın.",
-  "restorePurchasesNoResults": "Bu mağaza hesabında geri yüklenecek bir satın alım bulunamadı.",
   "resume": "Devam Et",
   "retry": "Tekrar Dene",
   "reviewEnjoyingAppTitle": "Cortex'i sevdin mi?",
@@ -966,6 +964,6 @@
   "taskReminderMayBeDelayed": "Hatırlatıcı kaydedildi. Kesin alarm izni kapalı olduğu için Android bildirimi geciktirebilir.",
   "examReminderSuggestion": "Bunun için sana bir hatırlatma kurayım mı?",
   "examReminderAction": "Hatırlat",
-  "examReminderTaskTitle": "Sınav notlarını tekrar et",
-  "examReminderNotification": "Sınav notlarının üstünden geçmeye hazır mısın?"
+  "examReminderTaskTitle": "Bunun için takip hatırlatması",
+  "examReminderNotification": "Takip etme zamanı"
 }

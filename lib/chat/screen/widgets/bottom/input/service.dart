@@ -1,5 +1,6 @@
 // lib/chat/screen/selected/widgets/input/service.dart
 
+import 'dart:convert';
 import 'dart:io';
 import 'package:cortex/chat/providers/input.dart';
 import 'package:cortex/chat/providers/session.dart';
@@ -8,13 +9,13 @@ import 'package:cortex/l10n/app_localizations.dart';
 import 'package:cortex/server/credits.dart';
 import 'package:cortex/server/subscription.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:path/path.dart' as p;
+import 'package:mime/mime.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:uuid/uuid.dart';
-import 'attachment_storage.dart';
 import '../panels/selection/sheet.dart';
 
 /// Service responsible for handling input actions:
@@ -27,15 +28,10 @@ class InputService {
   // --- Constants ---
   static const int _maxAttachmentCount = 9;
   static const int _maxFileSizeInBytes = 10 * 1024 * 1024; // 10 MB strict limit
-  static const List<String> _imageExtensions = [
-    'png', 'jpg', 'jpeg', 'webp', 'gif', 'bmp', 'heic', 'heif',
-  ];
 
   // Supported extensions for the file picker.
   // We exclude executables (.exe, .apk, .bat) to prevent binary/malware uploads.
   static const List<String> _allowedExtensions = [
-    // Images can also be attached from the file browser, not only Gallery.
-    ..._imageExtensions,
     // Documents
     'pdf',
     'doc',
@@ -91,17 +87,24 @@ class InputService {
         }
 
         if (pickedFiles.isEmpty) return;
-        if (!context.mounted) return;
 
         for (final pickedFile in pickedFiles) {
           if (!_canAddMoreAttachments(inputProvider)) break;
 
-          final File file = File(pickedFile.path);
-          // ImagePicker already tells us which picker was used. Do not infer
-          // this again from a temporary cache filename, which may have a
-          // generic or missing extension on some Android/iOS devices.
-          await _validateAndAddAttachment(context, inputProvider, file,
-              isImage: pickedImages, mimeType: pickedFile.mimeType);
+          // Web: dart:io File operations are unavailable in the browser, so
+          // the picked file is validated from bytes and stored as a `data:`
+          // URL path (Utils.processAttachment renders it as an image block).
+          if (kIsWeb) {
+            await _validateAndAddWebAttachment(inputProvider, pickedFile,
+                isImage: pickedImages);
+          } else {
+            final File file = File(pickedFile.path);
+            // ImagePicker already tells us which picker was used. Do not infer
+            // this again from a temporary cache filename, which may have a
+            // generic or missing extension on some Android/iOS devices.
+            await _validateAndAddAttachment(inputProvider, file,
+                isImage: pickedImages);
+          }
         }
 
         if (pickedImages && context.mounted) {
@@ -123,11 +126,17 @@ class InputService {
         }
 
         if (pickedFile == null) return;
-        if (!context.mounted) return;
 
-        final File file = File(pickedFile.path);
-        await _validateAndAddAttachment(context, inputProvider, file,
-            isImage: pickedImage, mimeType: pickedFile.mimeType);
+        // Web: dart:io operations are unavailable — validate from bytes and
+        // keep the attachment as a `data:` URL path (see the gallery branch).
+        if (kIsWeb) {
+          await _validateAndAddWebAttachment(inputProvider, pickedFile,
+              isImage: pickedImage);
+        } else {
+          final File file = File(pickedFile.path);
+          await _validateAndAddAttachment(inputProvider, file,
+              isImage: pickedImage);
+        }
         if (pickedImage && context.mounted) {
           _promoteSelectedSeriesForImage(context);
         }
@@ -136,7 +145,6 @@ class InputService {
       onSelectionComplete();
     } catch (e) {
       debugPrint("Error picking photo/video: $e");
-      if (context.mounted) _showAttachmentFailure(context);
     }
   }
 
@@ -165,7 +173,6 @@ class InputService {
       );
 
       if (result == null || result.files.isEmpty) return;
-      if (!context.mounted) return;
 
       // 3. Process each selected file
       for (final platformFile in result.files) {
@@ -174,14 +181,13 @@ class InputService {
 
         final File file = File(platformFile.path!);
         final String pathLower = file.path.toLowerCase();
-        final bool isImage = _imageExtensions
-            .any((ext) => pathLower.endsWith('.$ext'));
-        await _validateAndAddAttachment(context, inputProvider, file,
-            isImage: isImage);
+        final bool isImage = ['.png', '.jpg', '.jpeg', '.webp', '.gif',
+            '.bmp', '.heic', '.heif']
+            .any((ext) => pathLower.endsWith(ext));
+        await _validateAndAddAttachment(inputProvider, file, isImage: isImage);
       }
     } catch (e) {
       debugPrint("Error picking file: $e");
-      if (context.mounted) _showAttachmentFailure(context);
     }
   }
 
@@ -196,21 +202,45 @@ class InputService {
   }
 
   /// Validates file size and adds it to the provider if safe.
-  Future<void> _validateAndAddAttachment(
-      BuildContext context, InputProvider inputProvider, File file,
-      {required bool isImage, String? mimeType}) async {
+  /// Web implementation: reads the picked file's bytes (dart:io operations
+  /// are unavailable in the browser) and stores the attachment as a `data:`
+  /// URL path so the send pipeline (Utils.processAttachment) can render it
+  /// as a media block without touching dart:io.
+  Future<void> _validateAndAddWebAttachment(
+      InputProvider inputProvider, XFile pickedFile,
+      {required bool isImage}) async {
+    try {
+      final bytes = await pickedFile.readAsBytes();
+      if (bytes.lengthInBytes > _maxFileSizeInBytes) {
+        debugPrint(
+            "Web attachment rejected: Size (${bytes.lengthInBytes / 1024 / 1024} MB) exceeds limit.");
+        return;
+      }
+
+      final mimeType = lookupMimeType(pickedFile.name, headerBytes: bytes) ??
+          (isImage ? 'image/jpeg' : 'application/octet-stream');
+      final dataUrl = 'data:$mimeType;base64,${base64Encode(bytes)}';
+      final type = isImage || mimeType.startsWith('image/')
+          ? AttachmentType.image
+          : AttachmentType.document;
+
+      debugPrint(
+          "InputService: Web attachment validated (${bytes.lengthInBytes} bytes). Adding to provider.");
+      inputProvider.addAttachment(File(dataUrl), isImage: type == AttachmentType.image);
+    } catch (e) {
+      debugPrint("Error validating web attachment: $e");
+    }
+  }
+
+  /// Validates file size and adds it to the provider if safe.
+  Future<void> _validateAndAddAttachment(InputProvider inputProvider, File file,
+      {required bool isImage}) async {
     try {
       final int sizeInBytes = await file.length();
 
       if (sizeInBytes > _maxFileSizeInBytes) {
         debugPrint(
             "File rejected: Size (${sizeInBytes / 1024 / 1024} MB) exceeds limit.");
-        if (context.mounted) {
-          final l10n = AppLocalizations.of(context)!;
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(l10n.ragFileTooBig)),
-          );
-        }
         return;
       }
 
@@ -218,11 +248,7 @@ class InputService {
       // attachment and the chat history that references it have to survive
       // app restarts, so the file is copied into app Documents before it
       // becomes an attachment.
-      final durableFile = await _copyToDurableStorage(
-        file,
-        isImage: isImage,
-        mimeType: mimeType,
-      );
+      final durableFile = await _copyToDurableStorage(file);
 
       // Add to provider
       debugPrint(
@@ -230,45 +256,25 @@ class InputService {
       inputProvider.addAttachment(durableFile, isImage: isImage);
     } catch (e) {
       debugPrint("Error validating file: $e");
-      if (context.mounted) _showAttachmentFailure(context);
     }
-  }
-
-  void _showAttachmentFailure(BuildContext context) {
-    if (!context.mounted) return;
-    final l10n = AppLocalizations.of(context)!;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l10n.errorServer)),
-    );
   }
 
   /// Copies a freshly picked file from the volatile picker cache into
   /// `<appDocuments>/attachments/` so the path stored in the message stays
   /// valid across restarts. Falls back to the original path when the copy
   /// fails, so a valid pick is never lost to disk trouble.
-  Future<File> _copyToDurableStorage(
-    File source, {
-    required bool isImage,
-    String? mimeType,
-  }) async {
+  Future<File> _copyToDurableStorage(File source) async {
     try {
       final dir = await getApplicationDocumentsDirectory();
       final attachmentsDir = Directory('${dir.path}/attachments');
       if (!await attachmentsDir.exists()) {
         await attachmentsDir.create(recursive: true);
       }
-      final headerBytes = isImage && p.extension(source.path).isEmpty
-          ? await source.openRead(0, 32).fold<List<int>>(
-              <int>[],
-              (bytes, chunk) => bytes..addAll(chunk),
-            )
-          : null;
-      final ext = AttachmentStorage.extensionFor(
-        sourcePath: source.path,
-        isImage: isImage,
-        mimeType: mimeType,
-        headerBytes: headerBytes,
-      );
+      final int lastSlash = source.path.lastIndexOf('/');
+      final int lastDot = source.path.lastIndexOf('.');
+      final String ext = (lastDot > lastSlash && lastDot >= 0)
+          ? source.path.substring(lastDot)
+          : '';
       return await source
           .copy('${attachmentsDir.path}/${const Uuid().v4()}$ext');
     } catch (e) {

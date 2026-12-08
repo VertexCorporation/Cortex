@@ -29,51 +29,7 @@ class _TasksScreenState extends State<TasksScreen> {
   }
 
   Future<void> _load() async {
-    final notifications = context.read<ExtrovertNotificationService>();
-    var tasks = await _service.load();
-    try {
-      if (await notifications.canScheduleTaskReminderSilently()) {
-        final now = DateTime.now();
-        var changed = false;
-        final repaired = <CortexTask>[];
-        for (final task in tasks) {
-          final dueAt = task.dueAt;
-          if (!task.isDone &&
-              task.notificationId == null &&
-              dueAt != null &&
-              dueAt.isAfter(now)) {
-            final id = DateTime.now().microsecondsSinceEpoch & 0x7fffffff;
-            try {
-              await notifications.scheduleTaskReminder(
-                notificationId: id,
-                title: task.title,
-                scheduledAt: dueAt,
-              );
-              repaired.add(
-                CortexTask(
-                  id: task.id,
-                  title: task.title,
-                  dueAt: dueAt,
-                  notificationId: id,
-                  isDone: task.isDone,
-                ),
-              );
-              changed = true;
-              continue;
-            } catch (_) {
-              // Keep the saved task even if the OS refuses this reminder.
-            }
-          }
-          repaired.add(task);
-        }
-        if (changed) {
-          tasks = repaired;
-          await _service.save(tasks);
-        }
-      }
-    } catch (_) {
-      // Reminder repair is best-effort; displaying saved tasks must not fail.
-    }
+    final tasks = await _service.load();
     if (!mounted) return;
     setState(() {
       _tasks = tasks;
@@ -85,28 +41,185 @@ class _TasksScreenState extends State<TasksScreen> {
 
   Future<void> _addTask() async {
     final l10n = AppLocalizations.of(context)!;
-    final draft = await showDialog<_TaskDraft>(
+    final controller = TextEditingController();
+    DateTime? reminder;
+    final title = await showDialog<String>(
       context: context,
-      builder: (_) => const _TaskEditorDialog(),
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, refresh) {
+          final textColor = AppColors.primaryColor.inverted;
+          final accent = AppColors.senaryColor;
+          return Dialog(
+            backgroundColor: AppColors.secondaryColor,
+            elevation: 0,
+            insetPadding: const EdgeInsets.symmetric(
+              horizontal: 24,
+              vertical: 20,
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(CortexDesign.cardRadius),
+              side: BorderSide(color: AppColors.border.withValues(alpha: 0.7)),
+            ),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 440),
+              child: Padding(
+                padding: const EdgeInsets.all(22),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          width: 38,
+                          height: 38,
+                          decoration: BoxDecoration(
+                            color: accent.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Icon(
+                            Icons.checklist_rounded,
+                            color: accent,
+                            size: 21,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            l10n.taskNewTitle,
+                            style: TextStyle(
+                              fontFamily: 'Inter',
+                              fontSize: 19,
+                              fontWeight: FontWeight.w600,
+                              color: textColor,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                    TextField(
+                      controller: controller,
+                      autofocus: true,
+                      textCapitalization: TextCapitalization.sentences,
+                      textInputAction: TextInputAction.done,
+                      onSubmitted: (value) =>
+                          Navigator.pop(dialogContext, value),
+                      style: TextStyle(color: textColor, fontFamily: 'Inter'),
+                      decoration: InputDecoration(
+                        hintText: l10n.taskInputHint,
+                        filled: true,
+                        fillColor: AppColors.background,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 14,
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(
+                            CortexDesign.radius,
+                          ),
+                          borderSide: BorderSide(
+                            color: AppColors.border.withValues(alpha: 0.65),
+                          ),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(
+                            CortexDesign.radius,
+                          ),
+                          borderSide: BorderSide(color: accent, width: 1.4),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: TextButton.icon(
+                        style: TextButton.styleFrom(foregroundColor: accent),
+                        onPressed: () async {
+                          final now = DateTime.now();
+                          final date = await showDatePicker(
+                            context: dialogContext,
+                            initialDate: now,
+                            firstDate: now,
+                            lastDate: now.add(const Duration(days: 3650)),
+                          );
+                          if (date == null || !dialogContext.mounted) return;
+                          final time = await showTimePicker(
+                            context: dialogContext,
+                            initialTime: TimeOfDay.fromDateTime(now),
+                          );
+                          if (time == null) return;
+                          refresh(
+                            () => reminder = DateTime(
+                              date.year,
+                              date.month,
+                              date.day,
+                              time.hour,
+                              time.minute,
+                            ),
+                          );
+                        },
+                        icon: const Icon(
+                          Icons.notifications_outlined,
+                          size: 19,
+                        ),
+                        label: Text(
+                          reminder == null
+                              ? l10n.taskReminderAdd
+                              : '${MaterialLocalizations.of(context).formatShortDate(reminder!)} · ${TimeOfDay.fromDateTime(reminder!).format(context)}',
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(dialogContext),
+                          child: Text(l10n.cancel),
+                        ),
+                        const SizedBox(width: 8),
+                        FilledButton(
+                          style: FilledButton.styleFrom(
+                            backgroundColor: accent,
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(
+                                CortexDesign.radius,
+                              ),
+                            ),
+                          ),
+                          onPressed: () =>
+                              Navigator.pop(dialogContext, controller.text),
+                          child: Text(l10n.add),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
     );
-    final cleanTitle = draft?.title.trim() ?? '';
+    controller.dispose();
+    final cleanTitle = title?.trim() ?? '';
     if (cleanTitle.isEmpty || !mounted) return;
-    final reminder = draft?.reminder;
 
     int? notificationId;
     var reminderScheduled = false;
     var reminderMayBeDelayed = false;
-    if (reminder != null && reminder.isAfter(DateTime.now())) {
+    if (reminder != null && reminder!.isAfter(DateTime.now())) {
       final notifications = context.read<ExtrovertNotificationService>();
       final allowed = await notifications.requestTaskReminderPermission();
-      if (!mounted) return;
       if (allowed) {
         notificationId = DateTime.now().microsecondsSinceEpoch & 0x7fffffff;
         try {
           await notifications.scheduleTaskReminder(
             notificationId: notificationId,
             title: cleanTitle,
-            scheduledAt: reminder,
+            scheduledAt: reminder!,
           );
           reminderScheduled = true;
           reminderMayBeDelayed = !await notifications
@@ -409,98 +522,6 @@ class _TasksScreenState extends State<TasksScreen> {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _TaskDraft {
-  const _TaskDraft({required this.title, this.reminder});
-
-  final String title;
-  final DateTime? reminder;
-}
-
-/// Keeps the controller and picker context alive for the dialog route.
-class _TaskEditorDialog extends StatefulWidget {
-  const _TaskEditorDialog();
-
-  @override
-  State<_TaskEditorDialog> createState() => _TaskEditorDialogState();
-}
-
-class _TaskEditorDialogState extends State<_TaskEditorDialog> {
-  final _controller = TextEditingController();
-  DateTime? _reminder;
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  Future<void> _pickReminder() async {
-    if (!mounted) return;
-    final now = DateTime.now();
-    final date = await showDatePicker(
-      context: context,
-      initialDate: now,
-      firstDate: now,
-      lastDate: now.add(const Duration(days: 3650)),
-    );
-    if (date == null || !mounted) return;
-    final time = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay.fromDateTime(now),
-    );
-    if (time == null || !mounted) return;
-    setState(() {
-      _reminder = DateTime(
-        date.year,
-        date.month,
-        date.day,
-        time.hour,
-        time.minute,
-      );
-    });
-  }
-
-  void _submit() => Navigator.pop(
-    context,
-    _TaskDraft(title: _controller.text, reminder: _reminder),
-  );
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final reminderLabel = _reminder == null
-        ? l10n.taskReminderAdd
-        : '${MaterialLocalizations.of(context).formatShortDate(_reminder!)} ${TimeOfDay.fromDateTime(_reminder!).format(context)}';
-    return AlertDialog(
-      title: Text(l10n.taskNewTitle),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TextField(
-            controller: _controller,
-            autofocus: true,
-            textCapitalization: TextCapitalization.sentences,
-            decoration: InputDecoration(hintText: l10n.taskInputHint),
-            onSubmitted: (_) => _submit(),
-          ),
-          TextButton.icon(
-            onPressed: _pickReminder,
-            icon: const Icon(Icons.notifications_outlined),
-            label: Text(reminderLabel),
-          ),
-        ],
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text(l10n.cancel),
-        ),
-        FilledButton(onPressed: _submit, child: Text(l10n.add)),
-      ],
     );
   }
 }

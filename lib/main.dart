@@ -1,4 +1,4 @@
-// main.dart
+﻿// main.dart
 //
 // Entry point and global bootstrapping for Cortex.
 // - Initializes Firebase, Crashlytics, messaging, time zones, and orientation.
@@ -14,6 +14,7 @@ import 'dart:ui';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cortex/app.dart';
+import 'package:cortex/crash_report.dart';
 import 'package:cortex/device_orientation.dart';
 import 'package:cortex/screen.dart';
 import 'package:cortex/server/credits.dart';
@@ -28,7 +29,7 @@ import 'package:dio_smart_retry/dio_smart_retry.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_crashlytics/firebase_crashlytics.dart';
+import 'firebase_options.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -168,7 +169,11 @@ class AppBootstrap {
     SharedPreferences? prefs;
     try {
       await Future.wait([
-        Firebase.initializeApp().then((_) async {
+        // Web needs explicit options (no google-services/plist integration);
+        // io platforms resolve their app natively.
+        Firebase.initializeApp(
+          options: kIsWeb ? DefaultFirebaseOptions.web : null,
+        ).then((_) async {
           // Install providers before Firestore, auth, or callable traffic starts.
           // Activation configures the SDK; it does not wait for attestation.
           // Web/desktop do not have production Firebase configuration here.
@@ -200,7 +205,10 @@ class AppBootstrap {
             debugPrint("Firestore settings warning: $e");
           }
         }),
-        FlutterDownloader.initialize(debug: kDebugMode, ignoreSsl: true),
+        // Web: flutter_downloader has no web implementation and its stub
+        // initialize() throws UnimplementedError.
+        if (!kIsWeb)
+          FlutterDownloader.initialize(debug: kDebugMode, ignoreSsl: true),
         SharedPreferences.getInstance().then((p) => prefs = p),
         SystemChrome.setPreferredOrientations(
           preferredDeviceOrientations(logicalDisplaySize),
@@ -239,7 +247,7 @@ class AppBootstrap {
         return;
       }
 
-      FirebaseCrashlytics.instance.recordFlutterError(details);
+      reportFlutterError(details);
     };
 
     PlatformDispatcher.instance.onError = (error, stack) {
@@ -260,23 +268,36 @@ class AppBootstrap {
         return true;
       }
 
-      FirebaseCrashlytics.instance.recordError(error, stack, fatal: false);
+      reportError(error, stack);
       return true;
     };
 
     // 3. Register background message handler.
     FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
 
-    FlutterDownloader.registerCallback(downloadCallback);
+    // Web: flutter_downloader has no web implementation, so initialize() was
+    // skipped above and registerCallback would assert "plugin not
+    // initialized".
+    if (!kIsWeb) {
+      FlutterDownloader.registerCallback(downloadCallback);
+    }
 
     // 5. Bypass Auth Check for Splash/Onboarding.
     AppStatus initialStatus;
-    final initialUser = FirebaseAuth.instance.currentUser;
-    if (initialUser == null) {
-      initialStatus =
-          AppStatus.initializing; // Let AppInitializer attempt anonymous login
-    } else {
-      initialStatus = AppStatus.ready;
+    try {
+      final initialUser = FirebaseAuth.instance.currentUser;
+      if (initialUser == null) {
+        initialStatus =
+            AppStatus.initializing; // Let AppInitializer attempt anonymous login
+      } else {
+        initialStatus = AppStatus.ready;
+      }
+    } catch (e) {
+      // No resolvable default Firebase app (e.g. a web target without web
+      // options). Do not fail bootstrap here; the AppInitializer attempts
+      // anonymous login and falls back to the login screen when it cannot.
+      debugPrint('[AppBootstrap] Auth session unavailable: $e');
+      initialStatus = AppStatus.initializing;
     }
 
     // 6. Determine Theme.
@@ -330,12 +351,59 @@ class AppBootstrap {
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
 
+  // PERFORMANCE: a large number of unguarded debugPrint calls in hot paths
+  // ship console I/O in release builds, where it costs frame time (visible
+  // on web) with zero dev value. Silence them in release only — debug and
+  // profile keep full logging.
+  if (kReleaseMode) {
+    debugPrint = (String? message, {int? wrapWidth}) {};
+  }
+
+  // Web: sqflite runs through the ffi-web factory (IndexedDB-backed). Set it
+  // once before any database is opened; the rest of the sqflite code is
+  // unchanged (see the sqflite_common_ffi_web docs).
+  if (kIsWeb) {
+    databaseFactory = databaseFactoryFfiWeb;
+  }
+
   // PERFORMANCE: Highly restrictive image caching for 1GB RAM devices.
   // We limit the cache to 50 images or 30MB, whichever comes first, to prevent OOM errors.
   PaintingBinding.instance.imageCache.maximumSize = 50;
   PaintingBinding.instance.imageCache.maximumSizeBytes = 30 * 1024 * 1024;
+  _tuneImageCacheForDevice();
 
   runApp(const AppGatekeeper());
+}
+
+/// Relaxes the image cache on capable hardware so gallery/library browsing
+/// does not thrash the 50-entry/30MB ceiling (constant evictions + decodes
+/// are felt as scroll stutter). Runs after the safe defaults above, keeps
+/// the restrictive setting on low-RAM devices, and is best-effort: any
+/// channel failure leaves the defaults in place.
+Future<void> _tuneImageCacheForDevice() async {
+  int ramMB = kIsWeb ? 4096 : 1024;
+  if (!kIsWeb) {
+    try {
+      ramMB = await const MethodChannel('com.vertex.cortex/memory')
+              .invokeMethod<int>('getDeviceMemory') ??
+          1024;
+    } catch (_) {
+      // Channel unavailable (desktop/test): assume the safe low default.
+    }
+  }
+
+  final cache = PaintingBinding.instance.imageCache;
+  if (ramMB >= 6000) {
+    cache.maximumSize = 1000;
+    cache.maximumSizeBytes = 200 * 1024 * 1024;
+  } else if (ramMB >= 3000) {
+    cache.maximumSize = 500;
+    cache.maximumSizeBytes = 100 * 1024 * 1024;
+  } else if (ramMB >= 2000) {
+    cache.maximumSize = 200;
+    cache.maximumSizeBytes = 60 * 1024 * 1024;
+  }
+  // Below 2GB: keep the 1GB-device defaults set above.
 }
 
 /// Top-level widget responsible for:
@@ -979,3 +1047,4 @@ List<SingleChildWidget> _buildChatAndLibraryProviders(String initialModelId,
     ),
   ];
 }
+

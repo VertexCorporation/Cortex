@@ -5,12 +5,10 @@ import 'package:cortex/chat/providers/conversation.dart';
 import 'package:cortex/chat/providers/input.dart';
 import 'package:cortex/chat/providers/session.dart';
 
-import 'package:flutter/foundation.dart'
-    show defaultTargetPlatform, kIsWeb, TargetPlatform;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 import 'package:cortex/chat/services/speech.dart';
 import 'package:cortex/chat/services/stt_remote.dart';
@@ -384,7 +382,22 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
     final gen = _activeGeneration;
     if (gen == null) return;
 
-    // Native-fallback auto-stop (speech_to_text stops itself after
+    // 1. Barge-in sampling: the remote mic stays open while the assistant
+    //    speaks, and level updates flow through here into the detector.
+    //    The microphone is never muted during playback; the detector's
+    //    gates (sustained amplitude + confident, non-echo transcript)
+    //    decide what counts as the user talking over the audio.
+    if (_state == VoiceState.speaking && _speechService.isRemoteActive) {
+      _bargeIn.onLevel(_speechService.soundLevel);
+      if (_bargeIn.shouldBargeIn) {
+        _interruptForBargeIn(gen);
+        return;
+      }
+    } else {
+      _bargeIn.onLevel(0.0);
+    }
+
+    // 2. Native-fallback auto-stop (speech_to_text stops itself after
     //    silence): finalize the captured text if there is any, otherwise
     //    restart — the session continues, but a recognizer that keeps
     //    producing nothing must not tight-loop (bounded empty restarts).
@@ -739,43 +752,6 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
     // -------------------------------------------------------------------------
     if (context != null && !_checkLimits(context)) return;
 
-    // Android 14+ requires RECORD_AUDIO to be granted before a microphone
-    // foreground service is started. Request it before the native bridge calls
-    // startForegroundService; otherwise a fresh install can be killed by a
-    // SecurityException as soon as Voice is tapped.
-    if (context != null &&
-        !kIsWeb &&
-        defaultTargetPlatform == TargetPlatform.android) {
-      try {
-        final microphone = await Permission.microphone.request();
-        if (!microphone.isGranted) {
-          lastEndReason = VoiceEndReason.error;
-          _updateState(VoiceState.failed);
-          notifyListeners();
-          return;
-        }
-        final notifications = await Permission.notification.request();
-        if (!notifications.isGranted) {
-          // Android can keep a foreground service running without showing its
-          // ongoing notification in the drawer when this permission is off.
-          // Do not present Voice as ready when its promised background status
-          // cannot be shown to the user.
-          lastEndReason = VoiceEndReason.error;
-          _updateState(VoiceState.failed);
-          notifyListeners();
-          return;
-        }
-      } catch (error) {
-        debugPrint(
-          '[VoiceService] Microphone permission request failed: $error',
-        );
-        lastEndReason = VoiceEndReason.error;
-        _updateState(VoiceState.failed);
-        notifyListeners();
-        return;
-      }
-    }
-
     _lastContext = context;
     _currentLocale = locale;
     _onFinalSentence = onFinalSentence;
@@ -834,16 +810,8 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
     final teardown = _sessionTeardown;
     if (teardown != null) await teardown;
     if (gen != _activeGeneration) return;
-    final backgroundStarted = await _backgroundService.start();
+    await _backgroundService.start();
     if (gen != _activeGeneration) return;
-    if (context != null &&
-        !kIsWeb &&
-        defaultTargetPlatform == TargetPlatform.android &&
-        !backgroundStarted) {
-      debugPrint('[VoiceService] Android foreground voice service failed.');
-      await _endSession(gen, VoiceEndReason.error);
-      return;
-    }
     if (context != null && !context.mounted) {
       await stopSession();
       return;
@@ -865,9 +833,13 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
       return false;
     }
 
-    // Do not reject from a cached Firestore allowance here. Tier caps can
-    // change before an existing profile/cache is refreshed; the token-mint
-    // response is authoritative and reports the current server allowance.
+    // Do not block a new session from the locally cached allowance snapshot.
+    // The cache can lag behind a Play Store entitlement upgrade or a server
+    // settlement/refund, which made paid accounts appear to have exhausted
+    // their daily pool. Fulcrum checks the authoritative tier and usage before
+    // minting every STT lease and returns the explicit voice_daily_limit code
+    // only when the pool is truly empty. The cached values remain useful for
+    // display, but they are not an authorization decision.
 
     // Credits: generation-time charging stays authoritative in the send
     // pipeline (sendMessage charges the LLM turn exactly once); speech-layer
@@ -1116,9 +1088,7 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
     // the buffer never contains words of previously committed turns.
     final String textToSend = _turns.commit();
     VoiceTelemetry.mark('STT final received');
-    VoiceTelemetry.mark(
-      'STT final → chat request (${textToSend.length} chars)',
-    );
+    VoiceTelemetry.mark('STT final → chat request: "$textToSend"');
 
     // User speech is visible (breaks the flow loop temporarily; the user can
     // always intervene).

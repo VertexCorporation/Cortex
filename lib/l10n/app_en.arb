@@ -276,6 +276,7 @@
   "ocean": "Ocean",
   "scarletSnow": "Scarlet Snow",
   "requestFailed": "An error occurred, please try again.",
+  "errorDetailsHint": "Tap to see the details.",
   "changeModel": "Change",
   "edit": "Edit",
   "editingMessageInfo": "Editing this message will restart the conversation from here.",
@@ -614,9 +615,6 @@
   "guest": "Guest",
   "betterWithAnAccount": "This section is better with an account!",
   "restorePurchases": "Restore Purchases",
-  "restoringPurchases": "Checking purchases…",
-  "restorePurchasesSignInRequired": "Sign in to Cortex before restoring purchases.",
-  "restorePurchasesNoResults": "No previous purchases were found for this store account.",
   "annualTotalDescription": "{price}/year, billed annually",
   "@annualTotalDescription": {
     "placeholders": {
@@ -1073,6 +1071,6 @@
   "taskReminderMayBeDelayed": "Reminder saved. Android may delay it because exact alarm access is off.",
   "examReminderSuggestion": "Would you like a reminder to follow up on this?",
   "examReminderAction": "Set reminder",
-  "examReminderTaskTitle": "Review exam notes",
-  "examReminderNotification": "Ready to go over your exam notes?"
+  "examReminderTaskTitle": "Follow up on this",
+  "examReminderNotification": "Time to follow up"
 }

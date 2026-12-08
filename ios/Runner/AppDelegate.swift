@@ -4,7 +4,7 @@ import Flutter
 import flutter_downloader
 
 @main
-@objc class AppDelegate: FlutterAppDelegate {
+@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
     private var previousVoiceAudioConfiguration: (
         category: AVAudioSession.Category,
         mode: AVAudioSession.Mode,
@@ -12,19 +12,22 @@ import flutter_downloader
     )?
 
     override func application(
-    _ application: UIApplication,
-    didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
+        _ application: UIApplication,
+        didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
-
-        let controller : FlutterViewController = window?.rootViewController as! FlutterViewController
-
-        LlamaService.register(with: controller.pluginRegistry().registrar(forPlugin: "LlamaService")!)
-
         FlutterDownloaderPlugin.setPluginRegistrantCallback(registerPlugins)
+        return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+    }
+
+    func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
+        let registry = engineBridge.pluginRegistry
+        GeneratedPluginRegistrant.register(with: registry)
+        LlamaService.register(with: registry.registrar(forPlugin: "LlamaService")!)
+        let messenger = engineBridge.applicationRegistrar.messenger()
 
         // MEMORY CHANNEL
         let memoryChannel = FlutterMethodChannel(name: "com.vertex.cortex/memory",
-            binaryMessenger: controller.binaryMessenger)
+            binaryMessenger: messenger)
         memoryChannel.setMethodCallHandler { (call: FlutterMethodCall, result: @escaping FlutterResult) in
             if call.method == "getDeviceMemory" {
                 result(self.getTotalRAMInMB())
@@ -37,7 +40,7 @@ import flutter_downloader
 
         // STORAGE CHANNEL
         let storageChannel = FlutterMethodChannel(name: "com.vertex.cortex/storage",
-            binaryMessenger: controller.binaryMessenger)
+            binaryMessenger: messenger)
         storageChannel.setMethodCallHandler { (call: FlutterMethodCall, result: @escaping FlutterResult) in
             if call.method == "getFreeStorage" {
                 result(self.getFreeDiskSpaceInMB())
@@ -49,13 +52,11 @@ import flutter_downloader
         }
 
         let voiceAudioChannel = FlutterMethodChannel(name: "com.vertex.cortex/voice_audio",
-            binaryMessenger: controller.binaryMessenger)
+            binaryMessenger: messenger)
         voiceAudioChannel.setMethodCallHandler { [weak self] call, result in
             self?.handleVoiceAudio(call, result: result)
         }
 
-        GeneratedPluginRegistrant.register(with: self)
-        return super.application(application, didFinishLaunchingWithOptions: launchOptions)
     }
 
     private func handleVoiceAudio(_ call: FlutterMethodCall, result: FlutterResult) {

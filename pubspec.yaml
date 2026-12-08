@@ -3,7 +3,7 @@ description: "Core of Artificial Intelligence"
 
 publish_to: 'none'
 
-version: 8.8.9+890
+version: 8.9.0+899
 
 environment:
   sdk: '>=3.13.0 <4.0.0'
@@ -91,7 +91,6 @@ dependencies:
   webview_flutter: ^4.13.0
   flutter_local_notifications: ^19.4.2
   home_widget: ^0.10.0
-  sqflite_common_ffi_web: ^1.2.2
   play_install_referrer: ^0.5.0
   battery_plus: ^7.0.0
 
@@ -111,6 +110,7 @@ dependencies:
   audioplayers: ^6.6.0
   video_player: ^2.9.2
   record: ^7.1.1
+  sqflite_common_ffi_web: ^1.2.2
 
 dev_dependencies:
   flutter_test:
@@ -125,6 +125,9 @@ dev_dependencies:
 
 dependency_overrides:
   archive: ^3.6.1
+  # Keep iOS microphone startup resilient to AVAudioSession sample-rate changes.
+  record_ios:
+    path: vendor/record_ios
 
 flutter_launcher_icons:
   android: true
@@ -135,15 +138,15 @@ flutter_launcher_icons:
   image_path: "assets/cortexlogo.png"
 
 flutter_native_splash:
-  # —─────────── Global light-mode splash (required) ───────────—
+  # â€”â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Global light-mode splash (required) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â€”
   color: "#FFFFFF"              # Light-mode background
   image: assets/startup/black.png
 
-  # —────────────── Dark-mode splash overrides ───────────────—
+  # â€”â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Dark-mode splash overrides â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â€”
   color_dark: "#000000"         # Dark-mode background
   image_dark: assets/startup/white.png
 
-  # —────────── Android 12+ specific settings ─────────—
+  # â€”â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Android 12+ specific settings â”€â”€â”€â”€â”€â”€â”€â”€â”€â€”
   android_12:
     # Light-mode icon & window color
     image: assets/startup/android12-black.png

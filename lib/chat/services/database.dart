@@ -12,7 +12,7 @@ class DbHelper {
 
   Database? _db;
   Future<Database>? _openingDb;
-  static const int _latestVersion = 13; // Define the latest version here
+  static const int _latestVersion = 14; // Define the latest version here
 
   Future<Database> get db async {
     if (_db != null) return _db!;
@@ -22,6 +22,17 @@ class DbHelper {
   }
 
   Future<Database> _open() async {
+    if (kIsWeb) {
+      // Web: the ffi-web factory stores the database in IndexedDB. A bare
+      // relative path is required there (path_provider is unavailable).
+      _db = await openDatabase(
+        'chat.sqlite',
+        version: _latestVersion,
+        onCreate: _onCreate,
+        onUpgrade: _onUpgrade,
+      );
+      return _db!;
+    }
     final dir = await getApplicationDocumentsDirectory();
     final path = join(dir.path, 'chat.sqlite');
     _db = await openDatabase(
@@ -47,7 +58,8 @@ class DbHelper {
         isStarred       INTEGER DEFAULT 0,
         starredDate     INTEGER DEFAULT 0,
         lastMessageDate INTEGER DEFAULT 0,
-        isArchived      INTEGER DEFAULT 0
+        isArchived      INTEGER DEFAULT 0,
+        ownerUid        TEXT
       );
     ''');
     await d.execute('''
@@ -72,6 +84,14 @@ class DbHelper {
     await d.execute('''
       CREATE UNIQUE INDEX messages_conv_idx
       ON messages(conversationId, idx);
+    ''');
+    await d.execute('''
+      CREATE INDEX idx_messages_ts
+      ON messages(ts DESC);
+    ''');
+    await d.execute('''
+      CREATE INDEX idx_conversations_owner
+      ON conversations(ownerUid);
     ''');
     await d.execute('''
       CREATE TABLE recent_models (
@@ -231,6 +251,17 @@ class DbHelper {
           batch.execute(
             'ALTER TABLE messages ADD COLUMN flowParticipant TEXT;',
           );
+          break;
+        case 14:
+          batch.execute('ALTER TABLE conversations ADD COLUMN ownerUid TEXT;');
+          batch.execute('''
+            CREATE INDEX IF NOT EXISTS idx_messages_ts
+            ON messages(ts DESC);
+          ''');
+          batch.execute('''
+            CREATE INDEX IF NOT EXISTS idx_conversations_owner
+            ON conversations(ownerUid);
+          ''');
           break;
       }
     }

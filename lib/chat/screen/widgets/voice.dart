@@ -65,9 +65,12 @@ const Color voicePastelLavender = Color(0xFFC9B6F2);
 const Color voicePastelPowderBlue = Color(0xFFAEC8F5);
 const Color voicePastelBlushPink = Color(0xFFF3C3D9);
 
-/// Only a server refusal marks the daily pool exhausted. Cached user data can
-/// lag behind a newly deployed tier limit, so it must not block a fresh mint.
-bool voiceAllowanceExhausted(VoiceService voice) => voice.voiceLimitReached;
+/// Only the server's explicit limit response ends daily voice access. The
+/// profile's usage snapshot can be stale after an entitlement refresh, so it
+/// must not block a paid user before a new server lease is requested.
+bool voiceAllowanceExhausted(VoiceService voice, UserProvider? user) {
+  return voice.voiceLimitReached;
+}
 
 /// The plan the exhausted-allowance sheet pre-selects for this tier —
 /// always the NEXT one up: Free → Plus, Plus → Pro, Pro → Ultra. Ultra has
@@ -238,7 +241,7 @@ class _VoiceSessionOverlayState extends State<VoiceSessionOverlay>
     HapticFeedback.lightImpact();
     final voice = context.read<VoiceService>();
     final user = context.read<UserProvider?>();
-    if (voiceAllowanceExhausted(voice)) {
+    if (voiceAllowanceExhausted(voice, user)) {
       // Tier-correct routing: Free → Plus, Plus → Pro, Pro → Ultra. An
       // Ultra user is already at the top — openVoiceUpgrade no-ops and the
       // tap stays on the exhausted orb instead of re-selling their own
@@ -363,7 +366,7 @@ class _VoiceSessionOverlayState extends State<VoiceSessionOverlay>
       );
     }
 
-    if (voiceAllowanceExhausted(voiceService)) {
+    if (voiceAllowanceExhausted(voiceService, context.read<UserProvider?>())) {
       _orb.setPalette(
         primary: const Color(0xFFAB7BE3),
         secondary: const Color(0xFFC3A0ED),
@@ -552,12 +555,12 @@ class _VoiceStatusIndicator extends StatelessWidget {
         voiceLimitReached ? l10n.voiceDailyLimitReached : l10n.voiceUnavailable,
       VoiceState.idle => '',
     };
-    // Voice chrome follows Cortex's active theme exactly. The liquid orb can
-    // remain expressive, but controls/status never introduce a foreign accent
-    // color into the app's black/white surface language.
-    final foreground = AppColors.primaryColor.computeLuminance() > 0.5
-        ? const Color(0xFF2D2A26)
-        : const Color(0xFFE8E3DC);
+    // The voice capsule is deliberately pure Cortex monochrome in every
+    // theme: black glass, white content, neutral border. The liquid orb can
+    // remain expressive without making the controls look like a foreign UI.
+    const foreground = Color(0xFFF4F4F4);
+    const capsuleBackground = Color(0xFF090909);
+    const capsuleBorder = Color(0xFF2C2C2C);
 
     return Semantics(
       container: true,
@@ -572,9 +575,9 @@ class _VoiceStatusIndicator extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9),
           decoration: BoxDecoration(
-            color: AppColors.background.withValues(alpha: 0.97),
+            color: capsuleBackground.withValues(alpha: 0.97),
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: AppColors.border.withValues(alpha: 0.85)),
+            border: Border.all(color: capsuleBorder),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.10),

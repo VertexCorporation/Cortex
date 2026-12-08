@@ -993,6 +993,17 @@ class SendService {
           String? notice,
           Object? reason,
         }) async {
+          // A generation request must never silently become a text chat. Apart
+          // from confusing users, that fallback made failed image requests
+          // look like the model was refusing to create the image. Keep the
+          // provider error visible so the failed generation can be diagnosed.
+          if (generationTarget != null) {
+            throw reason ?? ApiException(
+              localizations.requestFailed,
+              code: 'MEDIA_GENERATION_FAILED',
+            );
+          }
+
           // An audio fallback may be TTS or sound effects. Preserve the
           // music contract and show the provider error rather than substitute.
           if (activeMode == ChatInputMode.musicGeneration) {
@@ -1474,11 +1485,8 @@ class SendService {
           // resumes the answer it gave to it). The partial answer itself is
           // appended manually below — it is marked `isThinking` for the UI and
           // therefore excluded from the provider history.
-          // New and regenerated user turns are appended explicitly below,
-          // together with their serialized attachments. Continuations instead
-          // keep the original user turn in history and append only the resume
-          // instruction, so its existing media is not sent twice.
-          includeLastUser: isContinue,
+          includeLastUser: !isContinue,
+          includePastConversationRecall: !isContinue,
           targetModelId: modelId,
           langCode: langCode,
           isCharacterModel: isCharacterModel,
@@ -1529,17 +1537,7 @@ class SendService {
     }
     for (var path in attachments) {
       final block = await Utils.processAttachment(path);
-      if (block == null) {
-        final isImage = await Utils.isImageAttachmentPath(path);
-        final extension = path.split('.').last.toLowerCase();
-        debugPrint(
-          '[Attachment] Serialization failed for .$extension (image=$isImage).',
-        );
-        throw ApiException(
-          isImage ? localizations.falErrorImageCorrupted : localizations.errorServer,
-          code: 'ATTACHMENT_PROCESSING_FAILED',
-        );
-      }
+      if (block == null) continue;
       // FIREWALL: inlined text files are untrusted as well.
       if (block["type"] == "text" &&
           block["text"] is String &&

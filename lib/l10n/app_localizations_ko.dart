@@ -761,6 +761,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get requestFailed => '오류가 발생했습니다. 다시 시도해주세요.';
 
   @override
+  String get errorDetailsHint => '탭하면 자세한 내용이 표시됩니다.';
+
+  @override
   String get changeModel => '변경';
 
   @override
@@ -1526,17 +1529,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get restorePurchases => '구매 복원';
 
   @override
-  String get restoringPurchases => 'Checking purchases…';
-
-  @override
-  String get restorePurchasesSignInRequired =>
-      'Sign in to Cortex before restoring purchases.';
-
-  @override
-  String get restorePurchasesNoResults =>
-      'No previous purchases were found for this store account.';
-
-  @override
   String annualTotalDescription(Object price) {
     return '$price/년, 연간 청구';
   }
@@ -2281,8 +2273,8 @@ class AppLocalizationsKo extends AppLocalizations {
   String get examReminderAction => 'Set reminder';
 
   @override
-  String get examReminderTaskTitle => 'Review exam notes';
+  String get examReminderTaskTitle => 'Follow up on this';
 
   @override
-  String get examReminderNotification => 'Ready to go over your exam notes?';
+  String get examReminderNotification => 'Time to follow up';
 }

@@ -780,6 +780,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get requestFailed => 'Une erreur est survenue, veuillez réessayer.';
 
   @override
+  String get errorDetailsHint => 'Appuyez pour afficher les détails.';
+
+  @override
   String get changeModel => 'Changer';
 
   @override
@@ -1582,17 +1585,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get restorePurchases => 'Restaurer les achats';
 
   @override
-  String get restoringPurchases => 'Checking purchases…';
-
-  @override
-  String get restorePurchasesSignInRequired =>
-      'Sign in to Cortex before restoring purchases.';
-
-  @override
-  String get restorePurchasesNoResults =>
-      'No previous purchases were found for this store account.';
-
-  @override
   String annualTotalDescription(Object price) {
     return '$price/an, facturé annuellement';
   }
@@ -2365,8 +2357,8 @@ class AppLocalizationsFr extends AppLocalizations {
   String get examReminderAction => 'Set reminder';
 
   @override
-  String get examReminderTaskTitle => 'Review exam notes';
+  String get examReminderTaskTitle => 'Follow up on this';
 
   @override
-  String get examReminderNotification => 'Ready to go over your exam notes?';
+  String get examReminderNotification => 'Time to follow up';
 }

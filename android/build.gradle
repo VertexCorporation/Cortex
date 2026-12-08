@@ -27,7 +27,7 @@ subprojects {
                     details.useVersion "1.9.3"
                 }
                 if (details.requested.group == 'androidx.core' &&
-                        details.requested.name == 'core-ktx') {
+                        details.requested.name in ['core', 'core-ktx']) {
                     details.useVersion "1.15.0"
                 }
                 if (details.requested.group == 'androidx.browser') {
