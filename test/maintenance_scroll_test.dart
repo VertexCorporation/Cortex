@@ -19,7 +19,9 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -230));
+    final scroll = tester.state<ScrollableState>(find.byType(Scrollable));
+    expect(scroll.position.maxScrollExtent, greaterThan(0));
+    await tester.scrollUntilVisible(find.byType(TextButton), 100);
     await tester.pumpAndSettle();
     expect(
       find.text('Im Offline-Modus fortfahren').hitTestable(),
