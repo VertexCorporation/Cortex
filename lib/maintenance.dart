@@ -30,7 +30,7 @@ Future<bool> checkMaintenanceMode() async {
 /// This screen's architecture is built on a `Stack` layout to ensure a
 /// robust and visually stable presentation, perfectly consistent with other
 /// blocking screens like the 'Update Required' page. This approach guarantees
-/// a non-scrollable screen with a fixed background image.
+/// a fixed background image while the foreground can scroll.
 ///
 /// Key Architectural Features:
 /// 1.  **Stack-Based Layout:** The foundation is a `Stack`, which layers the
@@ -108,7 +108,14 @@ class _MaintenanceScreenState extends State<MaintenanceScreen>
                 opacity: _fadeAnimation,
                 child: SlideTransition(
                   position: _slideAnimation,
-                  child: _buildContentColumn(context, constraints),
+                  child: CustomScrollView(
+                    slivers: [
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: _buildContentColumn(context, constraints),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ],
