@@ -46,11 +46,11 @@ class FeaturesSheetButton extends StatelessWidget {
     final double borderRadius = isTablet ? 16.0 : 14.0;
 
     final double iconContainerSize =
-        isTablet ? screenWidth * 0.08 : screenWidth * 0.09; // reduced
+        isTablet ? 44.0 : screenWidth * 0.09; // reduced
     final double titleSize =
-        isTablet ? screenWidth * 0.026 : screenWidth * 0.035; // reduced
+        isTablet ? 16.0 : screenWidth * 0.035; // reduced
     final double descSize =
-        isTablet ? screenWidth * 0.02 : screenWidth * 0.03; // reduced
+        isTablet ? 13.0 : screenWidth * 0.03; // reduced
 
     // --- COLOR ANIMATION LOGIC ---
     // Normal:   Bg = Background, Text = Inverted

@@ -363,6 +363,7 @@
   "noConversationsToDelete": "You have no conversations to delete.",
   "reportSubmitted": "Report submitted successfully",
   "verificationDelayed": "Your purchase is confirmed. There is a slight delay in updating your account, it will appear shortly.",
+  "modelMaintenance": "Maintenance",
   "maintenanceTitle": "Under Maintenance",
   "maintenanceMessage": "Cortex is temporarily offline while we roll out some important updates. Access to the app will be restored shortly.\n\nThank you for your patience as we improve your experience.",
   "errorPromptFlagged": "Your message was detected as inappropriate and could not be sent.",

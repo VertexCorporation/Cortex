@@ -31,6 +31,10 @@ abstract final class CortexDesign {
   static const double pageWidth = 1120;
   static const Duration motion = Duration(milliseconds: 200);
 
+  // Use for phone-relative visual dimensions only, never for viewport layout.
+  static double visualWidth(double width) => width >= 600 ? 420 : width;
+  static double modelSheetWidth(double width) => width.clamp(0.0, 720.0);
+
   static double gutter(double width) => (width * .04).clamp(16.0, 32.0);
   static double drawerWidth(double width) => width < 600 ? width : 380;
   static double readingInset(double width) =>

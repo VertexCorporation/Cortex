@@ -103,32 +103,32 @@ class _DeleteAllConversationsDialogState
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Padding(
-                    padding: EdgeInsets.all(screenWidth * 0.05),
+                    padding: EdgeInsets.all(CortexDesign.visualWidth(screenWidth) * 0.05),
                     child: Column(
                       children: [
                         Text(
                             appLocalizations.deleteAllConversationsConfirmTitle,
                             style: TextStyle(
-                                fontSize: screenWidth * 0.045,
+                                fontSize: CortexDesign.visualWidth(screenWidth) * 0.045,
                                 fontWeight: FontWeight.bold,
                                 color: AppColors.primaryColor.inverted),
                             textAlign: TextAlign.center),
-                        SizedBox(height: screenWidth * 0.03),
+                        SizedBox(height: CortexDesign.visualWidth(screenWidth) * 0.03),
                         Text(
                             appLocalizations
                                 .deleteAllConversationsConfirmMessage,
                             style: TextStyle(
                                 color: AppColors.quinaryColor,
-                                fontSize: screenWidth * 0.035),
+                                fontSize: CortexDesign.visualWidth(screenWidth) * 0.035),
                             textAlign: TextAlign.center),
-                        SizedBox(height: screenWidth * 0.05),
+                        SizedBox(height: CortexDesign.visualWidth(screenWidth) * 0.05),
                         ShakeWidget(
                           controller: _shakeController,
                           child: TextField(
                             controller: _confirmController,
                             style: TextStyle(
                                 color: AppColors.primaryColor.inverted,
-                                fontSize: screenWidth * 0.04),
+                                fontSize: CortexDesign.visualWidth(screenWidth) * 0.04),
                             decoration: InputDecoration(
                               labelText: appLocalizations.confirmWord,
                               labelStyle: TextStyle(
@@ -149,11 +149,11 @@ class _DeleteAllConversationsDialogState
                           child: _confirmError != null
                               ? Padding(
                                   padding:
-                                      EdgeInsets.only(top: screenWidth * 0.02),
+                                      EdgeInsets.only(top: CortexDesign.visualWidth(screenWidth) * 0.02),
                                   child: Text(_confirmError!,
                                       style: TextStyle(
                                           color: Colors.red,
-                                          fontSize: screenWidth * 0.03),
+                                          fontSize: CortexDesign.visualWidth(screenWidth) * 0.03),
                                       key: ValueKey(_confirmError)))
                               : const SizedBox.shrink(
                                   key: ValueKey("emptyConfirmError")),
@@ -181,7 +181,7 @@ class _DeleteAllConversationsDialogState
                                     child: Container(
                                         alignment: Alignment.center,
                                         padding: EdgeInsets.symmetric(
-                                            vertical: screenWidth * 0.04),
+                                            vertical: CortexDesign.visualWidth(screenWidth) * 0.04),
                                         child: Text(appLocalizations.cancel,
                                             style: TextStyle(
                                                 color: AppColors.senaryColor,
@@ -206,7 +206,7 @@ class _DeleteAllConversationsDialogState
                                     child: Container(
                                         alignment: Alignment.center,
                                         padding: EdgeInsets.symmetric(
-                                            vertical: screenWidth * 0.04),
+                                            vertical: CortexDesign.visualWidth(screenWidth) * 0.04),
                                         child: Text(appLocalizations.deleteAll,
                                             style: TextStyle(
                                                 color: Colors.red,
@@ -297,29 +297,29 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog>
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Padding(
-                        padding: EdgeInsets.all(screenWidth * 0.05),
+                        padding: EdgeInsets.all(CortexDesign.visualWidth(screenWidth) * 0.05),
                         child: Column(
                           children: [
                             Text(appLocalizations.deleteAccount,
                                 style: TextStyle(
-                                    fontSize: screenWidth * 0.045,
+                                    fontSize: CortexDesign.visualWidth(screenWidth) * 0.045,
                                     fontWeight: FontWeight.bold,
                                     color: AppColors.primaryColor.inverted),
                                 textAlign: TextAlign.center),
-                            SizedBox(height: screenWidth * 0.03),
+                            SizedBox(height: CortexDesign.visualWidth(screenWidth) * 0.03),
                             Text(appLocalizations.confirmDeleteAccount,
                                 style: TextStyle(
                                     color: AppColors.quinaryColor,
-                                    fontSize: screenWidth * 0.035),
+                                    fontSize: CortexDesign.visualWidth(screenWidth) * 0.035),
                                 textAlign: TextAlign.center),
-                            SizedBox(height: screenWidth * 0.05),
+                            SizedBox(height: CortexDesign.visualWidth(screenWidth) * 0.05),
                             ShakeWidget(
                               controller: _shakeController,
                               child: TextField(
                                 controller: _confirmController,
                                 style: TextStyle(
                                     color: AppColors.primaryColor.inverted,
-                                    fontSize: screenWidth * 0.04),
+                                    fontSize: CortexDesign.visualWidth(screenWidth) * 0.04),
                                 decoration: InputDecoration(
                                   labelText: appLocalizations.confirmWord,
                                   labelStyle: TextStyle(
@@ -347,7 +347,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog>
                                       child: Text(_confirmError!,
                                           style: TextStyle(
                                               color: Colors.red,
-                                              fontSize: screenWidth * 0.03),
+                                              fontSize: CortexDesign.visualWidth(screenWidth) * 0.03),
                                           key: ValueKey(_confirmError)))
                                   : const SizedBox.shrink(
                                       key: ValueKey("emptyConfirmError")),
@@ -379,7 +379,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog>
                                         child: Container(
                                             alignment: Alignment.center,
                                             padding: EdgeInsets.symmetric(
-                                                vertical: screenWidth * 0.04),
+                                                vertical: CortexDesign.visualWidth(screenWidth) * 0.04),
                                             child: Text(appLocalizations.cancel,
                                                 style: TextStyle(
                                                     color:
@@ -407,11 +407,11 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog>
                                   child: Container(
                                     alignment: Alignment.center,
                                     padding: EdgeInsets.symmetric(
-                                        vertical: screenWidth * 0.04),
+                                        vertical: CortexDesign.visualWidth(screenWidth) * 0.04),
                                     child: isDeleting
                                         ? SizedBox(
-                                            width: screenWidth * 0.05,
-                                            height: screenWidth * 0.05,
+                                            width: CortexDesign.visualWidth(screenWidth) * 0.05,
+                                            height: CortexDesign.visualWidth(screenWidth) * 0.05,
                                             child: CircularProgressIndicator(
                                                 strokeWidth: 2.0,
                                                 color: AppColors
@@ -419,7 +419,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog>
                                         : Text(appLocalizations.delete,
                                             style: TextStyle(
                                                 color: Colors.red,
-                                                fontSize: screenWidth * 0.04)),
+                                                fontSize: CortexDesign.visualWidth(screenWidth) * 0.04)),
                                   ),
                                 ),
                               ),
@@ -495,7 +495,7 @@ class DeleteSection extends StatelessWidget {
     final screenWidth = MediaQuery.of(context).size.width;
     return Container(
       padding: EdgeInsets.symmetric(
-          horizontal: screenWidth * 0.03, vertical: screenWidth * 0.03),
+          horizontal: CortexDesign.visualWidth(screenWidth) * 0.03, vertical: CortexDesign.visualWidth(screenWidth) * 0.03),
       decoration: BoxDecoration(
         color: AppColors.septenaryColor.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(10.0),
@@ -512,12 +512,12 @@ class DeleteSection extends StatelessWidget {
             width: CortexDesign.icon,
             height: CortexDesign.icon,
           ),
-          SizedBox(width: screenWidth * 0.025),
+          SizedBox(width: CortexDesign.visualWidth(screenWidth) * 0.025),
           Expanded(
             child: Text(
               appLocalizations.deleteAllConversationsDisabledInfo,
               style: TextStyle(
-                  color: AppColors.quinaryColor, fontSize: screenWidth * 0.035),
+                  color: AppColors.quinaryColor, fontSize: CortexDesign.visualWidth(screenWidth) * 0.035),
               textAlign: TextAlign.start,
             ),
           ),
@@ -545,14 +545,14 @@ class DeleteSection extends StatelessWidget {
           appLocalizations.delete,
           style: TextStyle(
               color: AppColors.primaryColor.inverted,
-              fontSize: screenWidth * 0.05,
+              fontSize: CortexDesign.visualWidth(screenWidth) * 0.05,
               fontWeight: FontWeight.w600),
         ),
         SizedBox(height: screenHeight * 0.01),
         Text(
           appLocalizations.deleteDescription,
           style: TextStyle(
-              color: AppColors.quinaryColor, fontSize: screenWidth * 0.035),
+              color: AppColors.quinaryColor, fontSize: CortexDesign.visualWidth(screenWidth) * 0.035),
         ),
         SizedBox(height: screenHeight * 0.02),
         if (isFromActiveChat)

@@ -37,14 +37,14 @@ class ModelHeader extends StatelessWidget {
             child: Container(
               clipBehavior: Clip.antiAlias,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(screenWidth * 0.04),
+                borderRadius: BorderRadius.circular(CortexDesign.visualWidth(screenWidth) * 0.04),
                 color: AppColors.secondaryColor,
               ),
               child: _buildImage(provider.displayImagePath),
             ),
           ),
         ),
-        SizedBox(width: screenWidth * 0.05),
+        SizedBox(width: CortexDesign.visualWidth(screenWidth) * 0.05),
         Expanded(
           flex: 5,
           child: Column(
@@ -54,19 +54,19 @@ class ModelHeader extends StatelessWidget {
                 provider.displayTitle,
                 style: TextStyle(
                   color: AppColors.primaryColor.inverted,
-                  fontSize: screenWidth * 0.06,
+                  fontSize: CortexDesign.visualWidth(screenWidth) * 0.06,
                   fontWeight: FontWeight.bold,
                 ),
               ),
-              SizedBox(height: screenWidth * 0.01),
+              SizedBox(height: CortexDesign.visualWidth(screenWidth) * 0.01),
               Text(
                 provider.displayProducer,
                 style: TextStyle(
                   color: AppColors.quinaryColor,
-                  fontSize: screenWidth * 0.04,
+                  fontSize: CortexDesign.visualWidth(screenWidth) * 0.04,
                 ),
               ),
-              SizedBox(height: screenWidth * 0.02),
+              SizedBox(height: CortexDesign.visualWidth(screenWidth) * 0.02),
               AnimatedSwitcher(
                 duration: const Duration(milliseconds: 300),
                 transitionBuilder: (child, animation) =>
@@ -83,7 +83,7 @@ class ModelHeader extends StatelessWidget {
                             : localizations.notAvailable,
                         iconPath: 'assets/icons/storage.svg',
                       ),
-                      SizedBox(height: screenWidth * 0.02),
+                      SizedBox(height: CortexDesign.visualWidth(screenWidth) * 0.02),
                       _InfoRow(
                         label: localizations.ram,
                         value: capabilitiesSource.ram != null
@@ -97,7 +97,7 @@ class ModelHeader extends StatelessWidget {
                         value: provider.displayModality,
                         iconPath: 'assets/icons/transition.svg',
                       ),
-                      SizedBox(height: screenWidth * 0.02),
+                      SizedBox(height: CortexDesign.visualWidth(screenWidth) * 0.02),
                       _InfoRow(
                         label: localizations.context,
                         value: provider.displayContext,
@@ -204,13 +204,13 @@ class _InfoRow extends StatelessWidget {
           colorFilter:
               ColorFilter.mode(AppColors.quinaryColor, BlendMode.srcIn),
         ),
-        SizedBox(width: screenWidth * 0.02),
+        SizedBox(width: CortexDesign.visualWidth(screenWidth) * 0.02),
         Expanded(
           child: Text(
             '$label: $value',
             style: TextStyle(
               color: AppColors.quinaryColor,
-              fontSize: screenWidth * 0.04,
+              fontSize: CortexDesign.visualWidth(screenWidth) * 0.04,
             ),
             overflow: TextOverflow.ellipsis,
             maxLines: 1,

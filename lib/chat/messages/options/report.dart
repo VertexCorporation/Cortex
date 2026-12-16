@@ -220,7 +220,7 @@ class _ReportDialogState extends State<ReportDialog>
 
     // --- DYNAMIC SCALING ---
     final double screenWidth = MediaQuery.sizeOf(context).width;
-    final double scale = screenWidth / 400.0; // Reference width of 400
+    final double scale = screenWidth >= 600 ? 1.05 : screenWidth / 400.0; // Reference width of 400
 
     return FadeTransition(
       opacity: _fadeAnimation,

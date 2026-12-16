@@ -104,8 +104,11 @@ class _ModelCategorySectionState extends State<ModelCategorySection> {
     }
   }
 
-  double _calculateHeight(double screenWidth) {
+  double _calculateHeight(double screenWidth, int visibleCount) {
     final modelMaps = widget.models.map((e) => e.toMap()).toList();
+    if (MediaQuery.sizeOf(context).width >= 600) {
+      return visibleCount.clamp(0, 3) * 94.0;
+    }
     return ModelsBackendUtils.calculateCategoryHeight(modelMaps, screenWidth);
   }
 
@@ -304,11 +307,12 @@ class _ModelCategorySectionState extends State<ModelCategorySection> {
       }).toList();
     }
 
-    final double screenWidth = MediaQuery.of(context).size.width;
+    final viewport = MediaQuery.sizeOf(context).width;
+    final screenWidth = CortexDesign.visualWidth(viewport);
     const double horizontalPaddingRatio = 0.04;
     final double sectionHPad = screenWidth * horizontalPaddingRatio;
 
-    final double availableWidth = screenWidth - 2 * sectionHPad;
+    final double availableWidth = viewport.clamp(0.0, CortexDesign.readingWidth) - 2 * sectionHPad;
     final double pageWidth = availableWidth * 0.98;
     final double sideInset = (availableWidth - pageWidth) / 2;
     final double trackShift = sideInset * 2;
@@ -328,7 +332,7 @@ class _ModelCategorySectionState extends State<ModelCategorySection> {
           children: [
             // Ana içerik
             SizedBox(
-              height: _calculateHeight(screenWidth),
+              height: _calculateHeight(screenWidth, filteredModels.length),
               child: NotificationListener<ScrollNotification>(
                 onNotification: (notification) {
                   if (notification is OverscrollNotification) {
@@ -357,7 +361,7 @@ class _ModelCategorySectionState extends State<ModelCategorySection> {
                       child: Transform.translate(
                         offset: Offset(-trackShift, 0),
                         child: PageView(
-                          clipBehavior: Clip.none,
+                          clipBehavior: viewport >= 600 ? Clip.hardEdge : Clip.none,
                           controller: _pageController,
                           padEnds: true,
                           physics: const ClampingScrollPhysics(),
@@ -395,7 +399,7 @@ class _ModelCategorySectionState extends State<ModelCategorySection> {
               1.0 + (animationProgress * (maxTargetScale - 1.0));
           final double headerApproxHeight = screenWidth * 0.08;
           final double contentOriginalHeight =
-              _calculateHeight(screenWidth) + headerApproxHeight;
+              _calculateHeight(screenWidth, filteredModels.length) + headerApproxHeight;
           final double extraHeight =
               (contentOriginalHeight * finalAppliedScale) -
                   contentOriginalHeight;
@@ -426,14 +430,15 @@ class _ModelCategorySectionState extends State<ModelCategorySection> {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Text(
+          Flexible(child: Text(
             widget.title,
+            maxLines: 2, overflow: TextOverflow.ellipsis,
             style: TextStyle(
               color: AppColors.primaryColor.inverted,
               fontSize: screenWidth * 0.05,
               fontWeight: FontWeight.bold,
             ),
-          ),
+          )),
           if (widget.subCategories != null && widget.subCategories!.isNotEmpty)
             GestureDetector(
               onTapDown: (details) {

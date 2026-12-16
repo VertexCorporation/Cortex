@@ -300,6 +300,7 @@
   "noConversationsToDelete": "Nemáte žádné konverzace ke smazání.",
   "reportSubmitted": "Zpráva byla úspěšně odeslána",
   "verificationDelayed": "Váš nákup je potvrzen. Aktualizace vašeho účtu je mírně zpožděna, brzy se objeví.",
+  "modelMaintenance": "Údržba",
   "maintenanceTitle": "Pod údržbou",
   "maintenanceMessage": "Cortex je dočasně offline, zatímco vydáváme některé důležité aktualizace. Přístup k aplikaci bude brzy obnoven.\n\nDěkujeme vám za trpělivost při zlepšování vašeho prostředí.",
   "errorPromptFlagged": "Vaše zpráva byla detekována jako nevhodná a nebylo možné ji odeslat.",

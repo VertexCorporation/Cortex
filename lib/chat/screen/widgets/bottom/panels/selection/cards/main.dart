@@ -41,8 +41,8 @@ class ModelCard extends StatelessWidget {
     // --- DYNAMIC SIZES ---
     final double iconBoxSize = isTablet ? 48.0 : screenWidth * 0.11;
     final double borderRadius = isTablet ? 24 : screenWidth * 0.05;
-    final double innerPadding = screenWidth * 0.025;
-    final double gapSize = screenWidth * 0.025;
+    final double innerPadding = isTablet ? 12.0 : screenWidth * 0.025;
+    final double gapSize = isTablet ? 12.0 : screenWidth * 0.025;
 
     final double titleFontSize = isTablet ? 16.0 : screenWidth * 0.038;
     final double subTitleFontSize = isTablet ? 12.0 : screenWidth * 0.026;
@@ -186,7 +186,7 @@ class ModelCard extends StatelessWidget {
                                   ),
                                 ),
                                 if (showExpansionArrow) ...[
-                                  SizedBox(height: screenWidth * 0.005),
+                                  SizedBox(height: CortexDesign.visualWidth(screenWidth) * 0.005),
                                   FittedBox(
                                     alignment: Alignment.centerLeft,
                                     fit: BoxFit.scaleDown,

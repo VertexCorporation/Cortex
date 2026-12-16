@@ -1,3 +1,4 @@
+import 'package:cortex/design.dart';
 // lib/library/screen/models/widgets/premium_bottom_sheet.dart
 
 import 'package:flutter/material.dart';
@@ -21,7 +22,7 @@ void showPremiumBottomSheet(BuildContext context) {
     enableDrag: true,
     useSafeArea: false,
     constraints: BoxConstraints(
-      maxWidth: MediaQuery.of(context).size.width,
+      maxWidth: CortexDesign.modelSheetWidth(MediaQuery.sizeOf(context).width),
     ),
     builder: (BuildContext modalContext) {
       return const ScaledBottomSheet(child: PremiumBottomSheetContent());
@@ -142,7 +143,7 @@ class _PremiumBottomSheetContentState extends State<PremiumBottomSheetContent>
 
   @override
   Widget build(BuildContext context) {
-    final double w = MediaQuery.sizeOf(context).width;
+    final double w = CortexDesign.visualWidth(MediaQuery.sizeOf(context).width);
     final loc = AppLocalizations.of(context)!;
     final theme = AppColors.currentTheme;
 

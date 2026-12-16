@@ -987,6 +987,9 @@ class AppLocalizationsKo extends AppLocalizations {
       '구매가 확인되었습니다. 계정 업데이트에 약간의 지연이 있으며 곧 반영될 것입니다.';
 
   @override
+  String get modelMaintenance => '점검 중';
+
+  @override
   String get maintenanceTitle => '점검 중';
 
   @override

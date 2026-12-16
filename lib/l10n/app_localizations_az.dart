@@ -1011,6 +1011,9 @@ class AppLocalizationsAz extends AppLocalizations {
       'Alışınız təsdiqləndi. Hesabınızın yenilənməsində kiçik bir gecikmə var, qısa müddətdə görünəcək.';
 
   @override
+  String get modelMaintenance => 'Texniki xidmət';
+
+  @override
   String get maintenanceTitle => 'Təmir İşləri Gedir';
 
   @override

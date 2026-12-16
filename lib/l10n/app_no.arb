@@ -330,6 +330,7 @@
   "noConversationsToDelete": "Du har ingen samtaler å slette.",
   "reportSubmitted": "Rapport sendt inn",
   "verificationDelayed": "Kjøpet ditt er bekreftet. Det er en liten forsinkelse i oppdateringen av kontoen din, den vil vises om kort tid.",
+  "modelMaintenance": "Vedlikehold",
   "maintenanceTitle": "Under Vedlikehold",
   "maintenanceMessage": "Cortex er midlertidig offline mens vi ruller ut noen viktige oppdateringer. Tilgang til appen vil bli gjenopprettet snart.\n\nTakk for tålmodigheten mens vi forbedrer opplevelsen din.",
   "errorPromptFlagged": "Meldingen din ble oppdaget som upassende og kunne ikke sendes.",

@@ -1,3 +1,4 @@
+import 'package:cortex/design.dart';
 // lib/chat/screen/widgets/bottom/selection/skeleton.dart
 
 import 'package:cortex/theme.dart';
@@ -9,7 +10,7 @@ class ModelSelectionSkeleton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sw = MediaQuery.sizeOf(context).width;
+    final sw = CortexDesign.modelSheetWidth(MediaQuery.sizeOf(context).width);
     final sh = MediaQuery.sizeOf(context).height;
 
     // Layout constants (matching sheet.dart)
@@ -19,7 +20,7 @@ class ModelSelectionSkeleton extends StatelessWidget {
     // Grid calculations
     final gridWidth = sw - (2 * sp16);
     final itemWidth = (gridWidth - sp12) / 2;
-    final desiredHeight = sh * 0.085;
+    final desiredHeight = sw >= 600 ? 88.0 : sh * 0.085;
     final childAspectRatio = itemWidth / desiredHeight;
 
     // Border Radius (matching ModelCard)

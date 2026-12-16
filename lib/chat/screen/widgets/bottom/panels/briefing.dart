@@ -713,10 +713,10 @@ class _BriefingPanelContentState extends State<_BriefingPanelContent>
       return const SizedBox.shrink();
     }
 
-    final double fontSize = isTablet ? screenWidth * 0.022 : 14.0;
-    final double paddingHorizontal = isTablet ? screenWidth * 0.03 : 20.0;
-    final double paddingVertical = isTablet ? screenWidth * 0.02 : 12.0;
-    final double borderRadius = isTablet ? screenWidth * 0.015 : 12.0;
+    final double fontSize = isTablet ? 16.0 : 14.0;
+    final double paddingHorizontal = isTablet ? 22.0 : 20.0;
+    final double paddingVertical = isTablet ? 14.0 : 12.0;
+    final double borderRadius = isTablet ? 11.0 : 12.0;
 
     // The user requested that if the user is NOT subscribed, the briefing
     // ALWAYS gets premium styling. Tapping anywhere dismisses the panel.
@@ -770,7 +770,7 @@ class _BriefingPanelContentState extends State<_BriefingPanelContent>
             width: CortexDesign.icon,
             height: CortexDesign.icon,
           ),
-          SizedBox(width: isTablet ? screenWidth * 0.02 : 12.0),
+          SizedBox(width: isTablet ? 14.0 : 12.0),
           Expanded(
             child: RichText(
               text: TextSpan(

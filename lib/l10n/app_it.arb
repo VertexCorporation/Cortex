@@ -413,6 +413,7 @@
   "logoutConfirmationTitle": "Sei sicuro di voler uscire?",
   "love": "Amore",
   "maintenanceMessage": "Cortex è temporaneamente offline mentre implementiamo alcuni importanti aggiornamenti. L'accesso all'app verrà ripristinato a breve.\n\nGrazie per la tua pazienza mentre miglioriamo la tua esperienza.",
+  "modelMaintenance": "Manutenzione",
   "maintenanceTitle": "In Manutenzione",
   "manageProfileDescription": "Gestisci il tuo profilo, aggiorna la password o esci da Cortex.",
   "manageSubscription": "Gestisci Abbonamento",

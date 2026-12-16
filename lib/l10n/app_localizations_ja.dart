@@ -985,6 +985,9 @@ class AppLocalizationsJa extends AppLocalizations {
       '購入は確認されました。アカウントの更新に若干の遅延がありますが、まもなく反映されます。';
 
   @override
+  String get modelMaintenance => 'メンテナンス中';
+
+  @override
   String get maintenanceTitle => 'メンテナンス中';
 
   @override

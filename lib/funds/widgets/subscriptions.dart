@@ -260,7 +260,7 @@ class _SubscriptionContentWidgetState extends State<SubscriptionContentWidget>
                   child: Text(
                     purchaseKey,
                     style: TextStyle(
-                      fontSize: screenWidth * 0.1,
+                      fontSize: CortexDesign.visualWidth(screenWidth) * 0.1,
                       fontWeight: FontWeight.bold,
                       color: AppColors.primaryColor.inverted,
                     ),
@@ -276,7 +276,7 @@ class _SubscriptionContentWidgetState extends State<SubscriptionContentWidget>
                     descriptionKey,
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: screenWidth * 0.032,
+                      fontSize: CortexDesign.visualWidth(screenWidth) * 0.032,
                       color: AppColors.tertiaryColor,
                     ),
                   ),
@@ -364,7 +364,7 @@ class _SubscriptionContentWidgetState extends State<SubscriptionContentWidget>
       return Container(
         padding: EdgeInsets.symmetric(
           vertical: screenHeight * 0.005,
-          horizontal: screenWidth * 0.02,
+          horizontal: CortexDesign.visualWidth(screenWidth) * 0.02,
         ),
         decoration: BoxDecoration(
           color: backgroundColor,
@@ -377,7 +377,7 @@ class _SubscriptionContentWidgetState extends State<SubscriptionContentWidget>
             text,
             style: TextStyle(
               color: textColor,
-              fontSize: screenWidth * 0.025,
+              fontSize: CortexDesign.visualWidth(screenWidth) * 0.025,
               fontWeight: FontWeight.bold,
             ),
             maxLines: 1,
@@ -401,7 +401,7 @@ class _SubscriptionContentWidgetState extends State<SubscriptionContentWidget>
         ),
       ),
       padding: EdgeInsets.symmetric(
-        horizontal: screenWidth * 0.04,
+        horizontal: CortexDesign.visualWidth(screenWidth) * 0.04,
         vertical: screenHeight * 0.015,
       ),
       child: IntrinsicHeight(
@@ -415,7 +415,7 @@ class _SubscriptionContentWidgetState extends State<SubscriptionContentWidget>
                   Text(
                     title,
                     style: TextStyle(
-                      fontSize: screenWidth * 0.05,
+                      fontSize: CortexDesign.visualWidth(screenWidth) * 0.05,
                       fontWeight: FontWeight.bold,
                       color: AppColors.primaryColor.inverted,
                     ),
@@ -429,7 +429,7 @@ class _SubscriptionContentWidgetState extends State<SubscriptionContentWidget>
                     child: Text(
                       primaryDescription,
                       style: TextStyle(
-                        fontSize: screenWidth * 0.035,
+                        fontSize: CortexDesign.visualWidth(screenWidth) * 0.035,
                         fontWeight: FontWeight.w600,
                         color: AppColors.tertiaryColor,
                       ),
@@ -448,7 +448,7 @@ class _SubscriptionContentWidgetState extends State<SubscriptionContentWidget>
                       child: Text(
                         secondaryDescription,
                         style: TextStyle(
-                          fontSize: screenWidth * 0.025,
+                          fontSize: CortexDesign.visualWidth(screenWidth) * 0.025,
                           color: AppColors.tertiaryColor.withValues(
                             alpha: 0.85,
                           ),
@@ -462,7 +462,7 @@ class _SubscriptionContentWidgetState extends State<SubscriptionContentWidget>
                 ],
               ),
             ),
-            SizedBox(width: screenWidth * 0.02),
+            SizedBox(width: CortexDesign.visualWidth(screenWidth) * 0.02),
             AnimatedSwitcher(
               duration: const Duration(milliseconds: 250),
               transitionBuilder: (child, animation) =>
@@ -658,12 +658,12 @@ class _SubscriptionContentWidgetState extends State<SubscriptionContentWidget>
                 height: CortexDesign.icon,
                 colorFilter: ColorFilter.mode(benefitColor, BlendMode.srcIn),
               ),
-              SizedBox(width: screenWidth * 0.03),
+              SizedBox(width: CortexDesign.visualWidth(screenWidth) * 0.03),
               Expanded(
                 child: Text(
                   benefit,
                   style: TextStyle(
-                    fontSize: screenWidth * 0.034,
+                    fontSize: CortexDesign.visualWidth(screenWidth) * 0.034,
                     fontWeight: isHighlighted
                         ? FontWeight.w600
                         : FontWeight.normal,

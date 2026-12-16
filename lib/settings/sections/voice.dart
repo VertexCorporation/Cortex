@@ -42,7 +42,7 @@ class VoiceSection extends StatelessWidget {
           localizations.voiceSelection,
           style: TextStyle(
             color: AppColors.primaryColor.inverted,
-            fontSize: screenWidth * 0.05,
+            fontSize: CortexDesign.visualWidth(screenWidth) * 0.05,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -51,7 +51,7 @@ class VoiceSection extends StatelessWidget {
           localizations.voiceSelectionDescription,
           style: TextStyle(
             color: AppColors.quinaryColor,
-            fontSize: screenWidth * 0.035,
+            fontSize: CortexDesign.visualWidth(screenWidth) * 0.035,
           ),
         ),
         SizedBox(height: screenHeight * 0.02),
@@ -71,7 +71,7 @@ class VoiceSection extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: AppColors.primaryColor.inverted,
-                    fontSize: screenWidth * 0.041,
+                    fontSize: CortexDesign.visualWidth(screenWidth) * 0.041,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -221,7 +221,7 @@ class _VoiceSelectionDialogState extends State<_VoiceSelectionDialog> {
                 widget.localizations.voiceSelection,
                 style: TextStyle(
                   color: AppColors.primaryColor.inverted,
-                  fontSize: screenWidth * 0.048,
+                  fontSize: CortexDesign.visualWidth(screenWidth) * 0.048,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -246,7 +246,7 @@ class _VoiceSelectionDialogState extends State<_VoiceSelectionDialog> {
                         entry.header!,
                         style: TextStyle(
                           color: AppColors.quinaryColor,
-                          fontSize: screenWidth * 0.032,
+                          fontSize: CortexDesign.visualWidth(screenWidth) * 0.032,
                           fontWeight: FontWeight.w600,
                           letterSpacing: 0.6,
                         ),
@@ -266,7 +266,7 @@ class _VoiceSelectionDialogState extends State<_VoiceSelectionDialog> {
                     },
                     child: Padding(
                       padding: EdgeInsets.symmetric(
-                        horizontal: screenWidth * 0.05,
+                        horizontal: CortexDesign.visualWidth(screenWidth) * 0.05,
                         vertical: screenHeight * 0.015,
                       ),
                       child: Row(
@@ -279,7 +279,7 @@ class _VoiceSelectionDialogState extends State<_VoiceSelectionDialog> {
                                   voice.name,
                                   style: TextStyle(
                                     color: AppColors.primaryColor.inverted,
-                                    fontSize: screenWidth * 0.042,
+                                    fontSize: CortexDesign.visualWidth(screenWidth) * 0.042,
                                     fontWeight: isSelected
                                         ? FontWeight.w600
                                         : FontWeight.w400,
@@ -291,7 +291,7 @@ class _VoiceSelectionDialogState extends State<_VoiceSelectionDialog> {
                                     voice.description!,
                                     style: TextStyle(
                                       color: AppColors.quinaryColor,
-                                      fontSize: screenWidth * 0.033,
+                                      fontSize: CortexDesign.visualWidth(screenWidth) * 0.033,
                                     ),
                                   ),
                                 ],
@@ -306,8 +306,8 @@ class _VoiceSelectionDialogState extends State<_VoiceSelectionDialog> {
                             },
                             icon: isPreviewing
                                 ? SizedBox(
-                                    width: screenWidth * 0.045,
-                                    height: screenWidth * 0.045,
+                                    width: CortexDesign.visualWidth(screenWidth) * 0.045,
+                                    height: CortexDesign.visualWidth(screenWidth) * 0.045,
                                     child: CircularProgressIndicator(
                                       strokeWidth: 2,
                                       color: AppColors.primaryColor.inverted,

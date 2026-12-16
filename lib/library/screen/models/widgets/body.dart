@@ -367,7 +367,7 @@ class ModelsBody extends StatelessWidget {
                   loc.systemInfo,
                   style: TextStyle(
                     color: AppColors.primaryColor.inverted,
-                    fontSize: isTablet ? 36.0 : screenWidth * 0.05,
+                    fontSize: isTablet ? 21.0 : screenWidth * 0.05,
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -376,7 +376,7 @@ class ModelsBody extends StatelessWidget {
               // --- SYSTEM INFO CHART ---
               Padding(
                 padding: EdgeInsets.symmetric(
-                  horizontal: isTablet ? screenWidth * 0.1 : screenWidth * 0.04,
+                  horizontal: isTablet ? 20.0 : screenWidth * 0.04,
                 ),
                 child: SystemInfoChart(
                     totalStorage: systemInfo!.totalStorage,

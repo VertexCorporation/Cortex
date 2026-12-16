@@ -853,7 +853,7 @@ class ModelSelectButton extends StatelessWidget {
         ? localizations.dynamicChatTitle
         : (sessionProvider.modelTitle ?? localizations.modelLabel);
     final double borderRadius = 30.0;
-    final double fontSize = isTablet ? screenWidth * 0.02 : 13.0;
+    final double fontSize = isTablet ? 14.0 : 13.0;
 
     return Stack(
       alignment: Alignment.centerLeft,

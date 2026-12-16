@@ -413,6 +413,7 @@
   "logoutConfirmationTitle": "本当にログアウトしますか？",
   "love": "愛",
   "maintenanceMessage": "Cortexは重要なアップデートを展開中のため、一時的にオフラインです。アプリへのアクセスはまもなく復旧します。\n\nエクスペリエンス向上のためのご協力に感謝いたします。",
+  "modelMaintenance": "メンテナンス中",
   "maintenanceTitle": "メンテナンス中",
   "manageProfileDescription": "あなたのプロフィールを管理し、パスワードを更新したり、Cortexからログアウトしたりします。",
   "manageSubscription": "サブスクリプションを管理",

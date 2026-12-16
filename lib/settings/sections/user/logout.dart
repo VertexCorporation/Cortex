@@ -27,20 +27,20 @@ class _LogoutDialog extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Padding(
-                      padding: EdgeInsets.all(screenWidth * 0.05),
+                      padding: EdgeInsets.all(CortexDesign.visualWidth(screenWidth) * 0.05),
                       child: Column(
                         children: [
                           Text(appLocalizations.logout,
                               style: TextStyle(
-                                  fontSize: screenWidth * 0.045,
+                                  fontSize: CortexDesign.visualWidth(screenWidth) * 0.045,
                                   fontWeight: FontWeight.bold,
                                   color: AppColors.primaryColor.inverted),
                               textAlign: TextAlign.center),
-                          SizedBox(height: screenWidth * 0.03),
+                          SizedBox(height: CortexDesign.visualWidth(screenWidth) * 0.03),
                           Text(appLocalizations.logoutConfirmationTitle,
                               style: TextStyle(
                                   color: AppColors.quinaryColor,
-                                  fontSize: screenWidth * 0.035),
+                                  fontSize: CortexDesign.visualWidth(screenWidth) * 0.035),
                               textAlign: TextAlign.center),
                         ],
                       ),
@@ -69,7 +69,7 @@ class _LogoutDialog extends StatelessWidget {
                                       child: Container(
                                           alignment: Alignment.center,
                                           padding: EdgeInsets.symmetric(
-                                              vertical: screenWidth * 0.04),
+                                              vertical: CortexDesign.visualWidth(screenWidth) * 0.04),
                                           child: Text(appLocalizations.no,
                                               style: TextStyle(
                                                   color: AppColors.senaryColor,
@@ -98,18 +98,18 @@ class _LogoutDialog extends StatelessWidget {
                                 child: Container(
                                   alignment: Alignment.center,
                                   padding: EdgeInsets.symmetric(
-                                      vertical: screenWidth * 0.04),
+                                      vertical: CortexDesign.visualWidth(screenWidth) * 0.04),
                                   child: isLoggingOut
                                       ? SizedBox(
-                                          width: screenWidth * 0.05,
-                                          height: screenWidth * 0.05,
+                                          width: CortexDesign.visualWidth(screenWidth) * 0.05,
+                                          height: CortexDesign.visualWidth(screenWidth) * 0.05,
                                           child: CircularProgressIndicator(
                                               strokeWidth: 2.0,
                                               color: AppColors.septenaryColor))
                                       : Text(appLocalizations.yes,
                                           style: TextStyle(
                                               color: AppColors.septenaryColor,
-                                              fontSize: screenWidth * 0.04)),
+                                              fontSize: CortexDesign.visualWidth(screenWidth) * 0.04)),
                                 ),
                               ),
                             ),

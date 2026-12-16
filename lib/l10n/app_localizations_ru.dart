@@ -1016,6 +1016,9 @@ class AppLocalizationsRu extends AppLocalizations {
       'Ваша покупка подтверждена. Обновление вашего аккаунта происходит с небольшой задержкой, оно появится в ближайшее время.';
 
   @override
+  String get modelMaintenance => 'Обслуживание';
+
+  @override
   String get maintenanceTitle => 'На техническом обслуживании';
 
   @override

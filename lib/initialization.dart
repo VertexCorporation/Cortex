@@ -187,7 +187,7 @@ class AppInitializer with ChangeNotifier {
   Future<void> bypassMaintenanceMode() async {
     debugPrint(
         "[AppInitializer] Bypassing maintenance mode (forcing offline)...");
-    _internetProvider.setForceOffline(true);
+    _internetProvider.setMaintenanceOffline(true);
     // Give a small delay to ensure the provider notifies listeners (though likely synchronous)
     // and for the UI to potentially react if needed, but mainly to ensure state consistency.
     await Future.delayed(const Duration(milliseconds: 100));

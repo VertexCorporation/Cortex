@@ -47,9 +47,9 @@ class Tiles {
     final bool isTablet = screenWidth >= 600;
 
     // Dimensions
-    final double padding = isTablet ? screenWidth * 0.03 : screenWidth * 0.04;
-    final double fontSize = isTablet ? screenWidth * 0.022 : 15.0;
-    final double borderRadius = isTablet ? screenWidth * 0.015 : 12.0;
+    final double padding = isTablet ? 21.0 : screenWidth * 0.04;
+    final double fontSize = isTablet ? 15.0 : 15.0;
+    final double borderRadius = isTablet ? 11.0 : 12.0;
 
     return AnimatedCrossFade(
       duration: const Duration(milliseconds: 200),
@@ -117,7 +117,7 @@ class Tiles {
   }) {
     final bool isTablet = screenWidth >= 600;
     final double rightPadding =
-        isTablet ? screenWidth * 0.03 : screenWidth * 0.04;
+        isTablet ? 21.0 : screenWidth * 0.04;
 
     return Column(
       key: ValueKey('normal_user_$index'),
@@ -339,7 +339,7 @@ class Tiles {
     final double imageSize = paths.length == 1
         ? (isTablet ? screenWidth * 0.40 : screenWidth * 0.65)
         : (isTablet ? screenWidth * 0.15 : screenWidth * 0.25);
-    final double borderRadius = isTablet ? screenWidth * 0.015 : 24.0;
+    final double borderRadius = isTablet ? 11.0 : 24.0;
     final int decodeCacheSize =
         (imageSize * MediaQuery.devicePixelRatioOf(context)).toInt();
     return Wrap(
@@ -614,7 +614,7 @@ class Tiles {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: AppColors.primaryColor.inverted,
-                    fontSize: isTablet ? screenWidth * 0.018 : 12,
+                    fontSize: isTablet ? 13.0 : 12,
                     fontWeight: FontWeight.w500,
                   ),
                 ),

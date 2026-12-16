@@ -1001,6 +1001,9 @@ class AppLocalizationsAr extends AppLocalizations {
       'تم تأكيد عملية الشراء. هناك تأخير طفيف في تحديث حسابك، سيظهر قريبًا.';
 
   @override
+  String get modelMaintenance => 'قيد الصيانة';
+
+  @override
   String get maintenanceTitle => 'تحت الصيانة';
 
   @override

@@ -413,6 +413,7 @@
   "logoutConfirmationTitle": "로그아웃하시겠습니까?",
   "love": "사랑",
   "maintenanceMessage": "중요한 업데이트를 진행하는 동안 Cortex가 일시적으로 오프라인 상태입니다. 앱 접근은 곧 복구될 것입니다.\n\n더 나은 경험을 위해 기다려주셔서 감사합니다.",
+  "modelMaintenance": "점검 중",
   "maintenanceTitle": "점검 중",
   "manageProfileDescription": "프로필을 관리하고, 비밀번호를 업데이트하거나 Cortex에서 로그아웃하세요.",
   "manageSubscription": "구독 관리",

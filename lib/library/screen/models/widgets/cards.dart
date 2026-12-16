@@ -130,7 +130,7 @@ class _ModelTileState extends State<ModelTile> {
   @override
   Widget build(BuildContext context) {
     final loc = AppLocalizations.of(context)!;
-    final double w = MediaQuery.sizeOf(context).width;
+    final double w = CortexDesign.visualWidth(MediaQuery.sizeOf(context).width);
 
     // Logic now uses the entity's properties for clarity.
     final bool canLongPress = widget.model.isCustomModel || widget.isDownloaded;
@@ -197,6 +197,20 @@ class _ModelTileState extends State<ModelTile> {
     final double btnW = w * .25;
     final BorderRadius br = BorderRadius.circular(w * radiusFactor);
     final manager = widget.manager;
+
+    final connection = context.watch<InternetProvider>();
+    final local = !widget.model.isServerSide &&
+        (widget.isDownloaded || (manager?.isDownloaded ?? false));
+    if (connection.maintenanceOffline && !local) {
+      return SizedBox(
+        width: btnW, height: h,
+        child: ElevatedButton(
+          onPressed: null,
+          style: ElevatedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 6)),
+          child: FittedBox(fit: BoxFit.scaleDown, child: Text(loc.modelMaintenance)),
+        ),
+      );
+    }
 
     if (manager?.isDownloading ?? false) {
       return AnimatedCancelButton(
@@ -270,9 +284,7 @@ class _ModelTileState extends State<ModelTile> {
       );
     }
 
-    // Use Provider to listen to the centralized InternetProvider, which supports forceOffline.
-    final internetProvider = Provider.of<InternetProvider>(context);
-    final bool hasInternet = internetProvider.isConnected;
+    final bool hasInternet = connection.isConnected;
 
     final bool isCompatible =
         widget.compatibilityStatus == CompatibilityStatus.compatible;
@@ -426,7 +438,7 @@ class _ModelTileState extends State<ModelTile> {
         padding: EdgeInsets.all(widget.isSeeAll ? w * .01 : w * .005),
         duration: const Duration(seconds: 1),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: MediaQuery.sizeOf(context).width >= 600 ? CrossAxisAlignment.center : CrossAxisAlignment.start,
           children: [
             img,
             SizedBox(width: w * .014),
@@ -471,6 +483,10 @@ class _ModelTileState extends State<ModelTile> {
   }
 
   Widget _rightColumn(BuildContext context, double w, AppLocalizations loc) {
+    final tablet = MediaQuery.sizeOf(context).width >= 600;
+    if (tablet && !(widget.manager?.isDownloading ?? false) && !(widget.manager?.isPaused ?? false)) {
+      return SizedBox(width: 112, height: CortexDesign.control, child: _fade(_buildButton(context, w, loc)));
+    }
     return Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -481,8 +497,8 @@ class _ModelTileState extends State<ModelTile> {
               child: Center(child: _buildDownloadStatusText(loc, w))),
           SizedBox(height: w * .005),
           SizedBox(
-              width: w * .2,
-              height: w * .09,
+              width: tablet ? 112 : w * .2,
+              height: tablet ? CortexDesign.control : w * .09,
               child: _fade(_buildButton(context, w, loc))),
         ]);
   }

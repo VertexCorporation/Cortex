@@ -73,14 +73,14 @@ class ModelsSearchController {
     final bool isTablet = w >= 600;
 
     final EdgeInsets outerPadding = isTablet
-        ? const EdgeInsets.only(top: 40, bottom: 8, left: 2, right: 2)
+        ? const EdgeInsets.only(top: 16, bottom: 8, left: 2, right: 2)
         : EdgeInsets.symmetric(horizontal: w * .05, vertical: w * .025);
 
-    final double borderRadius = isTablet ? 24.0 : w * .05;
+    final double borderRadius = isTablet ? 18.0 : w * .05;
     final double maxBarWidth = isTablet ? 700 : double.infinity;
-    final double? fontSize = isTablet ? 22.0 : null;
+    final double? fontSize = isTablet ? 16.0 : null;
     final EdgeInsets? contentPadding = isTablet
-        ? const EdgeInsets.symmetric(horizontal: 30, vertical: 26)
+        ? const EdgeInsets.symmetric(horizontal: 16, vertical: 14)
         : null;
 
     return Center(

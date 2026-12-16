@@ -1009,6 +1009,9 @@ class AppLocalizationsNo extends AppLocalizations {
       'Kjøpet ditt er bekreftet. Det er en liten forsinkelse i oppdateringen av kontoen din, den vil vises om kort tid.';
 
   @override
+  String get modelMaintenance => 'Vedlikehold';
+
+  @override
   String get maintenanceTitle => 'Under Vedlikehold';
 
   @override

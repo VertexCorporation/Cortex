@@ -13,9 +13,9 @@ class _AttachmentPreviewSection extends StatelessWidget {
     final inputProvider = context.watch<InputProvider>();
     final attachments = inputProvider.attachments;
 
-    final double itemSize = isTablet ? screenWidth * 0.15 : screenWidth * 0.20;
+    final double itemSize = isTablet ? 108.0 : screenWidth * 0.20;
     // Reverted padding to standard
-    final double padding = isTablet ? screenWidth * 0.02 : 12.0;
+    final double padding = isTablet ? 14.0 : 12.0;
 
     return _AttachmentListWithFog(
       attachments: attachments,

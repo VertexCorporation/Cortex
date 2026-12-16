@@ -1,3 +1,4 @@
+import 'package:cortex/design.dart';
 import 'package:cortex/funds/backend.dart';
 import 'package:cortex/funds/funds.dart';
 import 'package:cortex/navigation.dart';
@@ -75,12 +76,12 @@ class UserSection extends StatelessWidget {
         Text(appLocalizations.user,
             style: TextStyle(
                 color: AppColors.primaryColor.inverted,
-                fontSize: screenWidth * 0.05,
+                fontSize: CortexDesign.visualWidth(screenWidth) * 0.05,
                 fontWeight: FontWeight.w600)),
         SizedBox(height: screenHeight * 0.01),
         Text(appLocalizations.manageProfileDescription,
             style: TextStyle(
-                color: AppColors.quinaryColor, fontSize: screenWidth * 0.035)),
+                color: AppColors.quinaryColor, fontSize: CortexDesign.visualWidth(screenWidth) * 0.035)),
         SizedBox(height: screenHeight * 0.02),
         // Premium / My Plan Button
         const _MyPlanButton(),
@@ -107,7 +108,7 @@ class UserSection extends StatelessWidget {
           enabled: hasInternet,
           onPressed: () => _showDialog(context, child: const _LogoutDialog()),
         ),
-        SizedBox(height: screenWidth * 0.04),
+        SizedBox(height: CortexDesign.visualWidth(screenWidth) * 0.04),
       ],
     );
   }

@@ -1009,6 +1009,9 @@ class AppLocalizationsCs extends AppLocalizations {
       'Váš nákup je potvrzen. Aktualizace vašeho účtu je mírně zpožděna, brzy se objeví.';
 
   @override
+  String get modelMaintenance => 'Údržba';
+
+  @override
   String get maintenanceTitle => 'Pod údržbou';
 
   @override

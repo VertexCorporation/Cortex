@@ -419,6 +419,7 @@
   "logoutConfirmationTitle": "Çıxış etmək istədiyinizə əminsinizmi?",
   "love": "Sevgi",
   "maintenanceMessage": "Bəzi vacib yeniləmələri tətbiq edərkən Cortex müvəqqəti olaraq oflayndır. Tətbiqə giriş qısa müddətdə bərpa ediləcək.\n\nTəcrübənizi yaxşılaşdırarkən göstərdiyiniz səbir üçün təşəkkür edirik.",
+  "modelMaintenance": "Texniki xidmət",
   "maintenanceTitle": "Təmir İşləri Gedir",
   "manageProfileDescription": "Profilinizi idarə edin, şifrənizi yeniləyin və ya Cortex-dən çıxış edin.",
   "manageSubscription": "Abunəliyi İdarə et",

@@ -105,23 +105,23 @@ class _SettingsSectionState extends State<SettingsSection>
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Padding(
-                                  padding: EdgeInsets.all(screenWidth * 0.05),
+                                  padding: EdgeInsets.all(CortexDesign.visualWidth(screenWidth) * 0.05),
                                   child: Column(
                                     children: [
                                       Text(appLocalizations.creatorTag,
                                           style: TextStyle(
-                                              fontSize: screenWidth * 0.045,
+                                              fontSize: CortexDesign.visualWidth(screenWidth) * 0.045,
                                               fontWeight: FontWeight.bold,
                                               color: AppColors
                                                   .primaryColor.inverted),
                                           textAlign: TextAlign.center),
-                                      SizedBox(height: screenWidth * 0.03),
+                                      SizedBox(height: CortexDesign.visualWidth(screenWidth) * 0.03),
                                       Text(appLocalizations.enterYourTag,
                                           style: TextStyle(
                                               color: AppColors.quinaryColor,
-                                              fontSize: screenWidth * 0.035),
+                                              fontSize: CortexDesign.visualWidth(screenWidth) * 0.035),
                                           textAlign: TextAlign.center),
-                                      SizedBox(height: screenWidth * 0.05),
+                                      SizedBox(height: CortexDesign.visualWidth(screenWidth) * 0.05),
                                       ShakeWidget(
                                         controller: _redeemCodeShakeController,
                                         child: TextField(
@@ -130,7 +130,7 @@ class _SettingsSectionState extends State<SettingsSection>
                                           style: TextStyle(
                                               color: AppColors
                                                   .primaryColor.inverted,
-                                              fontSize: screenWidth * 0.04),
+                                              fontSize: CortexDesign.visualWidth(screenWidth) * 0.04),
                                           decoration: InputDecoration(
                                             labelText: appLocalizations.support,
                                             labelStyle: TextStyle(
@@ -268,10 +268,10 @@ class _SettingsSectionState extends State<SettingsSection>
                                             child: Container(
                                               alignment: Alignment.center,
                                               padding: EdgeInsets.symmetric(
-                                                  vertical: screenWidth * 0.04),
+                                                  vertical: CortexDesign.visualWidth(screenWidth) * 0.04),
                                               child: isRedeeming
                                                   ? SizedBox(
-                                                      width: screenWidth * 0.05,
+                                                      width: CortexDesign.visualWidth(screenWidth) * 0.05,
                                                       height:
                                                           screenWidth * 0.05,
                                                       child:
@@ -337,12 +337,12 @@ class _SettingsSectionState extends State<SettingsSection>
       child: Row(
         children: [
           icon,
-          SizedBox(width: screenWidth * 0.04),
+          SizedBox(width: CortexDesign.visualWidth(screenWidth) * 0.04),
           Expanded(
               child: Text(text,
                   style: TextStyle(
                       color: AppColors.primaryColor.inverted,
-                      fontSize: screenWidth * 0.04,
+                      fontSize: CortexDesign.visualWidth(screenWidth) * 0.04,
                       fontWeight: FontWeight.w500))),
           Icon(Icons.arrow_forward_ios,
               color: AppColors.primaryColor.inverted,
@@ -448,14 +448,14 @@ class _SettingsSectionState extends State<SettingsSection>
           appLocalizations.settings,
           style: TextStyle(
               color: AppColors.primaryColor.inverted,
-              fontSize: screenWidth * 0.05,
+              fontSize: CortexDesign.visualWidth(screenWidth) * 0.05,
               fontWeight: FontWeight.w600),
         ),
         SizedBox(height: screenHeight * 0.01),
         Text(
           appLocalizations.accessSettingsDescription,
           style: TextStyle(
-              color: AppColors.quinaryColor, fontSize: screenWidth * 0.035),
+              color: AppColors.quinaryColor, fontSize: CortexDesign.visualWidth(screenWidth) * 0.035),
         ),
         SizedBox(height: screenHeight * 0.02),
         SettingsGroupedColumn(
@@ -607,8 +607,8 @@ class _PremiumButtonState extends State<_PremiumButton>
             // 1. BASE CONTAINER
             Container(
               padding: EdgeInsets.symmetric(
-                  horizontal: widget.horizontalPadding ?? screenWidth * 0.04,
-                  vertical: screenWidth * 0.03),
+                  horizontal: widget.horizontalPadding ?? CortexDesign.visualWidth(screenWidth) * 0.04,
+                  vertical: CortexDesign.visualWidth(screenWidth) * 0.03),
               decoration: BoxDecoration(
                 // Unified background color
                 color: AppColors.premium.withValues(alpha: 0.15),
@@ -633,12 +633,12 @@ class _PremiumButtonState extends State<_PremiumButton>
                         colorFilter: ColorFilter.mode(
                             AppColors.premium, BlendMode.srcIn),
                       ),
-                      SizedBox(width: screenWidth * 0.04),
+                      SizedBox(width: CortexDesign.visualWidth(screenWidth) * 0.04),
                       Text(
                         widget.text,
                         style: TextStyle(
                           color: AppColors.premium, // Premium Gold Text
-                          fontSize: screenWidth * 0.041,
+                          fontSize: CortexDesign.visualWidth(screenWidth) * 0.041,
                           fontWeight: FontWeight.w600,
                         ),
                       ),

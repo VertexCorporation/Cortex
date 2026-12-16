@@ -9,17 +9,18 @@ import 'package:internet_connection_checker_plus/internet_connection_checker_plu
 
 class InternetProvider with ChangeNotifier {
   StreamSubscription<bool>? _subscription;
-  bool _forceOffline = false;
+  bool _maintenanceOffline = false;
   bool _isConnected = true;
   bool _disposed = false;
 
-  bool get isConnected => _forceOffline ? false : _isConnected;
+  bool get isConnected => _maintenanceOffline ? false : _isConnected;
 
-  void setForceOffline(bool value) {
-    if (_forceOffline == value) return;
-    final before = isConnected;
-    _forceOffline = value;
-    if (!_disposed && before != isConnected) notifyListeners();
+  bool get maintenanceOffline => _maintenanceOffline;
+
+  void setMaintenanceOffline(bool value) {
+    if (_maintenanceOffline == value) return;
+    _maintenanceOffline = value;
+    if (!_disposed) notifyListeners();
   }
 
   InternetProvider() {

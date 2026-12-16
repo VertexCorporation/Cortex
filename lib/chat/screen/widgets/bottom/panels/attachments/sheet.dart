@@ -1,3 +1,4 @@
+import 'package:cortex/design.dart';
 // lib/chat/screen/widgets/bottom/panels/attachments/sheet.dart
 
 import 'package:cortex/app.dart';
@@ -43,7 +44,7 @@ void showAttachmentSheet({
       final double dragHandleWidth = screenWidth * 0.12;
       final double dragHandleHeight = 4.0;
       final double dragHandleVerticalPadding = screenHeight * 0.015;
-      final double titleFontSize = screenWidth * 0.05;
+      final double titleFontSize = CortexDesign.visualWidth(screenWidth) * 0.05;
       final double titleBottomPadding = screenHeight * 0.03;
       final double contentHorizontalPadding = screenWidth * 0.05;
       final double itemGap = screenWidth * 0.03;

@@ -30,10 +30,10 @@ class CreationFormSection extends StatelessWidget {
     final bool isTablet = screenWidth >= 600;
 
     // --- TABLET OPTIMIZATIONS ---
-    final double titleSize = isTablet ? 26.0 : screenWidth * 0.05;
-    final double descSize = isTablet ? 18.0 : screenWidth * 0.035;
+    final double titleSize = isTablet ? 21.0 : screenWidth * 0.05;
+    final double descSize = isTablet ? 15.0 : screenWidth * 0.035;
     final double borderRadius = isTablet ? 16.0 : screenWidth * 0.025;
-    final double inputTextSize = isTablet ? 18.0 : 16.0;
+    final double inputTextSize = isTablet ? 15.0 : 16.0;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,

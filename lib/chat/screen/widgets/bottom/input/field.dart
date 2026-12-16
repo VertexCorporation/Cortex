@@ -44,7 +44,7 @@ class _TextFieldSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final double fontSize = isTablet ? screenWidth * 0.025 : screenWidth * 0.04;
+    final double fontSize = isTablet ? 16.0 : screenWidth * 0.04;
     const double verticalPadding = 8.0;
     const double horizontalPadding = 4.0;
     final String fullHint = featureHint ?? localizations.messageHint;

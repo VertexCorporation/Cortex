@@ -413,6 +413,7 @@
   "logoutConfirmationTitle": "Êtes-vous sûr de vouloir vous déconnecter ?",
   "love": "Amour",
   "maintenanceMessage": "Cortex est temporairement hors ligne pendant que nous déployons d'importantes mises à jour. L'accès à l'application sera rétabli sous peu.\n\nNous vous remercions de votre patience pendant que nous améliorons votre expérience.",
+  "modelMaintenance": "Maintenance",
   "maintenanceTitle": "En Maintenance",
   "manageProfileDescription": "Gérez votre profil, mettez à jour votre mot de passe ou déconnectez-vous de Cortex.",
   "manageSubscription": "Gérer l'abonnement",

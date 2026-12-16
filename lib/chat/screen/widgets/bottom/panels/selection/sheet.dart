@@ -47,7 +47,7 @@ Future<bool?> showModelSelectionSheet({
     enableDrag: true,
     useSafeArea: false,
     constraints: BoxConstraints(
-      maxWidth: MediaQuery.sizeOf(context).width,
+      maxWidth: CortexDesign.modelSheetWidth(MediaQuery.sizeOf(context).width),
     ),
     builder: (BuildContext modalContext) {
       return ScaledBottomSheet(
@@ -209,20 +209,20 @@ class _ModelSheetContentState extends State<_ModelSheetContent>
       });
     }
 
-    sw = MediaQuery.sizeOf(context).width;
+    sw = CortexDesign.modelSheetWidth(MediaQuery.sizeOf(context).width);
     sh = MediaQuery.sizeOf(context).height;
 
     sp16 = sw * 0.04;
     sp12 = sw * 0.03;
     sp8 = sw * 0.02;
     final bool isTablet = sw >= 600;
-    titleSize = isTablet ? sw * 0.035 : sw * 0.055;
-    categoryTitleSize = isTablet ? sw * 0.025 : sw * 0.038;
-    iconSize = isTablet ? sw * 0.03 : sw * 0.05;
+    titleSize = isTablet ? 22.0 : sw * 0.055;
+    categoryTitleSize = isTablet ? 16.0 : sw * 0.038;
+    iconSize = isTablet ? 22.0 : sw * 0.05;
 
     final gridWidth = sw - (2 * sp16);
     final itemWidth = (gridWidth - sp12) / 2;
-    final desiredHeight = sh * 0.085;
+    final desiredHeight = isTablet ? 88.0 : sh * 0.085;
     mainCardAspectRatio = itemWidth / desiredHeight;
   }
 
@@ -337,7 +337,7 @@ class _ModelSheetContentState extends State<_ModelSheetContent>
 
   @override
   Widget build(BuildContext context) {
-    final double topRadius = sw * 0.07;
+    final double topRadius = sw >= 600 ? 28.0 : sw * 0.07;
 
     final bool cortexVisible = true;
 
@@ -428,7 +428,7 @@ class _ModelSheetContentState extends State<_ModelSheetContent>
                                     child: Center(
                                       child: SizedBox(
                                         width: (sw - (2 * sp16) - sp12) / 2,
-                                        height: sh * 0.085,
+                                        height: sw >= 600 ? 88.0 : sh * 0.085,
                                         child: ModelCard(
                                           title: 'Cortex',
                                           imagePath: 'assets/cortex.svg',

@@ -68,7 +68,7 @@ class _PersonalizationSectionState extends State<PersonalizationSection> {
     context.watch<ThemeProvider>();
     final l10n = AppLocalizations.of(context)!;
     final screenWidth = MediaQuery.sizeOf(context).width;
-    final double scale = screenWidth / 400.0;
+    final double scale = screenWidth >= 600 ? 1.05 : screenWidth / 400.0;
     final memoryProvider = context.watch<UserMemoryProvider>();
 
     if (!_instructionFocusNode.hasFocus &&

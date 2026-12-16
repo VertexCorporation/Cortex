@@ -413,6 +413,7 @@
   "logoutConfirmationTitle": "您确定要登出吗？",
   "love": "爱",
   "maintenanceMessage": "为部署重要更新，Cortex 暂时离线。应用访问权限将很快恢复。\n\n感谢您在我们改善用户体验期间的耐心等待。",
+  "modelMaintenance": "维护中",
   "maintenanceTitle": "系统维护中",
   "manageProfileDescription": "管理您的个人资料，更新密码，或从 Cortex 登出。",
   "manageSubscription": "管理订阅",

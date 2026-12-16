@@ -300,6 +300,7 @@
   "noConversationsToDelete": "Nincsenek törölhető beszélgetései.",
   "reportSubmitted": "A jelentés sikeresen elküldve",
   "verificationDelayed": "Vásárlását megerősítették. Fiókja frissítése kis késéssel történik, hamarosan megjelenik.",
+  "modelMaintenance": "Karbantartás",
   "maintenanceTitle": "Karbantartás alatt",
   "maintenanceMessage": "A Cortex átmenetileg offline állapotban van, amíg kiadunk néhány fontos frissítést. Az alkalmazáshoz való hozzáférés hamarosan visszaáll.\n\nKöszönjük türelmét, miközben javítjuk az élményt.",
   "errorPromptFlagged": "Üzenetét nem megfelelőnek találtuk, ezért nem lehetett elküldeni.",

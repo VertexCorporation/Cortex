@@ -1020,6 +1020,9 @@ class AppLocalizationsDe extends AppLocalizations {
       'Dein Kauf ist bestätigt. Es gibt eine leichte Verzögerung bei der Aktualisierung deines Kontos, es wird in Kürze erscheinen.';
 
   @override
+  String get modelMaintenance => 'Wartung';
+
+  @override
   String get maintenanceTitle => 'Wartungsarbeiten';
 
   @override

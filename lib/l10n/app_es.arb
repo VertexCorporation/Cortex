@@ -413,6 +413,7 @@
   "logoutConfirmationTitle": "¿Estás seguro de que quieres cerrar sesión?",
   "love": "Amor",
   "maintenanceMessage": "Cortex está temporalmente fuera de línea mientras implementamos algunas actualizaciones importantes. El acceso a la aplicación se restablecerá en breve.\n\nGracias por tu paciencia mientras mejoramos tu experiencia.",
+  "modelMaintenance": "Mantenimiento",
   "maintenanceTitle": "En Mantenimiento",
   "manageProfileDescription": "Gestiona tu perfil, actualiza tu contraseña o cierra sesión en Cortex.",
   "manageSubscription": "Gestionar Suscripción",

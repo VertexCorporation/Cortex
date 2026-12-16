@@ -1,3 +1,4 @@
+import 'package:cortex/design.dart';
 // lib/settings/skeleton.dart
 
 import 'package:cortex/theme.dart';
@@ -173,7 +174,7 @@ class SkeletonLoader extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _buildCircle(context, avatarSize),
-            SizedBox(width: screenWidth * 0.04),
+            SizedBox(width: CortexDesign.visualWidth(screenWidth) * 0.04),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -191,7 +192,7 @@ class SkeletonLoader extends StatelessWidget {
                     children: [
                       _buildSkeletonBadge(context, screenWidth * 0.045,
                           screenWidth * 0.12, descriptionHeight * 0.9),
-                      SizedBox(width: screenWidth * 0.02),
+                      SizedBox(width: CortexDesign.visualWidth(screenWidth) * 0.02),
                       _buildSkeletonBadge(context, screenWidth * 0.045,
                           screenWidth * 0.1, descriptionHeight * 0.9),
                     ],
@@ -273,7 +274,7 @@ class SkeletonLoader extends StatelessWidget {
                 6,
                 (index) => _buildSkeletonSettingsItem(
                       context,
-                      iconSize: screenWidth * 0.05,
+                      iconSize: CortexDesign.visualWidth(screenWidth) * 0.05,
                       textWidthRatio: 0.35 + (index % 3 * 0.05),
                       textHeight: descriptionHeight * 1.1,
                       containerHeight: settingsItemHeight,

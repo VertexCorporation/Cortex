@@ -1017,6 +1017,9 @@ class AppLocalizationsNl extends AppLocalizations {
       'Je aankoop is bevestigd. Er is een kleine vertraging bij het bijwerken van je account, het zal binnenkort verschijnen.';
 
   @override
+  String get modelMaintenance => 'Onderhoud';
+
+  @override
   String get maintenanceTitle => 'In Onderhoud';
 
   @override

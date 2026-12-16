@@ -1,3 +1,4 @@
+import 'package:cortex/design.dart';
 // lib/axon/inbox/widgets/tiles/actions/edit.dart
 
 import 'package:flutter/material.dart';
@@ -88,19 +89,19 @@ Future<String?> showEditTitleDialog({
                           children: [
                             // --- Header + TextField ---
                             Padding(
-                              padding: EdgeInsets.all(screenWidth * 0.05),
+                              padding: EdgeInsets.all(CortexDesign.visualWidth(screenWidth) * 0.05),
                               child: Column(
                                 children: [
                                   Text(
                                     localizations.editConversationTitle,
                                     style: TextStyle(
                                       color: AppColors.primaryColor.inverted,
-                                      fontSize: screenWidth * 0.045,
+                                      fontSize: CortexDesign.visualWidth(screenWidth) * 0.045,
                                       fontWeight: FontWeight.bold,
                                     ),
                                     textAlign: TextAlign.center,
                                   ),
-                                  SizedBox(height: screenWidth * 0.05),
+                                  SizedBox(height: CortexDesign.visualWidth(screenWidth) * 0.05),
                                   TextField(
                                     controller: controller,
                                     autofocus: true,
@@ -134,7 +135,7 @@ Future<String?> showEditTitleDialog({
                                     ),
                                     style: TextStyle(
                                       color: AppColors.primaryColor.inverted,
-                                      fontSize: screenWidth * 0.04,
+                                      fontSize: CortexDesign.visualWidth(screenWidth) * 0.04,
                                     ),
                                     textInputAction: TextInputAction.done,
                                     onSubmitted: (_) => submitTitle(ctx,
@@ -169,11 +170,11 @@ Future<String?> showEditTitleDialog({
                                         child: Container(
                                           alignment: Alignment.center,
                                           padding: EdgeInsets.symmetric(
-                                              vertical: screenWidth * 0.04),
+                                              vertical: CortexDesign.visualWidth(screenWidth) * 0.04),
                                           child: Text(
                                             localizations.cancel,
                                             style: TextStyle(
-                                              fontSize: screenWidth * 0.04,
+                                              fontSize: CortexDesign.visualWidth(screenWidth) * 0.04,
                                               color: AppColors.senaryColor,
                                             ),
                                           ),
@@ -203,7 +204,7 @@ Future<String?> showEditTitleDialog({
                                         child: Container(
                                           alignment: Alignment.center,
                                           padding: EdgeInsets.symmetric(
-                                              vertical: screenWidth * 0.04),
+                                              vertical: CortexDesign.visualWidth(screenWidth) * 0.04),
                                           child: AnimatedOpacity(
                                             duration: const Duration(
                                                 milliseconds: 250),
@@ -211,7 +212,7 @@ Future<String?> showEditTitleDialog({
                                             child: Text(
                                               localizations.save,
                                               style: TextStyle(
-                                                fontSize: screenWidth * 0.04,
+                                                fontSize: CortexDesign.visualWidth(screenWidth) * 0.04,
                                                 color: AppColors
                                                     .primaryColor.inverted,
                                               ),

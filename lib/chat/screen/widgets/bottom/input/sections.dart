@@ -379,7 +379,7 @@ class TextFieldSection extends StatelessWidget {
 
     final double fontSize = isDesktop
         ? 16.0
-        : (isTablet ? screenWidth * 0.025 : screenWidth * 0.04);
+        : (isTablet ? 16.0 : screenWidth * 0.04);
     final double verticalPadding = isDesktop
         ? 14.0
         : (isTablet ? screenWidth * 0.015 : screenWidth * 0.03);

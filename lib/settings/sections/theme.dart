@@ -120,7 +120,7 @@ class AppThemeSection extends StatelessWidget {
     // --- DYNAMIC SCALING ---
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
-    final double scale = screenWidth / 400.0;
+    final double scale = screenWidth >= 600 ? 1.05 : screenWidth / 400.0;
 
     List<Map<String, dynamic>> themesList =
         AppColors.overlayStyles.keys.map((code) {

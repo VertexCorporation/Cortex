@@ -111,11 +111,11 @@ class _WarningOverlaysState extends State<WarningOverlays>
     final screenWidth = MediaQuery.sizeOf(context).width;
 
     const double borderThickness = 2.0;
-    final double borderRadius = screenWidth * 0.025;
-    final double internalPaddingVertical = screenWidth * 0.03;
-    final double internalPaddingHorizontal = screenWidth * 0.04;
-    final double titleFontSize = screenWidth * 0.038;
-    final double descriptionFontSize = screenWidth * 0.033;
+    final double borderRadius = CortexDesign.visualWidth(screenWidth) * 0.025;
+    final double internalPaddingVertical = CortexDesign.visualWidth(screenWidth) * 0.03;
+    final double internalPaddingHorizontal = CortexDesign.visualWidth(screenWidth) * 0.04;
+    final double titleFontSize = CortexDesign.visualWidth(screenWidth) * 0.038;
+    final double descriptionFontSize = CortexDesign.visualWidth(screenWidth) * 0.033;
 
     return AnimatedBuilder(
       animation: _rgbController,
@@ -202,10 +202,10 @@ class _WarningOverlaysState extends State<WarningOverlays>
     final screenWidth = MediaQuery.sizeOf(context).width;
 
     const double borderThickness = 1.0;
-    final double borderRadius = screenWidth * 0.025;
-    final double internalPaddingVertical = screenWidth * 0.03;
-    final double internalPaddingHorizontal = screenWidth * 0.04;
-    final double textFontSize = screenWidth * 0.035;
+    final double borderRadius = CortexDesign.visualWidth(screenWidth) * 0.025;
+    final double internalPaddingVertical = CortexDesign.visualWidth(screenWidth) * 0.03;
+    final double internalPaddingHorizontal = CortexDesign.visualWidth(screenWidth) * 0.04;
+    final double textFontSize = CortexDesign.visualWidth(screenWidth) * 0.035;
 
     return Container(
       padding: const EdgeInsets.all(borderThickness),

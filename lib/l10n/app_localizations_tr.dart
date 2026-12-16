@@ -1010,11 +1010,14 @@ class AppLocalizationsTr extends AppLocalizations {
       'Satın alımınız onaylandı. Hesabınıza yansımasında kısa bir gecikme yaşanıyor, yakında görünecektir.';
 
   @override
+  String get modelMaintenance => 'Bakımda';
+
+  @override
   String get maintenanceTitle => 'Bakımdayız';
 
   @override
   String get maintenanceMessage =>
-      'Önemli güncellemeler yaparken Cortex geçici olarak lokal. Uygulamaya erişim kısa süre içinde yeniden sağlanacaktır.\n\nDeneyiminizi iyileştirirken gösterdiğiniz sabır için teşekkür ederiz.';
+      'Çevrimiçi hizmetler şu anda bakımda. İndirdiğin modellerle çevrimdışı sohbete devam edebilirsin.';
 
   @override
   String get errorPromptFlagged =>

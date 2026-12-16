@@ -66,7 +66,7 @@ class SelectTextScreenState extends State<SelectTextScreen> {
     // We establish a scaling factor based on a reference mobile width (400dp).
     // This ensures consistent visual density across phones and tablets.
     final double screenWidth = MediaQuery.sizeOf(context).width;
-    final double scale = screenWidth / 400.0;
+    final double scale = screenWidth >= 600 ? 1.05 : screenWidth / 400.0;
 
     // Define dynamic dimensions
     final double bodyFontSize = 16.0 * scale;

@@ -90,11 +90,11 @@ class _BaseModelSelectorState extends State<BaseModelSelector> {
     final bool isTablet = screenWidth >= 600;
 
     // --- DYNAMIC DIMENSIONS ---
-    final double titleSize = isTablet ? 26.0 : screenWidth * 0.05;
-    final double descSize = isTablet ? 18.0 : screenWidth * 0.035;
-    final double textSize = isTablet ? 20.0 : screenWidth * 0.04;
+    final double titleSize = isTablet ? 21.0 : screenWidth * 0.05;
+    final double descSize = isTablet ? 15.0 : screenWidth * 0.035;
+    final double textSize = isTablet ? 16.0 : screenWidth * 0.04;
     final double borderRadius = isTablet ? 16.0 : screenWidth * 0.03;
-    final double paddingV = isTablet ? 20.0 : screenWidth * 0.035;
+    final double paddingV = isTablet ? 14.0 : screenWidth * 0.035;
     final double paddingH = isTablet ? 24.0 : screenWidth * 0.04;
 
     if (widget.availableBaseModels.isEmpty) {
@@ -214,8 +214,8 @@ class _BaseModelSelectorState extends State<BaseModelSelector> {
     final screenWidth = MediaQuery.of(context).size.width;
 
     final double listHeight = isTablet ? 350.0 : screenWidth * 0.65;
-    final double avatarSize = isTablet ? 56.0 : screenWidth * 0.11;
-    final double itemVerticalPadding = isTablet ? 16.0 : screenWidth * 0.03;
+    final double avatarSize = isTablet ? 44.0 : screenWidth * 0.11;
+    final double itemVerticalPadding = isTablet ? 12.0 : screenWidth * 0.03;
     final double itemHorizontalPadding = isTablet ? 24.0 : screenWidth * 0.04;
     final double searchHeight = isTablet ? 52.0 : screenWidth * 0.115;
     final double sp12 = isTablet ? 12.0 : screenWidth * 0.03;

@@ -968,6 +968,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get verificationDelayed => '您的购买已确认。账户更新稍有延迟，项目将很快到账。';
 
   @override
+  String get modelMaintenance => '维护中';
+
+  @override
   String get maintenanceTitle => '系统维护中';
 
   @override

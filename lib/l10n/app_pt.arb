@@ -413,6 +413,7 @@
   "logoutConfirmationTitle": "Tem a certeza de que quer terminar a sessão?",
   "love": "Amor",
   "maintenanceMessage": "O Cortex está temporariamente offline enquanto implementamos algumas atualizações importantes. O acesso à aplicação será restaurado em breve.\n\nObrigado pela sua paciência enquanto melhoramos a sua experiência.",
+  "modelMaintenance": "Manutenção",
   "maintenanceTitle": "Em Manutenção",
   "manageProfileDescription": "Faça a gestão do seu perfil, atualize a sua palavra-passe ou termine a sessão no Cortex.",
   "manageSubscription": "Gerir Subscrição",

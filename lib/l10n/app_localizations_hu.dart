@@ -1013,6 +1013,9 @@ class AppLocalizationsHu extends AppLocalizations {
       'Vásárlását megerősítették. Fiókja frissítése kis késéssel történik, hamarosan megjelenik.';
 
   @override
+  String get modelMaintenance => 'Karbantartás';
+
+  @override
   String get maintenanceTitle => 'Karbantartás alatt';
 
   @override

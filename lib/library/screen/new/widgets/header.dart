@@ -57,10 +57,10 @@ class CreationProfileHeader extends StatelessWidget {
 
     // --- TABLET OPTIMIZATIONS ---
     // Make Avatar substantially larger on tablet (180px)
-    final double avatarSize = isTablet ? 180.0 : screenWidth * 0.3;
-    final double spacing = isTablet ? 32.0 : screenWidth * 0.02;
+    final double avatarSize = isTablet ? 112.0 : screenWidth * 0.3;
+    final double spacing = isTablet ? 20.0 : screenWidth * 0.02;
     final double borderRadius = isTablet ? 16.0 : screenWidth * 0.025;
-    final double inputTextSize = isTablet ? 18.0 : 16.0;
+    final double inputTextSize = isTablet ? 15.0 : 16.0;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,

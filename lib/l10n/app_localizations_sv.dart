@@ -1013,6 +1013,9 @@ class AppLocalizationsSv extends AppLocalizations {
       'Ditt köp är bekräftat. Det finns en liten fördröjning i uppdateringen av ditt konto, det kommer att dyka upp inom kort.';
 
   @override
+  String get modelMaintenance => 'Underhåll';
+
+  @override
   String get maintenanceTitle => 'Under Underhåll';
 
   @override

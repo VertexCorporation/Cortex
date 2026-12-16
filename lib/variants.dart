@@ -300,16 +300,16 @@ class Variants {
     final bool isTablet = screenWidth >= 600;
 
     // --- 1. DEFINE CONSTANTS (Scaled for Tablet/Phone) ---
-    final double iconSize = isTablet ? screenWidth * 0.035 : screenWidth * 0.04;
-    final double fontSize = isTablet ? screenWidth * 0.025 : screenWidth * 0.04;
+    final double iconSize = isTablet ? 22.0 : screenWidth * 0.04;
+    final double fontSize = isTablet ? 16.0 : screenWidth * 0.04;
     final double horizontalPadding =
-        isTablet ? screenWidth * 0.03 : screenWidth * 0.04;
+        isTablet ? 19.0 : screenWidth * 0.04;
     final double verticalPadding =
-        isTablet ? screenWidth * 0.02 : screenWidth * 0.02;
+        isTablet ? 13.0 : screenWidth * 0.02;
     final double panelBorderRadius =
-        isTablet ? screenWidth * 0.015 : screenWidth * 0.02;
+        isTablet ? 10.0 : screenWidth * 0.02;
     final double optionMinHeight =
-        isTablet ? screenWidth * 0.095 : screenWidth * 0.145;
+        isTablet ? 61.0 : screenWidth * 0.145;
 
     // --- 2. CALCULATE DYNAMIC WIDTH ---
     // Constraints: Tablet Max 50%, Phone Max 90%.

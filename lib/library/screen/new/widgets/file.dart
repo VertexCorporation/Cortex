@@ -30,8 +30,8 @@ class GgufFilePicker extends StatelessWidget {
     final bool isTablet = screenWidth >= 600;
 
     // --- TABLET OPTIMIZATIONS ---
-    final double titleSize = isTablet ? 26.0 : screenWidth * 0.05;
-    final double descSize = isTablet ? 18.0 : screenWidth * 0.035;
+    final double titleSize = isTablet ? 21.0 : screenWidth * 0.05;
+    final double descSize = isTablet ? 15.0 : screenWidth * 0.035;
     final double borderRadius = isTablet ? 16.0 : screenWidth * 0.02;
 
     return Column(
@@ -104,7 +104,7 @@ class GgufFilePicker extends StatelessWidget {
             maxLines: 2,
             style: TextStyle(
               color: AppColors.primaryColor.inverted,
-              fontSize: isTablet ? 20.0 : w * 0.035,
+              fontSize: isTablet ? 16.0 : w * 0.035,
             ),
           ),
         ),
@@ -140,7 +140,7 @@ class GgufFilePicker extends StatelessWidget {
           textAlign: TextAlign.center,
           style: TextStyle(
             color: AppColors.quinaryColor,
-            fontSize: isTablet ? 18.0 : w * 0.035,
+            fontSize: isTablet ? 15.0 : w * 0.035,
           ),
         ),
       ],

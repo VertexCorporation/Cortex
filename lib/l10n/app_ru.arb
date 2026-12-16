@@ -413,6 +413,7 @@
   "logoutConfirmationTitle": "Вы уверены, что хотите выйти?",
   "love": "Любовь",
   "maintenanceMessage": "Cortex временно отключен от сети, пока мы выпускаем некоторые важные обновления. Доступ к приложению будет восстановлен в ближайшее время.\n\nБлагодарим вас за терпение, поскольку мы улучшаем ваш опыт.",
+  "modelMaintenance": "Обслуживание",
   "maintenanceTitle": "На техническом обслуживании",
   "manageProfileDescription": "Управляйте своим профилем, обновите пароль или выйдите из Cortex.",
   "manageSubscription": "Manage Subscription",

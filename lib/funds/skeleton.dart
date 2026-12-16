@@ -1,3 +1,4 @@
+import 'package:cortex/design.dart';
 // funds/skeleton.dart
 
 import 'package:flutter/material.dart';
@@ -56,7 +57,7 @@ class FundsSkeletonLoader extends StatelessWidget {
             ),
 
             Padding(
-              padding: EdgeInsets.fromLTRB(screenWidth * 0.06,
+              padding: EdgeInsets.fromLTRB(CortexDesign.visualWidth(screenWidth) * 0.06,
                   screenHeight * 0.01, screenWidth * 0.06, bottomPadding),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -68,15 +69,15 @@ class FundsSkeletonLoader extends StatelessWidget {
                         3,
                         (index) => Container(
                               margin: EdgeInsets.symmetric(
-                                  horizontal: screenWidth * 0.01),
+                                  horizontal: CortexDesign.visualWidth(screenWidth) * 0.01),
                               width: index == 1
                                   ? screenWidth * 0.06
                                   : screenWidth * 0.022,
-                              height: screenWidth * 0.022,
+                              height: CortexDesign.visualWidth(screenWidth) * 0.022,
                               decoration: BoxDecoration(
                                 color: AppColors.shimmerBase,
                                 borderRadius:
-                                    BorderRadius.circular(screenWidth * 0.022),
+                                    BorderRadius.circular(CortexDesign.visualWidth(screenWidth) * 0.022),
                               ),
                             )),
                   ),
@@ -143,7 +144,7 @@ class FundsSkeletonLoader extends StatelessWidget {
             // --- TITLE ---
             Container(
               width: screenWidth * 0.7,
-              height: screenWidth * 0.12,
+              height: CortexDesign.visualWidth(screenWidth) * 0.12,
               decoration: BoxDecoration(
                 color: AppColors.shimmerBase,
                 borderRadius: BorderRadius.circular(8),
@@ -154,7 +155,7 @@ class FundsSkeletonLoader extends StatelessWidget {
             // --- DESCRIPTION ---
             Container(
               width: screenWidth * 0.7,
-              height: screenWidth * 0.032 * 1.2,
+              height: CortexDesign.visualWidth(screenWidth) * 0.032 * 1.2,
               decoration: BoxDecoration(
                 color: AppColors.shimmerBase,
                 borderRadius: BorderRadius.circular(4),
@@ -218,15 +219,15 @@ class FundsSkeletonLoader extends StatelessWidget {
           child: Row(
             children: [
               Container(
-                width: screenWidth * 0.057,
-                height: screenWidth * 0.057,
+                width: CortexDesign.visualWidth(screenWidth) * 0.057,
+                height: CortexDesign.visualWidth(screenWidth) * 0.057,
                 decoration: BoxDecoration(
                     color: AppColors.shimmerBase, shape: BoxShape.circle),
               ),
-              SizedBox(width: screenWidth * 0.03),
+              SizedBox(width: CortexDesign.visualWidth(screenWidth) * 0.03),
               Expanded(
                 child: Container(
-                  height: screenWidth * 0.034,
+                  height: CortexDesign.visualWidth(screenWidth) * 0.034,
                   decoration: BoxDecoration(
                       color: AppColors.shimmerBase,
                       borderRadius: BorderRadius.circular(4)),

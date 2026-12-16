@@ -1024,6 +1024,9 @@ class AppLocalizationsFr extends AppLocalizations {
       'Votre achat est confirmé. Il y a un léger retard dans la mise à jour de votre compte, il apparaîtra sous peu.';
 
   @override
+  String get modelMaintenance => 'Maintenance';
+
+  @override
   String get maintenanceTitle => 'En Maintenance';
 
   @override

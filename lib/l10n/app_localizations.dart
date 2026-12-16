@@ -1982,6 +1982,12 @@ abstract class AppLocalizations {
   /// **'Your purchase is confirmed. There is a slight delay in updating your account, it will appear shortly.'**
   String get verificationDelayed;
 
+  /// No description provided for @modelMaintenance.
+  ///
+  /// In en, this message translates to:
+  /// **'Maintenance'**
+  String get modelMaintenance;
+
   /// No description provided for @maintenanceTitle.
   ///
   /// In en, this message translates to:

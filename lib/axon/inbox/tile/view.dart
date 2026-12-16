@@ -284,24 +284,24 @@ class _AxonConversationTileState extends State<AxonConversationTile>
     final double innerPaddingV =
         isTablet ? screenHeight * 0.012 : screenHeight * 0.012;
     final double innerPaddingH =
-        isTablet ? screenWidth * 0.02 : screenWidth * 0.03;
+        isTablet ? 14.0 : screenWidth * 0.03;
 
     final double borderRadius =
-        isTablet ? screenWidth * 0.015 : screenWidth * 0.03;
+        isTablet ? 11.0 : screenWidth * 0.03;
 
     // Avatar Size: Larger on tablet but scaled appropriately
     final double avatarSize =
-        isTablet ? screenWidth * 0.045 : screenWidth * 0.072;
+        isTablet ? 32.0 : screenWidth * 0.072;
 
     // Font Size
-    final double fontSize = isTablet ? screenWidth * 0.02 : screenWidth * 0.038;
+    final double fontSize = isTablet ? 14.0 : screenWidth * 0.038;
 
     // Icon Size (Star)
     final double starIconSize =
-        isTablet ? screenWidth * 0.025 : screenWidth * 0.042;
+        isTablet ? 18.0 : screenWidth * 0.042;
 
     // Spacing between elements
-    final double gapAvatarText = screenWidth * 0.03;
+    final double gapAvatarText = isTablet ? 12.0 : screenWidth * 0.03;
     final double gapTextIcon = screenWidth * 0.015;
 
     // PERFORMANCE: Use context.select instead of context.watch to prevent

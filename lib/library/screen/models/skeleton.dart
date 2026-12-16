@@ -1,3 +1,4 @@
+import 'package:cortex/design.dart';
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
 import '../../../theme.dart';
@@ -35,13 +36,13 @@ class SkeletonScreen extends StatelessWidget {
           if (index == 0) {
             // Search bar placeholder
             return Padding(
-              padding: EdgeInsets.symmetric(vertical: screenWidth * 0.02),
+              padding: EdgeInsets.symmetric(vertical: CortexDesign.visualWidth(screenWidth) * 0.02),
               child: Container(
                 width: double.infinity,
-                height: screenWidth * 0.1,
+                height: CortexDesign.visualWidth(screenWidth) * 0.1,
                 decoration: BoxDecoration(
                   color: AppColors.shimmerBase,
-                  borderRadius: BorderRadius.circular(screenWidth * 0.05),
+                  borderRadius: BorderRadius.circular(CortexDesign.visualWidth(screenWidth) * 0.05),
                 ),
               ),
             );
@@ -67,7 +68,7 @@ class SkeletonScreen extends StatelessWidget {
                 children: [
                   Container(
                     width: screenWidth * 0.3,
-                    height: screenWidth * 0.06,
+                    height: CortexDesign.visualWidth(screenWidth) * 0.06,
                     decoration: BoxDecoration(
                       color: AppColors.shimmerBase,
                       borderRadius: BorderRadius.circular(12.0),
@@ -80,43 +81,43 @@ class SkeletonScreen extends StatelessWidget {
 
           // Model tile placeholder
           return Padding(
-            padding: EdgeInsets.symmetric(vertical: screenWidth * 0.02),
+            padding: EdgeInsets.symmetric(vertical: CortexDesign.visualWidth(screenWidth) * 0.02),
             child: Row(
               children: [
                 Container(
-                  width: screenWidth * 0.12,
-                  height: screenWidth * 0.12,
+                  width: CortexDesign.visualWidth(screenWidth) * 0.12,
+                  height: CortexDesign.visualWidth(screenWidth) * 0.12,
                   decoration: BoxDecoration(
                     color: AppColors.shimmerBase,
                     borderRadius: BorderRadius.circular(8.0),
                   ),
                 ),
-                SizedBox(width: screenWidth * 0.025),
+                SizedBox(width: CortexDesign.visualWidth(screenWidth) * 0.025),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Container(
                         width: double.infinity,
-                        height: screenWidth * 0.04,
+                        height: CortexDesign.visualWidth(screenWidth) * 0.04,
                         decoration: BoxDecoration(
                           color: AppColors.shimmerBase,
                           borderRadius: BorderRadius.circular(8.0),
                         ),
                       ),
-                      SizedBox(height: screenWidth * 0.015),
+                      SizedBox(height: CortexDesign.visualWidth(screenWidth) * 0.015),
                       Container(
                         width: double.infinity,
-                        height: screenWidth * 0.03,
+                        height: CortexDesign.visualWidth(screenWidth) * 0.03,
                         decoration: BoxDecoration(
                           color: AppColors.shimmerBase,
                           borderRadius: BorderRadius.circular(8.0),
                         ),
                       ),
-                      SizedBox(height: screenWidth * 0.015),
+                      SizedBox(height: CortexDesign.visualWidth(screenWidth) * 0.015),
                       Container(
                         width: screenWidth * 0.25,
-                        height: screenWidth * 0.03,
+                        height: CortexDesign.visualWidth(screenWidth) * 0.03,
                         decoration: BoxDecoration(
                           color: AppColors.shimmerBase,
                           borderRadius: BorderRadius.circular(8.0),
@@ -125,10 +126,10 @@ class SkeletonScreen extends StatelessWidget {
                     ],
                   ),
                 ),
-                SizedBox(width: screenWidth * 0.025),
+                SizedBox(width: CortexDesign.visualWidth(screenWidth) * 0.025),
                 Container(
                   width: screenWidth * 0.18,
-                  height: screenWidth * 0.07,
+                  height: CortexDesign.visualWidth(screenWidth) * 0.07,
                   decoration: BoxDecoration(
                     color: AppColors.shimmerBase,
                     borderRadius: BorderRadius.circular(8.0),

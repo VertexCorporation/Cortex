@@ -1014,6 +1014,9 @@ class AppLocalizationsId extends AppLocalizations {
       'Pembelian Anda telah dikonfirmasi. Ada sedikit keterlambatan dalam memperbarui akun Anda, ini akan segera muncul.';
 
   @override
+  String get modelMaintenance => 'Pemeliharaan';
+
+  @override
   String get maintenanceTitle => 'Sedang dalam Pemeliharaan';
 
   @override

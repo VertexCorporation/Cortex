@@ -1,3 +1,4 @@
+import 'package:cortex/design.dart';
 // lib/screens/models/screen/model/widgets/button.dart
 
 import 'package:cortex/app.dart';
@@ -55,7 +56,7 @@ class BottomActionButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.sizeOf(context).width;
+    final screenWidth = CortexDesign.visualWidth(MediaQuery.sizeOf(context).width);
     final screenHeight = MediaQuery.sizeOf(context).height;
     final localizations = AppLocalizations.of(context)!;
     final provider = context.watch<ModelDetailProvider>();
@@ -92,6 +93,16 @@ class BottomActionButtons extends StatelessWidget {
           child: SizedBox(height: buttonHeight, child: child),
         ),
       );
+    }
+
+    if (context.watch<InternetProvider?>()?.maintenanceOffline == true) {
+      if (!mainModel.isServerSide && provider.isDownloaded) {
+        return buildContainer(_buildChatOnlyButton(context, provider, localizations));
+      }
+      return buildContainer(SizedBox(
+        width: double.infinity,
+        child: ElevatedButton(onPressed: null, child: Text(localizations.modelMaintenance)),
+      ));
     }
 
     // --- DECISION LOGIC ---
@@ -131,7 +142,7 @@ class BottomActionButtons extends StatelessWidget {
     ModelDetailProvider provider,
     AppLocalizations localizations,
   ) {
-    final screenWidth = MediaQuery.sizeOf(context).width;
+    final screenWidth = CortexDesign.visualWidth(MediaQuery.sizeOf(context).width);
     return Container(
       key: const ValueKey('removeAndChat'),
       decoration: BoxDecoration(
@@ -222,7 +233,7 @@ class BottomActionButtons extends StatelessWidget {
     // Accept buttonHeight as a parameter for consistent sizing.
     double buttonHeight,
   ) {
-    final screenWidth = MediaQuery.sizeOf(context).width;
+    final screenWidth = CortexDesign.visualWidth(MediaQuery.sizeOf(context).width);
     final localProvider = context.read<ModelLocalStateProvider>();
 
     // For offline series, target the selected variant ID.
@@ -308,7 +319,7 @@ class BottomActionButtons extends StatelessWidget {
     ModelDetailProvider provider,
     AppLocalizations localizations,
   ) {
-    final screenWidth = MediaQuery.sizeOf(context).width;
+    final screenWidth = CortexDesign.visualWidth(MediaQuery.sizeOf(context).width);
 
     return Container(
       key: const ValueKey('chatOnly'),

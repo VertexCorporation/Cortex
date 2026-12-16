@@ -921,8 +921,8 @@ class _FundsScreenViewState extends State<FundsScreenView> {
                         children: [
                           if (backend.isPurchasePending)
                             SizedBox(
-                              width: screenWidth * 0.05,
-                              height: screenWidth * 0.05,
+                              width: CortexDesign.visualWidth(screenWidth) * 0.05,
+                              height: CortexDesign.visualWidth(screenWidth) * 0.05,
                               child: CircularProgressIndicator(
                                 strokeWidth: 2,
                                 color: AppColors.primaryColor,
@@ -947,7 +947,7 @@ class _FundsScreenViewState extends State<FundsScreenView> {
                               SizedBox(height: screenHeight * 0.002),
                               Padding(
                                 padding: EdgeInsets.symmetric(
-                                    horizontal: screenWidth * 0.04),
+                                    horizontal: CortexDesign.visualWidth(screenWidth) * 0.04),
                                 child: FittedBox(
                                   fit: BoxFit.scaleDown,
                                   child: Text(
@@ -955,7 +955,7 @@ class _FundsScreenViewState extends State<FundsScreenView> {
                                     textAlign: TextAlign.center,
                                     maxLines: 3,
                                     style: TextStyle(
-                                      fontSize: screenWidth * 0.025,
+                                      fontSize: CortexDesign.visualWidth(screenWidth) * 0.025,
                                       fontWeight: FontWeight.w500,
                                       color: AppColors.primaryColor
                                           .withValues(alpha: 0.8),
@@ -967,7 +967,7 @@ class _FundsScreenViewState extends State<FundsScreenView> {
                               SizedBox(height: screenHeight * 0.002),
                               Padding(
                                 padding: EdgeInsets.symmetric(
-                                    horizontal: screenWidth * 0.04),
+                                    horizontal: CortexDesign.visualWidth(screenWidth) * 0.04),
                                 child: FittedBox(
                                   fit: BoxFit.scaleDown,
                                   child: Text(
@@ -975,7 +975,7 @@ class _FundsScreenViewState extends State<FundsScreenView> {
                                     textAlign: TextAlign.center,
                                     maxLines: 3,
                                     style: TextStyle(
-                                      fontSize: screenWidth * 0.025,
+                                      fontSize: CortexDesign.visualWidth(screenWidth) * 0.025,
                                       fontWeight: FontWeight.w500,
                                       color: AppColors.primaryColor
                                           .withValues(alpha: 0.8),
@@ -1017,7 +1017,7 @@ class _FundsScreenViewState extends State<FundsScreenView> {
                             localizations.restorePurchases,
                             style: TextStyle(
                               color: AppColors.primaryColor.inverted,
-                              fontSize: screenWidth * 0.035,
+                              fontSize: CortexDesign.visualWidth(screenWidth) * 0.035,
                               fontWeight: FontWeight.w600,
                             ),
                           ),
@@ -1044,7 +1044,7 @@ class _FundsScreenViewState extends State<FundsScreenView> {
                       textAlign: TextAlign.center,
                       style: TextStyle(
                           color: AppColors.tertiaryColor,
-                          fontSize: screenWidth * 0.027),
+                          fontSize: CortexDesign.visualWidth(screenWidth) * 0.027),
                     ),
                   ),
                 ],
@@ -1191,11 +1191,11 @@ class _FundsScreenViewState extends State<FundsScreenView> {
         return AnimatedContainer(
           duration: const Duration(milliseconds: 350),
           curve: Curves.easeOutCubic,
-          margin: EdgeInsets.symmetric(horizontal: screenWidth * 0.01),
-          width: isSelected ? screenWidth * 0.06 : screenWidth * 0.022,
-          height: screenWidth * 0.022,
+          margin: EdgeInsets.symmetric(horizontal: CortexDesign.visualWidth(screenWidth) * 0.01),
+          width: isSelected ? CortexDesign.visualWidth(screenWidth) * 0.06 : CortexDesign.visualWidth(screenWidth) * 0.022,
+          height: CortexDesign.visualWidth(screenWidth) * 0.022,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(screenWidth * 0.022),
+            borderRadius: BorderRadius.circular(CortexDesign.visualWidth(screenWidth) * 0.022),
             color: isSelected
                 ? AppColors.primaryColor.inverted
                 : AppColors.primaryColor.inverted.withValues(alpha: 0.5),
@@ -1209,7 +1209,7 @@ class _FundsScreenViewState extends State<FundsScreenView> {
       BuildContext context, FundsBackend backend, double screenWidth) {
     final localizations = AppLocalizations.of(context)!;
     final textStyle = TextStyle(
-        fontSize: screenWidth * 0.042,
+        fontSize: CortexDesign.visualWidth(screenWidth) * 0.042,
         fontWeight: FontWeight.bold,
         color: AppColors.primaryColor);
 
@@ -1337,11 +1337,11 @@ class _TestPurchaseSheetState extends State<TestPurchaseSheet> {
         children: [
           Center(
             child: Container(
-              width: screenWidth * 0.12,
-              height: screenWidth * 0.012,
+              width: CortexDesign.visualWidth(screenWidth) * 0.12,
+              height: CortexDesign.visualWidth(screenWidth) * 0.012,
               decoration: BoxDecoration(
                 color: AppColors.primaryColor.withValues(alpha: 0.3),
-                borderRadius: BorderRadius.circular(screenWidth * 0.02),
+                borderRadius: BorderRadius.circular(CortexDesign.visualWidth(screenWidth) * 0.02),
               ),
             ),
           ),
@@ -1354,7 +1354,7 @@ class _TestPurchaseSheetState extends State<TestPurchaseSheet> {
             localizations.testPurchaseNotice(fullPlanName, durationText),
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: screenWidth * 0.034,
+              fontSize: CortexDesign.visualWidth(screenWidth) * 0.034,
               height: 1.4,
               color: AppColors.primaryColor.inverted.withValues(alpha: 0.8),
             ),
@@ -1368,7 +1368,7 @@ class _TestPurchaseSheetState extends State<TestPurchaseSheet> {
               localizations.cancel,
               style: TextStyle(
                 color: AppColors.primaryColor.inverted.withValues(alpha: 0.7),
-                fontSize: screenWidth * 0.035,
+                fontSize: CortexDesign.visualWidth(screenWidth) * 0.035,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -1388,26 +1388,26 @@ class _TestPurchaseSheetState extends State<TestPurchaseSheet> {
             localizations.testPurchaseTitle,
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: screenWidth * 0.05,
+              fontSize: CortexDesign.visualWidth(screenWidth) * 0.05,
               fontWeight: FontWeight.bold,
               color: AppColors.primaryColor.inverted,
             ),
           ),
         ),
-        SizedBox(width: screenWidth * 0.02),
+        SizedBox(width: CortexDesign.visualWidth(screenWidth) * 0.02),
         Container(
           padding: EdgeInsets.symmetric(
-              horizontal: screenWidth * 0.02, vertical: screenWidth * 0.006),
+              horizontal: CortexDesign.visualWidth(screenWidth) * 0.02, vertical: CortexDesign.visualWidth(screenWidth) * 0.006),
           decoration: BoxDecoration(
             color: AppColors.primaryColor.withValues(alpha: 0.15),
-            borderRadius: BorderRadius.circular(screenWidth * 0.02),
+            borderRadius: BorderRadius.circular(CortexDesign.visualWidth(screenWidth) * 0.02),
             border: Border.all(
                 color: AppColors.primaryColor.withValues(alpha: 0.5)),
           ),
           child: Text(
             localizations.testPurchaseBadge,
             style: TextStyle(
-              fontSize: screenWidth * 0.022,
+              fontSize: CortexDesign.visualWidth(screenWidth) * 0.022,
               fontWeight: FontWeight.bold,
               letterSpacing: 0.5,
               color: AppColors.primaryColor,
@@ -1422,7 +1422,7 @@ class _TestPurchaseSheetState extends State<TestPurchaseSheet> {
       double screenWidth, String fullPlanName) {
     return Container(
       padding: EdgeInsets.symmetric(
-          horizontal: screenWidth * 0.04, vertical: screenWidth * 0.035),
+          horizontal: CortexDesign.visualWidth(screenWidth) * 0.04, vertical: CortexDesign.visualWidth(screenWidth) * 0.035),
       decoration: BoxDecoration(
         color: AppColors.primaryColor.inverted.withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(14.0),
@@ -1434,18 +1434,18 @@ class _TestPurchaseSheetState extends State<TestPurchaseSheet> {
             child: Text(
               fullPlanName,
               style: TextStyle(
-                fontSize: screenWidth * 0.042,
+                fontSize: CortexDesign.visualWidth(screenWidth) * 0.042,
                 fontWeight: FontWeight.w600,
                 color: AppColors.primaryColor.inverted,
               ),
             ),
           ),
           if (widget.price != null) ...[
-            SizedBox(width: screenWidth * 0.03),
+            SizedBox(width: CortexDesign.visualWidth(screenWidth) * 0.03),
             Text(
               widget.price!,
               style: TextStyle(
-                fontSize: screenWidth * 0.042,
+                fontSize: CortexDesign.visualWidth(screenWidth) * 0.042,
                 fontWeight: FontWeight.w600,
                 color: AppColors.primaryColor.inverted,
               ),
@@ -1474,8 +1474,8 @@ class _TestPurchaseSheetState extends State<TestPurchaseSheet> {
       ),
       child: _isSubmitting
           ? SizedBox(
-              width: screenWidth * 0.05,
-              height: screenWidth * 0.05,
+              width: CortexDesign.visualWidth(screenWidth) * 0.05,
+              height: CortexDesign.visualWidth(screenWidth) * 0.05,
               child: CircularProgressIndicator(
                 strokeWidth: 2,
                 color: AppColors.primaryColor,
@@ -1485,7 +1485,7 @@ class _TestPurchaseSheetState extends State<TestPurchaseSheet> {
               localizations.testPurchaseConfirm,
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: screenWidth * 0.04,
+                fontSize: CortexDesign.visualWidth(screenWidth) * 0.04,
                 fontWeight: FontWeight.bold,
               ),
             ),

@@ -1009,6 +1009,9 @@ class AppLocalizationsHi extends AppLocalizations {
       'आपकी खरीद की पुष्टि हो गई है। आपके खाते को अपडेट करने में थोड़ी देरी हो रही है, यह जल्द ही दिखाई देगा।';
 
   @override
+  String get modelMaintenance => 'रखरखाव';
+
+  @override
   String get maintenanceTitle => 'रखरखाव के अधीन';
 
   @override

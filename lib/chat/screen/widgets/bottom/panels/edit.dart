@@ -43,14 +43,14 @@ class EditPanelWidget extends StatelessWidget {
     // Using screenWidth for height calculations on tablet to maintain proportions
 
     // Height: Tablet 6% of width. Phone 5% of height.
-    final double height = isTablet ? screenWidth * 0.06 : screenHeight * 0.05;
+    final double height = isTablet ? 43.0 : screenHeight * 0.05;
 
     // Icon: Tablet 3% of width. Phone 5%.
     final double iconSize = CortexDesign.icon;
 
     // Text: Tablet 2.2% of width. Phone 3.5%.
     final double fontSize =
-        isTablet ? screenWidth * 0.022 : screenWidth * 0.035;
+        isTablet ? 16.0 : screenWidth * 0.035;
 
     // Radius: match the composer capsule (CortexDesign.cardRadius) so the
     // banner reads as the capsule growing an extra story, not a detached
@@ -61,7 +61,7 @@ class EditPanelWidget extends StatelessWidget {
     // same tablet-from-width / phone-from-height convention as every other
     // dimension above.
     final double bottomGap =
-        isTablet ? screenWidth * 0.015 : screenHeight * 0.015;
+        isTablet ? 11.0 : screenHeight * 0.015;
 
     // The capsule-width banner must float exactly over the composer capsule.
     // SizeTransition's vertical-axis default alignment presses any child
@@ -97,7 +97,7 @@ class EditPanelWidget extends StatelessWidget {
                   width: 1,
                 ),
               ),
-              padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.03),
+              padding: EdgeInsets.symmetric(horizontal: CortexDesign.visualWidth(screenWidth) * 0.03),
               child: Row(
                 children: [
                   SvgPicture.asset(
@@ -119,7 +119,7 @@ class EditPanelWidget extends StatelessWidget {
                     ),
                   ),
                   Padding(
-                    padding: EdgeInsets.only(right: screenWidth * 0.007),
+                    padding: EdgeInsets.only(right: CortexDesign.visualWidth(screenWidth) * 0.007),
                     child: GestureDetector(
                       onTap: onCancel,
                       child: Icon(

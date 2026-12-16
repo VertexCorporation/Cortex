@@ -95,16 +95,16 @@ class _EditProfileDialogState extends State<_EditProfileDialog>
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Padding(
-                        padding: EdgeInsets.all(screenWidth * 0.05),
+                        padding: EdgeInsets.all(CortexDesign.visualWidth(screenWidth) * 0.05),
                         child: Column(
                           children: [
                             Text(appLocalizations.editProfile,
                                 style: TextStyle(
-                                    fontSize: screenWidth * 0.045,
+                                    fontSize: CortexDesign.visualWidth(screenWidth) * 0.045,
                                     fontWeight: FontWeight.bold,
                                     color: AppColors.primaryColor.inverted),
                                 textAlign: TextAlign.center),
-                            SizedBox(height: screenWidth * 0.05),
+                            SizedBox(height: CortexDesign.visualWidth(screenWidth) * 0.05),
                             ShakeWidget(
                               controller: _shakeController,
                               child: TextField(
@@ -112,7 +112,7 @@ class _EditProfileDialogState extends State<_EditProfileDialog>
                                 maxLength: 20,
                                 style: TextStyle(
                                     color: AppColors.primaryColor.inverted,
-                                    fontSize: screenWidth * 0.04),
+                                    fontSize: CortexDesign.visualWidth(screenWidth) * 0.04),
                                 decoration: InputDecoration(
                                     labelText: appLocalizations.username,
                                     labelStyle: TextStyle(
@@ -140,7 +140,7 @@ class _EditProfileDialogState extends State<_EditProfileDialog>
                                         child: Text(_errorText!,
                                             style: TextStyle(
                                                 color: Colors.red,
-                                                fontSize: screenWidth * 0.03),
+                                                fontSize: CortexDesign.visualWidth(screenWidth) * 0.03),
                                             key: ValueKey(_errorText)))
                                     : const SizedBox.shrink(
                                         key: ValueKey("emptyError"))),
@@ -171,7 +171,7 @@ class _EditProfileDialogState extends State<_EditProfileDialog>
                                         child: Container(
                                             alignment: Alignment.center,
                                             padding: EdgeInsets.symmetric(
-                                                vertical: screenWidth * 0.04),
+                                                vertical: CortexDesign.visualWidth(screenWidth) * 0.04),
                                             child: Text(appLocalizations.cancel,
                                                 style: TextStyle(
                                                     color:
@@ -199,11 +199,11 @@ class _EditProfileDialogState extends State<_EditProfileDialog>
                                     child: Container(
                                         alignment: Alignment.center,
                                         padding: EdgeInsets.symmetric(
-                                            vertical: screenWidth * 0.04),
+                                            vertical: CortexDesign.visualWidth(screenWidth) * 0.04),
                                         child: isUpdating
                                             ? SizedBox(
-                                                width: screenWidth * 0.05,
-                                                height: screenWidth * 0.05,
+                                                width: CortexDesign.visualWidth(screenWidth) * 0.05,
+                                                height: CortexDesign.visualWidth(screenWidth) * 0.05,
                                                 child:
                                                     CircularProgressIndicator(
                                                         strokeWidth: 2.0,

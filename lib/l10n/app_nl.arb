@@ -413,6 +413,7 @@
   "logoutConfirmationTitle": "Weet je zeker dat je wilt uitloggen?",
   "love": "Liefde",
   "maintenanceMessage": "Cortex is tijdelijk offline terwijl we enkele belangrijke updates uitrollen. Toegang tot de app wordt binnenkort hersteld.\n\nBedankt voor je geduld terwijl we je ervaring verbeteren.",
+  "modelMaintenance": "Onderhoud",
   "maintenanceTitle": "In Onderhoud",
   "manageProfileDescription": "Beheer je profiel, update je wachtwoord, of log uit bij Cortex.",
   "manageSubscription": "Abonnement Beheren",

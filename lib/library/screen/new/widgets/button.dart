@@ -28,7 +28,7 @@ class CreationSaveButton extends StatelessWidget {
     final bool isTablet = screenWidth >= 600;
 
     // --- TABLET OPTIMIZATIONS ---
-    final double fontSize = isTablet ? 22.0 : screenWidth * 0.04;
+    final double fontSize = isTablet ? 16.0 : screenWidth * 0.04;
     final double borderRadius = isTablet ? 20.0 : screenWidth * 0.03;
     final double containerRadius = isTablet ? 32.0 : screenWidth * 0.05;
 

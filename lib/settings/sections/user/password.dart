@@ -115,16 +115,16 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog>
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Padding(
-                        padding: EdgeInsets.all(screenWidth * 0.05),
+                        padding: EdgeInsets.all(CortexDesign.visualWidth(screenWidth) * 0.05),
                         child: Column(
                           children: [
                             Text(appLocalizations.changePassword,
                                 style: TextStyle(
-                                    fontSize: screenWidth * 0.045,
+                                    fontSize: CortexDesign.visualWidth(screenWidth) * 0.045,
                                     fontWeight: FontWeight.bold,
                                     color: AppColors.primaryColor.inverted),
                                 textAlign: TextAlign.center),
-                            SizedBox(height: screenWidth * 0.05),
+                            SizedBox(height: CortexDesign.visualWidth(screenWidth) * 0.05),
                             // Old Password Field
                             ShakeWidget(
                                 controller: _oldPassShake,
@@ -158,11 +158,11 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog>
                                         child: Text(_oldPassError!,
                                             style: TextStyle(
                                                 color: Colors.red,
-                                                fontSize: screenWidth * 0.03),
+                                                fontSize: CortexDesign.visualWidth(screenWidth) * 0.03),
                                             key: ValueKey(_oldPassError)))
                                     : const SizedBox.shrink()),
 
-                            SizedBox(height: screenWidth * 0.03),
+                            SizedBox(height: CortexDesign.visualWidth(screenWidth) * 0.03),
 
                             // New Password Field
                             ShakeWidget(
@@ -197,11 +197,11 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog>
                                         child: Text(_newPassError!,
                                             style: TextStyle(
                                                 color: Colors.red,
-                                                fontSize: screenWidth * 0.03),
+                                                fontSize: CortexDesign.visualWidth(screenWidth) * 0.03),
                                             key: ValueKey(_newPassError)))
                                     : const SizedBox.shrink()),
 
-                            SizedBox(height: screenWidth * 0.03),
+                            SizedBox(height: CortexDesign.visualWidth(screenWidth) * 0.03),
 
                             // Confirm Password Field
                             ShakeWidget(
@@ -237,7 +237,7 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog>
                                         child: Text(_confirmPassError!,
                                             style: TextStyle(
                                                 color: Colors.red,
-                                                fontSize: screenWidth * 0.03),
+                                                fontSize: CortexDesign.visualWidth(screenWidth) * 0.03),
                                             key: ValueKey(_confirmPassError)))
                                     : const SizedBox.shrink()),
                           ],
@@ -267,7 +267,7 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog>
                                         child: Container(
                                             alignment: Alignment.center,
                                             padding: EdgeInsets.symmetric(
-                                                vertical: screenWidth * 0.04),
+                                                vertical: CortexDesign.visualWidth(screenWidth) * 0.04),
                                             child: Text(appLocalizations.cancel,
                                                 style: TextStyle(
                                                     color:
@@ -295,11 +295,11 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog>
                                     child: Container(
                                         alignment: Alignment.center,
                                         padding: EdgeInsets.symmetric(
-                                            vertical: screenWidth * 0.04),
+                                            vertical: CortexDesign.visualWidth(screenWidth) * 0.04),
                                         child: isChanging
                                             ? SizedBox(
-                                                width: screenWidth * 0.05,
-                                                height: screenWidth * 0.05,
+                                                width: CortexDesign.visualWidth(screenWidth) * 0.05,
+                                                height: CortexDesign.visualWidth(screenWidth) * 0.05,
                                                 child:
                                                     CircularProgressIndicator(
                                                         strokeWidth: 2.0,

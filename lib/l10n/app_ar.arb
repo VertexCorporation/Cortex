@@ -413,6 +413,7 @@
   "logoutConfirmationTitle": "هل أنت متأكد أنك تريد تسجيل الخروج؟",
   "love": "حب",
   "maintenanceMessage": "Cortex غير متصل مؤقتًا بينما نقوم بطرح بعض التحديثات المهمة. سيتم استعادة الوصول إلى التطبيق قريبًا.\n\nشكرًا لك على سعة صدرك بينما نقوم بتحسين تجربتك.",
+  "modelMaintenance": "قيد الصيانة",
   "maintenanceTitle": "تحت الصيانة",
   "manageProfileDescription": "قم بإدارة ملفك الشخصي، أو تحديث كلمة المرور، أو تسجيل الخروج من Cortex.",
   "manageSubscription": "إدارة الاشتراك",

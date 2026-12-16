@@ -525,7 +525,7 @@ class _AIMessageTileState extends State<AIMessageTile>
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.sizeOf(context).width;
-    final scale = screenWidth / 400;
+    final scale = screenWidth >= 600 ? 1.05 : screenWidth / 400;
 
     return LayoutBuilder(
       builder: (context, constraints) {

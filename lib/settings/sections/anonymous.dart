@@ -28,7 +28,7 @@ class AnonymousUpgradePanel extends StatelessWidget {
       children: [
         Container(
           width: double.infinity,
-          padding: EdgeInsets.all(screenWidth * 0.05),
+          padding: EdgeInsets.all(CortexDesign.visualWidth(screenWidth) * 0.05),
           decoration: BoxDecoration(
             color: AppColors.background,
             borderRadius: BorderRadius.circular(16),
@@ -46,30 +46,30 @@ class AnonymousUpgradePanel extends StatelessWidget {
                   Icon(Icons.verified,
                       color: AppColors.primaryColor.inverted,
                       size: CortexDesign.icon),
-                  SizedBox(width: screenWidth * 0.02),
+                  SizedBox(width: CortexDesign.visualWidth(screenWidth) * 0.02),
                   Text(
                     l10n.upgradeAccountTitle,
                     style: TextStyle(
-                      fontSize: screenWidth * 0.045,
+                      fontSize: CortexDesign.visualWidth(screenWidth) * 0.045,
                       fontWeight: FontWeight.bold,
                       color: AppColors.primaryColor.inverted,
                     ),
                   ),
                 ],
               ),
-              SizedBox(height: screenWidth * 0.03),
+              SizedBox(height: CortexDesign.visualWidth(screenWidth) * 0.03),
 
               // Description
               Text(
                 l10n.upgradeAccountDescription,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: screenWidth * 0.035,
+                  fontSize: CortexDesign.visualWidth(screenWidth) * 0.035,
                   color: AppColors.quinaryColor,
                   height: 1.4,
                 ),
               ),
-              SizedBox(height: screenWidth * 0.05),
+              SizedBox(height: CortexDesign.visualWidth(screenWidth) * 0.05),
 
               // Action Button
               SizedBox(
@@ -84,7 +84,7 @@ class AnonymousUpgradePanel extends StatelessWidget {
                     foregroundColor: AppColors.primaryColor.inverted,
                     side: BorderSide(color: AppColors.border),
                     padding:
-                        EdgeInsets.symmetric(vertical: screenWidth * 0.035),
+                        EdgeInsets.symmetric(vertical: CortexDesign.visualWidth(screenWidth) * 0.035),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
@@ -93,7 +93,7 @@ class AnonymousUpgradePanel extends StatelessWidget {
                   child: Text(
                     l10n.createAccount,
                     style: TextStyle(
-                      fontSize: screenWidth * 0.04,
+                      fontSize: CortexDesign.visualWidth(screenWidth) * 0.04,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -102,7 +102,7 @@ class AnonymousUpgradePanel extends StatelessWidget {
             ],
           ),
         ),
-        SizedBox(height: screenWidth * 0.04),
+        SizedBox(height: CortexDesign.visualWidth(screenWidth) * 0.04),
       ],
     );
   }

@@ -167,7 +167,7 @@ class AppLanguageSection extends StatelessWidget {
                         Text(
                           appLocalizations.language,
                           style: TextStyle(
-                            fontSize: screenWidth * 0.045,
+                            fontSize: CortexDesign.visualWidth(screenWidth) * 0.045,
                             fontWeight: FontWeight.bold,
                             color: AppColors.primaryColor.inverted,
                           ),
@@ -188,7 +188,7 @@ class AppLanguageSection extends StatelessWidget {
                             shrinkWrap: true,
                             padding: EdgeInsets.symmetric(
                                 vertical: screenHeight * 0.01,
-                                horizontal: screenWidth * 0.02),
+                                horizontal: CortexDesign.visualWidth(screenWidth) * 0.02),
                             itemCount: languages.length,
                             itemBuilder: (context, index) {
                               final lang = languages[index];
@@ -212,7 +212,7 @@ class AppLanguageSection extends StatelessWidget {
                                     title: Text(
                                       lang['name']!,
                                       style: TextStyle(
-                                        fontSize: screenWidth * 0.038,
+                                        fontSize: CortexDesign.visualWidth(screenWidth) * 0.038,
                                         color: AppColors.primaryColor.inverted,
                                       ),
                                     ),
@@ -244,7 +244,7 @@ class AppLanguageSection extends StatelessWidget {
                                       borderRadius: BorderRadius.circular(8),
                                     ),
                                     contentPadding: EdgeInsets.symmetric(
-                                        horizontal: screenWidth * 0.02),
+                                        horizontal: CortexDesign.visualWidth(screenWidth) * 0.02),
                                   ),
                                 ), // Material
                               );
@@ -275,7 +275,7 @@ class AppLanguageSection extends StatelessWidget {
                               child: Text(
                                 appLocalizations.done,
                                 style: TextStyle(
-                                  fontSize: screenWidth * 0.04,
+                                  fontSize: CortexDesign.visualWidth(screenWidth) * 0.04,
                                   color: AppColors.senaryColor,
                                   fontWeight: FontWeight.w500,
                                 ),
@@ -333,7 +333,7 @@ class AppLanguageSection extends StatelessWidget {
           appLocalizations.language,
           style: TextStyle(
             color: AppColors.primaryColor.inverted,
-            fontSize: screenWidth * 0.05,
+            fontSize: CortexDesign.visualWidth(screenWidth) * 0.05,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -343,7 +343,7 @@ class AppLanguageSection extends StatelessWidget {
           appLocalizations.languageDescription,
           style: TextStyle(
             color: AppColors.quinaryColor,
-            fontSize: screenWidth * 0.035,
+            fontSize: CortexDesign.visualWidth(screenWidth) * 0.035,
           ),
         ),
         SizedBox(height: screenHeight * 0.02),

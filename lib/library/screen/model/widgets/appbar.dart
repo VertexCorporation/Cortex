@@ -79,7 +79,7 @@ class _VariantOverlayPanelState extends State<_VariantOverlayPanel>
     // --- DYNAMIC TOP POSITIONING ---
     // Must match the logic in DetailAppBar to align perfectly.
     // Tablet: Dynamic (approx 14%). Phone: Standard 56.0.
-    final double toolbarHeight = isTablet ? screenW * 0.14 : kToolbarHeight;
+    final double toolbarHeight = isTablet ? 64.0 : kToolbarHeight;
     final topPx = toolbarHeight + MediaQuery.paddingOf(context).top;
 
     return Material(
@@ -145,7 +145,7 @@ class DetailAppBar extends StatefulWidget implements PreferredSizeWidget {
     this.scrollController,
   })  : _isTablet = MediaQuery.sizeOf(context).width >= 600,
         _toolbarHeight = MediaQuery.sizeOf(context).width >= 600
-            ? MediaQuery.sizeOf(context).width * 0.14
+            ? 64.0
             : kToolbarHeight;
 
   @override
@@ -285,7 +285,7 @@ class DetailAppBarState extends State<DetailAppBar>
       title: _buildTitleWidget(context, isTablet, screenWidth),
       actions: [
         Padding(
-          padding: EdgeInsets.only(right: screenWidth * 0.025),
+          padding: EdgeInsets.only(right: CortexDesign.visualWidth(screenWidth) * 0.025),
           child: SizedBox(
             width: statusSlotWidth,
             child:
@@ -302,7 +302,7 @@ class DetailAppBarState extends State<DetailAppBar>
 
     // Tablet: Large Fonts (24/20).
     // Phone: Compact Fonts (20/14)
-    final double titleFontSize = isTablet ? 24.0 : screenWidth * 0.05;
+    final double titleFontSize = isTablet ? 19.0 : screenWidth * 0.05;
     final double iconPadding = 8.0;
 
     final titleText = Text(

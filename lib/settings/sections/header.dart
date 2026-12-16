@@ -139,7 +139,7 @@ class _ProfileHeaderSectionState extends State<ProfileHeaderSection>
     final screenHeight = MediaQuery.of(context).size.height;
     return Container(
       padding: EdgeInsets.symmetric(
-        horizontal: screenWidth * 0.025,
+        horizontal: CortexDesign.visualWidth(screenWidth) * 0.025,
         vertical: screenHeight * 0.006,
       ),
       decoration: BoxDecoration(
@@ -151,7 +151,7 @@ class _ProfileHeaderSectionState extends State<ProfileHeaderSection>
         children: [
           Icon(icon,
               color: AppColors.primaryColor.inverted, size: CortexDesign.icon),
-          SizedBox(width: screenWidth * 0.015),
+          SizedBox(width: CortexDesign.visualWidth(screenWidth) * 0.015),
           Text(label,
               style: TextStyle(
                   color: AppColors.primaryColor.inverted,
@@ -239,7 +239,7 @@ class _ProfileHeaderSectionState extends State<ProfileHeaderSection>
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             avatar,
-            SizedBox(width: screenWidth * 0.04),
+            SizedBox(width: CortexDesign.visualWidth(screenWidth) * 0.04),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -276,7 +276,7 @@ class _ProfileHeaderSectionState extends State<ProfileHeaderSection>
                         _buildBadge(context, Icons.star_rounded,
                             _getSubscriptionLabel(subscriptionTier)),
                       if (isSubscribed && isAlphaUser)
-                        SizedBox(width: screenWidth * 0.02),
+                        SizedBox(width: CortexDesign.visualWidth(screenWidth) * 0.02),
                       if (isAlphaUser)
                         _buildBadge(context, Icons.explore, "Alpha"),
 
