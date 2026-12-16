@@ -1,6 +1,7 @@
 // lib/axon/helpers.dart
 
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:cortex/theme.dart';
 import 'package:cortex/app.dart';
@@ -8,7 +9,7 @@ import 'package:cortex/app.dart';
 // --- 1. ANIMATED AVATAR ---
 /// A clean avatar that shows the user's first letter directly inside a circle
 /// with NO inner frame. Premium users get a rainbow gradient effect on the
-/// RIGHT HALF of the outer circle border.
+/// entire outer circle.
 class AxonAvatar extends StatefulWidget {
   final String initials;
   final bool isSubscribed;
@@ -70,24 +71,18 @@ class _AxonAvatarState extends State<AxonAvatar>
       child: Stack(
         alignment: Alignment.center,
         children: [
-          // Premium rainbow ring on the RIGHT half only
+          // Keep the entire subscription ring inside the circular clip.
           if (widget.isSubscribed)
-            OverflowBox(
-              maxHeight: totalSize,
-              minHeight: totalSize,
-              maxWidth: totalSize + 1.6,
-              minWidth: totalSize + 1.6,
-              child: AnimatedBuilder(
-                animation: _borderController,
-                builder: (context, child) {
-                  return CustomPaint(
-                    size: Size(totalSize + 1.6, totalSize),
-                    painter: _RightHalfRainbowPainter(
-                      animationValue: _borderController.value * 2 * math.pi,
-                    ),
-                  );
-                },
-              ),
+            AnimatedBuilder(
+              animation: _borderController,
+              builder: (context, child) {
+                return CustomPaint(
+                  size: Size(totalSize, totalSize),
+                  painter: _AvatarRingPainter(
+                    animationValue: _borderController.value * 2 * math.pi,
+                  ),
+                );
+              },
             ),
 
           // Core circle — just the letter, no inner container/frame
@@ -106,19 +101,16 @@ class _AxonAvatarState extends State<AxonAvatar>
   }
 }
 
-// --- 2. RIGHT-HALF RAINBOW RING PAINTER ---
-/// Draws a rotating rainbow gradient arc on the right half of the circle.
-class _RightHalfRainbowPainter extends CustomPainter {
+class _AvatarRingPainter extends CustomPainter {
   final double animationValue;
 
-  _RightHalfRainbowPainter({required this.animationValue});
+  _AvatarRingPainter({required this.animationValue});
 
   @override
   void paint(Canvas canvas, Size size) {
     const double strokeWidth = 2.0;
     final double radius = size.height / 2;
-    // Center of the right semicircle
-    final Offset center = Offset(size.width - radius, radius);
+    final center = size.center(Offset.zero);
 
     // Rainbow gradient colors
     final List<Color> colors = [
@@ -143,42 +135,11 @@ class _RightHalfRainbowPainter extends CustomPainter {
       ..strokeWidth = strokeWidth
       ..strokeCap = StrokeCap.round;
 
-    final Path path = Path();
-    final double arcRadius = radius - strokeWidth / 2;
-
-    // Start at top left (divider), go to top center, then arc to bottom center, then go to bottom left (divider)
-    path.moveTo(0, strokeWidth / 2);
-    path.lineTo(center.dx, strokeWidth / 2);
-    path.arcTo(
-      Rect.fromCircle(center: center, radius: arcRadius),
-      -math.pi / 2, // start angle (top)
-      math.pi, // sweep angle (right half, 180°)
-      false, // connect to previous point
-    );
-    path.lineTo(0, size.height - strokeWidth / 2);
-
-    // Save layer to apply fade-out mask near the divider
-    canvas.saveLayer(Rect.fromLTWH(0, 0, size.width, size.height), Paint());
-
-    canvas.drawPath(path, paint);
-
-    // Create a fade mask that goes from transparent at the divider (x=0) to opaque at x=center.dx
-    final Paint maskPaint = Paint()
-      ..shader = const LinearGradient(
-        begin: Alignment.centerLeft,
-        end: Alignment.centerRight,
-        colors: [Colors.transparent, Colors.white],
-        stops: [0.0, 0.7],
-      ).createShader(Rect.fromLTWH(0, 0, center.dx, size.height))
-      ..blendMode = BlendMode.dstIn;
-
-    canvas.drawRect(Rect.fromLTWH(0, 0, size.width, size.height), maskPaint);
-
-    canvas.restore();
+    canvas.drawCircle(center, radius - strokeWidth / 2, paint);
   }
 
   @override
-  bool shouldRepaint(covariant _RightHalfRainbowPainter oldDelegate) {
+  bool shouldRepaint(covariant _AvatarRingPainter oldDelegate) {
     return oldDelegate.animationValue != animationValue;
   }
 }

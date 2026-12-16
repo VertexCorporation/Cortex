@@ -37,6 +37,7 @@ abstract final class CortexDesign {
 
   static double gutter(double width) => (width * .04).clamp(16.0, 32.0);
   static double drawerWidth(double width) => width < 600 ? width : 380;
+  static double libraryInset(double width) => width >= 600 ? 24 : width * .05;
   static double readingInset(double width) =>
       width > readingWidth + 32 ? (width - readingWidth) / 2 : 16;
   static int columns(double width, {double target = 200, int minimum = 2}) =>

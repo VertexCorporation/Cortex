@@ -116,10 +116,9 @@ class ModelSelectionSkeleton extends StatelessWidget {
     );
   }
 
-  // Line - Box - Line Separator
+  // Match the leading category label.
   Widget _buildSeparator(double sw) {
     final sp16 = sw * 0.04;
-    final sp12 = sw * 0.03;
     final categoryHeight = sw >= 600 ? sw * 0.025 : sw * 0.038;
 
     return SliverToBoxAdapter(
@@ -127,11 +126,8 @@ class ModelSelectionSkeleton extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: sp16, vertical: 12),
         child: Row(
           children: [
-            Expanded(
-              child: Container(height: 1, color: AppColors.shimmerBase),
-            ),
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: sp12),
+              padding: EdgeInsets.zero,
               child: Container(
                 width: sw * 0.25,
                 height: categoryHeight,
@@ -140,9 +136,6 @@ class ModelSelectionSkeleton extends StatelessWidget {
                   borderRadius: BorderRadius.circular(4),
                 ),
               ),
-            ),
-            Expanded(
-              child: Container(height: 1, color: AppColors.shimmerBase),
             ),
           ],
         ),

@@ -73,11 +73,11 @@ class ModelsSearchController {
     final bool isTablet = w >= 600;
 
     final EdgeInsets outerPadding = isTablet
-        ? const EdgeInsets.only(top: 16, bottom: 8, left: 2, right: 2)
-        : EdgeInsets.symmetric(horizontal: w * .05, vertical: w * .025);
+        ? EdgeInsets.symmetric(horizontal: CortexDesign.libraryInset(w)).copyWith(top: 16, bottom: 8)
+        : EdgeInsets.symmetric(horizontal: CortexDesign.libraryInset(w), vertical: w * .025);
 
     final double borderRadius = isTablet ? 18.0 : w * .05;
-    final double maxBarWidth = isTablet ? 700 : double.infinity;
+    final double maxBarWidth = CortexDesign.readingWidth;
     final double? fontSize = isTablet ? 16.0 : null;
     final EdgeInsets? contentPadding = isTablet
         ? const EdgeInsets.symmetric(horizontal: 16, vertical: 14)
@@ -166,7 +166,7 @@ class ModelsSearchController {
       ..._exiting.where((m) => !currentResults.any((r) => r.id == m.id))
     ].where((model) => idsInMerged.add(model.id)).toList();
 
-    final double maxListWidth = isTablet ? 700 : double.infinity;
+    final double maxListWidth = CortexDesign.readingWidth;
 
     // Check if we effectively have results to show (or are animating them out)
     final bool showResults = mergedDisplayList.isNotEmpty;
@@ -194,9 +194,7 @@ class ModelsSearchController {
                 key: const ValueKey('search-results-list'),
                 shrinkWrap: true,
                 physics: const ScrollPhysics(),
-                padding: isTablet
-                    ? const EdgeInsets.only(bottom: 20)
-                    : EdgeInsets.symmetric(horizontal: w * .04),
+                padding: EdgeInsets.symmetric(horizontal: CortexDesign.libraryInset(w)).copyWith(bottom: isTablet ? 20 : 0),
                 itemCount: mergedDisplayList.length,
                 itemBuilder: (ctx, i) {
                   final model = mergedDisplayList[i];

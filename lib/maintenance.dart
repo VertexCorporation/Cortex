@@ -79,6 +79,67 @@ class _MaintenanceScreenState extends State<MaintenanceScreen>
         child: LayoutBuilder(
           builder: (context, constraints) {
             final l10n = AppLocalizations.of(context)!;
+            // Keep the original full-width, bottom-anchored phone artwork.
+            // Give it its own space so long translations can scroll above it.
+            if (constraints.maxWidth < 600 &&
+                constraints.maxHeight > constraints.maxWidth) {
+              return SingleChildScrollView(
+                child: Column(
+                  children: [
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight:
+                            (constraints.maxHeight - constraints.maxWidth * .9)
+                                .clamp(0.0, double.infinity),
+                      ),
+                      child: Center(
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: constraints.maxWidth * .1,
+                            vertical: 24,
+                          ),
+                          child: FadeTransition(
+                            opacity: _fadeAnimation,
+                            child: SlideTransition(
+                              position: _slideAnimation,
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  _buildHeader(context, l10n, constraints),
+                                  SizedBox(height: constraints.maxHeight * .04),
+                                  TextButton(
+                                    onPressed: () => context
+                                        .read<AppInitializer>()
+                                        .bypassMaintenanceMode(),
+                                    style: TextButton.styleFrom(
+                                      foregroundColor: AppColors.tertiaryColor,
+                                      textStyle: TextStyle(
+                                        fontSize: (constraints.maxWidth * .04)
+                                            .clamp(14.0, 18.0),
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                    child: Text(l10n.continueInOfflineMode),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Image.asset(
+                      'assets/neuro/unamused.webp',
+                      width: constraints.maxWidth,
+                      height: constraints.maxWidth * .9,
+                      alignment: Alignment.topCenter,
+                      fit: BoxFit.cover,
+                      excludeFromSemantics: true,
+                    ),
+                  ],
+                ),
+              );
+            }
             final landscape =
                 constraints.maxWidth >= 720 &&
                 constraints.maxWidth > constraints.maxHeight;

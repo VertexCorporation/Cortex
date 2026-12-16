@@ -211,7 +211,8 @@ class ModelsBody extends StatelessWidget {
       scrollController: scrollController,
       topFogHeight: screenHeight * 0.02,
       showTop: true,
-      showBottom: false,
+      showBottom: true,
+      bottomFogHeight: 32,
       child: SingleChildScrollView(
         key: const ValueKey('content'),
         controller: scrollController,
@@ -359,7 +360,7 @@ class ModelsBody extends StatelessWidget {
               Padding(
                 padding: EdgeInsets.symmetric(
                         horizontal:
-                            isTablet ? screenWidth * 0.02 : screenWidth * 0.04)
+                            CortexDesign.libraryInset(screenWidth))
                     .copyWith(
                         top: isTablet ? 24.0 : screenWidth * 0.02,
                         bottom: isTablet ? 16.0 : screenWidth * 0.01),
@@ -376,7 +377,7 @@ class ModelsBody extends StatelessWidget {
               // --- SYSTEM INFO CHART ---
               Padding(
                 padding: EdgeInsets.symmetric(
-                  horizontal: isTablet ? 20.0 : screenWidth * 0.04,
+                  horizontal: CortexDesign.libraryInset(screenWidth),
                 ),
                 child: SystemInfoChart(
                     totalStorage: systemInfo!.totalStorage,

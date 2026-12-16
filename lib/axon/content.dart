@@ -77,7 +77,7 @@ class AxonContent extends StatelessWidget {
 
   Widget _buildBody(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
-    final screenHeight = MediaQuery.sizeOf(context).height;
+    final screenHeight = MediaQuery.sizeOf(context).height.clamp(740.0, 880.0);
 
     final inboxViewModel = context.watch<InboxViewModel>();
 
@@ -192,28 +192,6 @@ class AxonContent extends StatelessWidget {
                                                         fontSizeBody * 0.95,
                                                     fontWeight: FontWeight.bold,
                                                     letterSpacing: 0.5,
-                                                  ),
-                                                ),
-                                                SizedBox(
-                                                  width: referenceWidth * 0.04,
-                                                ),
-                                                Expanded(
-                                                  child: Container(
-                                                    height: 0.8,
-                                                    margin: EdgeInsets.only(
-                                                      right:
-                                                          horizontalPadding *
-                                                          0.5,
-                                                    ),
-                                                    decoration: BoxDecoration(
-                                                      color: const Color(
-                                                        0xFF333333,
-                                                      ),
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                            2.0,
-                                                          ),
-                                                    ),
                                                   ),
                                                 ),
                                               ],
@@ -429,21 +407,6 @@ class AxonContent extends StatelessWidget {
                                         letterSpacing: 0.5,
                                       ),
                                     ),
-                                    SizedBox(width: referenceWidth * 0.04),
-                                    Expanded(
-                                      child: Container(
-                                        height: 0.8,
-                                        margin: EdgeInsets.only(
-                                          right: horizontalPadding * 0.5,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: const Color(0xFF333333),
-                                          borderRadius: BorderRadius.circular(
-                                            2.0,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
                                   ],
                                 ),
                         ),
@@ -557,8 +520,8 @@ class AxonContent extends StatelessWidget {
                         }
                       },
                       child: SizedBox(
-                        width: screenHeight * 0.054,
-                        height: screenHeight * 0.054,
+                        width: 48.0,
+                        height: 48.0,
                         child: Center(
                           child: AxonAvatar(
                             initials: !isUserStateReady
@@ -569,8 +532,8 @@ class AxonContent extends StatelessWidget {
                                       : '?')
                                 : profileInitial,
                             isSubscribed: isUserStateReady && isSubscribed,
-                            size: screenHeight * 0.054,
-                            fontSize: screenHeight * 0.019,
+                            size: 48.0,
+                            fontSize: 16.0,
                           ),
                         ),
                       ),
@@ -599,7 +562,7 @@ class _CircleAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.sizeOf(context).height * 0.054;
+    const size = 48.0;
     return Tooltip(
       message: label,
       child: Material(

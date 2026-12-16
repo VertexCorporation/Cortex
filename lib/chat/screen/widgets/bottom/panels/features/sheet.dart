@@ -1,3 +1,4 @@
+import 'package:cortex/design.dart';
 // lib/chat/screen/widgets/bottom/panels/features/sheet.dart
 
 import 'package:cortex/app.dart';
@@ -42,7 +43,7 @@ Future<void> showFeaturesSheet({
     isScrollControlled: true,
     useSafeArea: true,
     constraints: BoxConstraints(
-      maxWidth: MediaQuery.sizeOf(context).width,
+      maxWidth: CortexDesign.modelSheetWidth(MediaQuery.sizeOf(context).width),
     ),
     builder: (BuildContext modalContext) {
       return ScaledBottomSheet(
@@ -86,11 +87,11 @@ class _FeaturesSheetContentState extends State<_FeaturesSheetContent> {
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.sizeOf(context).width;
+    final screenWidth = CortexDesign.modelSheetWidth(MediaQuery.sizeOf(context).width);
     final screenHeight = MediaQuery.sizeOf(context).height;
-    final double topRadius = screenWidth * 0.07;
-    final double contentHorizontalPadding = screenWidth * 0.05;
-    final double itemGap = screenWidth * 0.03;
+    final double topRadius = CortexDesign.visualWidth(screenWidth) * 0.07;
+    final double contentHorizontalPadding = screenWidth >= 600 ? 24 : screenWidth * 0.05;
+    final double itemGap = screenWidth >= 600 ? 12 : screenWidth * 0.03;
     final l10n = AppLocalizations.of(context)!;
     final inputService = InputService();
     final userProvider = context.watch<UserProvider>();
@@ -110,7 +111,7 @@ class _FeaturesSheetContentState extends State<_FeaturesSheetContent> {
     final bool isOfflineModelSelected = currentModel?.type == 'offline';
     return Container(
       constraints: BoxConstraints(
-        maxHeight: screenHeight * 0.55,
+        maxHeight: screenHeight * (screenWidth >= 600 ? 0.82 : 0.55),
       ),
       decoration: BoxDecoration(
         color: AppColors.background,
@@ -123,7 +124,7 @@ class _FeaturesSheetContentState extends State<_FeaturesSheetContent> {
           Center(
             child: Container(
               margin: EdgeInsets.symmetric(vertical: screenHeight * 0.012),
-              width: MediaQuery.sizeOf(context).width * 0.12,
+              width: CortexDesign.visualWidth(screenWidth) * 0.12,
               height: 4,
               decoration: BoxDecoration(
                 color: AppColors.background.withValues(alpha: 0.86),
@@ -178,8 +179,8 @@ class _FeaturesSheetContentState extends State<_FeaturesSheetContent> {
 
                         if (snapshot.connectionState ==
                             ConnectionState.waiting) {
-                          final double itemWidth = (screenWidth * 0.85) / 3;
-                          final double borderRadius = screenWidth * 0.04;
+                          final double itemWidth = (screenWidth - 2 * contentHorizontalPadding - 2 * itemGap) / 3;
+                          final double borderRadius = CortexDesign.visualWidth(screenWidth) * 0.04;
 
                           return Padding(
                             padding: EdgeInsets.symmetric(
@@ -193,7 +194,7 @@ class _FeaturesSheetContentState extends State<_FeaturesSheetContent> {
                                 children: List.generate(3, (index) {
                                   return Container(
                                     width: itemWidth,
-                                    height: itemWidth,
+                                    height: screenWidth >= 600 ? 100 : itemWidth,
                                     decoration: BoxDecoration(
                                       color: AppColors.shimmerBase,
                                       borderRadius:
@@ -276,34 +277,14 @@ class _FeaturesSheetContentState extends State<_FeaturesSheetContent> {
                         );
                       },
                     ),
-                    // --- DIVIDER between Attachments and Features ---
                     Padding(
-                      padding: EdgeInsets.fromLTRB(contentHorizontalPadding,
-                          20.0, contentHorizontalPadding, 4.0),
-                      child: Row(
-                        children: [
-                          Expanded(
-                              child: Divider(
-                                  color: AppColors.border, thickness: 0.8)),
-                          Padding(
-                            padding:
-                                const EdgeInsets.symmetric(horizontal: 12.0),
-                            child: Text(
-                              l10n.featuresTitle,
-                              style: TextStyle(
-                                fontFamily: 'Inter',
-                                fontSize: 12.0,
-                                fontWeight: FontWeight.w500,
-                                color: AppColors.primaryColor.inverted
-                                    .withValues(alpha: 0.4),
-                                letterSpacing: 0.5,
-                              ),
-                            ),
-                          ),
-                          Expanded(
-                              child: Divider(
-                                  color: AppColors.border, thickness: 0.8)),
-                        ],
+                      padding: EdgeInsets.fromLTRB(contentHorizontalPadding, 20, contentHorizontalPadding, 8),
+                      child: Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(l10n.featuresTitle,
+                          style: TextStyle(fontFamily: 'Inter', fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.primaryColor.inverted.withValues(alpha: .7))),
                       ),
                     ),
                     // --- /ATTACHMENTS ---
@@ -464,7 +445,7 @@ class _FeaturesSheetContentState extends State<_FeaturesSheetContent> {
                                 subscription.mode ==
                                     SubscriptionMode.lifetime);
                         return FeaturesSheetButton(
-                          iconPath: 'assets/icons/transition.svg',
+                          iconPath: 'assets/icons/video.svg',
                           title: l10n.featureCreateVideoTitle,
                           description: l10n.featureCreateVideoDescription,
                           isSelected:

@@ -47,7 +47,7 @@ class _MediaShimmerPlaceholderState extends State<MediaShimmerPlaceholder>
         ),
       MediaGenerationType.video => (
           l10n.generationVideoLabel,
-          'assets/icons/transition.svg'
+          'assets/icons/video.svg'
         ),
       MediaGenerationType.audio => (
           l10n.generationAudioLabel,

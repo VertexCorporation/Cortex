@@ -515,9 +515,7 @@ class _ModelSheetContentState extends State<_ModelSheetContent>
         padding: EdgeInsets.symmetric(horizontal: sp16, vertical: 12),
         child: Row(
           children: [
-            Expanded(child: Container(height: 1, color: AppColors.border)),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: sp12),
+            Expanded(
               child: Text(
                 title,
                 style: TextStyle(
@@ -529,7 +527,6 @@ class _ModelSheetContentState extends State<_ModelSheetContent>
                 ),
               ),
             ),
-            Expanded(child: Container(height: 1, color: AppColors.border)),
           ],
         ),
       ),

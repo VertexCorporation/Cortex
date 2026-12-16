@@ -44,9 +44,9 @@ class AxonHeader extends StatelessWidget {
 
     // --- Layout Constants ---
     final double horizontalPadding = referenceWidth * 0.05;
-    final double iconHeight = screenHeight * 0.032;
+    final double iconHeight = 24.0;
 
-    final double bubbleHeight = screenHeight * 0.054;
+    final double bubbleHeight = 48.0;
     final double fontSizeSearch = referenceWidth * 0.04;
 
     // Pill corner radius

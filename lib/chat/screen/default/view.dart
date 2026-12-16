@@ -1,4 +1,3 @@
-import '../appbar/premium.dart';
 import 'package:cortex/design.dart';
 // lib/chat/screen/default/view.dart
 
@@ -243,7 +242,7 @@ class _ChatEmptyStateState extends State<ChatEmptyState>
   }) {
     final screenWidth = MediaQuery.sizeOf(context).width;
 
-    final horizontalPadding = screenWidth * 0.02;
+    final horizontalPadding = CortexDesign.visualWidth(screenWidth) * 0.02;
 
     // Dynamic generation is routed by the server, independently of the
     // downloadable model catalog (which may still be loading or empty).
@@ -304,14 +303,14 @@ class _ChatEmptyStateState extends State<ChatEmptyState>
                   fontSize: fontSize,
                   borderRadius: borderRadius,
                   buttonSpacing: buttonSpacing,
-                  iconPath: 'assets/icons/transition.svg',
+                  iconPath: 'assets/icons/video.svg',
                   title: l10n.featureCreateVideoTitle,
                   iconColor:
                       AppColors.background.inverted.withValues(alpha: 0.2),
                   // The handler routes non-Ultra and low-credit users to the
                   // relevant plan/credits screen.
                   isDisabled: false,
-                  usePremiumStyle: !isUltra,
+                  isPremiumFeature: !isUltra,
                   onTap: () => _handleGeneration(context, 'video'),
                 ),
               ),
@@ -381,26 +380,8 @@ class _ChatEmptyStateState extends State<ChatEmptyState>
     required bool isDisabled,
     required VoidCallback onTap,
     bool isPremiumFeature = false,
-    bool usePremiumStyle = false,
   }) {
-    if (usePremiumStyle) {
-      return SizedBox(
-        width: width,
-        height: height,
-        child: IgnorePointer(
-          ignoring: isDisabled,
-          child: Opacity(
-              opacity: isDisabled ? 0.4 : 1,
-              child: PremiumButton(
-                  onTap: onTap,
-                  label: title,
-                  iconPath: iconPath,
-                  height: height,
-                  radius: borderRadius)),
-        ),
-      );
-    }
-    final horizontalPadding = MediaQuery.sizeOf(context).width * 0.018;
+    final horizontalPadding = CortexDesign.visualWidth(MediaQuery.sizeOf(context).width) * 0.018;
 
     final border = BorderRadius.circular(borderRadius);
 

@@ -1,4 +1,6 @@
 import 'package:cortex/design.dart';
+import 'package:cortex/axon/helpers.dart';
+import 'package:cortex/fog.dart';
 import 'package:cortex/internet.dart';
 import 'package:cortex/l10n/app_localizations.dart';
 import 'package:cortex/library/backend/data/entity.dart';
@@ -32,11 +34,45 @@ Widget app(Widget child) => MaterialApp(
 );
 
 void main() {
+  testWidgets('subscribed Axon avatar paints a complete rotating ring', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      app(
+        const Center(
+          child: AxonAvatar(
+            size: 48,
+            fontSize: 16,
+            initials: 'C',
+            isSubscribed: true,
+          ),
+        ),
+      ),
+    );
+    final ring = find.descendant(
+      of: find.byType(AxonAvatar),
+      matching: find.byType(CustomPaint),
+    );
+    expect(ring, findsOneWidget);
+    expect(tester.renderObject(ring), paints..circle(radius: 23));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(tester.renderObject(ring), paints..circle(radius: 23));
+  });
+  testWidgets('Turkish library headings use consistent terms', (tester) async {
+    await tester.pumpWidget(app(const Scaffold()));
+    final l = AppLocalizations.of(tester.element(find.byType(Scaffold)))!;
+    expect(l.onlineModels, 'Çevrim İçi Modeller');
+    expect(l.localModels, 'Çevrim Dışı Modeller');
+    expect(l.offlineModels, l.localModels);
+  });
+
   testWidgets('landscape library keeps three rows visible and swipeable', (
     tester,
   ) async {
-    await tester.binding.setSurfaceSize(const Size(1280, 800));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(1280, 800);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     final models = List.generate(
       4,
       (i) => ModelEntity.fromMap({
@@ -64,7 +100,7 @@ void main() {
                   onRemovePressed: (_, _) async {},
                   onChatPressed: (
                     _,
-                    __, {
+                    _, {
                     bool isCustomModel = false,
                     String? modelPath,
                   }) async {},
@@ -85,6 +121,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
     expect(tester.getSize(find.byType(PageView)).height, lessThan(300));
+    final fog = tester.widget<ScrollFogHorizontal>(
+      find.byType(ScrollFogHorizontal),
+    );
+    expect(fog.edgeOverflow, 0);
+    expect(fog.endFogWidth, greaterThan(CortexDesign.libraryInset(1280)));
+    expect(
+      tester.getTopLeft(find.text('Yerel Modeller')).dx,
+      tester.getTopLeft(find.byType(PageView)).dx +
+          CortexDesign.libraryInset(1280),
+    );
     expect(find.text('Bakımda').hitTestable(), findsNWidgets(3));
     await tester.drag(find.byType(PageView), const Offset(-640, 0));
     await tester.pumpAndSettle();
@@ -107,11 +153,17 @@ void main() {
     testWidgets('maintenance illustration never covers text at $size', (
       tester,
     ) async {
-      await tester.binding.setSurfaceSize(size);
-      addTearDown(() => tester.binding.setSurfaceSize(null));
+      tester.view.devicePixelRatio = 1.0;
+      tester.view.physicalSize = size;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
       await tester.pumpWidget(app(const MaintenanceScreen()));
       await tester.pumpAndSettle();
       final image = tester.getRect(find.byType(Image));
+      if (size.width < 600) {
+        expect(image.width, size.width);
+        expect(tester.widget<Image>(find.byType(Image)).fit, BoxFit.cover);
+      }
       for (final text in find.byType(Text).evaluate()) {
         expect(
           image.overlaps(tester.getRect(find.byWidget(text.widget))),
@@ -123,8 +175,10 @@ void main() {
     });
   }
   testWidgets('only downloaded models can chat in maintenance', (tester) async {
-    await tester.binding.setSurfaceSize(const Size(1280, 800));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
+    tester.view.devicePixelRatio = 1.0;
+    tester.view.physicalSize = const Size(1280, 800);
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
     final network = Offline();
     var chats = 0;
     Widget tile(String id, bool downloaded) => ModelTile(

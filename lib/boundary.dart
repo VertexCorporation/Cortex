@@ -138,7 +138,7 @@ class _ErrorBoundaryState extends State<ErrorBoundary> {
                     },
                     icon: const Icon(Icons.offline_bolt_outlined,
                         size: CortexDesign.icon),
-                    label: const Text("Çevrimdışı"),
+                    label: const Text("Çevrim dışı"),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.quinaryColor,
                       side: BorderSide(

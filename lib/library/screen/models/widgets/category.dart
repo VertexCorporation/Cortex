@@ -78,7 +78,7 @@ class _ModelCategorySectionState extends State<ModelCategorySection> {
   @override
   void initState() {
     super.initState();
-    _pageController = PageController(viewportFraction: 0.98);
+    _pageController = PageController();
   }
 
   @override
@@ -130,7 +130,7 @@ class _ModelCategorySectionState extends State<ModelCategorySection> {
 
       columns.add(
         Padding(
-          padding: EdgeInsetsDirectional.only(end: screenWidth * 0.001),
+          padding: EdgeInsets.symmetric(horizontal: CortexDesign.libraryInset(MediaQuery.sizeOf(context).width) - screenWidth * .01),
           child: ClipRect(
             child: OverflowBox(
               alignment: AlignmentDirectional.topStart,
@@ -309,13 +309,7 @@ class _ModelCategorySectionState extends State<ModelCategorySection> {
 
     final viewport = MediaQuery.sizeOf(context).width;
     final screenWidth = CortexDesign.visualWidth(viewport);
-    const double horizontalPaddingRatio = 0.04;
-    final double sectionHPad = screenWidth * horizontalPaddingRatio;
-
-    final double availableWidth = viewport.clamp(0.0, CortexDesign.readingWidth) - 2 * sectionHPad;
-    final double pageWidth = availableWidth * 0.98;
-    final double sideInset = (availableWidth - pageWidth) / 2;
-    final double trackShift = sideInset * 2;
+    final sectionHPad = CortexDesign.libraryInset(viewport);
 
     Widget content = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -348,27 +342,14 @@ class _ModelCategorySectionState extends State<ModelCategorySection> {
                 },
                 child: ScrollFogHorizontal(
                   scrollController: _pageController,
-                  // Fog genişliğini padding + ekstra içerik kadar yap
-                  startFogWidth: sectionHPad + 32.0,
-                  endFogWidth: sectionHPad + 32.0,
-                  // Fog'u widget sınırlarının dışına taşır (tablet'te ekran kenarına ulaşması için)
-                  // sectionHPad kadar taşırarak fog'un tam ekran kenarından başlamasını sağlıyoruz
-                  edgeOverflow: sectionHPad,
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: sectionHPad),
-                    child: Directionality(
-                      textDirection: TextDirection.ltr,
-                      child: Transform.translate(
-                        offset: Offset(-trackShift, 0),
-                        child: PageView(
-                          clipBehavior: viewport >= 600 ? Clip.hardEdge : Clip.none,
-                          controller: _pageController,
-                          padEnds: true,
-                          physics: const ClampingScrollPhysics(),
-                          children: _buildModelColumns(
-                              context, screenWidth, filteredModels),
-                        ),
-                      ),
+                  startFogWidth: sectionHPad + 12,
+                  endFogWidth: sectionHPad + 12,
+                  child: Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: PageView(
+                      controller: _pageController,
+                      physics: const ClampingScrollPhysics(),
+                      children: _buildModelColumns(context, screenWidth, filteredModels),
                     ),
                   ),
                 ),

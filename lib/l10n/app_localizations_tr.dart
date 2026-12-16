@@ -128,7 +128,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get modelsTitle => 'Kütüphane';
 
   @override
-  String get localModels => 'Yerel Modeller';
+  String get localModels => 'Çevrim Dışı Modeller';
 
   @override
   String get selectGGUFFile => 'GGUF Dosyası Seç';
@@ -490,7 +490,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bu model, kamera veya resim dosyaları aracılığıyla fotoğraf tarama yeteneğine sahiptir.';
 
   @override
-  String get featureOfflineTitle => 'Lokal Çalışma';
+  String get featureOfflineTitle => 'Çevrim Dışı Çalışma';
 
   @override
   String get featureOfflineDescription =>
@@ -686,7 +686,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get benefit4 => 'Üyelik rozeti';
 
   @override
-  String get benefit5 => 'Daha fazla çevrimiçi yapay zekâ oluşturun';
+  String get benefit5 => 'Daha fazla çevrim içi yapay zekâ oluşturun';
 
   @override
   String get benefit7 => 'Daha fazla kullanım sınırı';
@@ -834,7 +834,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get modelUploadDescription =>
-      'Yerel GGUF dosyalarınızı doğrudan cihazınızdan seçip yükleyin. Bu, modelinizi internet bağlantısı gerektirmeden lokal çalıştırmanızı sağlar. Dosyanın geçerli GGUF formatında ve düzgün yapılandırılmış olduğundan emin olun. Dosya yanlış veya bozuksa, Cortex beklendiği gibi çalışmayabilir ve hatalarla karşılaşabilirsiniz.';
+      'Yerel GGUF dosyalarınızı doğrudan cihazınızdan seçip yükleyin. Bu, modelinizi internet bağlantısı gerektirmeden çevrim dışı çalıştırmanızı sağlar. Dosyanın geçerli GGUF formatında ve düzgün yapılandırılmış olduğundan emin olun. Dosya yanlış veya bozuksa, Cortex beklendiği gibi çalışmayabilir ve hatalarla karşılaşabilirsiniz.';
 
   @override
   String get modelUploadShortDescription =>
@@ -859,7 +859,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get offlineModelNotInstalled =>
-      'Bu lokal model cihazınızda yüklü değil.';
+      'Bu çevrim dışı model cihazınızda yüklü değil.';
 
   @override
   String get reachedLimit =>
@@ -997,7 +997,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get experimentalOfflineWarning =>
-      'Lokal mod hâlâ deneyseldir ve indirdiğiniz model optimum verimlilikle çalışmayabilir.';
+      'Çevrim dışı mod hâlâ deneyseldir ve indirdiğiniz model optimum verimlilikle çalışmayabilir.';
 
   @override
   String get noConversationsToDelete => 'You have no conversations to delete.';
@@ -1017,7 +1017,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get maintenanceMessage =>
-      'Çevrimiçi hizmetler şu anda bakımda. İndirdiğin modellerle çevrimdışı sohbete devam edebilirsin.';
+      'Çevrim içi hizmetler şu anda bakımda. İndirdiğin modellerle çevrim dışı sohbete devam edebilirsin.';
 
   @override
   String get errorPromptFlagged =>
@@ -1156,10 +1156,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get allModels => 'Tüm Modeller';
 
   @override
-  String get onlineModels => 'Online Modeller';
+  String get onlineModels => 'Çevrim İçi Modeller';
 
   @override
-  String get offlineModels => 'Lokal Modeller';
+  String get offlineModels => 'Çevrim Dışı Modeller';
 
   @override
   String get characterModels => 'Karakterler';
@@ -1309,7 +1309,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Cortex uyurken de yanında, korkma dokunmaz.';
 
   @override
-  String get notificationOfflineReadyTitle => 'Lokal Mod Hazır';
+  String get notificationOfflineReadyTitle => 'Çevrim Dışı Mod Hazır';
 
   @override
   String get notificationOfflineReadyBody =>
@@ -1504,7 +1504,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get onboardingDesc3 =>
-      'Bu eşiği aşmak için güçlü, estetik, özelleştirilebilir, kullanımı kolay, tamamen şeffaf, hem çevrimiçi hem de lokal çalışan ve verilerinizi yalnızca cihazınızda tutan bir platform yaptık. Gücü, ait olduğu yere, yani size geri verdik.';
+      'Bu eşiği aşmak için güçlü, estetik, özelleştirilebilir, kullanımı kolay, tamamen şeffaf, hem çevrim içi hem de çevrim dışı çalışan ve verilerinizi yalnızca cihazınızda tutan bir platform yaptık. Gücü, ait olduğu yere, yani size geri verdik.';
 
   @override
   String get onboardingTitle4 => 'Bu İş Hiç Kolay Değildi.';
@@ -1729,7 +1729,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get claimOffer => 'Teklifi Kullan';
 
   @override
-  String get continueInOfflineMode => 'Lokal Modda Devam Et';
+  String get continueInOfflineMode => 'Çevrim Dışı Devam Et';
 
   @override
   String get voiceModeInformation =>
@@ -2048,7 +2048,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get falOfflineMessage =>
-      'Sunucu tarafımızda yaptığımız bazı iyileştirmeler nedeniyle, bu zekâ hizmeti şu anda çevrimdışı durumdadır. İşlem tamamlanana kadar anlayışınız için teşekkür ederiz!';
+      'Sunucu tarafımızda yaptığımız bazı iyileştirmeler nedeniyle, bu zekâ hizmeti şu anda çevrim dışı durumdadır. İşlem tamamlanana kadar anlayışınız için teşekkür ederiz!';
 
   @override
   String get errorInsufficientStorage =>
@@ -2264,7 +2264,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Bir modeli bir kez indir, sonra internet olmadan cihazında sohbet et. Mesajların cihazında kalır. Web araması ve bulutta medya üretimi için internet gerekir.';
 
   @override
-  String get offlineSetupChoiceTitle => 'Sana özel lokal Cortex';
+  String get offlineSetupChoiceTitle => 'Sana özel çevrim dışı Cortex';
 
   @override
   String get offlineSetupChoiceBody =>

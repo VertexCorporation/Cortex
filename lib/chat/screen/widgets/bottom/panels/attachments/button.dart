@@ -26,10 +26,10 @@ class AttachmentSheetButton extends StatelessWidget {
 
     // DYNAMIC DIMENSIONS
     final double itemWidth = (screenWidth * 0.85) / 3;
-    final double itemHeight = height ?? itemWidth;
+    final double itemHeight = height ?? (screenWidth >= 600 ? 100 : itemWidth);
 
-    final double borderRadius = screenWidth * 0.04; // Responsive radius
-    final double fontSize = screenWidth * 0.030; // Adjusted font size
+    final double borderRadius = CortexDesign.visualWidth(screenWidth) * 0.04; // Responsive radius
+    final double fontSize = screenWidth >= 600 ? 14.0 : screenWidth * 0.030; // Adjusted font size
     final double gapHeight = 6.0; // Fixed gap between icon and text
 
     return Material(
