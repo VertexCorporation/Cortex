@@ -90,6 +90,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get imagePromptHintShort => 'وصف الصورة';
 
   @override
+  String get musicPromptHint => 'صف الموسيقى';
+
+  @override
+  String get videoPromptHint => 'صف الفيديو';
+
+  @override
   String get messageCopied => 'تم نسخ الرسالة إلى الحافظة.';
 
   @override

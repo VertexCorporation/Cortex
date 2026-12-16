@@ -84,10 +84,16 @@ class AppLocalizationsTr extends AppLocalizations {
   String get messageHintShort => 'Sor';
 
   @override
-  String get imagePromptHint => 'Nasıl bir görsel istediğinizi yazın';
+  String get imagePromptHint => 'Görseli açıkla';
 
   @override
-  String get imagePromptHintShort => 'Görseli tarif edin';
+  String get imagePromptHintShort => 'Görseli açıkla';
+
+  @override
+  String get musicPromptHint => 'Müziği açıkla';
+
+  @override
+  String get videoPromptHint => 'Videoyu açıkla';
 
   @override
   String get messageCopied => 'Mesaj panoya kopyalandı.';
@@ -2268,10 +2274,10 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get offlineSetupChoiceBody =>
-      'Cortex’te geniş bir internetsiz model kataloğu var. Devam ederek cihazına uygun ücretsiz bir model önerisi alabilirsin. Plus ile katalogdan belirli bir zekâyı kendin seçebilirsin.';
+      'Cortex’te geniş bir internetsiz model kataloğu var. Devam ederek cihazına uygun ücretsiz bir model önerisi alabilirsin. Plus ile katalogdan istediğin modeli kendin seçebilirsin.';
 
   @override
-  String get offlineSetupChooseSpecific => 'Spesifik zekâ seç';
+  String get offlineSetupChooseSpecific => 'Model seç';
 
   @override
   String get offlineSetupContinue => 'Devam et';

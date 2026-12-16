@@ -35,6 +35,8 @@
   "messageHintShort": "Ask",
   "imagePromptHint": "Describe the image you want",
   "imagePromptHintShort": "Describe image",
+  "musicPromptHint": "Describe the music",
+  "videoPromptHint": "Describe the video",
   "messageCopied": "Message copied to clipboard.",
   "retry": "Retry",
   "systemInfo": "System Information",

@@ -442,6 +442,8 @@
   "voiceActiveNotificationBody": "语音聊天进行中",
   "imagePromptHint": "描述你想要的图像",
   "imagePromptHintShort": "描述图像",
+  "musicPromptHint": "描述音乐",
+  "videoPromptHint": "描述视频",
   "modality": "模态",
   "modelCreatedSuccess": "模型创建成功！",
   "modelDescription": "{description}",

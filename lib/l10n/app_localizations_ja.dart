@@ -90,6 +90,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String get imagePromptHintShort => '画像を説明';
 
   @override
+  String get musicPromptHint => '音楽を説明';
+
+  @override
+  String get videoPromptHint => '動画を説明';
+
+  @override
   String get messageCopied => 'メッセージをクリップボードにコピーしました。';
 
   @override

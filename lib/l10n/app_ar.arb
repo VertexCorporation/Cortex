@@ -442,6 +442,8 @@
   "voiceActiveNotificationBody": "المحادثة الصوتية مستمرة",
   "imagePromptHint": "اكتب وصف الصورة التي تريدها",
   "imagePromptHintShort": "وصف الصورة",
+  "musicPromptHint": "صف الموسيقى",
+  "videoPromptHint": "صف الفيديو",
   "modality": "النمط",
   "modelCreatedSuccess": "تم إنشاء النموذج بنجاح!",
   "modelDescription": "{description}",

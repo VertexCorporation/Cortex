@@ -442,6 +442,8 @@
   "voiceActiveNotificationBody": "Spraakchat is bezig",
   "imagePromptHint": "Beschrijf de afbeelding die je wilt",
   "imagePromptHintShort": "Afbeelding beschrijven",
+  "musicPromptHint": "Beschrijf de muziek",
+  "videoPromptHint": "Beschrijf de video",
   "modality": "Modaliteit",
   "modelCreatedSuccess": "Model succesvol aangemaakt!",
   "modelDescription": "{description}",

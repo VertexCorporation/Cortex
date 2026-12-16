@@ -448,6 +448,8 @@
   "voiceActiveNotificationBody": "Səsli söhbət davam edir",
   "imagePromptHint": "Yaratmaq istədiyiniz şəkli təsvir edin",
   "imagePromptHintShort": "Şəkli təsvir edin",
+  "musicPromptHint": "Musiqini təsvir et",
+  "videoPromptHint": "Videonu təsvir et",
   "modality": "Modallıq",
   "modelCreatedSuccess": "Model uğurla yaradıldı!",
   "modelDescription": "{description}",

@@ -26,6 +26,8 @@
   "voiceActiveNotificationBody": "Talechatten pågår",
   "imagePromptHint": "Beskriv bildet du ønsker",
   "imagePromptHintShort": "Beskriv bildet",
+  "musicPromptHint": "Beskriv musikken",
+  "videoPromptHint": "Beskriv videoen",
   "messageCopied": "Meldingen er kopiert til utklippstavlen.",
   "retry": "Prøv på nytt",
   "systemInfo": "Systeminformasjon",

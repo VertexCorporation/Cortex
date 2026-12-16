@@ -90,6 +90,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get imagePromptHintShort => 'Describe la imagen';
 
   @override
+  String get musicPromptHint => 'Describe la música';
+
+  @override
+  String get videoPromptHint => 'Describe el vídeo';
+
+  @override
   String get messageCopied => 'Mensaje copiado al portapapeles.';
 
   @override

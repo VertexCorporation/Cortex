@@ -442,6 +442,8 @@
   "voiceActiveNotificationBody": "音声チャットを実行中",
   "imagePromptHint": "作りたい画像を説明してください",
   "imagePromptHintShort": "画像を説明",
+  "musicPromptHint": "音楽を説明",
+  "videoPromptHint": "動画を説明",
   "modality": "モダリティ",
   "modelCreatedSuccess": "モデルが正常に作成されました！",
   "modelDescription": "{description}",

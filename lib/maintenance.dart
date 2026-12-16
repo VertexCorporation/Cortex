@@ -94,9 +94,11 @@ class _MaintenanceScreenState extends State<MaintenanceScreen>
                       ),
                       child: Center(
                         child: Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: constraints.maxWidth * .1,
-                            vertical: 24,
+                          padding: EdgeInsets.fromLTRB(
+                            constraints.maxWidth * .1,
+                            24 + (constraints.maxHeight * .10).clamp(0.0, 80.0),
+                            constraints.maxWidth * .1,
+                            24,
                           ),
                           child: FadeTransition(
                             opacity: _fadeAnimation,

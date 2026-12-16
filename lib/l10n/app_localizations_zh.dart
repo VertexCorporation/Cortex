@@ -90,6 +90,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get imagePromptHintShort => '描述图像';
 
   @override
+  String get musicPromptHint => '描述音乐';
+
+  @override
+  String get videoPromptHint => '描述视频';
+
+  @override
   String get messageCopied => '消息已复制到剪贴板。';
 
   @override

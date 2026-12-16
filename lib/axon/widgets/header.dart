@@ -4,7 +4,6 @@ import 'package:cortex/design.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 // Logic & Theme
@@ -52,10 +51,6 @@ class AxonHeader extends StatelessWidget {
     // Pill corner radius
     final double radius = bubbleHeight / 2;
 
-    // Colors
-    final invertedColor = AppColors.primaryColor.inverted;
-    final borderColor = invertedColor.withValues(alpha: 0.12);
-
     return Padding(
       padding: EdgeInsets.fromLTRB(
         horizontalPadding,
@@ -74,7 +69,7 @@ class AxonHeader extends StatelessWidget {
 
             return Stack(
               children: [
-                // --- NORMAL MODE: Logo (Left) + Search (Right) ---
+                // --- NORMAL MODE: Logo ---
                 Positioned.fill(
                   child: Opacity(
                     opacity: (1.0 - searchProgress * 2.0).clamp(0.0, 1.0),
@@ -104,38 +99,6 @@ class AxonHeader extends StatelessWidget {
                             ),
                           ),
 
-                          // 2. RIGHT: SINGLE SEARCH ACTION
-                          Positioned(
-                            right: 0,
-                            top: 0,
-                            bottom: 0,
-                            child: Material(
-                              color: AppColors.background,
-                              shape: CircleBorder(
-                                side: BorderSide(
-                                  color: borderColor,
-                                  width: 0.8,
-                                ),
-                              ),
-                              clipBehavior: Clip.antiAlias,
-                              child: InkWell(
-                                customBorder: const CircleBorder(),
-                                onTap: () {
-                                  HapticFeedback.lightImpact();
-                                  searchFocusNode.requestFocus();
-                                },
-                                child: SizedBox(
-                                  width: bubbleHeight,
-                                  height: bubbleHeight,
-                                  child: Icon(
-                                    Icons.search_rounded,
-                                    size: CortexDesign.icon,
-                                    color: invertedColor,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
                         ],
                       ),
                     ),

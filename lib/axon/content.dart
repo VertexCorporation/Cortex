@@ -88,9 +88,7 @@ class AxonContent extends StatelessWidget {
     final isUserStateReady = context.select<UserProvider, bool>(
       (u) => u.isUserStateReady,
     );
-    final isAnonymous = context.select<UserProvider, bool>(
-      (u) => u.isAnonymous,
-    );
+    final isGuest = context.select<UserProvider, bool>((u) => !u.isLoggedIn);
     final profileInitial = context.select<UserProvider, String>(
       (u) => u.profileInitial,
     );
@@ -118,7 +116,7 @@ class AxonContent extends StatelessWidget {
                 bottomFogHeight: 48,
                 child: CustomScrollView(
                   controller: scrollController,
-                  physics: const BouncingScrollPhysics(),
+                  physics: const ClampingScrollPhysics(),
                   slivers: [
                     SliverToBoxAdapter(
                       child: Column(
@@ -437,55 +435,61 @@ class AxonContent extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               if (!inboxViewModel.isSelectionMode)
-                Material(
-                  color: AppColors.primaryColor.inverted,
-                  shape: const StadiumBorder(),
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    onTap: () {
-                      HapticFeedback.lightImpact();
-                      onNewChatTap();
-                    },
-                    customBorder: const StadiumBorder(),
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: referenceWidth * 0.05,
-                        vertical: referenceWidth * 0.035,
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          SvgPicture.asset(
-                            'assets/icons/new.svg',
-                            width: CortexDesign.icon,
-                            height: CortexDesign.icon,
-                            colorFilter: ColorFilter.mode(
-                              AppColors.primaryColor,
-                              BlendMode.srcIn,
-                            ),
+                Flexible(
+                  child: Material(
+                    color: AppColors.primaryColor.inverted,
+                    shape: const StadiumBorder(),
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: () {
+                        HapticFeedback.lightImpact();
+                        onNewChatTap();
+                      },
+                      customBorder: const StadiumBorder(),
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: referenceWidth * 0.05,
+                          vertical: referenceWidth * 0.035,
+                        ),
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              SvgPicture.asset(
+                                'assets/icons/new.svg',
+                                width: CortexDesign.icon,
+                                height: CortexDesign.icon,
+                                colorFilter: ColorFilter.mode(
+                                  AppColors.primaryColor,
+                                  BlendMode.srcIn,
+                                ),
+                              ),
+                              SizedBox(width: referenceWidth * 0.02),
+                              Text(
+                                localizations.newChat,
+                                style: TextStyle(
+                                  color: AppColors.primaryColor,
+                                  fontSize: referenceWidth * 0.04,
+                                  fontWeight: FontWeight.w600,
+                                  fontFamily: 'Inter',
+                                ),
+                              ),
+                            ],
                           ),
-                          SizedBox(width: referenceWidth * 0.02),
-                          Text(
-                            localizations.newChat,
-                            style: TextStyle(
-                              color: AppColors.primaryColor,
-                              fontSize: referenceWidth * 0.04,
-                              fontWeight: FontWeight.w600,
-                              fontFamily: 'Inter',
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
                     ),
                   ),
                 )
               else
                 const SizedBox.shrink(),
+              const SizedBox(width: 8),
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (isUserStateReady &&
-                      !isAnonymous &&
+                      !isGuest &&
                       !isSubscribed &&
                       (shouldShowSpecialOfferEntryPoint || hasFreeTrial)) ...[
                     _CircleAction(
@@ -502,41 +506,63 @@ class AxonContent extends StatelessWidget {
                   ],
                   Material(
                     color: AppColors.background,
-                    shape: CircleBorder(
-                      side: BorderSide(color: AppColors.border, width: 0.8),
+                    shape: StadiumBorder(
+                      side: BorderSide(color: AppColors.border, width: .8),
                     ),
                     clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                      customBorder: const CircleBorder(),
-                      onTap: () {
-                        HapticFeedback.lightImpact();
-                        if (isAnonymous) {
-                          navigateToScreen(
-                            const UpgradeAccountScreen(showLoginFirst: true),
-                            direction: const Offset(0.0, 1.0),
-                          );
-                        } else {
-                          onSettingsTap();
-                        }
-                      },
-                      child: SizedBox(
-                        width: 48.0,
-                        height: 48.0,
-                        child: Center(
-                          child: AxonAvatar(
-                            initials: !isUserStateReady
-                                ? ''
-                                : isAnonymous
-                                ? (localizations.guest.isNotEmpty
-                                      ? localizations.guest[0].toUpperCase()
-                                      : '?')
-                                : profileInitial,
-                            isSubscribed: isUserStateReady && isSubscribed,
-                            size: 48.0,
-                            fontSize: 16.0,
-                          ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          tooltip: localizations.searchHint,
+                          icon: const Icon(Icons.search_rounded),
+                          color: AppColors.primaryColor.inverted,
+                          onPressed: () {
+                            HapticFeedback.lightImpact();
+                            if (scrollController.hasClients) {
+                              scrollController.jumpTo(
+                                scrollController.position.minScrollExtent,
+                              );
+                            }
+                            searchFocusNode.requestFocus();
+                          },
                         ),
-                      ),
+                        if (isGuest)
+                          TextButton(
+                            style: TextButton.styleFrom(
+                              foregroundColor: AppColors.primaryColor.inverted,
+                            ),
+                            onPressed: () => navigateToScreen(
+                              const UpgradeAccountScreen(showLoginFirst: true),
+                              direction: const Offset(0, 1),
+                            ),
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(
+                                maxWidth:
+                                    MediaQuery.sizeOf(context).width * .26,
+                              ),
+                              child: Text(
+                                localizations.loginToYourAccount,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          )
+                        else
+                          InkWell(
+                            customBorder: const CircleBorder(),
+                            onTap: onSettingsTap,
+                            child: Padding(
+                              padding: const EdgeInsets.all(5),
+                              child: AxonAvatar(
+                                initials: profileInitial,
+                                isSubscribed: isSubscribed,
+                                size: 38,
+                                fontSize: 16,
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                 ],

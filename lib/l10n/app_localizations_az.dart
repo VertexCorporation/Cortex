@@ -90,6 +90,12 @@ class AppLocalizationsAz extends AppLocalizations {
   String get imagePromptHintShort => 'Şəkli təsvir edin';
 
   @override
+  String get musicPromptHint => 'Musiqini təsvir et';
+
+  @override
+  String get videoPromptHint => 'Videonu təsvir et';
+
+  @override
   String get messageCopied => 'Mesaj mübadilə buferinə kopyalandı.';
 
   @override

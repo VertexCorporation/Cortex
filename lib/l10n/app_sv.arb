@@ -26,6 +26,8 @@
   "voiceActiveNotificationBody": "Röstsamtalet pågår",
   "imagePromptHint": "Beskriv bilden du vill ha",
   "imagePromptHintShort": "Beskriv bilden",
+  "musicPromptHint": "Beskriv musiken",
+  "videoPromptHint": "Beskriv videon",
   "messageCopied": "Meddelandet har kopierats till urklipp.",
   "retry": "Försök igen",
   "systemInfo": "Systeminformation",

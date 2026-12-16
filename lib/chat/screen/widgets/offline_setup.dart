@@ -163,7 +163,19 @@ class _OfflineSetupSheetState extends State<OfflineSetupSheet> {
               IconButton(tooltip: l10n.cancel, onPressed: () => Navigator.pop(context),
                 icon: const Icon(Icons.close)),
             ]),
-            Expanded(child: SingleChildScrollView(child: Column(
+            Expanded(child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 240),
+              switchInCurve: Curves.easeOutCubic,
+              switchOutCurve: Curves.easeInCubic,
+              layoutBuilder: (current, previous) => Stack(fit: StackFit.expand, children: [...previous, if (current != null) current]),
+              transitionBuilder: (child, animation) => FadeTransition(
+                opacity: animation,
+                child: SlideTransition(
+                  position: Tween(begin: const Offset(0, .045), end: Offset.zero).animate(animation),
+                  child: child,
+                ),
+              ),
+              child: SingleChildScrollView(key: ValueKey((_page, _loading)), child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const SizedBox(height: 20),
@@ -190,7 +202,7 @@ class _OfflineSetupSheetState extends State<OfflineSetupSheet> {
                     Text(l10n.downloadFailed),
                 ],
               ],
-            ))),
+            )))),
             const SizedBox(height: 16),
             if (_page == 1) Row(children: [
               Expanded(child: PremiumButton(label: l10n.offlineSetupChooseSpecific,

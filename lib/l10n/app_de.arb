@@ -442,6 +442,8 @@
   "voiceActiveNotificationBody": "Der Sprachchat läuft",
   "imagePromptHint": "Beschreibe das gewünschte Bild",
   "imagePromptHintShort": "Bild beschreiben",
+  "musicPromptHint": "Musik beschreiben",
+  "videoPromptHint": "Video beschreiben",
   "modality": "Modalität",
   "modelCreatedSuccess": "Modell erfolgreich erstellt!",
   "modelDescription": "{description}",

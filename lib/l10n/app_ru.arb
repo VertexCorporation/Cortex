@@ -442,6 +442,8 @@
   "voiceActiveNotificationBody": "Голосовой чат работает",
   "imagePromptHint": "Опишите изображение, которое хотите создать",
   "imagePromptHintShort": "Опишите изображение",
+  "musicPromptHint": "Опишите музыку",
+  "videoPromptHint": "Опишите видео",
   "modality": "Modality",
   "modelCreatedSuccess": "Модель успешно создана!",
   "modelDescription": "{description}",

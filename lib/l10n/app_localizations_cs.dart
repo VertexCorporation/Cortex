@@ -90,6 +90,12 @@ class AppLocalizationsCs extends AppLocalizations {
   String get imagePromptHintShort => 'Popište obrázek';
 
   @override
+  String get musicPromptHint => 'Popiš hudbu';
+
+  @override
+  String get videoPromptHint => 'Popiš video';
+
+  @override
   String get messageCopied => 'Zpráva zkopírována do schránky.';
 
   @override

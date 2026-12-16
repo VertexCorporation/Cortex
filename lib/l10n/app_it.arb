@@ -442,6 +442,8 @@
   "voiceActiveNotificationBody": "La chat vocale è in corso",
   "imagePromptHint": "Descrivi l’immagine che vuoi",
   "imagePromptHintShort": "Descrivi immagine",
+  "musicPromptHint": "Descrivi la musica",
+  "videoPromptHint": "Descrivi il video",
   "modality": "Modalità",
   "modelCreatedSuccess": "Modello creato con successo!",
   "modelDescription": "{description}",

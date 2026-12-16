@@ -90,6 +90,12 @@ class AppLocalizationsSv extends AppLocalizations {
   String get imagePromptHintShort => 'Beskriv bilden';
 
   @override
+  String get musicPromptHint => 'Beskriv musiken';
+
+  @override
+  String get videoPromptHint => 'Beskriv videon';
+
+  @override
   String get messageCopied => 'Meddelandet har kopierats till urklipp.';
 
   @override

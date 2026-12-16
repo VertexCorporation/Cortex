@@ -1,3 +1,4 @@
+import '../appbar/premium.dart';
 import 'package:cortex/design.dart';
 // lib/chat/screen/default/view.dart
 
@@ -310,7 +311,7 @@ class _ChatEmptyStateState extends State<ChatEmptyState>
                   // The handler routes non-Ultra and low-credit users to the
                   // relevant plan/credits screen.
                   isDisabled: false,
-                  isPremiumFeature: !isUltra,
+                  usePremiumStyle: !isUltra,
                   onTap: () => _handleGeneration(context, 'video'),
                 ),
               ),
@@ -379,8 +380,15 @@ class _ChatEmptyStateState extends State<ChatEmptyState>
     required Color iconColor,
     required bool isDisabled,
     required VoidCallback onTap,
-    bool isPremiumFeature = false,
+    bool usePremiumStyle = false,
   }) {
+    if (usePremiumStyle) {
+      return SizedBox(
+        width: width, height: height,
+        child: PremiumButton(onTap: onTap, label: title,
+          iconPath: iconPath, height: height, radius: borderRadius),
+      );
+    }
     final horizontalPadding = CortexDesign.visualWidth(MediaQuery.sizeOf(context).width) * 0.018;
 
     final border = BorderRadius.circular(borderRadius);
@@ -413,18 +421,7 @@ class _ChatEmptyStateState extends State<ChatEmptyState>
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                if (isPremiumFeature) ...[
-                  SizedBox(width: buttonSpacing * 0.2),
-                  SvgPicture.asset(
-                    'assets/icons/sparkle.svg',
-                    width: CortexDesign.icon,
-                    height: CortexDesign.icon,
-                    colorFilter: ColorFilter.mode(
-                      AppColors.primaryColor.inverted,
-                      BlendMode.srcIn,
-                    ),
-                  ),
-                ],
+
               ],
             ),
           ),

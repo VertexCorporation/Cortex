@@ -26,6 +26,8 @@
   "voiceActiveNotificationBody": "Hlasový chat probíhá",
   "imagePromptHint": "Popište obrázek, který chcete vytvořit",
   "imagePromptHintShort": "Popište obrázek",
+  "musicPromptHint": "Popiš hudbu",
+  "videoPromptHint": "Popiš video",
   "messageCopied": "Zpráva zkopírována do schránky.",
   "retry": "Opakovat",
   "systemInfo": "Systémové informace",

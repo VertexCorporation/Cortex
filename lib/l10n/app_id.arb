@@ -442,6 +442,8 @@
   "voiceActiveNotificationBody": "Obrolan suara sedang berlangsung",
   "imagePromptHint": "Jelaskan gambar yang Anda inginkan",
   "imagePromptHintShort": "Jelaskan gambar",
+  "musicPromptHint": "Jelaskan musik",
+  "videoPromptHint": "Jelaskan video",
   "modality": "Modalitas",
   "modelCreatedSuccess": "Model berhasil dibuat!",
   "modelDescription": "{description}",

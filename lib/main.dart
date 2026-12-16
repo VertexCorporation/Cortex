@@ -153,12 +153,6 @@ class BootstrapResult {
 class AppBootstrap {
   static Future<BootstrapResult> init() async {
     final stopwatch = Stopwatch()..start();
-    final displayViews = WidgetsBinding.instance.platformDispatcher.views;
-    final logicalDisplaySize = displayViews.isEmpty ||
-            displayViews.first.devicePixelRatio <= 0
-        ? Size.zero
-        : displayViews.first.physicalSize /
-            displayViews.first.devicePixelRatio;
 
     // Register AI tools here (moved out of the gatekeeper's post-frame path)
     // so the splash's first animated frames start with an uncontended frame.
@@ -210,9 +204,6 @@ class AppBootstrap {
         if (!kIsWeb)
           FlutterDownloader.initialize(debug: kDebugMode, ignoreSsl: true),
         SharedPreferences.getInstance().then((p) => prefs = p),
-        SystemChrome.setPreferredOrientations(
-          preferredDeviceOrientations(logicalDisplaySize),
-        ),
         ModelImageCache.loadPaths(),
       ]);
     } catch (e) {
@@ -417,7 +408,31 @@ class AppGatekeeper extends StatefulWidget {
   State<AppGatekeeper> createState() => _AppGatekeeperState();
 }
 
-class _AppGatekeeperState extends State<AppGatekeeper> {
+class _AppGatekeeperState extends State<AppGatekeeper> with WidgetsBindingObserver {
+  bool? _tablet;
+  void _updateOrientation() {
+    // The initial window can be empty or letterboxed. Use the full display
+    // and only send a platform request when the device class changes.
+    final display = View.of(context).display;
+    if (display.size.isEmpty || display.devicePixelRatio <= 0) return;
+    final orientations = preferredDeviceOrientations(display.size / display.devicePixelRatio);
+    final tablet = orientations.contains(DeviceOrientation.landscapeLeft);
+    if (_tablet == tablet) return;
+    _tablet = tablet;
+    unawaited(SystemChrome.setPreferredOrientations(orientations));
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _updateOrientation();
+  }
+
+  @override
+  void didChangeMetrics() {
+    _updateOrientation();
+  }
+
   Future<BootstrapResult>? _bootstrapFuture;
   bool _animationComplete = false;
   bool _startupReady = false;
@@ -429,6 +444,7 @@ class _AppGatekeeperState extends State<AppGatekeeper> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     if (!kIsWeb &&
         (defaultTargetPlatform == TargetPlatform.android ||
             defaultTargetPlatform == TargetPlatform.iOS)) {
@@ -493,6 +509,7 @@ class _AppGatekeeperState extends State<AppGatekeeper> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _widgetClickSubscription?.cancel();
     super.dispose();
   }

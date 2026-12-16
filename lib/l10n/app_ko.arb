@@ -442,6 +442,8 @@
   "voiceActiveNotificationBody": "음성 채팅이 실행 중입니다",
   "imagePromptHint": "원하는 이미지를 설명해 주세요",
   "imagePromptHintShort": "이미지 설명",
+  "musicPromptHint": "음악 설명",
+  "videoPromptHint": "동영상 설명",
   "modality": "모달리티",
   "modelCreatedSuccess": "모델이 성공적으로 생성되었습니다!",
   "modelDescription": "{description}",

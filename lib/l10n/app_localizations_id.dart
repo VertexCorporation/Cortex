@@ -90,6 +90,12 @@ class AppLocalizationsId extends AppLocalizations {
   String get imagePromptHintShort => 'Jelaskan gambar';
 
   @override
+  String get musicPromptHint => 'Jelaskan musik';
+
+  @override
+  String get videoPromptHint => 'Jelaskan video';
+
+  @override
   String get messageCopied => 'Pesan disalin ke papan klip.';
 
   @override

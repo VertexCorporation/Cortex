@@ -90,6 +90,12 @@ class AppLocalizationsKo extends AppLocalizations {
   String get imagePromptHintShort => '이미지 설명';
 
   @override
+  String get musicPromptHint => '음악 설명';
+
+  @override
+  String get videoPromptHint => '동영상 설명';
+
+  @override
   String get messageCopied => '메시지가 클립보드에 복사되었습니다.';
 
   @override

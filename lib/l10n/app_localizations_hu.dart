@@ -90,6 +90,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String get imagePromptHintShort => 'Kép leírása';
 
   @override
+  String get musicPromptHint => 'Írd le a zenét';
+
+  @override
+  String get videoPromptHint => 'Írd le a videót';
+
+  @override
   String get messageCopied => 'Az üzenet a vágólapra másolva.';
 
   @override

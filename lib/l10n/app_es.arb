@@ -442,6 +442,8 @@
   "voiceActiveNotificationBody": "La conversación de voz sigue activa",
   "imagePromptHint": "Describe la imagen que quieres",
   "imagePromptHintShort": "Describe la imagen",
+  "musicPromptHint": "Describe la música",
+  "videoPromptHint": "Describe el vídeo",
   "modality": "Modalidad",
   "modelCreatedSuccess": "¡Modelo creado con éxito!",
   "modelDescription": "{description}",

@@ -90,6 +90,12 @@ class AppLocalizationsNl extends AppLocalizations {
   String get imagePromptHintShort => 'Afbeelding beschrijven';
 
   @override
+  String get musicPromptHint => 'Beschrijf de muziek';
+
+  @override
+  String get videoPromptHint => 'Beschrijf de video';
+
+  @override
   String get messageCopied => 'Bericht gekopieerd naar klembord.';
 
   @override

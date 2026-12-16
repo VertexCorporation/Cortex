@@ -90,6 +90,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get imagePromptHintShort => 'Опишите изображение';
 
   @override
+  String get musicPromptHint => 'Опишите музыку';
+
+  @override
+  String get videoPromptHint => 'Опишите видео';
+
+  @override
   String get messageCopied => 'Сообщение скопировано в буфер обмена.';
 
   @override

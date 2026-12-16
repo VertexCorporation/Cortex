@@ -290,6 +290,18 @@ abstract class AppLocalizations {
   /// **'Describe image'**
   String get imagePromptHintShort;
 
+  /// No description provided for @musicPromptHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe the music'**
+  String get musicPromptHint;
+
+  /// No description provided for @videoPromptHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe the video'**
+  String get videoPromptHint;
+
   /// No description provided for @messageCopied.
   ///
   /// In en, this message translates to:

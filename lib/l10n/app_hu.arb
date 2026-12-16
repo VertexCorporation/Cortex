@@ -26,6 +26,8 @@
   "voiceActiveNotificationBody": "A hangcsevegés folyamatban van",
   "imagePromptHint": "Írd le, milyen képet szeretnél",
   "imagePromptHintShort": "Kép leírása",
+  "musicPromptHint": "Írd le a zenét",
+  "videoPromptHint": "Írd le a videót",
   "messageCopied": "Az üzenet a vágólapra másolva.",
   "retry": "Próbálja újra",
   "systemInfo": "Rendszerinformációk",
