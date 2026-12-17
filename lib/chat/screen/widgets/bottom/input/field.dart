@@ -23,6 +23,7 @@ class _TextFieldSection extends StatelessWidget {
   /// focus for the whole voice session, so the keyboard can never open over
   /// the orb.
   final bool isVoiceLocked;
+  final String? suggestion;
   final String? featureHint;
   final String? shortFeatureHint;
 
@@ -38,6 +39,7 @@ class _TextFieldSection extends StatelessWidget {
     this.isComposerExpanded = false,
     this.isDictating = false,
     this.isVoiceLocked = false,
+    this.suggestion,
     this.featureHint,
     this.shortFeatureHint,
   });
@@ -47,7 +49,7 @@ class _TextFieldSection extends StatelessWidget {
     final double fontSize = isTablet ? 16.0 : screenWidth * 0.04;
     const double verticalPadding = 8.0;
     const double horizontalPadding = 4.0;
-    final String fullHint = featureHint ?? localizations.messageHint;
+    final String fullHint = suggestion ?? featureHint ?? localizations.messageHint;
     final String compactHint =
         shortFeatureHint ?? localizations.messageHintShort;
     final String hintLabel = isComposerExpanded ? fullHint : compactHint;
@@ -80,7 +82,7 @@ class _TextFieldSection extends StatelessWidget {
           // field's box, so hit-testing, the caret and the composer geometry
           // are untouched.
           final bool showFog =
-              labelOverflows &&
+              suggestion == null && labelOverflows &&
               showHintText &&
               controller.text.isEmpty &&
               !isDictating;
@@ -131,6 +133,7 @@ class _TextFieldSection extends StatelessWidget {
                 // into the fog strip above).
                 hint: showHintText
                     ? _ComposerHint(
+                        multiline: suggestion != null,
                         short: compactHint,
                         full: fullHint,
                         expanded: isComposerExpanded,
@@ -153,6 +156,10 @@ class _TextFieldSection extends StatelessWidget {
                 color: AppColors.primaryColor.inverted,
                 fontSize: fontSize,
               ),
+              onTap: () {
+                if (suggestion == null || controller.text.isNotEmpty || !showHintText) return;
+                controller.value = TextEditingValue(text: suggestion!, selection: TextSelection.collapsed(offset: suggestion!.length));
+              },
               onSubmitted: (_) => onEnterPressed(),
             ),
           );
@@ -173,6 +180,7 @@ class _TextFieldSection extends StatelessWidget {
 /// [_TextFieldSection] fog strip when a locale's label needs it.
 class _ComposerHint extends StatefulWidget {
   const _ComposerHint({
+    required this.multiline,
     required this.short,
     required this.full,
     required this.expanded,
@@ -180,6 +188,7 @@ class _ComposerHint extends StatefulWidget {
     required this.color,
   });
 
+  final bool multiline;
   final String short;
   final String full;
   final bool expanded;
@@ -232,7 +241,7 @@ class _ComposerHintState extends State<_ComposerHint> {
         _label,
         key: ValueKey<int>(_generation),
         style: style,
-        maxLines: 1,
+        maxLines: widget.multiline ? 3 : 1,
       ),
     );
   }

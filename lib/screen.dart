@@ -338,9 +338,16 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
     _updateCurrentView(MainScreenView.documents);
   }
 
-  void openTasksScreen() {
+  final _tasksKey = GlobalKey<TasksScreenState>();
+
+  void openTasksScreen({bool add = false}) {
     closeAxon();
     _updateCurrentView(MainScreenView.tasks);
+    if (add) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _tasksKey.currentState?.openEditor();
+      });
+    }
   }
 
   void _closeAxonWithAnimation() {
@@ -875,7 +882,7 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
         // Index 6: Documents
         const RepaintBoundary(child: DocumentLibraryScreen()),
         // Index 7: Tasks and local reminders
-        const RepaintBoundary(child: TasksScreen()),
+        RepaintBoundary(child: TasksScreen(key: _tasksKey)),
       ],
     );
   }

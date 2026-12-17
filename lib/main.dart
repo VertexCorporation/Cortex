@@ -499,7 +499,7 @@ class _AppGatekeeperState extends State<AppGatekeeper> with WidgetsBindingObserv
       if (!_startupReady || main == null || uri == null) continue;
       _pendingWidgetUri = null;
       if (uri.host == 'tasks') {
-        main.openTasksScreen();
+        main.openTasksScreen(add: uri.path == '/add');
       } else if (uri.host == 'chat') {
         main.startNewConversation(autoFocus: true);
       }

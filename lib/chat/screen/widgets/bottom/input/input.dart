@@ -1,3 +1,5 @@
+import 'package:cortex/chat/providers/conversation.dart';
+import 'package:cortex/chat/services/follow_up.dart';
 import 'package:cortex/design.dart';
 
 import 'dart:async';
@@ -161,7 +163,7 @@ class InputFieldState extends State<InputField> with TickerProviderStateMixin {
   // narrow phones where the fixed control footprint would crush the
   // pill's interior.
   static const double collapsedCapsuleShare = 0.68;
-  static const double expandedCapsuleShare = 0.94;
+  static const double expandedCapsuleShare = 0.7;
   // The collapsed pill is drawn at this fraction of the share above, so
   // the morph visibly grows the capsule itself (expanded untouched).
   static const double collapsedCapsuleShrink = 0.85;
@@ -470,12 +472,7 @@ class InputFieldState extends State<InputField> with TickerProviderStateMixin {
         // which hugs the pill exactly.
         final double capsuleInset = lerpDouble(
           composerCapsuleInset(viewportWidth, expanded: false),
-          lerpDouble(
-            composerCapsuleInset(viewportWidth, expanded: true),
-            (viewportWidth - 2 * CortexDesign.readingInset(viewportWidth)) *
-                .15,
-            voiceT,
-          )!,
+          composerCapsuleInset(viewportWidth, expanded: true),
           t,
         )!;
         // The capsule is a painted backdrop: the interactive row beneath
@@ -641,6 +638,19 @@ class InputFieldState extends State<InputField> with TickerProviderStateMixin {
         hasText ||
         hasActiveFeature;
     final bool hasSelectedFeature = hasActiveFeature;
+    final language = widget.localizations.localeName.split('_').first;
+    final suggestion = context.select<ConversationProvider?, String?>((conversation) {
+      if (conversation == null || conversation.isWaitingForResponse || conversation.isLoadingMessages) return null;
+      final messages = conversation.messages;
+      if (messages.isEmpty) return null;
+      final last = messages.last;
+      if (!last.includeInContext || !last.isVisible || last.isIncomplete || last.isUserMessage || last.isThinking || last.isError) return null;
+      final recent = messages.reversed.skip(1).take(14).where((m)=>m.isUserMessage && m.isVisible && m.includeInContext && !m.isError).map((m)=>m.text);
+      return followUp(last.displayableText, language, history: recent,
+        photo: messages.length > 1 && messages[messages.length - 2].attachmentPaths.any((p) => RegExp(r'\.(png|jpe?g|webp)$', caseSensitive: false).hasMatch(p)));
+    });
+    final offer = !hasActiveFeature && !isVoiceMode && !isDictating && !widget.isSending &&
+        widget.textFieldFocusNode.hasFocus && !inputProvider.isEditingMode && !inputProvider.hasAttachments;
 
     if (!isVoiceMode && _voiceMorphController.isDismissed) {
       _syncExpandAnimation(isComposerExpanded);
@@ -699,7 +709,11 @@ class InputFieldState extends State<InputField> with TickerProviderStateMixin {
 
             // Reuse the normal composer's detached control destination.
             // Voice entry owns this movement independently of orb expansion.
-            final double controlOffset = lerpDouble(edgeGap, -detach, voiceT)!;
+            final double controlOffset = lerpDouble(
+              lerpDouble(edgeGap, -detach, t)!,
+              -detach,
+              voiceT,
+            )!;
             // Grow around each existing center, with no extra translation.
             final growthInset = buttonSize * (buttonScale - normalScale) / 2;
             final double plusLeft = controlOffset - growthInset;
@@ -708,7 +722,7 @@ class InputFieldState extends State<InputField> with TickerProviderStateMixin {
             // edge once the action button vacates its collapsed slot.
             final double micRight = lerpDouble(
               edgeGap + buttonSize + buttonGap,
-              edgeGap + grownButtonSize + buttonGap,
+              edgeGap,
               t,
             )!;
 
@@ -721,11 +735,10 @@ class InputFieldState extends State<InputField> with TickerProviderStateMixin {
             )!;
             final double inputRight = lerpDouble(
               edgeGap + buttonSize * 2 + buttonGap + inputGap,
-              inputEdgeGap,
+              edgeGap + buttonSize + inputGap,
               t,
             )!;
 
-            final toolsHeight = (grownButtonSize + 8) * t * (1 - voiceT);
             return Stack(
               clipBehavior: Clip.none,
               children: [
@@ -733,7 +746,6 @@ class InputFieldState extends State<InputField> with TickerProviderStateMixin {
                   padding: EdgeInsets.only(
                     left: base + inputLeft,
                     right: base + inputRight,
-                    bottom: toolsHeight,
                   ),
                   // The text field dissolves with the capsule in the
                   // fullscreen voice stage (the orb owns the interaction),
@@ -751,10 +763,9 @@ class InputFieldState extends State<InputField> with TickerProviderStateMixin {
                             controller: widget.controller,
                             focusNode: widget.textFieldFocusNode,
                             localizations: widget.localizations,
+                            suggestion: offer ? suggestion : null,
                             featureHint: featureHint,
-                            shortFeatureHint:
-                                inputProvider.featureMode ==
-                                    ChatInputMode.imageGeneration
+                            shortFeatureHint: inputProvider.featureMode == ChatInputMode.imageGeneration
                                 ? widget.localizations.imagePromptHintShort
                                 : featureHint,
                             screenWidth: screenWidth,
@@ -800,42 +811,9 @@ class InputFieldState extends State<InputField> with TickerProviderStateMixin {
                     ),
                   ),
                 ),
-                if (t > .5 &&
-                    !isVoiceMode &&
-                    !isDictating &&
-                    constraints.maxWidth -
-                            2 * base -
-                            edgeGap -
-                            micRight -
-                            2 * grownButtonSize -
-                            8 >=
-                        62)
-                  Positioned(
-                    left: base + edgeGap + grownButtonSize + 4,
-                    right: base + micRight + grownButtonSize + 4,
-                    bottom: 0,
-                    height: toolsHeight,
-                    child: ClipRect(
-                      child: OverflowBox(
-                        minHeight: 48,
-                        maxHeight: 48,
-                        child: Align(
-                          alignment: Alignment.centerLeft,
-                          child: Opacity(
-                            opacity: (t - .5) * 2,
-                            child: ModelSelectButton(
-                              screenWidth: screenWidth,
-                              isTablet: isTablet,
-                              localizations: widget.localizations,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
                 Positioned(
                   left: base + plusLeft,
-                  height: lerpDouble(48, grownButtonSize + 8, t)!,
+                  top: 0,
                   bottom: 0,
                   child: Center(
                     child: AddPhotoButton(
@@ -845,14 +823,14 @@ class InputFieldState extends State<InputField> with TickerProviderStateMixin {
                       controller: widget.controller,
                       hasSelectedFeature: hasSelectedFeature,
                       isDimmed: isDictating,
-                      bubbleProgress: voiceT,
+                      bubbleProgress: t,
                       bubbleScale: buttonScale,
                     ),
                   ),
                 ),
                 Positioned(
                   right: base + micRight,
-                  height: lerpDouble(48, grownButtonSize + 8, t)!,
+                  top: 0,
                   bottom: 0,
                   child: Center(
                     child: MicButton(
@@ -864,7 +842,7 @@ class InputFieldState extends State<InputField> with TickerProviderStateMixin {
                 ),
                 Positioned(
                   right: base + actionRight,
-                  height: lerpDouble(48, grownButtonSize + 8, t)!,
+                  top: 0,
                   bottom: 0,
                   child: Center(
                     child: _SendButtonSection(

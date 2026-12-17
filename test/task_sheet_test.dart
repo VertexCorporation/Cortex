@@ -48,6 +48,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(service.items.single.title, 'Read notes');
       expect(find.text('0 / 1'), findsOneWidget);
+      await tester.tap(find.text('Reminders'));
+      await tester.pumpAndSettle();
+      expect(find.text('No matching tasks.'), findsOneWidget);
+      await tester.tap(find.text('All'));
+      await tester.pumpAndSettle();
+      expect(find.text('Read notes'), findsOneWidget);
       await tester.tap(find.byTooltip('Add').first);
       await tester.pumpAndSettle();
       expect(

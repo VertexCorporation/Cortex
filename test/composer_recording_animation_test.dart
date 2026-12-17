@@ -1,3 +1,5 @@
+import 'package:cortex/chat/providers/conversation.dart';
+import 'package:cortex/chat/messages/messages.dart';
 import 'dart:io';
 
 import 'package:cortex/chat/providers/input.dart';
@@ -66,11 +68,23 @@ bool _isDimmed(Finder button, WidgetTester tester) => tester
         find.descendant(of: button, matching: find.byType(Opacity)))
     .any((gate) => gate.opacity == 0.4);
 
+class _History extends ChangeNotifier implements ConversationProvider {
+  @override
+  bool get isLoadingMessages => false;
+  @override
+  bool get isWaitingForResponse => false;
+  @override
+  final List<Message> messages = [Message(text:'Denklem çözümü',isUserMessage:false)];
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 Future<void> _pumpComposer(
   WidgetTester tester, {
   required InputProvider input,
   required TextEditingController text,
   required FocusNode focus,
+  bool withReply = false,
   bool isLimitExceeded = true,
   bool isLocalModelLoaded = false,
   Future<void> Function()? onSend,
@@ -80,6 +94,7 @@ Future<void> _pumpComposer(
       localizations ?? await AppLocalizations.delegate.load(const Locale('en'));
   await tester.pumpWidget(MultiProvider(
     providers: [
+      if (withReply) ChangeNotifierProvider<ConversationProvider>(create: (_) => _History()),
       ChangeNotifierProvider<InputProvider>.value(value: input),
       ChangeNotifierProvider<SpeechService>(create: (_) => _Speech()),
       ChangeNotifierProvider<VoiceService>(create: (_) => _Voice()),
@@ -122,6 +137,24 @@ Future<void> _pumpComposer(
 }
 
 void main() {
+  testWidgets('Follow up stays a hint until accepted and never submits', (tester) async {
+    final input = InputProvider();
+    final text = TextEditingController();
+    final focus = FocusNode();
+    addTearDown(input.dispose);
+    addTearDown(text.dispose);
+    addTearDown(focus.dispose);
+    var sent = false;
+    await _pumpComposer(tester,input:input,text:text,focus:focus,withReply:true,
+      localizations:await AppLocalizations.delegate.load(const Locale('tr')),onSend:() async {sent=true;});
+    focus.requestFocus();
+    await tester.pumpAndSettle();
+    expect(text.text,isEmpty);
+    await tester.tap(find.byType(TextField));
+    await tester.pumpAndSettle();
+    expect(text.text,'Adım adım anlatır mısın?');
+    expect(sent,isFalse);
+  });
   for (final width in [320.0, 390.0, 800.0]) {
     testWidgets('dictation keeps the composer in place at $width',
         (tester) async {
@@ -236,16 +269,13 @@ void main() {
       // Collapsed: the bubbles live inside the capsule — trivially tappable.
       expect(find.byType(AddPhotoButton).hitTestable(), findsOneWidget);
 
-      // Expanded controls share a row below the text editor.
+      // Keep the original detached controls without an extra model selector.
       focus.requestFocus();
       await tester.pumpAndSettle();
       expect(find.byType(AddPhotoButton).hitTestable(), findsOneWidget);
       expect(find.byType(MicButton).hitTestable(), findsOneWidget);
       expect(find.byType(TextField).hitTestable(), findsOneWidget);
-      final selector = find.byType(ModelSelectButton);
-      expect(selector.hitTestable(), findsOneWidget);
-      expect(tester.getCenter(selector).dy, greaterThan(tester.getBottomLeft(find.byType(TextField)).dy));
-      expect(tester.getRect(selector).right, lessThanOrEqualTo(tester.getRect(find.byType(MicButton)).left));
+      expect(find.byType(ModelSelectButton), findsNothing);
       // Empty text + supported device → voice-chat empty state.
       expect(find.byKey(const ValueKey('voice_chat')).hitTestable(),
           findsOneWidget);

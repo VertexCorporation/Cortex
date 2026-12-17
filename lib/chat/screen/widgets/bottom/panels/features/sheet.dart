@@ -1,3 +1,4 @@
+import 'package:cortex/chat/services/extensions.dart';
 import 'package:cortex/design.dart';
 // lib/chat/screen/widgets/bottom/panels/features/sheet.dart
 
@@ -318,6 +319,168 @@ class _FeaturesSheetContentState extends State<_FeaturesSheetContent> {
                     ),
                     // --- /ATTACHMENTS ---
 
+                    ExpansionTile(
+                      key: const PageStorageKey('cortex-extensions'),
+                      shape: const Border(),
+                      collapsedShape: const Border(),
+                      tilePadding: EdgeInsets.symmetric(
+                        horizontal: contentHorizontalPadding,
+                      ),
+                      leading: Icon(
+                        Icons.extension_outlined,
+                        color: AppColors.primaryColor.inverted,
+                      ),
+                      title: Text(
+                        tr ? 'Eklentiler' : 'Extensions',
+                        style: TextStyle(
+                          fontFamily: 'Inter',
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.primaryColor.inverted,
+                        ),
+                      ),
+                      subtitle: Text(
+                        tr
+                            ? 'Metin araçları, video ve animasyon'
+                            : 'Text tools, video and animation',
+                        style: TextStyle(
+                          color: AppColors.tertiaryColor,
+                          fontSize: 12,
+                        ),
+                      ),
+                      children: [
+                        Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: contentHorizontalPadding,
+                            vertical: 8,
+                          ),
+                          child: Wrap(
+                            spacing: 8,
+                            runSpacing: 6,
+                            children: [
+                              for (final tool in DraftExtension.values)
+                                ActionChip(
+                                  backgroundColor: AppColors.secondaryColor,
+                                  side: BorderSide(color: AppColors.border),
+                                  shape: const StadiumBorder(),
+                                  label: Text(
+                                    tr ? tool.trTitle : tool.enTitle,
+                                    style: TextStyle(
+                                      color: AppColors.primaryColor.inverted,
+                                    ),
+                                  ),
+                                  onPressed: () {
+                                    final draft = widget.controller;
+                                    final text = tool.apply(draft.text, tr);
+                                    if (text.length > 4000) {
+                                      ScaffoldMessenger.of(
+                                        widget.parentContext,
+                                      ).showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            tr
+                                                ? 'Metin 4000 karakteri aşıyor.'
+                                                : 'Text exceeds 4000 characters.',
+                                          ),
+                                        ),
+                                      );
+                                      return;
+                                    }
+                                    if (!isOfflineModelSelected &&
+                                        (currentModel?.outputs['text'] ==
+                                                false ||
+                                            [
+                                              'image',
+                                              'video',
+                                              'audio',
+                                            ].contains(
+                                              currentModel?.category,
+                                            ))) {
+                                      _selectDynamicModel(context);
+                                    }
+                                    if (currentMode != ChatInputMode.offline) {
+                                      inputProvider.clearFeatureMode();
+                                    }
+                                    draft.value = TextEditingValue(
+                                      text: text,
+                                      selection: TextSelection.collapsed(
+                                        offset: text.length,
+                                      ),
+                                    );
+                                    Navigator.pop(context);
+                                  },
+                                ),
+                            ],
+                          ),
+                        ),
+                        if (!kIsWeb &&
+                            defaultTargetPlatform == TargetPlatform.android)
+                          FeaturesSheetButton(
+                            iconData: Icons.video_library_outlined,
+                            title: tr ? 'Video analizi' : 'Video analysis',
+                            description: tr
+                                ? 'Çevrim içi sohbet için altı kare ekle. Ses dahil değil.'
+                                : 'Add six frames to online chat. No audio.',
+                            isDisabled:
+                                inputProvider.isAttachmentLoading ||
+                                inputProvider.attachmentCount >= 9,
+                            onTap: () {
+                              final parent = widget.parentContext;
+                              final draft = widget.controller;
+                              Navigator.pop(context);
+                              inputService.attachVideoFrames(parent, draft);
+                            },
+                          ),
+                        FeaturesSheetButton(
+                          iconData: Icons.animation_rounded,
+                          title: tr ? 'Animasyon oluştur' : 'Create animation',
+                          description: tr
+                              ? 'Ultra ile sahneni animasyonlu videoya dönüştür.'
+                              : 'Turn your scene into animated video with Ultra.',
+                          onTap: () {
+                            final parent = widget.parentContext;
+                            final draft = widget.controller;
+                            final sub = userProvider.subscription;
+                            Navigator.pop(context);
+                            if (!sub.isActive ||
+                                (sub.tier != SubscriptionTier.ultra &&
+                                    sub.mode != SubscriptionMode.lifetime)) {
+                              navigateToScreen(
+                                const FundsScreen(initialPlanType: 'ultra'),
+                                direction: const Offset(1, 0),
+                              );
+                              return;
+                            }
+                            if (!mediaAvailable ||
+                                !creditsManager.canGenerate('video')) {
+                              navigateToScreen(
+                                const FundsScreen(),
+                                direction: const Offset(1, 0),
+                              );
+                              return;
+                            }
+                            final prefix = tr
+                                ? 'Akıcı hareketlerle kısa bir animasyon oluştur: '
+                                : 'Create a short animation with fluid motion: ';
+                            final text = draft.text;
+                            if (currentMode == ChatInputMode.videoGeneration) {
+                              inputProvider.clearFeatureMode();
+                            }
+                            setGenerationFeatureMode(
+                              parent,
+                              targetType: 'video',
+                            );
+                            if (!text.startsWith(prefix)) {
+                              draft.value = TextEditingValue(
+                                text: prefix + text,
+                                selection: TextSelection.collapsed(
+                                  offset: prefix.length + text.length,
+                                ),
+                              );
+                            }
+                          },
+                        ),
+                      ],
+                    ),
                     // 1. USE OFFLINE
                     FeaturesSheetButton(
                       iconPath: 'assets/icons/context.svg',
@@ -523,70 +686,6 @@ class _FeaturesSheetContentState extends State<_FeaturesSheetContent> {
                       },
                     ),
 
-                    if (!kIsWeb &&
-                        defaultTargetPlatform == TargetPlatform.android)
-                      FeaturesSheetButton(
-                        iconData: Icons.video_library_outlined,
-                        title: tr ? 'Video analizi' : 'Video analysis',
-                        description: tr
-                            ? 'Çevrim içi sohbet için altı kare ekle. Ses dahil değil.'
-                            : 'Add six frames to online chat. No audio.',
-                        isDisabled:
-                            inputProvider.isAttachmentLoading ||
-                            inputProvider.attachmentCount >= 9,
-                        onTap: () {
-                          final parent = widget.parentContext;
-                          final draft = widget.controller;
-                          Navigator.pop(context);
-                          inputService.attachVideoFrames(parent, draft);
-                        },
-                      ),
-                    FeaturesSheetButton(
-                      iconData: Icons.animation_rounded,
-                      title: tr ? 'Animasyon oluştur' : 'Create animation',
-                      description: tr
-                          ? 'Ultra ile sahneni animasyonlu videoya dönüştür.'
-                          : 'Turn your scene into animated video with Ultra.',
-                      onTap: () {
-                        final parent = widget.parentContext;
-                        final draft = widget.controller;
-                        final sub = userProvider.subscription;
-                        Navigator.pop(context);
-                        if (!sub.isActive ||
-                            (sub.tier != SubscriptionTier.ultra &&
-                                sub.mode != SubscriptionMode.lifetime)) {
-                          navigateToScreen(
-                            const FundsScreen(initialPlanType: 'ultra'),
-                            direction: const Offset(1, 0),
-                          );
-                          return;
-                        }
-                        if (!mediaAvailable ||
-                            !creditsManager.canGenerate('video')) {
-                          navigateToScreen(
-                            const FundsScreen(),
-                            direction: const Offset(1, 0),
-                          );
-                          return;
-                        }
-                        final prefix = tr
-                            ? 'Akıcı hareketlerle kısa bir animasyon oluştur: '
-                            : 'Create a short animation with fluid motion: ';
-                        final text = draft.text;
-                        if (currentMode == ChatInputMode.videoGeneration) {
-                          inputProvider.clearFeatureMode();
-                        }
-                        setGenerationFeatureMode(parent, targetType: 'video');
-                        if (!text.startsWith(prefix)) {
-                          draft.value = TextEditingValue(
-                            text: prefix + text,
-                            selection: TextSelection.collapsed(
-                              offset: prefix.length + text.length,
-                            ),
-                          );
-                        }
-                      },
-                    ),
                     // 5. STUDY & LEARN
                     FeaturesSheetButton(
                       iconPath: 'assets/icons/study.svg',

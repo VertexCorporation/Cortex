@@ -15,10 +15,10 @@ class TasksScreen extends StatefulWidget {
   final TaskService? service;
 
   @override
-  State<TasksScreen> createState() => _TasksScreenState();
+  State<TasksScreen> createState() => TasksScreenState();
 }
 
-class _TasksScreenState extends State<TasksScreen> {
+class TasksScreenState extends State<TasksScreen> {
   late final _service = widget.service ?? TaskService();
   // The sheet's reverse transition can keep its TextField mounted for a
   // frame after showDialog completes. Keep the draft controller owned by
@@ -46,9 +46,30 @@ class _TasksScreenState extends State<TasksScreen> {
       _tasks = tasks;
       _loading = false;
     });
+    if (_pendingAdd) {
+      _pendingAdd = false;
+      openEditor();
+    }
   }
 
   Future<void> _persist() => _service.save(_tasks);
+
+  int _filter = 0;
+  bool _editing = false;
+  bool _pendingAdd = false;
+  Future<void> openEditor() async {
+    if (_loading) {
+      _pendingAdd = true;
+      return;
+    }
+    if (_editing) return;
+    _editing = true;
+    try {
+      await _addTask();
+    } finally {
+      _editing = false;
+    }
+  }
 
   Future<void> _addTask() async {
     final l10n = AppLocalizations.of(context)!;
@@ -258,8 +279,9 @@ class _TasksScreenState extends State<TasksScreen> {
     }
 
     if (!mounted) return;
-    setState(
-      () => _tasks = [
+    setState(() {
+      _filter = 0;
+      _tasks = [
         CortexTask(
           id: DateTime.now().microsecondsSinceEpoch.toString(),
           title: cleanTitle,
@@ -267,8 +289,8 @@ class _TasksScreenState extends State<TasksScreen> {
           notificationId: notificationId,
         ),
         ..._tasks,
-      ],
-    );
+      ];
+    });
     await _persist();
     if (reminder != null && !reminderScheduled && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -311,6 +333,20 @@ class _TasksScreenState extends State<TasksScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final title = l10n.tasksTitle;
+    final tr = l10n.localeName.startsWith('tr');
+    final visible = _tasks
+        .where(
+          (task) => switch (_filter) {
+            1 => !task.isDone,
+            2 => !task.isDone && task.dueAt != null,
+            3 => task.isDone,
+            _ => true,
+          },
+        )
+        .toList();
+    final labels = tr
+        ? ['Tümü', 'Açık', 'Hatırlatmalı', 'Tamamlanan']
+        : ['All', 'Open', 'Reminders', 'Completed'];
     final completed = _tasks.where((task) => task.isDone).length;
     final inverted = AppColors.primaryColor.inverted;
     final width = MediaQuery.sizeOf(context).width;
@@ -323,7 +359,7 @@ class _TasksScreenState extends State<TasksScreen> {
         actions: [
           IconButton(
             tooltip: l10n.add,
-            onPressed: _addTask,
+            onPressed: openEditor,
             icon: SvgPicture.asset(
               'assets/icons/add.svg',
               width: CortexDesign.icon,
@@ -404,7 +440,45 @@ class _TasksScreenState extends State<TasksScreen> {
                         ),
                       ),
                     ),
-                    for (final task in _tasks) ...[
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      physics: const ClampingScrollPhysics(),
+                      child: Row(
+                        children: [
+                          for (var i = 0; i < labels.length; i++)
+                            Padding(
+                              padding: const EdgeInsetsDirectional.only(end: 8),
+                              child: ChoiceChip(
+                                label: Text(labels[i]),
+                                selected: i == _filter,
+                                onSelected: (_) => setState(() => _filter = i),
+                                selectedColor: inverted,
+                                backgroundColor: AppColors.background,
+                                showCheckmark: false,
+                                shape: const StadiumBorder(),
+                                side: BorderSide(color: AppColors.border),
+                                labelStyle: TextStyle(
+                                  fontFamily: 'Inter',
+                                  fontWeight: FontWeight.w600,
+                                  color: i == _filter
+                                      ? AppColors.primaryColor
+                                      : inverted,
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    if (visible.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 32),
+                        child: Text(
+                          tr ? 'Bu filtrede görev yok.' : 'No matching tasks.',
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    for (final task in visible) ...[
                       KeyedSubtree(
                         key: ValueKey(task.id),
                         child: _buildTaskCard(task, inverted, l10n),
@@ -428,14 +502,10 @@ class _TasksScreenState extends State<TasksScreen> {
             width: 76,
             height: 76,
             decoration: BoxDecoration(
-              color: AppColors.senaryColor.withValues(alpha: 0.12),
+              color: AppColors.secondaryColor,
               borderRadius: BorderRadius.circular(CortexDesign.cardRadius),
             ),
-            child: Icon(
-              Icons.checklist_rounded,
-              size: 36,
-              color: AppColors.senaryColor,
-            ),
+            child: Icon(Icons.checklist_rounded, size: 36, color: inverted),
           ),
           const SizedBox(height: 18),
           Text(
@@ -471,11 +541,13 @@ class _TasksScreenState extends State<TasksScreen> {
     AppLocalizations l10n,
   ) {
     final dueAt = task.dueAt;
+    final overdue =
+        !task.isDone && dueAt != null && dueAt.isBefore(DateTime.now());
     return AnimatedContainer(
       duration: CortexDesign.motion,
       decoration: BoxDecoration(
-        color: AppColors.secondaryColor,
-        borderRadius: BorderRadius.circular(CortexDesign.radius),
+        color: task.isDone ? AppColors.background : AppColors.secondaryColor,
+        borderRadius: BorderRadius.circular(CortexDesign.cardRadius),
         border: Border.all(color: AppColors.border.withValues(alpha: 0.65)),
       ),
       child: Padding(
@@ -535,13 +607,31 @@ class _TasksScreenState extends State<TasksScreen> {
                   ),
                   if (dueAt != null) ...[
                     const SizedBox(height: 5),
-                    Text(
-                      '${MaterialLocalizations.of(context).formatShortDate(dueAt)} · ${TimeOfDay.fromDateTime(dueAt).format(context)}',
-                      style: TextStyle(
-                        fontFamily: 'Inter',
-                        fontSize: 12,
-                        color: inverted.withValues(alpha: 0.5),
-                      ),
+                    Row(
+                      children: [
+                        Icon(
+                          overdue
+                              ? Icons.alarm_rounded
+                              : Icons.notifications_none_rounded,
+                          size: 15,
+                          color: overdue
+                              ? Theme.of(context).colorScheme.error
+                              : AppColors.tertiaryColor,
+                        ),
+                        const SizedBox(width: 5),
+                        Flexible(
+                          child: Text(
+                            '${MaterialLocalizations.of(context).formatShortDate(dueAt)} · ${TimeOfDay.fromDateTime(dueAt).format(context)}',
+                            style: TextStyle(
+                              fontFamily: 'Inter',
+                              fontSize: 12,
+                              color: overdue
+                                  ? Theme.of(context).colorScheme.error
+                                  : AppColors.tertiaryColor,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ],
@@ -572,7 +662,7 @@ class _TasksScreenState extends State<TasksScreen> {
       borderRadius: BorderRadius.circular(CortexDesign.radius),
       child: InkWell(
         borderRadius: BorderRadius.circular(CortexDesign.radius),
-        onTap: _addTask,
+        onTap: openEditor,
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           child: Row(
