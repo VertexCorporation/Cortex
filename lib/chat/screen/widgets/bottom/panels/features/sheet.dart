@@ -17,17 +17,20 @@ import 'package:cortex/server/user.dart';
 import 'package:cortex/server/subscription.dart';
 import 'package:cortex/server/credits.dart';
 import 'package:cortex/funds/funds.dart';
+
 import '../../../offline_setup.dart';
 
 import '../../../../../providers/input.dart';
 import '../selection/sheet.dart';
 import 'button.dart';
 import '../../../../../../fog.dart';
+
 import 'package:cortex/sheet.dart';
 
 import 'package:image_picker/image_picker.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:camera/camera.dart';
+
 import '../../input/service.dart';
 import '../attachments/button.dart';
 
@@ -87,12 +90,17 @@ class _FeaturesSheetContentState extends State<_FeaturesSheetContent> {
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = CortexDesign.modelSheetWidth(MediaQuery.sizeOf(context).width);
+    final screenWidth = CortexDesign.modelSheetWidth(
+      MediaQuery.sizeOf(context).width,
+    );
     final screenHeight = MediaQuery.sizeOf(context).height;
     final double topRadius = CortexDesign.visualWidth(screenWidth) * 0.07;
-    final double contentHorizontalPadding = screenWidth >= 600 ? 24 : screenWidth * 0.05;
+    final double contentHorizontalPadding = screenWidth >= 600
+        ? 24
+        : screenWidth * 0.05;
     final double itemGap = screenWidth >= 600 ? 12 : screenWidth * 0.03;
     final l10n = AppLocalizations.of(context)!;
+    final tr = Localizations.localeOf(context).languageCode == 'tr';
     final inputService = InputService();
     final userProvider = context.watch<UserProvider>();
     final sessionProvider = context.watch<ChatSessionProvider>();
@@ -144,7 +152,8 @@ class _FeaturesSheetContentState extends State<_FeaturesSheetContent> {
                 physics: const ClampingScrollPhysics(),
                 // Removed BouncingScrollPhysics
                 padding: EdgeInsets.only(
-                    bottom: MediaQuery.of(context).padding.bottom + 16.0),
+                  bottom: MediaQuery.of(context).padding.bottom + 16.0,
+                ),
                 child: Column(
                   children: [
                     // --- ATTACHMENTS SECTION (File, Camera, Gallery) ---
@@ -160,31 +169,35 @@ class _FeaturesSheetContentState extends State<_FeaturesSheetContent> {
                         // in the actual + sheet" bug. Only a successful empty
                         // probe (web/desktop) hides the entry.
                         final bool hasCamera = kIsWeb
-                            ? (snapshot.hasData &&
-                                snapshot.data!.isNotEmpty)
-                            : !snapshot.hasData ||
-                                snapshot.data!.isNotEmpty;
+                            ? (snapshot.hasData && snapshot.data!.isNotEmpty)
+                            : !snapshot.hasData || snapshot.data!.isNotEmpty;
                         final bool canHandleImages =
                             sessionProvider.isDynamicChat
-                                ? true
-                                : sessionProvider.canHandleImage;
+                            ? true
+                            : sessionProvider.canHandleImage;
                         final bool canHandleVideo =
                             sessionProvider.isDynamicChat
-                                ? true
-                                : sessionProvider.canHandleVideo;
+                            ? true
+                            : sessionProvider.canHandleVideo;
                         final bool canHandleAudio =
                             sessionProvider.isDynamicChat
-                                ? true
-                                : sessionProvider.canHandleAudio;
+                            ? true
+                            : sessionProvider.canHandleAudio;
 
                         if (snapshot.connectionState ==
                             ConnectionState.waiting) {
-                          final double itemWidth = (screenWidth - 2 * contentHorizontalPadding - 2 * itemGap) / 3;
-                          final double borderRadius = CortexDesign.visualWidth(screenWidth) * 0.04;
+                          final double itemWidth =
+                              (screenWidth -
+                                  2 * contentHorizontalPadding -
+                                  2 * itemGap) /
+                              3;
+                          final double borderRadius =
+                              CortexDesign.visualWidth(screenWidth) * 0.04;
 
                           return Padding(
                             padding: EdgeInsets.symmetric(
-                                horizontal: contentHorizontalPadding),
+                              horizontal: contentHorizontalPadding,
+                            ),
                             child: Shimmer.fromColors(
                               baseColor: AppColors.shimmerBase,
                               highlightColor: AppColors.shimmerHighlight,
@@ -194,11 +207,14 @@ class _FeaturesSheetContentState extends State<_FeaturesSheetContent> {
                                 children: List.generate(3, (index) {
                                   return Container(
                                     width: itemWidth,
-                                    height: screenWidth >= 600 ? 100 : itemWidth,
+                                    height: screenWidth >= 600
+                                        ? 100
+                                        : itemWidth,
                                     decoration: BoxDecoration(
                                       color: AppColors.shimmerBase,
-                                      borderRadius:
-                                          BorderRadius.circular(borderRadius),
+                                      borderRadius: BorderRadius.circular(
+                                        borderRadius,
+                                      ),
                                     ),
                                   );
                                 }),
@@ -209,7 +225,8 @@ class _FeaturesSheetContentState extends State<_FeaturesSheetContent> {
 
                         return Padding(
                           padding: EdgeInsets.symmetric(
-                              horizontal: contentHorizontalPadding),
+                            horizontal: contentHorizontalPadding,
+                          ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.start,
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -278,13 +295,25 @@ class _FeaturesSheetContentState extends State<_FeaturesSheetContent> {
                       },
                     ),
                     Padding(
-                      padding: EdgeInsets.fromLTRB(contentHorizontalPadding, 20, contentHorizontalPadding, 8),
+                      padding: EdgeInsets.fromLTRB(
+                        contentHorizontalPadding,
+                        20,
+                        contentHorizontalPadding,
+                        8,
+                      ),
                       child: Align(
                         alignment: AlignmentDirectional.centerStart,
-                        child: Text(l10n.featuresTitle,
-                          style: TextStyle(fontFamily: 'Inter', fontSize: 14,
+                        child: Text(
+                          l10n.featuresTitle,
+                          style: TextStyle(
+                            fontFamily: 'Inter',
+                            fontSize: 14,
                             fontWeight: FontWeight.w600,
-                            color: AppColors.primaryColor.inverted.withValues(alpha: .7))),
+                            color: AppColors.primaryColor.inverted.withValues(
+                              alpha: .7,
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                     // --- /ATTACHMENTS ---
@@ -294,7 +323,8 @@ class _FeaturesSheetContentState extends State<_FeaturesSheetContent> {
                       iconPath: 'assets/icons/context.svg',
                       title: l10n.useOffline,
                       description: l10n.useOfflineDescription,
-                      isSelected: currentMode == ChatInputMode.offline ||
+                      isSelected:
+                          currentMode == ChatInputMode.offline ||
                           isOfflineModelSelected,
                       onTap: () {
                         if (currentMode == ChatInputMode.offline ||
@@ -319,7 +349,9 @@ class _FeaturesSheetContentState extends State<_FeaturesSheetContent> {
                         _prepareForTextFeature(context);
                         Navigator.pop(context);
                         _handleFeatureSelection(
-                            context, ChatInputMode.featureReasoning);
+                          context,
+                          ChatInputMode.featureReasoning,
+                        );
                       },
                     ),
 
@@ -356,8 +388,7 @@ class _FeaturesSheetContentState extends State<_FeaturesSheetContent> {
                       iconPath: 'assets/icons/make.svg',
                       title: l10n.featureCreateImageTitle,
                       description: l10n.featureCreateImageDescription,
-                      isSelected:
-                          currentMode == ChatInputMode.imageGeneration,
+                      isSelected: currentMode == ChatInputMode.imageGeneration,
                       // Disabled while the balance cannot cover the
                       // published image cost (or the band is not full);
                       // re-evaluated on every sheet rebuild (UserProvider
@@ -395,12 +426,18 @@ class _FeaturesSheetContentState extends State<_FeaturesSheetContent> {
                       isDisabled: false,
                       onTap: () {
                         Navigator.pop(context);
-                        if (!mediaAvailable || !creditsManager.canGenerate('speech')) {
-                          navigateToScreen(const FundsScreen(),
-                              direction: const Offset(1.0, 0.0));
+                        if (!mediaAvailable ||
+                            !creditsManager.canGenerate('speech')) {
+                          navigateToScreen(
+                            const FundsScreen(),
+                            direction: const Offset(1.0, 0.0),
+                          );
                           return;
                         }
-                        setGenerationFeatureMode(widget.parentContext, targetType: 'music');
+                        setGenerationFeatureMode(
+                          widget.parentContext,
+                          targetType: 'music',
+                        );
                       },
                     ),
 
@@ -409,8 +446,7 @@ class _FeaturesSheetContentState extends State<_FeaturesSheetContent> {
                       iconPath: 'assets/icons/voice.svg',
                       title: l10n.featureCreateAudioTitle,
                       description: l10n.featureCreateAudioDescription,
-                      isSelected:
-                          currentMode == ChatInputMode.audioGeneration,
+                      isSelected: currentMode == ChatInputMode.audioGeneration,
                       // Disabled while the balance cannot cover the
                       // published speech cost — the client's audio
                       // generation maps to the server's 'speech' lane.
@@ -440,10 +476,10 @@ class _FeaturesSheetContentState extends State<_FeaturesSheetContent> {
                     Builder(
                       builder: (context) {
                         final subscription = userProvider.subscription;
-                        final bool isUltra = subscription.isActive &&
+                        final bool isUltra =
+                            subscription.isActive &&
                             (subscription.tier == SubscriptionTier.ultra ||
-                                subscription.mode ==
-                                    SubscriptionMode.lifetime);
+                                subscription.mode == SubscriptionMode.lifetime);
                         return FeaturesSheetButton(
                           iconPath: 'assets/icons/video.svg',
                           title: l10n.featureCreateVideoTitle,
@@ -487,6 +523,70 @@ class _FeaturesSheetContentState extends State<_FeaturesSheetContent> {
                       },
                     ),
 
+                    if (!kIsWeb &&
+                        defaultTargetPlatform == TargetPlatform.android)
+                      FeaturesSheetButton(
+                        iconData: Icons.video_library_outlined,
+                        title: tr ? 'Video analizi' : 'Video analysis',
+                        description: tr
+                            ? 'Çevrim içi sohbet için altı kare ekle. Ses dahil değil.'
+                            : 'Add six frames to online chat. No audio.',
+                        isDisabled:
+                            inputProvider.isAttachmentLoading ||
+                            inputProvider.attachmentCount >= 9,
+                        onTap: () {
+                          final parent = widget.parentContext;
+                          final draft = widget.controller;
+                          Navigator.pop(context);
+                          inputService.attachVideoFrames(parent, draft);
+                        },
+                      ),
+                    FeaturesSheetButton(
+                      iconData: Icons.animation_rounded,
+                      title: tr ? 'Animasyon oluştur' : 'Create animation',
+                      description: tr
+                          ? 'Ultra ile sahneni animasyonlu videoya dönüştür.'
+                          : 'Turn your scene into animated video with Ultra.',
+                      onTap: () {
+                        final parent = widget.parentContext;
+                        final draft = widget.controller;
+                        final sub = userProvider.subscription;
+                        Navigator.pop(context);
+                        if (!sub.isActive ||
+                            (sub.tier != SubscriptionTier.ultra &&
+                                sub.mode != SubscriptionMode.lifetime)) {
+                          navigateToScreen(
+                            const FundsScreen(initialPlanType: 'ultra'),
+                            direction: const Offset(1, 0),
+                          );
+                          return;
+                        }
+                        if (!mediaAvailable ||
+                            !creditsManager.canGenerate('video')) {
+                          navigateToScreen(
+                            const FundsScreen(),
+                            direction: const Offset(1, 0),
+                          );
+                          return;
+                        }
+                        final prefix = tr
+                            ? 'Akıcı hareketlerle kısa bir animasyon oluştur: '
+                            : 'Create a short animation with fluid motion: ';
+                        final text = draft.text;
+                        if (currentMode == ChatInputMode.videoGeneration) {
+                          inputProvider.clearFeatureMode();
+                        }
+                        setGenerationFeatureMode(parent, targetType: 'video');
+                        if (!text.startsWith(prefix)) {
+                          draft.value = TextEditingValue(
+                            text: prefix + text,
+                            selection: TextSelection.collapsed(
+                              offset: prefix.length + text.length,
+                            ),
+                          );
+                        }
+                      },
+                    ),
                     // 5. STUDY & LEARN
                     FeaturesSheetButton(
                       iconPath: 'assets/icons/study.svg',
@@ -524,7 +624,8 @@ class _FeaturesSheetContentState extends State<_FeaturesSheetContent> {
                           showModelSelectionSheet(
                             context: widget.parentContext,
                             localizations: l10n,
-                            currentModelId: widget.parentContext
+                            currentModelId:
+                                widget.parentContext
                                     .read<ChatSessionProvider>()
                                     .modelId ??
                                 '',
@@ -532,13 +633,13 @@ class _FeaturesSheetContentState extends State<_FeaturesSheetContent> {
                                 .read<ChatSessionProvider>()
                                 .allModels,
                             onModelSelected: (String id) {
-                              final modelService =
-                                  widget.parentContext.read<ModelService>();
-                              final selectionService =
-                                  widget.parentContext.read<SelectionService>();
-                              final langCode =
-                                  Localizations.localeOf(widget.parentContext)
-                                      .languageCode;
+                              final modelService = widget.parentContext
+                                  .read<ModelService>();
+                              final selectionService = widget.parentContext
+                                  .read<SelectionService>();
+                              final langCode = Localizations.localeOf(
+                                widget.parentContext,
+                              ).languageCode;
                               final model = modelService.getPreciseModelData(
                                 id,
                                 langCode: langCode,
@@ -582,7 +683,8 @@ void _prepareForTextFeature(BuildContext context) {
   final currentModel = sessionProvider.selectedModel;
 
   final bool isOfflineModel = currentModel?.type == 'offline';
-  final bool isGenerationFocused = currentModel?.outputs['image'] == true ||
+  final bool isGenerationFocused =
+      currentModel?.outputs['image'] == true ||
       currentModel?.outputs['audio'] == true ||
       currentModel?.outputs['video'] == true ||
       currentModel?.category == 'image' ||

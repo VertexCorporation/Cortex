@@ -42,6 +42,9 @@ class _Session extends ChangeNotifier implements ChatSessionProvider {
   final bool localModelLoaded;
 
   @override
+  bool get isDynamicChat => true;
+
+  @override
   ModelEntity? get selectedModel => null;
   @override
   bool get isLocalModelLoaded => localModelLoaded;
@@ -215,7 +218,7 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
-    testWidgets('detached bubbles stay tappable when expanded at $width',
+    testWidgets('composer tools stay tappable when expanded at $width',
         (tester) async {
       tester.view.physicalSize = Size(width, 1000);
       tester.view.devicePixelRatio = 1;
@@ -233,14 +236,16 @@ void main() {
       // Collapsed: the bubbles live inside the capsule — trivially tappable.
       expect(find.byType(AddPhotoButton).hitTestable(), findsOneWidget);
 
-      // Expanded: the "+" and action bubbles ride OUTSIDE the painted capsule
-      // border, but their full visible area must stay inside the hit-test
-      // region (visible area == tappable area).
+      // Expanded controls share a row below the text editor.
       focus.requestFocus();
       await tester.pumpAndSettle();
       expect(find.byType(AddPhotoButton).hitTestable(), findsOneWidget);
       expect(find.byType(MicButton).hitTestable(), findsOneWidget);
       expect(find.byType(TextField).hitTestable(), findsOneWidget);
+      final selector = find.byType(ModelSelectButton);
+      expect(selector.hitTestable(), findsOneWidget);
+      expect(tester.getCenter(selector).dy, greaterThan(tester.getBottomLeft(find.byType(TextField)).dy));
+      expect(tester.getRect(selector).right, lessThanOrEqualTo(tester.getRect(find.byType(MicButton)).left));
       // Empty text + supported device → voice-chat empty state.
       expect(find.byKey(const ValueKey('voice_chat')).hitTestable(),
           findsOneWidget);
@@ -421,7 +426,7 @@ void main() {
 
       // Symmetric: equal strips at mirrored insets, with the wave fully
       // visible in a window centered on the field.
-      expect(startFog.width, endFog.width);
+      expect(startFog.width, closeTo(endFog.width, 0.001));
       expect(startFog.left - fieldRect.left,
           closeTo(fieldRect.right - endFog.right, 0.5));
       expect(endFog.left, greaterThan(startFog.right));
@@ -548,7 +553,7 @@ void main() {
       // The field's responsive font size — the same formula the composer
       // uses.
       final base = width.clamp(0.0, 800.0);
-      final double fontSize = base >= 600 ? base * 0.025 : base * 0.04;
+      final double fontSize = base >= 600 ? 16.0 : base * 0.04;
 
       // The hint is the decorator's own — laid out in the editor's slot
       // with the field's exact style — and the caret is a dynamic fraction

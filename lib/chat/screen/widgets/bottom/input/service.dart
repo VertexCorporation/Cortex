@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 // lib/chat/screen/selected/widgets/input/service.dart
 
 import 'dart:convert';
@@ -271,6 +272,73 @@ class InputService {
   }
 
   /// Validates file size and adds it to the provider if safe.
+  Future<void> attachVideoFrames(
+    BuildContext context,
+    TextEditingController draft,
+  ) async {
+    final provider = context.read<InputProvider>();
+    final session = context.read<ChatSessionProvider>();
+    final tr = Localizations.localeOf(context).languageCode == 'tr';
+    if (provider.isAttachmentLoading ||
+        provider.attachmentCount >= _maxAttachmentCount) {
+      return;
+    }
+    provider.setAttachmentLoading(true);
+    File? sheet;
+    try {
+      final clip = await _imagePicker.pickVideo(source: ImageSource.gallery);
+      if (clip == null || !context.mounted) return;
+      final dir = await getTemporaryDirectory();
+      final output = File(p.join(dir.path, '${const Uuid().v4()}.jpg'));
+      sheet = output;
+      await const MethodChannel('com.vertex.cortex/frames').invokeMethod<void>(
+        'sample',
+        {'source': clip.path, 'output': output.path},
+      );
+      if (!context.mounted || provider.attachmentCount >= _maxAttachmentCount) {
+        return;
+      }
+      final count = provider.attachmentCount;
+      await _validateAndAddAttachment(provider, output, isImage: true);
+      if (!context.mounted) return;
+      if (provider.attachmentCount == count) {
+        throw StateError('Attachment failed');
+      }
+      provider.clearFeatureMode();
+      provider.clearWebSearch();
+      if (!session.isDynamicChat) {
+        session.startDynamicConversation(savePreference: true);
+      }
+      if (draft.text.trim().isEmpty) {
+        draft.text = tr
+            ? 'Bu videodan alınan altı kareyi zaman sırasıyla incele. Görünen değişiklikleri özetle.'
+            : 'Analyze these six video frames in chronological order. Summarize the visible changes.';
+      }
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+          SnackBar(
+            content: Text(
+              tr
+                  ? 'Video kareleri okunamadı. Başka bir video dene.'
+                  : 'Could not read frames. Try another video.',
+            ),
+          ),
+        );
+      }
+    } finally {
+      provider.setAttachmentLoading(false);
+      if (sheet != null &&
+          !provider.attachments.any((item) => item.file.path == sheet?.path)) {
+        try {
+          await sheet.delete();
+        } on FileSystemException {
+          /* Temporary cache. */
+        }
+      }
+    }
+  }
+
   Future<void> _validateAndAddAttachment(
     InputProvider inputProvider,
     File file, {

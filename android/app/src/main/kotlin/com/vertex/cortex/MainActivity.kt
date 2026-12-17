@@ -116,6 +116,7 @@ class MainActivity : FlutterFragmentActivity() {
         super.configureFlutterEngine(flutterEngine)
 
         val messenger = flutterEngine.dartExecutor.binaryMessenger
+        registerVideoFrames(messenger)
 
         widgetChannel = MethodChannel(messenger, "com.vertex.cortex/widget")
         widgetChannel?.setMethodCallHandler { call, result ->

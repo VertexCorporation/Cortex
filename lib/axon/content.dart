@@ -527,6 +527,16 @@ class AxonContent extends StatelessWidget {
                             searchFocusNode.requestFocus();
                           },
                         ),
+                        Container(
+                          width: 1.5,
+                          height: 22,
+                          decoration: BoxDecoration(
+                            color: AppColors.primaryColor.inverted.withValues(
+                              alpha: .22,
+                            ),
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
                         if (isGuest)
                           TextButton(
                             style: TextButton.styleFrom(

@@ -11,15 +11,16 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 
 class TasksScreen extends StatefulWidget {
-  const TasksScreen({super.key});
+  const TasksScreen({super.key, this.service});
+  final TaskService? service;
 
   @override
   State<TasksScreen> createState() => _TasksScreenState();
 }
 
 class _TasksScreenState extends State<TasksScreen> {
-  final _service = TaskService();
-  // The dialog's reverse transition can keep its TextField mounted for a
+  late final _service = widget.service ?? TaskService();
+  // The sheet's reverse transition can keep its TextField mounted for a
   // frame after showDialog completes. Keep the draft controller owned by
   // this route instead of disposing it while that transition is running.
   final _taskDraftController = TextEditingController();
@@ -53,161 +54,176 @@ class _TasksScreenState extends State<TasksScreen> {
     final l10n = AppLocalizations.of(context)!;
     _taskDraftController.clear();
     DateTime? reminder;
-    final title = await showDialog<String>(
+    final title = await showModalBottomSheet<String>(
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
+      constraints: const BoxConstraints(maxWidth: 540),
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, refresh) {
           final textColor = AppColors.primaryColor.inverted;
           final accent = AppColors.senaryColor;
-          return Dialog(
-            backgroundColor: AppColors.secondaryColor,
-            elevation: 0,
-            insetPadding: const EdgeInsets.symmetric(
-              horizontal: 24,
-              vertical: 20,
+          return Padding(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.viewInsetsOf(context).bottom,
             ),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(CortexDesign.cardRadius),
-              side: BorderSide(color: AppColors.border.withValues(alpha: 0.7)),
-            ),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 440),
-              child: Padding(
-                padding: const EdgeInsets.all(22),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        Container(
+            child: Material(
+              color: AppColors.background,
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(28),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: SafeArea(
+                top: false,
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(24, 12, 24, 22),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Center(
+                        child: Container(
                           width: 38,
-                          height: 38,
+                          height: 4,
+                          margin: const EdgeInsets.only(bottom: 22),
                           decoration: BoxDecoration(
-                            color: accent.withValues(alpha: 0.14),
-                            borderRadius: BorderRadius.circular(12),
+                            color: textColor.withValues(alpha: .28),
+                            borderRadius: BorderRadius.circular(4),
                           ),
-                          child: Icon(
-                            Icons.checklist_rounded,
-                            color: accent,
-                            size: 21,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            l10n.taskNewTitle,
-                            style: TextStyle(
-                              fontFamily: 'Inter',
-                              fontSize: 19,
-                              fontWeight: FontWeight.w600,
-                              color: textColor,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 20),
-                    TextField(
-                      controller: _taskDraftController,
-                      autofocus: true,
-                      textCapitalization: TextCapitalization.sentences,
-                      textInputAction: TextInputAction.done,
-                      onSubmitted: (value) =>
-                          Navigator.pop(dialogContext, value),
-                      style: TextStyle(color: textColor, fontFamily: 'Inter'),
-                      decoration: InputDecoration(
-                        hintText: l10n.taskInputHint,
-                        filled: true,
-                        fillColor: AppColors.background,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 14,
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(
-                            CortexDesign.radius,
-                          ),
-                          borderSide: BorderSide(
-                            color: AppColors.border.withValues(alpha: 0.65),
-                          ),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(
-                            CortexDesign.radius,
-                          ),
-                          borderSide: BorderSide(color: accent, width: 1.4),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: TextButton.icon(
-                        style: TextButton.styleFrom(foregroundColor: accent),
-                        onPressed: () async {
-                          final now = DateTime.now();
-                          final date = await showDatePicker(
-                            context: dialogContext,
-                            initialDate: now,
-                            firstDate: now,
-                            lastDate: now.add(const Duration(days: 3650)),
-                          );
-                          if (date == null || !dialogContext.mounted) return;
-                          final time = await showTimePicker(
-                            context: dialogContext,
-                            initialTime: TimeOfDay.fromDateTime(now),
-                          );
-                          if (time == null) return;
-                          refresh(
-                            () => reminder = DateTime(
-                              date.year,
-                              date.month,
-                              date.day,
-                              time.hour,
-                              time.minute,
+                      Row(
+                        children: [
+                          Container(
+                            width: 38,
+                            height: 38,
+                            decoration: BoxDecoration(
+                              color: accent.withValues(alpha: 0.14),
+                              borderRadius: BorderRadius.circular(12),
                             ),
-                          );
-                        },
-                        icon: const Icon(
-                          Icons.notifications_outlined,
-                          size: 19,
-                        ),
-                        label: Text(
-                          reminder == null
-                              ? l10n.taskReminderAdd
-                              : '${MaterialLocalizations.of(context).formatShortDate(reminder!)} · ${TimeOfDay.fromDateTime(reminder!).format(context)}',
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        TextButton(
-                          onPressed: () => Navigator.pop(dialogContext),
-                          child: Text(l10n.cancel),
-                        ),
-                        const SizedBox(width: 8),
-                        FilledButton(
-                          style: FilledButton.styleFrom(
-                            backgroundColor: accent,
-                            foregroundColor: Colors.white,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(
-                                CortexDesign.radius,
+                            child: Icon(
+                              Icons.checklist_rounded,
+                              color: accent,
+                              size: 21,
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              l10n.taskNewTitle,
+                              style: TextStyle(
+                                fontFamily: 'Inter',
+                                fontSize: 19,
+                                fontWeight: FontWeight.w600,
+                                color: textColor,
                               ),
                             ),
                           ),
-                          onPressed: () => Navigator.pop(
-                            dialogContext,
-                            _taskDraftController.text,
+                        ],
+                      ),
+                      const SizedBox(height: 20),
+                      TextField(
+                        controller: _taskDraftController,
+                        autofocus: true,
+                        textCapitalization: TextCapitalization.sentences,
+                        textInputAction: TextInputAction.done,
+                        onSubmitted: (value) =>
+                            Navigator.pop(dialogContext, value),
+                        style: TextStyle(color: textColor, fontFamily: 'Inter'),
+                        decoration: InputDecoration(
+                          hintText: l10n.taskInputHint,
+                          filled: true,
+                          fillColor: AppColors.secondaryColor,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 14,
                           ),
-                          child: Text(l10n.add),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(
+                              CortexDesign.radius,
+                            ),
+                            borderSide: BorderSide(
+                              color: AppColors.border.withValues(alpha: 0.65),
+                            ),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(
+                              CortexDesign.radius,
+                            ),
+                            borderSide: BorderSide(color: accent, width: 1.4),
+                          ),
                         ),
-                      ],
-                    ),
-                  ],
+                      ),
+                      const SizedBox(height: 8),
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: TextButton.icon(
+                          style: TextButton.styleFrom(foregroundColor: accent),
+                          onPressed: () async {
+                            final now = DateTime.now();
+                            final date = await showDatePicker(
+                              context: dialogContext,
+                              initialDate: now,
+                              firstDate: now,
+                              lastDate: now.add(const Duration(days: 3650)),
+                            );
+                            if (date == null || !dialogContext.mounted) return;
+                            final time = await showTimePicker(
+                              context: dialogContext,
+                              initialTime: TimeOfDay.fromDateTime(now),
+                            );
+                            if (time == null) return;
+                            refresh(
+                              () => reminder = DateTime(
+                                date.year,
+                                date.month,
+                                date.day,
+                                time.hour,
+                                time.minute,
+                              ),
+                            );
+                          },
+                          icon: const Icon(
+                            Icons.notifications_outlined,
+                            size: 19,
+                          ),
+                          label: Text(
+                            reminder == null
+                                ? l10n.taskReminderAdd
+                                : '${MaterialLocalizations.of(context).formatShortDate(reminder!)} · ${TimeOfDay.fromDateTime(reminder!).format(context)}',
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(dialogContext),
+                            child: Text(l10n.cancel),
+                          ),
+                          const SizedBox(width: 8),
+                          FilledButton(
+                            style: FilledButton.styleFrom(
+                              backgroundColor: textColor,
+                              foregroundColor: AppColors.primaryColor,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(
+                                  CortexDesign.radius,
+                                ),
+                              ),
+                            ),
+                            onPressed: () => Navigator.pop(
+                              dialogContext,
+                              _taskDraftController.text,
+                            ),
+                            child: Text(l10n.add),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -241,6 +257,7 @@ class _TasksScreenState extends State<TasksScreen> {
       }
     }
 
+    if (!mounted) return;
     setState(
       () => _tasks = [
         CortexTask(
@@ -294,6 +311,7 @@ class _TasksScreenState extends State<TasksScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     final title = l10n.tasksTitle;
+    final completed = _tasks.where((task) => task.isDone).length;
     final inverted = AppColors.primaryColor.inverted;
     final width = MediaQuery.sizeOf(context).width;
     return Scaffold(
@@ -327,7 +345,12 @@ class _TasksScreenState extends State<TasksScreen> {
                   ),
                 )
               : _tasks.isEmpty
-              ? _buildEmptyState(inverted, l10n)
+              ? SafeArea(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.symmetric(vertical: 64),
+                    child: _buildEmptyState(inverted, l10n),
+                  ),
+                )
               : ListView(
                   padding: EdgeInsets.fromLTRB(
                     CortexDesign.gutter(width),
@@ -335,20 +358,57 @@ class _TasksScreenState extends State<TasksScreen> {
                     CortexDesign.gutter(width),
                     32,
                   ),
+                  physics: const ClampingScrollPhysics(),
                   children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            l10n.tasksIntro,
+                            style: TextStyle(
+                              fontFamily: 'Inter',
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              color: inverted,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Icon(
+                          Icons.check_circle_outline_rounded,
+                          size: 18,
+                          color: inverted,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          '$completed / ${_tasks.length}',
+                          style: TextStyle(
+                            color: inverted,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 18),
-                      child: Text(
-                        l10n.tasksIntro,
-                        style: TextStyle(
-                          fontFamily: 'Inter',
-                          fontSize: 14,
-                          color: inverted.withValues(alpha: 0.55),
+                      padding: const EdgeInsets.only(top: 14, bottom: 24),
+                      child: TweenAnimationBuilder<double>(
+                        tween: Tween(begin: 0, end: completed / _tasks.length),
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.easeOutCubic,
+                        builder: (context, value, _) => LinearProgressIndicator(
+                          value: value,
+                          color: inverted,
+                          backgroundColor: AppColors.border,
+                          minHeight: 5,
+                          borderRadius: BorderRadius.circular(8),
                         ),
                       ),
                     ),
                     for (final task in _tasks) ...[
-                      _buildTaskCard(task, inverted, l10n),
+                      KeyedSubtree(
+                        key: ValueKey(task.id),
+                        child: _buildTaskCard(task, inverted, l10n),
+                      ),
                       const SizedBox(height: 10),
                     ],
                   ],

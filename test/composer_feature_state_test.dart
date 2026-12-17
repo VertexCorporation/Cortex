@@ -60,6 +60,10 @@ class _Session extends ChangeNotifier implements ChatSessionProvider {
   @override
   ModelEntity? get selectedModel => model;
   @override
+  bool get isDynamicChat => model == null;
+  @override
+  String? get modelTitle => model?.displayTitle;
+  @override
   bool get isLocalModelLoaded => localModelLoaded;
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
