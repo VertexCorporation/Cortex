@@ -1,3 +1,4 @@
+import 'package:cortex/integrations/screen.dart';
 import 'package:cortex/chat/services/extensions.dart';
 import 'package:cortex/design.dart';
 // lib/chat/screen/widgets/bottom/panels/features/sheet.dart
@@ -319,8 +320,19 @@ class _FeaturesSheetContentState extends State<_FeaturesSheetContent> {
                     ),
                     // --- /ATTACHMENTS ---
 
+                    FeaturesSheetButton(
+                      iconPath: 'assets/icons/integrations.svg',
+                      title: tr ? 'Eklentiler' : 'Extensions',
+                      description: tr
+                          ? 'Composio ile uygulamalarını bağla'
+                          : 'Connect your apps with Composio',
+                      onTap: () {
+                        Navigator.pop(context);
+                        openIntegrations();
+                      },
+                    ),
                     ExpansionTile(
-                      key: const PageStorageKey('cortex-extensions'),
+                      key: const PageStorageKey('cortex-quick-tools'),
                       shape: const Border(),
                       collapsedShape: const Border(),
                       tilePadding: EdgeInsets.symmetric(
@@ -331,7 +343,7 @@ class _FeaturesSheetContentState extends State<_FeaturesSheetContent> {
                         color: AppColors.primaryColor.inverted,
                       ),
                       title: Text(
-                        tr ? 'Eklentiler' : 'Extensions',
+                        tr ? 'Hızlı araçlar' : 'Quick tools',
                         style: TextStyle(
                           fontFamily: 'Inter',
                           fontWeight: FontWeight.w600,
