@@ -219,7 +219,8 @@ class AxonContent extends StatelessWidget {
                         borderRadius: BorderRadius.all(Radius.circular(28)),
                         borderSide: BorderSide.none,
                       ),
-                      prefixIcon: const Icon(Icons.search),
+                      prefixIcon: Icon(Icons.search_rounded,
+                          size: CortexDesign.icon, color: AppColors.tertiaryColor),
                       suffixIcon: IconButton(
                         onPressed: onExitSearchTap,
                         icon: const Icon(Icons.close),
@@ -286,7 +287,7 @@ class AxonContent extends StatelessWidget {
                         tooltip: l.searchHint,
                         padding: const EdgeInsets.symmetric(horizontal: 17),
                         onPressed: () => searchFocusNode.requestFocus(),
-                        icon: Icon(Icons.search_rounded, size: 25, color: ink),
+                        icon: Icon(Icons.search_rounded, size: CortexDesign.icon, color: ink),
                       ),
                     ],
                   ),
@@ -298,11 +299,21 @@ class AxonContent extends StatelessWidget {
               child: SizedBox.square(
                 dimension: 58,
                 child: Material(
-                  color: ink,
+                  color: AppColors.currentTheme == 'light'
+                      ? AppColors.getThemeColors('dark').background
+                      : ink,
                   shape: const CircleBorder(),
                   child: IconButton(
                     tooltip: l.newChat,
-                    icon: Icon(Icons.edit_outlined, size: 24, color: surface),
+                    icon: SvgPicture.asset(
+                      'assets/icons/new.svg',
+                      width: CortexDesign.icon,
+                      height: CortexDesign.icon,
+                      colorFilter: ColorFilter.mode(
+                        AppColors.primaryColor,
+                        BlendMode.srcIn,
+                      ),
+                    ),
                     onPressed: () {
                       HapticFeedback.selectionClick();
                       onNewChatTap();
