@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../brand/geometry.dart';
-import '../brand/mascot.dart';
 
 class CortexStartupSplash extends StatefulWidget {
   const CortexStartupSplash({
@@ -15,7 +14,7 @@ class CortexStartupSplash extends StatefulWidget {
 
   final VoidCallback onComplete;
   final bool ready;
-  static const duration = Duration(milliseconds: 2160);
+  static const duration = Duration(milliseconds: 2880);
   static const background = Color(0xFF0A0A0A);
 
   @override
@@ -24,6 +23,7 @@ class CortexStartupSplash extends StatefulWidget {
 
 class _CortexStartupSplashState extends State<CortexStartupSplash>
     with SingleTickerProviderStateMixin {
+  final _looks = startupLooks();
   late final _progress = AnimationController(
     vsync: this,
     duration: CortexStartupSplash.duration,
@@ -76,7 +76,7 @@ class _CortexStartupSplashState extends State<CortexStartupSplash>
         child: RepaintBoundary(
           child: CustomPaint(
             size: const Size.square(184),
-            painter: CortexSplashPainter(_progress),
+            painter: CortexSplashPainter(_progress, _looks),
           ),
         ),
       ),
@@ -84,88 +84,154 @@ class _CortexStartupSplashState extends State<CortexStartupSplash>
   );
 }
 
+enum StartupLook { plain, glasses, shades, laughing, cap, smile }
+
+/// Choose once per launch so rebuilds cannot change the next costume mid-spin.
+List<StartupLook> startupLooks([math.Random? random]) {
+  final choices = [
+    StartupLook.glasses,
+    StartupLook.shades,
+    StartupLook.laughing,
+    StartupLook.cap,
+  ]..shuffle(random);
+  return List.unmodifiable([
+    StartupLook.plain,
+    ...choices.take(3),
+    StartupLook.smile,
+  ]);
+}
+
 class CortexSplashPainter extends CustomPainter {
-  CortexSplashPainter(this.progress) : super(repaint: progress);
+  CortexSplashPainter(this.progress, this.looks) : super(repaint: progress);
 
   final Animation<double> progress;
+  final List<StartupLook> looks;
+  static const _ink = Color(0xFFF9F9F9);
+  static const _dark = CortexStartupSplash.background;
 
-  @override
-  void paint(Canvas canvas, Size size) {
-    final ms = progress.value * CortexStartupSplash.duration.inMilliseconds;
-    double segment(double start, double duration) =>
-        ((ms - start) / duration).clamp(0.0, 1.0).toDouble();
-    double ease(double start, double duration) {
-      final t = segment(start, duration);
-      return t * t * (3 - 2 * t);
-    }
-
-    const ink = Color(0xFFF9F9F9);
-    final remaining = 1 - segment(360, 640);
-    final move = ease(1000, 380);
-    final fill = ease(690, 260);
-    final wake = ease(970, 210);
-    final blink = ease(1360, 75) - ease(1435, 105);
-    final turn = ease(1550, 390);
-    final smile = ease(1650, 340);
-    canvas
-      ..save()
-      ..translate(size.width / 2, size.height / 2)
-      ..scale(size.shortestSide / 416)
-      ..translate(-206, -51);
-
-    // A single linear contraction around the original 'o'. Only after every
-    // stroke disappears does the core move to the center of the screen.
-    if (remaining > 0) {
-      canvas
-        ..save()
-        ..translate(131, 64)
-        ..scale(remaining)
-        ..translate(-131, -64);
-      final stroke = Paint()
-        ..style = PaintingStyle.stroke
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round
-        ..color = ink.withValues(alpha: remaining);
-      for (final (i, path) in CortexGeometry.letters.indexed) {
-        stroke.strokeWidth = i == 0 ? 17 : 15.5;
-        canvas.drawPath(path, stroke);
-      }
-      canvas.restore();
-    }
-
-    canvas
-      ..translate(131 + 75 * move, 64 - 13 * move)
-      ..scale(.7 + 1.12 * move)
-      ..rotate(turn * math.pi / 20)
-      ..translate(-60, -60);
-    final paint = Paint()..color = ink;
-    if (wake == 0) {
-      canvas.drawPath(CortexGeometry.shell, paint);
-      if (fill < 1) {
-        canvas
-          ..translate(60, 60)
-          ..scale(1 - fill)
-          ..translate(-60, -60)
-          ..drawPath(
-            CortexGeometry.hole,
-            paint..color = CortexStartupSplash.background,
-          );
-      }
-    } else {
-      canvas.drawPath(
-        cortexFace(
-          gaze: 8 * turn,
-          lift: 2 * turn,
-          turn: turn,
-          openness: wake * (1 - .88 * blink),
-          smile: smile,
-        ),
-        paint,
-      );
-    }
-    canvas.restore();
+  static double _ease(double value) {
+    final t = value.clamp(0.0, 1.0).toDouble();
+    return t * t * (3 - 2 * t);
   }
 
   @override
-  bool shouldRepaint(CortexSplashPainter old) => old.progress != progress;
+  void paint(Canvas canvas, Size size) {
+    final turns = looks.length - 1;
+    final position = progress.value * turns;
+    final index = math.min(position.floor(), turns - 1);
+    final local = position - index;
+    // Pause upright on each side of a full turn, reversing direction next time.
+    final rotation = _ease((local - .14) / .72);
+    final fade = _ease((local - .34) / .32);
+    canvas
+      ..save()
+      ..translate(size.width / 2, size.height / 2)
+      ..scale(size.shortestSide / 184)
+      ..rotate((index.isEven ? 1 : -1) * 2 * math.pi * rotation)
+      ..translate(-60, -60)
+      ..drawPath(CortexGeometry.shell, Paint()..color = _ink);
+    _features(canvas, looks[index], 1 - fade);
+    _features(canvas, looks[index + 1], fade);
+    canvas.restore();
+  }
+
+  static final _shades = Path()
+    ..moveTo(30, 47)
+    ..lineTo(90, 47)
+    ..lineTo(87, 59)
+    ..quadraticBezierTo(85, 68, 75, 68)
+    ..quadraticBezierTo(64, 68, 63, 58)
+    ..lineTo(62, 53)
+    ..lineTo(58, 53)
+    ..lineTo(57, 58)
+    ..quadraticBezierTo(56, 68, 45, 68)
+    ..quadraticBezierTo(35, 68, 33, 59)
+    ..close();
+
+  static final _cap = Path()
+    ..moveTo(28, 34)
+    ..quadraticBezierTo(29, 1, 59, 1)
+    ..quadraticBezierTo(85, 1, 87, 26)
+    ..quadraticBezierTo(112, 27, 109, 34)
+    ..quadraticBezierTo(107, 39, 83, 36)
+    ..quadraticBezierTo(55, 32, 28, 37)
+    ..close();
+
+  static final _grin = Path()
+    ..moveTo(51, 73)
+    ..quadraticBezierTo(60, 83, 69, 73);
+
+  static final _happyEyes = Path()
+    ..moveTo(38, 58)
+    ..quadraticBezierTo(45, 45, 52, 58)
+    ..moveTo(68, 58)
+    ..quadraticBezierTo(75, 45, 82, 58);
+
+  void _features(Canvas canvas, StartupLook look, double opacity) {
+    if (opacity <= 0) return;
+    // Fade each costume as a group, without fading the shared silhouette.
+    if (opacity < 1) {
+      canvas.saveLayer(
+        const Rect.fromLTRB(20, -8, 116, 88),
+        Paint()..color = _ink.withValues(alpha: opacity),
+      );
+    }
+    final fill = Paint()..color = _dark;
+    final line = Paint()
+      ..color = _dark
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 4.2
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    if (look == StartupLook.shades) {
+      canvas.drawPath(_shades, fill);
+      line
+        ..color = _ink
+        ..strokeWidth = 2.4;
+      for (final x in [41.0, 71.0]) {
+        canvas.drawLine(Offset(x, 57), Offset(x + 4, 52), line);
+      }
+    } else if (look == StartupLook.laughing) {
+      canvas.drawPath(_happyEyes, line);
+    } else {
+      final specs = look == StartupLook.glasses;
+      for (final x in [45.6, 74.4]) {
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromCenter(
+              center: Offset(x, 57),
+              width: specs ? 6 : 8.4,
+              height: specs ? 12 : 20.4,
+            ),
+            const Radius.circular(5),
+          ),
+          fill,
+        );
+        if (specs) {
+          canvas.drawCircle(Offset(x, 57), 11.8, line..strokeWidth = 3);
+        }
+      }
+      if (specs) {
+        canvas
+          ..drawLine(const Offset(57, 56), const Offset(63, 56), line)
+          ..drawLine(const Offset(28, 53), const Offset(34, 55), line)
+          ..drawLine(const Offset(86, 55), const Offset(92, 53), line);
+      }
+    }
+    if (look == StartupLook.laughing || look == StartupLook.smile) {
+      canvas.drawPath(_grin, line);
+    }
+    if (look == StartupLook.cap) {
+      canvas
+        ..drawPath(_cap, fill)
+        ..drawPath(_cap, line..color = _ink)
+        ..drawLine(const Offset(59, 9), const Offset(59, 19), line)
+        ..drawLine(const Offset(54, 14), const Offset(64, 14), line);
+    }
+    if (opacity < 1) canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(CortexSplashPainter old) =>
+      old.progress != progress || old.looks != looks;
 }

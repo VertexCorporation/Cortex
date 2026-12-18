@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -10,6 +11,19 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('each launch samples distinct costumes between plain and smile', () {
+    final seen = <StartupLook>{};
+    for (var i = 0; i < 32; i++) {
+      final looks = startupLooks(math.Random(i));
+      expect(looks.first, StartupLook.plain);
+      expect(looks.last, StartupLook.smile);
+      expect(looks.length, 5);
+      expect(looks.toSet().length, looks.length);
+      seen.addAll(looks);
+    }
+    expect(seen, containsAll(StartupLook.values));
+  });
+
   Widget host(VoidCallback done, {bool ready = false, bool reduced = false}) =>
       MediaQuery(
         data: MediaQueryData(disableAnimations: reduced),
@@ -33,7 +47,7 @@ void main() {
     await t.pumpWidget(host(() => calls++, ready: true));
     await t.pump(const Duration(milliseconds: 1200));
     expect(calls, 0);
-    await t.pump(const Duration(seconds: 1));
+    await t.pump(const Duration(seconds: 2));
     expect(calls, 1);
   });
 
@@ -96,14 +110,14 @@ void main() {
     }
   });
 
-  test('native first frame matches the Flutter wordmark', () async {
+  test('native first frame matches the Flutter mascot', () async {
     final codec = await ui.instantiateImageCodec(
       File('assets/startup/white.png').readAsBytesSync(),
     );
     final native = (await codec.getNextFrame()).image;
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder)..scale(4);
-    CortexSplashPainter(const AlwaysStoppedAnimation(0))
+    CortexSplashPainter(const AlwaysStoppedAnimation(0), startupLooks())
         .paint(canvas, const Size.square(184));
     final picture = recorder.endRecording();
     final flutter = await picture.toImage(736, 736);
@@ -126,13 +140,14 @@ void main() {
   if (const bool.fromEnvironment('EXPORT_SPLASH')) {
     test('render Flutter startup frames for motion review', () async {
       final dir = Directory('build/brand')..createSync(recursive: true);
-      for (var i = 0; i <= 144; i++) {
+      final looks = startupLooks(math.Random(42));
+      for (var i = 0; i <= 180; i++) {
         final recorder = ui.PictureRecorder();
         final canvas = Canvas(recorder)..scale(3);
         canvas.drawColor(CortexStartupSplash.background, BlendMode.src);
         final progress = (i * 1000 / 60 / CortexStartupSplash.duration.inMilliseconds)
             .clamp(0.0, 1.0).toDouble();
-        CortexSplashPainter(AlwaysStoppedAnimation(progress))
+        CortexSplashPainter(AlwaysStoppedAnimation(progress), looks)
             .paint(canvas, const Size.square(184));
         final picture = recorder.endRecording();
         final image = await picture.toImage(552, 552);
