@@ -53,13 +53,17 @@ jobs:
           // Include Flutter's Gradle plugin build, which resolves Kotlin separately.
           beforeSettings { settings ->
               settings.pluginManagement.repositories.maven { url = centralMirror }
+              settings.dependencyResolutionManagement.repositories.maven { url = centralMirror }
           }
           settingsEvaluated { settings ->
               settings.pluginManagement.repositories.gradlePluginPortal()
           }
           beforeProject { project ->
               project.buildscript.repositories.maven { url = centralMirror }
-              project.repositories.maven { url = centralMirror }
+              // Flutter forbids adding repositories to its included project.
+              project.repositories.withType(org.gradle.api.artifacts.repositories.MavenArtifactRepository).all { repo ->
+                  if (repo.url.host == 'repo.maven.apache.org') repo.setUrl(centralMirror)
+              }
           }
           GRADLE
       - name: Build x86_64 debug APK without release credentials
