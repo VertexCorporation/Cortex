@@ -140,6 +140,13 @@ class MainActivity : FlutterFragmentActivity() {
         voiceBackgroundChannel?.setMethodCallHandler { call, result ->
             when (call.method) {
                 "start" -> {
+                    if (!lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED) ||
+                        checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) !=
+                            android.content.pm.PackageManager.PERMISSION_GRANTED
+                    ) {
+                        result.error("VOICE_SERVICE_START_FAILED", "Microphone unavailable", null)
+                        return@setMethodCallHandler
+                    }
                     val intent = Intent(this, VoiceForegroundService::class.java)
                     try {
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -151,6 +158,9 @@ class MainActivity : FlutterFragmentActivity() {
                     } catch (error: SecurityException) {
                         Log.e(TAG, "Could not start Voice foreground service", error)
                         result.error("VOICE_SERVICE_START_FAILED", "Permission denied", null)
+                    } catch (error: IllegalStateException) {
+                        // Also covers ForegroundServiceStartNotAllowedException on Android 12+.
+                        result.error("VOICE_SERVICE_START_FAILED", "App no longer eligible", null)
                     }
                 }
                 "stop" -> {

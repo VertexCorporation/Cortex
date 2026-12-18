@@ -24,6 +24,7 @@ import '../../fog.dart';
 import '../../notifications/introvert.dart';
 
 class AxonConversationList extends StatefulWidget {
+  final Widget? header;
   final double referenceWidth;
   final double screenHeight;
   final ScrollController scrollController;
@@ -32,6 +33,7 @@ class AxonConversationList extends StatefulWidget {
 
   const AxonConversationList({
     super.key,
+    this.header,
     required this.referenceWidth,
     required this.screenHeight,
     required this.scrollController,
@@ -140,6 +142,20 @@ class _AxonConversationListState extends State<AxonConversationList> {
 
     final double horizontalPadding = widget.referenceWidth * 0.05;
     final bool showSkeletons = isLoading && _displayedIds.isEmpty;
+
+    // Keep shortcuts accessible even with an empty or loading inbox.
+    final header = widget.header;
+    if (header != null) {
+      final vm = context.watch<InboxViewModel>();
+      return ListView.builder(
+        controller: widget.scrollController,
+        padding: const EdgeInsets.only(bottom: 98),
+        itemCount: _displayedIds.length + 1,
+        itemBuilder: (context, index) => index == 0
+            ? header
+            : _conversation(context, index - 1, vm, localizations),
+      );
+    }
 
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 200),
@@ -266,51 +282,62 @@ class _AxonConversationListState extends State<AxonConversationList> {
                     ),
                     itemCount: _displayedIds.length,
                     itemBuilder: (context, index) {
-                      if (index >= _displayedIds.length) {
-                        return const SizedBox.shrink();
-                      }
-                      final id = _displayedIds[index];
-                      final manager = inboxViewModel.conversationManagers[id];
-
-                      if (manager == null) return const SizedBox.shrink();
-
-                      return AxonConversationTile(
-                        key: ValueKey(id),
-                        manager: manager,
-                        onDelete: () {
-                          inboxViewModel.deleteConversation(id);
-                          Provider.of<IntrovertNotificationService>(context,
-                                  listen: false)
-                              .showNotification(
-                            message: localizations.conversationDeleted,
-                            type: NotificationType.success,
-                            isAxonMode: true,
-                            axonWidth: widget.referenceWidth,
-                          );
-                        },
-                        onEdit: (newTitle) =>
-                            inboxViewModel.editConversation(id, newTitle),
-                        onTogglePin: () async {
-                          bool success =
-                              await inboxViewModel.togglePinStatus(id);
-                          if (!success) {
-                            if (!context.mounted) return;
-                            Provider.of<IntrovertNotificationService>(context,
-                                    listen: false)
-                                .showNotification(
-                              message: localizations.pinLimitReached,
-                              type: NotificationType.error,
-                              isAxonMode: true,
-                              axonWidth: widget.referenceWidth,
-                            );
-                          }
-                        },
+                      return _conversation(
+                        context, index, inboxViewModel, localizations,
                       );
                     },
                   ),
           ),
         ),
       ],
+    );
+  }
+
+  Widget _conversation(
+    BuildContext context,
+    int index,
+    InboxViewModel inboxViewModel,
+    AppLocalizations localizations,
+  ) {
+    if (index >= _displayedIds.length) {
+      return const SizedBox.shrink();
+    }
+    final id = _displayedIds[index];
+    final manager = inboxViewModel.conversationManagers[id];
+
+    if (manager == null) return const SizedBox.shrink();
+
+    return AxonConversationTile(
+      key: ValueKey(id),
+      manager: manager,
+      onDelete: () {
+        inboxViewModel.deleteConversation(id);
+        Provider.of<IntrovertNotificationService>(context,
+                listen: false)
+            .showNotification(
+          message: localizations.conversationDeleted,
+          type: NotificationType.success,
+          isAxonMode: true,
+          axonWidth: widget.referenceWidth,
+        );
+      },
+      onEdit: (newTitle) =>
+          inboxViewModel.editConversation(id, newTitle),
+      onTogglePin: () async {
+        bool success =
+            await inboxViewModel.togglePinStatus(id);
+        if (!success) {
+          if (!context.mounted) return;
+          Provider.of<IntrovertNotificationService>(context,
+                  listen: false)
+              .showNotification(
+            message: localizations.pinLimitReached,
+            type: NotificationType.error,
+            isAxonMode: true,
+            axonWidth: widget.referenceWidth,
+          );
+        }
+      },
     );
   }
 

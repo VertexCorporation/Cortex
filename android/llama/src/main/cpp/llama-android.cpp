@@ -440,9 +440,11 @@ g_stop_requested = false;
 
 cached_token_chars.clear();
 
-const auto text = env->GetStringUTFChars(jtext, 0);
 const auto context = reinterpret_cast<llama_context *>(context_pointer);
 const auto batch = reinterpret_cast<llama_batch *>(batch_pointer);
+common_batch_clear(*batch);
+const auto text = env->GetStringUTFChars(jtext, 0);
+if (!text) return 0;
 
 // Clear the native KV cache before every generation — exact parity with
 // iOS (LibLlama.swift completion_init clears before tokenizing). The Dart
@@ -455,6 +457,7 @@ LOGi("KV memory cleared before generation (conversation isolation).");
 
 bool parse_special = (format_chat == JNI_TRUE);
 const auto tokens_list = common_tokenize(context, text, true, parse_special);
+env->ReleaseStringUTFChars(jtext, text);
 
 if (!g_image_bytes.empty()) {
 LOGi("completion_init: %zu image bytes available for multimodal processing.",
@@ -470,39 +473,32 @@ LOGi("completion_init: %zu image bytes available for multimodal processing.",
 }
 }
 
-auto n_ctx = llama_n_ctx(context);
-auto n_kv_req = tokens_list.size() + n_len;
-
-LOGi("n_len = %d, n_ctx = %d, n_kv_req = %zu, prompt_tokens = %zu",
-     n_len,
-     n_ctx,
-     (size_t) n_kv_req,
-     (size_t) tokens_list.size());
-
-if (n_kv_req > n_ctx) {
-LOGe("error: n_kv_req > n_ctx, the required KV cache size is not big enough");
+// Kotlin allocates new_batch(nCtx, 0, 1) and passes that same capacity
+// as n_len. llama_n_ctx can be rounded up; never use it alone as a bound.
+// Reserve at least one generation slot. An empty batch ends completion_loop
+// before sampling; partial or failed decodes must never expose old logits.
+const auto limit = llama_n_batch(context);
+if (n_len <= 0 || tokens_list.empty() || !limit ||
+    tokens_list.size() >= static_cast<size_t>(n_len) ||
+    tokens_list.size() >= llama_n_ctx(context)) {
+    LOGe("Prompt does not fit the active context");
+    return 0;
 }
 
-// NOTE: prompt token pieces are intentionally NOT logged — message contents
-// must never reach logcat.
-
-common_batch_clear(*batch);
-
-// evaluate the initial prompt
-for (auto i = 0; i < tokens_list.size(); i++) {
-common_batch_add(*batch, tokens_list[i], i, { 0 }, false);
+for (size_t offset = 0; offset < tokens_list.size();) {
+    common_batch_clear(*batch);
+    while (offset < tokens_list.size() && static_cast<size_t>(batch->n_tokens) < limit) {
+        common_batch_add(*batch, tokens_list[offset], static_cast<int>(offset),
+                         { 0 }, offset + 1 == tokens_list.size());
+        ++offset;
+    }
+    if (g_stop_requested || llama_decode(context, *batch) != 0) {
+        common_batch_clear(*batch);
+        return 0;
+    }
 }
-
-// llama_decode will output logits only for the last token of the prompt
-batch->logits[batch->n_tokens - 1] = true;
-
-if (llama_decode(context, *batch) != 0) {
-LOGe("llama_decode() failed");
-}
-
-env->ReleaseStringUTFChars(jtext, text);
-
-return batch->n_tokens;
+// The next position follows the WHOLE prompt, not just the final batch.
+return static_cast<jint>(tokens_list.size());
 }
 
 extern "C"

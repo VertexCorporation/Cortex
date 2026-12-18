@@ -324,6 +324,43 @@ class _AxonConversationTileState extends State<AxonConversationTile>
         (currentConversationId == widget.manager.conversationID);
     final Color textColor = AppColors.primaryColor.inverted;
 
+    if (screenWidth < 800) {
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () {
+          HapticFeedback.selectionClick();
+          if (isSelectionMode) {
+            inboxViewModel.toggleSelectConversation(widget.manager.conversationID);
+          } else {
+            _openChat();
+          }
+        },
+        onLongPressStart: isSelectionMode ? null : (details) {
+          HapticFeedback.lightImpact();
+          _showContextMenu(details.globalPosition);
+        },
+        child: Container(
+          color: isSelectionMode && isSelected
+              ? textColor.withValues(alpha: 0.08)
+              : null,
+          constraints: const BoxConstraints(minHeight: 48),
+          alignment: AlignmentDirectional.centerStart,
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 9),
+          child: Text(
+            widget.manager.conversationTitle,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontFamily: 'Inter',
+              fontSize: 16,
+              fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
+              color: textColor,
+            ),
+          ),
+        ),
+      );
+    }
+
     // In selection mode, we highlight selected tiles
     final Color targetBackgroundColor = isSelectionMode
         ? (isSelected

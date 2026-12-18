@@ -45,7 +45,7 @@ class Cortex extends StatelessWidget {
         ThemeData.estimateBrightnessForColor(colors.background) ==
             Brightness.dark;
     final foreground =
-        isDark ? const Color(0xFFF1F2F5) : const Color(0xFF20232B);
+        isDark ? const Color(0xFFF9F9F9) : const Color(0xFF0A0A0A);
     final scheme = ColorScheme.fromSeed(
             seedColor: colors.senaryColor,
             brightness: isDark ? Brightness.dark : Brightness.light)
@@ -218,9 +218,9 @@ extension InvertedColor on Color {
   Color get inverted {
     final l = computeLuminance();
     if (l > 0.5) {
-      return const Color(0xFF2D2A26);
+      return const Color(0xFF0A0A0A);
     } else {
-      return const Color(0xFFE8E3DC);
+      return const Color(0xFFF9F9F9);
     }
   }
 }

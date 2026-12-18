@@ -1,290 +1,202 @@
 import 'dart:io';
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:cortex/brand/mascot.dart';
 import 'package:cortex/startup/splash.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  TestWidgetsFlutterBinding.ensureInitialized();
-
-  // Shape shown before transition k of the canonical cycle.
-  int shape(int transitionIndex) => SplashTimeline.states[transitionIndex % 7];
-
-  // A boundary only registers on a frame STRICTLY past segmentDuration: the
-  // controller's simulation reports done only after — not at — the full
-  // segment, so every boundary step pumps one frame beyond it.
-  final oneFramePastSegment =
-      SplashTimeline.segmentDuration + const Duration(milliseconds: 16);
-
-  test('every transition is a full 360° turn; directions strictly alternate', () {
-    expect(SplashTimeline.states, [4, 5, 6, 7, 8, 9, 10, 4]);
-    for (var k = 0; k < 21; k++) {
-      final direction = SplashTimeline.directionFor(k);
-      // +1, -1, +1, -1 … held across loop seams and through the final exit.
-      expect(direction, k.isEven ? 1 : -1);
-      expect(SplashTimeline.rotation(0, direction), 0);
-      expect(
-        SplashTimeline.rotation(.5, direction),
-        closeTo(direction * math.pi, 1e-10),
-      );
-      expect(
-        SplashTimeline.rotation(1, direction),
-        closeTo(direction * 2 * math.pi, 1e-10),
-      );
-      // Out-of-range inputs are clamped, never wrapped: no partial extra turn.
-      expect(
-        SplashTimeline.rotation(2, direction),
-        closeTo(direction * 2 * math.pi, 1e-10),
-      );
-      expect(SplashTimeline.rotation(-1, direction), 0);
+  test('every shuffled round shows seven looks with no adjacent repeat', () {
+    expect(StartupLook.values, hasLength(7));
+    expect(StartupLook.values, contains(StartupLook.sparkle));
+    for (var seed = 0; seed < 32; seed++) {
+      final deck = StartupDeck(math.Random(seed));
+      var previous = StartupLook.plain;
+      for (var round = 0; round < 10; round++) {
+        final seen = <StartupLook>{if (round == 0) previous};
+        for (var i = seen.length; i < 7; i++) {
+          final next = deck.next(previous);
+          expect(next, isNot(previous));
+          seen.add(next);
+          previous = next;
+        }
+        expect(seen, unorderedEquals(StartupLook.values));
+      }
     }
-    // The loop seam specifically: decagon → Cortex ran clockwise, so the next
-    // Cortex → pentagon transition must run counter-clockwise.
-    expect(SplashTimeline.directionFor(6), 1);
-    expect(SplashTimeline.directionFor(7), -1);
-    expect(SplashTimeline.nextShape(10), 4);
-    expect(SplashTimeline.nextShape(4), 5);
   });
 
-  Future<ui.Image> render(
-    SplashFrame frame,
-    double value, {
-    Color foreground = Colors.black,
-    int scale = 1,
-  }) async {
-    final recorder = ui.PictureRecorder();
-    final canvas = Canvas(recorder)..scale(scale.toDouble());
-    CortexSplashPainter(
-      progress: AlwaysStoppedAnimation(value),
-      geometry: SplashGeometry(),
-      frame: frame,
-      foreground: foreground,
-    ).paint(canvas, const Size.square(288));
-    final picture = recorder.endRecording();
-    final image = await picture.toImage(288 * scale, 288 * scale);
-    picture.dispose();
-    return image;
+  Widget host(VoidCallback done, {bool ready = false, bool reduced = false}) =>
+      MediaQuery(
+        data: MediaQueryData(disableAnimations: reduced),
+        child: CortexStartupSplash(ready: ready, onComplete: done),
+      );
+
+  CortexSplashPainter painter(WidgetTester t) => t
+      .widgetList<CustomPaint>(find.byType(CustomPaint))
+      .map((widget) => widget.painter)
+      .whereType<CortexSplashPainter>()
+      .single;
+
+  final step = CortexStartupSplash.turnDuration + const Duration(milliseconds: 1);
+
+  for (final readyAtStart in [true, false]) {
+    testWidgets('always lands on a held smile, ready at start: $readyAtStart',
+        (t) async {
+      var calls = 0;
+      void done() => calls++;
+      await t.pumpWidget(host(done, ready: readyAtStart));
+      expect(painter(t).from, StartupLook.plain);
+      if (!readyAtStart) {
+        for (var i = 0; i < 16; i++) {
+          final prior = painter(t);
+          await t.pump(step);
+          expect(painter(t).from, prior.to);
+          expect(painter(t).clockwise, !prior.clockwise);
+          expect(calls, 0);
+        }
+        await t.pump(const Duration(milliseconds: 180));
+        final target = painter(t).to;
+        await t.pumpWidget(host(done, ready: true));
+        expect(painter(t).to, target);
+      }
+      final alreadySmiling = painter(t).to == StartupLook.smile;
+      await t.pump(step);
+      if (!alreadySmiling) await t.pump(step);
+      expect(painter(t).to, StartupLook.smile);
+      expect(painter(t).progress.value, 1);
+      await t.pump(CortexStartupSplash.smileHold - const Duration(milliseconds: 1));
+      expect(calls, 0);
+      await t.pump(const Duration(milliseconds: 2));
+      await t.pump(const Duration(seconds: 3));
+      expect(calls, 1);
+    });
   }
 
-  test(
-    'initial and final frames are identical, including rounded hole',
-    () async {
-      final first = await render(SplashFrame(from: 4, to: 5, direction: 1), 0);
-      final last = await render(SplashFrame(from: 10, to: 4, direction: 1), 1);
-      final a = (await first.toByteData())!.buffer.asUint8List();
-      final b = (await last.toByteData())!.buffer.asUint8List();
-      expect(a, b);
-      // Transparent hole, opaque ring, 128 logical pixel outside diameter.
-      int alpha(int x, int y) => a[(y * 288 + x) * 4 + 3];
-      expect(alpha(144, 144), 0);
-      expect(alpha(144, 90), greaterThan(240));
-      expect(alpha(144, 75), 0);
-      first.dispose();
-      last.dispose();
-    },
-  );
-
-  test('no visible jumps at any boundary, including both loop seams', () async {
-    for (var k = 0; k < 14; k++) {
-      final before = await render(
-        SplashFrame(
-          from: shape(k),
-          to: shape(k + 1),
-          direction: SplashTimeline.directionFor(k),
-        ),
-        1 - 1e-7,
-      );
-      final after = await render(
-        SplashFrame(
-          from: shape(k + 1),
-          to: shape(k + 2),
-          direction: SplashTimeline.directionFor(k + 1),
-        ),
-        0,
-      );
-      final a = (await before.toByteData())!.buffer.asUint8List();
-      final b = (await after.toByteData())!.buffer.asUint8List();
-      var total = 0;
-      for (var p = 0; p < a.length; p++) {
-        total += (a[p] - b[p]).abs();
-      }
-      expect(total / a.length, lessThan(.02), reason: 'boundary $k');
-      before.dispose();
-      after.dispose();
-    }
+  testWidgets('reduced motion still respects app readiness', (t) async {
+    var calls = 0;
+    await t.pumpWidget(host(() => calls++, reduced: true));
+    expect(calls, 0);
+    expect(t.binding.transientCallbackCount, 0);
+    await t.pumpWidget(host(() => calls++, reduced: true, ready: true));
+    expect(calls, 1);
   });
 
-  test('ring samples are lazily built and cached', () {
-    final geometry = SplashGeometry();
-    final cortex = geometry.ring(4);
-    expect(identical(geometry.ring(4), cortex), isTrue);
-    expect(cortex.length, 2);
-    expect(cortex[0].length, SplashGeometry.samples * 2);
-  });
-
-  testWidgets('loops the pre-final cycle while startup is not ready', (
-    tester,
-  ) async {
-    var completions = 0;
-    await tester.pumpWidget(
-      MaterialApp(home: CortexStartupSplash(onComplete: () => completions++)),
+  testWidgets('thinking stops on idle, including regeneration', (t) async {
+    Widget mark(CortexPose pose) => MediaQuery(
+      data: const MediaQueryData(),
+      child: Center(
+        child: CortexMascot(size: 16, color: Colors.white, pose: pose),
+      ),
     );
-    await tester.pump();
-    // Two full passes of the polygon cycle: still looping, never completing,
-    // never idle, never holding the final Cortex. Each boundary step pumps one
-    // frame past the segment and lands exactly on the next transition's start.
-    for (var k = 0; k < 14; k++) {
-      await tester.pump(oneFramePastSegment);
+    for (var i = 0; i < 2; i++) {
+      await t.pumpWidget(mark(CortexPose.thinking));
+      await t.pump(const Duration(milliseconds: 400));
+      expect(t.getSize(find.byType(CortexMascot)), const Size.square(16));
+      expect(find.byType(CortexStartupSplash), findsNothing);
+      await t.pumpWidget(mark(CortexPose.idle));
+      await t.pump(const Duration(milliseconds: 60));
     }
-    expect(completions, 0);
-    expect(tester.binding.transientCallbackCount, 1);
-    expect(find.byType(CustomPaint), findsWidgets);
+    await t.pumpAndSettle();
+    expect(t.binding.transientCallbackCount, 0);
   });
 
-  testWidgets(
-    'readiness mid-loop exits at the next boundary, completing once',
-    (tester) async {
-      var completions = 0;
-      await tester.pumpWidget(
-        MaterialApp(home: CortexStartupSplash(onComplete: () => completions++)),
-      );
-      await tester.pump();
-      for (var k = 0; k < 3; k++) {
-        await tester.pump(oneFramePastSegment);
-      }
-      await tester.pump(const Duration(milliseconds: 200));
-      // Startup becomes ready half-way through transition 3.
-      await tester.pumpWidget(
-        MaterialApp(
-          home: CortexStartupSplash(
-            onComplete: () => completions++,
-            ready: true,
+  testWidgets('filtered SVG retains transparent eyes on either theme', (t) async {
+    for (final color in [Colors.black, Colors.white]) {
+      final key = GlobalKey();
+      await t.pumpWidget(Directionality(
+        textDirection: TextDirection.ltr,
+        child: Center(
+          child: RepaintBoundary(
+            key: key,
+            child: SvgPicture.string(
+              File('assets/cortex.svg').readAsStringSync(),
+              width: 120,
+              height: 120,
+              colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+            ),
           ),
         ),
-      );
-      // The current morph keeps running instead of jumping to Cortex.
-      expect(tester.binding.transientCallbackCount, 1);
-      await tester.pump(const Duration(milliseconds: 100));
-      expect(completions, 0);
-      // The next boundary morphs into Cortex…
-      await tester.pump(oneFramePastSegment);
-      expect(completions, 0);
-      // …then finishes, holds briefly, and completes exactly once.
-      await tester.pump(oneFramePastSegment);
-      await tester.pump(
-        SplashTimeline.finalHold + const Duration(milliseconds: 16),
-      );
-      expect(completions, 1);
-      expect(tester.binding.transientCallbackCount, 0);
-      await tester.pump(const Duration(seconds: 30));
-      expect(completions, 1);
-    },
-  );
-
-  testWidgets('already-ready startup exits after one polygon pass', (
-    tester,
-  ) async {
-    var completions = 0;
-    await tester.pumpWidget(
-      MaterialApp(
-        home: CortexStartupSplash(onComplete: () => completions++, ready: true),
-      ),
-    );
-    await tester.pump();
-    await tester.pump(oneFramePastSegment);
-    // 4→5 finished; the exit morph into Cortex is running.
-    expect(completions, 0);
-    expect(tester.binding.transientCallbackCount, 1);
-    await tester.pump(oneFramePastSegment);
-    await tester.pump(
-      SplashTimeline.finalHold + const Duration(milliseconds: 16),
-    );
-    expect(completions, 1);
-    expect(tester.binding.transientCallbackCount, 0);
-    await tester.pump(const Duration(seconds: 30));
-    expect(completions, 1);
-    expect(find.byType(CustomPaint), findsWidgets);
-  });
-
-  testWidgets('reduced motion completes without rotation', (tester) async {
-    var completions = 0;
-    await tester.pumpWidget(
-      MaterialApp(
-        home: MediaQuery(
-          data: const MediaQueryData(disableAnimations: true),
-          child: CortexStartupSplash(onComplete: () => completions++),
-        ),
-      ),
-    );
-    await tester.pump();
-    expect(completions, 1);
-    expect(tester.binding.transientCallbackCount, 0);
-  });
-
-  test('static native asset export and visual review frames', () async {
-    if (!const bool.fromEnvironment('EXPORT_SPLASH')) return;
-    final directory = Directory('/tmp/cortex-splash-review')
-      ..createSync(recursive: true);
-    // One full loop pass of review frames with the true alternating rotation.
-    for (var i = 0; i <= 28; i++) {
-      final k = i ~/ 4; // one transition spans 4 review frames
-      final frame = SplashFrame(
-        from: shape(k),
-        to: shape(k + 1),
-        direction: SplashTimeline.directionFor(k),
-      );
-      final image = await render(frame, (i % 4) / 4, scale: 2);
-      final bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!
-          .buffer
-          .asUint8List();
-      File('${directory.path}/frame-$i.png').writeAsBytesSync(bytes);
-      image.dispose();
-    }
-    // Native launch images are static only. The animation never reads these.
-    for (final dark in [false, true]) {
-      for (var scale = 1; scale <= 4; scale++) {
-        final recorder = ui.PictureRecorder();
-        final canvas = Canvas(recorder)
-          ..scale(scale.toDouble())
-          ..translate(-80, -80);
-        CortexSplashPainter(
-          progress: const AlwaysStoppedAnimation(0),
-          geometry: SplashGeometry(),
-          frame: SplashFrame(),
-          foreground: dark ? Colors.white : Colors.black,
-        ).paint(canvas, const Size.square(288));
-        final picture = recorder.endRecording();
-        final image = await picture.toImage(128 * scale, 128 * scale);
-        final bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!
-            .buffer
-            .asUint8List();
-        final suffix = scale == 1 ? '' : '@${scale}x';
-        if (scale <= 3) {
-          File(
-            'ios/Runner/Assets.xcassets/LaunchImage.imageset/LaunchImage${dark ? 'Dark' : ''}$suffix.png',
-          ).writeAsBytesSync(bytes);
-        } else {
-          Directory('assets/startup').createSync(recursive: true);
-          File('assets/startup/${dark ? 'white' : 'black'}.png')
-              .writeAsBytesSync(bytes);
-        }
-        picture.dispose();
+      ));
+      await t.pumpAndSettle();
+      final boundary = key.currentContext!.findRenderObject() as RenderRepaintBoundary;
+      await t.runAsync(() async {
+        final image = await boundary.toImage();
+        final bytes = (await image.toByteData())!;
+        int alpha(int x) => bytes.getUint8((57 * 120 + x) * 4 + 3);
+        expect(alpha(45), 0);
+        expect(alpha(74), 0);
+        expect(alpha(60), 255);
         image.dispose();
-      }
-      final image = await render(
-        SplashFrame(),
-        0,
-        foreground: dark ? Colors.white : Colors.black,
-        scale: 4,
-      );
-      File('assets/startup/android12-${dark ? 'white' : 'black'}.png')
-          .writeAsBytesSync(
-            (await image.toByteData(format: ui.ImageByteFormat.png))!.buffer
-                .asUint8List(),
-          );
-      image.dispose();
+      });
     }
   });
+
+  test('native first frame matches the Flutter mascot', () async {
+    final codec = await ui.instantiateImageCodec(
+      File('assets/startup/white.png').readAsBytesSync(),
+    );
+    final native = (await codec.getNextFrame()).image;
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder)..scale(4);
+    CortexSplashPainter(
+      const AlwaysStoppedAnimation(0),
+      from: StartupLook.plain,
+      to: StartupLook.glasses,
+      clockwise: true,
+    )
+        .paint(canvas, const Size.square(184));
+    final picture = recorder.endRecording();
+    final flutter = await picture.toImage(736, 736);
+    final a = (await native.toByteData())!;
+    final b = (await flutter.toByteData())!;
+    var diff = 0;
+    for (var i = 0; i < a.lengthInBytes; i += 4) {
+      // Compare the visible red channel composited over charcoal.
+      int red(ByteData bytes) => bytes.getUint8(i) +
+          (10 * (255 - bytes.getUint8(i + 3)) / 255).round();
+      diff += (red(a) - red(b)).abs();
+    }
+    expect(diff / (736 * 736), lessThan(1));
+    native.dispose();
+    flutter.dispose();
+    picture.dispose();
+    codec.dispose();
+  });
+
+  if (const bool.fromEnvironment('EXPORT_SPLASH')) {
+    test('render Flutter startup frames for motion review', () async {
+      final dir = Directory('build/brand')..createSync(recursive: true);
+      final deck = StartupDeck(math.Random(42));
+      final looks = [StartupLook.plain];
+      for (var i = 0; i < 6; i++) {
+        looks.add(deck.next(looks.last));
+      }
+      if (looks.last != StartupLook.smile) looks.add(StartupLook.smile);
+      for (var i = 0; i <= (looks.length - 1) * 30 + 20; i++) {
+        final recorder = ui.PictureRecorder();
+        final canvas = Canvas(recorder)..scale(3);
+        canvas.drawColor(CortexStartupSplash.background, BlendMode.src);
+        final turns = i * 1000 / 60 / CortexStartupSplash.turnDuration.inMilliseconds;
+        final index = math.min(turns.floor(), looks.length - 2);
+        CortexSplashPainter(
+          AlwaysStoppedAnimation((turns - index).clamp(0.0, 1.0).toDouble()),
+          from: looks[index],
+          to: looks[index + 1],
+          clockwise: index.isEven,
+        )
+            .paint(canvas, const Size.square(184));
+        final picture = recorder.endRecording();
+        final image = await picture.toImage(552, 552);
+        final bytes = (await image.toByteData(format: ui.ImageByteFormat.png))!;
+        File('${dir.path}/$i.png').writeAsBytesSync(bytes.buffer.asUint8List());
+        image.dispose();
+        picture.dispose();
+      }
+    });
+  }
 }

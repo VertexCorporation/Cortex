@@ -1,0 +1,83 @@
+name: Cortex brand preview
+on:
+  push:
+    branches: [codex/cortex-core-mobile, codex/cortex-909-axon-stability]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.2'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter gen-l10n
+      - run: python3 scripts/ci/check_android_crash_guards.py
+      - run: dart run flutter_launcher_icons
+      - name: Check adaptive icon layers and approved padding
+        run: |
+          grep -q 'android:inset="25%"' android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          grep -qi '#0a0a0a' android/app/src/main/res/values/colors.xml
+      - run: flutter test test/startup_test.dart test/crypto_helper_test.dart test/conversation_title_uniqueness_test.dart test/fulcrum_http_test.dart
+      - run: flutter test --dart-define=EXPORT_SPLASH=true test/startup_splash_test.dart
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cortex-startup
+          path: build/brand/*.png
+          retention-days: 3
+      - run: flutter analyze --no-fatal-infos --no-fatal-warnings
+        if: always()
+
+  android-compile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: '21'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.2'
+          channel: stable
+          cache: true
+      - name: Prefer the Google Cloud Maven Central mirror on shared runners
+        run: |
+          mkdir -p "$HOME/.gradle/init.d"
+          cat > "$HOME/.gradle/init.d/cortex-mirror.gradle" <<'GRADLE'
+          def centralMirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+          // Include Flutter's Gradle plugin build, which resolves Kotlin separately.
+          beforeSettings { settings ->
+              settings.pluginManagement.repositories.maven { url = centralMirror }
+              settings.dependencyResolutionManagement.repositories.maven { url = centralMirror }
+          }
+          settingsEvaluated { settings ->
+              settings.pluginManagement.repositories.gradlePluginPortal()
+          }
+          beforeProject { project ->
+              project.buildscript.repositories.maven { url = centralMirror }
+              // Flutter forbids adding repositories to its included project.
+              project.repositories.withType(org.gradle.api.artifacts.repositories.MavenArtifactRepository).all { repo ->
+                  if (repo.url.host == 'repo.maven.apache.org') repo.setUrl(centralMirror)
+              }
+          }
+          GRADLE
+      - name: Build x86_64 debug APK without release credentials
+        run: |
+          test -f vendor/llama.cpp/CMakeLists.txt
+          flutter pub get
+          flutter gen-l10n
+          flutter build apk --debug --target-platform android-x64
+          test -s build/app/outputs/flutter-apk/app-debug.apk
+          (cd android && ./gradlew --stop) || true

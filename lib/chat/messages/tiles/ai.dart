@@ -1,5 +1,5 @@
 import 'package:cortex/design.dart';
-import 'package:cortex/startup/splash.dart';
+import 'package:cortex/brand/mascot.dart';
 
 import 'package:flutter/scheduler.dart';
 
