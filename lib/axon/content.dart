@@ -87,11 +87,32 @@ class AxonContent extends StatelessWidget {
     final photo = user.isAnonymous || !user.isUserStateReady
         ? null
         : FirebaseAuth.instance.currentUser?.photoURL;
+
+    void showComingSoon() {
+      HapticFeedback.selectionClick();
+      showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          backgroundColor: surface,
+          surfaceTintColor: Colors.transparent,
+          title: Text(tr ? 'Yakında' : 'Coming soon',
+              style: TextStyle(color: ink, fontSize: 18)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text(MaterialLocalizations.of(dialogContext).okButtonLabel,
+                  style: TextStyle(color: ink)),
+            ),
+          ],
+        ),
+      );
+    }
+
     final actions = <(String, String, VoidCallback)>[
       (l.library, 'M3 4v16M7 4v16M11 6v14M15 5l5 15', onLibraryTap),
       (l.tasksTitle, 'M3 6l1.6 1.6L8 4M11 6h10M3 13l1.6 1.6L8 11M11 13h10M3 20h5M11 20h10', onTasksTap),
-      (tr ? 'Eklentiler' : 'Plugins', 'M3 9V4h6a3 3 0 1 1 6 0h5v6a3 3 0 1 1 0 6v5h-6a3 3 0 1 0-6 0H3v-6a3 3 0 1 0 0-6Z', onDocumentsTap),
-      (tr ? 'Alan' : 'Space', 'M12 2 22 7.5V17L12 22 2 17V7.5ZM2 7.5 12 13l10-5.5M12 13v9', onArtsTap),
+      (tr ? 'Eklentiler' : 'Plugins', 'M3 9V4h6a3 3 0 1 1 6 0h5v6a3 3 0 1 1 0 6v5h-6a3 3 0 1 0-6 0H3v-6a3 3 0 1 0 0-6Z', showComingSoon),
+      (tr ? 'Alan' : 'Space', 'M12 2 22 7.5V17L12 22 2 17V7.5ZM2 7.5 12 13l10-5.5M12 13v9', showComingSoon),
       (l.create, 'M12 3c0 5-4 9-9 9 5 0 9 4 9 9 0-5 4-9 9-9-5 0-9-4-9-9ZM20 2v4M18 4h4', onCreateAITap),
       (tr ? 'Haber' : l.news, 'M3 4h15v14a2 2 0 0 0 4 0V8M20 20H5a2 2 0 0 1-2-2ZM7 8h7M7 12h7M7 16h4', onNewsTap),
     ];
