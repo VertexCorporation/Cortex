@@ -1,0 +1,29 @@
+name: Cortex brand preview
+on:
+  push:
+    branches: [codex/cortex-core-mobile]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.2'
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter gen-l10n
+      - run: flutter test --dart-define=EXPORT_SPLASH=true test/startup_splash_test.dart
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cortex-startup
+          path: build/brand/*.png
+          retention-days: 3
+      - run: flutter analyze --no-fatal-infos --no-fatal-warnings
+        if: always()

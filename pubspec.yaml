@@ -133,25 +133,21 @@ flutter_launcher_icons:
   android: true
   ios: true
   remove_alpha_ios: true
-  adaptive_icon_background: "#FFFFFF"
-  adaptive_icon_foreground: "assets/cortexlogo.png"
+  adaptive_icon_background: "#0A0A0A"
+  adaptive_icon_foreground: "assets/cortex_foreground.png"
+  adaptive_icon_foreground_inset: 16
   image_path: "assets/cortexlogo.png"
 
+# Keep the custom Android vector drawables and iOS storyboard centered.
 flutter_native_splash:
-  # â€”â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Global light-mode splash (required) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â€”
-  color: "#FFFFFF"              # Light-mode background
-  image: assets/startup/black.png
-
-  # â€”â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Dark-mode splash overrides â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â€”
-  color_dark: "#000000"         # Dark-mode background
+  color: "#0A0A0A"
+  image: assets/startup/white.png
+  color_dark: "#0A0A0A"
   image_dark: assets/startup/white.png
-
-  # â€”â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ Android 12+ specific settings â”€â”€â”€â”€â”€â”€â”€â”€â”€â€”
   android_12:
-    # Light-mode icon & window color
-    image: assets/startup/android12-black.png
-
-    # Dark-mode overrides for Android 12+
+    color: "#0A0A0A"
+    color_dark: "#0A0A0A"
+    image: assets/startup/android12-white.png
     image_dark: assets/startup/android12-white.png
 
 flutter:

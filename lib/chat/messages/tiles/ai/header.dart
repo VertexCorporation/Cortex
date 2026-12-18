@@ -302,14 +302,8 @@ class _AiHeader extends StatelessWidget {
   }
 }
 
-/// The AI tile's Cortex mark. While the message is thinking it plays the
-/// startup splash's looping morph inline; when loading ends it does not
-/// snap — the splash stays mounted with [CortexStartupSplash.ready] raised
-/// so the current morph finishes naturally, one final transition rotates
-/// into the Cortex icon, and only once that completes does the normal
-/// static icon take over. This reuses the startup splash's own graceful
-/// exit machinery unchanged.
-class _AiCortexIcon extends StatefulWidget {
+/// Only the small face animates during generation.
+class _AiCortexIcon extends StatelessWidget {
   const _AiCortexIcon({
     required this.isThinking,
     required this.inlineSize,
@@ -317,58 +311,15 @@ class _AiCortexIcon extends StatefulWidget {
   });
 
   final bool isThinking;
-
-  /// Square inline footprint of the mark (the splash's [inlineSize]).
   final double inlineSize;
   final Color identityColor;
 
   @override
-  State<_AiCortexIcon> createState() => _AiCortexIconState();
-}
-
-class _AiCortexIconState extends State<_AiCortexIcon> {
-  /// True while the splash finishes its graceful exit after loading ended;
-  /// the static icon only takes over once the exit reports completion.
-  bool _splashExiting = false;
-
-  /// Bumped when thinking restarts mid-exit (regeneration), so a fresh
-  /// looping splash mounts instead of reusing a completed one.
-  int _splashEpoch = 0;
-
-  @override
-  void didUpdateWidget(_AiCortexIcon oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.isThinking && !widget.isThinking) {
-      // Loading ended: hold the splash in place and raise its ready flag.
-      _splashExiting = true;
-    } else if (!oldWidget.isThinking && widget.isThinking && _splashExiting) {
-      // Regeneration restarted thinking while the exit was still running:
-      // cancel it and remount a fresh looping splash.
-      _splashExiting = false;
-      _splashEpoch++;
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    if (!widget.isThinking && !_splashExiting) {
-      return SvgPicture.asset(
-        'assets/cortex.svg',
-        width: widget.inlineSize,
-        height: widget.inlineSize,
-        colorFilter: ColorFilter.mode(widget.identityColor, BlendMode.srcIn),
-      );
-    }
-    return CortexStartupSplash(
-      key: ValueKey(_splashEpoch),
-      inlineSize: widget.inlineSize,
-      foreground: widget.identityColor,
-      ready: !widget.isThinking,
-      onComplete: () {
-        if (_splashExiting) setState(() => _splashExiting = false);
-      },
-    );
-  }
+  Widget build(BuildContext context) => CortexMascot(
+    size: inlineSize,
+    color: identityColor,
+    pose: isThinking ? CortexPose.thinking : CortexPose.idle,
+  );
 }
 
 class _SearchingLabel extends StatelessWidget {

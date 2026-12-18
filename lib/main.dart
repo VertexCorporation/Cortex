@@ -457,6 +457,8 @@ class _AppGatekeeperState extends State<AppGatekeeper> {
           );
         });
       });
+      // Reduced motion has no animation ticker to request the next frame.
+      WidgetsBinding.instance.scheduleFrame();
     });
   }
 
@@ -513,6 +515,7 @@ class _AppGatekeeperState extends State<AppGatekeeper> {
         child: Stack(
           fit: StackFit.expand,
           children: [
+            const ColoredBox(color: Color(0xFF0A0A0A)),
             // The real application UI fades in underneath while the splash
             // fades out: a true crossfade between two Flutter layers, with no
             // blank or intermediate frame in between.

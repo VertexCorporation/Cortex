@@ -20,7 +20,7 @@
 
          This Theme is only used starting with V2 of Flutter's Android embedding. -->
     <style name="NormalTheme" parent="@android:style/Theme.Light.NoTitleBar">
-        <item name="android:windowBackground">?android:colorBackground</item>
+        <item name="android:windowBackground">#0A0A0A</item>
         <!-- MUST be true for Edge-to-Edge to deliver proper WindowInsets to Flutter -->
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
     </style>
