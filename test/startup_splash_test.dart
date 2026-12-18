@@ -73,8 +73,8 @@ void main() {
         child: Center(
           child: RepaintBoundary(
             key: key,
-            child: SvgPicture.asset(
-              'assets/cortex.svg',
+            child: SvgPicture.string(
+              File('assets/cortex.svg').readAsStringSync(),
               width: 120,
               height: 120,
               colorFilter: ColorFilter.mode(color, BlendMode.srcIn),

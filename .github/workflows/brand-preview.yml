@@ -18,6 +18,7 @@ jobs:
           cache: true
       - run: flutter pub get
       - run: flutter gen-l10n
+      - run: dart run flutter_launcher_icons
       - run: flutter test --dart-define=EXPORT_SPLASH=true test/startup_splash_test.dart
       - uses: actions/upload-artifact@v4
         if: always()
