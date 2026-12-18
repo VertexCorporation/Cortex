@@ -45,6 +45,23 @@ jobs:
             sudo apt-get update -qq
             sudo apt-get install -y ffmpeg
           fi
+      - name: Prefer the Google Cloud Maven Central mirror on shared runners
+        run: |
+          mkdir -p "$HOME/.gradle/init.d"
+          cat > "$HOME/.gradle/init.d/cortex-mirror.gradle" <<'GRADLE'
+          def centralMirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+          // Include Flutter's Gradle plugin build, which resolves Kotlin separately.
+          beforeSettings { settings ->
+              settings.pluginManagement.repositories.maven { url = centralMirror }
+          }
+          settingsEvaluated { settings ->
+              settings.pluginManagement.repositories.gradlePluginPortal()
+          }
+          beforeProject { project ->
+              project.buildscript.repositories.maven { url = centralMirror }
+              project.repositories.maven { url = centralMirror }
+          }
+          GRADLE
       - name: Build x86_64 debug APK without release credentials
         run: |
           test -f vendor/llama.cpp/CMakeLists.txt
