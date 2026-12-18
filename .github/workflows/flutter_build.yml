@@ -35,6 +35,57 @@ jobs:
           distribution: zulu
           java-version: '21'
 
+      # Gradle manages dependency, wrapper, transform and local build caches.
+      # No project directory, signing.properties, keystore or signed package
+      # is passed to actions/cache.
+      - name: Restore Gradle user home
+        uses: gradle/actions/setup-gradle@0723195856401067f7a2779048b490ace7a47d7c # v5
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+          cache-cleanup: on-success
+
+      - name: Enable Gradle task reuse and native compiler caching
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! command -v ccache >/dev/null; then
+            sudo apt-get -qq update
+            sudo apt-get install -y --no-install-recommends ccache
+          fi
+          ccache --version
+          mkdir -p "$HOME/.gradle/init.d"
+          printf '\norg.gradle.caching=true\n' >> "$HOME/.gradle/gradle.properties"
+          cat > "$HOME/.gradle/init.d/cortex-cache-stats.gradle" <<'GRADLE'
+          def hits = new java.util.concurrent.atomic.AtomicInteger()
+          gradle.taskGraph.afterTask { task, state ->
+              if (state.skipMessage == 'FROM-CACHE') hits.incrementAndGet()
+          }
+          gradle.buildFinished {
+              if (gradle.parent == null) {
+                  println "Cortex Gradle FROM-CACHE: ${hits.get()}"
+              }
+          }
+          GRADLE
+          {
+            echo "CCACHE_DIR=$RUNNER_TEMP/cortex-ccache"
+            echo "CCACHE_MAXSIZE=512M"
+            echo "CCACHE_COMPILERCHECK=content"
+            echo "CORTEX_CCACHE=$(command -v ccache)"
+            echo "LLAMA_REV=$(git -C vendor/llama.cpp rev-parse HEAD)"
+          } >> "$GITHUB_ENV"
+
+      - name: Restore C and C++ objects
+        id: native-cache
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: ${{ runner.temp }}/cortex-ccache
+          key: cortex-native-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('android/llama/build.gradle.kts', 'android/llama/src/main/cpp/**', 'android/gradle/wrapper/gradle-wrapper.properties') }}-${{ env.LLAMA_REV }}
+          restore-keys: |
+            cortex-native-v1-${{ runner.os }}-${{ runner.arch }}-
+
+      - name: Reset per-run compiler statistics
+        run: ccache --zero-stats
+
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
@@ -122,6 +173,20 @@ jobs:
           set -o pipefail
           echo 'No Android release signing secrets. Producing a debug APK, NOT a Play Store release.' | tee build-logs/android-signing-status.log
           flutter build apk --debug --target-platform android-arm64 2>&1 | tee build-logs/android-debug-apk.log
+
+      - name: Record compiler cache effectiveness
+        if: always() && env.CORTEX_CCACHE != ''
+        shell: bash
+        run: |
+          ccache --show-stats | tee -a "$GITHUB_STEP_SUMMARY"
+          ccache --print-stats | grep -E '^(direct_cache_hit|preprocessed_cache_hit|cache_miss)' || true
+
+      - name: Save reusable native objects
+        if: success() && github.ref == 'refs/heads/main' && steps.native-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: ${{ runner.temp }}/cortex-ccache
+          key: ${{ steps.native-cache.outputs.cache-primary-key }}
 
       - name: Upload Android release files
         if: steps.signing.outputs.release_ready == 'true' && success()

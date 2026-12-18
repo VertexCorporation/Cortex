@@ -19,6 +19,14 @@ android {
         }
         externalNativeBuild {
             cmake {
+                // Use one launcher for the JNI bridge, llama.cpp and GGML.
+                // Local and non-cached builds retain their existing settings.
+                providers.environmentVariable("CORTEX_CCACHE").orNull?.let { launcher ->
+                    arguments += "-DCMAKE_C_COMPILER_LAUNCHER=$launcher"
+                    arguments += "-DCMAKE_CXX_COMPILER_LAUNCHER=$launcher"
+                    arguments += "-DGGML_CCACHE=OFF"
+                    arguments += "-DLLAMA_CCACHE=OFF"
+                }
                 arguments += "-DLLAMA_CURL=OFF"
                 arguments += "-DLLAMA_BUILD_COMMON=ON"
                 arguments += "-DGGML_LLAMAFILE=OFF"
