@@ -76,6 +76,28 @@ jobs:
       - name: Check startup, storage and shared gateway regressions
         run: flutter test test/startup_test.dart test/crypto_helper_test.dart test/conversation_title_uniqueness_test.dart test/fulcrum_http_test.dart
 
+      - name: Prefer the Google Cloud Maven Central mirror on shared runners
+        run: |
+          mkdir -p "$HOME/.gradle/init.d"
+          cat > "$HOME/.gradle/init.d/cortex-mirror.gradle" <<'GRADLE'
+          def centralMirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+          // Include Flutter's Gradle plugin build, which resolves Kotlin separately.
+          beforeSettings { settings ->
+              settings.pluginManagement.repositories.maven { url = centralMirror }
+              settings.dependencyResolutionManagement.repositories.maven { url = centralMirror }
+          }
+          settingsEvaluated { settings ->
+              settings.pluginManagement.repositories.gradlePluginPortal()
+          }
+          beforeProject { project ->
+              project.buildscript.repositories.maven { url = centralMirror }
+              // Flutter forbids adding repositories to its included project.
+              project.repositories.withType(org.gradle.api.artifacts.repositories.MavenArtifactRepository).all { repo ->
+                  if (repo.url.host == 'repo.maven.apache.org') repo.setUrl(centralMirror)
+              }
+          }
+          GRADLE
+
       - name: Build signed release APK
         if: steps.signing.outputs.release_ready == 'true'
         shell: bash
@@ -109,10 +131,29 @@ jobs:
             build/app/outputs/flutter-apk/app-release.apk
             build/app/outputs/bundle/release/app-release.aab
 
+      - name: Prepare signed Play bundle
+        if: steps.signing.outputs.release_ready == 'true'
+        run: |
+          version=$(awk '/^version:/{split($2,v,"+");print v[1]}' pubspec.yaml)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          mkdir -p play
+          cp build/app/outputs/bundle/release/app-release.aab "play/Cortex $version.aab"
+          jarsigner -verify "play/Cortex $version.aab"
+          sha256sum "play/Cortex $version.aab"
+      - name: Downloadable Play bundle
+        if: steps.signing.outputs.release_ready == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          path: play/*.aab
+          archive: false
+          if-no-files-found: error
+          retention-days: 14
+
       - name: Enable KVM for the Android launch test
         if: steps.signing.outputs.release_ready == 'true'
         run: |
           sudo setfacl -m u:"$(whoami)":rw /dev/kvm
+          (cd android && ./gradlew --stop) || true
           command -v tesseract || sudo apt-get install -y tesseract-ocr
 
       - name: Launch the signed APK on Android
