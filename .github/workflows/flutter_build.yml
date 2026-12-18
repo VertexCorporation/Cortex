@@ -59,6 +59,9 @@ jobs:
           flutter pub get 2>&1 | tee build-logs/android-pub-get.log
           flutter gen-l10n 2>&1 | tee build-logs/android-gen-l10n.log
 
+      - name: Generate adaptive icons from the checked-in Cortex artwork
+        run: dart run flutter_launcher_icons
+
       - name: Verify native llama.cpp source is checked out
         shell: bash
         run: |

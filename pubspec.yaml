@@ -3,7 +3,7 @@ description: "Core of Artificial Intelligence"
 
 publish_to: 'none'
 
-version: 8.9.0+908
+version: 8.9.0+909
 
 environment:
   sdk: '>=3.13.0 <4.0.0'
@@ -116,7 +116,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   argos_translator_offline: ^1.2.0
-  flutter_launcher_icons: ^0.14.3
+  flutter_launcher_icons: ^0.14.4
   flutter_lints: ^6.0.0
   mockito: ^5.6.3
   sqflite_common_ffi: ^2.3.3
@@ -135,7 +135,7 @@ flutter_launcher_icons:
   remove_alpha_ios: true
   adaptive_icon_background: "#0A0A0A"
   adaptive_icon_foreground: "assets/cortex_foreground.png"
-  adaptive_icon_foreground_inset: 16
+  adaptive_icon_foreground_inset: 25
   image_path: "assets/cortexlogo.png"
 
 # Keep the custom Android vector drawables and iOS storyboard centered.

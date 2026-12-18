@@ -41,6 +41,7 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
   late final Future<bool> _nativeTtsReady = _initTts();
   Future<void>? _sessionTeardown;
   int? _startingCapture;
+  int? _foregroundGeneration;
   VoiceState _state = VoiceState.idle;
   bool _listeningCuePlayed = false;
 
@@ -810,13 +811,10 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
     final teardown = _sessionTeardown;
     if (teardown != null) await teardown;
     if (gen != _activeGeneration) return;
-    await _backgroundService.start();
-    if (gen != _activeGeneration) return;
     if (context != null && !context.mounted) {
       await stopSession();
       return;
     }
-    VoiceTelemetry.mark('voice foreground lifetime requested');
     await _beginListening(gen);
   }
 
@@ -1570,6 +1568,15 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
     }
 
     final started = await _restartEngine(gen);
+    // Recording setup owns the first microphone permission prompt. Never
+    // request a microphone service before it succeeds or on every reconnect.
+    if (started && gen == _activeGeneration && _foregroundGeneration != gen) {
+      _foregroundGeneration = gen;
+      final promoted = await _backgroundService.start();
+      if (gen == _activeGeneration && promoted) {
+        VoiceTelemetry.mark('voice foreground lifetime requested');
+      }
+    }
     if (_startingCapture == gen) _startingCapture = null;
 
     if (gen != _activeGeneration) return;

@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuth;
 import 'package:cortex/design.dart';
 // lib/axon/content.dart
 
@@ -76,12 +77,267 @@ class AxonContent extends StatelessWidget {
     );
   }
 
+  Widget _mobile(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    final tr = Localizations.localeOf(context).languageCode == 'tr';
+    final ink = AppColors.primaryColor.inverted;
+    final surface = AppColors.currentTheme == 'light' ? Colors.white : AppColors.background;
+    final neutral = Color.alphaBlend(ink.withValues(alpha: 0.065), surface);
+    final user = context.watch<UserProvider>();
+    final photo = user.isAnonymous || !user.isUserStateReady
+        ? null
+        : FirebaseAuth.instance.currentUser?.photoURL;
+
+    void showComingSoon() {
+      showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          backgroundColor: surface,
+          surfaceTintColor: Colors.transparent,
+          title: Text(tr ? 'Yakında' : 'Coming soon',
+              style: TextStyle(color: ink, fontSize: 18)),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text(MaterialLocalizations.of(dialogContext).okButtonLabel,
+                  style: TextStyle(color: ink)),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final actions = <(String, String, VoidCallback)>[
+      (l.library, 'M3 4v16M7 4v16M11 6v14M15 5l5 15', onLibraryTap),
+      (l.tasksTitle, 'M3 6l1.6 1.6L8 4M11 6h10M3 13l1.6 1.6L8 11M11 13h10M3 20h5M11 20h10', onTasksTap),
+      (tr ? 'Eklentiler' : 'Plugins', 'M3 9V4h6a3 3 0 1 1 6 0h5v6a3 3 0 1 1 0 6v5h-6a3 3 0 1 0-6 0H3v-6a3 3 0 1 0 0-6Z', showComingSoon),
+      (tr ? 'Alan' : 'Space', 'M12 2 22 7.5V17L12 22 2 17V7.5ZM2 7.5 12 13l10-5.5M12 13v9', showComingSoon),
+      (l.create, 'M12 3c0 5-4 9-9 9 5 0 9 4 9 9 0-5 4-9 9-9-5 0-9-4-9-9ZM20 2v4M18 4h4', onCreateAITap),
+      (tr ? 'Haber' : l.news, 'M3 4h15v14a2 2 0 0 0 4 0V8M20 20H5a2 2 0 0 1-2-2ZM7 8h7M7 12h7M7 16h4', onNewsTap),
+    ];
+
+    Widget shortcut((String, String, VoidCallback) action) {
+      return Material(
+        color: neutral,
+        borderRadius: BorderRadius.circular(20),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () {
+            HapticFeedback.selectionClick();
+            action.$3();
+          },
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              SvgPicture.string(
+                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'
+                '<path d="${action.$2}" stroke="black" stroke-width="1.6" '
+                'stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
+                width: 24,
+                height: 24,
+                colorFilter: ColorFilter.mode(ink, BlendMode.srcIn),
+              ),
+              const SizedBox(height: 9),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(action.$1, maxLines: 1, style: TextStyle(
+                    color: ink, fontSize: 14, fontWeight: FontWeight.w500,
+                  )),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    final header = Padding(
+      padding: const EdgeInsets.fromLTRB(18, 12, 18, 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Align(
+            alignment: Alignment.centerLeft,
+            child: Semantics(
+              button: true,
+              label: MaterialLocalizations.of(context).closeButtonTooltip,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: onCloseAxon,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(4, 10, 4, 10),
+                  child: SvgPicture.asset('assets/cortext.svg', height: 26,
+                    colorFilter: ColorFilter.mode(ink, BlendMode.srcIn)),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 18),
+          GridView.count(
+            shrinkWrap: true,
+            primary: false,
+            physics: const NeverScrollableScrollPhysics(),
+            padding: EdgeInsets.zero,
+            crossAxisCount: 3,
+            mainAxisExtent: 78 + MediaQuery.textScalerOf(context).scale(14),
+            mainAxisSpacing: 10,
+            crossAxisSpacing: 10,
+            children: actions.map(shortcut).toList(),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 30, 4, 4),
+            child: Text(tr ? 'Sohbetler' : l.chats, style: TextStyle(
+              color: ink.withValues(alpha: 0.62),
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+            )),
+          ),
+        ],
+      ),
+    );
+
+    return Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: Stack(
+        children: [
+          Column(
+            children: [
+              Offstage(
+                offstage: !isSearchActive,
+                child: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: TextField(
+                    focusNode: searchFocusNode,
+                    controller: searchController,
+                    onChanged: onSearchChanged,
+                    style: TextStyle(color: ink),
+                    decoration: InputDecoration(
+                      hintText: l.searchHint,
+                      filled: true,
+                      fillColor: neutral,
+                      border: const OutlineInputBorder(
+                        borderRadius: BorderRadius.all(Radius.circular(28)),
+                        borderSide: BorderSide.none,
+                      ),
+                      prefixIcon: Icon(Icons.search_rounded,
+                          size: CortexDesign.icon, color: AppColors.tertiaryColor),
+                      suffixIcon: IconButton(
+                        onPressed: onExitSearchTap,
+                        icon: const Icon(Icons.close),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Expanded(
+                child: AxonConversationList(
+                  header: isSearchActive ? null : header,
+                  referenceWidth: referenceWidth,
+                  screenHeight: MediaQuery.sizeOf(context).height,
+                  scrollController: scrollController,
+                  isSearchActive: isSearchActive,
+                  searchController: searchController,
+                ),
+              ),
+            ],
+          ),
+          if (!isSearchActive) ...[
+            Positioned(
+              left: 0, right: 0, bottom: 0, height: 102,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [surface.withValues(alpha: 0), surface, surface],
+                      stops: const [0, 0.62, 1],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              left: 18, bottom: 14,
+              child: Material(
+                color: neutral,
+                shape: const StadiumBorder(),
+                elevation: 0,
+                clipBehavior: Clip.antiAlias,
+                child: SizedBox(
+                  height: 58,
+                  child: Row(
+                    children: [
+                      IconButton(
+                        tooltip: l.settings,
+                        onPressed: onSettingsTap,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        icon: CircleAvatar(
+                          radius: 18,
+                          backgroundColor: ink,
+                          foregroundColor: surface,
+                          foregroundImage: photo == null || photo.isEmpty
+                              ? null : NetworkImage(photo),
+                          child: Text(user.isAnonymous ? l.guest[0] : user.profileInitial),
+                        ),
+                      ),
+                      Container(width: 1, height: 23, color: ink.withValues(alpha: 0.16)),
+                      IconButton(
+                        tooltip: l.searchHint,
+                        padding: const EdgeInsets.symmetric(horizontal: 17),
+                        onPressed: () => searchFocusNode.requestFocus(),
+                        icon: Icon(Icons.search_rounded, size: CortexDesign.icon, color: ink),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            Positioned(
+              right: 18, bottom: 14,
+              child: SizedBox.square(
+                dimension: 58,
+                child: Material(
+                  color: AppColors.currentTheme == 'light'
+                      ? AppColors.getThemeColors('dark').background
+                      : ink,
+                  shape: const CircleBorder(),
+                  child: IconButton(
+                    tooltip: l.newChat,
+                    icon: SvgPicture.asset(
+                      'assets/icons/new.svg',
+                      width: CortexDesign.icon,
+                      height: CortexDesign.icon,
+                      colorFilter: ColorFilter.mode(
+                        AppColors.primaryColor,
+                        BlendMode.srcIn,
+                      ),
+                    ),
+                    onPressed: () {
+                      HapticFeedback.selectionClick();
+                      onNewChatTap();
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
   Widget _buildBody(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
     final screenHeight = MediaQuery.sizeOf(context).height;
     final screenWidth = referenceWidth;
 
     final inboxViewModel = context.watch<InboxViewModel>();
+
+    final mobile = MediaQuery.sizeOf(context).width < 800;
+    if (mobile && !inboxViewModel.isSelectionMode) return _mobile(context);
 
     context.select<ConversationProvider, String?>((p) => p.conversationID);
 
@@ -107,7 +363,7 @@ class AxonContent extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // 1. HEADER
-            AxonHeader(
+            if (!mobile) AxonHeader(
               referenceWidth: referenceWidth,
               screenHeight: screenHeight,
               screenWidth: screenWidth,

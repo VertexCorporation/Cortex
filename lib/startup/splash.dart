@@ -142,7 +142,7 @@ class _CortexStartupSplashState extends State<CortexStartupSplash>
   );
 }
 
-enum StartupLook { plain, glasses, shades, laughing, cap, wink, smile }
+enum StartupLook { plain, glasses, shades, laughing, sparkle, wink, smile }
 
 /// Shuffle all seven looks without a repeat at the seam. The initial native
 /// plain face counts as the first draw of the first round.
@@ -245,13 +245,13 @@ class CortexSplashPainter extends CustomPainter {
     ..quadraticBezierTo(35, 68, 33, 59)
     ..close();
 
-  static final _cap = Path()
-    ..moveTo(28, 34)
-    ..quadraticBezierTo(29, 1, 59, 1)
-    ..quadraticBezierTo(85, 1, 87, 26)
-    ..quadraticBezierTo(112, 27, 109, 34)
-    ..quadraticBezierTo(107, 39, 83, 36)
-    ..quadraticBezierTo(55, 32, 28, 37)
+  // Rounded four-point glint, centered on the local origin.
+  static final _glint = Path()
+    ..moveTo(0, -5)
+    ..quadraticBezierTo(.65, -.65, 4.4, 0)
+    ..quadraticBezierTo(.65, .65, 0, 5)
+    ..quadraticBezierTo(-.65, .65, -4.4, 0)
+    ..quadraticBezierTo(-.65, -.65, 0, -5)
     ..close();
 
   static final _grin = Path()
@@ -292,6 +292,19 @@ class CortexSplashPainter extends CustomPainter {
       for (final x in [41.0, 71.0]) {
         canvas.drawLine(Offset(x, 57), Offset(x + 4, 52), line);
       }
+    } else if (look == StartupLook.sparkle) {
+      final reflection = Paint()..color = _ink;
+      for (final x in const [45.6, 74.4]) {
+        canvas
+          ..drawOval(Rect.fromCenter(
+            center: Offset(x, 57), width: 19, height: 26,
+          ), fill)
+          ..save()
+          ..translate(x - 2, 53.5)
+          ..drawPath(_glint, reflection)
+          ..restore()
+          ..drawCircle(Offset(x + 3.5, 62), 1.9, reflection);
+      }
     } else if (look == StartupLook.laughing) {
       canvas.drawPath(_happyEyes, line);
     } else {
@@ -325,13 +338,6 @@ class CortexSplashPainter extends CustomPainter {
     }
     if (look == StartupLook.laughing || look == StartupLook.smile) {
       canvas.drawPath(_grin, line);
-    }
-    if (look == StartupLook.cap) {
-      canvas
-        ..drawPath(_cap, fill)
-        ..drawPath(_cap, line..color = _ink)
-        ..drawLine(const Offset(59, 9), const Offset(59, 19), line)
-        ..drawLine(const Offset(54, 14), const Offset(64, 14), line);
     }
     if (opacity < 1) canvas.restore();
   }

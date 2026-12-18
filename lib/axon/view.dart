@@ -162,7 +162,9 @@ class _AxonState extends State<Axon> with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.background,
+      color: MediaQuery.sizeOf(context).width < 800
+          ? AppColors.background.withValues(alpha: 0.8)
+          : AppColors.background,
       child: SafeArea(
         child: AxonContent(
           referenceWidth: widget.referenceWidth,

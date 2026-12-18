@@ -12,6 +12,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   test('every shuffled round shows seven looks with no adjacent repeat', () {
+    expect(StartupLook.values, hasLength(7));
+    expect(StartupLook.values, contains(StartupLook.sparkle));
     for (var seed = 0; seed < 32; seed++) {
       final deck = StartupDeck(math.Random(seed));
       var previous = StartupLook.plain;

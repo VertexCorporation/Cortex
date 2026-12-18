@@ -2,6 +2,7 @@ import 'package:cortex/design.dart';
 // lib/screen.dart
 
 import 'dart:async';
+import 'dart:ui' show ImageFilter;
 
 import 'package:uuid/uuid.dart';
 
@@ -379,12 +380,16 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
   }
 
   // --- DRAWER & GESTURE LOGIC (RTL ADAPTED) ---
+  bool _startedOpen = false;
+
   void _onDragStart(DragStartDetails details) {
+    _startedOpen = _axonController.value >= 0.5;
     _accumulatedDrag = 0.0;
     _hasTriggeredNavigation = false;
 
     final double screenW = MediaQuery.of(context).size.width;
-    final bool isRtl = Directionality.of(context) == TextDirection.rtl;
+    final bool isRtl = MediaQuery.sizeOf(context).width >= 800 &&
+        Directionality.of(context) == TextDirection.rtl;
 
     if (isRtl) {
       if (details.globalPosition.dx < 25.0) {
@@ -392,7 +397,8 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
         return;
       }
     } else {
-      if (details.globalPosition.dx > screenW - 25.0) {
+      if ((screenW >= 800 || !_startedOpen) &&
+          details.globalPosition.dx > screenW - 25.0) {
         _ignoreDrag = true;
         return;
       }
@@ -421,10 +427,11 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
 
     final double screenW = MediaQuery.of(context).size.width;
     // Keep drag distance consistent with the responsive drawer geometry.
-    final double standardAxonW = CortexDesign.drawerWidth(screenW);
+    final double standardAxonW = screenW < 800 ? screenW : CortexDesign.drawerWidth(screenW);
     // searchGapW is 0 in full-width mode; guard against division by zero.
     final double searchGapW = (screenW * 0.15).clamp(1.0, double.infinity);
-    final bool isRtl = Directionality.of(context) == TextDirection.rtl;
+    final bool isRtl = MediaQuery.sizeOf(context).width >= 800 &&
+        Directionality.of(context) == TextDirection.rtl;
 
     final double rawDelta = details.primaryDelta!;
     final double delta = isRtl ? -rawDelta : rawDelta;
@@ -462,6 +469,10 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
       return;
     }
 
+    if (screenW < 800) {
+      _axonController.value += delta / screenW;
+      return;
+    }
     if (_axonController.value >= 1.0 && delta > 0) {
       setState(() {
         double resistance =
@@ -493,9 +504,25 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
       return;
     }
 
-    final bool isRtl = Directionality.of(context) == TextDirection.rtl;
-    final double rawVelocity = details.primaryVelocity!;
+    final bool isRtl = MediaQuery.sizeOf(context).width >= 800 &&
+        Directionality.of(context) == TextDirection.rtl;
+    final double rawVelocity = details.primaryVelocity ?? 0;
     final double velocity = isRtl ? -rawVelocity : rawVelocity;
+
+    if (MediaQuery.sizeOf(context).width < 800) {
+      final open = velocity.abs() > 300
+          ? velocity > 0
+          : _axonController.value > (_startedOpen ? 0.72 : 0.28);
+      if (open != _startedOpen) HapticFeedback.selectionClick();
+      if (open) {
+        _animateAxonTo(1.0);
+      } else if (_startedOpen) {
+        _closeAxonWithAnimation();
+      } else {
+        _animateAxonTo(0.0);
+      }
+      return;
+    }
 
     if (_isSearchFocused) {
       if (velocity < -1200) {
@@ -886,9 +913,12 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
     final screenWidth = mediaQuery.width;
     final screenHeight = mediaQuery.height;
     // Phones use the full width; tablets retain context beside a compact drawer.
-    final double standardAxonWidth = CortexDesign.drawerWidth(screenWidth);
+    final double standardAxonWidth = screenWidth < 800
+        ? screenWidth
+        : CortexDesign.drawerWidth(screenWidth);
 
-    final bool isRtl = Directionality.of(context) == TextDirection.rtl;
+    final bool isRtl = MediaQuery.sizeOf(context).width >= 800 &&
+        Directionality.of(context) == TextDirection.rtl;
     final double directionMultiplier = isRtl ? -1.0 : 1.0;
 
     final dividerColor = Theme.of(context).dividerColor;
@@ -1000,6 +1030,12 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
               onHorizontalDragStart: _onDragStart,
               onHorizontalDragUpdate: _onDragUpdate,
               onHorizontalDragEnd: _onDragEnd,
+              onHorizontalDragCancel: () {
+                if (screenWidth < 800 && !_ignoreDrag &&
+                    _axonController.value > 0 && _axonController.value < 1) {
+                  _animateAxonTo(_startedOpen ? 1.0 : 0.0);
+                }
+              },
               child: AnimatedBuilder(
                 animation: Listenable.merge([
                   _axonController,
@@ -1009,6 +1045,44 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
                 child: _buildCurrentScreenWidget(),
                 builder: (context, child) {
                   final double rawValue = _axonController.value;
+                  if (screenWidth < 800) {
+                    return Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        ExcludeSemantics(
+                          excluding: rawValue > 0,
+                          child: IgnorePointer(
+                            ignoring: rawValue > 0,
+                            child: Column(
+                              children: [
+                                Expanded(child: child!),
+                                _buildBottomNavigationBar(context),
+                              ],
+                            ),
+                          ),
+                        ),
+                        Offstage(
+                          offstage: rawValue == 0,
+                          child: TickerMode(
+                            enabled: rawValue > 0,
+                            child: Transform.translate(
+                              offset: Offset((rawValue - 1) * screenWidth, 0),
+                              child: ClipRect(
+                                child: BackdropFilter(
+                                  filter: ImageFilter.blur(sigmaX: 30, sigmaY: 30),
+                                  child: _getAxonWidget(
+                                    rawValue > 0,
+                                    _getCurrentViewIndex(),
+                                    screenWidth,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  }
                   final double searchValue = Curves.easeInOutCubic.transform(
                     _searchModeController.value,
                   );

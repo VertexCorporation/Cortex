@@ -38,18 +38,38 @@ class VoiceForegroundService : Service() {
             return START_NOT_STICKY
         }
 
-        val notification = buildNotification()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            ServiceCompat.startForeground(
-                this,
-                NOTIFICATION_ID,
-                notification,
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE,
-            )
-        } else {
-            startForeground(NOTIFICATION_ID, notification)
+        // Promotion runs after startForegroundService returns. Android can
+        // revoke eligibility between the activity check and this callback.
+        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) !=
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            rejectStart(startId)
+            return START_NOT_STICKY
+        }
+        try {
+            val notification = buildNotification()
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                ServiceCompat.startForeground(
+                    this,
+                    NOTIFICATION_ID,
+                    notification,
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE,
+                )
+            } else {
+                startForeground(NOTIFICATION_ID, notification)
+            }
+        } catch (_: SecurityException) {
+            rejectStart(startId)
+        } catch (_: IllegalStateException) {
+            // Includes ForegroundServiceStartNotAllowedException without an API 31 class reference.
+            rejectStart(startId)
         }
         return START_NOT_STICKY
+    }
+
+    private fun rejectStart(startId: Int) {
+        android.util.Log.w("CortexVoice", "Microphone service promotion denied")
+        if (stopSelfResult(startId)) MainActivity.notifyVoiceStopRequested()
     }
 
     override fun onBind(intent: Intent?): IBinder? = null
