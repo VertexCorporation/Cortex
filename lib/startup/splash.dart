@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -14,7 +15,8 @@ class CortexStartupSplash extends StatefulWidget {
 
   final VoidCallback onComplete;
   final bool ready;
-  static const duration = Duration(milliseconds: 2880);
+  static const turnDuration = Duration(milliseconds: 500);
+  static const smileHold = Duration(milliseconds: 320);
   static const background = Color(0xFF0A0A0A);
 
   @override
@@ -23,43 +25,94 @@ class CortexStartupSplash extends StatefulWidget {
 
 class _CortexStartupSplashState extends State<CortexStartupSplash>
     with SingleTickerProviderStateMixin {
-  final _looks = startupLooks();
+  final _deck = StartupDeck();
   late final _progress = AnimationController(
     vsync: this,
-    duration: CortexStartupSplash.duration,
-  )..addStatusListener((status) {
-      if (status == AnimationStatus.completed) _checkReady();
-    });
+    duration: CortexStartupSplash.turnDuration,
+  )..addStatusListener(_onStatus);
+
+  StartupLook _from = StartupLook.plain;
+  late StartupLook _to = _deck.next(_from);
+  int _turn = 0;
+  Timer? _hold;
   bool _completed = false;
+  bool _reduced = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _progress.value = 1;
-    } else if (_progress.isDismissed) {
-      _progress.forward();
+    _reduced = MediaQuery.disableAnimationsOf(context);
+    if (_completed) return;
+    if (_reduced) {
+      _hold?.cancel();
+      _hold = null;
+      _progress.stop();
+      _from = _to = StartupLook.smile;
+      _progress.reset();
+      _finishReduced();
+    } else if (!_progress.isAnimating && _hold == null) {
+      if (_from == _to) {
+        if (widget.ready) {
+          _holdSmile();
+          return;
+        }
+        _to = _deck.next(_from);
+      }
+      _progress.forward(from: 0);
     }
   }
 
   @override
   void didUpdateWidget(CortexStartupSplash oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.ready) _checkReady();
+    if (_completed) return;
+    if (_reduced) {
+      _finishReduced();
+    } else if (!widget.ready && _hold != null) {
+      _hold!.cancel();
+      _hold = null;
+      _advance();
+    }
   }
 
-  // Hold the smile on slow boot. Never replay the intro or reveal an empty UI.
-  void _checkReady() {
-    if (_completed || !_progress.isCompleted || !widget.ready) return;
+  void _finishReduced() {
+    if (!widget.ready) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || _completed || !widget.ready) return;
-      _completed = true;
-      widget.onComplete();
+      if (mounted && _reduced) _complete();
     });
+  }
+
+  void _onStatus(AnimationStatus status) {
+    if (status != AnimationStatus.completed || _completed || _reduced) return;
+    // Sample readiness only when upright. A randomly selected smile can
+    // serve as the last frame too, without a second identical turn.
+    if (widget.ready && _to == StartupLook.smile) {
+      _holdSmile();
+    } else {
+      setState(_advance);
+    }
+  }
+
+  void _advance() {
+    _from = _to;
+    _to = widget.ready ? StartupLook.smile : _deck.next(_from);
+    _turn++;
+    _progress.forward(from: 0);
+  }
+
+  void _holdSmile() {
+    _hold = Timer(CortexStartupSplash.smileHold, _complete);
+  }
+
+  void _complete() {
+    if (!mounted || _completed || !widget.ready) return;
+    _completed = true;
+    widget.onComplete();
   }
 
   @override
   void dispose() {
+    _hold?.cancel();
     _progress.dispose();
     super.dispose();
   }
@@ -76,7 +129,12 @@ class _CortexStartupSplashState extends State<CortexStartupSplash>
         child: RepaintBoundary(
           child: CustomPaint(
             size: const Size.square(184),
-            painter: CortexSplashPainter(_progress, _looks),
+            painter: CortexSplashPainter(
+              _progress,
+              from: _from,
+              to: _to,
+              clockwise: _turn.isEven,
+            ),
           ),
         ),
       ),
@@ -84,28 +142,46 @@ class _CortexStartupSplashState extends State<CortexStartupSplash>
   );
 }
 
-enum StartupLook { plain, glasses, shades, laughing, cap, smile }
+enum StartupLook { plain, glasses, shades, laughing, cap, wink, smile }
 
-/// Choose once per launch so rebuilds cannot change the next costume mid-spin.
-List<StartupLook> startupLooks([math.Random? random]) {
-  final choices = [
-    StartupLook.glasses,
-    StartupLook.shades,
-    StartupLook.laughing,
-    StartupLook.cap,
-  ]..shuffle(random);
-  return List.unmodifiable([
-    StartupLook.plain,
-    ...choices.take(3),
-    StartupLook.smile,
-  ]);
+/// Shuffle all seven looks without a repeat at the seam. The initial native
+/// plain face counts as the first draw of the first round.
+class StartupDeck {
+  StartupDeck([this.random]);
+
+  final math.Random? random;
+  final _remaining = StartupLook.values
+      .where((look) => look != StartupLook.plain)
+      .toList();
+  bool _first = true;
+
+  StartupLook next(StartupLook previous) {
+    if (_first || _remaining.isEmpty) {
+      if (!_first) _remaining.addAll(StartupLook.values);
+      _first = false;
+      _remaining.shuffle(random);
+      if (_remaining.last == previous) {
+        final other = _remaining.first;
+        _remaining[0] = _remaining.last;
+        _remaining.last = other;
+      }
+    }
+    return _remaining.removeLast();
+  }
 }
 
 class CortexSplashPainter extends CustomPainter {
-  CortexSplashPainter(this.progress, this.looks) : super(repaint: progress);
+  CortexSplashPainter(
+    this.progress, {
+    required this.from,
+    required this.to,
+    required this.clockwise,
+  }) : super(repaint: progress);
 
   final Animation<double> progress;
-  final List<StartupLook> looks;
+  final StartupLook from;
+  final StartupLook to;
+  final bool clockwise;
   static const _ink = Color(0xFFF9F9F9);
   static const _dark = CortexStartupSplash.background;
 
@@ -116,22 +192,43 @@ class CortexSplashPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final turns = looks.length - 1;
-    final position = progress.value * turns;
-    final index = math.min(position.floor(), turns - 1);
-    final local = position - index;
-    // Pause upright on each side of a full turn, reversing direction next time.
-    final rotation = _ease((local - .14) / .72);
-    final fade = _ease((local - .34) / .32);
+    final t = progress.value;
+    final rotation = _ease((t - .11) / .78);
+    final fade = _ease((t - .31) / .38);
+    final wave = math.sin(math.pi * t);
     canvas
       ..save()
       ..translate(size.width / 2, size.height / 2)
-      ..scale(size.shortestSide / 184)
-      ..rotate((index.isEven ? 1 : -1) * 2 * math.pi * rotation)
+      ..scale(size.shortestSide / 184);
+    if (t > 0 && t < 1) {
+      final u = 1 - t;
+      final radius = 54 + 29 * (1 - u * u * u);
+      final glow = Rect.fromCircle(center: Offset.zero, radius: radius + 9);
+      canvas
+        ..drawCircle(
+          Offset.zero,
+          radius + 9,
+          Paint()..shader = RadialGradient(colors: [
+            _ink.withValues(alpha: .095 * wave),
+            _ink.withValues(alpha: 0),
+          ]).createShader(glow),
+        )
+        ..drawCircle(
+          Offset.zero,
+          radius,
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.15
+            ..color = _ink.withValues(alpha: .28 * wave),
+        );
+    }
+    canvas
+      ..scale(1 + .038 * wave)
+      ..rotate((clockwise ? 1 : -1) * 2 * math.pi * rotation)
       ..translate(-60, -60)
       ..drawPath(CortexGeometry.shell, Paint()..color = _ink);
-    _features(canvas, looks[index], 1 - fade);
-    _features(canvas, looks[index + 1], fade);
+    _features(canvas, from, 1 - fade);
+    _features(canvas, to, fade);
     canvas.restore();
   }
 
@@ -160,6 +257,10 @@ class CortexSplashPainter extends CustomPainter {
   static final _grin = Path()
     ..moveTo(51, 73)
     ..quadraticBezierTo(60, 83, 69, 73);
+
+  static final _wink = Path()
+    ..moveTo(68, 58)
+    ..quadraticBezierTo(75, 52, 82, 58);
 
   static final _happyEyes = Path()
     ..moveTo(38, 58)
@@ -196,6 +297,10 @@ class CortexSplashPainter extends CustomPainter {
     } else {
       final specs = look == StartupLook.glasses;
       for (final x in [45.6, 74.4]) {
+        if (look == StartupLook.wink && x > 60) {
+          canvas.drawPath(_wink, line..strokeWidth = 5);
+          continue;
+        }
         canvas.drawRRect(
           RRect.fromRectAndRadius(
             Rect.fromCenter(
@@ -233,5 +338,8 @@ class CortexSplashPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(CortexSplashPainter old) =>
-      old.progress != progress || old.looks != looks;
+      old.progress != progress ||
+      old.from != from ||
+      old.to != to ||
+      old.clockwise != clockwise;
 }

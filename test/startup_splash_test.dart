@@ -11,17 +11,21 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('each launch samples distinct costumes between plain and smile', () {
-    final seen = <StartupLook>{};
-    for (var i = 0; i < 32; i++) {
-      final looks = startupLooks(math.Random(i));
-      expect(looks.first, StartupLook.plain);
-      expect(looks.last, StartupLook.smile);
-      expect(looks.length, 5);
-      expect(looks.toSet().length, looks.length);
-      seen.addAll(looks);
+  test('every shuffled round shows seven looks with no adjacent repeat', () {
+    for (var seed = 0; seed < 32; seed++) {
+      final deck = StartupDeck(math.Random(seed));
+      var previous = StartupLook.plain;
+      for (var round = 0; round < 10; round++) {
+        final seen = <StartupLook>{if (round == 0) previous};
+        for (var i = seen.length; i < 7; i++) {
+          final next = deck.next(previous);
+          expect(next, isNot(previous));
+          seen.add(next);
+          previous = next;
+        }
+        expect(seen, unorderedEquals(StartupLook.values));
+      }
     }
-    expect(seen, containsAll(StartupLook.values));
   });
 
   Widget host(VoidCallback done, {bool ready = false, bool reduced = false}) =>
@@ -30,26 +34,46 @@ void main() {
         child: CortexStartupSplash(ready: ready, onComplete: done),
       );
 
-  testWidgets('holds the last frame until ready and completes once', (t) async {
-    var calls = 0;
-    void done() => calls++;
-    await t.pumpWidget(host(done));
-    await t.pump(const Duration(seconds: 4));
-    expect(calls, 0);
-    expect(t.binding.transientCallbackCount, 0);
-    await t.pumpWidget(host(done, ready: true));
-    await t.pumpWidget(host(done, ready: true));
-    expect(calls, 1);
-  });
+  CortexSplashPainter painter(WidgetTester t) => t
+      .widgetList<CustomPaint>(find.byType(CustomPaint))
+      .map((widget) => widget.painter)
+      .whereType<CortexSplashPainter>()
+      .single;
 
-  testWidgets('readiness never cuts short the welcome', (t) async {
-    var calls = 0;
-    await t.pumpWidget(host(() => calls++, ready: true));
-    await t.pump(const Duration(milliseconds: 1200));
-    expect(calls, 0);
-    await t.pump(const Duration(seconds: 2));
-    expect(calls, 1);
-  });
+  final step = CortexStartupSplash.turnDuration + const Duration(milliseconds: 1);
+
+  for (final readyAtStart in [true, false]) {
+    testWidgets('always lands on a held smile, ready at start: $readyAtStart',
+        (t) async {
+      var calls = 0;
+      void done() => calls++;
+      await t.pumpWidget(host(done, ready: readyAtStart));
+      expect(painter(t).from, StartupLook.plain);
+      if (!readyAtStart) {
+        for (var i = 0; i < 16; i++) {
+          final prior = painter(t);
+          await t.pump(step);
+          expect(painter(t).from, prior.to);
+          expect(painter(t).clockwise, !prior.clockwise);
+          expect(calls, 0);
+        }
+        await t.pump(const Duration(milliseconds: 180));
+        final target = painter(t).to;
+        await t.pumpWidget(host(done, ready: true));
+        expect(painter(t).to, target);
+      }
+      final alreadySmiling = painter(t).to == StartupLook.smile;
+      await t.pump(step);
+      if (!alreadySmiling) await t.pump(step);
+      expect(painter(t).to, StartupLook.smile);
+      expect(painter(t).progress.value, 1);
+      await t.pump(CortexStartupSplash.smileHold - const Duration(milliseconds: 1));
+      expect(calls, 0);
+      await t.pump(const Duration(milliseconds: 2));
+      await t.pump(const Duration(seconds: 3));
+      expect(calls, 1);
+    });
+  }
 
   testWidgets('reduced motion still respects app readiness', (t) async {
     var calls = 0;
@@ -117,7 +141,12 @@ void main() {
     final native = (await codec.getNextFrame()).image;
     final recorder = ui.PictureRecorder();
     final canvas = Canvas(recorder)..scale(4);
-    CortexSplashPainter(const AlwaysStoppedAnimation(0), startupLooks())
+    CortexSplashPainter(
+      const AlwaysStoppedAnimation(0),
+      from: StartupLook.plain,
+      to: StartupLook.glasses,
+      clockwise: true,
+    )
         .paint(canvas, const Size.square(184));
     final picture = recorder.endRecording();
     final flutter = await picture.toImage(736, 736);
@@ -140,14 +169,24 @@ void main() {
   if (const bool.fromEnvironment('EXPORT_SPLASH')) {
     test('render Flutter startup frames for motion review', () async {
       final dir = Directory('build/brand')..createSync(recursive: true);
-      final looks = startupLooks(math.Random(42));
-      for (var i = 0; i <= 180; i++) {
+      final deck = StartupDeck(math.Random(42));
+      final looks = [StartupLook.plain];
+      for (var i = 0; i < 6; i++) {
+        looks.add(deck.next(looks.last));
+      }
+      if (looks.last != StartupLook.smile) looks.add(StartupLook.smile);
+      for (var i = 0; i <= (looks.length - 1) * 30 + 20; i++) {
         final recorder = ui.PictureRecorder();
         final canvas = Canvas(recorder)..scale(3);
         canvas.drawColor(CortexStartupSplash.background, BlendMode.src);
-        final progress = (i * 1000 / 60 / CortexStartupSplash.duration.inMilliseconds)
-            .clamp(0.0, 1.0).toDouble();
-        CortexSplashPainter(AlwaysStoppedAnimation(progress), looks)
+        final turns = i * 1000 / 60 / CortexStartupSplash.turnDuration.inMilliseconds;
+        final index = math.min(turns.floor(), looks.length - 2);
+        CortexSplashPainter(
+          AlwaysStoppedAnimation((turns - index).clamp(0.0, 1.0).toDouble()),
+          from: looks[index],
+          to: looks[index + 1],
+          clockwise: index.isEven,
+        )
             .paint(canvas, const Size.square(184));
         final picture = recorder.endRecording();
         final image = await picture.toImage(552, 552);
