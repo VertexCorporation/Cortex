@@ -1066,7 +1066,7 @@ class OfflineService {
         '[OfflineService] Prompt composition for model ${model.id}: system=${systemPrompt.isEmpty ? 0 : 1}, '
         'historyMessages=${history.length} (user=$historyUserCount, assistant=$historyAssistantCount), '
         'latestUser=1, ragInjected=${ragContext?.isNotEmpty ?? false}, '
-        'chatFormatProvided=${format != null}.');
+        'chatFormatProvided=${model.chatFormat != null}.');
 
     // Last User Message
     final String safeLatest = untrusted(latestMessage);
