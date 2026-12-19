@@ -347,6 +347,7 @@ class PromptFirewall {
     r'|<</?SYS>>' // llama2 system
     r'|</?s>' // bos/eos
     r'|<(?:start|end)_of_turn>' // gemma
+    r'|<(?:\|(?:turn|channel|tool_call|tool_response|tool)|(?:turn|channel|tool_call|tool_response|tool)\|)>' // gemma 4
     r'|<(?:bos|eos|pad|unk)>', // generic
     caseSensitive: false,
   );

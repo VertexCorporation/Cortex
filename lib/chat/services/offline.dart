@@ -621,7 +621,7 @@ class OfflineService {
 
     // Setup Processor (Stops formatting tokens)
     _currentProcessor = ChatFormatProcessor(
-      model.chatFormat,
+      _resolveChatFormat(model),
       // A model-emitted stop marker belongs to the current generation. Ask
       // native code to stop without closing the event gate: its terminal
       // completion still needs to finalize this exact response.
@@ -967,6 +967,13 @@ class OfflineService {
   static const String _offlineSystemPrompt =
       "You are a helpful AI assistant running inside Cortex, Türkiye's largest B2C AI platform.";
 
+  // Prompt assembly and streaming must agree on the same stop tokens.
+  static ChatFormat _resolveChatFormat(ModelEntity model) {
+    final format = model.chatFormat;
+    if (format != null && format.tokens != null) return format;
+    return ChatFormat.fromMap(ModelDefaults.getFallbackFormat(model.id));
+  }
+
   Future<String> _buildFormattedPrompt({
     required ModelEntity model,
     required String latestMessage,
@@ -974,20 +981,7 @@ class OfflineService {
     String langCode = 'en',
     String? ragContext,
   }) async {
-    // 1. Fallback to default ChatML if no format is provided (safety net).
-    // Use ModelDefaults.defaultChatFormat if model.chatFormat is null.
-    // Since we can't easily import ModelDefaults here without checking imports,
-    // we'll assume the service layer handled it or implement a local hard fallback.
-    // However, robust code handles nulls gracefully.
-
-    // Check if we need to force a default format.
-    final format = model.chatFormat;
-
-    // If absolutely no format, we have to construct a temporary one to avoid RAW text completion mode
-    // which confuses users.
-    final effectiveTokens = format?.tokens ??
-        ChatTokens.fromMap(ModelDefaults.getFallbackFormat(model.id));
-
+    final effectiveTokens = _resolveChatFormat(model).tokens!;
     final sb = StringBuffer();
     // ONE short, neutral system prompt for every offline model (see
     // [_offlineSystemPrompt]). A curated `role` (a roleplay persona from the
@@ -1072,7 +1066,7 @@ class OfflineService {
         '[OfflineService] Prompt composition for model ${model.id}: system=${systemPrompt.isEmpty ? 0 : 1}, '
         'historyMessages=${history.length} (user=$historyUserCount, assistant=$historyAssistantCount), '
         'latestUser=1, ragInjected=${ragContext?.isNotEmpty ?? false}, '
-        'chatFormatProvided=${format != null}.');
+        'chatFormatProvided=${model.chatFormat != null}.');
 
     // Last User Message
     final String safeLatest = untrusted(latestMessage);
@@ -1122,7 +1116,7 @@ class OfflineService {
 
     sb.write(content);
     // Ensure content ends with newline before closing tag
-    if (!content.endsWith('\n')) {
+    if (end != '<turn|>\n' && !content.endsWith('\n')) {
       sb.write('\n');
     }
 
