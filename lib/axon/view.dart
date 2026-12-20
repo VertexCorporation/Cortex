@@ -69,10 +69,6 @@ class _AxonState extends State<Axon> with SingleTickerProviderStateMixin {
     );
 
     _searchFocusNode.addListener(_onSearchFocusChange);
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      FocusManager.instance.primaryFocus?.unfocus();
-    });
   }
 
   @override
@@ -161,31 +157,34 @@ class _AxonState extends State<Axon> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: MediaQuery.sizeOf(context).width < 800
-          ? AppColors.background.withValues(alpha: 0.8)
-          : AppColors.background,
-      child: SafeArea(
-        child: AxonContent(
-          referenceWidth: widget.referenceWidth,
-          scrollController: _scrollController,
-          searchController: _searchController,
-          searchFocusNode: _searchFocusNode,
-          searchModeAnimation: _searchModeController,
-          isSearchActive: _isSearchActive,
-          onNewChatTap: widget.onNewChatTap,
-          onLibraryTap: widget.onLibraryTap,
-          onTasksTap: widget.onTasksTap,
-          onDocumentsTap: widget.onDocumentsTap,
-          onCreateAITap: widget.onCreateAITap,
-          onArtsTap: widget.onArtsTap,
-          onRoleplayTap: widget.onRoleplayTap,
-          onNewsTap: widget.onNewsTap,
-          onSettingsTap: _handleSettingsTap,
-          onSearchChanged: _handleSearchQueryChanged,
-          onExitSearchTap: _handleExitSearchMode,
-          onCloseAxon: widget.onCloseAxon,
-          activeTab: widget.activeTab,
+    return ExcludeFocus(
+      excluding: !widget.isOpen,
+      child: Material(
+        color: MediaQuery.sizeOf(context).width < 800
+            ? AppColors.background.withValues(alpha: 0.67)
+            : AppColors.background,
+        child: SafeArea(
+          child: AxonContent(
+            referenceWidth: widget.referenceWidth,
+            scrollController: _scrollController,
+            searchController: _searchController,
+            searchFocusNode: _searchFocusNode,
+            searchModeAnimation: _searchModeController,
+            isSearchActive: _isSearchActive,
+            onNewChatTap: widget.onNewChatTap,
+            onLibraryTap: widget.onLibraryTap,
+            onTasksTap: widget.onTasksTap,
+            onDocumentsTap: widget.onDocumentsTap,
+            onCreateAITap: widget.onCreateAITap,
+            onArtsTap: widget.onArtsTap,
+            onRoleplayTap: widget.onRoleplayTap,
+            onNewsTap: widget.onNewsTap,
+            onSettingsTap: _handleSettingsTap,
+            onSearchChanged: _handleSearchQueryChanged,
+            onExitSearchTap: _handleExitSearchMode,
+            onCloseAxon: widget.onCloseAxon,
+            activeTab: widget.activeTab,
+          ),
         ),
       ),
     );

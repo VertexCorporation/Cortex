@@ -19,6 +19,7 @@ import 'package:cortex/chat/services/offline.dart';
 import 'package:cortex/chat/services/scroll.dart';
 import 'package:cortex/chat/services/storage.dart';
 import 'package:cortex/chat/services/utils.dart';
+import 'package:cortex/chat/services/title.dart';
 import 'package:cortex/chat/services/voice.dart';
 import 'package:cortex/chat/services/voice_health.dart';
 import 'package:cortex/l10n/app_localizations.dart';
@@ -380,46 +381,10 @@ class SendService {
     String? generationTarget;
     String? langCode;
 
-    // Server-side title sync
-    String? newConvIdForTitle;
-    String? defaultTitleForServer;
-    bool serverTitleReceived = false;
-    Future<void> handleServerTitle(String title) async {
-      if (serverTitleReceived || title.isEmpty || newConvIdForTitle == null) {
-        return;
-      }
-      serverTitleReceived = true;
-
-      final rawTitle = title.length > 40 ? title.substring(0, 40) : title;
-
-      final cleanTitle = rawTitle
-          .split(' ')
-          .map(
-            (word) => word.isEmpty
-                ? word
-                : '${word[0].toUpperCase()}${word.substring(1)}',
-          )
-          .join(' ');
-
-      final persistedTitle = await ChatStorageService.renameConversation(
-        newConvIdForTitle,
-        cleanTitle,
-        source: 'titlegen_sse',
-        expectedCurrentTitle: defaultTitleForServer,
-      );
-
-      if (persistedTitle == null) {
-        debugPrint(
-          "[TitleGen] Skipped applying server-side title for $newConvIdForTitle because the title changed before completion.",
-        );
-        return;
-      }
-
-      if (_conversationProvider.conversationID == newConvIdForTitle) {
-        _conversationProvider.updateConversationTitle(persistedTitle);
-      }
-    }
-
+    // Only a new, persisted, attachment-only conversation needs an SSE
+    // title. Text titles use the separate endpoint so short streams cannot
+    // close before the title arrives.
+    Future<void> Function(String)? receiveMediaTitle;
     try {
       // -----------------------------------------------------------------------
       // 2. FEATURE MODES (Study, Quiz, etc.)
@@ -702,18 +667,8 @@ class SendService {
         if (targetConvId == null) {
           final newConvId = _uuid.v4();
           targetConvId = newConvId;
-          final defaultTitle =
-              (displayText.isEmpty && currentAttachmentPaths.isNotEmpty)
-              ? "📁"
-              : (displayText.length > 32
-                    ? displayText.substring(0, 32)
-                    : displayText);
-
+          final defaultTitle = initialChatTitle(displayText);
           final modelForStorage = originalUiModelId;
-
-          // Capture for late server-side title events
-          newConvIdForTitle = newConvId;
-          defaultTitleForServer = defaultTitle;
 
           if (isHidden && !flowParticipantTurn) {
             _conversationProvider.startEphemeralSession(
@@ -732,85 +687,43 @@ class SendService {
               modelImagePathForStorage: modelImagePathForStorage,
             );
 
-            // ASYNC AI CHAT TITLE GENERATION
-            //
-            // TitleGen is the one product-defined exception to offline
-            // locality: for offline chats the message itself never leaves
-            // the device (only the offline branch can run below), but the
-            // tiny one-shot title prompt — built from the first user
-            // message only — goes through the same remote TitleGen flow
-            // online chats use, provided the device actually has internet.
-            // Offline chats with no connectivity keep the local fallback
-            // title instead of firing a request that cannot succeed, and
-            // any TitleGen failure (offline chats included) is non-fatal:
-            // catchError below keeps the conversation running with the
-            // fallback title.
-            if (text.isNotEmpty &&
+            Future<void> applyTitle(String title) async {
+              final cleanTitle = generatedChatTitle(title);
+              if (cleanTitle.isEmpty) return;
+              final persisted = await ChatStorageService.renameConversation(
+                newConvId,
+                cleanTitle,
+                source: text.isEmpty ? 'titlegen_sse' : 'titlegen',
+                expectedCurrentTitle: defaultTitle,
+              );
+              if (persisted != null &&
+                  _conversationProvider.conversationID == newConvId) {
+                _conversationProvider.updateConversationTitle(persisted);
+              }
+            }
+
+            if (text.isEmpty && currentAttachmentPaths.isNotEmpty) {
+              receiveMediaTitle = applyTitle;
+            } else if (text.isNotEmpty &&
                 shouldGenerateTitleRemotely(
                   isServerSide: isServerSide,
                   hasInternet: hasInternet,
                 )) {
-              debugPrint(
-                "[SendService] Triggering TitleGen for new chat (${isServerSide ? 'online' : 'offline chat, remote title only'})...",
-              );
-              _apiService
+              // A connected on-device chat shares only a bounded first
+              // message for its title. Never wait for it to send the chat.
+              unawaited(_apiService
                   .generateChatTitle(
-                    text,
-                    'You are a chat title generator. Generate a very short, concise, and relevant title (max 6 words) for the following user message. Respond ONLY with the title text. No quotes, no punctuation, no explanation.',
-                    'CRITICAL: Output must be ONLY the title. No markdown, no quotes, no emojis, no extra text. Just the plain title.',
+                    text.characters.take(2000).toString(),
+                    'You are a chat title generator. Use up to six words in the language of the user message.',
+                    'Return the plain title only. No markdown, quotes or explanation.',
+                    langCode: langCode,
                   )
-                  .then((aiTitle) async {
-                    if (serverTitleReceived) {
-                      debugPrint(
-                        "[TitleGen] Server-side title already received, skipping client-side title.",
-                      );
-                      return;
-                    }
-                    if (aiTitle != null && aiTitle.trim().isNotEmpty) {
-                      final rawTitle = aiTitle.length > 40
-                          ? aiTitle.substring(0, 40)
-                          : aiTitle;
-
-                      // Title Case: capitalize the first letter of every word
-                      final cleanTitle = rawTitle
-                          .split(' ')
-                          .map(
-                            (word) => word.isEmpty
-                                ? word
-                                : '${word[0].toUpperCase()}${word.substring(1)}',
-                          )
-                          .join(' ');
-
-                      // Update current UI if we are still on this chat
-                      // Only replace the temporary first-message title. If the
-                      // user manually renamed the chat while TitleGen was running,
-                      // the WHERE guard below prevents the generated title from
-                      // silently overwriting their choice.
-                      final persistedTitle =
-                          await ChatStorageService.renameConversation(
-                            newConvId,
-                            cleanTitle,
-                            source: 'titlegen',
-                            expectedCurrentTitle: defaultTitle,
-                          );
-
-                      if (persistedTitle == null) {
-                        debugPrint(
-                          "[TitleGen] Skipped applying generated title for $newConvId because the title changed before completion.",
-                        );
-                        return;
-                      }
-
-                      if (_conversationProvider.conversationID == newConvId) {
-                        _conversationProvider.updateConversationTitle(
-                          persistedTitle,
-                        );
-                      }
-                    }
+                  .then((title) async {
+                    if (title != null) await applyTitle(title);
                   })
-                  .catchError((e) {
-                    debugPrint("TitleGen error: $e");
-                  });
+                  .catchError((Object error) {
+                    debugPrint('[TitleGen] Keeping the initial title.');
+                  }));
             }
           }
         } else {
@@ -1065,7 +978,7 @@ class SendService {
               targetConvId: convId,
               generationTarget: generationTarget,
               flowParticipant: flowParticipant,
-              onTitleReceived: handleServerTitle,
+              onTitleReceived: attempt == 1 ? receiveMediaTitle : null,
               activeMode: activeMode,
               flowMode: flowMode,
               isContinue: isContinue,
@@ -1938,7 +1851,7 @@ class SendService {
           onVideoReceived: onVideoReceived,
           onAudioReceived: onAudioReceived,
           onMediaGenerating: onMediaGenerating,
-          onTitleReceived: onTitleReceived,
+          onTitleReceived: loopCount == 1 ? onTitleReceived : null,
           flowMode: flowMode,
         );
         // Characters exit loop immediately
@@ -2055,7 +1968,7 @@ class SendService {
           onVideoReceived: onVideoReceived,
           onAudioReceived: onAudioReceived,
           onMediaGenerating: onMediaGenerating,
-          onTitleReceived: onTitleReceived,
+          onTitleReceived: loopCount == 1 ? onTitleReceived : null,
           // Capture Tools
           onToolCall: (tools) {
             turnToolCalls = tools;
@@ -2899,7 +2812,7 @@ bool lowCreditsForcesDynamicChat({
 /// Whether a new chat should ask the remote TitleGen flow for a title.
 ///
 /// Online chats always try — their message path already required
-/// connectivity, and the server response may deliver a title of its own.
+/// connectivity, using a dedicated request for text and the stream for media-only turns.
 /// OFFLINE chats also try whenever the device has internet: TitleGen is the
 /// single product-defined exception to offline locality, sharing only the
 /// first user message as a short title prompt while the conversation itself

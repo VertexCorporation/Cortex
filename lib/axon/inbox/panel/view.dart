@@ -148,11 +148,13 @@ class _AnimatedPanelContainerState extends State<_AnimatedPanelContainer>
   void initState() {
     super.initState();
     _animationController = AnimationController(
-      duration: const Duration(milliseconds: 100),
+      duration: const Duration(milliseconds: 165),
+      reverseDuration: const Duration(milliseconds: 135),
       vsync: this,
     )..forward();
 
     widget.isClosing.addListener(_handleClosingChanged);
+    _handleClosingChanged();
   }
 
   @override
@@ -186,14 +188,13 @@ class _AnimatedPanelContainerState extends State<_AnimatedPanelContainer>
     final Alignment origin =
         widget.openUpwards ? Alignment.bottomCenter : Alignment.topCenter;
 
+    final progress = _animationController.drive(
+      CurveTween(curve: Curves.easeOutCubic),
+    );
     return FadeTransition(
       opacity: _animationController,
       child: ScaleTransition(
-        scale: CurvedAnimation(
-          parent: _animationController,
-          curve: Curves.easeOutCubic,
-          reverseCurve: Curves.easeInCubic,
-        ),
+        scale: progress.drive(Tween<double>(begin: 0.94, end: 1)),
         alignment: origin,
         child: Material(
           color: Colors.transparent,

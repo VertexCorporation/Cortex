@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuth;
 import 'package:cortex/design.dart';
 // lib/axon/content.dart
@@ -13,7 +15,6 @@ import 'package:cortex/notifications/introvert.dart';
 import 'package:cortex/theme.dart';
 import 'package:cortex/l10n/app_localizations.dart';
 import 'package:cortex/chat/providers/conversation.dart';
-// import 'package:cortex/fog.dart';
 import 'package:cortex/server/user.dart';
 import 'package:cortex/login/upgrade.dart';
 import 'package:cortex/funds/funds.dart';
@@ -153,6 +154,24 @@ class AxonContent extends StatelessWidget {
       );
     }
 
+    Widget glassPill({required Widget child, bool primary = false}) {
+      final tint = primary ? ink : neutral;
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(24),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+          blendMode: BlendMode.src,
+          child: Material(
+            color: tint.withValues(alpha: primary ? 0.86 : 0.72),
+            shape: StadiumBorder(
+              side: BorderSide(color: ink.withValues(alpha: 0.12)),
+            ),
+            child: SizedBox(height: 48, child: child),
+          ),
+        ),
+      );
+    }
+
     final header = Padding(
       padding: const EdgeInsets.fromLTRB(18, 12, 18, 6),
       child: Column(
@@ -199,7 +218,10 @@ class AxonContent extends StatelessWidget {
     );
 
     return Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      // Ignore the outgoing composer IME, including the first launch frame.
+      padding: EdgeInsets.only(
+        bottom: isSearchActive ? MediaQuery.viewInsetsOf(context).bottom : 0,
+      ),
       child: Stack(
         children: [
           Column(
@@ -245,82 +267,95 @@ class AxonContent extends StatelessWidget {
           ),
           if (!isSearchActive) ...[
             Positioned(
-              left: 0, right: 0, bottom: 0, height: 102,
+              left: 0, right: 0, bottom: 0, height: 94,
               child: IgnorePointer(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      colors: [surface.withValues(alpha: 0), surface, surface],
-                      stops: const [0, 0.62, 1],
+                      colors: [
+                        surface.withValues(alpha: 0),
+                        surface.withValues(alpha: 0.48),
+                        surface.withValues(alpha: 0.75),
+                      ],
                     ),
                   ),
                 ),
               ),
             ),
             Positioned(
-              left: 18, bottom: 14,
-              child: Material(
-                color: neutral,
-                shape: const StadiumBorder(),
-                elevation: 0,
-                clipBehavior: Clip.antiAlias,
-                child: SizedBox(
-                  height: 58,
-                  child: Row(
-                    children: [
-                      IconButton(
-                        tooltip: l.settings,
-                        onPressed: onSettingsTap,
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        icon: CircleAvatar(
-                          radius: 18,
-                          backgroundColor: ink,
-                          foregroundColor: surface,
-                          foregroundImage: photo == null || photo.isEmpty
-                              ? null : NetworkImage(photo),
-                          child: Text(user.isAnonymous ? l.guest[0] : user.profileInitial),
+              left: 18, right: 18, bottom: 14,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  glassPill(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        IconButton(
+                          tooltip: l.settings,
+                          onPressed: onSettingsTap,
+                          icon: CircleAvatar(
+                            radius: 16,
+                            backgroundColor: ink,
+                            foregroundColor: surface,
+                            foregroundImage: photo == null || photo.isEmpty
+                                ? null : NetworkImage(photo),
+                            child: Text(user.isAnonymous ? l.guest[0] : user.profileInitial),
+                          ),
+                        ),
+                        Container(width: 1, height: 20, color: ink.withValues(alpha: 0.16)),
+                        IconButton(
+                          tooltip: l.searchHint,
+                          onPressed: () => searchFocusNode.requestFocus(),
+                          icon: Icon(Icons.search_rounded, size: CortexDesign.icon, color: ink),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Flexible(
+                    child: glassPill(
+                      primary: true,
+                      child: InkWell(
+                        customBorder: const StadiumBorder(),
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          onNewChatTap();
+                        },
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              SvgPicture.asset(
+                                'assets/icons/new.svg',
+                                width: CortexDesign.icon,
+                                height: CortexDesign.icon,
+                                colorFilter: ColorFilter.mode(surface, BlendMode.srcIn),
+                              ),
+                              const SizedBox(width: 8),
+                              Flexible(
+                                child: Text(
+                                  l.newChat,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: surface,
+                                    fontFamily: 'Inter',
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
-                      Container(width: 1, height: 23, color: ink.withValues(alpha: 0.16)),
-                      IconButton(
-                        tooltip: l.searchHint,
-                        padding: const EdgeInsets.symmetric(horizontal: 17),
-                        onPressed: () => searchFocusNode.requestFocus(),
-                        icon: Icon(Icons.search_rounded, size: CortexDesign.icon, color: ink),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            Positioned(
-              right: 18, bottom: 14,
-              child: SizedBox.square(
-                dimension: 58,
-                child: Material(
-                  color: AppColors.currentTheme == 'light'
-                      ? AppColors.getThemeColors('dark').background
-                      : ink,
-                  shape: const CircleBorder(),
-                  child: IconButton(
-                    tooltip: l.newChat,
-                    icon: SvgPicture.asset(
-                      'assets/icons/new.svg',
-                      width: CortexDesign.icon,
-                      height: CortexDesign.icon,
-                      colorFilter: ColorFilter.mode(
-                        AppColors.primaryColor,
-                        BlendMode.srcIn,
-                      ),
                     ),
-                    onPressed: () {
-                      HapticFeedback.selectionClick();
-                      onNewChatTap();
-                    },
                   ),
-                ),
+                ],
               ),
             ),
           ],

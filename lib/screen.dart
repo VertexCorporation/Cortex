@@ -84,6 +84,21 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
   bool _isDialogOpen = false;
   int _forceCloseGeneration = 0;
   int _keyboardOpenGeneration = 0;
+  bool _initialFocusCancelled = false;
+
+  // animateTo(0) can finish with status.completed. Check the actual
+  // offset, including the first tick of an opening animation.
+  bool get _axonIsPresent =>
+      _axonController.value > 0 || _axonController.isAnimating;
+
+  void _beginAxonInteraction() {
+    _initialFocusCancelled = true;
+    ++_keyboardOpenGeneration;
+    chatScreenKey.currentState?.cancelPendingKeyboardFocus();
+    // Do not schedule blind hide retries: search or rename may own focus
+    // by the time they fire. ExcludeFocus keeps the composer out instead.
+    _forceCloseKeyboard(retry: false);
+  }
 
   double _accumulatedDrag = 0.0;
   bool _hasTriggeredNavigation = false;
@@ -232,7 +247,8 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
   void focusInitialChat() {
     if (!mounted ||
         _currentView != MainScreenView.chat ||
-        _axonController.value != 0 ||
+        _initialFocusCancelled ||
+        _axonIsPresent ||
         _isDialogOpen ||
         _isSearchFocused) {
       return;
@@ -247,6 +263,7 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
     int retryDelayMs = 240,
     String source = 'unknown',
   }) {
+    if (source == 'first_launch' && _initialFocusCancelled) return;
     final int generation = ++_keyboardOpenGeneration;
 
     // Cancel any pending force-close retry chain. A keyboard-open request is
@@ -258,6 +275,17 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
         if (!mounted ||
             generation != _keyboardOpenGeneration ||
             _currentView != MainScreenView.chat) {
+          return;
+        }
+
+        // A deliberate chat selection may still be sliding the drawer
+        // closed. Wait for dismissal. Never retry behind an open drawer.
+        if (_axonIsPresent) {
+          if (_axonController.isAnimating && attemptNumber < controllerRetries) {
+            Future.delayed(Duration(milliseconds: retryDelayMs), () {
+              attempt(attemptNumber + 1);
+            });
+          }
           return;
         }
 
@@ -320,7 +348,6 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
 
   void toggleAxon() {
     if (_axonController.value < 0.5) {
-      FocusManager.instance.primaryFocus?.unfocus();
       AnalyticsService().logSidebarOpened();
       _animateAxonTo(1.0);
     } else {
@@ -370,11 +397,11 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
 
   void _animateAxonTo(double target) {
     if (target > 0.0) {
-      _forceCloseKeyboard();
+      _beginAxonInteraction();
     }
     _axonController.animateTo(
       target,
-      duration: const Duration(milliseconds: 150),
+      duration: const Duration(milliseconds: 200),
       curve: Curves.easeOutCubic,
     );
   }
@@ -410,7 +437,7 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
     ActionPanelController.closeCurrent();
 
     if (_axonController.value == 0) {
-      _forceCloseKeyboard();
+      _beginAxonInteraction();
     }
   }
 
@@ -814,7 +841,7 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
     return completer.future;
   }
 
-  void _forceCloseKeyboard() {
+  void _forceCloseKeyboard({bool retry = true}) {
     // Skip if a dialog (e.g. rename) is open — don't steal its focus
     if (_isDialogOpen) return;
 
@@ -824,6 +851,8 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
     FocusScope.of(context).unfocus();
     FocusManager.instance.primaryFocus?.unfocus();
     SystemChannels.textInput.invokeMethod('TextInput.hide');
+
+    if (!retry) return;
 
     // Add retries to handle race conditions where keyboard re-opens,
     // but ONLY if we are NOT in search mode and no dialog opened since.
@@ -1045,6 +1074,10 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
                 child: _buildCurrentScreenWidget(),
                 builder: (context, child) {
                   final double rawValue = _axonController.value;
+                  final mainContent = ExcludeFocus(
+                    excluding: rawValue > 0,
+                    child: child!,
+                  );
                   if (screenWidth < 800) {
                     return Stack(
                       fit: StackFit.expand,
@@ -1055,7 +1088,7 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
                             ignoring: rawValue > 0,
                             child: Column(
                               children: [
-                                Expanded(child: child!),
+                                Expanded(child: mainContent),
                                 _buildBottomNavigationBar(context),
                               ],
                             ),
@@ -1069,11 +1102,17 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
                               offset: Offset((rawValue - 1) * screenWidth, 0),
                               child: ClipRect(
                                 child: BackdropFilter(
-                                  filter: ImageFilter.blur(sigmaX: 30, sigmaY: 30),
-                                  child: _getAxonWidget(
-                                    rawValue > 0,
-                                    _getCurrentViewIndex(),
-                                    screenWidth,
+                                  filter: ImageFilter.blur(
+                                    sigmaX: 38 * rawValue,
+                                    sigmaY: 38 * rawValue,
+                                  ),
+                                  child: Opacity(
+                                    opacity: rawValue,
+                                    child: _getAxonWidget(
+                                      rawValue > 0,
+                                      _getCurrentViewIndex(),
+                                      screenWidth,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -1168,7 +1207,7 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
                               Expanded(
                                 child: Stack(
                                   children: [
-                                    child!,
+                                    mainContent,
                                     Align(
                                       alignment: isRtl
                                           ? Alignment.centerRight

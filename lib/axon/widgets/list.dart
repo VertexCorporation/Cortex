@@ -147,13 +147,19 @@ class _AxonConversationListState extends State<AxonConversationList> {
     final header = widget.header;
     if (header != null) {
       final vm = context.watch<InboxViewModel>();
-      return ListView.builder(
-        controller: widget.scrollController,
-        padding: const EdgeInsets.only(bottom: 98),
-        itemCount: _displayedIds.length + 1,
-        itemBuilder: (context, index) => index == 0
-            ? header
-            : _conversation(context, index - 1, vm, localizations),
+      return ScrollFog(
+        scrollController: widget.scrollController,
+        topFogHeight: 42,
+        scrollThreshold: 4,
+        showBottom: false,
+        child: ListView.builder(
+          controller: widget.scrollController,
+          padding: const EdgeInsets.only(bottom: 88),
+          itemCount: _displayedIds.length + 1,
+          itemBuilder: (context, index) => index == 0
+              ? header
+              : _conversation(context, index - 1, vm, localizations),
+        ),
       );
     }
 
