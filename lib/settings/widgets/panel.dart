@@ -299,7 +299,7 @@ class _EditorState extends State<_Editor> {
     Pref.leading => [l.prefCompact, l.prefNormal, l.prefWide],
     Pref.tone => [l.prefFormal, l.prefNatural, l.prefFriendly],
     Pref.length => [l.prefBrief, l.prefBalanced, l.prefDetailed],
-    Pref.emoji => [l.prefLess, l.prefAuto, l.prefOften],
+    Pref.emoji => [l.prefNever, l.prefAuto, l.prefOften],
     Pref.structure => [l.prefLess, l.prefAuto, l.prefOften],
     Pref.energy => [l.prefLess, l.prefNormal, l.prefMore],
     Pref.address => [l.prefAuto, l.prefInformal, l.prefPolite],

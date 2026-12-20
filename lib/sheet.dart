@@ -202,7 +202,9 @@ Future<T?> showCortexDialog<T>({
   return showGeneralDialog<T>(
     context: context,
     barrierDismissible: barrierDismissible,
-    barrierLabel: barrierLabel ?? MaterialLocalizations.of(context).modalBarrierDismissLabel,
+    barrierLabel:
+        barrierLabel ??
+        MaterialLocalizations.of(context).modalBarrierDismissLabel,
     barrierColor: barrierColor ?? Colors.black.withValues(alpha: .33),
     transitionDuration: reduce ? Duration.zero : transitionDuration,
     pageBuilder: (ctx, animation, secondary) => builder != null
@@ -212,9 +214,10 @@ Future<T?> showCortexDialog<T>({
       final sigma = 5.0 * animation.value;
       return BackdropFilter(
         filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
-        child: reduce ? child :
-            transitionBuilder?.call(ctx, animation, secondary, child) ??
-                FadeTransition(opacity: animation, child: child),
+        child: reduce
+            ? child
+            : transitionBuilder?.call(ctx, animation, secondary, child) ??
+                  FadeTransition(opacity: animation, child: child),
       );
     },
   );

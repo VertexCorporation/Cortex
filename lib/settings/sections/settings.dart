@@ -113,8 +113,9 @@ class _SettingsSectionState extends State<SettingsSection>
                           await actions.redeemCode(ctx, value);
                           await general.refreshData();
                           if (ctx.mounted &&
-                              ModalRoute.of(ctx)?.isCurrent == true)
+                              ModalRoute.of(ctx)?.isCurrent == true) {
                             Navigator.pop(ctx);
+                          }
                         } catch (e) {
                           if (!ctx.mounted) return;
                           refresh(() => error = e.toString());

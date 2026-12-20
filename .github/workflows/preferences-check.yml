@@ -24,3 +24,6 @@ jobs:
         run: |
           dart format lib/settings/preferences.dart lib/settings/widgets/panel.dart lib/settings/sections/{delete,header,language,personalization,theme,voice}.dart lib/sheet.dart lib/settings/sections/{user,settings}.dart lib/settings/sections/user/{logout,edit,password}.dart test/preferences_test.dart
           git diff --no-color -- lib/settings lib/sheet.dart test/preferences_test.dart
+      - name: Parse iOS host
+        if: always()
+        run: swiftc -frontend -parse ios/Runner/AppDelegate.swift

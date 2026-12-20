@@ -24,9 +24,9 @@ enum Pref {
   structure(3, 1),
   energy(3, 1),
   address(3),
-  replyLanguage(15),
+  replyLanguage(17),
   rate(3, 1),
-  dictation(15),
+  dictation(17),
   read(2, 1),
   wifi,
   confirm(2, 1),
@@ -57,6 +57,8 @@ const languageCodes = [
   'hi',
   'ja',
   'zh',
+  'id',
+  'ko',
 ];
 const languageNames = [
   '',
@@ -74,6 +76,8 @@ const languageNames = [
   'हिन्दी',
   '日本語',
   '中文',
+  'Bahasa Indonesia',
+  '한국어',
 ];
 
 class Preferences extends ChangeNotifier {
@@ -167,7 +171,7 @@ class Preferences extends ChangeNotifier {
         'Give a detailed explanation.',
       ][Pref.length.value],
       const [
-        'Avoid emojis.',
+        'Do not use emojis.',
         '',
         'Use emojis where appropriate.',
       ][Pref.emoji.value],

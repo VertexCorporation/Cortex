@@ -30,6 +30,9 @@ import 'package:cortex/l10n/app_localizations.dart';
 import 'package:cortex/server/credits.dart';
 import 'package:cortex/server/subscription.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:cortex/settings/preferences.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
@@ -127,6 +130,42 @@ Future<void> _pumpComposer(
 }
 
 void main() {
+  testWidgets('Enter sends once, Shift+Enter inserts a newline', (tester) async {
+    tester.view.physicalSize = const Size(390, 1000);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    final store = await SharedPreferences.getInstance();
+    Preferences.instance.load(store);
+    await Preferences.instance.apply({Pref.enter:1});
+    addTearDown(() async {
+      await store.remove(Preferences.key);
+      Preferences.instance.load(store);
+    });
+    final input = InputProvider();
+    final text = TextEditingController();
+    final focus = FocusNode();
+    var sends = 0;
+    addTearDown(input.dispose);
+    addTearDown(text.dispose);
+    addTearDown(focus.dispose);
+    await _pumpComposer(tester, input: input, text: text, focus: focus,
+        onSend: () async { sends++; });
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Hello');
+    await tester.pumpAndSettle();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.pump();
+    expect(text.text, 'Hello\n');
+    expect(sends, 0);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump();
+    expect(sends, 1);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a selected feature keeps the composer ACTIVE with an empty field and no focus — nothing vanishes', (tester) async {
     tester.view.physicalSize = const Size(390, 1000);
     tester.view.devicePixelRatio = 1;

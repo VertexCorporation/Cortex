@@ -1432,6 +1432,9 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
             return;
           }
           if (ready) {
+            // The voice picker can change after the engine was initialized.
+            await _flutterTts.setSpeechRate(.5 * Preferences.instance.rate);
+            if (generation != _speechGeneration || gen != _activeGeneration) return;
             final result = await _flutterTts
                 .speak(next)
                 .timeout(Duration(seconds: 20 + next.length ~/ 8));

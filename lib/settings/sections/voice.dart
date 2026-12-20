@@ -15,10 +15,8 @@ import '../../sheet.dart';
 
 /// Lets the user choose which voice Cortex speaks with in voice mode.
 ///
-/// The list is published in Firestore rather than built into the app, so this
-/// section hides itself entirely when no voices are configured — an empty
-/// picker is worse than no picker, and the server falls back to its default
-/// either way.
+/// Keep the device rate and dictation controls available even if the
+/// network voice catalog is still loading or cannot be reached.
 class VoiceSection extends StatelessWidget {
   const VoiceSection({super.key});
 
