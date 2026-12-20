@@ -1,0 +1,25 @@
+name: Cortex verification
+on:
+  push:
+    branches: ['test/picker-lock-1103']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.47.2'
+          cache: true
+      - run: |
+          flutter pub get
+          git diff -- pubspec.lock
+          grep -nE 'ACTION_OPEN_DOCUMENT|ACTION_GET_CONTENT|takePersistableUriPermission|identifier' ~/.pub-cache/hosted/pub.dev/file_picker-11.0.3/android/src/main/kotlin/*/*/*/*/*.kt || true
+          grep -rEn 'ACTION_OPEN_DOCUMENT|ACTION_GET_CONTENT|takePersistableUriPermission|identifier' ~/.pub-cache/hosted/pub.dev/file_picker-11.0.3/android/src/main/kotlin | head -25
+      - uses: actions/upload-artifact@v4
+        with:
+          name: resolved-lock
+          path: pubspec.lock
