@@ -662,7 +662,9 @@ class SendService {
       }
 
       int aiMessageIndex = -1;
-      if (isRegenerate && regenerateAiIndex != null) {
+      // A failure before the first online send (e.g. offline) has no
+      // conversation ID yet. Create the session normally on its first retry.
+      if (isRegenerate && regenerateAiIndex != null && targetConvId != null) {
         aiMessageIndex = regenerateAiIndex;
       } else if (!flowParticipantTurn) {
         if (targetConvId == null) {
@@ -771,7 +773,7 @@ class SendService {
         _backgroundTaskService.markActive(targetConvId);
       }
 
-      _inputProvider.clearAttachments();
+      if (!isRegenerate) _inputProvider.clearAttachments();
 
       // 🚀 ASYNC AI MEMORY EXTRACTION
       if (isServerSide &&
@@ -1285,8 +1287,10 @@ class SendService {
         _handleSendError(
           e,
           isRegenerate,
-          regenerateAiIndex,
+          targetAiMessageIndex ?? regenerateAiIndex,
           localizations,
+          failedUserText: displayText,
+          failedAttachmentPaths: List<String>.of(currentAttachmentPaths),
           generationTarget: generationTarget,
           langCode: langCode,
         );
