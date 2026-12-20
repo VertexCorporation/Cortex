@@ -1,3 +1,5 @@
+import 'package:cortex/sheet.dart';
+import 'package:cortex/settings/preferences.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -48,6 +50,7 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    _tab = Pref.space.value;
     WidgetsBinding.instance.addObserver(this);
     _auth = FirebaseAuth.instance.authStateChanges().listen((user) {
       if (!mounted) return;
@@ -212,9 +215,8 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
 
   void _options(SpaceFile file) {
     final starred = _stars.contains(file.key);
-    showModalBottomSheet<void>(
+    showCortexSheet<void>(
       context: context,
-      backgroundColor: Colors.transparent,
       builder: (ctx) => _Surface(
         outlined: false,
         child: SafeArea(

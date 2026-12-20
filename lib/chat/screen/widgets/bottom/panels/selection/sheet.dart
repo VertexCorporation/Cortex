@@ -40,9 +40,8 @@ Future<bool?> showModelSelectionSheet({
       : modelService.getCachedModelsSync();
   final downloadMap = localStateProvider.downloadCompleted;
 
-  return showModalBottomSheet<bool>(
+  return showCortexSheet<bool>(
     context: context,
-    backgroundColor: Colors.transparent,
     isScrollControlled: true,
     isDismissible: true,
     enableDrag: true,

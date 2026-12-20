@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/glass.dart';
 import '../appbar/premium.dart';
 import 'package:cortex/design.dart';
@@ -6,7 +7,6 @@ import 'package:cortex/design.dart';
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import 'package:cortex/l10n/app_localizations.dart';
@@ -211,7 +211,7 @@ class _ChatEmptyStateState extends State<ChatEmptyState>
   }
 
   void _handleIconTap() {
-    HapticFeedback.lightImpact();
+    CortexHaptics.lightImpact();
 
     // 1. Play bounce animation
     _bounceController.forward(from: 0.0);

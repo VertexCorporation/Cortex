@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/login/view/login.dart
 
@@ -6,7 +7,6 @@ import 'package:cortex/l10n/app_localizations.dart';
 import 'package:cortex/theme.dart';
 import 'package:email_validator/email_validator.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import '../../shake.dart';
 
 class LoginForm extends StatefulWidget {
@@ -297,7 +297,7 @@ class _LoginFormState extends State<LoginForm> {
                 onPressed: widget.isLoading
                     ? null
                     : () {
-                        HapticFeedback.lightImpact();
+                        CortexHaptics.lightImpact();
                         _submitForm();
                       },
                 child: Text(

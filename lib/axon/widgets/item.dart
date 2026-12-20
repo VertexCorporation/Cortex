@@ -1,9 +1,9 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/axon/item.dart
 
 import 'package:cortex/theme.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../app.dart';
@@ -71,7 +71,7 @@ class AxonItem extends StatelessWidget {
           child: InkWell(
             onTap: onTap != null
                 ? () {
-                    HapticFeedback.lightImpact();
+                    CortexHaptics.lightImpact();
                     onTap!();
                   }
                 : null,

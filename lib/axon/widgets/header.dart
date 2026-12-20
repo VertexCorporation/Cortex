@@ -1,9 +1,9 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/axon/widgets/header.dart
 
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 
@@ -153,7 +153,7 @@ class AxonHeader extends StatelessWidget {
                                       height: bubbleHeight,
                                       child: InkWell(
                                         onTap: () {
-                                          HapticFeedback.lightImpact();
+                                          CortexHaptics.lightImpact();
                                           searchFocusNode.requestFocus();
                                         },
                                         borderRadius: BorderRadius.only(
@@ -203,7 +203,7 @@ class AxonHeader extends StatelessWidget {
                                               color: Colors.transparent,
                                               child: InkWell(
                                                 onTap: () {
-                                                  HapticFeedback.lightImpact();
+                                                  CortexHaptics.lightImpact();
                                                   FocusManager
                                                       .instance.primaryFocus
                                                       ?.unfocus();

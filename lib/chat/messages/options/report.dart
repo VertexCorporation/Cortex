@@ -1,3 +1,5 @@
+import 'package:cortex/glass.dart';
+import 'package:cortex/sheet.dart';
 // report.dart
 //
 // A self-contained modal dialog for users to report an AI-generated message.
@@ -49,7 +51,7 @@ class ReportDialog extends StatefulWidget {
     final restoreSystemUI = Darkener.darken(affectStatusBar: true);
 
     try {
-      await showGeneralDialog(
+      await showCortexDialog(
         context: context,
         barrierDismissible: true,
         barrierLabel: 'ReportDialog',
@@ -225,10 +227,9 @@ class _ReportDialogState extends State<ReportDialog>
     return FadeTransition(
       opacity: _fadeAnimation,
       child: Dialog(
-        backgroundColor: AppColors.background,
+        backgroundColor: CortexGlass.dialog,
         insetPadding: EdgeInsets.all(16.0 * scale),
-        shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12 * scale)),
+        shape: CortexGlass.shape,
         child: GestureDetector(
           onTap: () => FocusScope.of(context).unfocus(),
           child: ConstrainedBox(

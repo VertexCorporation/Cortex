@@ -1,7 +1,7 @@
+import 'package:cortex/settings/preferences.dart';
 // lib/funds/routing.dart
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import 'package:cortex/funds/funds.dart';
@@ -34,7 +34,7 @@ void openNextSubscriptionStep(BuildContext context) {
   final userProvider = context.read<UserProvider>();
 
   if (userProvider.isAnonymous) {
-    HapticFeedback.lightImpact();
+    CortexHaptics.lightImpact();
     FocusScope.of(context).unfocus();
     navigateToScreen(
         const UpgradeAccountScreen(), direction: const Offset(0, 1));
@@ -45,7 +45,7 @@ void openNextSubscriptionStep(BuildContext context) {
       nextSubscriptionPlanType(userProvider.subscription.effectiveTier);
   if (nextPlanType == null) return;
 
-  HapticFeedback.lightImpact();
+  CortexHaptics.lightImpact();
   FocusScope.of(context).unfocus();
   navigateToScreen(
     FundsScreen(initialPlanType: nextPlanType),

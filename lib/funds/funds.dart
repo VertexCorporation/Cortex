@@ -1,3 +1,5 @@
+import 'package:cortex/sheet.dart';
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // funds.dart
 
@@ -11,7 +13,6 @@ import 'package:cortex/funds/skeleton.dart';
 import 'package:cortex/funds/widgets/subscriptions.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:cortex/l10n/app_localizations.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
@@ -594,7 +595,7 @@ class _FundsScreenViewState extends State<FundsScreenView> {
     final backend = Provider.of<FundsBackend>(context, listen: false);
 
     if (_uiSubscription.isTestEntitlement && _uiSubscription.isActive) {
-      HapticFeedback.lightImpact();
+      CortexHaptics.lightImpact();
       backend.revokeTestSubscription();
       return;
     }
@@ -622,9 +623,8 @@ class _FundsScreenViewState extends State<FundsScreenView> {
       }
     }
 
-    await showModalBottomSheet<void>(
+    await showCortexSheet<void>(
       context: context,
-      backgroundColor: Colors.transparent,
       isScrollControlled: true,
       useSafeArea: true,
       builder: (sheetContext) {
@@ -775,7 +775,7 @@ class _FundsScreenViewState extends State<FundsScreenView> {
                             borderRadius: BorderRadius.circular(12.0)),
                       ),
                       onPressed: () async {
-                        HapticFeedback.lightImpact();
+                        CortexHaptics.lightImpact();
                         final backend =
                             Provider.of<FundsBackend>(context, listen: false);
                         final notificationService =
@@ -896,7 +896,7 @@ class _FundsScreenViewState extends State<FundsScreenView> {
                               (_isEmulator && !backend.isTestPurchaseAvailable))
                           ? null
                           : () {
-                              HapticFeedback.lightImpact();
+                              CortexHaptics.lightImpact();
                               _onPrimaryButtonPressed();
                             },
                       style: ElevatedButton.styleFrom(
@@ -994,7 +994,7 @@ class _FundsScreenViewState extends State<FundsScreenView> {
                     onPressed: backend.isPurchasePending
                         ? null
                         : () async {
-                            HapticFeedback.lightImpact();
+                            CortexHaptics.lightImpact();
                             await backend.restorePurchases();
                           },
                     child: Text(
@@ -1009,7 +1009,7 @@ class _FundsScreenViewState extends State<FundsScreenView> {
                   SizedBox(height: screenHeight * 0.002),
                   TextButton(
                     onPressed: () {
-                      HapticFeedback.lightImpact();
+                      CortexHaptics.lightImpact();
                       _showTermsAndConditions();
                     },
                     style: TextButton.styleFrom(
@@ -1283,7 +1283,7 @@ class _TestPurchaseSheetState extends State<TestPurchaseSheet> {
 
   Future<void> _confirm() async {
     if (_isSubmitting) return;
-    HapticFeedback.lightImpact();
+    CortexHaptics.lightImpact();
     setState(() => _isSubmitting = true);
     await widget.onConfirmed();
     if (!mounted) return;
@@ -1306,7 +1306,7 @@ class _TestPurchaseSheetState extends State<TestPurchaseSheet> {
 
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: Colors.transparent,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24.0)),
       ),
       padding: EdgeInsets.fromLTRB(

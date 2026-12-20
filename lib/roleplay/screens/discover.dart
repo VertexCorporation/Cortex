@@ -1,3 +1,5 @@
+import 'package:cortex/sheet.dart';
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/roleplay/screens/discover_screen.dart
 //
@@ -6,7 +8,6 @@ import 'package:cortex/design.dart';
 import 'package:cortex/roleplay/screens/character.dart';
 import 'package:cortex/roleplay/screens/roleplay.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../theme.dart';
@@ -439,7 +440,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   }
 
   void _openCharacter(RoleplayCharacter character) {
-    HapticFeedback.lightImpact();
+    CortexHaptics.lightImpact();
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => RoleplayChatScreen(character: character),
@@ -448,7 +449,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   }
 
   void _openCreateCharacter() {
-    HapticFeedback.lightImpact();
+    CortexHaptics.lightImpact();
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => const CreateCharacterScreen(),
@@ -457,11 +458,10 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   }
 
   void _openMyBots() {
-    HapticFeedback.lightImpact();
-    showModalBottomSheet(
+    CortexHaptics.lightImpact();
+    showCortexSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (_) => const _MyBotsSheet(),
     );
   }
@@ -647,7 +647,7 @@ class _MyBotsSheet extends StatelessWidget {
     return Container(
       height: MediaQuery.sizeOf(context).height * 0.7,
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: Colors.transparent,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: Column(

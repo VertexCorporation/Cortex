@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 // lib/chat/services/send.dart
 
 import 'dart:async';
@@ -1930,7 +1931,9 @@ class SendService {
               ' memory item(s) withheld.');
         }
         final delegatedInstruction =
-            [safeCustomInstruction, flowInstruction]
+            [safeCustomInstruction,
+              PromptFirewall.sanitizeCustomInstruction(Preferences.instance.instruction),
+              flowInstruction]
                 .whereType<String>()
                 .where((value) => value.trim().isNotEmpty)
                 .join('\n\n');

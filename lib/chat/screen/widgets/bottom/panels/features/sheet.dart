@@ -32,9 +32,8 @@ Future<void> showFeaturesSheet({
 }) async {
   FocusScope.of(context).unfocus();
 
-  await showModalBottomSheet<void>(
+  await showCortexSheet<void>(
     context: context,
-    backgroundColor: Colors.transparent,
     isScrollControlled: true,
     useSafeArea: true,
     constraints: BoxConstraints(

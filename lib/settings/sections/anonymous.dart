@@ -1,9 +1,9 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/settings/sections/anonymous.dart
 
 import 'package:cortex/navigation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../app.dart';
 import '../../login/upgrade.dart';
@@ -76,7 +76,7 @@ class AnonymousUpgradePanel extends StatelessWidget {
                 width: double.infinity,
                 child: ElevatedButton(
                   onPressed: () {
-                    HapticFeedback.lightImpact();
+                    CortexHaptics.lightImpact();
                     _openUpgradeScreen(context);
                   },
                   style: ElevatedButton.styleFrom(

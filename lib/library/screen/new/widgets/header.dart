@@ -1,3 +1,6 @@
+import 'package:cortex/glass.dart';
+import 'package:cortex/sheet.dart';
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/screens/models/screen/new/widgets/header.dart
 
@@ -33,7 +36,7 @@ class CreationProfileHeader extends StatelessWidget {
     final localizations = AppLocalizations.of(context)!;
     final restoreNavBar = Darkener.darken();
 
-    final bool? confirmed = await showGeneralDialog<bool>(
+    final bool? confirmed = await showCortexDialog<bool>(
       context: context,
       barrierDismissible: true,
       barrierLabel: 'RemovePhoto',
@@ -164,11 +167,9 @@ class CreationProfileHeader extends StatelessWidget {
           width: MediaQuery.of(ctx).size.width >= 600
               ? 500
               : MediaQuery.of(ctx).size.width * 0.8,
-          decoration: BoxDecoration(
-              color: AppColors.secondaryColor,
-              borderRadius: BorderRadius.circular(10)),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(10),
+          decoration: CortexGlass.decoration,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(26),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -230,7 +231,7 @@ class CreationProfileHeader extends StatelessWidget {
           splashColor: color.withValues(alpha: 0.1),
           highlightColor: color.withValues(alpha: 0.1),
           onTap: () {
-            HapticFeedback.lightImpact();
+            CortexHaptics.lightImpact();
             onPressed();
           },
           child: Container(
@@ -263,7 +264,7 @@ class _AvatarPicker extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
-        HapticFeedback.lightImpact();
+        CortexHaptics.lightImpact();
         onPickImage();
       },
       child: SizedBox(
@@ -287,7 +288,7 @@ class _AvatarPicker extends StatelessWidget {
               left: 4,
               child: GestureDetector(
                 onTap: () {
-                  HapticFeedback.lightImpact();
+                  CortexHaptics.lightImpact();
                   image == null ? onPickImage() : onRemoveImage();
                 },
                 child: AnimatedContainer(

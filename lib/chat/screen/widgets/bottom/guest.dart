@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 import 'package:cortex/app.dart';
 import 'package:cortex/l10n/app_localizations.dart';
@@ -6,7 +7,6 @@ import 'package:cortex/login/upgrade.dart';
 import 'package:cortex/navigation.dart';
 import 'package:cortex/theme.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 
 import 'package:cortex/sheet.dart';
@@ -14,9 +14,8 @@ import 'package:cortex/sheet.dart';
 void showGuestLimitSheet(BuildContext context, AppLocalizations localizations) {
   FocusScope.of(context).unfocus();
 
-  showModalBottomSheet<void>(
+  showCortexSheet<void>(
     context: context,
-    backgroundColor: Colors.transparent,
     isScrollControlled: true,
     isDismissible: true,
     enableDrag: true,
@@ -106,7 +105,7 @@ class _GuestLimitSheetContentState extends State<_GuestLimitSheetContent>
     final bool isDisabled = _controller.isLoading;
 
     return Material(
-      color: AppColors.background,
+      color: Colors.transparent,
       borderRadius: BorderRadius.vertical(top: Radius.circular(topRadius)),
       clipBehavior: Clip.antiAlias,
       child: Padding(
@@ -172,7 +171,7 @@ class _GuestLimitSheetContentState extends State<_GuestLimitSheetContent>
                         child: ElevatedButton.icon(
                           style: elegantButtonStyle,
                           onPressed: () {
-                            HapticFeedback.lightImpact();
+                            CortexHaptics.lightImpact();
                             _controller.signInWithApple(context);
                           },
                           icon: Icon(Icons.apple, size: CortexDesign.icon),
@@ -193,7 +192,7 @@ class _GuestLimitSheetContentState extends State<_GuestLimitSheetContent>
                         child: ElevatedButton(
                           style: elegantButtonStyle,
                           onPressed: () {
-                            HapticFeedback.lightImpact();
+                            CortexHaptics.lightImpact();
                             _controller.signInWithGoogle(context);
                           },
                           child: Row(
@@ -228,7 +227,7 @@ class _GuestLimitSheetContentState extends State<_GuestLimitSheetContent>
                         child: ElevatedButton(
                           style: elegantButtonStyle,
                           onPressed: () {
-                            HapticFeedback.lightImpact();
+                            CortexHaptics.lightImpact();
                             Navigator.pop(context); // Close bottom sheet
                             navigateToScreen(
                               const UpgradeAccountScreen(showLoginFirst: true),

@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/library/screen/models/widgets/body.dart
 
@@ -5,7 +6,6 @@ import 'package:cortex/app.dart';
 import 'package:cortex/library/screen/models/widgets/category.dart';
 import 'package:cortex/library/screen/models/widgets/chart.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import '../../../../error.dart';
 import '../../../../fog.dart';
@@ -97,7 +97,7 @@ class ModelsBody extends StatelessWidget {
             GestureDetector(
               behavior: HitTestBehavior.translucent,
               onTap: () {
-                HapticFeedback.lightImpact();
+                CortexHaptics.lightImpact();
                 FocusScope.of(context).unfocus();
               },
               child: AnimatedSwitcher(
@@ -135,7 +135,7 @@ class ModelsBody extends StatelessWidget {
       right: horizontalMargin,
       child: GestureDetector(
         onTap: () {
-          HapticFeedback.lightImpact();
+          CortexHaptics.lightImpact();
           onDismissWarningPanel();
         },
         child: Material(

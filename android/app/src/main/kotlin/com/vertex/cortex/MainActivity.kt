@@ -33,6 +33,28 @@ class MainActivity : FlutterFragmentActivity() {
         }
     }
 
+    private var maskPreview = false
+    private var addedSecureFlag = false
+
+    override fun onPause() {
+        if (maskPreview && Build.VERSION.SDK_INT < 33) {
+            val flag = android.view.WindowManager.LayoutParams.FLAG_SECURE
+            if ((window.attributes.flags and flag) == 0) {
+                window.addFlags(flag)
+                addedSecureFlag = true
+            }
+        }
+        super.onPause()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (addedSecureFlag) {
+            window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+            addedSecureFlag = false
+        }
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
@@ -115,6 +137,22 @@ class MainActivity : FlutterFragmentActivity() {
         super.configureFlutterEngine(flutterEngine)
 
         val messenger = flutterEngine.dartExecutor.binaryMessenger
+        MethodChannel(messenger, "com.vertex.cortex/preferences")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "maskPreview" -> {
+                        maskPreview = call.arguments == true
+                        if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(!maskPreview)
+                        result.success(null)
+                    }
+                    "wifi" -> {
+                        val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
+                        val caps = cm.getNetworkCapabilities(cm.activeNetwork)
+                        result.success(caps?.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) == true)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
         SpaceDocuments.register(applicationContext, messenger)
 
         widgetChannel = MethodChannel(messenger, "com.vertex.cortex/widget")

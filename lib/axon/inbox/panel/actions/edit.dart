@@ -1,7 +1,9 @@
+import 'package:cortex/glass.dart';
+import 'package:cortex/sheet.dart';
+import 'package:cortex/settings/preferences.dart';
 // lib/axon/inbox/widgets/tiles/actions/edit.dart
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:cortex/l10n/app_localizations.dart';
 import '../../../../app.dart';
 import '../../../../darkener.dart';
@@ -38,14 +40,14 @@ Future<String?> showEditTitleDialog({
 
     if (!canSave) return;
 
-    HapticFeedback.lightImpact();
+    CortexHaptics.lightImpact();
     newTitle = text;
     Navigator.of(navigatorContext).pop();
   }
 
   // 2. Show the dialog with a polished transition.
   try {
-    await showGeneralDialog(
+    await showCortexDialog(
       context: context,
       barrierDismissible: true,
       barrierLabel: "EditConversationTitle",
@@ -78,11 +80,9 @@ Future<String?> showEditTitleDialog({
                     color: Colors.transparent,
                     child: Container(
                       width: isTablet ? 400 : screenWidth * 0.8,
-                      decoration: BoxDecoration(
-                          color: AppColors.secondaryColor,
-                          borderRadius: BorderRadius.circular(10)),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(10),
+                      decoration: CortexGlass.decoration,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(26),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -159,7 +159,7 @@ Future<String?> showEditTitleDialog({
                                       color: Colors.transparent,
                                       child: InkWell(
                                         onTap: () {
-                                          HapticFeedback.lightImpact();
+                                          CortexHaptics.lightImpact();
                                           Navigator.of(ctx).pop();
                                         },
                                         splashColor: AppColors.senaryColor

@@ -1,6 +1,6 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/glass.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 enum FeatureLayout { action, attachment, generation }
@@ -63,7 +63,7 @@ class FeaturesSheetButton extends StatelessWidget {
             child: InkWell(
               borderRadius: radius,
               onTap: isDisabled ? null : () {
-                HapticFeedback.selectionClick();
+                CortexHaptics.selectionClick();
                 onTap?.call();
               },
               child: ConstrainedBox(

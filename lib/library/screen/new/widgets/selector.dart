@@ -1,10 +1,10 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/screens/models/screen/new/widgets/selector.dart
 
 import 'dart:io';
 import 'package:cortex/app.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:provider/provider.dart';
 import '../../../../../l10n/app_localizations.dart';
@@ -259,7 +259,7 @@ class _BaseModelSelectorState extends State<BaseModelSelector> {
         color: Colors.transparent,
         child: InkWell(
           onTap: () {
-            HapticFeedback.lightImpact();
+            CortexHaptics.lightImpact();
             final userProvider = context.read<UserProvider>();
             if (modelId != 'cortex/auto' &&
                 !userProvider.subscription.isActive) {

@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/login/view/register.dart
 
@@ -6,7 +7,6 @@ import 'package:cortex/l10n/app_localizations.dart';
 import 'package:cortex/theme.dart';
 import 'package:email_validator/email_validator.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import '../../shake.dart';
 
 class RegisterForm extends StatefulWidget {
@@ -315,7 +315,7 @@ class _RegisterFormState extends State<RegisterForm> {
                         color: AppColors.quinaryColor.withValues(alpha: 0.3)),
                   ),
                   onPressed: () {
-                    HapticFeedback.lightImpact();
+                    CortexHaptics.lightImpact();
                     _submitForm();
                   },
                   child: Text(l10n.signUp,

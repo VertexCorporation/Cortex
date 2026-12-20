@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -314,7 +315,8 @@ class AppColors {
 
   static Color get quaternaryColor => _cachedColors.quaternaryColor;
 
-  static Color get quinaryColor => _cachedColors.quinaryColor;
+  static Color get quinaryColor => Pref.contrast.enabled
+      ? _contrastInk.withValues(alpha: .91) : _cachedColors.quinaryColor;
 
   static Color get senaryColor => _cachedColors.senaryColor;
 
@@ -322,7 +324,14 @@ class AppColors {
 
   static Color get background => _cachedColors.background;
 
-  static Color get border => _cachedColors.border;
+  static Color get border => Pref.contrast.enabled
+      ? Color.alphaBlend(_contrastInk.withValues(alpha: .42), background)
+      : _cachedColors.border;
+  static Color get _contrastInk =>
+      background.computeLuminance() < .45 ? Colors.white : Colors.black;
+  static Color get action => Preferences.accent(
+      background.computeLuminance() < .45 ? const Color(0xfff9f9f9) : const Color(0xff0a0a0a),
+      Pref.accent.value, background.computeLuminance() < .45);
 
   // Accent color reserved for premium/subscription highlights.
   static Color get premium => _cachedColors.premium;

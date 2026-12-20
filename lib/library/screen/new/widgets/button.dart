@@ -1,8 +1,8 @@
+import 'package:cortex/settings/preferences.dart';
 // lib/screens/models/screen/new/widgets/button.dart
 
 import 'package:flutter/material.dart';
 import 'package:cortex/app.dart';
-import 'package:flutter/services.dart';
 
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../../theme.dart';
@@ -64,7 +64,7 @@ class CreationSaveButton extends StatelessWidget {
             child: ElevatedButton(
               onPressed: isEnabled
                   ? () {
-                      HapticFeedback.lightImpact();
+                      CortexHaptics.lightImpact();
                       onPressed();
                     }
                   : null,

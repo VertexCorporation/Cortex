@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 import 'package:cortex/app.dart';
 
@@ -66,7 +67,7 @@ class _ToolCircleButton extends StatelessWidget {
           child: InkWell(
             customBorder: const CircleBorder(),
             onTap: () {
-              HapticFeedback.lightImpact();
+              CortexHaptics.lightImpact();
               onTap?.call();
             },
             child: Center(child: child),
@@ -251,6 +252,7 @@ class ActionButtonWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    PreferenceScope.watch(context);
     final bool isConnected = context.watch<InternetProvider>().isConnected;
     final speechService = context.watch<SpeechService>();
     final inputProvider = context.watch<InputProvider>();
@@ -358,7 +360,7 @@ class ActionButtonWidget extends StatelessWidget {
   Widget _buildVoiceExitButton(BuildContext context, double size) {
     return GestureDetector(
       onTap: () {
-        HapticFeedback.lightImpact();
+        CortexHaptics.lightImpact();
         VoiceInteractionSounds.leavingVoice();
         context.read<VoiceService>().stopSession();
         final input = context.read<InputProvider>();
@@ -391,7 +393,7 @@ class ActionButtonWidget extends StatelessWidget {
   Widget _buildStopButton(double size) {
     return GestureDetector(
       onTap: () {
-        HapticFeedback.lightImpact();
+        CortexHaptics.lightImpact();
         onStop();
       },
       child: Container(
@@ -418,7 +420,7 @@ class ActionButtonWidget extends StatelessWidget {
   }
 
   Widget _buildSendButton(double size, bool enabled, bool isConnected) {
-    final backgroundColor = AppColors.primaryColor.inverted;
+    final backgroundColor = AppColors.action;
     final iconColor = AppColors.primaryColor.withValues(
       alpha: enabled ? 1 : 0.45,
     );
@@ -426,7 +428,7 @@ class ActionButtonWidget extends StatelessWidget {
     return GestureDetector(
       onTap: enabled
           ? () async {
-              HapticFeedback.lightImpact();
+              CortexHaptics.lightImpact();
               onSend();
             }
           : null,
@@ -435,7 +437,7 @@ class ActionButtonWidget extends StatelessWidget {
         height: size,
         decoration: BoxDecoration(
           color: backgroundColor,
-          border: Border.all(color: AppColors.primaryColor.inverted),
+          border: Border.all(color: AppColors.action),
           shape: BoxShape.circle,
         ),
         child: Padding(
@@ -459,10 +461,10 @@ class ActionButtonWidget extends StatelessWidget {
     return GestureDetector(
       onTap: !isEnabled
           ? () {
-              HapticFeedback.heavyImpact();
+              CortexHaptics.heavyImpact();
             }
           : () async {
-              HapticFeedback.lightImpact();
+              CortexHaptics.lightImpact();
 
               // Voice Mode takes the screen — kill the keyboard
               // SYNCHRONOUSLY, before any async session work runs: the
@@ -668,6 +670,7 @@ class _AddPhotoButtonState extends State<AddPhotoButton> {
 
   @override
   Widget build(BuildContext context) {
+    PreferenceScope.watch(context);
     final inputProvider = context.watch<InputProvider>();
     final screenWidth = MediaQuery.sizeOf(context).width;
 
@@ -693,13 +696,13 @@ class _AddPhotoButtonState extends State<AddPhotoButton> {
         : widget.bubbleProgress.clamp(0.0, 1.0);
     final bool visualActive = flowStage ? flowOn : isFeatureActive;
     final Color rawBackgroundColor = visualActive
-        ? AppColors.primaryColor.inverted
+        ? AppColors.action
         : AppColors.background;
     final Color backgroundColor = rawBackgroundColor.withValues(
       alpha: rawBackgroundColor.a * progress,
     );
     final Color rawBorderColor = visualActive
-        ? AppColors.primaryColor.inverted
+        ? AppColors.action
         : AppColors.border;
     final Color borderColor = rawBorderColor.withValues(
       alpha: rawBorderColor.a * progress,
@@ -721,11 +724,11 @@ class _AddPhotoButtonState extends State<AddPhotoButton> {
     final Widget bubble = GestureDetector(
       onTap: !flowStage && (buttonDisabled || widget.isPhotoLoading)
           ? () {
-              HapticFeedback.heavyImpact();
+              CortexHaptics.heavyImpact();
             }
           : flowStage
           ? () async {
-              HapticFeedback.lightImpact();
+              CortexHaptics.lightImpact();
               final user = context.read<UserProvider?>();
               if (!flowOn && voiceAllowanceExhausted(voiceService, user)) {
                 // Tier-correct routing (Free → Plus, Plus → Pro, Pro →
@@ -747,7 +750,7 @@ class _AddPhotoButtonState extends State<AddPhotoButton> {
               }
             }
           : () async {
-              HapticFeedback.lightImpact();
+              CortexHaptics.lightImpact();
               if (mounted) setState(() => _isOpened = true);
               await showFeaturesSheet(
                 context: context,
@@ -872,7 +875,7 @@ class ModelSelectButton extends StatelessWidget {
             child: InkWell(
               borderRadius: BorderRadius.circular(borderRadius),
               onTap: () {
-                HapticFeedback.lightImpact();
+                CortexHaptics.lightImpact();
 
                 // Eagerly read from context before opening the sheet (and before it closes)
                 final modelService = context.read<ModelService>();

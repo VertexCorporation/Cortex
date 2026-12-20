@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/library/screen/model/widgets/sections.dart
 
@@ -5,7 +6,6 @@ import 'dart:io';
 import 'package:cortex/app.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -133,7 +133,7 @@ class DescriptionSection extends StatelessWidget {
               if (isOverflowing)
                 InkWell(
                   onTap: () {
-                    HapticFeedback.lightImpact();
+                    CortexHaptics.lightImpact();
                     provider.toggleDescriptionExpanded();
                   },
                   borderRadius: BorderRadius.circular(100),
@@ -363,7 +363,7 @@ class _BaseModelSelectionSectionState extends State<BaseModelSelectionSection> {
             borderRadius: BorderRadius.circular(screenWidth * 0.03),
             child: InkWell(
               onTap: () {
-                HapticFeedback.lightImpact();
+                CortexHaptics.lightImpact();
                 widget.provider.toggleBaseModelPanelExpanded();
               },
               borderRadius: BorderRadius.circular(screenWidth * 0.03),
@@ -536,7 +536,7 @@ class _BaseModelSelectionSectionState extends State<BaseModelSelectionSection> {
             color: Colors.transparent,
             child: InkWell(
               onTap: () {
-                HapticFeedback.lightImpact();
+                CortexHaptics.lightImpact();
                 final userProvider = context.read<UserProvider>();
                 if (variantId != 'cortex/auto' &&
                     !userProvider.subscription.isActive) {

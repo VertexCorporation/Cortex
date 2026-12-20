@@ -1,3 +1,4 @@
+import Network
 import AVFoundation
 import UIKit
 import Flutter
@@ -5,6 +6,28 @@ import flutter_downloader
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
+    private var maskPreview = false
+    private let networkMonitor = NWPathMonitor()
+    private var covers: [UIView] = []
+
+    @objc private func hidePreview() {
+        guard maskPreview, covers.isEmpty else { return }
+        let windows = UIApplication.shared.connectedScenes
+            .compactMap { $0 as? UIWindowScene }.flatMap { $0.windows }
+        for window in windows where !window.isHidden && window.windowLevel == .normal {
+            let cover = UIView(frame: window.bounds)
+            cover.backgroundColor = .systemBackground
+            cover.autoresizingMask = [.flexibleHeight, .flexibleWidth]
+            window.addSubview(cover)
+            covers.append(cover)
+        }
+    }
+
+    @objc private func restorePreview() {
+        covers.forEach { $0.removeFromSuperview() }
+        covers.removeAll()
+    }
+
     private var previousVoiceAudioConfiguration: (
         category: AVAudioSession.Category,
         mode: AVAudioSession.Mode,
@@ -15,6 +38,12 @@ import flutter_downloader
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
+        networkMonitor.start(queue: DispatchQueue(label: "cortex.wifi"))
+        let center = NotificationCenter.default
+        center.addObserver(self, selector: #selector(hidePreview),
+            name: UIApplication.willResignActiveNotification, object: nil)
+        center.addObserver(self, selector: #selector(restorePreview),
+            name: UIApplication.didBecomeActiveNotification, object: nil)
         FlutterDownloaderPlugin.setPluginRegistrantCallback(registerPlugins)
         return super.application(application, didFinishLaunchingWithOptions: launchOptions)
     }
@@ -24,6 +53,21 @@ import flutter_downloader
         GeneratedPluginRegistrant.register(with: registry)
         LlamaService.register(with: registry.registrar(forPlugin: "LlamaService")!)
         let messenger = engineBridge.applicationRegistrar.messenger()
+
+        let preferences = FlutterMethodChannel(name: "com.vertex.cortex/preferences", binaryMessenger: messenger)
+        preferences.setMethodCallHandler { [weak self] call, result in
+            guard let self = self else { result(FlutterMethodNotImplemented); return }
+            switch call.method {
+            case "wifi":
+                let path = self.networkMonitor.currentPath
+                result(path.status == .satisfied && path.usesInterfaceType(.wifi))
+            case "maskPreview":
+                self.maskPreview = call.arguments as? Bool ?? false
+                if !self.maskPreview { self.restorePreview() }
+                result(nil)
+            default: result(FlutterMethodNotImplemented)
+            }
+        }
 
         // MEMORY CHANNEL
         let memoryChannel = FlutterMethodChannel(name: "com.vertex.cortex/memory",

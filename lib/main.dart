@@ -1,4 +1,5 @@
-﻿// main.dart
+﻿import 'package:cortex/settings/preferences.dart';
+// main.dart
 //
 // Entry point and global bootstrapping for Cortex.
 // - Initializes Firebase, Crashlytics, messaging, time zones, and orientation.
@@ -230,6 +231,8 @@ class AppBootstrap {
       }
     }
     final SharedPreferences activePrefs = prefs!;
+    Preferences.instance.load(activePrefs);
+    await Preferences.instance.syncPreview();
 
     // 2. Wire Crashlytics.
     FlutterError.onError = (FlutterErrorDetails details) {

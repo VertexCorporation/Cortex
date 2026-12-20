@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/roleplay/screens/character_profile_screen.dart
 //
@@ -5,7 +6,6 @@ import 'package:cortex/design.dart';
 
 import 'package:cortex/roleplay/screens/roleplay.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import 'package:cortex/app.dart';
 import '../../theme.dart';
@@ -387,7 +387,7 @@ class _CharacterProfileScreenState extends State<CharacterProfileScreen> {
       ),
       child: GestureDetector(
         onTap: () {
-          HapticFeedback.mediumImpact();
+          CortexHaptics.mediumImpact();
           Navigator.pushReplacement(
             context,
             MaterialPageRoute(

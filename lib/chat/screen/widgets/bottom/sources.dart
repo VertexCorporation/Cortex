@@ -1,3 +1,4 @@
+import 'package:cortex/sheet.dart';
 import 'package:cortex/design.dart';
 import "package:cortex/app.dart";
 import 'package:flutter/material.dart';
@@ -72,17 +73,16 @@ class WebSearchSourcesWidget extends StatelessWidget {
 
     final ScrollController scrollController = ScrollController();
 
-    showModalBottomSheet(
+    showCortexSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (BuildContext context) {
         return Container(
           constraints: BoxConstraints(
             maxHeight: MediaQuery.of(context).size.height * 0.8,
           ),
           decoration: BoxDecoration(
-            color: AppColors.background,
+            color: Colors.transparent,
             borderRadius:
                 BorderRadius.vertical(top: Radius.circular(24 * scale)),
           ),

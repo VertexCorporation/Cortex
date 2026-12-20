@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // cards.dart
 
@@ -6,7 +7,6 @@ import 'dart:io';
 import 'package:cortex/app.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart'; // Added import
 import 'package:flutter_svg/svg.dart';
 import 'package:path/path.dart' as path;
@@ -145,7 +145,7 @@ class _ModelTileState extends State<ModelTile> {
               duration: const Duration(milliseconds: 200)),
           (instance) => instance.onLongPress = canLongPress
               ? () {
-                  HapticFeedback.lightImpact();
+                  CortexHaptics.lightImpact();
                   widget.onRemoveRequested();
                 }
               : null,
@@ -218,7 +218,7 @@ class _ModelTileState extends State<ModelTile> {
         height: h,
         child: ElevatedButton(
           onPressed: () {
-            HapticFeedback.lightImpact();
+            CortexHaptics.lightImpact();
             widget.onResumeDownload();
           },
           style: ElevatedButton.styleFrom(
@@ -239,7 +239,7 @@ class _ModelTileState extends State<ModelTile> {
     if (showChatButton) {
       Widget chatBtn = ElevatedButton(
         onPressed: () {
-          HapticFeedback.lightImpact();
+          CortexHaptics.lightImpact();
           // Check Premium Access
           final isOnlineOrRP =
               widget.model.isServerSide || widget.model.category == 'roleplay';
@@ -303,7 +303,7 @@ class _ModelTileState extends State<ModelTile> {
       child: ElevatedButton(
         onPressed: isButtonEnabled
             ? () {
-                HapticFeedback.lightImpact();
+                CortexHaptics.lightImpact();
                 widget.onDownloadPressed();
               }
             : null,
@@ -419,7 +419,7 @@ class _ModelTileState extends State<ModelTile> {
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () {
-        HapticFeedback.lightImpact();
+        CortexHaptics.lightImpact();
         widget.onTileTap();
       },
       child: AnimatedContainer(

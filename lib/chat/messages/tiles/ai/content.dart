@@ -167,8 +167,10 @@ class _AiBodyContent extends StatelessWidget {
   }
 
   Widget _buildContent(BuildContext context, double s, String text) {
+    PreferenceScope.watch(context);
+    s *= Preferences.instance.font;
     final baseStyle = TextStyle(
-        fontSize: 17 * s, height: 1.38, color: AppColors.primaryColor.inverted);
+        fontSize: 17 * s, height: Preferences.instance.leading, color: AppColors.primaryColor.inverted);
     // Parsing runs only when the visible source changes. Fade-only ticks are
     // listened to by the glyph painter and never rebuild this tree.
     final spans = _getParsedSpans(context, text, s);
@@ -187,7 +189,7 @@ class _AiBodyContent extends StatelessWidget {
     if (text.isEmpty) return [];
     final colorKey = AppColors.primaryColor.inverted.toARGB32();
     final citationKey = message.webSearchSources.toString();
-    final cacheKey = '$text:${reveal.visualComplete}:$citationKey:$s:$colorKey';
+    final cacheKey = '$text:${reveal.visualComplete}:$citationKey:$s:$colorKey:${Pref.leading.value}:${Pref.wrap.value}';
     if (parseCache.containsKey(cacheKey)) return parseCache[cacheKey]!;
 
     final spans = parseText(context, text,

@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 // lib/chat/services/tts.dart
 //
 // Text-to-Speech service for reading messages aloud.
@@ -272,6 +273,7 @@ class TtsService with ChangeNotifier {
     if (await _speakRemote(textChunk)) return;
 
     _engine = _TtsEngine.device;
+    await _flutterTts.setSpeechRate(.5 * Preferences.instance.rate);
     await _flutterTts.speak(textChunk);
   }
 

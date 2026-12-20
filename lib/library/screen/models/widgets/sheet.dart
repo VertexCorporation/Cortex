@@ -1,7 +1,7 @@
+import 'package:cortex/settings/preferences.dart';
 // lib/library/screen/models/widgets/premium_bottom_sheet.dart
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../theme.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -12,10 +12,9 @@ import 'dart:async';
 import 'package:cortex/sheet.dart';
 
 void showPremiumBottomSheet(BuildContext context) {
-  HapticFeedback.lightImpact();
-  showModalBottomSheet<void>(
+  CortexHaptics.lightImpact();
+  showCortexSheet<void>(
     context: context,
-    backgroundColor: Colors.transparent,
     isScrollControlled: true,
     isDismissible: true,
     enableDrag: true,
@@ -152,7 +151,7 @@ class _PremiumBottomSheetContentState extends State<PremiumBottomSheetContent>
 
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: Colors.transparent,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28.0)),
         border: Border.all(
           color: theme == 'light'
@@ -297,7 +296,7 @@ class _PremiumBottomSheetContentState extends State<PremiumBottomSheetContent>
                   color: Colors.transparent,
                   child: InkWell(
                     onTap: () {
-                      HapticFeedback.mediumImpact();
+                      CortexHaptics.mediumImpact();
                       Navigator.pop(context);
                       final target = const FundsScreen();
                       navigateToScreen(target,
@@ -390,7 +389,7 @@ class _PremiumBottomSheetContentState extends State<PremiumBottomSheetContent>
               end: 1.0,
               child: TextButton(
                 onPressed: () {
-                  HapticFeedback.lightImpact();
+                  CortexHaptics.lightImpact();
                   Navigator.pop(context);
                 },
                 child: Text(

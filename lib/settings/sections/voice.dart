@@ -1,8 +1,8 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/settings/sections/voice.dart
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../app.dart';
@@ -10,14 +10,13 @@ import '../../chat/services/tts_remote.dart';
 import '../../chat/services/voice_catalog.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme.dart';
-import '../widgets/grouped_button.dart';
+import '../widgets/panel.dart';
+import '../../sheet.dart';
 
 /// Lets the user choose which voice Cortex speaks with in voice mode.
 ///
-/// The list is published in Firestore rather than built into the app, so this
-/// section hides itself entirely when no voices are configured — an empty
-/// picker is worse than no picker, and the server falls back to its default
-/// either way.
+/// Keep the device rate and dictation controls available even if the
+/// network voice catalog is still loading or cannot be reached.
 class VoiceSection extends StatelessWidget {
   const VoiceSection({super.key});
 
@@ -27,64 +26,30 @@ class VoiceSection extends StatelessWidget {
     final catalog = context.watch<VoiceCatalogProvider>();
     final localizations = AppLocalizations.of(context)!;
 
-    if (catalog.voices.isEmpty) return const SizedBox.shrink();
-
-    final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
-
-    final selected = catalog.selectedVoice;
-    final currentName = selected?.name ?? localizations.voiceDefaultOption;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          localizations.voiceSelection,
-          style: TextStyle(
-            color: AppColors.primaryColor.inverted,
-            fontSize: screenWidth * 0.05,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        SizedBox(height: screenHeight * 0.01),
-        Text(
-          localizations.voiceSelectionDescription,
-          style: TextStyle(
-            color: AppColors.quinaryColor,
-            fontSize: screenWidth * 0.035,
-          ),
-        ),
-        SizedBox(height: screenHeight * 0.02),
-        SettingsGroupedRow(
-          position: SettingsRowPosition.standalone,
-          scale: (screenWidth / 375).clamp(0.85, 1.25),
-          onTap: () {
-            HapticFeedback.lightImpact();
-            _showVoiceSelectionDialog(context);
+    final currentName =
+        catalog.selectedVoice?.name ?? localizations.voiceDefaultOption;
+    return SettingRow(
+      localizations.prefVoice,
+      () => openPreferences(
+        context,
+        PreferencePage.voice,
+        localizations.prefVoice,
+        first: Builder(
+          builder: (ctx) {
+            final voices = ctx.watch<VoiceCatalogProvider>();
+            if (voices.voices.isEmpty) return const SizedBox.shrink();
+            return SettingRow(
+              localizations.voiceSelection,
+              () => _showVoiceSelectionDialog(ctx),
+              value:
+                  voices.selectedVoice?.name ??
+                  localizations.voiceDefaultOption,
+            );
           },
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(
-                  currentName,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: AppColors.primaryColor.inverted,
-                    fontSize: screenWidth * 0.041,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
-              Icon(
-                Icons.arrow_forward_ios,
-                color: AppColors.primaryColor.inverted,
-                size: CortexDesign.iconSize(screenWidth, tier: 1),
-              ),
-            ],
-          ),
         ),
-      ],
+      ),
+      icon: Icons.graphic_eq_rounded,
+      value: currentName,
     );
   }
 
@@ -92,12 +57,11 @@ class VoiceSection extends StatelessWidget {
     final catalog = context.read<VoiceCatalogProvider>();
     final localizations = AppLocalizations.of(context)!;
 
-    await showDialog<void>(
-      context: context,
-      builder: (dialogContext) => _VoiceSelectionDialog(
-        catalog: catalog,
-        localizations: localizations,
-      ),
+    await showPreferencePanel<void>(
+      context,
+      localizations.voiceSelection,
+      (dialogContext) =>
+          _VoiceSelectionDialog(catalog: catalog, localizations: localizations),
     );
   }
 }
@@ -201,139 +165,111 @@ class _VoiceSelectionDialogState extends State<_VoiceSelectionDialog> {
     final entries = _entriesFor(voices);
     final selectedId = widget.catalog.effectiveVoiceId;
 
-    return Dialog(
-      backgroundColor: AppColors.background,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14.0)),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: screenHeight * 0.7),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: screenHeight * .64),
+      child: ListView.builder(
+        shrinkWrap: true,
+        padding: EdgeInsets.only(bottom: screenHeight * 0.012),
+        itemCount: entries.length,
+        itemBuilder: (context, index) {
+          final entry = entries[index];
+
+          if (entry.isHeader) {
+            return Padding(
               padding: EdgeInsets.fromLTRB(
                 screenWidth * 0.05,
-                screenHeight * 0.025,
+                screenHeight * 0.016,
                 screenWidth * 0.05,
-                screenHeight * 0.012,
+                screenHeight * 0.006,
               ),
               child: Text(
-                widget.localizations.voiceSelection,
+                entry.header!,
                 style: TextStyle(
-                  color: AppColors.primaryColor.inverted,
-                  fontSize: screenWidth * 0.048,
+                  color: AppColors.quinaryColor,
+                  fontSize: screenWidth * 0.032,
                   fontWeight: FontWeight.w600,
+                  letterSpacing: 0.6,
                 ),
               ),
-            ),
-            Flexible(
-              child: ListView.builder(
-                shrinkWrap: true,
-                padding: EdgeInsets.only(bottom: screenHeight * 0.012),
-                itemCount: entries.length,
-                itemBuilder: (context, index) {
-                  final entry = entries[index];
+            );
+          }
 
-                  if (entry.isHeader) {
-                    return Padding(
-                      padding: EdgeInsets.fromLTRB(
-                        screenWidth * 0.05,
-                        screenHeight * 0.016,
-                        screenWidth * 0.05,
-                        screenHeight * 0.006,
-                      ),
-                      child: Text(
-                        entry.header!,
-                        style: TextStyle(
-                          color: AppColors.quinaryColor,
-                          fontSize: screenWidth * 0.032,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 0.6,
+          final voice = entry.voice!;
+          final isSelected = voice.id == selectedId;
+          final isPreviewing = _previewingId == voice.id;
+
+          return InkWell(
+            onTap: () async {
+              CortexHaptics.selectionClick();
+              await widget.catalog.select(voice.id);
+              if (context.mounted) Navigator.of(context).pop();
+            },
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: screenWidth * 0.05,
+                vertical: screenHeight * 0.015,
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          voice.name,
+                          style: TextStyle(
+                            color: AppColors.primaryColor.inverted,
+                            fontSize: screenWidth * 0.042,
+                            fontWeight: isSelected
+                                ? FontWeight.w600
+                                : FontWeight.w400,
+                          ),
                         ),
-                      ),
-                    );
-                  }
-
-                  final voice = entry.voice!;
-                  final isSelected = voice.id == selectedId;
-                  final isPreviewing = _previewingId == voice.id;
-
-                  return InkWell(
-                    onTap: () async {
-                      HapticFeedback.selectionClick();
-                      await widget.catalog.select(voice.id);
-                      if (context.mounted) Navigator.of(context).pop();
-                    },
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: screenWidth * 0.05,
-                        vertical: screenHeight * 0.015,
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  voice.name,
-                                  style: TextStyle(
-                                    color: AppColors.primaryColor.inverted,
-                                    fontSize: screenWidth * 0.042,
-                                    fontWeight: isSelected
-                                        ? FontWeight.w600
-                                        : FontWeight.w400,
-                                  ),
-                                ),
-                                if (voice.description != null) ...[
-                                  SizedBox(height: screenHeight * 0.004),
-                                  Text(
-                                    voice.description!,
-                                    style: TextStyle(
-                                      color: AppColors.quinaryColor,
-                                      fontSize: screenWidth * 0.033,
-                                    ),
-                                  ),
-                                ],
-                              ],
+                        if (voice.description != null) ...[
+                          SizedBox(height: screenHeight * 0.004),
+                          Text(
+                            voice.description!,
+                            style: TextStyle(
+                              color: AppColors.quinaryColor,
+                              fontSize: screenWidth * 0.033,
                             ),
                           ),
-                          IconButton(
-                            tooltip: widget.localizations.voicePreview,
-                            onPressed: () {
-                              HapticFeedback.lightImpact();
-                              _preview(voice.id);
-                            },
-                            icon: isPreviewing
-                                ? SizedBox(
-                                    width: screenWidth * 0.045,
-                                    height: screenWidth * 0.045,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      color: AppColors.primaryColor.inverted,
-                                    ),
-                                  )
-                                : Icon(
-                                    Icons.play_circle_outline,
-                                    color: AppColors.primaryColor.inverted,
-                                    size: CortexDesign.icon,
-                                  ),
-                          ),
-                          if (isSelected)
-                            Icon(
-                              Icons.check,
-                              color: AppColors.primaryColor.inverted,
-                              size: CortexDesign.icon,
-                            ),
                         ],
-                      ),
+                      ],
                     ),
-                  );
-                },
+                  ),
+                  IconButton(
+                    tooltip: widget.localizations.voicePreview,
+                    onPressed: () {
+                      CortexHaptics.lightImpact();
+                      _preview(voice.id);
+                    },
+                    icon: isPreviewing
+                        ? SizedBox(
+                            width: screenWidth * 0.045,
+                            height: screenWidth * 0.045,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: AppColors.primaryColor.inverted,
+                            ),
+                          )
+                        : Icon(
+                            Icons.play_circle_outline,
+                            color: AppColors.primaryColor.inverted,
+                            size: CortexDesign.icon,
+                          ),
+                  ),
+                  if (isSelected)
+                    Icon(
+                      Icons.check,
+                      color: AppColors.primaryColor.inverted,
+                      size: CortexDesign.icon,
+                    ),
+                ],
               ),
             ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }

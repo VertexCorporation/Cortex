@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/messages/options/select.dart
 
@@ -45,7 +46,7 @@ class SelectTextScreenState extends State<SelectTextScreen> {
     // If formatting is hidden visually, we also copy the stripped version.
     final textToCopy = _hideSpecialFormatting ? stripMarkup(rawText) : rawText;
 
-    Clipboard.setData(ClipboardData(text: textToCopy));
+    Clipboard.setData(ClipboardData(text: Preferences.copyText(textToCopy)));
 
     // Show a confirmation notification using the app's internal notification service.
     Provider.of<IntrovertNotificationService>(ctx, listen: false)

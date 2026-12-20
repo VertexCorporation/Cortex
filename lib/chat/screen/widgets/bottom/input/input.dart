@@ -1,3 +1,5 @@
+import 'package:cortex/settings/preferences.dart';
+import 'package:flutter/services.dart';
 import 'package:cortex/glass.dart';
 import 'package:cortex/design.dart';
 

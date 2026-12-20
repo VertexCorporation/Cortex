@@ -1,3 +1,5 @@
+import 'package:cortex/glass.dart';
+import 'package:cortex/sheet.dart';
 // lib/axon/view.dart
 
 import 'package:cortex/axon/inbox/logic/general.dart';
@@ -111,18 +113,12 @@ class _AxonState extends State<Axon> with SingleTickerProviderStateMixin {
 
     // For Desktop sizes, open Settings in a centered dialog.
     if (screenWidth >= 800) {
-      await showDialog(
+      await showCortexDialog(
         context: context,
         builder: (context) {
           return Dialog(
             backgroundColor: AppColors.background,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(24.0),
-              side: BorderSide(
-                color: AppColors.senaryColor,
-                width: 1.0,
-              ),
-            ),
+            shape: CortexGlass.shape,
             clipBehavior: Clip.antiAlias,
             child: ConstrainedBox(
               constraints: BoxConstraints(

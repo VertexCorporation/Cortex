@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 // lib/chat/screen/widgets/voice.dart
 //
 // VOICE MODE V2 — the orb experience.
@@ -41,7 +42,6 @@ import 'package:cortex/server/user.dart';
 import 'package:cortex/theme.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 /// Palette per Flow participant. The product's four model identities —
@@ -238,7 +238,7 @@ class _VoiceSessionOverlayState extends State<VoiceSessionOverlay>
   }
 
   void _toggleFullscreen() {
-    HapticFeedback.lightImpact();
+    CortexHaptics.lightImpact();
     final voice = context.read<VoiceService>();
     final user = context.read<UserProvider?>();
     if (voiceAllowanceExhausted(voice, user)) {

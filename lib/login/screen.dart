@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/login/screen.dart
 
@@ -5,7 +6,6 @@ import 'package:cortex/app.dart';
 import 'package:cortex/l10n/app_localizations.dart';
 import 'package:cortex/theme.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 
 import 'controller.dart';
@@ -191,7 +191,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
             onPressed: _controller.isLoading
                 ? null
                 : () {
-                    HapticFeedback.lightImpact();
+                    CortexHaptics.lightImpact();
                     _controller.submitAnonymousLogin(context);
                   },
             style: TextButton.styleFrom(
@@ -294,7 +294,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                 child: ElevatedButton.icon(
                   style: elegantButtonStyle,
                   onPressed: () {
-                    HapticFeedback.lightImpact();
+                    CortexHaptics.lightImpact();
                     _controller.signInWithApple(context);
                   },
                   icon: Icon(Icons.apple, size: CortexDesign.icon),
@@ -314,7 +314,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                 child: ElevatedButton(
                   style: elegantButtonStyle,
                   onPressed: () {
-                    HapticFeedback.lightImpact();
+                    CortexHaptics.lightImpact();
                     _controller.signInWithGoogle(context);
                   },
                   child: Row(
@@ -356,7 +356,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
           Expanded(
             child: GestureDetector(
               onTap: () {
-                HapticFeedback.lightImpact();
+                CortexHaptics.lightImpact();
                 _controller.showTermsAndPolicy(context);
               },
               child: FittedBox(
@@ -403,7 +403,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
         ),
         TextButton(
           onPressed: () {
-            HapticFeedback.lightImpact();
+            CortexHaptics.lightImpact();
             _controller.switchAuthMode();
           },
           child: Text(

@@ -1,3 +1,4 @@
+import 'package:cortex/glass.dart';
 import 'package:flutter/material.dart';
 
 import '../../theme.dart';
@@ -31,7 +32,7 @@ class SettingsGroupedRow extends StatelessWidget {
   final Color? borderColor;
 
   BorderRadius get _radius {
-    final radius = Radius.circular(10 * scale);
+    final radius = Radius.circular(22 * scale);
     switch (position) {
       case SettingsRowPosition.first:
         return BorderRadius.only(topLeft: radius, topRight: radius);
@@ -69,7 +70,7 @@ class SettingsGroupedRow extends StatelessWidget {
     return ClipRRect(
       borderRadius: radius,
       child: Material(
-        color: backgroundColor ?? AppColors.background,
+        color: backgroundColor ?? CortexGlass.fill,
         child: InkWell(
           onTap: onTap,
           borderRadius: radius,
@@ -77,7 +78,7 @@ class SettingsGroupedRow extends StatelessWidget {
           highlightColor: AppColors.quaternaryColor.withValues(alpha: 0.08),
           child: Container(
             decoration: BoxDecoration(
-              border: _border,
+              border: borderColor == null ? null : _border,
               // Keep the border geometry in sync with the clip and ink shape.
               // Without this, the outer ClipRRect cuts the stroke at corners.
               borderRadius: radius,
@@ -108,41 +109,9 @@ class SettingsGroupedColumn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(10 * scale);
-    final lineColor = borderColor ?? AppColors.border;
-    final separatorColor = lineColor.withValues(alpha: 0.7);
-    final separatorThickness = scale.clamp(0.8, 1.25);
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        border: Border.all(
-          color: lineColor,
-          width: separatorThickness,
-        ),
-        borderRadius: radius,
-      ),
-      child: ClipRRect(
-        borderRadius: radius,
-        child: Column(
-          children: [
-            for (var index = 0; index < children.length; index++) ...[
-              children[index],
-              if (index < children.length - 1) ...[
-                SizedBox(height: 3 * scale),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 16 * scale),
-                  child: SizedBox(
-                    height: separatorThickness,
-                    child: ColoredBox(color: separatorColor),
-                  ),
-                ),
-                SizedBox(height: 3 * scale),
-              ],
-            ],
-          ],
-        ),
-      ),
-    );
+    final radius = BorderRadius.circular(22 * scale);
+    return ClipRRect(borderRadius:radius,
+      child:Column(mainAxisSize:MainAxisSize.min,children:children));
   }
 }
 
