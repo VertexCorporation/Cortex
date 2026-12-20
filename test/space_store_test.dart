@@ -75,7 +75,8 @@ void main() {
   });
 
   test('manual files stay private and track local deletion', () async {
-    await store.add([doc.path]);
+    expect(await store.add(['https://example.org/item.pdf']), isFalse);
+    expect(await store.add([doc.path]), isTrue);
     expect((await store.load()).single.name, 'plan.pdf');
     expect(await SpaceStore(db, prefs, 'bob', store.resolveDocument).load(), isEmpty);
     await doc.delete();

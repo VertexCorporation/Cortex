@@ -79,7 +79,9 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
 
   Future<void> _prune() async {
     if (_checking || !mounted || ModalRoute.of(context)?.isCurrent != true ||
-        WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) return;
+        WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
+      return;
+    }
     _checking = true;
     final version = _version;
     final missing = <SpaceFile>{};
@@ -136,12 +138,12 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
     final result = await FilePicker.platform.pickFiles(allowMultiple: true);
     if (!mounted || result == null || store.uid != _uid) return;
     final paths = result.paths.whereType<String>().toList();
-    if (paths.isEmpty) {
+    final added = await store.add(paths);
+    if (!mounted || store.uid != _uid) return;
+    if (!added) {
       _notice(l.spaceUnavailable);
       return;
     }
-    await store.add(paths);
-    if (!mounted) return;
     _search.clear();
     _select(2);
     await _reload();
@@ -149,7 +151,9 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
 
   Future<void> _favorite(SpaceFile file) => _run((store) async {
     await store.favorite(file, !_stars.contains(file.key));
-    if (mounted && store.uid == _uid) setState(() => _stars = store.favorites);
+    if (mounted && store.uid == _uid) {
+      setState(() => _stars = store.favorites);
+    }
   });
 
   Future<void> _hide(SpaceFile file) => _run((store) async {
@@ -249,7 +253,7 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
       });
       if (query.isEmpty) return files.take(20).toList();
     } else if (_byName) {
-      files.sort((a,b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+      files.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
     }
     return files;
   }
@@ -480,9 +484,10 @@ class _DocumentState extends State<_Document> {
   Future<String?> _read() async {
     final file = File(widget.file.path);
     if (await file.length() > 10 * 1024 * 1024) return null;
-    if (const {'.txt','.md','.html','.json','.csv','.xml','.dart','.py','.js','.patch'}
-        .contains(widget.file.extension)) {
-      return file.readAsString();
+    final ext = widget.file.extension;
+    if (ext == '.patch') return file.readAsString();
+    if (ext.isEmpty || !DocTextExtractor.supportsOnDevice(ext.substring(1))) {
+      return null;
     }
     return DocTextExtractor().extractText(file.path);
   }

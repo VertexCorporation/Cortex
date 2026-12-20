@@ -13,7 +13,7 @@ class SpaceFile {
   final int timestamp;
   String get name => p.basename(path);
   String get extension => p.extension(path).toLowerCase();
-  String get key => sha256.convert(utf8.encode(path)).toString();
+  late final String key = sha256.convert(utf8.encode(path)).toString();
   bool get image => const {
     '.png', '.jpg', '.jpeg', '.webp', '.gif', '.heic', '.bmp', '.avif',
   }.contains(extension);
@@ -25,7 +25,7 @@ class SpaceFile {
   }.contains(extension);
 }
 
-/// A view over existing local files. No filesystem writes or message edits.
+/// A view over existing local files. Only preferences change, never source files or messages.
 class SpaceStore {
   SpaceStore(this.db, this.prefs, this.uid, this.resolveDocument);
   final Database db;
@@ -57,17 +57,21 @@ class SpaceStore {
   Future<void> hide(SpaceFile file) => _set('hidden', _read('hidden')..add(file.key));
   Future<void> restore(SpaceFile file) => _set('hidden', _read('hidden')..remove(file.key));
 
-  Future<void> add(Iterable<String> paths) async {
+  Future<bool> add(Iterable<String> paths) async {
+    var accepted = false;
     final added = _read('added');
     final hidden = _read('hidden');
     for (final path in paths) {
       if (!await available(path)) continue;
       final normalized = p.normalize(path);
+      accepted = true;
       added.add(normalized);
       hidden.remove(SpaceFile(normalized, '', 0).key);
     }
+    if (!accepted) return false;
     await _set('added', added);
     await _set('hidden', hidden);
+    return true;
   }
 
   static Future<bool> available(String path) async {
@@ -124,7 +128,9 @@ class SpaceStore {
           final data = jsonDecode(match[1]!);
           if (data is! Map || data['artifact_path'] is! String) continue;
           // Never accept model-supplied paths without the chat sandbox check.
-          final file = await resolveDocument(data['artifact_path'] as String);
+          final path = data['artifact_path'] as String;
+          if (!p.isAbsolute(path) || p.extension(path).length < 2) continue;
+          final file = await resolveDocument(path);
           record(file.path, title, timestamp);
         } on Exception {
           continue;
