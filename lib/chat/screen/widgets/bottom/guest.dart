@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 import 'package:cortex/app.dart';
 import 'package:cortex/l10n/app_localizations.dart';
@@ -172,7 +173,7 @@ class _GuestLimitSheetContentState extends State<_GuestLimitSheetContent>
                         child: ElevatedButton.icon(
                           style: elegantButtonStyle,
                           onPressed: () {
-                            HapticFeedback.lightImpact();
+                            CortexHaptics.lightImpact();
                             _controller.signInWithApple(context);
                           },
                           icon: Icon(Icons.apple, size: CortexDesign.icon),
@@ -193,7 +194,7 @@ class _GuestLimitSheetContentState extends State<_GuestLimitSheetContent>
                         child: ElevatedButton(
                           style: elegantButtonStyle,
                           onPressed: () {
-                            HapticFeedback.lightImpact();
+                            CortexHaptics.lightImpact();
                             _controller.signInWithGoogle(context);
                           },
                           child: Row(
@@ -228,7 +229,7 @@ class _GuestLimitSheetContentState extends State<_GuestLimitSheetContent>
                         child: ElevatedButton(
                           style: elegantButtonStyle,
                           onPressed: () {
-                            HapticFeedback.lightImpact();
+                            CortexHaptics.lightImpact();
                             Navigator.pop(context); // Close bottom sheet
                             navigateToScreen(
                               const UpgradeAccountScreen(showLoginFirst: true),

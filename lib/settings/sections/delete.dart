@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/settings/sections/delete.dart
 
@@ -171,7 +172,7 @@ class _DeleteAllConversationsDialogState
                                 color: Colors.transparent,
                                 child: InkWell(
                                     onTap: () {
-                                      HapticFeedback.lightImpact();
+                                      CortexHaptics.lightImpact();
                                       Navigator.of(context).pop();
                                     },
                                     splashColor: AppColors.senaryColor
@@ -200,7 +201,7 @@ class _DeleteAllConversationsDialogState
                                     highlightColor:
                                         Colors.red.withValues(alpha: 0.1),
                                     onTap: () {
-                                      HapticFeedback.lightImpact();
+                                      CortexHaptics.lightImpact();
                                       _handleDelete();
                                     },
                                     child: Container(
@@ -369,7 +370,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog>
                                         onTap: isDeleting
                                             ? null
                                             : () {
-                                                HapticFeedback.lightImpact();
+                                                CortexHaptics.lightImpact();
                                                 Navigator.of(context).pop();
                                               },
                                         splashColor: AppColors.senaryColor
@@ -401,7 +402,7 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog>
                                   onTap: isDeleting
                                       ? null
                                       : () {
-                                          HapticFeedback.lightImpact();
+                                          CortexHaptics.lightImpact();
                                           _handleDelete();
                                         },
                                   child: Container(
@@ -472,7 +473,7 @@ class DeleteSection extends StatelessWidget {
       backgroundColor: AppColors.septenaryColor.withValues(alpha: 0.4),
       borderColor: AppColors.septenaryColor,
       onTap: () {
-        HapticFeedback.lightImpact();
+        CortexHaptics.lightImpact();
         _showDialog(context, child: const _DeleteAllConversationsDialog());
       },
     );
@@ -484,7 +485,7 @@ class DeleteSection extends StatelessWidget {
       backgroundColor: AppColors.septenaryColor.withValues(alpha: 0.4),
       borderColor: AppColors.septenaryColor,
       onTap: () {
-        HapticFeedback.lightImpact();
+        CortexHaptics.lightImpact();
         _showDialog(context, child: const _DeleteAccountDialog());
       },
     );

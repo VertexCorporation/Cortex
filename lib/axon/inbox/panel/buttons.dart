@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/inbox/widgets/tiles/actions/buttons.dart
 
@@ -58,7 +59,7 @@ class ActionPanelButton extends StatelessWidget {
 
     return TextButton(
       onPressed: () {
-        HapticFeedback.lightImpact();
+        CortexHaptics.lightImpact();
         onPressed();
       },
       style: TextButton.styleFrom(

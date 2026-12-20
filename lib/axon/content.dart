@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/glass.dart';
 import 'package:cortex/space/view.dart';
 
@@ -130,7 +131,7 @@ class AxonContent extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: () {
-            HapticFeedback.selectionClick();
+            CortexHaptics.selectionClick();
             action.$3();
           },
           child: Column(
@@ -325,7 +326,7 @@ class AxonContent extends StatelessWidget {
                       child: InkWell(
                         customBorder: const StadiumBorder(),
                         onTap: () {
-                          HapticFeedback.selectionClick();
+                          CortexHaptics.selectionClick();
                           onNewChatTap();
                         },
                         child: Padding(
@@ -516,7 +517,7 @@ class AxonContent extends StatelessWidget {
                               size: CortexDesign.icon,
                             ),
                             onPressed: () {
-                              HapticFeedback.lightImpact();
+                              CortexHaptics.lightImpact();
                               inboxViewModel.setSelectionMode(false);
                             },
                           ),
@@ -544,7 +545,7 @@ class AxonContent extends StatelessWidget {
                               size: CortexDesign.icon,
                             ),
                             onPressed: () {
-                              HapticFeedback.lightImpact();
+                              CortexHaptics.lightImpact();
                               if (inboxViewModel.selectedIDs.length ==
                                   inboxViewModel.conversations.length) {
                                 inboxViewModel.clearSelection();
@@ -566,7 +567,7 @@ class AxonContent extends StatelessWidget {
                             onPressed: inboxViewModel.selectedIDs.isEmpty
                                 ? null
                                 : () {
-                                    HapticFeedback.heavyImpact();
+                                    CortexHaptics.heavyImpact();
                                     showDialog(
                                       context: context,
                                       builder: (BuildContext dialogContext) {
@@ -692,7 +693,7 @@ class AxonContent extends StatelessWidget {
               clipBehavior: Clip.antiAlias,
               child: InkWell(
                 onTap: () {
-                  HapticFeedback.lightImpact();
+                  CortexHaptics.lightImpact();
                   onNewChatTap();
                 },
                 customBorder: const StadiumBorder(),
@@ -747,7 +748,7 @@ class AxonContent extends StatelessWidget {
               clipBehavior: Clip.antiAlias,
               child: InkWell(
                 onTap: () {
-                  HapticFeedback.lightImpact();
+                  CortexHaptics.lightImpact();
                   navigateToScreen(
                     const UpgradeAccountScreen(showLoginFirst: true),
                     direction: const Offset(0.0, 1.0),
@@ -813,7 +814,7 @@ class AxonContent extends StatelessWidget {
                   clipBehavior: Clip.antiAlias,
                   child: InkWell(
                     onTap: () {
-                      HapticFeedback.lightImpact();
+                      CortexHaptics.lightImpact();
                       navigateToScreen(
                         const FundsScreen(),
                         direction: const Offset(1.0, 0.0),

@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 // app.dart
 //
 // Root application widget and shared app-level utilities.
@@ -194,7 +195,38 @@ class Cortex extends StatelessWidget {
             try {
               themeProvider.updateSystemUIOverlayStyle();
             } catch (_) {}
-            return child!;
+            return ListenableBuilder(
+              listenable: Preferences.instance,
+              child: child,
+              builder: (context, content) {
+                final media = MediaQuery.of(context);
+                final contrast = media.highContrast || Pref.contrast.enabled;
+                final ink = AppColors.primaryColor.inverted;
+                final accent = Preferences.accent(ink, Pref.accent.value,
+                    AppColors.background.computeLuminance() < .45);
+                final base = Theme.of(context);
+                return PreferenceScope(
+                  notifier: Preferences.instance,
+                  child: MediaQuery(
+                    data: media.copyWith(
+                      highContrast: contrast,
+                      disableAnimations: media.disableAnimations || Pref.motion.enabled,
+                    ),
+                    child: Theme(
+                      data: base.copyWith(
+                        colorScheme: base.colorScheme.copyWith(primary: accent),
+                        dividerColor: AppColors.border,
+                        textSelectionTheme: TextSelectionThemeData(
+                          cursorColor: accent, selectionHandleColor: accent,
+                          selectionColor: accent.withValues(alpha: .28),
+                        ),
+                      ),
+                      child: content!,
+                    ),
+                  ),
+                );
+              },
+            );
           },
           locale: localeProvider.locale,
           supportedLocales: AppLocalizations.supportedLocales,

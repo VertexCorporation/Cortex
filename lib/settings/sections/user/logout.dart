@@ -59,7 +59,7 @@ class _LogoutDialog extends StatelessWidget {
                                       onTap: isLoggingOut
                                           ? null
                                           : () {
-                                              HapticFeedback.lightImpact();
+                                              CortexHaptics.lightImpact();
                                               Navigator.of(context).pop();
                                             },
                                       splashColor: AppColors.senaryColor
@@ -90,7 +90,7 @@ class _LogoutDialog extends StatelessWidget {
                                 onTap: isLoggingOut
                                     ? null
                                     : () {
-                                        HapticFeedback.lightImpact();
+                                        CortexHaptics.lightImpact();
                                         context
                                             .read<SettingsActionProvider>()
                                             .performLogout(context);

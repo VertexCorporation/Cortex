@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 // lib/chat/screen/widgets/voice.dart
 //
 // VOICE MODE V2 — the orb experience.
@@ -238,7 +239,7 @@ class _VoiceSessionOverlayState extends State<VoiceSessionOverlay>
   }
 
   void _toggleFullscreen() {
-    HapticFeedback.lightImpact();
+    CortexHaptics.lightImpact();
     final voice = context.read<VoiceService>();
     final user = context.read<UserProvider?>();
     if (voiceAllowanceExhausted(voice, user)) {

@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/screens/models/screen/new/widgets/header.dart
 
@@ -230,7 +231,7 @@ class CreationProfileHeader extends StatelessWidget {
           splashColor: color.withValues(alpha: 0.1),
           highlightColor: color.withValues(alpha: 0.1),
           onTap: () {
-            HapticFeedback.lightImpact();
+            CortexHaptics.lightImpact();
             onPressed();
           },
           child: Container(
@@ -263,7 +264,7 @@ class _AvatarPicker extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
-        HapticFeedback.lightImpact();
+        CortexHaptics.lightImpact();
         onPickImage();
       },
       child: SizedBox(
@@ -287,7 +288,7 @@ class _AvatarPicker extends StatelessWidget {
               left: 4,
               child: GestureDetector(
                 onTap: () {
-                  HapticFeedback.lightImpact();
+                  CortexHaptics.lightImpact();
                   image == null ? onPickImage() : onRemoveImage();
                 },
                 child: AnimatedContainer(

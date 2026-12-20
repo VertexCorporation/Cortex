@@ -257,7 +257,7 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog>
                                         onTap: isChanging
                                             ? null
                                             : () {
-                                                HapticFeedback.lightImpact();
+                                                CortexHaptics.lightImpact();
                                                 Navigator.of(context).pop();
                                               },
                                         splashColor: AppColors.senaryColor
@@ -289,7 +289,7 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog>
                                     onTap: isChanging
                                         ? null
                                         : () {
-                                            HapticFeedback.lightImpact();
+                                            CortexHaptics.lightImpact();
                                             _handleChangePassword();
                                           },
                                     child: Container(

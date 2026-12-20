@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/glass.dart';
 import 'package:cortex/design.dart';
 // lib/appbar.dart
@@ -296,7 +297,7 @@ class DualActionPill extends StatelessWidget {
                             height: size,
                             child: InkWell(
                               onTap: () {
-                                HapticFeedback.lightImpact();
+                                CortexHaptics.lightImpact();
                                 onSecondaryTap?.call();
                               },
                               borderRadius: const BorderRadius.only(
@@ -330,7 +331,7 @@ class DualActionPill extends StatelessWidget {
                 height: size,
                 child: InkWell(
                   onTap: () {
-                    HapticFeedback.lightImpact();
+                    CortexHaptics.lightImpact();
                     onMainTap();
                   },
                   borderRadius: isDual
@@ -452,7 +453,7 @@ class _AxonToggleButtonState extends State<_AxonToggleButton> {
   }
 
   void _handleTap() {
-    HapticFeedback.mediumImpact();
+    CortexHaptics.mediumImpact();
     widget.onPressed();
   }
 
@@ -608,7 +609,7 @@ class AppBarButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(radius),
           child: InkWell(
             onTap: () {
-              if (enableHaptic) HapticFeedback.lightImpact();
+              if (enableHaptic) CortexHaptics.lightImpact();
               onTap();
             },
             borderRadius: BorderRadius.circular(radius),

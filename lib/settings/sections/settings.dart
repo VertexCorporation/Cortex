@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/settings/sections/settings.dart
 
@@ -331,7 +332,7 @@ class _SettingsSectionState extends State<SettingsSection>
       position: position,
       scale: scale,
       onTap: () {
-        HapticFeedback.lightImpact();
+        CortexHaptics.lightImpact();
         onPressed();
       },
       child: Row(
@@ -598,7 +599,7 @@ class _PremiumButtonState extends State<_PremiumButton>
       color: Colors.transparent,
       child: InkWell(
         onTap: () {
-          HapticFeedback.lightImpact();
+          CortexHaptics.lightImpact();
           widget.onPressed();
         },
         borderRadius: BorderRadius.circular(widget.borderRadius),

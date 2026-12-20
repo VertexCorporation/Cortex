@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/axon/item.dart
 
@@ -71,7 +72,7 @@ class AxonItem extends StatelessWidget {
           child: InkWell(
             onTap: onTap != null
                 ? () {
-                    HapticFeedback.lightImpact();
+                    CortexHaptics.lightImpact();
                     onTap!();
                   }
                 : null,

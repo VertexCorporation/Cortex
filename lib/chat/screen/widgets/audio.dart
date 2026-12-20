@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 import 'package:cortex/app.dart';
 import 'package:audioplayers/audioplayers.dart';
@@ -90,7 +91,7 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
   void _showDownloadMenu(BuildContext context) {
     if (widget.audioPath.startsWith('http')) return;
 
-    HapticFeedback.mediumImpact();
+    CortexHaptics.mediumImpact();
     final l10n = AppLocalizations.of(context)!;
 
     showModalBottomSheet(

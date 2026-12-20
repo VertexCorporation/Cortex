@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/login/view/register.dart
 
@@ -315,7 +316,7 @@ class _RegisterFormState extends State<RegisterForm> {
                         color: AppColors.quinaryColor.withValues(alpha: 0.3)),
                   ),
                   onPressed: () {
-                    HapticFeedback.lightImpact();
+                    CortexHaptics.lightImpact();
                     _submitForm();
                   },
                   child: Text(l10n.signUp,

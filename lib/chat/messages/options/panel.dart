@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/glass.dart';
 // lib/chat/widgets/options/panel.dart
 
@@ -278,7 +279,7 @@ class _AnimatedMessageOptionsPanelState
       return;
     }
 
-    Clipboard.setData(ClipboardData(text: message.displayableText));
+    Clipboard.setData(ClipboardData(text: Preferences.copyText(message.displayableText)));
     Provider.of<IntrovertNotificationService>(context, listen: false)
         .showNotification(
             message: localizations.messageCopied,

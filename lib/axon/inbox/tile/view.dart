@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'mobile_title.dart';
 import '../panel/actions/edit.dart';
 import 'package:cortex/design.dart';
@@ -131,7 +132,7 @@ class _AxonConversationTileState extends State<AxonConversationTile>
     _setPressed(true);
     // 350ms threshold for "Long Press" -> Show Context Menu
     _holdTimer = Timer(const Duration(milliseconds: 350), () {
-      HapticFeedback.lightImpact();
+      CortexHaptics.lightImpact();
       _showContextMenu(details.globalPosition);
     });
   }
@@ -139,7 +140,7 @@ class _AxonConversationTileState extends State<AxonConversationTile>
   void _onTapUp(TapUpDetails details) {
     final inboxViewModel = context.read<InboxViewModel>();
     if (inboxViewModel.isSelectionMode) {
-      HapticFeedback.lightImpact();
+      CortexHaptics.lightImpact();
       inboxViewModel.toggleSelectConversation(widget.manager.conversationID);
       return;
     }
@@ -147,7 +148,7 @@ class _AxonConversationTileState extends State<AxonConversationTile>
     if (_holdTimer?.isActive ?? false) {
       _holdTimer?.cancel();
       _releaseAfterTap();
-      HapticFeedback.lightImpact();
+      CortexHaptics.lightImpact();
       _openChat();
     }
   }
@@ -358,7 +359,7 @@ class _AxonConversationTileState extends State<AxonConversationTile>
         onTap: () {
           _setPressed(true);
           _releaseAfterTap();
-          HapticFeedback.selectionClick();
+          CortexHaptics.selectionClick();
           if (isSelectionMode) {
             inboxViewModel.toggleSelectConversation(widget.manager.conversationID);
           } else {
@@ -366,7 +367,7 @@ class _AxonConversationTileState extends State<AxonConversationTile>
           }
         },
         onLongPressStart: isSelectionMode ? null : (details) {
-          HapticFeedback.lightImpact();
+          CortexHaptics.lightImpact();
           _setPressed(true);
           _showContextMenu(details.globalPosition);
         },

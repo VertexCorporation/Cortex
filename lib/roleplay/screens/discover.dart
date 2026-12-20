@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/roleplay/screens/discover_screen.dart
 //
@@ -439,7 +440,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   }
 
   void _openCharacter(RoleplayCharacter character) {
-    HapticFeedback.lightImpact();
+    CortexHaptics.lightImpact();
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => RoleplayChatScreen(character: character),
@@ -448,7 +449,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   }
 
   void _openCreateCharacter() {
-    HapticFeedback.lightImpact();
+    CortexHaptics.lightImpact();
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => const CreateCharacterScreen(),
@@ -457,7 +458,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   }
 
   void _openMyBots() {
-    HapticFeedback.lightImpact();
+    CortexHaptics.lightImpact();
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,

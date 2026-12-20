@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import 'app.dart' show InvertedColor;
@@ -7,10 +8,10 @@ import 'theme.dart';
 abstract final class CortexGlass {
   static Color get ink => AppColors.primaryColor.inverted;
   static Color get fill => Color.alphaBlend(
-        ink.withValues(alpha: 0.065),
+        ink.withValues(alpha: Pref.contrast.enabled ? .125 : .065),
         AppColors.currentTheme == 'light' ? Colors.white : AppColors.background,
       ).withValues(alpha: 0.72);
-  static Color get line => ink.withValues(alpha: 0.12);
+  static Color get line => ink.withValues(alpha: Pref.contrast.enabled ? .46 : .12);
   static ImageFilter get blur => ImageFilter.blur(sigmaX: 16, sigmaY: 16);
 }
 

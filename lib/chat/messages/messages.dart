@@ -113,7 +113,10 @@ class Message {
   /// never masquerade as a complete one.
   final bool isIncomplete;
 
+  final int? sentAt;
+
   Message({
+    int? sentAt,
     this.id,
     required this.text,
     required this.isUserMessage,
@@ -135,10 +138,12 @@ class Message {
     this.toolActivity = '',
     this.toolSteps = const [],
     this.isIncomplete = false,
-  }) : notifier = ValueNotifier(text);
+  }) : sentAt = sentAt ?? DateTime.now().millisecondsSinceEpoch,
+       notifier = ValueNotifier(text);
 
   /// Private constructor used by `copyWith` and `fromMap`.
   Message._private({
+    required this.sentAt,
     required this.id,
     required this.text,
     required this.isUserMessage,
@@ -213,6 +218,7 @@ class Message {
     final String? finalId = forceNewId ? const Uuid().v4() : (id ?? this.id);
 
     return Message._private(
+      sentAt: sentAt,
       id: finalId,
       text: text ?? this.text,
       isUserMessage: isUserMessage ?? this.isUserMessage,
@@ -244,6 +250,7 @@ class Message {
     final currentToolActivity = toolActivity;
     final currentToolSteps = toolSteps;
     return Message._private(
+      sentAt: sentAt,
       id: id,
       text: newText,
       isUserMessage: isUserMessage,
@@ -320,6 +327,7 @@ class Message {
     }
 
     return Message._private(
+      sentAt: map['ts'] as int?,
       id: map['uuid'] as String?,
       text: text,
       isUserMessage: (map['isUser'] as int? ?? 0) == 1,
@@ -368,6 +376,7 @@ class Message {
   Map<String, dynamic> toMap() {
     return {
       'uuid': id,
+      if (sentAt != null) 'ts': sentAt,
       'text': text,
       'isUser': isUserMessage ? 1 : 0,
       'attachmentPaths': attachmentPaths,

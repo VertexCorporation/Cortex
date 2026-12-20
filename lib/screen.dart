@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/screen.dart
 
@@ -316,6 +317,7 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
           return;
         }
 
+        if (source == 'first_launch' && !Pref.keyboard.enabled) return;
         final chatState = chatScreenKey.currentState;
         if (chatState == null) {
           debugPrint(
@@ -474,7 +476,7 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
         _accumulatedDrag += delta;
         if (_accumulatedDrag.abs() > 60) {
           _hasTriggeredNavigation = true;
-          HapticFeedback.lightImpact();
+          CortexHaptics.lightImpact();
           context.read<ModelCatalogProvider>().openCreateScreen(context);
           _accumulatedDrag = 0.0;
           return;
@@ -544,7 +546,7 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
       final open = velocity.abs() > 300
           ? velocity > 0
           : _axonController.value > (_startedOpen ? 0.72 : 0.28);
-      if (open != _startedOpen) HapticFeedback.selectionClick();
+      if (open != _startedOpen) CortexHaptics.selectionClick();
       if (open) {
         _animateAxonTo(1.0);
       } else if (_startedOpen) {

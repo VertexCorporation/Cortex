@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/axon/widgets/header.dart
 
@@ -153,7 +154,7 @@ class AxonHeader extends StatelessWidget {
                                       height: bubbleHeight,
                                       child: InkWell(
                                         onTap: () {
-                                          HapticFeedback.lightImpact();
+                                          CortexHaptics.lightImpact();
                                           searchFocusNode.requestFocus();
                                         },
                                         borderRadius: BorderRadius.only(
@@ -203,7 +204,7 @@ class AxonHeader extends StatelessWidget {
                                               color: Colors.transparent,
                                               child: InkWell(
                                                 onTap: () {
-                                                  HapticFeedback.lightImpact();
+                                                  CortexHaptics.lightImpact();
                                                   FocusManager
                                                       .instance.primaryFocus
                                                       ?.unfocus();

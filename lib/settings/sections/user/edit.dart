@@ -161,7 +161,7 @@ class _EditProfileDialogState extends State<_EditProfileDialog>
                                         onTap: isUpdating
                                             ? null
                                             : () {
-                                                HapticFeedback.lightImpact();
+                                                CortexHaptics.lightImpact();
                                                 Navigator.of(context).pop();
                                               },
                                         splashColor: AppColors.senaryColor
@@ -193,7 +193,7 @@ class _EditProfileDialogState extends State<_EditProfileDialog>
                                     onTap: isUpdating
                                         ? null
                                         : () {
-                                            HapticFeedback.lightImpact();
+                                            CortexHaptics.lightImpact();
                                             _handleUpdate();
                                           },
                                     child: Container(

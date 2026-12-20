@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/chat/services/scroll.dart
 
@@ -186,7 +187,7 @@ class ScrollService {
     Duration duration = const Duration(milliseconds: 300),
     bool force = false,
   }) async {
-    if (!force && (_followPaused || _automaticScrollScheduled)) return;
+    if (!force && (!Pref.follow.enabled || _followPaused || _automaticScrollScheduled)) return;
     if (force) {
       _followPaused = false;
       _scrollEpoch++;
@@ -203,7 +204,7 @@ class ScrollService {
       if (!force && position.isScrollingNotifier.value) return;
       final targetOffset = position.maxScrollExtent;
       if ((targetOffset - position.pixels).abs() < threshold) return;
-      if (force) {
+      if (force && !Pref.motion.enabled) {
         await position.animateTo(
           targetOffset,
           duration: duration,
@@ -289,7 +290,7 @@ class ScrollService {
                   color: Colors.transparent,
                   child: InkWell(
                     onTap: () {
-                      HapticFeedback.lightImpact();
+                      CortexHaptics.lightImpact();
                       // Hide button immediately on tap
                       hideButtonImmediately();
                       scrollToBottom(force: true);

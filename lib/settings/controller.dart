@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/settings/controller.dart
 
@@ -329,7 +330,7 @@ class __UnverifiedAccountPanelState extends State<_UnverifiedAccountPanel> {
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10))),
                   onPressed: () {
-                    HapticFeedback.lightImpact();
+                    CortexHaptics.lightImpact();
                     context.read<SettingsGeneralProvider>().refreshData();
                   },
                   child: Text(appLocalizations.verifyNow,
@@ -351,7 +352,7 @@ class __UnverifiedAccountPanelState extends State<_UnverifiedAccountPanel> {
                           generalProvider.verificationAttempts >= 2)
                       ? null
                       : () {
-                          HapticFeedback.lightImpact();
+                          CortexHaptics.lightImpact();
                           context
                               .read<SettingsGeneralProvider>()
                               .resendVerificationEmail(appLocalizations);

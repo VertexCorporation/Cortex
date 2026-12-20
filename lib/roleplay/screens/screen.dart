@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/roleplay/screens/character_profile_screen.dart
 //
@@ -387,7 +388,7 @@ class _CharacterProfileScreenState extends State<CharacterProfileScreen> {
       ),
       child: GestureDetector(
         onTap: () {
-          HapticFeedback.mediumImpact();
+          CortexHaptics.mediumImpact();
           Navigator.pushReplacement(
             context,
             MaterialPageRoute(

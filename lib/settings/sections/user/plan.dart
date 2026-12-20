@@ -82,7 +82,7 @@ class _MyPlanButtonState extends State<_MyPlanButton>
               backgroundColor: AppColors.premium.withValues(alpha: 0.15),
               borderColor: AppColors.premium,
               onTap: () {
-                HapticFeedback.lightImpact();
+                CortexHaptics.lightImpact();
                 navigateToScreen(const FundsScreen(),
                     direction: const Offset(1.0, 0.0));
               },

@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/login/screen.dart
 
@@ -191,7 +192,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
             onPressed: _controller.isLoading
                 ? null
                 : () {
-                    HapticFeedback.lightImpact();
+                    CortexHaptics.lightImpact();
                     _controller.submitAnonymousLogin(context);
                   },
             style: TextButton.styleFrom(
@@ -294,7 +295,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                 child: ElevatedButton.icon(
                   style: elegantButtonStyle,
                   onPressed: () {
-                    HapticFeedback.lightImpact();
+                    CortexHaptics.lightImpact();
                     _controller.signInWithApple(context);
                   },
                   icon: Icon(Icons.apple, size: CortexDesign.icon),
@@ -314,7 +315,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                 child: ElevatedButton(
                   style: elegantButtonStyle,
                   onPressed: () {
-                    HapticFeedback.lightImpact();
+                    CortexHaptics.lightImpact();
                     _controller.signInWithGoogle(context);
                   },
                   child: Row(
@@ -356,7 +357,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
           Expanded(
             child: GestureDetector(
               onTap: () {
-                HapticFeedback.lightImpact();
+                CortexHaptics.lightImpact();
                 _controller.showTermsAndPolicy(context);
               },
               child: FittedBox(
@@ -403,7 +404,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
         ),
         TextButton(
           onPressed: () {
-            HapticFeedback.lightImpact();
+            CortexHaptics.lightImpact();
             _controller.switchAuthMode();
           },
           child: Text(

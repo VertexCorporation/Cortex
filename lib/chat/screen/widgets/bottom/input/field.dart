@@ -47,7 +47,21 @@ class _TextFieldSection extends StatelessWidget {
         ? localizations.messageHint
         : localizations.messageHintShort;
 
-    return Padding(
+    PreferenceScope.watch(context);
+    return Focus(
+      canRequestFocus: false,
+      onKeyEvent: (_, event) {
+        if (!Pref.enter.enabled || isVoiceLocked || isDictating ||
+            HardwareKeyboard.instance.isShiftPressed ||
+            !controller.value.composing.isCollapsed ||
+            (event.logicalKey != LogicalKeyboardKey.enter &&
+             event.logicalKey != LogicalKeyboardKey.numpadEnter)) {
+          return KeyEventResult.ignored;
+        }
+        if (event is KeyDownEvent) onEnterPressed();
+        return KeyEventResult.handled;
+      },
+      child: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 2.0),
       child: LayoutBuilder(
         builder: (context, constraints) {
@@ -88,7 +102,7 @@ class _TextFieldSection extends StatelessWidget {
             child: TextField(
               key: const ValueKey('chat_input_field'),
               focusNode: focusNode,
-              cursorColor: AppColors.primaryColor.inverted,
+              cursorColor: AppColors.action,
               controller: controller,
               // The caret stroke is a dynamic fraction of the field's responsive
               // font size — never a fixed pixel width. The hairline, plus the
@@ -102,7 +116,8 @@ class _TextFieldSection extends StatelessWidget {
               minLines: 1,
               maxLines: 6,
               keyboardType: TextInputType.multiline,
-              textInputAction: TextInputAction.newline,
+              textInputAction: Pref.enter.enabled
+                  ? TextInputAction.send : TextInputAction.newline,
               // Voice Mode: the session owns the input path — read-only and
               // focus-immune for the whole voice session so the IME can never
               // reopen over the orb experience.
@@ -148,12 +163,14 @@ class _TextFieldSection extends StatelessWidget {
                 color: AppColors.primaryColor.inverted,
                 fontSize: fontSize,
               ),
-              onSubmitted: (_) => onEnterPressed(),
+              onSubmitted: (_) {
+                if (Pref.enter.enabled && !isDictating && !isVoiceLocked) onEnterPressed();
+              },
             ),
           );
         },
       ),
-    );
+    ));
   }
 }
 

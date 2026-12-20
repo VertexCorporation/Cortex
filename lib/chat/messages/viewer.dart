@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // viewer.dart
 
@@ -131,12 +132,12 @@ class PhotoViewerState extends State<PhotoViewer>
         !_didHitMinBoundary &&
         _previousScale > _minScale + 0.05) {
       _didHitMinBoundary = true;
-      HapticFeedback.mediumImpact();
+      CortexHaptics.mediumImpact();
     } else if (currentScale >= _maxScale - 0.01 &&
         !_didHitMaxBoundary &&
         _previousScale < _maxScale - 0.05) {
       _didHitMaxBoundary = true;
-      HapticFeedback.mediumImpact();
+      CortexHaptics.mediumImpact();
     }
 
     // Reset flags when moving away from boundaries
@@ -533,12 +534,12 @@ class _VideoViewerState extends State<VideoViewer>
         !_didHitMinBoundary &&
         _previousScale > _minScale + 0.05) {
       _didHitMinBoundary = true;
-      HapticFeedback.mediumImpact();
+      CortexHaptics.mediumImpact();
     } else if (currentScale >= _maxScale - 0.01 &&
         !_didHitMaxBoundary &&
         _previousScale < _maxScale - 0.05) {
       _didHitMaxBoundary = true;
-      HapticFeedback.mediumImpact();
+      CortexHaptics.mediumImpact();
     }
 
     if (currentScale > _minScale + 0.1) _didHitMinBoundary = false;

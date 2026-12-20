@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 // cancel.dart
 
 import 'package:flutter/material.dart';
@@ -41,7 +42,7 @@ class AnimatedCancelButton extends StatelessWidget {
             borderRadius: borderRadius,
             child: ElevatedButton(
               onPressed: () {
-                HapticFeedback.lightImpact();
+                CortexHaptics.lightImpact();
                 onPressed();
               },
               style: ElevatedButton.styleFrom(

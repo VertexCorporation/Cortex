@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/screens/models/screen/new/widgets/selector.dart
 
@@ -259,7 +260,7 @@ class _BaseModelSelectorState extends State<BaseModelSelector> {
         color: Colors.transparent,
         child: InkWell(
           onTap: () {
-            HapticFeedback.lightImpact();
+            CortexHaptics.lightImpact();
             final userProvider = context.read<UserProvider>();
             if (modelId != 'cortex/auto' &&
                 !userProvider.subscription.isActive) {

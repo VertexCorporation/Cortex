@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/roleplay/screens/roleplay_chat_screen.dart
 //
@@ -107,7 +108,7 @@ class _RoleplayChatScreenState extends State<RoleplayChatScreen>
           // Back button
           GestureDetector(
             onTap: () {
-              HapticFeedback.lightImpact();
+              CortexHaptics.lightImpact();
               Navigator.pop(context);
             },
             child: Container(
@@ -535,7 +536,7 @@ class _RoleplayChatScreenState extends State<RoleplayChatScreen>
     if (text.isEmpty) return;
     _inputController.clear();
     setState(() => _showOpeners = false);
-    HapticFeedback.lightImpact();
+    CortexHaptics.lightImpact();
 
     final sessionProvider = context.read<ChatSessionProvider>();
     final selectedModel = sessionProvider.selectedModel;
@@ -579,8 +580,8 @@ class _RoleplayChatScreenState extends State<RoleplayChatScreen>
   }
 
   void _copyMessage(String text) {
-    Clipboard.setData(ClipboardData(text: text));
-    HapticFeedback.mediumImpact();
+    Clipboard.setData(ClipboardData(text: Preferences.copyText(text)));
+    CortexHaptics.mediumImpact();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: const Text('Kopyalandı'),

@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 // lib/axon/inbox/widgets/tiles/actions/edit.dart
 
 import 'package:flutter/material.dart';
@@ -38,7 +39,7 @@ Future<String?> showEditTitleDialog({
 
     if (!canSave) return;
 
-    HapticFeedback.lightImpact();
+    CortexHaptics.lightImpact();
     newTitle = text;
     Navigator.of(navigatorContext).pop();
   }
@@ -159,7 +160,7 @@ Future<String?> showEditTitleDialog({
                                       color: Colors.transparent,
                                       child: InkWell(
                                         onTap: () {
-                                          HapticFeedback.lightImpact();
+                                          CortexHaptics.lightImpact();
                                           Navigator.of(ctx).pop();
                                         },
                                         splashColor: AppColors.senaryColor

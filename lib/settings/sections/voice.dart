@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/settings/sections/voice.dart
 
@@ -59,7 +60,7 @@ class VoiceSection extends StatelessWidget {
           position: SettingsRowPosition.standalone,
           scale: (screenWidth / 375).clamp(0.85, 1.25),
           onTap: () {
-            HapticFeedback.lightImpact();
+            CortexHaptics.lightImpact();
             _showVoiceSelectionDialog(context);
           },
           child: Row(
@@ -260,7 +261,7 @@ class _VoiceSelectionDialogState extends State<_VoiceSelectionDialog> {
 
                   return InkWell(
                     onTap: () async {
-                      HapticFeedback.selectionClick();
+                      CortexHaptics.selectionClick();
                       await widget.catalog.select(voice.id);
                       if (context.mounted) Navigator.of(context).pop();
                     },
@@ -301,7 +302,7 @@ class _VoiceSelectionDialogState extends State<_VoiceSelectionDialog> {
                           IconButton(
                             tooltip: widget.localizations.voicePreview,
                             onPressed: () {
-                              HapticFeedback.lightImpact();
+                              CortexHaptics.lightImpact();
                               _preview(voice.id);
                             },
                             icon: isPreviewing

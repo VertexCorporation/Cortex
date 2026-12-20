@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -715,15 +716,15 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
     switch (index) {
       case 0:
         await _flutterTts.setPitch(1.0);
-        await _flutterTts.setSpeechRate(0.5); // Default is usually 0.5
+        await _flutterTts.setSpeechRate(0.5 * Preferences.instance.rate); // Default is usually 0.5
         break;
       case 1:
         await _flutterTts.setPitch(0.65);
-        await _flutterTts.setSpeechRate(0.45);
+        await _flutterTts.setSpeechRate(0.45 * Preferences.instance.rate);
         break;
       case 2:
         await _flutterTts.setPitch(1.3);
-        await _flutterTts.setSpeechRate(0.55);
+        await _flutterTts.setSpeechRate(0.55 * Preferences.instance.rate);
         break;
       default:
         await _flutterTts.setPitch(1.0);
@@ -1277,6 +1278,7 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   void _enqueueSentence(String sentence) {
+    if (!Pref.read.enabled && !isFlowActive) return;
     String speechText = _cleanResponseText(sentence);
     speechText = speechText.replaceAll(RegExp(r'\`\`\`.*'), '');
     speechText = speechText.replaceAll('*', '');

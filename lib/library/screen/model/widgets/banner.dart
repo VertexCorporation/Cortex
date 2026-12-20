@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/library/screen/model/widgets/banner.dart
 
@@ -147,7 +148,7 @@ class _WarningOverlaysState extends State<WarningOverlays>
         borderRadius: BorderRadius.circular(borderRadius - borderThickness),
         child: InkWell(
           onTap: () {
-            HapticFeedback.lightImpact();
+            CortexHaptics.lightImpact();
             navigateToScreen(const FundsScreen(),
                 direction: const Offset(0.0, 1.0));
           },
@@ -271,7 +272,7 @@ class _WarningOverlaysState extends State<WarningOverlays>
       },
       child: GestureDetector(
         onTap: () {
-          HapticFeedback.lightImpact();
+          CortexHaptics.lightImpact();
           if (mounted) {
             setState(() {
               _experimentalBannerDismissed = true;

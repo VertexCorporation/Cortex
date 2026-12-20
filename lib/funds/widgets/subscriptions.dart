@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // subscriptions.dart (FINAL, REFINED & CLEANED - NO LOGOS)
 // This version integrates the central ScrollFog widget internally and removes
@@ -524,7 +525,7 @@ class _SubscriptionContentWidgetState extends State<SubscriptionContentWidget>
         onTap: isEffectivelyDisabled
             ? null
             : () {
-                HapticFeedback.lightImpact();
+                CortexHaptics.lightImpact();
                 widget.onBillingOptionChanged(option);
               },
         child: Stack(

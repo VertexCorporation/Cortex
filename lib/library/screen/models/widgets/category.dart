@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 import 'package:cortex/l10n/app_localizations.dart';
 // lib/library/screen/models/widgets/category.dart
@@ -89,7 +90,7 @@ class _ModelCategorySectionState extends State<ModelCategorySection> {
 
   void _triggerEdgeAction(VoidCallback action) {
     if (_canTriggerEdgeAction) {
-      HapticFeedback.lightImpact();
+      CortexHaptics.lightImpact();
 
       // Navigasyon hatasını önlemek için post frame callback
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -183,7 +184,7 @@ class _ModelCategorySectionState extends State<ModelCategorySection> {
                 compatibilityStatus: compatibilityStatus,
                 onTileTap: () => widget.onModelTapped(model),
                 onRemoveRequested: () async {
-                  HapticFeedback.mediumImpact();
+                  CortexHaptics.mediumImpact();
                   await widget.onRemovePressed(model.id, model.displayTitle);
                 },
                 onChatPressed: () => widget.onChatPressed(
@@ -463,7 +464,7 @@ class _ModelCategorySectionState extends State<ModelCategorySection> {
                         _selectedCategory = cat;
                         _isMenuOpen = false;
                       });
-                      HapticFeedback.lightImpact();
+                      CortexHaptics.lightImpact();
                     },
                   );
                 }).toList();

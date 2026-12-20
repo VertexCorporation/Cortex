@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/settings/sections/language.dart
 
@@ -234,7 +235,7 @@ class AppLanguageSection extends StatelessWidget {
                                     ),
                                     onTap: () {
                                       if (!isSelected) {
-                                        HapticFeedback.lightImpact();
+                                        CortexHaptics.lightImpact();
                                         setStateDialog(() =>
                                             tempSelectedLanguageCode =
                                                 langCode);
@@ -266,7 +267,7 @@ class AppLanguageSection extends StatelessWidget {
                             highlightColor:
                                 AppColors.senaryColor.withValues(alpha: 0.1),
                             onTap: () {
-                              HapticFeedback.lightImpact();
+                              CortexHaptics.lightImpact();
                               Navigator.of(ctx).pop(tempSelectedLanguageCode);
                             },
                             child: Container(
@@ -351,7 +352,7 @@ class AppLanguageSection extends StatelessWidget {
         SettingsActionRow(
           label: currentLanguageName,
           onTap: () {
-            HapticFeedback.lightImpact();
+            CortexHaptics.lightImpact();
             _showLanguageSelectionDialog(context);
           },
         ),

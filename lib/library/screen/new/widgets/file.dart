@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/screens/models/screen/new/widgets/file.dart
 
@@ -61,7 +62,7 @@ class GgufFilePicker extends StatelessWidget {
           color: Colors.transparent,
           child: InkWell(
             onTap: () {
-              HapticFeedback.lightImpact();
+              CortexHaptics.lightImpact();
               onPickFile();
             },
             borderRadius: BorderRadius.circular(borderRadius),

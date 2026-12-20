@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/library/screen/models/widgets/body.dart
 
@@ -97,7 +98,7 @@ class ModelsBody extends StatelessWidget {
             GestureDetector(
               behavior: HitTestBehavior.translucent,
               onTap: () {
-                HapticFeedback.lightImpact();
+                CortexHaptics.lightImpact();
                 FocusScope.of(context).unfocus();
               },
               child: AnimatedSwitcher(
@@ -135,7 +136,7 @@ class ModelsBody extends StatelessWidget {
       right: horizontalMargin,
       child: GestureDetector(
         onTap: () {
-          HapticFeedback.lightImpact();
+          CortexHaptics.lightImpact();
           onDismissWarningPanel();
         },
         child: Material(

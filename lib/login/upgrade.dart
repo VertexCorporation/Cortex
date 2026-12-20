@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/login/upgrade.dart
 
@@ -126,7 +127,7 @@ class _UpgradeAccountScreenState extends State<UpgradeAccountScreen>
               child: ElevatedButton.icon(
                 style: elegantButtonStyle,
                 onPressed: () {
-                  HapticFeedback.lightImpact();
+                  CortexHaptics.lightImpact();
                   _controller.signInWithApple(context);
                 },
                 icon: Icon(Icons.apple, size: CortexDesign.icon),
@@ -146,7 +147,7 @@ class _UpgradeAccountScreenState extends State<UpgradeAccountScreen>
               child: ElevatedButton(
                 style: elegantButtonStyle,
                 onPressed: () {
-                  HapticFeedback.lightImpact();
+                  CortexHaptics.lightImpact();
                   _controller.signInWithGoogle(context);
                 },
                 child: Row(
@@ -235,7 +236,7 @@ class _UpgradeAccountScreenState extends State<UpgradeAccountScreen>
         ),
         TextButton(
           onPressed: () {
-            HapticFeedback.lightImpact();
+            CortexHaptics.lightImpact();
             _controller.switchAuthMode();
           },
           child: Text(

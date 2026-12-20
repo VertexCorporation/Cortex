@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/login/view/login.dart
 
@@ -297,7 +298,7 @@ class _LoginFormState extends State<LoginForm> {
                 onPressed: widget.isLoading
                     ? null
                     : () {
-                        HapticFeedback.lightImpact();
+                        CortexHaptics.lightImpact();
                         _submitForm();
                       },
                 child: Text(

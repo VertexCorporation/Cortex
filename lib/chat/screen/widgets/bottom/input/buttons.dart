@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 import 'package:cortex/app.dart';
 
@@ -66,7 +67,7 @@ class _ToolCircleButton extends StatelessWidget {
           child: InkWell(
             customBorder: const CircleBorder(),
             onTap: () {
-              HapticFeedback.lightImpact();
+              CortexHaptics.lightImpact();
               onTap?.call();
             },
             child: Center(child: child),
@@ -358,7 +359,7 @@ class ActionButtonWidget extends StatelessWidget {
   Widget _buildVoiceExitButton(BuildContext context, double size) {
     return GestureDetector(
       onTap: () {
-        HapticFeedback.lightImpact();
+        CortexHaptics.lightImpact();
         VoiceInteractionSounds.leavingVoice();
         context.read<VoiceService>().stopSession();
         final input = context.read<InputProvider>();
@@ -391,7 +392,7 @@ class ActionButtonWidget extends StatelessWidget {
   Widget _buildStopButton(double size) {
     return GestureDetector(
       onTap: () {
-        HapticFeedback.lightImpact();
+        CortexHaptics.lightImpact();
         onStop();
       },
       child: Container(
@@ -426,7 +427,7 @@ class ActionButtonWidget extends StatelessWidget {
     return GestureDetector(
       onTap: enabled
           ? () async {
-              HapticFeedback.lightImpact();
+              CortexHaptics.lightImpact();
               onSend();
             }
           : null,
@@ -459,10 +460,10 @@ class ActionButtonWidget extends StatelessWidget {
     return GestureDetector(
       onTap: !isEnabled
           ? () {
-              HapticFeedback.heavyImpact();
+              CortexHaptics.heavyImpact();
             }
           : () async {
-              HapticFeedback.lightImpact();
+              CortexHaptics.lightImpact();
 
               // Voice Mode takes the screen — kill the keyboard
               // SYNCHRONOUSLY, before any async session work runs: the
@@ -721,11 +722,11 @@ class _AddPhotoButtonState extends State<AddPhotoButton> {
     final Widget bubble = GestureDetector(
       onTap: !flowStage && (buttonDisabled || widget.isPhotoLoading)
           ? () {
-              HapticFeedback.heavyImpact();
+              CortexHaptics.heavyImpact();
             }
           : flowStage
           ? () async {
-              HapticFeedback.lightImpact();
+              CortexHaptics.lightImpact();
               final user = context.read<UserProvider?>();
               if (!flowOn && voiceAllowanceExhausted(voiceService, user)) {
                 // Tier-correct routing (Free → Plus, Plus → Pro, Pro →
@@ -747,7 +748,7 @@ class _AddPhotoButtonState extends State<AddPhotoButton> {
               }
             }
           : () async {
-              HapticFeedback.lightImpact();
+              CortexHaptics.lightImpact();
               if (mounted) setState(() => _isOpened = true);
               await showFeaturesSheet(
                 context: context,
@@ -872,7 +873,7 @@ class ModelSelectButton extends StatelessWidget {
             child: InkWell(
               borderRadius: BorderRadius.circular(borderRadius),
               onTap: () {
-                HapticFeedback.lightImpact();
+                CortexHaptics.lightImpact();
 
                 // Eagerly read from context before opening the sheet (and before it closes)
                 final modelService = context.read<ModelService>();

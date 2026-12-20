@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/settings/sections/theme.dart
 
@@ -213,12 +214,12 @@ class AppThemeSection extends StatelessWidget {
                                 onTap: () {
                                   if (isEnabled) {
                                     if (!isSelected) {
-                                      HapticFeedback.lightImpact();
+                                      CortexHaptics.lightImpact();
                                       setStateDialog(
                                           () => tempSelectedTheme = themeCode);
                                     }
                                   } else {
-                                    HapticFeedback.lightImpact();
+                                    CortexHaptics.lightImpact();
                                     notificationService.showNotification(
                                         message: appLocalizations.themeLocked,
                                         type: NotificationType.error);
@@ -387,7 +388,7 @@ class AppThemeSection extends StatelessWidget {
                             highlightColor:
                                 AppColors.senaryColor.withValues(alpha: 0.1),
                             onTap: () {
-                              HapticFeedback.lightImpact();
+                              CortexHaptics.lightImpact();
                               Navigator.of(ctx).pop(tempSelectedTheme);
                             },
                             child: Container(
@@ -454,7 +455,7 @@ class AppThemeSection extends StatelessWidget {
           position: SettingsRowPosition.standalone,
           scale: scale,
           onTap: () {
-            HapticFeedback.lightImpact();
+            CortexHaptics.lightImpact();
             _showThemeSelectionDialog(context);
           },
           child: Row(

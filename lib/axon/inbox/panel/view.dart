@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/glass.dart';
 // lib/inbox/widgets/tiles/actions/panel.dart
 
@@ -84,7 +85,7 @@ ActionPanelController showActionPanel({
       return GestureDetector(
         behavior: HitTestBehavior.translucent,
         onTap: () {
-          HapticFeedback.lightImpact();
+          CortexHaptics.lightImpact();
           controller.close();
         },
         onVerticalDragEnd: (_) => controller.close(),

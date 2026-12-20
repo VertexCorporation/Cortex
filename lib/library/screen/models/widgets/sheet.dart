@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 // lib/library/screen/models/widgets/premium_bottom_sheet.dart
 
 import 'package:flutter/material.dart';
@@ -12,7 +13,7 @@ import 'dart:async';
 import 'package:cortex/sheet.dart';
 
 void showPremiumBottomSheet(BuildContext context) {
-  HapticFeedback.lightImpact();
+  CortexHaptics.lightImpact();
   showModalBottomSheet<void>(
     context: context,
     backgroundColor: Colors.transparent,
@@ -297,7 +298,7 @@ class _PremiumBottomSheetContentState extends State<PremiumBottomSheetContent>
                   color: Colors.transparent,
                   child: InkWell(
                     onTap: () {
-                      HapticFeedback.mediumImpact();
+                      CortexHaptics.mediumImpact();
                       Navigator.pop(context);
                       final target = const FundsScreen();
                       navigateToScreen(target,
@@ -390,7 +391,7 @@ class _PremiumBottomSheetContentState extends State<PremiumBottomSheetContent>
               end: 1.0,
               child: TextButton(
                 onPressed: () {
-                  HapticFeedback.lightImpact();
+                  CortexHaptics.lightImpact();
                   Navigator.pop(context);
                 },
                 child: Text(
