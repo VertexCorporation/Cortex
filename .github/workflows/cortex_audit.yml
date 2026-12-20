@@ -1,0 +1,26 @@
+name: Two Android PDFs
+on:
+  push:
+    branches: ['test/space-documents-retest']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: android-source-test
+          github-token: ${{ github.token }}
+          run-id: 50666796454
+          path: /tmp/spaceprobe/build/app/outputs/flutter-apk
+      - run: sudo setfacl -m u:"$(whoami)":rw /dev/kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: python3 scripts/spaceprobe/run.py
