@@ -4,6 +4,7 @@ import 'dart:async';
 
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:cortex/design.dart';
+import 'package:cortex/theme.dart' show AppColors;
 
 import 'package:cortex/chat/providers/conversation.dart';
 import 'package:cortex/chat/services/send.dart';
@@ -612,7 +613,7 @@ void main() {
             .map((w) => w.decoration)
             .whereType<BoxDecoration>()
             .first;
-        expect((frame.border! as Border).top.color.a, 1);
+        expect((frame.border! as Border).top.color, AppColors.border);
         expect(tester.takeException(), isNull);
       },
     );

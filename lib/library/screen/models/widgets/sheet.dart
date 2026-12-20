@@ -1,8 +1,8 @@
+import 'package:cortex/brand/mascot.dart';
 import 'package:cortex/settings/preferences.dart';
 // lib/library/screen/models/widgets/premium_bottom_sheet.dart
 
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../theme.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../navigation.dart';
@@ -197,11 +197,12 @@ class _PremiumBottomSheetContentState extends State<PremiumBottomSheetContent>
                           child: Opacity(
                             opacity: _glowOpacityAnimation.value,
                             child: Container(
-                              width: w * 0.32,
-                              height: w * 0.32,
+                              width: w * 0.38,
+                              height: w * 0.35,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
                                 gradient: RadialGradient(
+                                  center:const Alignment(0,.28),
                                   colors: [
                                     AppColors.premium,
                                     AppColors.premium.withValues(alpha: 0.0),
@@ -214,37 +215,7 @@ class _PremiumBottomSheetContentState extends State<PremiumBottomSheetContent>
                       },
                     ),
 
-                    // Inner logo container
-                    Container(
-                      width: w * 0.26,
-                      height: w * 0.26,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: AppColors.background,
-                        border: Border.all(
-                          color: AppColors.premium.withValues(alpha: 0.35),
-                          width: 1.5,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.premium.withValues(alpha: 0.15),
-                            blurRadius: 15.0,
-                            spreadRadius: 2.0,
-                          ),
-                        ],
-                      ),
-                      child: Center(
-                        child: SvgPicture.asset(
-                          'assets/cortex.svg',
-                          width: w * 0.12,
-                          height: w * 0.12,
-                          colorFilter: ColorFilter.mode(
-                            textColor,
-                            BlendMode.srcIn,
-                          ),
-                        ),
-                      ),
-                    ),
+                    CortexMascot(size:w*.20,color:textColor,pose:CortexPose.smile),
                   ],
                 ),
               ),

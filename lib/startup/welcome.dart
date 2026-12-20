@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter, lerpDouble;
@@ -419,14 +420,14 @@ class _WelcomeFieldsState extends State<WelcomeFields> {
         hintText: pass ? widget.passwordLabel : widget.emailLabel,
         hintStyle: const TextStyle(color: Colors.white60),
         contentPadding: const EdgeInsets.symmetric(vertical: 13),
-        prefixIcon: Icon(
+        prefixIcon: VertexIcon(
           pass ? Icons.lock_outline : Icons.mail_outline,
           size: 20,
           color: Colors.white70,
         ),
         suffixIcon: pass
             ? IconButton(
-                icon: Icon(
+                icon: VertexIcon(
                   _hidden
                       ? Icons.visibility_off_outlined
                       : Icons.visibility_outlined,

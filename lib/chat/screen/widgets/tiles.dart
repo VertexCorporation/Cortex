@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import 'package:cortex/design.dart';
 // lib/chat/screen/selected/tiles.dart
 
@@ -73,7 +74,7 @@ class Tiles {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.info_rounded,
+              VertexIcon(Icons.info_rounded,
                   color: AppColors.primaryColor.inverted,
                   size: CortexDesign.icon),
               SizedBox(width: screenWidth * 0.02),
@@ -431,7 +432,7 @@ class Tiles {
                               cacheWidth: decodeCacheSize,
                               fit: BoxFit.cover,
                               errorBuilder: (context, error, stackTrace) =>
-                                  const Icon(
+                                  const VertexIcon(
                                       size: CortexDesign.icon,
                                       Icons.broken_image,
                                       color: Colors.grey),
@@ -444,7 +445,7 @@ class Tiles {
                                   cacheWidth: decodeCacheSize,
                                   fit: BoxFit.cover,
                                   errorBuilder: (context, error, stackTrace) =>
-                                      const Icon(
+                                      const VertexIcon(
                                           size: CortexDesign.icon,
                                           Icons.broken_image,
                                           color: Colors.grey),
@@ -456,7 +457,7 @@ class Tiles {
                                   cacheWidth: decodeCacheSize,
                                   fit: BoxFit.cover,
                                   errorBuilder: (context, error, stackTrace) =>
-                                      const Icon(
+                                      const VertexIcon(
                                           size: CortexDesign.icon,
                                           Icons.broken_image,
                                           color: Colors.grey),
@@ -572,7 +573,7 @@ class Tiles {
                                 color: Colors.black.withValues(alpha: 0.35),
                                 shape: BoxShape.circle,
                               ),
-                              child: const Icon(
+                              child: const VertexIcon(
                                 Icons.ios_share_rounded,
                                 color: Colors.white,
                                 size: CortexDesign.icon,
@@ -602,7 +603,7 @@ class Tiles {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
+                VertexIcon(
                   _getFileIcon(path),
                   color: AppColors.primaryColor.inverted,
                   size: CortexDesign.icon,
@@ -938,7 +939,7 @@ class _VideoAttachmentCardState extends State<_VideoAttachmentCard> {
                 ),
               ),
               Center(
-                child: Icon(
+                child: VertexIcon(
                   Icons.play_circle_fill_rounded,
                   size: CortexDesign.icon,
                   color: Colors.white.withValues(alpha: 0.86),
@@ -968,7 +969,7 @@ class _VideoAttachmentCardState extends State<_VideoAttachmentCard> {
       return Container(
         color: AppColors.tertiaryColor.withValues(alpha: 0.3),
         alignment: Alignment.center,
-        child: Icon(
+        child: VertexIcon(
           Icons.videocam_rounded,
           color: AppColors.primaryColor.inverted.withValues(alpha: 0.7),
           size: CortexDesign.icon,

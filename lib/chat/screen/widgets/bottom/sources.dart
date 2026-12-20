@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import 'package:cortex/sheet.dart';
 import 'package:cortex/design.dart';
 import "package:cortex/app.dart";
@@ -274,7 +275,7 @@ class WebSearchSourcesWidget extends StatelessWidget {
                                           ],
                                         ),
                                       ),
-                                      Icon(
+                                      VertexIcon(
                                         Icons.arrow_forward_ios,
                                         size: CortexDesign.icon,
                                         color: AppColors.primaryColor.inverted

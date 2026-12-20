@@ -10,6 +10,346 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get socialAccountMissing =>
+      'No Vertex account was found. Sign up to continue.';
+
+  @override
+  String get pauseSpeech => 'Pause';
+
+  @override
+  String get axonPlugins => 'Plugins';
+
+  @override
+  String get axonComingSoon => 'Coming soon';
+
+  @override
+  String get prefGeneral => 'General';
+
+  @override
+  String get prefOther => 'Other';
+
+  @override
+  String get prefGuest => 'Not signed in';
+
+  @override
+  String get prefAppearance => 'Appearance';
+
+  @override
+  String get prefSupport => 'Support & about';
+
+  @override
+  String get prefStyle => 'Response style';
+
+  @override
+  String get prefCustom => 'Custom instructions';
+
+  @override
+  String get prefChat => 'Chat & keyboard';
+
+  @override
+  String get prefDevice => 'Device & storage';
+
+  @override
+  String get prefFont => 'Chat text size';
+
+  @override
+  String get prefLeading => 'Line spacing';
+
+  @override
+  String get prefWrap => 'Wrap code lines';
+
+  @override
+  String get prefAccent => 'Accent color';
+
+  @override
+  String get prefMotion => 'Reduce motion';
+
+  @override
+  String get prefContrast => 'Increase contrast';
+
+  @override
+  String get prefKeyboard => 'Show keyboard at launch';
+
+  @override
+  String get prefEnter => 'Send with Enter';
+
+  @override
+  String get prefTimes => 'Show message times';
+
+  @override
+  String get prefPlain => 'Copy as plain text';
+
+  @override
+  String get prefFollow => 'Follow replies automatically';
+
+  @override
+  String get prefHaptics => 'Haptic feedback';
+
+  @override
+  String get prefTone => 'Tone';
+
+  @override
+  String get prefLength => 'Answer length';
+
+  @override
+  String get prefEmoji => 'Emoji use';
+
+  @override
+  String get prefStructure => 'Headings and lists';
+
+  @override
+  String get prefEnergy => 'Enthusiasm';
+
+  @override
+  String get prefAddress => 'Form of address';
+
+  @override
+  String get prefReplyLanguage => 'Response language';
+
+  @override
+  String get prefRate => 'Device speech speed';
+
+  @override
+  String get prefDictation => 'Dictation language';
+
+  @override
+  String get prefRead => 'Speak replies in voice chats';
+
+  @override
+  String get prefWifi => 'Download models on Wi-Fi only';
+
+  @override
+  String get prefConfirm => 'Ask before downloads over 100 MB';
+
+  @override
+  String get prefSpace => 'Default Space tab';
+
+  @override
+  String get prefPrivacy => 'Hide app preview in recent apps';
+
+  @override
+  String get prefWifiNeeded => 'Connect to Wi-Fi to download this model.';
+
+  @override
+  String get prefUnknownSize => 'Unknown size';
+
+  @override
+  String get prefAuto => 'Automatic';
+
+  @override
+  String get prefNormal => 'Normal';
+
+  @override
+  String get prefSmall => 'Small';
+
+  @override
+  String get prefLarge => 'Large';
+
+  @override
+  String get prefCompact => 'Tight';
+
+  @override
+  String get prefWide => 'Wide';
+
+  @override
+  String get prefFormal => 'Formal';
+
+  @override
+  String get prefNatural => 'Natural';
+
+  @override
+  String get prefFriendly => 'Friendly';
+
+  @override
+  String get prefBrief => 'Short';
+
+  @override
+  String get prefBalanced => 'Balanced';
+
+  @override
+  String get prefDetailed => 'Detailed';
+
+  @override
+  String get prefNever => 'None';
+
+  @override
+  String get prefLess => 'Less';
+
+  @override
+  String get prefMore => 'More';
+
+  @override
+  String get prefOften => 'Often';
+
+  @override
+  String get prefInformal => 'Informal';
+
+  @override
+  String get prefPolite => 'Polite';
+
+  @override
+  String get prefAll => 'All';
+
+  @override
+  String get prefPreview => 'Preview';
+
+  @override
+  String get prefSampleShort => 'Study for 25 minutes.';
+
+  @override
+  String get prefSample =>
+      'Pick a topic. Study for 25 minutes, then take a short break.';
+
+  @override
+  String get prefSampleLong =>
+      'Pick one topic and silence notifications. Study for 25 minutes, take a short break and explain what you learned in your own words.';
+
+  @override
+  String get prefFriendlyIntro => 'Let’s start together.';
+
+  @override
+  String get prefFormalIntro => 'Suggested approach';
+
+  @override
+  String get prefEnterHint =>
+      'On a physical keyboard, use Shift + Enter for a new line.';
+
+  @override
+  String get prefMemoryHint => 'What should Cortex remember about you?';
+
+  @override
+  String get prefInstructionsHint => 'How should Cortex respond?';
+
+  @override
+  String get prefExampleMemory =>
+      'I am learning English. I like examples from everyday life.';
+
+  @override
+  String get prefExampleCustom =>
+      'Start with a short summary, then give an example.';
+
+  @override
+  String get prefNewMemory => 'Add a memory';
+
+  @override
+  String get prefEditMemory => 'Edit memory';
+
+  @override
+  String get prefVoice => 'Voice';
+
+  @override
+  String get prefAutoVoiceHint =>
+      'Applies to one-on-one voice chats. Flow keeps its own voices.';
+
+  @override
+  String get prefNeutral => 'Neutral';
+
+  @override
+  String get prefBlue => 'Blue';
+
+  @override
+  String get prefGreen => 'Green';
+
+  @override
+  String get prefPurple => 'Purple';
+
+  @override
+  String get prefOrange => 'Orange';
+
+  @override
+  String get prefReset => 'Reset to defaults';
+
+  @override
+  String get prefDownloadHint =>
+      'Applies to new downloads. Your device may still require confirmation.';
+
+  @override
+  String get welcomeIntro =>
+      'Hi, I’m Cortex! I bring AI models together and use their powers, just like Doctor Doom, haha!';
+
+  @override
+  String get welcomeInvite => 'But first, let’s get to know each other.';
+
+  @override
+  String get welcomeHeading => 'Welcome to Cortex!';
+
+  @override
+  String get welcomeAccount => 'Sign in with your Vertex account.';
+
+  @override
+  String get welcomeLegal =>
+      'By continuing, you agree to the Terms of Service and Privacy Policy.';
+
+  @override
+  String get featureImageShort => 'Image';
+
+  @override
+  String get featureVideoShort => 'Video';
+
+  @override
+  String get featureMusicShort => 'Music';
+
+  @override
+  String get featureVoiceShort => 'Voice';
+
+  @override
+  String get spaceTitle => 'Space';
+
+  @override
+  String get spaceSuggested => 'Suggested';
+
+  @override
+  String get spaceFavorites => 'Favorites';
+
+  @override
+  String get spaceSearch => 'Search Space';
+
+  @override
+  String get spaceEmpty =>
+      'Local files you send and create in chats appear here.';
+
+  @override
+  String get spaceNoFavorites =>
+      'Press and hold a file to add it to favorites.';
+
+  @override
+  String get spaceNoMatches => 'No matching files';
+
+  @override
+  String get spaceHide => 'Remove from Space';
+
+  @override
+  String get spaceHidden =>
+      'Removed from Space. The file is still on your device.';
+
+  @override
+  String get spaceUndo => 'Undo';
+
+  @override
+  String get spaceFavorite => 'Add to favorites';
+
+  @override
+  String get spaceUnfavorite => 'Remove from favorites';
+
+  @override
+  String get spaceRefresh => 'Refresh';
+
+  @override
+  String get spaceRecent => 'Newest first';
+
+  @override
+  String get spaceName => 'By name';
+
+  @override
+  String get spaceUnavailable => 'This file is no longer available.';
+
+  @override
+  String get spaceMore => 'More options';
+
+  @override
+  String get spaceOpen => 'Preview';
+
+  @override
   String get benefitMoreVoiceChat => 'More voice chat';
 
   @override

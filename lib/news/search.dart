@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import 'package:cortex/design.dart';
 // lib/news/search.dart
 
@@ -68,7 +69,7 @@ class NewsSearchBar extends StatelessWidget {
               color: contentColor.withValues(alpha: 0.5),
               fontSize: fontSize,
             ),
-            prefixIcon: Icon(
+            prefixIcon: VertexIcon(
               Icons.search,
               size: CortexDesign.icon,
               color: contentColor,

@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import 'package:cortex/design.dart';
 import 'package:flutter/material.dart';
 import '../../../../theme.dart';
@@ -58,7 +59,7 @@ class _PremiumBadgeState extends State<PremiumBadge>
                     spreadRadius: 0.5,
                   )
                 ]),
-            child: Icon(
+            child: VertexIcon(
               Icons.workspace_premium_rounded,
               color: AppColors.premium,
               size: CortexDesign.icon,

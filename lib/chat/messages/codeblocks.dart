@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 import 'package:cortex/theme.dart';
@@ -241,7 +242,7 @@ class _CodeBlockWidgetState extends State<CodeBlockWidget> {
                       child: AnimatedSwitcher(
                         duration: const Duration(milliseconds: 200),
                         child: _copying
-                            ? const Icon(Icons.check_rounded,
+                            ? const VertexIcon(Icons.check_rounded,
                                 size: CortexDesign.icon,
                                 color: Color(0xFF27C93F),
                                 key: ValueKey('check'))

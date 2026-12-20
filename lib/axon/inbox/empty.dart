@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 // lib/axon/inbox/widgets/empty.dart
 
 import 'package:flutter/material.dart';
@@ -52,7 +53,7 @@ class EmptyStateView extends StatelessWidget {
             children: [
               // 1. Icon (SVG for Inbox, Icon for Starred)
               isForStarred
-                  ? Icon(
+                  ? VertexIcon(
                       Icons.star_rounded,
                       size: 72,
                       color: AppColors.tertiaryColor.withValues(alpha: 0.4),

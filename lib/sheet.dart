@@ -1,7 +1,7 @@
+import 'package:cortex/fog.dart';
 import 'dart:ui' show ImageFilter;
 
 import 'package:cortex/glass.dart';
-import 'package:cortex/theme.dart';
 import 'package:flutter/material.dart';
 
 /// One route for all bottom sheets. Keep Material's native dismissal, safe
@@ -30,8 +30,8 @@ Future<T?> showCortexSheet<T>({
     sheetAnimationStyle: reduced
         ? AnimationStyle.noAnimation
         : const AnimationStyle(
-            duration: Duration(milliseconds: 280),
-            reverseDuration: Duration(milliseconds: 205),
+            duration: Duration(milliseconds: 190),
+            reverseDuration: Duration(milliseconds: 165),
           ),
     builder: (ctx) {
       final body = builder(ctx);
@@ -78,7 +78,7 @@ class LiquidGlassPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fill = Color.alphaBlend(CortexGlass.fill, AppColors.background);
+    final fill = CortexGlass.panel;
     return ClipRRect(
       borderRadius: borderRadius,
       child: BackdropFilter(
@@ -91,7 +91,7 @@ class LiquidGlassPanel extends StatelessWidget {
             border: Border.all(color: CortexGlass.line),
             borderRadius: borderRadius,
           ),
-          child: Material(type: MaterialType.transparency, child: child),
+          child: FogSurface(color:fill,child: Material(type: MaterialType.transparency, child: child)),
         ),
       ),
     );
@@ -144,7 +144,7 @@ Future<T?> showPreferencePanel<T>(
           children: [
             const PanelGrip(),
             Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(20, 0, 14, 10),
+              padding: const EdgeInsetsDirectional.fromSTEB(20, 4, 20, 18),
               child: Row(
                 children: [
                   Expanded(
@@ -157,15 +157,6 @@ Future<T?> showPreferencePanel<T>(
                         color: CortexGlass.ink,
                       ),
                     ),
-                  ),
-                  IconButton.filledTonal(
-                    tooltip: MaterialLocalizations.of(ctx).closeButtonTooltip,
-                    style: IconButton.styleFrom(
-                      backgroundColor: CortexGlass.line,
-                      foregroundColor: CortexGlass.ink,
-                    ),
-                    onPressed: () => Navigator.pop(ctx),
-                    icon: const Icon(Icons.close_rounded, size: 19),
                   ),
                 ],
               ),

@@ -1,3 +1,4 @@
+import 'package:cortex/glass.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/login/screen.dart
@@ -85,7 +86,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                   children: [
                     // 1. FORMS (Login / Register CrossFade)
                     AnimatedCrossFade(
-                      duration: const Duration(milliseconds: 300),
+                      duration: const Duration(milliseconds: 210),
                       firstCurve: Curves.easeInOut,
                       secondCurve: Curves.easeInOut,
                       sizeCurve: Curves.easeInOut,
@@ -141,7 +142,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
 
                     // 4. TERMS AND CONDITIONS (Register Only - Animated)
                     AnimatedSize(
-                      duration: const Duration(milliseconds: 300),
+                      duration: const Duration(milliseconds: 210),
                       curve: Curves.easeInOut,
                       alignment: Alignment.topCenter,
                       child: _controller.authMode == AuthMode.register
@@ -186,7 +187,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
 
         AnimatedOpacity(
           opacity: _controller.isLoading ? 0.6 : 1.0,
-          duration: const Duration(milliseconds: 300),
+          duration: const Duration(milliseconds: 210),
           child: TextButton(
             onPressed: _controller.isLoading
                 ? null
@@ -266,10 +267,10 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
     // Using fontScale for padding ensures icons don't get too big on iPad
     final buttonPadding = EdgeInsets.symmetric(vertical: 14 * fontScale);
     final buttonShape = RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10 * fontScale));
+        borderRadius: BorderRadius.circular(24 * fontScale));
 
     final ButtonStyle elegantButtonStyle = ElevatedButton.styleFrom(
-      backgroundColor: AppColors.background,
+      backgroundColor: CortexGlass.fill,
       foregroundColor: AppColors.primaryColor.inverted,
       disabledBackgroundColor: AppColors.background,
       disabledForegroundColor: AppColors.primaryColor.inverted,

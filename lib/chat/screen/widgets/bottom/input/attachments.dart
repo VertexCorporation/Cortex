@@ -179,7 +179,7 @@ class _AttachmentListWithFogState extends State<_AttachmentListWithFog>
                               offset: Offset(0, 2))
                         ],
                       ),
-                      child: Icon(
+                      child: VertexIcon(
                         Icons.close_rounded,
                         size: CortexDesign.icon,
                         color: AppColors.primaryColor.inverted,
@@ -273,7 +273,7 @@ class _AttachmentItem extends StatelessWidget {
             width: size,
             height: size,
             fit: BoxFit.cover,
-            errorBuilder: (ctx, err, stack) => Icon(
+            errorBuilder: (ctx, err, stack) => VertexIcon(
                 size: CortexDesign.icon,
                 Icons.broken_image,
                 color: AppColors.tertiaryColor),
@@ -292,7 +292,7 @@ class _AttachmentItem extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
+            VertexIcon(
               _getFileIcon(attachment.extension),
               size: CortexDesign.icon,
               color: AppColors.primaryColor.inverted,

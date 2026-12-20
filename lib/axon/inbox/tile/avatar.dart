@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import 'package:cortex/design.dart';
 // lib/inbox/widgets/tiles/avatar.dart
 
@@ -119,7 +120,7 @@ class TileAvatar extends StatelessWidget {
   }
 
   Widget _buildFallbackIcon() {
-    return Icon(
+    return VertexIcon(
       Icons.image_not_supported_rounded,
       color: AppColors.tertiaryColor,
       size: CortexDesign.icon,

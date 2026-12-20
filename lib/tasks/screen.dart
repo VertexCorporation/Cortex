@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import 'package:cortex/glass.dart';
 import 'package:cortex/sheet.dart';
 import 'package:cortex/notifications/extrovert/service.dart';
@@ -50,7 +51,7 @@ class _TasksScreenState extends State<TasksScreen> {
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, refresh) {
           final textColor = AppColors.primaryColor.inverted;
-          final accent = AppColors.senaryColor;
+          final accent = AppColors.action;
           return Dialog(
             backgroundColor: CortexGlass.dialog,
             elevation: 0,
@@ -61,7 +62,7 @@ class _TasksScreenState extends State<TasksScreen> {
             shape: CortexGlass.shape,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 440),
-              child: Padding(
+              child: SingleChildScrollView(
                 padding: const EdgeInsets.all(22),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -76,7 +77,7 @@ class _TasksScreenState extends State<TasksScreen> {
                             color: accent.withValues(alpha: 0.14),
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          child: Icon(
+                          child: VertexIcon(
                             Icons.checklist_rounded,
                             color: accent,
                             size: 21,
@@ -108,7 +109,9 @@ class _TasksScreenState extends State<TasksScreen> {
                       decoration: InputDecoration(
                         hintText: l10n.taskInputHint,
                         filled: true,
-                        fillColor: AppColors.background,
+                        fillColor: Theme.of(context)
+                            .inputDecorationTheme
+                            .fillColor,
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 16,
                           vertical: 14,
@@ -117,9 +120,7 @@ class _TasksScreenState extends State<TasksScreen> {
                           borderRadius: BorderRadius.circular(
                             CortexDesign.radius,
                           ),
-                          borderSide: BorderSide(
-                            color: AppColors.border.withValues(alpha: 0.65),
-                          ),
+                          borderSide: BorderSide(color: CortexGlass.line),
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(
@@ -147,7 +148,7 @@ class _TasksScreenState extends State<TasksScreen> {
                             context: dialogContext,
                             initialTime: TimeOfDay.fromDateTime(now),
                           );
-                          if (time == null) return;
+                          if (time == null || !dialogContext.mounted) return;
                           refresh(
                             () => reminder = DateTime(
                               date.year,
@@ -158,7 +159,7 @@ class _TasksScreenState extends State<TasksScreen> {
                             ),
                           );
                         },
-                        icon: const Icon(
+                        icon: const VertexIcon(
                           Icons.notifications_outlined,
                           size: 19,
                         ),
@@ -181,7 +182,7 @@ class _TasksScreenState extends State<TasksScreen> {
                         FilledButton(
                           style: FilledButton.styleFrom(
                             backgroundColor: accent,
-                            foregroundColor: Colors.white,
+                            foregroundColor: accent.inverted,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(
                                 CortexDesign.radius,
@@ -229,6 +230,7 @@ class _TasksScreenState extends State<TasksScreen> {
       }
     }
 
+    if (!mounted) return;
     setState(
       () => _tasks = [
         CortexTask(
@@ -257,6 +259,7 @@ class _TasksScreenState extends State<TasksScreen> {
         task.notificationId!,
       );
     }
+    if (!mounted) return;
     setState(
       () => _tasks = _tasks
           .map(
@@ -274,6 +277,7 @@ class _TasksScreenState extends State<TasksScreen> {
         task.notificationId!,
       );
     }
+    if (!mounted) return;
     setState(() => _tasks.removeWhere((item) => item.id == task.id));
     await _persist();
   }
@@ -283,6 +287,11 @@ class _TasksScreenState extends State<TasksScreen> {
     final l10n = AppLocalizations.of(context)!;
     final title = l10n.tasksTitle;
     final inverted = AppColors.primaryColor.inverted;
+    final done = _tasks.where((task) => task.isDone).length;
+    final ordered = [
+      ..._tasks.where((task) => !task.isDone),
+      ..._tasks.where((task) => task.isDone),
+    ];
     final width = MediaQuery.sizeOf(context).width;
     return Scaffold(
       backgroundColor: AppColors.background,
@@ -335,7 +344,26 @@ class _TasksScreenState extends State<TasksScreen> {
                         ),
                       ),
                     ),
-                    for (final task in _tasks) ...[
+                    Row(
+                      children: [
+                        Expanded(
+                          child: LinearProgressIndicator(
+                            value: done / _tasks.length,
+                            color: AppColors.action,
+                            backgroundColor: CortexGlass.line,
+                            borderRadius: BorderRadius.circular(6),
+                            minHeight: 6,
+                          ),
+                        ),
+                        const SizedBox(width: 14),
+                        Text(
+                          '$done / ${_tasks.length}',
+                          style: TextStyle(color: inverted),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 18),
+                    for (final task in ordered) ...[
                       _buildTaskCard(task, inverted, l10n),
                       const SizedBox(height: 10),
                     ],
@@ -356,13 +384,13 @@ class _TasksScreenState extends State<TasksScreen> {
             width: 76,
             height: 76,
             decoration: BoxDecoration(
-              color: AppColors.senaryColor.withValues(alpha: 0.12),
+              color: AppColors.action.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(CortexDesign.cardRadius),
             ),
-            child: Icon(
+            child: VertexIcon(
               Icons.checklist_rounded,
               size: 36,
-              color: AppColors.senaryColor,
+              color: AppColors.action,
             ),
           ),
           const SizedBox(height: 18),
@@ -400,11 +428,12 @@ class _TasksScreenState extends State<TasksScreen> {
   ) {
     final dueAt = task.dueAt;
     return AnimatedContainer(
+      key: ValueKey(task.id),
       duration: CortexDesign.motion,
       decoration: BoxDecoration(
-        color: AppColors.secondaryColor,
+        color: CortexGlass.fill,
         borderRadius: BorderRadius.circular(CortexDesign.radius),
-        border: Border.all(color: AppColors.border.withValues(alpha: 0.65)),
+        border: Border.all(color: CortexGlass.line),
       ),
       child: Padding(
         padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 8, 12),
@@ -423,21 +452,19 @@ class _TasksScreenState extends State<TasksScreen> {
                   height: 26,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: task.isDone
-                        ? AppColors.senaryColor
-                        : Colors.transparent,
+                    color: task.isDone ? AppColors.action : Colors.transparent,
                     border: Border.all(
                       color: task.isDone
-                          ? AppColors.senaryColor
+                          ? AppColors.action
                           : inverted.withValues(alpha: 0.28),
                       width: 1.5,
                     ),
                   ),
                   child: task.isDone
-                      ? const Icon(
+                      ? VertexIcon(
                           Icons.check_rounded,
                           size: 17,
-                          color: Colors.white,
+                          color: AppColors.action.inverted,
                         )
                       : null,
                 ),
@@ -506,7 +533,11 @@ class _TasksScreenState extends State<TasksScreen> {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.add_rounded, size: 19, color: AppColors.primaryColor),
+              VertexIcon(
+                Icons.add_rounded,
+                size: 19,
+                color: AppColors.primaryColor,
+              ),
               const SizedBox(width: 8),
               Text(
                 l10n.add,

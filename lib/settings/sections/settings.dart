@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/settings/sections/settings.dart
@@ -165,7 +166,7 @@ class _SettingsSectionState extends State<SettingsSection>
               ),
             ),
           ),
-          Icon(
+          VertexIcon(
             Icons.arrow_forward_ios,
             color: AppColors.primaryColor.inverted,
             size: CortexDesign.iconSize(screenWidth, tier: 1),
@@ -195,17 +196,9 @@ class _SettingsSectionState extends State<SettingsSection>
         'key': 'ourStory',
         'icon': 'assets/cortex.svg',
         'action': () {
-          Navigator.of(context).push(
-            PageRouteBuilder(
-              pageBuilder: (_, _, _) =>
-                  const OnboardingScreen(isStoryMode: true),
-              transitionDuration: const Duration(milliseconds: 500),
-              reverseTransitionDuration: const Duration(milliseconds: 500),
-              transitionsBuilder: (_, animation, _, child) {
-                return FadeTransition(opacity: animation, child: child);
-              },
-            ),
-          );
+          showCortexSheet<void>(context:context,isScrollControlled:true,useSafeArea:true,
+              showDragHandle:true,builder:(ctx)=>SizedBox(height:MediaQuery.sizeOf(ctx).height*.84,
+                child:const OnboardingScreen(isStoryMode:true)));
         },
       },
       {
@@ -311,7 +304,7 @@ class _SettingsSectionState extends State<SettingsSection>
             final iconData = item['icon'];
             Widget iconWidget;
             if (iconData is IconData) {
-              iconWidget = Icon(
+              iconWidget = VertexIcon(
                 iconData,
                 color: AppColors.primaryColor.inverted,
                 size: CortexDesign.iconSize(screenWidth, tier: 2),
@@ -467,7 +460,7 @@ class _PremiumButtonState extends State<_PremiumButton>
                       ),
                     ],
                   ),
-                  Icon(
+                  VertexIcon(
                     Icons.arrow_forward_ios,
                     color: AppColors.premium,
                     size: CortexDesign.icon,

@@ -3,6 +3,16 @@
 import 'package:cortex/theme.dart';
 import 'package:flutter/material.dart';
 
+/// Edge gradients use the nearest painted surface, including nested sheets.
+class FogSurface extends InheritedWidget {
+  const FogSurface({super.key,required this.color, required super.child});
+  final Color color;
+  static Color of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<FogSurface>()?.color ?? AppColors.background;
+  @override
+  bool updateShouldNotify(FogSurface oldWidget) => color != oldWidget.color;
+}
+
 /// The one fog recipe shared by every fog widget in this file: solid
 /// [fogColor] at [begin], softened to fully transparent at [end] with the
 /// same easing stops. A single definition keeps the vertical, horizontal
@@ -156,7 +166,7 @@ class _ScrollFogState extends State<ScrollFog> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    final fogColor = widget.color ?? AppColors.background;
+    final fogColor = widget.color ?? FogSurface.of(context);
     return Stack(
       children: [
         // 1. Content defines the stack size
@@ -352,7 +362,7 @@ class _ScrollFogHorizontalState extends State<ScrollFogHorizontal>
   @override
   Widget build(BuildContext context) {
     final overflow = widget.edgeOverflow;
-    final fogColor = widget.color ?? AppColors.background;
+    final fogColor = widget.color ?? FogSurface.of(context);
 
     return Stack(
       clipBehavior: Clip.none,
@@ -450,7 +460,7 @@ class EdgeFog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fogColor = color ?? AppColors.background;
+    final fogColor = color ?? FogSurface.of(context);
     return Stack(
       // Unlike [ScrollFogHorizontal] there is no edge overflow: the strips
       // sit flush inside [child]'s box and the hard clip keeps them there.

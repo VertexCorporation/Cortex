@@ -272,11 +272,11 @@ class _ReportDialogState extends State<ReportDialog>
                                 color: AppColors.tertiaryColor,
                                 fontSize: 16 * scale),
                             enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(8.0 * scale),
+                              borderRadius: BorderRadius.circular(18.0 * scale),
                               borderSide: BorderSide(color: AppColors.border),
                             ),
                             focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(8.0 * scale),
+                              borderRadius: BorderRadius.circular(18.0 * scale),
                               borderSide: BorderSide(color: colors.primary),
                             ),
                           ),
@@ -377,13 +377,13 @@ class _ReportDialogState extends State<ReportDialog>
   Widget _buildActionButtons(double scale) {
     final localizations = AppLocalizations.of(context)!;
 
-    final Color cancelColor = AppColors.senaryColor;
-    final Color submitColor = AppColors.senaryColor;
+    final Color cancelColor = AppColors.action;
+    final Color submitColor = AppColors.action;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Divider(color: AppColors.quinaryColor, thickness: 0.5, height: 1),
+        const SizedBox(height:8),
         IntrinsicHeight(
           child: Row(
             children: [
@@ -404,11 +404,6 @@ class _ReportDialogState extends State<ReportDialog>
                     ),
                   ),
                 ),
-              ),
-              VerticalDivider(
-                width: 1,
-                thickness: 0.5,
-                color: AppColors.quinaryColor,
               ),
               Expanded(
                 child: InkWell(

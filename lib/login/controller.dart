@@ -5,6 +5,7 @@ import 'package:cortex/l10n/app_localizations.dart';
 import 'package:cortex/webview.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../cache.dart';
 import '../notifications/introvert.dart';
 import '../settings/providers/general.dart';
@@ -36,6 +37,7 @@ class LoginController extends ChangeNotifier {
       Navigator.of(context).pop();
     }
   }
+
   // --- Dependencies (Initialized via `initialize`) ---
   late final LoginBackendService _backendService;
   late final IntrovertNotificationService _notificationService;
@@ -84,24 +86,38 @@ class LoginController extends ChangeNotifier {
   /// The `context` is used only for the initial setup and is not stored.
   void initialize(TickerProvider vsync, BuildContext context) {
     _backendService = LoginBackendService();
-    _notificationService =
-        Provider.of<IntrovertNotificationService>(context, listen: false);
+    _notificationService = Provider.of<IntrovertNotificationService>(
+      context,
+      listen: false,
+    );
 
     const duration300 = Duration(milliseconds: 300);
     const shakeDuration = Duration(milliseconds: 500);
 
-    mainAnimationController =
-        AnimationController(vsync: vsync, duration: duration300);
-    loginEmailShakeController =
-        AnimationController(vsync: vsync, duration: shakeDuration);
-    loginPasswordShakeController =
-        AnimationController(vsync: vsync, duration: shakeDuration);
-    registerUsernameShakeController =
-        AnimationController(vsync: vsync, duration: shakeDuration);
-    registerEmailShakeController =
-        AnimationController(vsync: vsync, duration: shakeDuration);
-    registerPasswordShakeController =
-        AnimationController(vsync: vsync, duration: shakeDuration);
+    mainAnimationController = AnimationController(
+      vsync: vsync,
+      duration: duration300,
+    );
+    loginEmailShakeController = AnimationController(
+      vsync: vsync,
+      duration: shakeDuration,
+    );
+    loginPasswordShakeController = AnimationController(
+      vsync: vsync,
+      duration: shakeDuration,
+    );
+    registerUsernameShakeController = AnimationController(
+      vsync: vsync,
+      duration: shakeDuration,
+    );
+    registerEmailShakeController = AnimationController(
+      vsync: vsync,
+      duration: shakeDuration,
+    );
+    registerPasswordShakeController = AnimationController(
+      vsync: vsync,
+      duration: shakeDuration,
+    );
   }
 
   @override
@@ -164,8 +180,12 @@ class LoginController extends ChangeNotifier {
   }
 
   /// Handles the login submission logic. Requires a fresh `BuildContext` from the UI.
-  Future<void> submitLogin(BuildContext context, String email, String password,
-      bool rememberMe) async {
+  Future<void> submitLogin(
+    BuildContext context,
+    String email,
+    String password,
+    bool rememberMe,
+  ) async {
     if (_isLoading) return;
     _clearServerErrors();
     _setLoading(true);
@@ -217,8 +237,12 @@ class LoginController extends ChangeNotifier {
   }
 
   /// Handles the registration submission logic. Requires a fresh `BuildContext` from the UI.
-  Future<void> submitRegister(BuildContext context, String username,
-      String email, String password) async {
+  Future<void> submitRegister(
+    BuildContext context,
+    String username,
+    String email,
+    String password,
+  ) async {
     if (_isLoading) return;
 
     _clearServerErrors();
@@ -276,6 +300,16 @@ class LoginController extends ChangeNotifier {
     }
   }
 
+  void _missingAccount(BuildContext context) {
+    _setLoading(false);
+    _notificationService.showNotification(
+      message: AppLocalizations.of(context)!.socialAccountMissing,
+      type: NotificationType.error,
+    );
+    onRejected?.call();
+    if (_authMode == AuthMode.login) switchAuthMode();
+  }
+
   /// Handles Google Sign-In. Requires a fresh `BuildContext` from the UI.
   Future<void> signInWithGoogle(BuildContext context) async {
     if (_isLoading) return;
@@ -292,6 +326,9 @@ class LoginController extends ChangeNotifier {
       case GoogleSignInSuccess():
         AnalyticsService().logLoginSuccess('google');
         if (context.mounted) await _finish(context);
+        break;
+      case GoogleAccountMissing():
+        _missingAccount(context);
         break;
       case GoogleSignInFailure():
         onRejected?.call();
@@ -355,6 +392,9 @@ class LoginController extends ChangeNotifier {
         AnalyticsService().logLoginSuccess('apple');
         if (context.mounted) await _finish(context);
         break;
+      case AppleAccountMissing():
+        _missingAccount(context);
+        break;
       case AppleSignInFailure():
         onRejected?.call();
         AnalyticsService().logLoginFailure('apple', 'sign_in_failed');
@@ -372,8 +412,12 @@ class LoginController extends ChangeNotifier {
   }
 
   /// Handles the upgrade (linking) submission logic.
-  Future<void> submitUpgrade(BuildContext context, String username,
-      String email, String password) async {
+  Future<void> submitUpgrade(
+    BuildContext context,
+    String username,
+    String email,
+    String password,
+  ) async {
     if (_isLoading) return;
 
     _clearServerErrors();
@@ -401,11 +445,11 @@ class LoginController extends ChangeNotifier {
         if (context.mounted) {
           await _finish(context);
           _notificationService.showNotification(
-              message: l10n.accountLinkedSuccess,
-              type: NotificationType.success);
+            message: l10n.accountLinkedSuccess,
+            type: NotificationType.success,
+          );
         }
-        _setLoading(
-            false); // Here we DO unblock because we popped the dialog, we didn't navigate to a new screen.
+        _setLoading(false); // Here we DO unblock because we popped the dialog, we didn't navigate to a new screen.
         break;
       case RegistrationUsernameTaken():
         onRejected?.call();

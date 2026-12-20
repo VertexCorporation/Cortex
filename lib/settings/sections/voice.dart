@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/settings/sections/voice.dart
@@ -253,14 +254,14 @@ class _VoiceSelectionDialogState extends State<_VoiceSelectionDialog> {
                               color: AppColors.primaryColor.inverted,
                             ),
                           )
-                        : Icon(
+                        : VertexIcon(
                             Icons.play_circle_outline,
                             color: AppColors.primaryColor.inverted,
                             size: CortexDesign.icon,
                           ),
                   ),
                   if (isSelected)
-                    Icon(
+                    VertexIcon(
                       Icons.check,
                       color: AppColors.primaryColor.inverted,
                       size: CortexDesign.icon,

@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/screens/models/screen/new/widgets/file.dart
@@ -92,7 +93,7 @@ class GgufFilePicker extends StatelessWidget {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Icon(Icons.check_circle_rounded,
+        VertexIcon(Icons.check_circle_rounded,
             color: AppColors.senaryColor, size: CortexDesign.icon),
         SizedBox(height: h * 0.01),
         Padding(

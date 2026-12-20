@@ -134,6 +134,660 @@ abstract class AppLocalizations {
     Locale('zh'),
   ];
 
+  /// No description provided for @socialAccountMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'No Vertex account was found. Sign up to continue.'**
+  String get socialAccountMissing;
+
+  /// No description provided for @pauseSpeech.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get pauseSpeech;
+
+  /// No description provided for @axonPlugins.
+  ///
+  /// In en, this message translates to:
+  /// **'Plugins'**
+  String get axonPlugins;
+
+  /// No description provided for @axonComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Coming soon'**
+  String get axonComingSoon;
+
+  /// No description provided for @prefGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get prefGeneral;
+
+  /// No description provided for @prefOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get prefOther;
+
+  /// No description provided for @prefGuest.
+  ///
+  /// In en, this message translates to:
+  /// **'Not signed in'**
+  String get prefGuest;
+
+  /// No description provided for @prefAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get prefAppearance;
+
+  /// No description provided for @prefSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Support & about'**
+  String get prefSupport;
+
+  /// No description provided for @prefStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Response style'**
+  String get prefStyle;
+
+  /// No description provided for @prefCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom instructions'**
+  String get prefCustom;
+
+  /// No description provided for @prefChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat & keyboard'**
+  String get prefChat;
+
+  /// No description provided for @prefDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Device & storage'**
+  String get prefDevice;
+
+  /// No description provided for @prefFont.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat text size'**
+  String get prefFont;
+
+  /// No description provided for @prefLeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Line spacing'**
+  String get prefLeading;
+
+  /// No description provided for @prefWrap.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrap code lines'**
+  String get prefWrap;
+
+  /// No description provided for @prefAccent.
+  ///
+  /// In en, this message translates to:
+  /// **'Accent color'**
+  String get prefAccent;
+
+  /// No description provided for @prefMotion.
+  ///
+  /// In en, this message translates to:
+  /// **'Reduce motion'**
+  String get prefMotion;
+
+  /// No description provided for @prefContrast.
+  ///
+  /// In en, this message translates to:
+  /// **'Increase contrast'**
+  String get prefContrast;
+
+  /// No description provided for @prefKeyboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Show keyboard at launch'**
+  String get prefKeyboard;
+
+  /// No description provided for @prefEnter.
+  ///
+  /// In en, this message translates to:
+  /// **'Send with Enter'**
+  String get prefEnter;
+
+  /// No description provided for @prefTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Show message times'**
+  String get prefTimes;
+
+  /// No description provided for @prefPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy as plain text'**
+  String get prefPlain;
+
+  /// No description provided for @prefFollow.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow replies automatically'**
+  String get prefFollow;
+
+  /// No description provided for @prefHaptics.
+  ///
+  /// In en, this message translates to:
+  /// **'Haptic feedback'**
+  String get prefHaptics;
+
+  /// No description provided for @prefTone.
+  ///
+  /// In en, this message translates to:
+  /// **'Tone'**
+  String get prefTone;
+
+  /// No description provided for @prefLength.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer length'**
+  String get prefLength;
+
+  /// No description provided for @prefEmoji.
+  ///
+  /// In en, this message translates to:
+  /// **'Emoji use'**
+  String get prefEmoji;
+
+  /// No description provided for @prefStructure.
+  ///
+  /// In en, this message translates to:
+  /// **'Headings and lists'**
+  String get prefStructure;
+
+  /// No description provided for @prefEnergy.
+  ///
+  /// In en, this message translates to:
+  /// **'Enthusiasm'**
+  String get prefEnergy;
+
+  /// No description provided for @prefAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Form of address'**
+  String get prefAddress;
+
+  /// No description provided for @prefReplyLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Response language'**
+  String get prefReplyLanguage;
+
+  /// No description provided for @prefRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Device speech speed'**
+  String get prefRate;
+
+  /// No description provided for @prefDictation.
+  ///
+  /// In en, this message translates to:
+  /// **'Dictation language'**
+  String get prefDictation;
+
+  /// No description provided for @prefRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Speak replies in voice chats'**
+  String get prefRead;
+
+  /// No description provided for @prefWifi.
+  ///
+  /// In en, this message translates to:
+  /// **'Download models on Wi-Fi only'**
+  String get prefWifi;
+
+  /// No description provided for @prefConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask before downloads over 100 MB'**
+  String get prefConfirm;
+
+  /// No description provided for @prefSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'Default Space tab'**
+  String get prefSpace;
+
+  /// No description provided for @prefPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide app preview in recent apps'**
+  String get prefPrivacy;
+
+  /// No description provided for @prefWifiNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to Wi-Fi to download this model.'**
+  String get prefWifiNeeded;
+
+  /// No description provided for @prefUnknownSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown size'**
+  String get prefUnknownSize;
+
+  /// No description provided for @prefAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get prefAuto;
+
+  /// No description provided for @prefNormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal'**
+  String get prefNormal;
+
+  /// No description provided for @prefSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'Small'**
+  String get prefSmall;
+
+  /// No description provided for @prefLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Large'**
+  String get prefLarge;
+
+  /// No description provided for @prefCompact.
+  ///
+  /// In en, this message translates to:
+  /// **'Tight'**
+  String get prefCompact;
+
+  /// No description provided for @prefWide.
+  ///
+  /// In en, this message translates to:
+  /// **'Wide'**
+  String get prefWide;
+
+  /// No description provided for @prefFormal.
+  ///
+  /// In en, this message translates to:
+  /// **'Formal'**
+  String get prefFormal;
+
+  /// No description provided for @prefNatural.
+  ///
+  /// In en, this message translates to:
+  /// **'Natural'**
+  String get prefNatural;
+
+  /// No description provided for @prefFriendly.
+  ///
+  /// In en, this message translates to:
+  /// **'Friendly'**
+  String get prefFriendly;
+
+  /// No description provided for @prefBrief.
+  ///
+  /// In en, this message translates to:
+  /// **'Short'**
+  String get prefBrief;
+
+  /// No description provided for @prefBalanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Balanced'**
+  String get prefBalanced;
+
+  /// No description provided for @prefDetailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Detailed'**
+  String get prefDetailed;
+
+  /// No description provided for @prefNever.
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get prefNever;
+
+  /// No description provided for @prefLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Less'**
+  String get prefLess;
+
+  /// No description provided for @prefMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get prefMore;
+
+  /// No description provided for @prefOften.
+  ///
+  /// In en, this message translates to:
+  /// **'Often'**
+  String get prefOften;
+
+  /// No description provided for @prefInformal.
+  ///
+  /// In en, this message translates to:
+  /// **'Informal'**
+  String get prefInformal;
+
+  /// No description provided for @prefPolite.
+  ///
+  /// In en, this message translates to:
+  /// **'Polite'**
+  String get prefPolite;
+
+  /// No description provided for @prefAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get prefAll;
+
+  /// No description provided for @prefPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get prefPreview;
+
+  /// No description provided for @prefSampleShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Study for 25 minutes.'**
+  String get prefSampleShort;
+
+  /// No description provided for @prefSample.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a topic. Study for 25 minutes, then take a short break.'**
+  String get prefSample;
+
+  /// No description provided for @prefSampleLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick one topic and silence notifications. Study for 25 minutes, take a short break and explain what you learned in your own words.'**
+  String get prefSampleLong;
+
+  /// No description provided for @prefFriendlyIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Let’s start together.'**
+  String get prefFriendlyIntro;
+
+  /// No description provided for @prefFormalIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested approach'**
+  String get prefFormalIntro;
+
+  /// No description provided for @prefEnterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'On a physical keyboard, use Shift + Enter for a new line.'**
+  String get prefEnterHint;
+
+  /// No description provided for @prefMemoryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What should Cortex remember about you?'**
+  String get prefMemoryHint;
+
+  /// No description provided for @prefInstructionsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'How should Cortex respond?'**
+  String get prefInstructionsHint;
+
+  /// No description provided for @prefExampleMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'I am learning English. I like examples from everyday life.'**
+  String get prefExampleMemory;
+
+  /// No description provided for @prefExampleCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Start with a short summary, then give an example.'**
+  String get prefExampleCustom;
+
+  /// No description provided for @prefNewMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a memory'**
+  String get prefNewMemory;
+
+  /// No description provided for @prefEditMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit memory'**
+  String get prefEditMemory;
+
+  /// No description provided for @prefVoice.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice'**
+  String get prefVoice;
+
+  /// No description provided for @prefAutoVoiceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Applies to one-on-one voice chats. Flow keeps its own voices.'**
+  String get prefAutoVoiceHint;
+
+  /// No description provided for @prefNeutral.
+  ///
+  /// In en, this message translates to:
+  /// **'Neutral'**
+  String get prefNeutral;
+
+  /// No description provided for @prefBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get prefBlue;
+
+  /// No description provided for @prefGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get prefGreen;
+
+  /// No description provided for @prefPurple.
+  ///
+  /// In en, this message translates to:
+  /// **'Purple'**
+  String get prefPurple;
+
+  /// No description provided for @prefOrange.
+  ///
+  /// In en, this message translates to:
+  /// **'Orange'**
+  String get prefOrange;
+
+  /// No description provided for @prefReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to defaults'**
+  String get prefReset;
+
+  /// No description provided for @prefDownloadHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Applies to new downloads. Your device may still require confirmation.'**
+  String get prefDownloadHint;
+
+  /// No description provided for @welcomeIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi, I’m Cortex! I bring AI models together and use their powers, just like Doctor Doom, haha!'**
+  String get welcomeIntro;
+
+  /// No description provided for @welcomeInvite.
+  ///
+  /// In en, this message translates to:
+  /// **'But first, let’s get to know each other.'**
+  String get welcomeInvite;
+
+  /// No description provided for @welcomeHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome to Cortex!'**
+  String get welcomeHeading;
+
+  /// No description provided for @welcomeAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with your Vertex account.'**
+  String get welcomeAccount;
+
+  /// No description provided for @welcomeLegal.
+  ///
+  /// In en, this message translates to:
+  /// **'By continuing, you agree to the Terms of Service and Privacy Policy.'**
+  String get welcomeLegal;
+
+  /// No description provided for @featureImageShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Image'**
+  String get featureImageShort;
+
+  /// No description provided for @featureVideoShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Video'**
+  String get featureVideoShort;
+
+  /// No description provided for @featureMusicShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Music'**
+  String get featureMusicShort;
+
+  /// No description provided for @featureVoiceShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice'**
+  String get featureVoiceShort;
+
+  /// No description provided for @spaceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Space'**
+  String get spaceTitle;
+
+  /// No description provided for @spaceSuggested.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested'**
+  String get spaceSuggested;
+
+  /// No description provided for @spaceFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites'**
+  String get spaceFavorites;
+
+  /// No description provided for @spaceSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search Space'**
+  String get spaceSearch;
+
+  /// No description provided for @spaceEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Local files you send and create in chats appear here.'**
+  String get spaceEmpty;
+
+  /// No description provided for @spaceNoFavorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Press and hold a file to add it to favorites.'**
+  String get spaceNoFavorites;
+
+  /// No description provided for @spaceNoMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching files'**
+  String get spaceNoMatches;
+
+  /// No description provided for @spaceHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from Space'**
+  String get spaceHide;
+
+  /// No description provided for @spaceHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed from Space. The file is still on your device.'**
+  String get spaceHidden;
+
+  /// No description provided for @spaceUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get spaceUndo;
+
+  /// No description provided for @spaceFavorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to favorites'**
+  String get spaceFavorite;
+
+  /// No description provided for @spaceUnfavorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from favorites'**
+  String get spaceUnfavorite;
+
+  /// No description provided for @spaceRefresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get spaceRefresh;
+
+  /// No description provided for @spaceRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest first'**
+  String get spaceRecent;
+
+  /// No description provided for @spaceName.
+  ///
+  /// In en, this message translates to:
+  /// **'By name'**
+  String get spaceName;
+
+  /// No description provided for @spaceUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is no longer available.'**
+  String get spaceUnavailable;
+
+  /// No description provided for @spaceMore.
+  ///
+  /// In en, this message translates to:
+  /// **'More options'**
+  String get spaceMore;
+
+  /// No description provided for @spaceOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview'**
+  String get spaceOpen;
+
   /// No description provided for @benefitMoreVoiceChat.
   ///
   /// In en, this message translates to:

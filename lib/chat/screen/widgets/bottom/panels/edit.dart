@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import 'package:cortex/design.dart';
 // lib/chat/screen/selected/widgets/input/panels/edit.dart
 
@@ -122,7 +123,7 @@ class EditPanelWidget extends StatelessWidget {
                     padding: EdgeInsets.only(right: screenWidth * 0.007),
                     child: GestureDetector(
                       onTap: onCancel,
-                      child: Icon(
+                      child: VertexIcon(
                         Icons.cancel,
                         size: CortexDesign.iconSmall,
                         color: AppColors.primaryColor.inverted,

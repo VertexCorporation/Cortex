@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import 'package:cortex/glass.dart';
 import 'package:cortex/sheet.dart';
 import 'package:cortex/settings/preferences.dart';
@@ -278,7 +279,7 @@ class _AvatarPicker extends StatelessWidget {
               backgroundColor: AppColors.secondaryColor,
               backgroundImage: image != null ? FileImage(image!) : null,
               child: image == null
-                  ? Icon(Icons.broken_image,
+                  ? VertexIcon(Icons.broken_image,
                       size: CortexDesign.icon,
                       color: AppColors.primaryColor.inverted)
                   : null,

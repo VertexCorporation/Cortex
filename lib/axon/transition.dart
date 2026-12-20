@@ -16,18 +16,55 @@ class AxonTransition extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final sigma = 30.0 * progress;
-    final offset = MediaQuery.disableAnimationsOf(context)
-        ? 0.0
-        : -28.0 * (1 - progress);
+    final reduced = MediaQuery.disableAnimationsOf(context);
+    final blur = reduced ? 0.0 : 5 * (1 - progress);
     return ClipRect(
       child: BackdropFilter(
         enabled: progress > 0,
-        filter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+        filter: ImageFilter.blur(sigmaX: 18 * progress, sigmaY: 18 * progress),
         child: Opacity(
           opacity: Curves.easeInOut.transform(progress),
-          child: Transform.translate(
-            offset: Offset(offset, 0),
+          child: FractionalTranslation(
+            translation: Offset(reduced ? 0 : -.38 * (1 - progress), 0),
+            child: ImageFiltered(
+              enabled: blur > .1 && progress > 0,
+              imageFilter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+              child: AxonProgress(value: reduced ? 1 : progress, child: child),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class AxonProgress extends InheritedWidget {
+  const AxonProgress({super.key, required this.value, required super.child});
+  final double value;
+  @override
+  bool updateShouldNotify(AxonProgress oldWidget) => oldWidget.value != value;
+}
+
+/// The footer resolves a little later than the shortcuts, even on drag reversal.
+class AxonFooterAction extends StatelessWidget {
+  const AxonFooterAction({super.key, required this.child, this.delay = .42});
+  final Widget child;
+  final double delay;
+  @override
+  Widget build(BuildContext context) {
+    final p =
+        context.dependOnInheritedWidgetOfExactType<AxonProgress>()?.value ?? 1;
+    final t = Interval(delay, 1, curve: Curves.easeOut).transform(p);
+    final sigma = (1 - t) * 4;
+    return IgnorePointer(
+      ignoring: t < .55,
+      child: Opacity(
+        opacity: t,
+        child: Transform.translate(
+          offset: Offset(0, 16 * (1 - t)),
+          child: ImageFiltered(
+            enabled: t > 0 && t < .99,
+            imageFilter: ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
             child: child,
           ),
         ),

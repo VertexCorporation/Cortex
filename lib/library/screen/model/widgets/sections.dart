@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/library/screen/model/widgets/sections.dart
@@ -402,7 +403,7 @@ class _BaseModelSelectionSectionState extends State<BaseModelSelectionSection> {
                     AnimatedRotation(
                       turns: widget.provider.isBaseModelPanelExpanded ? 0.5 : 0,
                       duration: const Duration(milliseconds: 200),
-                      child: Icon(
+                      child: VertexIcon(
                         Icons.keyboard_arrow_down,
                         color: AppColors.primaryColor.inverted,
                         size: CortexDesign.icon,
@@ -436,19 +437,19 @@ class _BaseModelSelectionSectionState extends State<BaseModelSelectionSection> {
                               hintStyle: TextStyle(
                                   color: AppColors.tertiaryColor,
                                   fontSize: screenWidth * 0.038),
-                              prefixIcon: Icon(Icons.search_rounded,
+                              prefixIcon: VertexIcon(Icons.search_rounded,
                                   color: AppColors.tertiaryColor,
                                   size: CortexDesign.icon),
                               suffixIcon: _searchQuery.isNotEmpty
                                   ? GestureDetector(
                                       onTap: () => _searchController.clear(),
-                                      child: Icon(Icons.close_rounded,
+                                      child: VertexIcon(Icons.close_rounded,
                                           color: AppColors.tertiaryColor,
                                           size: CortexDesign.icon),
                                     )
                                   : null,
                               filled: true,
-                              fillColor: AppColors.background,
+                              fillColor: Theme.of(context).inputDecorationTheme.fillColor,
                               contentPadding: EdgeInsets.symmetric(
                                   horizontal: screenWidth * 0.03,
                                   vertical: screenWidth * 0.02),
@@ -760,7 +761,7 @@ class FeaturesSection extends StatelessWidget {
                         color: iconColor.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(iconRadius),
                       ),
-                      child: Icon(iconData,
+                      child: VertexIcon(iconData,
                           color: iconColor, size: CortexDesign.icon),
                     ),
                     SizedBox(width: screenWidth * 0.035),

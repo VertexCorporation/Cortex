@@ -66,7 +66,7 @@ class _AxonState extends State<Axon> with SingleTickerProviderStateMixin {
     _searchFocusNode = FocusNode();
     _searchModeController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 200),
+      duration: const Duration(milliseconds: 420),
       value: 0.0,
     );
 
@@ -98,6 +98,7 @@ class _AxonState extends State<Axon> with SingleTickerProviderStateMixin {
     if (_isSearchActive != isFocused) {
       setState(() => _isSearchActive = isFocused);
       if (isFocused) {
+        if (_scrollController.hasClients) _scrollController.jumpTo(0);
         _searchModeController.forward();
       } else {
         _searchModeController.reverse();

@@ -1,6 +1,12 @@
+import 'package:cortex/brand/icon.dart';
+import 'package:cortex/appbar.dart';
 import 'package:cortex/sheet.dart';
 import 'package:cortex/settings/preferences.dart';
+
 import 'dart:async';
+
+import 'package:flutter_svg/flutter_svg.dart';
+
 import 'dart:io';
 
 import 'package:file_picker/file_picker.dart';
@@ -25,9 +31,8 @@ class SpacePage extends StatefulWidget {
 
   static void open(BuildContext context) {
     FocusManager.instance.primaryFocus?.unfocus();
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const SpacePage()),
-    );
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const SpacePage()));
   }
 
   @override
@@ -83,7 +88,10 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
 
   Future<void> _prune() async {
     final store = _store;
-    if (store == null || _checking || !mounted || ModalRoute.of(context)?.isCurrent != true ||
+    if (store == null ||
+        _checking ||
+        !mounted ||
+        ModalRoute.of(context)?.isCurrent != true ||
         WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
       return;
     }
@@ -96,7 +104,9 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
         if (!await store.isVisible(item)) missing.add(item);
       }
       if (mounted && version == _version && missing.isNotEmpty) {
-        setState(() => _items = _items.where((e) => !missing.contains(e)).toList());
+        setState(
+          () => _items = _items.where((e) => !missing.contains(e)).toList(),
+        );
       }
     } finally {
       _checking = false;
@@ -107,9 +117,12 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
     final version = ++_version;
     final uid = _uid;
     try {
-      final store = SpaceStore(await DbHelper().db,
-          await SharedPreferences.getInstance(), uid,
-          DocumentArtifactService.resolveShareableArtifact);
+      final store = SpaceStore(
+        await DbHelper().db,
+        await SharedPreferences.getInstance(),
+        uid,
+        DocumentArtifactService.resolveShareableArtifact,
+      );
       final files = await store.load();
       if (!mounted || version != _version || uid != _uid) return;
       setState(() {
@@ -173,45 +186,55 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
     if (!mounted || store.uid != _uid) return;
     _version++;
     setState(() => _items = _items.where((e) => e.key != file.key).toList());
-    _notice(l.spaceHidden, action: SnackBarAction(
-      label: l.spaceUndo,
-      onPressed: () => _run((current) async {
-        if (current.uid != store.uid) return;
-        await current.restore(file);
-        if (mounted) await _reload();
-      }),
-    ));
+    _notice(
+      l.spaceHidden,
+      action: SnackBarAction(
+        label: l.spaceUndo,
+        onPressed: () => _run((current) async {
+          if (current.uid != store.uid) return;
+          await current.restore(file);
+          if (mounted) await _reload();
+        }),
+      ),
+    );
   });
 
-  Future<void> _open(SpaceFile file, {bool share = false}) => _run((store) async {
-    final exists = await store.isVisible(file);
-    if (!mounted || store.uid != _uid) return;
-    if (!exists) {
-      _notice(l.spaceUnavailable);
-      await _reload();
-      return;
-    }
-    if (share) {
-      final box = context.findRenderObject() as RenderBox;
-      await SharePlus.instance.share(ShareParams(
-        files: [XFile(file.path)],
-        sharePositionOrigin: box.localToGlobal(Offset.zero) & box.size,
-      ));
-      return;
-    }
-    final nav = Navigator.of(context);
-    if (file.image) {
-      await nav.push(PhotoViewer.route(File(file.path)));
-    } else if (file.video) {
-      await nav.push(VideoViewer.route(file.path));
-    } else if (file.audio) {
-      await nav.push(AudioViewer.route(file.path));
-    } else {
-      await nav.push(MaterialPageRoute<void>(builder: (_) =>
-          _Document(file: file, share: () => _open(file, share: true))));
-    }
-    if (mounted) await _reload();
-  });
+  Future<void> _open(SpaceFile file, {bool share = false}) =>
+      _run((store) async {
+        final exists = await store.isVisible(file);
+        if (!mounted || store.uid != _uid) return;
+        if (!exists) {
+          _notice(l.spaceUnavailable);
+          await _reload();
+          return;
+        }
+        if (share) {
+          final box = context.findRenderObject() as RenderBox;
+          await SharePlus.instance.share(
+            ShareParams(
+              files: [XFile(file.path)],
+              sharePositionOrigin: box.localToGlobal(Offset.zero) & box.size,
+            ),
+          );
+          return;
+        }
+        final nav = Navigator.of(context);
+        if (file.image) {
+          await nav.push(PhotoViewer.route(File(file.path)));
+        } else if (file.video) {
+          await nav.push(VideoViewer.route(file.path));
+        } else if (file.audio) {
+          await nav.push(AudioViewer.route(file.path));
+        } else {
+          await nav.push(
+            MaterialPageRoute<void>(
+              builder: (_) =>
+                  _Document(file: file, share: () => _open(file, share: true)),
+            ),
+          );
+        }
+        if (mounted) await _reload();
+      });
 
   void _options(SpaceFile file) {
     final starred = _stars.contains(file.key);
@@ -221,23 +244,36 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
         outlined: false,
         child: SafeArea(
           top: false,
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            for (final action in <(IconData, String, VoidCallback)>[
-              (Icons.visibility_outlined, l.spaceOpen, () => _open(file)),
-              (starred ? Icons.star_rounded : Icons.star_outline_rounded,
-                starred ? l.spaceUnfavorite : l.spaceFavorite, () => _favorite(file)),
-              (Icons.ios_share_rounded, l.share, () => _open(file, share: true)),
-              (Icons.remove_circle_outline, l.spaceHide, () => _hide(file)),
-            ])
-              ListTile(
-                leading: Icon(action.$1, color: CortexGlass.ink),
-                title: Text(action.$2, style: TextStyle(color: CortexGlass.ink)),
-                onTap: () {
-                  Navigator.pop(ctx);
-                  action.$3();
-                },
-              ),
-          ]),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final action in <(IconData, String, VoidCallback)>[
+                (Icons.visibility_outlined, l.spaceOpen, () => _open(file)),
+                (
+                  starred ? Icons.star_rounded : Icons.star_outline_rounded,
+                  starred ? l.spaceUnfavorite : l.spaceFavorite,
+                  () => _favorite(file),
+                ),
+                (
+                  Icons.ios_share_rounded,
+                  l.share,
+                  () => _open(file, share: true),
+                ),
+                (Icons.remove_circle_outline, l.spaceHide, () => _hide(file)),
+              ])
+                ListTile(
+                  leading: VertexIcon(action.$1, color: CortexGlass.ink),
+                  title: Text(
+                    action.$2,
+                    style: TextStyle(color: CortexGlass.ink),
+                  ),
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    action.$3();
+                  },
+                ),
+            ],
+          ),
         ),
       ),
     );
@@ -250,22 +286,34 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
 
   List<SpaceFile> get _results {
     final query = _search.text.trim().toLowerCase();
-    final files = _items.where((f) =>
-      (_tab != 1 || _stars.contains(f.key)) &&
-      (f.name.toLowerCase().contains(query) ||
-       f.title.toLowerCase().contains(query))).toList();
+    final files = _items
+        .where(
+          (f) =>
+              (_tab != 1 || _stars.contains(f.key)) &&
+              (f.name.toLowerCase().contains(query) ||
+                  f.title.toLowerCase().contains(query)),
+        )
+        .toList();
     if (_tab == 0) {
       files.sort((a, b) {
         final aStar = _stars.contains(a.key);
         final bStar = _stars.contains(b.key);
         return aStar == bStar
             ? b.timestamp.compareTo(a.timestamp)
-            : aStar ? -1 : 1;
+            : aStar
+            ? -1
+            : 1;
       });
-      if (query.isEmpty) return files.take(20).toList();
-    } else if (_byName) {
-      files.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+      if (query.isEmpty && files.length > 20)
+        files.removeRange(20, files.length);
     }
+    if (_byName) {
+      files.sort(
+        (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
+      );
+    }
+    if (!_byName && _tab != 0)
+      files.sort((a, b) => b.timestamp.compareTo(a.timestamp));
     return files;
   }
 
@@ -276,114 +324,181 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
     final labels = [l.spaceSuggested, l.spaceFavorites, l.categoryAll];
     return Scaffold(
       backgroundColor: AppColors.background,
+      appBar: CortexAppBar(
+        leadingMode: CortexLeadingMode.back,
+        titleText: l.spaceTitle,
+        actionButton: _Surface(
+          child: IconButton(
+            onPressed: _store == null ? null : _pick,
+            tooltip: l.add,
+            icon: VertexIcon(Icons.add, color: ink),
+          ),
+        ),
+      ),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 940),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(18, 10, 18, 10),
-              child: Column(children: [
-                Row(children: [
-                  Expanded(child: Align(alignment: AlignmentDirectional.centerStart,
-                    child: _Surface(child: BackButton(color: ink)))),
-                  Text(l.spaceTitle, style: TextStyle(color: ink,
-                      fontSize: 18, fontWeight: FontWeight.w600)),
-                  Expanded(child: Align(alignment: AlignmentDirectional.centerEnd,
-                    child: _Surface(child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      IconButton(onPressed: _store == null ? null : _pick,
-                          tooltip: l.add, icon: const Icon(Icons.add), color: ink),
-                      PopupMenuButton<int>(
-                        tooltip: l.spaceMore,
-                        icon: Icon(Icons.more_vert, color: ink),
-                        onSelected: (i) {
-                          if (i == 0) {
-                            _reload();
-                          } else {
-                            _byName = i == 2;
-                            _select(_tab == 0 ? 2 : _tab);
-                          }
-                        },
-                        itemBuilder: (_) => [
-                          PopupMenuItem(value: 0, child: Text(l.spaceRefresh)),
-                          PopupMenuItem(value: 1, child: Text(l.spaceRecent)),
-                          PopupMenuItem(value: 2, child: Text(l.spaceName)),
-                        ],
-                      ),
-                    ])))),
-                ]),
-                const SizedBox(height: 16),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(children: [
-                    for (var i = 0; i < labels.length; i++)
-                      Semantics(selected: i == _tab, button: true,
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(24),
-                          onTap: () => _select(i),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 160),
-                            padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
-                            decoration: BoxDecoration(
-                              color: ink.withValues(alpha: i == _tab ? .15 : 0),
-                              borderRadius: BorderRadius.circular(24),
+              child: Column(
+                children: [
+                  Expanded(
+                    child: _failed
+                        ? Center(
+                            child: TextButton(
+                              onPressed: _reload,
+                              child: Text(l.retry),
                             ),
-                            child: Text(labels[i], style: TextStyle(
-                              fontWeight: FontWeight.w600, fontSize: 15,
-                              color: ink.withValues(alpha: i == _tab ? 1 : .68))),
+                          )
+                        : _store == null
+                        ? const Center(child: CircularProgressIndicator())
+                        : files.isEmpty
+                        ? Center(
+                            child: SingleChildScrollView(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  SvgPicture.asset(
+                                    'assets/icons/off/space.svg',
+                                    width: 62,
+                                    height: 62,
+                                    colorFilter: ColorFilter.mode(
+                                      ink.withValues(alpha: .48),
+                                      BlendMode.srcIn,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 16),
+                                  Text(
+                                    _search.text.isNotEmpty
+                                        ? l.spaceNoMatches
+                                        : _tab == 1
+                                        ? l.spaceNoFavorites
+                                        : l.spaceEmpty,
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      color: ink.withValues(alpha: .72),
+                                      fontSize: 16,
+                                    ),
+                                  ),
+                                  if (_items.isEmpty && _search.text.isEmpty)
+                                    TextButton(
+                                      onPressed: _pick,
+                                      child: Text(l.add),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          )
+                        : LayoutBuilder(
+                            builder: (context, size) => RefreshIndicator(
+                              onRefresh: _reload,
+                              child: GridView.builder(
+                                controller: _scroll,
+                                keyboardDismissBehavior:
+                                    ScrollViewKeyboardDismissBehavior.onDrag,
+                                physics: const AlwaysScrollableScrollPhysics(),
+                                padding: const EdgeInsets.only(bottom: 16),
+                                gridDelegate:
+                                    SliverGridDelegateWithFixedCrossAxisCount(
+                                      crossAxisCount: size.maxWidth > 700
+                                          ? 4
+                                          : size.maxWidth > 490
+                                          ? 3
+                                          : 2,
+                                      crossAxisSpacing: 14,
+                                      mainAxisSpacing: 14,
+                                    ),
+                                itemCount: files.length,
+                                itemBuilder: (_, i) {
+                                  final file = files[i];
+                                  return _Tile(
+                                    file: file,
+                                    starred: _stars.contains(file.key),
+                                    open: () => _open(file),
+                                    options: () => _options(file),
+                                  );
+                                },
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                  ]),
-                ),
-                const SizedBox(height: 14),
-                Expanded(child: _failed
-                    ? Center(child: TextButton(onPressed: _reload, child: Text(l.retry)))
-                    : _store == null
-                    ? const Center(child: CircularProgressIndicator())
-                    : files.isEmpty
-                    ? Center(child: Text(_search.text.isNotEmpty ? l.spaceNoMatches :
-                        _tab == 1 ? l.spaceNoFavorites : l.spaceEmpty,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: ink.withValues(alpha: .68))))
-                    : LayoutBuilder(builder: (context, size) => RefreshIndicator(
-                        onRefresh: _reload,
-                        child: GridView.builder(
-                          controller: _scroll,
-                          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-                          physics: const AlwaysScrollableScrollPhysics(),
-                          padding: const EdgeInsets.only(bottom: 16),
-                          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                            crossAxisCount: size.maxWidth > 700 ? 4 : size.maxWidth > 490 ? 3 : 2,
-                            crossAxisSpacing: 14,
-                            mainAxisSpacing: 14,
-                          ),
-                          itemCount: files.length,
-                          itemBuilder: (_, i) {
-                            final file = files[i];
-                            return _Tile(file: file, starred: _stars.contains(file.key),
-                              open: () => _open(file), options: () => _options(file));
-                          },
-                        ),
-                      ))),
-                const SizedBox(height: 8),
-                _Surface(child: TextField(
-                  controller: _search,
-                  onChanged: (_) => _select(_tab),
-                  textAlign: TextAlign.center,
-                  style: TextStyle(color: ink),
-                  decoration: InputDecoration(
-                    border: InputBorder.none, enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none, filled: false,
-                    prefixIcon: Icon(Icons.search, color: ink),
-                    suffixIcon: _search.text.isEmpty ? const SizedBox(width: 48)
-                        : IconButton(icon: const Icon(Icons.close), onPressed: () {
-                            _search.clear();
-                            _select(_tab);
-                          }),
-                    hintText: l.spaceSearch,
                   ),
-                )),
-              ]),
+                  const SizedBox(height: 8),
+                  _Surface(
+                    child: TextField(
+                      controller: _search,
+                      onChanged: (_) => _select(_tab),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: ink),
+                      decoration: InputDecoration(
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                        filled: false,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 16,
+                        ),
+                        prefixIcon: _search.text.isEmpty
+                            ? VertexIcon(Icons.search, color: ink)
+                            : IconButton(
+                                icon: const VertexIcon(Icons.close),
+                                tooltip: MaterialLocalizations.of(context)
+                                    .deleteButtonTooltip,
+                                onPressed: () {
+                                  _search.clear();
+                                  _select(_tab);
+                                },
+                              ),
+                        suffixIcon: PopupMenuButton<int>(
+                          tooltip: l.spaceMore,
+                          icon: VertexIcon(Icons.tune_rounded, color: ink),
+                          position: PopupMenuPosition.over,
+                          offset: const Offset(0, -12),
+                          color: CortexGlass.dialog,
+                          shape: CortexGlass.shape,
+                          onSelected: (i) {
+                            if (i == 5) {
+                              _reload();
+                              return;
+                            }
+                            if (i < 3) {
+                              _select(i);
+                              return;
+                            }
+                            _byName = i == 4;
+                            _select(_tab);
+                          },
+                          itemBuilder: (_) => [
+                            for (var i = 0; i < labels.length; i++)
+                              CheckedPopupMenuItem(
+                                value: i,
+                                checked: i == _tab,
+                                child: Text(labels[i]),
+                              ),
+                            const PopupMenuDivider(),
+                            CheckedPopupMenuItem(
+                              value: 3,
+                              checked: !_byName,
+                              child: Text(l.spaceRecent),
+                            ),
+                            CheckedPopupMenuItem(
+                              value: 4,
+                              checked: _byName,
+                              child: Text(l.spaceName),
+                            ),
+                            PopupMenuItem(
+                              value: 5,
+                              child: Text(l.spaceRefresh),
+                            ),
+                          ],
+                        ),
+                        hintText: l.spaceSearch,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -406,7 +521,9 @@ class _Surface extends StatelessWidget {
         color: CortexGlass.fill,
         shape: RoundedRectangleBorder(
           borderRadius: radius,
-          side: outlined ? BorderSide(color: CortexGlass.line) : BorderSide.none,
+          side: outlined
+              ? BorderSide(color: CortexGlass.line)
+              : BorderSide.none,
         ),
         child: child,
       ),
@@ -415,8 +532,12 @@ class _Surface extends StatelessWidget {
 }
 
 class _Tile extends StatelessWidget {
-  const _Tile({required this.file, required this.starred,
-      required this.open, required this.options});
+  const _Tile({
+    required this.file,
+    required this.starred,
+    required this.open,
+    required this.options,
+  });
   final SpaceFile file;
   final bool starred;
   final VoidCallback open, options;
@@ -424,13 +545,22 @@ class _Tile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ink = CortexGlass.ink;
-    final icon = file.audio ? Icons.music_note_outlined
-        : file.video ? Icons.play_circle_outline
-        : file.extension == '.html' ? Icons.language
+    final icon = file.audio
+        ? Icons.music_note_outlined
+        : file.video
+        ? Icons.play_circle_outline
+        : file.extension == '.html'
+        ? Icons.language
         : Icons.description_outlined;
-    final preview = Center(child: Icon(icon, size: 28,
+    final preview = Center(
+      child: VertexIcon(
+        icon,
+        size: 28,
         color: AppColors.currentTheme == 'light'
-            ? const Color(0xFF476290) : const Color(0xFFB5C8F2)));
+            ? const Color(0xFF476290)
+            : const Color(0xFFB5C8F2),
+      ),
+    );
     return Material(
       color: CortexGlass.fill,
       clipBehavior: Clip.antiAlias,
@@ -438,46 +568,102 @@ class _Tile extends StatelessWidget {
         borderRadius: BorderRadius.circular(24),
         side: BorderSide(color: CortexGlass.line),
       ),
-      child: Stack(fit: StackFit.expand, children: [
-        if (file.image)
-          Image.file(File(file.path), fit: BoxFit.cover, cacheWidth: 480,
-              errorBuilder: (_, _, _) => preview)
-        else
-          Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Expanded(child: preview),
-            Divider(height: 1, color: CortexGlass.line),
-            Padding(
-              padding: const EdgeInsets.all(11),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(file.name, maxLines: 1, overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 15, color: ink, fontWeight: FontWeight.w600)),
-                const SizedBox(height: 4),
-                Text(file.extension.isEmpty ? AppLocalizations.of(context)!.actionFile
-                    : file.extension.substring(1).toUpperCase(), maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: ink.withValues(alpha: .68), fontSize: 12)),
-              ]),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (file.image)
+            Image.file(
+              File(file.path),
+              fit: BoxFit.cover,
+              cacheWidth: 480,
+              errorBuilder: (_, _, _) => preview,
+            )
+          else
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(child: preview),
+                Divider(height: 1, color: CortexGlass.line),
+                Padding(
+                  padding: const EdgeInsets.all(11),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        file.name,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 15,
+                          color: ink,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        file.extension.isEmpty
+                            ? AppLocalizations.of(context)!.actionFile
+                            : file.extension.substring(1).toUpperCase(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: ink.withValues(alpha: .68),
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ]),
-        Positioned.fill(child: Semantics(
-          label: file.name, button: true,
-          child: GestureDetector(behavior: HitTestBehavior.opaque,
-              onTap: open, onLongPress: options),
-        )),
-        if (starred)
-          const PositionedDirectional(start: 9, top: 9,
-            child: IgnorePointer(child: CircleAvatar(
-              radius: 13, backgroundColor: Colors.black54,
-              child: Icon(Icons.star_rounded, size: 18, color: Colors.white),
-            ))),
-        PositionedDirectional(end: 0, top: 0, child: IconButton(
-          tooltip: AppLocalizations.of(context)!.spaceMore,
-          onPressed: options,
-          icon: CircleAvatar(radius: 13,
-            backgroundColor: file.image ? Colors.black45 : Colors.transparent,
-            child: Icon(Icons.more_horiz, color: file.image ? Colors.white : ink, size: 19)),
-        )),
-      ]),
+          Positioned.fill(
+            child: Semantics(
+              label: file.name,
+              button: true,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: open,
+                onLongPress: options,
+              ),
+            ),
+          ),
+          if (starred)
+            const PositionedDirectional(
+              start: 9,
+              top: 9,
+              child: IgnorePointer(
+                child: CircleAvatar(
+                  radius: 13,
+                  backgroundColor: Colors.black54,
+                  child: VertexIcon(
+                    Icons.star_rounded,
+                    size: 18,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ),
+          PositionedDirectional(
+            end: 0,
+            top: 0,
+            child: IconButton(
+              tooltip: AppLocalizations.of(context)!.spaceMore,
+              onPressed: options,
+              icon: CircleAvatar(
+                radius: 13,
+                backgroundColor: file.image
+                    ? Colors.black45
+                    : Colors.transparent,
+                child: VertexIcon(
+                  Icons.more_horiz,
+                  color: file.image ? Colors.white : ink,
+                  size: 19,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -508,24 +694,39 @@ class _DocumentState extends State<_Document> {
     final l = AppLocalizations.of(context)!;
     final file = widget.file;
     return Scaffold(
-      appBar: AppBar(title: Text(file.name), actions: [
-        IconButton(icon: const Icon(Icons.ios_share), tooltip: l.share, onPressed: widget.share),
-      ]),
-      body: file.extension == '.pdf' ? PdfViewer.file(file.path)
-          : FutureBuilder<String?>(future: _text, builder: (_, snapshot) {
-              if (snapshot.connectionState != ConnectionState.done) {
-                return const Center(child: CircularProgressIndicator());
-              }
-              if (snapshot.data?.trim().isNotEmpty != true) {
-                return Center(child: TextButton.icon(
-                  onPressed: widget.share,
-                  icon: const Icon(Icons.ios_share), label: Text(l.share)));
-              }
-              return SingleChildScrollView(
-                padding: const EdgeInsets.all(20),
-                child: SelectableText(snapshot.data!),
-              );
-            }),
+      appBar: AppBar(
+        title: Text(file.name),
+        actions: [
+          IconButton(
+            icon: const VertexIcon(Icons.ios_share),
+            tooltip: l.share,
+            onPressed: widget.share,
+          ),
+        ],
+      ),
+      body: file.extension == '.pdf'
+          ? PdfViewer.file(file.path)
+          : FutureBuilder<String?>(
+              future: _text,
+              builder: (_, snapshot) {
+                if (snapshot.connectionState != ConnectionState.done) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                if (snapshot.data?.trim().isNotEmpty != true) {
+                  return Center(
+                    child: TextButton.icon(
+                      onPressed: widget.share,
+                      icon: const VertexIcon(Icons.ios_share),
+                      label: Text(l.share),
+                    ),
+                  );
+                }
+                return SingleChildScrollView(
+                  padding: const EdgeInsets.all(20),
+                  child: SelectableText(snapshot.data!),
+                );
+              },
+            ),
     );
   }
 }

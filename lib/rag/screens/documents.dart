@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import 'package:cortex/glass.dart';
 import 'package:cortex/sheet.dart';
 import 'package:cortex/design.dart';
@@ -408,7 +409,7 @@ class _LearningStudioCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.auto_awesome_rounded, color: accent, size: 21),
+              VertexIcon(Icons.auto_awesome_rounded, color: accent, size: 21),
               const SizedBox(width: 9),
               Expanded(
                 child: Text(
@@ -522,7 +523,7 @@ class _StudioAction extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
+              VertexIcon(
                 icon,
                 size: 16,
                 color: color.withValues(alpha: enabled ? 1 : 0.4),
@@ -605,7 +606,7 @@ class _DocumentTile extends StatelessWidget {
                     color: color.withValues(alpha: 0.16),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(icon, color: color, size: CortexDesign.icon),
+                  child: VertexIcon(icon, color: color, size: CortexDesign.icon),
                 ),
                 const SizedBox(width: 12),
                 Expanded(

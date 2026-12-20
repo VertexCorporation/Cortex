@@ -1,3 +1,5 @@
+import 'package:cortex/brand/icon.dart';
+import 'package:cortex/axon/transition.dart';
 import 'package:cortex/sheet.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/glass.dart';
@@ -75,16 +77,16 @@ class AxonContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return RepaintBoundary(
-      child: _buildBody(context),
-    );
+    return RepaintBoundary(child: _buildBody(context));
   }
 
   Widget _mobile(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    final tr = Localizations.localeOf(context).languageCode == 'tr';
+
     final ink = AppColors.primaryColor.inverted;
-    final surface = AppColors.currentTheme == 'light' ? Colors.white : AppColors.background;
+    final surface = AppColors.currentTheme == 'light'
+        ? Colors.white
+        : AppColors.background;
     final neutral = CortexGlass.fill;
     final user = context.watch<UserProvider>();
     final photo = user.isAnonymous || !user.isUserStateReady
@@ -95,15 +97,20 @@ class AxonContent extends StatelessWidget {
       showCortexDialog<void>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          shape: CortexGlass.shape, backgroundColor: CortexGlass.dialog,
+          shape: CortexGlass.shape,
+          backgroundColor: CortexGlass.dialog,
           surfaceTintColor: Colors.transparent,
-          title: Text(tr ? 'Yakında' : 'Coming soon',
-              style: TextStyle(color: ink, fontSize: 18)),
+          title: Text(
+            l.axonComingSoon,
+            style: TextStyle(color: ink, fontSize: 18),
+          ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(),
-              child: Text(MaterialLocalizations.of(dialogContext).okButtonLabel,
-                  style: TextStyle(color: ink)),
+              child: Text(
+                MaterialLocalizations.of(dialogContext).okButtonLabel,
+                style: TextStyle(color: ink),
+              ),
             ),
           ],
         ),
@@ -118,10 +125,14 @@ class AxonContent extends StatelessWidget {
     final actions = <(String, String, VoidCallback)>[
       (l.library, shortcutAsset('library', 1), onLibraryTap),
       (l.tasksTitle, shortcutAsset('tasks', 7), onTasksTap),
-      (tr ? 'Eklentiler' : 'Plugins', shortcutAsset('plugins', null), showComingSoon),
-      (l.spaceTitle, shortcutAsset('space', null), () => SpacePage.open(context)),
+      (l.axonPlugins, shortcutAsset('plugins', null), showComingSoon),
+      (
+        l.spaceTitle,
+        shortcutAsset('space', null),
+        () => SpacePage.open(context),
+      ),
       (l.create, shortcutAsset('create', 3), onCreateAITap),
-      (tr ? 'Haber' : l.news, shortcutAsset('news', 2), onNewsTap),
+      (l.news, shortcutAsset('news', 2), onNewsTap),
     ];
 
     Widget shortcut((String, String, VoidCallback) action) {
@@ -148,9 +159,15 @@ class AxonContent extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 6),
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
-                  child: Text(action.$1, maxLines: 1, style: TextStyle(
-                    color: ink, fontSize: 14, fontWeight: FontWeight.w500,
-                  )),
+                  child: Text(
+                    action.$1,
+                    maxLines: 1,
+                    style: TextStyle(
+                      color: ink,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -168,9 +185,7 @@ class AxonContent extends StatelessWidget {
           blendMode: BlendMode.src,
           child: Material(
             color: tint,
-            shape: StadiumBorder(
-              side: BorderSide(color: CortexGlass.line),
-            ),
+            shape: StadiumBorder(side: BorderSide(color: CortexGlass.line)),
             child: SizedBox(height: 48, child: child),
           ),
         ),
@@ -182,22 +197,6 @@ class AxonContent extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Align(
-            alignment: Alignment.centerLeft,
-            child: Semantics(
-              button: true,
-              label: MaterialLocalizations.of(context).closeButtonTooltip,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: onCloseAxon,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(4, 10, 4, 10),
-                  child: SvgPicture.asset('assets/cortext.svg', height: 26,
-                    colorFilter: ColorFilter.mode(ink, BlendMode.srcIn)),
-                ),
-              ),
-            ),
-          ),
           const SizedBox(height: 18),
           GridView.count(
             shrinkWrap: true,
@@ -212,11 +211,14 @@ class AxonContent extends StatelessWidget {
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 30, 4, 4),
-            child: Text(tr ? 'Sohbetler' : l.chats, style: TextStyle(
-              color: ink.withValues(alpha: 0.62),
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-            )),
+            child: Text(
+              l.chats,
+              style: TextStyle(
+                color: ink.withValues(alpha: 0.62),
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
           ),
         ],
       ),
@@ -231,36 +233,141 @@ class AxonContent extends StatelessWidget {
         children: [
           Column(
             children: [
-              Offstage(
-                offstage: !isSearchActive,
-                child: Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: TextField(
-                    focusNode: searchFocusNode,
-                    controller: searchController,
-                    onChanged: onSearchChanged,
-                    style: TextStyle(color: ink),
-                    decoration: InputDecoration(
-                      hintText: l.searchHint,
-                      filled: true,
-                      fillColor: neutral,
-                      border: const OutlineInputBorder(
-                        borderRadius: BorderRadius.all(Radius.circular(28)),
-                        borderSide: BorderSide.none,
+              Padding(
+                padding: const EdgeInsets.fromLTRB(18, 12, 18, 4),
+                child: AnimatedBuilder(
+                  animation: searchModeAnimation,
+                  builder: (context, _) {
+                    final t = Curves.easeInOutCubic.transform(
+                      searchModeAnimation.value,
+                    );
+                    return LayoutBuilder(
+                      builder: (context, box) => SizedBox(
+                        height: 48,
+                        child: Stack(
+                          alignment: Alignment.centerRight,
+                          children: [
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: IgnorePointer(
+                                ignoring: isSearchActive,
+                                child: Opacity(
+                                  opacity: (1 - t * 2).clamp(0, 1),
+                                  child: Semantics(
+                                    button: true,
+                                    label: MaterialLocalizations.of(context)
+                                        .closeButtonTooltip,
+                                    child: GestureDetector(
+                                      onTap: onCloseAxon,
+                                      behavior: HitTestBehavior.opaque,
+                                      child: Padding(
+                                        padding: const EdgeInsets.all(4),
+                                        child: SvgPicture.asset(
+                                          'assets/cortext.svg',
+                                          height: 26,
+                                          colorFilter: ColorFilter.mode(
+                                            ink,
+                                            BlendMode.srcIn,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            SizedBox(
+                              width: 48 + (box.maxWidth - 48) * t,
+                              child: glassPill(
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: ClipRect(
+                                        child: OverflowBox(
+                                          alignment: Alignment.centerRight,
+                                          minWidth: box.maxWidth - 48,
+                                          maxWidth: box.maxWidth - 48,
+                                          child: Opacity(
+                                            opacity: t,
+                                            child: IgnorePointer(
+                                              ignoring: !isSearchActive,
+                                              child: TextField(
+                                                controller: searchController,
+                                                focusNode: searchFocusNode,
+                                                onChanged: onSearchChanged,
+                                                style: TextStyle(color: ink),
+                                                decoration: InputDecoration(
+                                                  filled: false,
+                                                  border: InputBorder.none,
+                                                  enabledBorder:
+                                                      InputBorder.none,
+                                                  focusedBorder:
+                                                      InputBorder.none,
+                                                  contentPadding:
+                                                      const EdgeInsets.symmetric(
+                                                        horizontal: 18,
+                                                      ),
+                                                  hintText: l.searchHint,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox.square(
+                                      dimension: 48,
+                                      child: IconButton(
+                                        tooltip: isSearchActive
+                                            ? MaterialLocalizations.of(context)
+                                                  .closeButtonTooltip
+                                            : l.searchHint,
+                                        onPressed: isSearchActive
+                                            ? onExitSearchTap
+                                            : searchFocusNode.requestFocus,
+                                        icon: VertexIcon(
+                                          isSearchActive
+                                              ? Icons.close
+                                              : Icons.search_rounded,
+                                          size: 23,
+                                          color: ink,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                      prefixIcon: Icon(Icons.search_rounded,
-                          size: CortexDesign.icon, color: AppColors.tertiaryColor),
-                      suffixIcon: IconButton(
-                        onPressed: onExitSearchTap,
-                        icon: const Icon(Icons.close),
-                      ),
-                    ),
-                  ),
+                    );
+                  },
                 ),
               ),
               Expanded(
                 child: AxonConversationList(
-                  header: isSearchActive ? null : header,
+                  header: AnimatedBuilder(
+                    animation: searchModeAnimation,
+                    child: header,
+                    builder: (context, child) {
+                      final t =
+                          1 -
+                          Curves.easeInOutCubic.transform(
+                            searchModeAnimation.value,
+                          );
+                      return ClipRect(
+                        child: Align(
+                          heightFactor: t,
+                          alignment: Alignment.bottomCenter,
+                          child: IgnorePointer(
+                            ignoring: isSearchActive,
+                            child: Opacity(opacity: t, child: child),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
                   referenceWidth: referenceWidth,
                   screenHeight: MediaQuery.sizeOf(context).height,
                   scrollController: scrollController,
@@ -270,87 +377,62 @@ class AxonContent extends StatelessWidget {
               ),
             ],
           ),
-          if (!isSearchActive) ...[
+          ...[
             Positioned(
-              left: 0, right: 0, bottom: 0, height: 94,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: 94,
               child: IgnorePointer(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        surface.withValues(alpha: 0),
-                        surface.withValues(alpha: 0.48),
-                        surface.withValues(alpha: 0.75),
-                      ],
+                child: FadeTransition(
+                  opacity: ReverseAnimation(searchModeAnimation),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          surface.withValues(alpha: 0),
+                          surface.withValues(alpha: 0.48),
+                          surface.withValues(alpha: 0.75),
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
             Positioned(
-              left: 18, right: 18, bottom: 14,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  glassPill(
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IconButton(
-                          tooltip: l.settings,
-                          onPressed: onSettingsTap,
-                          icon: CircleAvatar(
-                            radius: 16,
-                            backgroundColor: ink,
-                            foregroundColor: surface,
-                            foregroundImage: photo == null || photo.isEmpty
-                                ? null : NetworkImage(photo),
-                            child: Text(user.isAnonymous ? l.guest[0] : user.profileInitial),
-                          ),
-                        ),
-                        Container(width: 1, height: 20, color: ink.withValues(alpha: 0.16)),
-                        IconButton(
-                          tooltip: l.searchHint,
-                          onPressed: () => searchFocusNode.requestFocus(),
-                          icon: Icon(Icons.search_rounded, size: 26, color: ink),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Flexible(
-                    child: glassPill(
-                      primary: true,
-                      child: InkWell(
-                        customBorder: const StadiumBorder(),
-                        onTap: () {
-                          CortexHaptics.selectionClick();
-                          onNewChatTap();
-                        },
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
+              left: 18,
+              right: 18,
+              bottom: 14,
+              child: IgnorePointer(
+                ignoring: isSearchActive,
+                child: FadeTransition(
+                  opacity: ReverseAnimation(searchModeAnimation),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      AxonFooterAction(
+                        child: glassPill(
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              SvgPicture.asset(
-                                'assets/icons/new.svg',
-                                width: CortexDesign.icon,
-                                height: CortexDesign.icon,
-                                colorFilter: ColorFilter.mode(surface, BlendMode.srcIn),
-                              ),
-                              const SizedBox(width: 8),
-                              Flexible(
-                                child: Text(
-                                  l.newChat,
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    color: surface,
-                                    fontFamily: 'Inter',
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w600,
+                              IconButton(
+                                tooltip: l.settings,
+                                onPressed: onSettingsTap,
+                                icon: CircleAvatar(
+                                  radius: 16,
+                                  backgroundColor: ink,
+                                  foregroundColor: surface,
+                                  foregroundImage:
+                                      photo == null || photo.isEmpty
+                                      ? null
+                                      : NetworkImage(photo),
+                                  child: Text(
+                                    user.isAnonymous
+                                        ? l.guest[0]
+                                        : user.profileInitial,
                                   ),
                                 ),
                               ),
@@ -358,9 +440,58 @@ class AxonContent extends StatelessWidget {
                           ),
                         ),
                       ),
-                    ),
+                      const SizedBox(width: 12),
+                      Flexible(
+                        child: AxonFooterAction(
+                          delay: .55,
+                          child: glassPill(
+                            primary: true,
+                            child: InkWell(
+                              customBorder: const StadiumBorder(),
+                              onTap: () {
+                                CortexHaptics.selectionClick();
+                                onNewChatTap();
+                              },
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    SvgPicture.asset(
+                                      'assets/icons/new.svg',
+                                      width: CortexDesign.icon,
+                                      height: CortexDesign.icon,
+                                      colorFilter: ColorFilter.mode(
+                                        surface,
+                                        BlendMode.srcIn,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 8),
+                                    Flexible(
+                                      child: Text(
+                                        l.newChat,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          color: surface,
+                                          fontFamily: 'Inter',
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
             ),
           ],
@@ -383,16 +514,21 @@ class AxonContent extends StatelessWidget {
 
     // PERFORMANCE: Granular selects instead of full watch to prevent
     // unnecessary rebuilds when unrelated UserProvider fields change.
-    final isUserStateReady =
-        context.select<UserProvider, bool>((u) => u.isUserStateReady);
-    final isAnonymous =
-        context.select<UserProvider, bool>((u) => u.isAnonymous);
-    final isSubscribed =
-        context.select<UserProvider, bool>((u) => u.subscription.isActive);
-    final shouldShowSpecialOfferEntryPoint = context
-        .select<FundsBackend, bool>((f) => f.shouldShowSpecialOfferEntryPoint);
-    final hasFreeTrial =
-        context.select<FundsBackend, bool>((f) => f.hasFreeTrial);
+    final isUserStateReady = context.select<UserProvider, bool>(
+      (u) => u.isUserStateReady,
+    );
+    final isAnonymous = context.select<UserProvider, bool>(
+      (u) => u.isAnonymous,
+    );
+    final isSubscribed = context.select<UserProvider, bool>(
+      (u) => u.subscription.isActive,
+    );
+    final shouldShowSpecialOfferEntryPoint = context.select<FundsBackend, bool>(
+      (f) => f.shouldShowSpecialOfferEntryPoint,
+    );
+    final hasFreeTrial = context.select<FundsBackend, bool>(
+      (f) => f.hasFreeTrial,
+    );
 
     final double horizontalPadding = CortexDesign.gutter(referenceWidth);
     final double fontSizeBody = referenceWidth * 0.04;
@@ -403,19 +539,20 @@ class AxonContent extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // 1. HEADER
-            if (!mobile) AxonHeader(
-              referenceWidth: referenceWidth,
-              screenHeight: screenHeight,
-              screenWidth: screenWidth,
-              searchController: searchController,
-              searchFocusNode: searchFocusNode,
-              searchModeAnimation: searchModeAnimation,
-              isSearchActive: isSearchActive,
-              onExitSearchTap: onExitSearchTap,
-              onCloseAxon: onCloseAxon,
-              onSearchChanged: onSearchChanged,
-              onSettingsTap: onSettingsTap,
-            ),
+            if (!mobile)
+              AxonHeader(
+                referenceWidth: referenceWidth,
+                screenHeight: screenHeight,
+                screenWidth: screenWidth,
+                searchController: searchController,
+                searchFocusNode: searchFocusNode,
+                searchModeAnimation: searchModeAnimation,
+                isSearchActive: isSearchActive,
+                onExitSearchTap: onExitSearchTap,
+                onCloseAxon: onCloseAxon,
+                onSearchChanged: onSearchChanged,
+                onSettingsTap: onSettingsTap,
+              ),
 
             // 2-4. COLLAPSIBLE SECTION
             // PERFORMANCE: Consolidated from 9 implicit animations (3 sections
@@ -465,11 +602,13 @@ class AxonContent extends StatelessWidget {
                                     child: Container(
                                       height: 0.8,
                                       margin: EdgeInsets.only(
-                                          right: horizontalPadding * 0.5),
+                                        right: horizontalPadding * 0.5,
+                                      ),
                                       decoration: BoxDecoration(
                                         color: const Color(0xFF333333),
-                                        borderRadius:
-                                            BorderRadius.circular(2.0),
+                                        borderRadius: BorderRadius.circular(
+                                          2.0,
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -511,7 +650,7 @@ class AxonContent extends StatelessWidget {
                     ? Row(
                         children: [
                           IconButton(
-                            icon: Icon(
+                            icon: VertexIcon(
                               Icons.close_rounded,
                               color: AppColors.primaryColor.inverted,
                               size: CortexDesign.icon,
@@ -536,7 +675,7 @@ class AxonContent extends StatelessWidget {
                           const Spacer(),
                           // Select All / Deselect All
                           IconButton(
-                            icon: Icon(
+                            icon: VertexIcon(
                               inboxViewModel.selectedIDs.length ==
                                       inboxViewModel.conversations.length
                                   ? Icons.deselect_rounded
@@ -556,11 +695,12 @@ class AxonContent extends StatelessWidget {
                           ),
                           // Delete Selected
                           IconButton(
-                            icon: Icon(
+                            icon: VertexIcon(
                               Icons.delete_outline_rounded,
                               color: inboxViewModel.selectedIDs.isEmpty
-                                  ? AppColors.primaryColor.inverted
-                                      .withValues(alpha: 0.3)
+                                  ? AppColors.primaryColor.inverted.withValues(
+                                      alpha: 0.3,
+                                    )
                                   : Colors.redAccent,
                               size: CortexDesign.icon,
                             ),
@@ -572,23 +712,28 @@ class AxonContent extends StatelessWidget {
                                       context: context,
                                       builder: (BuildContext dialogContext) {
                                         return AlertDialog(
-          shape: CortexGlass.shape, backgroundColor: CortexGlass.dialog,
+                                          shape: CortexGlass.shape,
+                                          backgroundColor: CortexGlass.dialog,
                                           title: Text(
                                             localizations.localeName == 'tr'
                                                 ? 'Seçilenleri Sil?'
                                                 : 'Delete Selected?',
                                             style: TextStyle(
-                                                color: AppColors
-                                                    .primaryColor.inverted),
+                                              color: AppColors
+                                                  .primaryColor
+                                                  .inverted,
+                                            ),
                                           ),
                                           content: Text(
                                             localizations.localeName == 'tr'
                                                 ? 'Seçili ${inboxViewModel.selectedIDs.length} sohbeti silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.'
                                                 : 'Are you sure you want to delete the selected ${inboxViewModel.selectedIDs.length} chats? This action cannot be undone.',
                                             style: TextStyle(
-                                                color: AppColors
-                                                    .primaryColor.inverted
-                                                    .withValues(alpha: 0.8)),
+                                              color: AppColors
+                                                  .primaryColor
+                                                  .inverted
+                                                  .withValues(alpha: 0.8),
+                                            ),
                                           ),
                                           actions: [
                                             TextButton(
@@ -599,8 +744,10 @@ class AxonContent extends StatelessWidget {
                                                     ? 'Vazgeç'
                                                     : 'Cancel',
                                                 style: TextStyle(
-                                                    color: AppColors
-                                                        .primaryColor.inverted),
+                                                  color: AppColors
+                                                      .primaryColor
+                                                      .inverted,
+                                                ),
                                               ),
                                             ),
                                             TextButton(
@@ -608,20 +755,21 @@ class AxonContent extends StatelessWidget {
                                                 Navigator.pop(dialogContext);
                                                 inboxViewModel
                                                     .deleteSelectedConversations();
-                                                Provider.of<IntrovertNotificationService>(
-                                                        context,
-                                                        listen: false)
+                                                Provider.of<
+                                                      IntrovertNotificationService
+                                                    >(context, listen: false)
                                                     .showNotification(
-                                                  message: localizations
-                                                              .localeName ==
-                                                          'tr'
-                                                      ? 'Seçili sohbetler silindi'
-                                                      : 'Selected chats deleted',
-                                                  type:
-                                                      NotificationType.success,
-                                                  isAxonMode: true,
-                                                  axonWidth: referenceWidth,
-                                                );
+                                                      message:
+                                                          localizations
+                                                                  .localeName ==
+                                                              'tr'
+                                                          ? 'Seçili sohbetler silindi'
+                                                          : 'Selected chats deleted',
+                                                      type: NotificationType
+                                                          .success,
+                                                      isAxonMode: true,
+                                                      axonWidth: referenceWidth,
+                                                    );
                                               },
                                               child: const Text(
                                                 'Sil',
@@ -656,7 +804,8 @@ class AxonContent extends StatelessWidget {
                             child: Container(
                               height: 0.8,
                               margin: EdgeInsets.only(
-                                  right: horizontalPadding * 0.5),
+                                right: horizontalPadding * 0.5,
+                              ),
                               decoration: BoxDecoration(
                                 color: const Color(0xFF333333),
                                 borderRadius: BorderRadius.circular(2.0),
@@ -686,7 +835,8 @@ class AxonContent extends StatelessWidget {
             child: Material(
               color: AppColors.primaryColor.inverted,
               shape: StadiumBorder(
-                  side: BorderSide(color: AppColors.primaryColor.inverted)),
+                side: BorderSide(color: AppColors.primaryColor.inverted),
+              ),
               elevation: 0,
               shadowColor: Colors.black54,
               clipBehavior: Clip.antiAlias,
@@ -741,7 +891,8 @@ class AxonContent extends StatelessWidget {
             child: Material(
               color: AppColors.primaryColor.inverted,
               shape: StadiumBorder(
-                  side: BorderSide(color: AppColors.primaryColor.inverted)),
+                side: BorderSide(color: AppColors.primaryColor.inverted),
+              ),
               elevation: 0,
               shadowColor: Colors.black54,
               clipBehavior: Clip.antiAlias,
@@ -764,7 +915,7 @@ class AxonContent extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(
+                      VertexIcon(
                         Icons.person_rounded,
                         color: AppColors.primaryColor,
                         size: CortexDesign.icon,
@@ -804,10 +955,7 @@ class AxonContent extends StatelessWidget {
                 return Material(
                   color: glassBackground,
                   shape: StadiumBorder(
-                    side: BorderSide(
-                      color: borderColor,
-                      width: 0.8,
-                    ),
+                    side: BorderSide(color: borderColor, width: 0.8),
                   ),
                   elevation: 0.0,
                   clipBehavior: Clip.antiAlias,
@@ -830,7 +978,7 @@ class AxonContent extends StatelessWidget {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(
+                          VertexIcon(
                             Icons.card_giftcard_rounded,
                             color: contentColor,
                             size: CortexDesign.icon,

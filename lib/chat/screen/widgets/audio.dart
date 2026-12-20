@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 import 'package:cortex/app.dart';
@@ -111,7 +112,7 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
               Material(
                 color: Colors.transparent,
                 child: ListTile(
-                  leading: Icon(
+                  leading: VertexIcon(
                       size: CortexDesign.icon,
                       Icons.share_rounded,
                       color: AppColors.primaryColor.inverted),
@@ -210,7 +211,7 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
                       color: AppColors.secondaryColor.withValues(alpha: 0.5),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: Icon(
+                    child: VertexIcon(
                       Icons.more_horiz_rounded,
                       size: CortexDesign.icon,
                       color: AppColors.primaryColor.inverted
@@ -240,7 +241,7 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
                       shape: BoxShape.circle,
                     ),
                     child: Center(
-                      child: Icon(
+                      child: VertexIcon(
                         _isPlaying
                             ? Icons.pause_rounded
                             : Icons.play_arrow_rounded,

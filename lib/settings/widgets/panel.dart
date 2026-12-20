@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import 'package:flutter/material.dart';
 
 import '../../app.dart';
@@ -65,6 +66,7 @@ class SettingRow extends StatelessWidget {
     return Semantics(
       button: true,
       child: InkWell(
+        borderRadius: BorderRadius.circular(20),
         enableFeedback: false,
         onTap: () {
           CortexHaptics.selectionClick();
@@ -77,7 +79,7 @@ class SettingRow extends StatelessWidget {
             child: Row(
               children: [
                 if (icon != null) ...[
-                  Icon(icon, size: 21, color: ink),
+                  VertexIcon(icon, size: 21, color: ink),
                   const SizedBox(width: 13),
                 ],
                 Expanded(
@@ -93,9 +95,10 @@ class SettingRow extends StatelessWidget {
                 ),
                 if (value != null) ...[
                   const SizedBox(width: 6),
-                  Flexible(
+                  Expanded(
                     child: Text(
                       value!,
+                      textAlign: TextAlign.end,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -108,7 +111,7 @@ class SettingRow extends StatelessWidget {
                 if (trailing != null)
                   trailing!
                 else if (!danger)
-                  Icon(
+                  VertexIcon(
                     Icons.chevron_right_rounded,
                     size: 20,
                     color: AppColors.quinaryColor,
@@ -266,7 +269,7 @@ class _EditorState extends State<_Editor> {
         children: [
           Row(
             children: [
-              Icon(Icons.auto_awesome_outlined, color: color, size: 19),
+              VertexIcon(Icons.auto_awesome_outlined, color: color, size: 19),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -375,13 +378,15 @@ class _EditorState extends State<_Editor> {
                             shape: BoxShape.circle,
                             color: Preferences.accent(CortexGlass.ink, j, dark),
                           ),
-                          child: selected == j
-                              ? Icon(
-                                  Icons.check_rounded,
-                                  color: dark ? Colors.black : Colors.white,
-                                  size: 20,
-                                )
-                              : null,
+                          child: AnimatedOpacity(
+                            opacity: selected == j ? 1 : 0,
+                            duration: const Duration(milliseconds: 180),
+                            child: VertexIcon(
+                              Icons.check_rounded,
+                              color: dark ? Colors.black : Colors.white,
+                              size: 20,
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -403,7 +408,7 @@ class _EditorState extends State<_Editor> {
                 names[i],
                 () => Navigator.pop(ctx, i),
                 trailing: i == selected
-                    ? Icon(Icons.check, color: AppColors.action)
+                    ? VertexIcon(Icons.check, color: AppColors.action)
                     : const SizedBox.shrink(),
               ),
           ]),
@@ -506,7 +511,15 @@ class _EditorState extends State<_Editor> {
       children: [
         if (widget.page == PreferencePage.style ||
             widget.page == PreferencePage.appearance)
-          preview(l),
+          AnimatedSwitcher(
+            duration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : const Duration(milliseconds: 230),
+            child: KeyedSubtree(
+              key: ValueKey(values.entries.map((e) => e.value).join(',')),
+              child: preview(l),
+            ),
+          ),
         if (widget.first != null) SettingGroup([widget.first!]),
         for (final p in items.where((p) => p.count > 2))
           field(p, labels[p]!, l),

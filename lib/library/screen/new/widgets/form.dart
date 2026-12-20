@@ -71,7 +71,7 @@ class CreationFormSection extends StatelessWidget {
             hintStyle: TextStyle(
                 color: AppColors.quinaryColor, fontSize: inputTextSize),
             filled: true,
-            fillColor: AppColors.background,
+            fillColor: Theme.of(context).inputDecorationTheme.fillColor,
             counterText: '',
             // Taller input field on tablet
             contentPadding: EdgeInsets.symmetric(

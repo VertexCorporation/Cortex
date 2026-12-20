@@ -15,7 +15,7 @@ void main() {
       expect(tester.widget<BackdropFilter>(filter).enabled, t > 0);
       expect(tester.widget<Opacity>(find.byType(Opacity)).opacity,
           closeTo(t, 0.002));
-      expect(tester.getTopLeft(find.byType(SizedBox)).dx, -28 * (1 - t));
+      expect(tester.getTopLeft(find.byType(SizedBox)).dx, closeTo(-800 * .38 * (1 - t), .01));
     }
   });
 

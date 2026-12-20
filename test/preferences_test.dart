@@ -152,8 +152,10 @@ void main() {
       await tester.ensureVisible(find.text('Kaydet'));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull, reason: page.name);
-      await tester.tap(find.byIcon(Icons.close_rounded));
+      expect(find.byIcon(Icons.close_rounded), findsNothing);
+      await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
+      expect(find.text("Seçenekler"), findsNothing);
     }
   });
 

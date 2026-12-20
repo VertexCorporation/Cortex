@@ -10,6 +10,344 @@ class AppLocalizationsAz extends AppLocalizations {
   AppLocalizationsAz([String locale = 'az']) : super(locale);
 
   @override
+  String get socialAccountMissing =>
+      'Vertex hesabı tapılmadı. Davam etmək üçün qeydiyyatdan keçin.';
+
+  @override
+  String get pauseSpeech => 'Fasilə';
+
+  @override
+  String get axonPlugins => 'Daxil ol';
+
+  @override
+  String get axonComingSoon => 'Ətraflı';
+
+  @override
+  String get prefGeneral => 'Ümumi';
+
+  @override
+  String get prefOther => 'Digər';
+
+  @override
+  String get prefGuest => 'Qeyd olunub';
+
+  @override
+  String get prefAppearance => 'Bakı';
+
+  @override
+  String get prefSupport => 'Yadda saxla';
+
+  @override
+  String get prefStyle => 'Kompüter üslubu';
+
+  @override
+  String get prefCustom => 'Xüsusi xidmətlər';
+
+  @override
+  String get prefChat => 'Chat & klassik';
+
+  @override
+  String get prefDevice => 'Cihaz və saxlama';
+
+  @override
+  String get prefFont => 'E-poçt ünvanı';
+
+  @override
+  String get prefLeading => 'Sətirarası məsafə';
+
+  @override
+  String get prefWrap => 'Yadda saxla';
+
+  @override
+  String get prefAccent => 'Acent rəng';
+
+  @override
+  String get prefMotion => 'Qarışıq';
+
+  @override
+  String get prefContrast => 'Ətraflı';
+
+  @override
+  String get prefKeyboard => 'Başlanğıda klassik göstər';
+
+  @override
+  String get prefEnter => 'E-poçt ünvanı';
+
+  @override
+  String get prefTimes => 'Saytın xəritəsi';
+
+  @override
+  String get prefPlain => 'düz məhsul kimi kopyalayın';
+
+  @override
+  String get prefFollow => 'Hesabları avtomatik oxu';
+
+  @override
+  String get prefHaptics => 'Yadda saxla';
+
+  @override
+  String get prefTone => 'Qeydiyyat';
+
+  @override
+  String get prefLength => 'Kateqoriya';
+
+  @override
+  String get prefEmoji => 'Emoji';
+
+  @override
+  String get prefStructure => 'Qeydiyyat və qeydlər';
+
+  @override
+  String get prefEnergy => 'Ətrafiya';
+
+  @override
+  String get prefAddress => 'Ad Soyad';
+
+  @override
+  String get prefReplyLanguage => 'Kateqoriya';
+
+  @override
+  String get prefRate => 'Cihaz söz sürəti sürəti';
+
+  @override
+  String get prefDictation => 'Qeyd dili';
+
+  @override
+  String get prefRead => 'səhifə səsli chats səyahət et';
+
+  @override
+  String get prefWifi => 'Yalnız Wi-Fi modellərini yükləyin';
+
+  @override
+  String get prefConfirm => '100 MB-dən yükləməyə əvvəl sorğun oxu';
+
+  @override
+  String get prefSpace => 'Ətraflı Space sekmesi';
+
+  @override
+  String get prefPrivacy => 'Son proqramlarda proqramlar';
+
+  @override
+  String get prefWifiNeeded => 'Bu model yükləmək üçün Wi-Fi\'ya qoşulun.';
+
+  @override
+  String get prefUnknownSize => 'Qeydiyyat';
+
+  @override
+  String get prefAuto => 'Avtomatik';
+
+  @override
+  String get prefNormal => 'Qızıl';
+
+  @override
+  String get prefSmall => 'Kiçik';
+
+  @override
+  String get prefLarge => 'Böyük';
+
+  @override
+  String get prefCompact => 'Qeydiyyat';
+
+  @override
+  String get prefWide => 'Axtar';
+
+  @override
+  String get prefFormal => 'Tarix';
+
+  @override
+  String get prefNatural => 'Xüsusi';
+
+  @override
+  String get prefFriendly => 'Axtarış';
+
+  @override
+  String get prefBrief => 'Qırmızı';
+
+  @override
+  String get prefBalanced => 'Xüsusiyyət';
+
+  @override
+  String get prefDetailed => 'Axtarış';
+
+  @override
+  String get prefNever => 'Qeyd';
+
+  @override
+  String get prefLess => 'Azad';
+
+  @override
+  String get prefMore => 'Daha çox';
+
+  @override
+  String get prefOften => 'Qeydiyyat';
+
+  @override
+  String get prefInformal => 'Informal';
+
+  @override
+  String get prefPolite => 'Daxil ol';
+
+  @override
+  String get prefAll => 'Bütün hüquqlar';
+
+  @override
+  String get prefPreview => 'Qeydiyyat';
+
+  @override
+  String get prefSampleShort => '25 dəqiqə baxın.';
+
+  @override
+  String get prefSample =>
+      'Bir məhsul alın. 25 dəqiqə baxmaq, sonra qarşı bir qırış almaq.';
+
+  @override
+  String get prefSampleLong =>
+      'Bir məhsul və səhifə bildirişlərini seçin. 25 dəqiqə baxın, qarşı bir araşdırmaq və öz sözlərdə öyrəndiyinizi izah edin.';
+
+  @override
+  String get prefFriendlyIntro => 'Birləşdirmək lazımdır.';
+
+  @override
+  String get prefFormalIntro => 'Proqram';
+
+  @override
+  String get prefEnterHint =>
+      'Fiziki klassik, istifadə etmək + Yeni bir line üçün girin.';
+
+  @override
+  String get prefMemoryHint =>
+      'Cortex sizin haqqında xüsusiyyət etmək lazımdır?';
+
+  @override
+  String get prefInstructionsHint => 'Cortex necə cavab verməlidir?';
+
+  @override
+  String get prefExampleMemory =>
+      'İngilis dili öyrənirəm. Mən gündən həyatdan nümunələr kimi.';
+
+  @override
+  String get prefExampleCustom =>
+      'Bir qəbulla başlayır, sonra bir nümunə verin.';
+
+  @override
+  String get prefNewMemory => 'Yadda saxla';
+
+  @override
+  String get prefEditMemory => 'Ətraflı';
+
+  @override
+  String get prefVoice => 'Axtarış';
+
+  @override
+  String get prefAutoVoiceHint =>
+      'Bir-on-bir səs chats üçün Applies. Domen adı qeydiyyatdan keçirir.';
+
+  @override
+  String get prefNeutral => 'Neytral';
+
+  @override
+  String get prefBlue => 'Qızıl';
+
+  @override
+  String get prefGreen => 'Qızıl';
+
+  @override
+  String get prefPurple => 'Oxunub';
+
+  @override
+  String get prefOrange => 'Kateqoriya';
+
+  @override
+  String get prefReset => 'Qeydiyyatdan keçmək';
+
+  @override
+  String get prefDownloadHint =>
+      'Yeni downloads üçün Applies. Sizin cihaz haqqında təhlükəsizlik tələb edə bilər.';
+
+  @override
+  String get welcomeIntro =>
+      'Salam, mən Cortex! Müxtəlif süni intellektləri bir araya gətirirəm.';
+
+  @override
+  String get welcomeInvite => 'Amma ilk, bir digər tanımaq lazımdır.';
+
+  @override
+  String get welcomeHeading => 'Cortex\'a qoşulun!';
+
+  @override
+  String get welcomeAccount => 'Vertex hesabınızla daxil olun.';
+
+  @override
+  String get welcomeLegal =>
+      'Daxil olmaqla, xidmət və Gizlilik Siyasəti şəhərində razılaşdırırsınız.';
+
+  @override
+  String get featureImageShort => 'Avtomatik';
+
+  @override
+  String get featureVideoShort => 'Axtarış';
+
+  @override
+  String get featureMusicShort => 'Musiqi';
+
+  @override
+  String get featureVoiceShort => 'Axtarış';
+
+  @override
+  String get spaceTitle => 'Daxili';
+
+  @override
+  String get spaceSuggested => 'Qeydiyyat';
+
+  @override
+  String get spaceFavorites => 'Axtarış';
+
+  @override
+  String get spaceSearch => 'Axtarış';
+
+  @override
+  String get spaceEmpty => 'Sizin yer boşdur. İlk faylınızı daxil edin.';
+
+  @override
+  String get spaceNoFavorites => 'Press və sevilmək üçün bir fayl tutur.';
+
+  @override
+  String get spaceNoMatches => 'No uyğun faylları';
+
+  @override
+  String get spaceHide => 'Daxil ol';
+
+  @override
+  String get spaceHidden => 'Space-dan qaldırılmışdır. fayl haqqında cihaz.';
+
+  @override
+  String get spaceUndo => 'Qeydiyyat';
+
+  @override
+  String get spaceFavorite => 'Sevinmək üçün əlavə';
+
+  @override
+  String get spaceUnfavorite => 'Ən çox sevir';
+
+  @override
+  String get spaceRefresh => 'Axtarış';
+
+  @override
+  String get spaceRecent => 'Yeni ilk';
+
+  @override
+  String get spaceName => 'Ad Soyad';
+
+  @override
+  String get spaceUnavailable => 'Bu fayl daha mövcud deyil.';
+
+  @override
+  String get spaceMore => 'Daha çox seçim';
+
+  @override
+  String get spaceOpen => 'Qeydiyyat';
+
+  @override
   String get benefitMoreVoiceChat => 'Daha çox səsli söhbət';
 
   @override
@@ -898,10 +1236,10 @@ class AppLocalizationsAz extends AppLocalizations {
 
   @override
   String get responseTruncatedNotice =>
-      'This response was cut short by the model and may be incomplete.';
+      'Bu cavab modeldən qısıldı və mövcud ola bilər.';
 
   @override
-  String get continueGenerating => 'Continue generating';
+  String get continueGenerating => 'Daxil olmaq';
 
   @override
   String get baseModelForCharacterDescription =>
@@ -1686,13 +2024,13 @@ class AppLocalizationsAz extends AppLocalizations {
   String get listening => 'Dinləyir';
 
   @override
-  String get voiceConnecting => 'Connecting to microphone';
+  String get voiceConnecting => 'mikrofona qoşulma';
 
   @override
-  String get voiceSpeaking => 'Speaking';
+  String get voiceSpeaking => 'Oxunub';
 
   @override
-  String get voiceUnavailable => 'Microphone unavailable';
+  String get voiceUnavailable => 'Mikrofon mövcud';
 
   @override
   String get defaultViewTitle => 'Necəsən?';
@@ -1735,10 +2073,10 @@ class AppLocalizationsAz extends AppLocalizations {
   String get agentBlue => 'Blue';
 
   @override
-  String get agentGreen => 'Green';
+  String get agentGreen => 'Qızıl';
 
   @override
-  String get agentYellow => 'Yellow';
+  String get agentYellow => 'Qalereya';
 
   @override
   String get agentPurple => 'Purple';
@@ -2237,101 +2575,101 @@ class AppLocalizationsAz extends AppLocalizations {
 
   @override
   String voiceTimeRemaining(String time) {
-    return 'Voice time left: $time';
+    return 'Ses vaxtı sol: $time';
   }
 
   @override
   String get voiceDailyLimitReached =>
-      'You\'ve used today\'s voice time. It renews after midnight.';
+      'Bu gün səs vaxtını istifadə edirik. Bu gecen sonra yeniləyir.';
 
   @override
-  String get offlineSetupWelcome => 'Would you like to use Cortex offline?';
+  String get offlineSetupWelcome =>
+      'Cortex offline istifadə etmək istəyirsiniz?';
 
   @override
   String get offlineSetupWelcomeBody =>
-      'Download a model once, then chat on your device without an internet connection. Your messages stay on your device. Online search and cloud media generation still need internet.';
+      'Bir model yükləyin, sonra internet bağlantısı olmadan cihazınızda chat. Sizin mesajlar cihazınızda saxlayın. Online axtarış və bulud media istehsal hala internet lazımdır.';
 
   @override
-  String get offlineSetupChoiceTitle => 'Your own local Cortex';
+  String get offlineSetupChoiceTitle => 'Öz yerli Cortex';
 
   @override
   String get offlineSetupChoiceBody =>
-      'Cortex offers a broad catalogue of offline models. Continue to let us recommend a suitable free model for your device. With Plus, you can choose a specific intelligence from the catalogue.';
+      'Cortex offline modellərin geniş bir kataloq təklif edir. Sizin cihaz üçün uyğun pulsuz model təklif edirəm. Plus ilə, kataloqdan xüsusi bir məlumat seçə bilərsiniz.';
 
   @override
-  String get offlineSetupChooseSpecific => 'Choose an intelligence';
+  String get offlineSetupChooseSpecific => 'Bir məlumat seçin';
 
   @override
-  String get offlineSetupContinue => 'Continue';
+  String get offlineSetupContinue => 'Daxil ol';
 
   @override
-  String get offlineSetupChecking => 'Checking your device';
+  String get offlineSetupChecking => 'Sizin cihaza baxın';
 
   @override
   String get offlineSetupCheckingBody =>
-      'We are checking available memory and storage and comparing the catalogue requirements. No model is downloaded until you confirm.';
+      'Biz mövcud anı və saxlamaq və kataloq tələblərini müqayisləyirik. Heç bir model təsdiq etdiyinizə qədər yüklənir.';
 
   @override
-  String get offlineSetupReadyTitle => 'Ready for offline chat';
+  String get offlineSetupReadyTitle => 'offline chat üçün hazır';
 
   @override
   String get offlineSetupReadyBody =>
-      'This recommendation leaves room for your device to keep running smoothly. Download it now, then tap Use Offline when it is ready. You can close this panel while the download continues.';
+      'Bu təsdiq, cihaz üçün rahat işləyir. İndi yükləyin, sonra hazır olduğunda Offline istifadə edin. Download davam edir zaman bu paneli əlavə edə bilərsiniz.';
 
   @override
   String get offlineSetupNoMatch =>
-      'We could not safely recommend a model with the available device and catalogue information. Open Offline Models to review the options manually.';
+      'Xüsusi cihaz və kataloq məlumatları ilə bir model təklif edə bilərsiniz. Avadanlıq modellərini eləcə baxmaq üçün açın.';
 
   @override
-  String get featureCreateMusicTitle => 'Create Music';
+  String get featureCreateMusicTitle => 'Musiqi yaradılması';
 
   @override
   String get featureCreateMusicDescription =>
-      'Describe the style, mood, duration and lyrics you want. Generate music with a compatible music model, then listen and share it. Uses your media credits.';
+      'istədiyiniz üslub, rəng, müddət və sözlərin təyin edilməsi. uyğun musiqi model ilə resurs, sonra dinləyir və paylaş. Media kreditlərinizi istifadə edin.';
 
   @override
   String get musicGenerationUnavailable =>
-      'No compatible music generator is available in the current catalogue. Please try again later. No music request was sent.';
+      'No uyğun musiqi generator cari kataloqda mövcuddur. Daha sonra əlaqə edin. No musiqi tələbləri göndərildi.';
 
   @override
-  String get tasksTitle => 'Tasks';
+  String get tasksTitle => 'Qeydiyyat';
 
   @override
-  String get tasksIntro => 'Keep the things on your mind in one place.';
+  String get tasksIntro => 'Bir yerdə əvvəl fikirlərinə baxın.';
 
   @override
-  String get tasksEmptyTitle => 'Nothing on your list yet';
+  String get tasksEmptyTitle => 'Sizin siyahısı haqqında heç bir şey haqqında';
 
   @override
-  String get tasksEmptyBody => 'Add a task and get it off your mind.';
+  String get tasksEmptyBody => 'Bir qəbul etmək və əvvəl onu almaq.';
 
   @override
-  String get taskNewTitle => 'New task';
+  String get taskNewTitle => 'Yeni işgüzar';
 
   @override
-  String get taskInputHint => 'What needs doing?';
+  String get taskInputHint => 'Ne lazımdır?';
 
   @override
-  String get taskReminderAdd => 'Add reminder';
+  String get taskReminderAdd => 'Əlavə';
 
   @override
   String get taskReminderPermissionNeeded =>
-      'Task saved; notification permission is needed for its reminder.';
+      'Daxil olunmuşdur; təhlükəsizlik xidməti üçün lazımdır.';
 
   @override
   String get taskReminderMayBeDelayed =>
       'Xatırlatma saxlanıldı. Dəqiq alarm icazəsi bağlı olduğu üçün Android bildirişi gecikdirə bilər.';
 
   @override
-  String get examReminderSuggestion =>
-      'Would you like a reminder to follow up on this?';
+  String get examReminderSuggestion => 'Siz buraxmaq üçün bir şəkil istəyirəm?';
 
   @override
-  String get examReminderAction => 'Set reminder';
+  String get examReminderAction => 'Qeydiyyat';
 
   @override
-  String get examReminderTaskTitle => 'Follow up on this';
+  String get examReminderTaskTitle => 'Buraxmaq';
 
   @override
-  String get examReminderNotification => 'Time to follow up';
+  String get examReminderNotification => 'Vaxt';
 }

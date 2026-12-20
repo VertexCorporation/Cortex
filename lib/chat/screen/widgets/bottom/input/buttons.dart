@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 import 'package:cortex/app.dart';
@@ -957,7 +958,7 @@ class ModelSelectButton extends StatelessWidget {
                       const SizedBox(width: 4),
                       Transform.rotate(
                         angle: -1.5708,
-                        child: Icon(
+                        child: VertexIcon(
                           Icons.keyboard_arrow_down_rounded,
                           color: AppColors.primaryColor.inverted,
                           size: CortexDesign.icon,

@@ -74,7 +74,7 @@ class _RagStatusChip extends StatelessWidget {
                 const SizedBox(width: 6),
                 GestureDetector(
                   onTap: () => context.read<InputProvider>().clearRag(),
-                  child: Icon(
+                  child: VertexIcon(
                     Icons.close_rounded,
                     size: CortexDesign.icon,
                     color: inverted.withValues(alpha: 0.6),

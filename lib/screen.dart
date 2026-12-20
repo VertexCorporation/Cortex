@@ -402,13 +402,13 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
     }
     final mobile = MediaQuery.sizeOf(context).width < 800;
     final distance = (target - _axonController.value).abs();
-    final millis = target > 0 ? 280 : 210;
+    final millis = MediaQuery.disableAnimationsOf(context) ? 0 : target > 0 ? 520 : 290;
     _axonController.animateTo(
       target,
       duration: mobile
           ? Duration(milliseconds: (millis * distance).round())
           : const Duration(milliseconds: 200),
-      curve: mobile ? Curves.easeOutQuad : Curves.easeOutCubic,
+      curve: mobile ? Curves.easeOutCubic : Curves.easeOutCubic,
     );
   }
 

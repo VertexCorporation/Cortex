@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/glass.dart';
 import 'package:flutter/material.dart';
@@ -33,14 +34,13 @@ class FeaturesSheetButton extends StatelessWidget {
     final radius = BorderRadius.circular(generation ? 21 : action ? 16 : 40);
     final size = generation ? 26.0 : 21.0;
     final icon = iconPath == null
-        ? Icon(iconData, color: ink, size: size)
+        ? VertexIcon(iconData, color: ink, size: size)
         : SvgPicture.asset(iconPath!, width: size, height: size,
             colorFilter: ColorFilter.mode(ink, BlendMode.srcIn));
     final label = Text(title, maxLines: action ? 2 : 1,
         overflow: TextOverflow.ellipsis,
         style: TextStyle(fontFamily: 'Inter', color: ink,
             fontWeight: FontWeight.w600, fontSize: action ? 16 : 14));
-    final check = Icon(Icons.check_rounded, color: ink, size: action ? 21 : 14);
     return Semantics(
       button: true, selected: isSelected, enabled: !isDisabled,
       label: title, hint: description,
@@ -78,7 +78,6 @@ class FeaturesSheetButton extends StatelessWidget {
                             FittedBox(fit: BoxFit.scaleDown, child: label),
                           ]),
                         ),
-                        if (isSelected) PositionedDirectional(top: 6, end: 7, child: check),
                       ])
                     : Padding(
                         padding: EdgeInsets.symmetric(horizontal: action ? 8 : 7, vertical: 8),
@@ -87,7 +86,6 @@ class FeaturesSheetButton extends StatelessWidget {
                           SizedBox(width: action ? 15 : 6),
                           if (action) Expanded(child: label)
                           else Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: label)),
-                          if (isSelected) check,
                         ]),
                       ),
               ),

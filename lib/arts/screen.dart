@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import 'video_preview.dart';
 import 'package:cortex/design.dart';
 // lib/arts/screen.dart
@@ -363,7 +364,7 @@ class _ArtTile extends StatelessWidget {
             children: [
               ArtVideoPreview(path: item.path),
               Center(
-                child: Icon(
+                child: VertexIcon(
                   Icons.play_circle_filled_rounded,
                   color: AppColors.primaryColor.inverted.withValues(alpha: 0.7),
                   size: CortexDesign.icon,
@@ -420,7 +421,7 @@ class _ArtTile extends StatelessWidget {
 
   Widget _buildFallbackIcon(IconData icon) {
     return Center(
-      child: Icon(
+      child: VertexIcon(
         icon,
         color: AppColors.tertiaryColor.withValues(alpha: 0.5),
         size: CortexDesign.icon,

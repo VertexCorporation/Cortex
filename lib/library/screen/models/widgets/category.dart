@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 import 'package:cortex/l10n/app_localizations.dart';
@@ -493,7 +494,7 @@ class _ModelCategorySectionState extends State<ModelCategorySection> {
                       ),
                     ),
                     const SizedBox(width: 4),
-                    Icon(
+                    VertexIcon(
                       _isMenuOpen
                           ? Icons.keyboard_arrow_up_rounded
                           : Icons.keyboard_arrow_down_rounded,

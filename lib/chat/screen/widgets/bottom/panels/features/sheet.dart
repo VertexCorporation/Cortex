@@ -467,8 +467,8 @@ class FeatureMediaRow extends StatelessWidget {
     final l = AppLocalizations.of(context)!;
     final items = [
       ('image', 'image', 'make', l.featureImageShort, l.featureCreateImageDescription),
-      ('video', 'video', 'feature_video', l.featureVideoShort, l.featureCreateVideoDescription),
-      ('music', 'speech', 'feature_music', l.featureMusicShort, l.featureCreateMusicDescription),
+      ('video', 'video', 'video', l.featureVideoShort, l.featureCreateVideoDescription),
+      ('music', 'speech', 'music', l.featureMusicShort, l.featureCreateMusicDescription),
       ('audio', 'speech', 'voice', l.featureVoiceShort, l.featureCreateAudioDescription),
     ];
     return Row(children: [
