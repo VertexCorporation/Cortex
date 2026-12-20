@@ -1,0 +1,20 @@
+name: Cortex verification
+on:
+  push:
+    branches: ['test/features-b306d9']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.47.2'
+          cache: true
+      - run: flutter pub get --enforce-lockfile && flutter gen-l10n
+      - run: flutter analyze --no-fatal-infos --no-fatal-warnings lib/chat/screen/widgets/bottom/input/service.dart lib/chat/screen/widgets/bottom/panels/features/button.dart lib/chat/screen/widgets/bottom/panels/features/sheet.dart lib/library/providers/new.dart lib/rag/screens/documents.dart lib/space/source.dart lib/space/store.dart lib/space/view.dart test/feature_media_test.dart test/space_store_test.dart
+      - if: always()
+        run: flutter test test/space_store_test.dart test/feature_media_test.dart test/generation_test.dart test/composer_feature_state_test.dart test/axon_mobile_test.dart test/offline_use_action_test.dart
