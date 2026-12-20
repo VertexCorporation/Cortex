@@ -1,3 +1,4 @@
+import 'package:cortex/sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
@@ -22,12 +23,11 @@ Future<void> showOfflineSetup(BuildContext context) async {
     return;
   }
   FocusScope.of(context).unfocus();
-  await showModalBottomSheet<void>(
+  await showCortexSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
-    backgroundColor: AppColors.background,
     builder: (_) => const OfflineSetupSheet(),
   );
 }

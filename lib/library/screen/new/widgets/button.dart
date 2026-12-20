@@ -3,7 +3,6 @@ import 'package:cortex/settings/preferences.dart';
 
 import 'package:flutter/material.dart';
 import 'package:cortex/app.dart';
-import 'package:flutter/services.dart';
 
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../../theme.dart';

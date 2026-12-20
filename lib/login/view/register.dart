@@ -7,7 +7,6 @@ import 'package:cortex/l10n/app_localizations.dart';
 import 'package:cortex/theme.dart';
 import 'package:email_validator/email_validator.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import '../../shake.dart';
 
 class RegisterForm extends StatefulWidget {

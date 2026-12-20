@@ -3,7 +3,6 @@ import 'package:cortex/design.dart';
 // lib/settings/sections/voice.dart
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../app.dart';
@@ -11,7 +10,8 @@ import '../../chat/services/tts_remote.dart';
 import '../../chat/services/voice_catalog.dart';
 import '../../l10n/app_localizations.dart';
 import '../../theme.dart';
-import '../widgets/grouped_button.dart';
+import '../widgets/panel.dart';
+import '../../sheet.dart';
 
 /// Lets the user choose which voice Cortex speaks with in voice mode.
 ///
@@ -28,74 +28,23 @@ class VoiceSection extends StatelessWidget {
     final catalog = context.watch<VoiceCatalogProvider>();
     final localizations = AppLocalizations.of(context)!;
 
-    if (catalog.voices.isEmpty) return const SizedBox.shrink();
-
-    final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
-
-    final selected = catalog.selectedVoice;
-    final currentName = selected?.name ?? localizations.voiceDefaultOption;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          localizations.voiceSelection,
-          style: TextStyle(
-            color: AppColors.primaryColor.inverted,
-            fontSize: screenWidth * 0.05,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        SizedBox(height: screenHeight * 0.01),
-        Text(
-          localizations.voiceSelectionDescription,
-          style: TextStyle(
-            color: AppColors.quinaryColor,
-            fontSize: screenWidth * 0.035,
-          ),
-        ),
-        SizedBox(height: screenHeight * 0.02),
-        SettingsGroupedRow(
-          position: SettingsRowPosition.standalone,
-          scale: (screenWidth / 375).clamp(0.85, 1.25),
-          onTap: () {
-            CortexHaptics.lightImpact();
-            _showVoiceSelectionDialog(context);
-          },
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(
-                  currentName,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: AppColors.primaryColor.inverted,
-                    fontSize: screenWidth * 0.041,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ),
-              Icon(
-                Icons.arrow_forward_ios,
-                color: AppColors.primaryColor.inverted,
-                size: CortexDesign.iconSize(screenWidth, tier: 1),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
+    final currentName=catalog.selectedVoice?.name ?? localizations.voiceDefaultOption;
+    return SettingRow(localizations.prefVoice,
+      () => openPreferences(context,PreferencePage.voice,localizations.prefVoice,
+        first:Builder(builder:(ctx){
+          final voices=ctx.watch<VoiceCatalogProvider>();
+          if(voices.voices.isEmpty) return const SizedBox.shrink();
+          return SettingRow(localizations.voiceSelection,()=>_showVoiceSelectionDialog(ctx),
+            value:voices.selectedVoice?.name ?? localizations.voiceDefaultOption);
+        })),
+      icon:Icons.graphic_eq_rounded,value:currentName);
   }
 
   Future<void> _showVoiceSelectionDialog(BuildContext context) async {
     final catalog = context.read<VoiceCatalogProvider>();
     final localizations = AppLocalizations.of(context)!;
 
-    await showDialog<void>(
-      context: context,
-      builder: (dialogContext) => _VoiceSelectionDialog(
+    await showPreferencePanel<void>(context,localizations.voiceSelection, (dialogContext) => _VoiceSelectionDialog(
         catalog: catalog,
         localizations: localizations,
       ),
@@ -202,33 +151,9 @@ class _VoiceSelectionDialogState extends State<_VoiceSelectionDialog> {
     final entries = _entriesFor(voices);
     final selectedId = widget.catalog.effectiveVoiceId;
 
-    return Dialog(
-      backgroundColor: AppColors.background,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14.0)),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: screenHeight * 0.7),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(
-                screenWidth * 0.05,
-                screenHeight * 0.025,
-                screenWidth * 0.05,
-                screenHeight * 0.012,
-              ),
-              child: Text(
-                widget.localizations.voiceSelection,
-                style: TextStyle(
-                  color: AppColors.primaryColor.inverted,
-                  fontSize: screenWidth * 0.048,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-            Flexible(
-              child: ListView.builder(
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: screenHeight * .64),
+      child: ListView.builder(
                 shrinkWrap: true,
                 padding: EdgeInsets.only(bottom: screenHeight * 0.012),
                 itemCount: entries.length,
@@ -331,10 +256,6 @@ class _VoiceSelectionDialogState extends State<_VoiceSelectionDialog> {
                     ),
                   );
                 },
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

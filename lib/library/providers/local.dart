@@ -1,3 +1,5 @@
+import 'package:cortex/sheet.dart';
+import 'package:cortex/settings/preferences.dart';
 // lib/screens/models/providers/local.dart
 
 import 'dart:io';
@@ -244,7 +246,15 @@ class ModelLocalStateProvider extends ChangeNotifier
     _isRequestingPermission = true;
 
     try {
-      if (Platform.isIOS) {
+      if (!await Preferences.onWifi()) {
+        notificationService.showNotification(
+            message: localizations.prefWifiNeeded, type: NotificationType.error);
+        return false;
+      }
+      if (!context.mounted) return false;
+      final modelMB = _findSizeById(id);
+      if (Platform.isIOS || (Pref.confirm.enabled &&
+          (modelMB == null || modelMB <= 0 || modelMB >= 100))) {
         final double sizeInGB;
         // For variant downloads, find the size from the variant data.
         final directModel = _currentModels.where((m) => m.id == id).toList();
@@ -599,15 +609,11 @@ class ModelLocalStateProvider extends ChangeNotifier
   Future<bool> _showDownloadConfirmationDialog(
       BuildContext context, String modelTitle, double sizeInGB) async {
     final localizations = AppLocalizations.of(context)!;
-    final restoreNavBar = Darkener.darken();
-
-    // Get screen dimensions once for responsive sizing.
-    final screenWidth = MediaQuery.sizeOf(context).width;
-    final screenHeight = MediaQuery.sizeOf(context).height;
-
     // 1. Smart Size Formatting (MB vs GB)
     String sizeString;
-    if (sizeInGB < 1.0) {
+    if (sizeInGB <= 0) {
+      sizeString = localizations.prefUnknownSize;
+    } else if (sizeInGB < 1.0) {
       // If less than 1 GB, show in MB (e.g. 0.3 GB -> 307 MB)
       final int sizeInMB = (sizeInGB * 1024).round();
       sizeString = "$sizeInMB MB";
@@ -616,133 +622,17 @@ class ModelLocalStateProvider extends ChangeNotifier
       sizeString = "${sizeInGB.toStringAsFixed(1)} GB";
     }
 
-    final result = await showGeneralDialog<bool>(
-      context: context,
-      barrierDismissible: true,
-      barrierLabel: 'DownloadConfirmation',
-      transitionDuration: const Duration(milliseconds: 150),
-      pageBuilder: (ctx, _, _) {
-        return Center(
-          child: Material(
-            color: Colors.transparent,
-            child: Container(
-              width: screenWidth * 0.8,
-              decoration: BoxDecoration(
-                color: AppColors.secondaryColor,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(10),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Padding(
-                      padding:
-                          EdgeInsets.all(screenWidth * 0.05), // Dynamic padding
-                      child: Column(
-                        children: [
-                          // 1. Title: Are you sure?
-                          Text(
-                            localizations.confirmDownloadTitle,
-                            style: TextStyle(
-                              fontSize:
-                                  screenWidth * 0.045, // Dynamic font size
-                              fontWeight: FontWeight.bold,
-                              color: AppColors.primaryColor.inverted,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                          SizedBox(
-                              height: screenHeight * 0.015), // Dynamic spacing
+    return await showPreferencePanel<bool>(context, localizations.confirmDownloadTitle,
+      (ctx) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Text(modelTitle, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 17)),
+        const SizedBox(height: 8),
+        Text(localizations.downloadSizeDisclosure(sizeString)),
+        const SizedBox(height: 22),
+        FilledButton(onPressed: () => Navigator.pop(ctx, true),
+            child: Text(localizations.download)),
+        TextButton(onPressed: () => Navigator.pop(ctx, false),
+            child: Text(localizations.cancel)),
+      ])) ?? false;
 
-                          // REMOVED: Huge Model Title (as requested)
-
-                          // 2. Size Disclosure (Apple Requirement)
-                          Text(
-                            localizations.downloadSizeDisclosure(sizeString),
-                            style: TextStyle(
-                              color: AppColors.primaryColor.inverted
-                                  .withValues(alpha: 0.6),
-                              fontSize: screenWidth * 0.035,
-                            ),
-                            textAlign: TextAlign.center,
-                          ),
-                        ],
-                      ),
-                    ),
-                    Divider(color: AppColors.border, thickness: 0.5, height: 1),
-                    IntrinsicHeight(
-                      child: Row(
-                        children: [
-                          // Cancel Button
-                          Expanded(
-                            child: Material(
-                              color: Colors.transparent,
-                              child: InkWell(
-                                // Ripple Effect: Senary color with low opacity
-                                splashColor: AppColors.senaryColor
-                                    .withValues(alpha: 0.1),
-                                highlightColor: AppColors.senaryColor
-                                    .withValues(alpha: 0.05),
-                                onTap: () => Navigator.of(ctx).pop(false),
-                                child: Container(
-                                  alignment: Alignment.center,
-                                  padding: EdgeInsets.symmetric(
-                                      vertical: screenHeight * 0.02),
-                                  child: Text(localizations.cancel,
-                                      style: TextStyle(
-                                        color: AppColors
-                                            .senaryColor, // Senary Color
-                                        fontSize: screenWidth * 0.04,
-                                      )),
-                                ),
-                              ),
-                            ),
-                          ),
-                          VerticalDivider(
-                              width: 1,
-                              thickness: 0.5,
-                              color: AppColors.border),
-                          // Download Button
-                          Expanded(
-                            child: Material(
-                              color: Colors.transparent,
-                              child: InkWell(
-                                // Ripple Effect: Senary color with low opacity
-                                splashColor: AppColors.senaryColor
-                                    .withValues(alpha: 0.1),
-                                highlightColor: AppColors.senaryColor
-                                    .withValues(alpha: 0.05),
-                                onTap: () => Navigator.of(ctx).pop(true),
-                                child: Container(
-                                  alignment: Alignment.center,
-                                  padding: EdgeInsets.symmetric(
-                                      vertical: screenHeight * 0.02),
-                                  child: Text(localizations.download,
-                                      style: TextStyle(
-                                        color: AppColors
-                                            .senaryColor, // Senary Color
-                                        fontSize: screenWidth * 0.04,
-                                        fontWeight: FontWeight.bold,
-                                      )),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        );
-      },
-    ).whenComplete(() {
-      restoreNavBar();
-    });
-
-    return result ?? false;
   }
 }

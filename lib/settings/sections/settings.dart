@@ -358,8 +358,6 @@ class _SettingsSectionState extends State<SettingsSection>
     context.watch<ThemeProvider>();
     final appLocalizations = AppLocalizations.of(context)!;
     final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
-
     final List<Map<String, dynamic>> settingsButtons = [
       {
         'key': 'help',
@@ -445,20 +443,6 @@ class _SettingsSectionState extends State<SettingsSection>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          appLocalizations.settings,
-          style: TextStyle(
-              color: AppColors.primaryColor.inverted,
-              fontSize: screenWidth * 0.05,
-              fontWeight: FontWeight.w600),
-        ),
-        SizedBox(height: screenHeight * 0.01),
-        Text(
-          appLocalizations.accessSettingsDescription,
-          style: TextStyle(
-              color: AppColors.quinaryColor, fontSize: screenWidth * 0.035),
-        ),
-        SizedBox(height: screenHeight * 0.02),
         SettingsGroupedColumn(
           scale: (screenWidth / 375).clamp(0.85, 1.25),
           children: List.generate(settingsButtons.length, (index) {

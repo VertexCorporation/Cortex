@@ -390,7 +390,7 @@ class _AnimatedMessageOptionsPanelState
     final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
     final panelWidth = screenSize.width * _UIFactors.panelWidthFactor;
     final optionHeight = screenSize.height * _UIFactors.optionHeightFactor;
-    final borderRadius = screenSize.width * _UIFactors.borderRadiusFactor;
+    final borderRadius = (screenSize.width * _UIFactors.borderRadiusFactor).clamp(20.0, 26.0).toDouble();
     final margin = screenSize.width * _UIFactors.marginFactor;
 
     final double estimatedPanelHeight = visibleOptions.fold(0.0, (sum, opt) {

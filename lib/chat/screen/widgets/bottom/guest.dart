@@ -7,7 +7,6 @@ import 'package:cortex/login/upgrade.dart';
 import 'package:cortex/navigation.dart';
 import 'package:cortex/theme.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 
 import 'package:cortex/sheet.dart';
@@ -15,9 +14,8 @@ import 'package:cortex/sheet.dart';
 void showGuestLimitSheet(BuildContext context, AppLocalizations localizations) {
   FocusScope.of(context).unfocus();
 
-  showModalBottomSheet<void>(
+  showCortexSheet<void>(
     context: context,
-    backgroundColor: Colors.transparent,
     isScrollControlled: true,
     isDismissible: true,
     enableDrag: true,
@@ -107,7 +105,7 @@ class _GuestLimitSheetContentState extends State<_GuestLimitSheetContent>
     final bool isDisabled = _controller.isLoading;
 
     return Material(
-      color: AppColors.background,
+      color: Colors.transparent,
       borderRadius: BorderRadius.vertical(top: Radius.circular(topRadius)),
       clipBehavior: Clip.antiAlias,
       child: Padding(

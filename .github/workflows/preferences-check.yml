@@ -19,3 +19,8 @@ jobs:
       - run: flutter analyze --no-fatal-infos --no-fatal-warnings
       - if: always()
         run: flutter test --reporter expanded test/preferences_test.dart test/chat_scroll_test.dart test/space_store_test.dart test/composer_feature_state_test.dart test/voice_test.dart test/offline_setup_sheet_test.dart
+      - name: Check formatting on the edited settings components
+        if: always()
+        run: |
+          dart format lib/settings/preferences.dart lib/settings/widgets/panel.dart lib/settings/sections/{delete,header,language,personalization,theme,voice}.dart lib/sheet.dart test/preferences_test.dart
+          git diff --no-color -- lib/settings lib/sheet.dart test/preferences_test.dart

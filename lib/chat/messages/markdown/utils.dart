@@ -1,3 +1,4 @@
+import 'package:cortex/sheet.dart';
 import 'package:cortex/design.dart';
 import 'package:cortex/app.dart';
 import 'package:cortex/fog.dart';
@@ -152,16 +153,8 @@ void openLink(BuildContext context, String urlString) async {
   final warningMessage =
       l10n.openLinkWarningMessage(urlString).replaceAll(r'\n', '\n');
 
-  showModalBottomSheet(
+  showCortexSheet(
     context: context,
-    backgroundColor: AppColors.background,
-    shape: RoundedRectangleBorder(
-      borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-      side: BorderSide(
-        color: AppColors.primaryColor.withValues(alpha: 0.1),
-        width: 1.0,
-      ),
-    ),
     builder: (BuildContext sheetContext) {
       return Padding(
         padding: const EdgeInsets.all(24.0),

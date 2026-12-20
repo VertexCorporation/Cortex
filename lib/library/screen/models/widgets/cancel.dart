@@ -2,7 +2,6 @@ import 'package:cortex/settings/preferences.dart';
 // cancel.dart
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 class AnimatedCancelButton extends StatelessWidget {
   final VoidCallback onPressed;

@@ -2,7 +2,6 @@ import 'package:cortex/settings/preferences.dart';
 // lib/library/screen/models/widgets/premium_bottom_sheet.dart
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../theme.dart';
 import '../../../../l10n/app_localizations.dart';
@@ -14,9 +13,8 @@ import 'package:cortex/sheet.dart';
 
 void showPremiumBottomSheet(BuildContext context) {
   CortexHaptics.lightImpact();
-  showModalBottomSheet<void>(
+  showCortexSheet<void>(
     context: context,
-    backgroundColor: Colors.transparent,
     isScrollControlled: true,
     isDismissible: true,
     enableDrag: true,
@@ -153,7 +151,7 @@ class _PremiumBottomSheetContentState extends State<PremiumBottomSheetContent>
 
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: Colors.transparent,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28.0)),
         border: Border.all(
           color: theme == 'light'

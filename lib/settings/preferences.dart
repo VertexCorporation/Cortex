@@ -33,6 +33,28 @@ class Preferences extends ChangeNotifier {
   double get leading => const [1.20,1.38,1.65][Pref.leading.value];
   double get rate => const [.8,1.0,1.2][Pref.rate.value];
 
+  static const platform = MethodChannel('com.vertex.cortex/preferences');
+  static Future<bool> onWifi() async {
+    if (!Pref.wifi.enabled) return true;
+    try {
+      return await platform.invokeMethod<bool>('wifi') ?? false;
+    } on PlatformException {
+      return false;
+    } on MissingPluginException {
+      return false;
+    }
+  }
+
+  Future<void> syncPreview() async {
+    try {
+      await platform.invokeMethod<void>('maskPreview', Pref.privacy.enabled);
+    } on MissingPluginException {
+      // Desktop and widget tests do not have a native recents surface.
+    } on PlatformException catch (error) {
+      debugPrint('Could not update task preview: $error');
+    }
+  }
+
   void load(SharedPreferences prefs) {
     _values.clear();
     try {
@@ -62,6 +84,7 @@ class Preferences extends ChangeNotifier {
           jsonEncode({for(final e in merged.entries) e.key.name:e.value}));
       if (!ok) throw StateError('Preferences write failed');
       _values.addAll(patch);
+      if (patch.containsKey(Pref.privacy)) await syncPreview();
       notifyListeners();
     });
     _writes = next.catchError((Object _) {});

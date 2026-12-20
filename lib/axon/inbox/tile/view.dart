@@ -11,7 +11,6 @@ import 'package:cortex/axon/inbox/panel/buttons.dart';
 import 'package:cortex/l10n/app_localizations.dart';
 import 'package:cortex/notifications/introvert.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import 'package:provider/provider.dart';
 import '../../../../main.dart';

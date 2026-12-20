@@ -230,6 +230,7 @@ class AppBootstrap {
     }
     final SharedPreferences activePrefs = prefs!;
     Preferences.instance.load(activePrefs);
+    await Preferences.instance.syncPreview();
 
     // 2. Wire Crashlytics.
     FlutterError.onError = (FlutterErrorDetails details) {

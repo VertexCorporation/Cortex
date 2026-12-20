@@ -5,7 +5,6 @@ import 'package:cortex/glass.dart';
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'buttons.dart';
 
 class ActionPanelController {
@@ -198,7 +197,7 @@ class _AnimatedPanelContainerState extends State<_AnimatedPanelContainer>
         scale: progress.drive(Tween<double>(begin: 0.94, end: 1)),
         alignment: origin,
         child: GlassClip(
-          radius: BorderRadius.circular(12),
+          radius: BorderRadius.circular(22),
           child: Material(
             color: Colors.transparent,
             child: Container(
@@ -206,7 +205,7 @@ class _AnimatedPanelContainerState extends State<_AnimatedPanelContainer>
               padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
               decoration: BoxDecoration(
                 color: CortexGlass.fill,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(22),
                 border: Border.all(
                   color: CortexGlass.line,
                   width: 0.8,

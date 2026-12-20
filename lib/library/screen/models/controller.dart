@@ -21,7 +21,6 @@ import '../../../navigation.dart';
 import '../../../library/backend/data/entity.dart';
 import '../../../library/backend/download/download.dart';
 import '../../../library/backend/system.dart';
-import 'package:flutter/services.dart';
 
 const _kWarningPanelDelay = Duration(milliseconds: 700);
 

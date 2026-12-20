@@ -5,9 +5,9 @@ import 'package:cortex/design.dart';
 import 'dart:async';
 import 'package:cortex/analytics/service.dart';
 import 'package:cortex/settings/providers/general.dart';
-import 'package:cortex/settings/sections/anonymous.dart';
+import 'widgets/panel.dart';
+import '../sheet.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../app.dart';
 import '../appbar.dart';
@@ -134,26 +134,25 @@ class _SettingsScreenState extends State<SettingsScreen>
     final double topPadding = MediaQuery.paddingOf(context).top;
 
     final List<Widget> settingsItems = [
-      if (generalProvider.userData != null) const ProfileHeaderSection(),
-      SizedBox(height: isTablet ? 40.0 : screenWidth * 0.06),
-      if (isAnonymous) const AnonymousUpgradePanel(),
-      if (!isAnonymous &&
-          !generalProvider.isVerified &&
-          generalProvider.hasInternet)
+      const ProfileHeaderSection(),
+      if (!isAnonymous && !generalProvider.isVerified && generalProvider.hasInternet)
         const _UnverifiedAccountPanel(),
-      if (!isAnonymous && generalProvider.hasInternet) const UserSection(),
       if (!isAnonymous && generalProvider.hasInternet)
-        SizedBox(height: isTablet ? 24.0 : screenWidth * 0.04),
-      const AppLanguageSection(),
-      SizedBox(height: isTablet ? 24.0 : screenWidth * 0.04),
-      const AppThemeSection(),
-      SizedBox(height: isTablet ? 24.0 : screenWidth * 0.04),
-      const VoiceSection(),
-      SizedBox(height: isTablet ? 24.0 : screenWidth * 0.04),
+        const Padding(padding: EdgeInsets.only(top:16),child: UserSection()),
+      SettingLabel(l10n.prefGeneral),
+      const SettingGroup([AppLanguageSection(), AppThemeSection(), VoiceSection()]),
+      SettingLabel(l10n.personalization),
       const PersonalizationSection(),
-      SizedBox(height: isTablet ? 24.0 : screenWidth * 0.04),
-      const SettingsSection(),
-      SizedBox(height: isTablet ? 24.0 : screenWidth * 0.04),
+      SettingLabel(l10n.prefOther),
+      SettingGroup([
+        SettingRow(l10n.prefChat,()=>openPreferences(context,PreferencePage.chat,l10n.prefChat),
+            icon:Icons.chat_bubble_outline_rounded),
+        SettingRow(l10n.prefDevice,()=>openPreferences(context,PreferencePage.device,l10n.prefDevice),
+            icon:Icons.storage_rounded),
+        SettingRow(l10n.prefSupport,()=>showPreferencePanel<void>(
+            context,l10n.prefSupport,(_)=>const SettingsSection()),icon:Icons.help_outline_rounded),
+      ]),
+      const SizedBox(height:16),
       DeleteSection(isFromActiveChat: isFromActiveChat),
       SizedBox(height: isTablet ? 32.0 : 20.0),
     ];

@@ -1,3 +1,4 @@
+import 'package:cortex/sheet.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/roleplay/screens/roleplay_chat_screen.dart
@@ -602,9 +603,8 @@ class _RoleplayChatScreenState extends State<RoleplayChatScreen>
   }
 
   void _showOptions() {
-    showModalBottomSheet(
+    showCortexSheet(
       context: context,
-      backgroundColor: Colors.transparent,
       builder: (_) => _OptionsSheet(
         character: widget.character,
         onClearChat: () {
@@ -631,9 +631,8 @@ class _RoleplayChatScreenState extends State<RoleplayChatScreen>
   }
 
   void _showMoodSelector() {
-    showModalBottomSheet(
+    showCortexSheet(
       context: context,
-      backgroundColor: Colors.transparent,
       builder: (_) => _MoodSelector(
         onMoodSelected: (mood) {
           Navigator.pop(context);
@@ -714,7 +713,7 @@ class _OptionsSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: Colors.transparent,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: Column(
@@ -836,7 +835,7 @@ class _MoodSelector extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(
           20, 16, 20, MediaQuery.paddingOf(context).bottom + 16),
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: Colors.transparent,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: Column(

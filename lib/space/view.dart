@@ -1,3 +1,4 @@
+import 'package:cortex/sheet.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'dart:async';
 import 'dart:io';
@@ -214,9 +215,8 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
 
   void _options(SpaceFile file) {
     final starred = _stars.contains(file.key);
-    showModalBottomSheet<void>(
+    showCortexSheet<void>(
       context: context,
-      backgroundColor: Colors.transparent,
       builder: (ctx) => _Surface(
         outlined: false,
         child: SafeArea(

@@ -6,7 +6,6 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:cortex/sheet.dart';
 import 'package:cortex/theme.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:cortex/l10n/app_localizations.dart';
@@ -94,9 +93,8 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
     CortexHaptics.mediumImpact();
     final l10n = AppLocalizations.of(context)!;
 
-    showModalBottomSheet(
+    showCortexSheet(
       context: context,
-      backgroundColor: Colors.transparent,
       builder: (ctx) {
         return ScaledBottomSheet(
             child: Container(

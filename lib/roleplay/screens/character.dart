@@ -1,3 +1,4 @@
+import 'package:cortex/sheet.dart';
 import 'package:cortex/design.dart';
 // lib/roleplay/screens/create_character_screen.dart
 //
@@ -1065,9 +1066,8 @@ class _CreateCharacterScreenState extends State<CreateCharacterScreen>
   }
 
   void _pickEmoji() {
-    showModalBottomSheet(
+    showCortexSheet(
       context: context,
-      backgroundColor: Colors.transparent,
       builder: (_) => _EmojiPicker(
         selected: _selectedEmoji,
         onSelected: (e) {
@@ -1079,9 +1079,8 @@ class _CreateCharacterScreenState extends State<CreateCharacterScreen>
   }
 
   void _addTrait() {
-    showModalBottomSheet(
+    showCortexSheet(
       context: context,
-      backgroundColor: Colors.transparent,
       builder: (_) => _TraitAddSheet(
         usedEmojis: _traits.map((t) => t.emoji).toList(),
         onAdd: (trait) {
@@ -1470,7 +1469,7 @@ class _EmojiPicker extends StatelessWidget {
     return Container(
       height: 300,
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: Colors.transparent,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: Column(
@@ -1576,7 +1575,7 @@ class _TraitAddSheetState extends State<_TraitAddSheet> {
       padding: EdgeInsets.fromLTRB(
           20, 16, 20, MediaQuery.paddingOf(context).bottom + 16),
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: Colors.transparent,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: Column(

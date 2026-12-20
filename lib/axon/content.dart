@@ -7,7 +7,6 @@ import 'package:cortex/design.dart';
 // lib/axon/content.dart
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import 'package:cortex/axon/inbox/logic/general.dart';

@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 // download.dart
 
 import 'dart:io';
@@ -191,6 +192,11 @@ class FileDownloadHelper extends ChangeNotifier {
   Future<void> _startDioFallbackFromFailedTask(String failedTaskId) async {
     final taskInfo = _tasks.remove(failedTaskId);
     if (taskInfo == null) return;
+    if (Pref.wifi.enabled) {
+      // Do not silently downgrade a constrained system task to plain HTTP.
+      taskInfo.onDownloadError('Wi-Fi download unavailable');
+      return;
+    }
 
     final newTaskId = 'dio_${taskInfo.modelId}';
     final cancelToken = CancelToken();
@@ -261,6 +267,7 @@ class FileDownloadHelper extends ChangeNotifier {
             fileName: fileName,
             showNotification: showNotification,
             openFileFromNotification: false,
+            allowCellular: !Pref.wifi.enabled,
           );
         } catch (e) {
           debugPrint(
@@ -268,6 +275,9 @@ class FileDownloadHelper extends ChangeNotifier {
         }
       }
 
+      if (taskId == null && Pref.wifi.enabled) {
+        throw StateError('Wi-Fi download unavailable');
+      }
       if (taskId == null) {
         useDioFallback = true;
         taskId = 'dio_$id';
@@ -420,6 +430,7 @@ class FileDownloadHelper extends ChangeNotifier {
   }
 
   Future<String?> resumeDownload(String taskId) async {
+    if (!await Preferences.onWifi()) return null;
     if (taskId.startsWith('dio_')) {
       return null; // Force controller to start new fallback download
     }
