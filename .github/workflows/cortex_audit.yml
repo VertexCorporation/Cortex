@@ -1,0 +1,22 @@
+name: Cortex verification
+on:
+  push:
+    branches: ['test/verify-picker-lock']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.47.2'
+          cache: true
+      - run: |
+          flutter pub get --enforce-lockfile
+          base=~/.pub-cache/hosted/pub.dev/file_picker-11.0.3
+          sed -n '153,232p' "$base"/android/src/main/kotlin/com/mr/flutter/plugin/filepicker/FileUtils.kt
+          grep -rn 'identifier' "$base"/lib/src/platform_file.dart || true
+          grep -n -E 'FileType|extension|MIME|type' "$base"/android/src/main/kotlin/com/mr/flutter/plugin/filepicker/FilePickerPlugin.kt | head -45
