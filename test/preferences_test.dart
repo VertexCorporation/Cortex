@@ -1,3 +1,9 @@
+import 'package:cortex/l10n/app_localizations.dart';
+import 'package:cortex/chat/providers/memory.dart';
+import 'package:cortex/settings/sections/personalization.dart';
+import 'package:cortex/settings/widgets/panel.dart';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/chat/messages/messages.dart';
 import 'package:cortex/chat/services/firewall.dart';
@@ -57,5 +63,83 @@ void main() {
     final edited = msg.copyWith(text:'hey').copyWithText('hello');
     expect(Message.fromMap(edited.toMap()).sentAt, 123456);
     expect(Message.fromMap(edited.toMap()..remove('ts')).sentAt, isNull);
+  });
+  Widget harness(Widget body,{double scale=1}) => MaterialApp(
+    localizationsDelegates:AppLocalizations.localizationsDelegates,
+    supportedLocales:AppLocalizations.supportedLocales,
+    locale:const Locale('tr'),
+    builder:(context,child)=>MediaQuery(data:MediaQuery.of(context).copyWith(
+      textScaler:TextScaler.linear(scale)), child:child!),
+    home:Scaffold(body:body));
+
+  testWidgets('discard and save are distinct, appearance values persist', (tester) async {
+    await tester.pumpWidget(harness(Builder(builder:(ctx)=>TextButton(
+      onPressed:()=>openPreferences(ctx,PreferencePage.appearance,'Görünüm'),
+      child:const Text('open')))));
+    await tester.pumpAndSettle();
+    for (final save in [false,true]) {
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Büyük'));
+      await tester.pumpAndSettle();
+      if(save){
+        await tester.ensureVisible(find.text('Kaydet'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Kaydet'));
+      }else{
+        await tester.binding.handlePopRoute();
+      }
+      await tester.pumpAndSettle();
+      expect(Pref.font.value,save?2:1);
+      expect(tester.takeException(),isNull);
+    }
+  });
+
+  testWidgets('all five panels support a compact screen with large text', (tester) async {
+    tester.view.physicalSize=const Size(320,620);
+    tester.view.devicePixelRatio=1;
+    addTearDown(tester.view.reset);
+    for(final page in PreferencePage.values){
+      await tester.pumpWidget(harness(Builder(builder:(ctx)=>TextButton(
+        onPressed:()=>openPreferences(ctx,page,'Seçenekler'),
+        child:const Text('open'))),scale:1.5));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Kaydet'));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(),isNull,reason:page.name);
+      await tester.tap(find.byIcon(Icons.close_rounded));
+      await tester.pumpAndSettle();
+    }
+  });
+
+  testWidgets('memory entries are independent and survive a keyboard inset', (tester) async {
+    final memory=UserMemoryProvider();
+    await tester.pumpWidget(harness(ChangeNotifierProvider.value(
+        value:memory,child:const PersonalizationSection())));
+    await tester.pumpAndSettle();
+    await memory.addMemory('Bir');
+    await tester.tap(find.text('Hafıza'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Bilgi ekle'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField),'İki');
+    tester.view.viewInsets=const FakeViewPadding(bottom:180);
+    addTearDown(tester.view.reset);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Kaydet'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Kaydet'));
+    await tester.pumpAndSettle();
+    expect(memory.memoryList,['Bir','İki']);
+    await tester.tap(find.text('Bir'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Sil'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sil'));
+    await tester.pumpAndSettle();
+    expect(memory.memoryList,['İki']);
+    expect(tester.takeException(),isNull);
   });
 }

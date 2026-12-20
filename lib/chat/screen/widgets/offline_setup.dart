@@ -14,7 +14,6 @@ import 'package:cortex/library/backend/data/service.dart';
 import 'package:cortex/library/backend/system.dart';
 import 'package:cortex/library/providers/local.dart';
 import 'package:cortex/main.dart';
-import 'package:cortex/theme.dart';
 import '../appbar/premium.dart';
 
 Future<void> showOfflineSetup(BuildContext context) async {

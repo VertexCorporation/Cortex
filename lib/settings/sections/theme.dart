@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../l10n/app_localizations.dart';
 import '../../sheet.dart';
 import '../../theme.dart';
@@ -12,7 +13,9 @@ class AppThemeSection extends StatelessWidget {
 
   /// Returns the localized name for a given theme code.
   String _getLocalizedThemeName(
-      AppLocalizations localizations, String themeCode) {
+    AppLocalizations localizations,
+    String themeCode,
+  ) {
     final Map<String, String> mapping = {
       'light': localizations.light,
       'dark': localizations.dark,
@@ -107,8 +110,9 @@ class AppThemeSection extends StatelessWidget {
     final notificationService = context.read<IntrovertNotificationService>();
     final appLocalizations = AppLocalizations.of(context)!;
 
-    List<Map<String, dynamic>> themesList =
-        AppColors.overlayStyles.keys.map((code) {
+    List<Map<String, dynamic>> themesList = AppColors.overlayStyles.keys.map((
+      code,
+    ) {
       return {
         'code': code,
         'name': _getLocalizedThemeName(appLocalizations, code),
@@ -118,24 +122,40 @@ class AppThemeSection extends StatelessWidget {
     themesList = _sortThemes(themesList);
 
     final selectedThemeCode = await showPreferencePanel<String>(
-        context, appLocalizations.theme, (ctx)=>SettingGroup([
-      for(final item in themesList)
-        SettingRow(item['name'] as String,(){
-          if(item['enabled'] != true){
-            notificationService.showNotification(
-                message:appLocalizations.themeLocked,type:NotificationType.error);
-            return;
-          }
-          Navigator.pop(ctx,item['code'] as String);
-        },trailing: item['enabled'] != true
-            ? const Icon(Icons.lock_outline_rounded,size:18)
-            : item['code']==themeProvider.currentTheme
-                ? Icon(Icons.check,color:AppColors.action)
-                : Container(width:20,height:20,decoration:BoxDecoration(
-                    shape:BoxShape.circle,border:Border.all(color:AppColors.border),
-                    color:AppColors.getThemeColors(item['code'] as String).background))),
-    ]));
-    if(!context.mounted)return;
+      context,
+      appLocalizations.theme,
+      (ctx) => SettingGroup([
+        for (final item in themesList)
+          SettingRow(
+            item['name'] as String,
+            () {
+              if (item['enabled'] != true) {
+                notificationService.showNotification(
+                  message: appLocalizations.themeLocked,
+                  type: NotificationType.error,
+                );
+                return;
+              }
+              Navigator.pop(ctx, item['code'] as String);
+            },
+            trailing: item['enabled'] != true
+                ? const Icon(Icons.lock_outline_rounded, size: 18)
+                : item['code'] == themeProvider.currentTheme
+                ? Icon(Icons.check, color: AppColors.action)
+                : Container(
+                    width: 20,
+                    height: 20,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(color: AppColors.border),
+                      color: AppColors.getThemeColors(item['code'] as String)
+                          .background,
+                    ),
+                  ),
+          ),
+      ]),
+    );
+    if (!context.mounted) return;
     if (selectedThemeCode == null ||
         selectedThemeCode == themeProvider.currentTheme) {
       return;
@@ -148,17 +168,30 @@ class AppThemeSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final appLocalizations = AppLocalizations.of(context)!;
     final themeProvider = context.watch<ThemeProvider>();
-    final currentThemeName =
-        _getLocalizedThemeName(appLocalizations, themeProvider.currentTheme);
+    final currentThemeName = _getLocalizedThemeName(
+      appLocalizations,
+      themeProvider.currentTheme,
+    );
 
-    return SettingRow(appLocalizations.prefAppearance,
-      () => openPreferences(context, PreferencePage.appearance,appLocalizations.prefAppearance,
-        first: Builder(builder:(ctx){
-          final active = ctx.watch<ThemeProvider>().currentTheme;
-          return SettingRow(appLocalizations.theme,
-            () => _showThemeSelectionDialog(context),
-            value:_getLocalizedThemeName(appLocalizations,active));
-        })),
-      icon:Icons.dark_mode_outlined,value:currentThemeName);
+    return SettingRow(
+      appLocalizations.prefAppearance,
+      () => openPreferences(
+        context,
+        PreferencePage.appearance,
+        appLocalizations.prefAppearance,
+        first: Builder(
+          builder: (ctx) {
+            final active = ctx.watch<ThemeProvider>().currentTheme;
+            return SettingRow(
+              appLocalizations.theme,
+              () => _showThemeSelectionDialog(context),
+              value: _getLocalizedThemeName(appLocalizations, active),
+            );
+          },
+        ),
+      ),
+      icon: Icons.dark_mode_outlined,
+      value: currentThemeName,
+    );
   }
 }

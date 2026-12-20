@@ -3,13 +3,13 @@ import 'package:cortex/design.dart';
 // lib/settings/sections/settings.dart
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 
 import 'package:url_launcher/url_launcher.dart';
 import '../../app.dart';
-import '../../darkener.dart';
+import '../../sheet.dart';
+import '../widgets/panel.dart';
 import '../../l10n/app_localizations.dart';
 import '../../notifications/introvert.dart';
 import '../../shake.dart';
@@ -65,257 +65,40 @@ class _SettingsSectionState extends State<SettingsSection>
 
   /// Displays the "Redeem Code" dialog, driven by `SettingsActionProvider`.
   Future<void> _showRedeemCodeDialog(BuildContext context) async {
-    // Guard against async gaps: Get providers and localizations before the dialog.
-    final actionProvider = context.read<SettingsActionProvider>();
-    final generalProvider = context.read<SettingsGeneralProvider>();
-    final appLocalizations = AppLocalizations.of(context)!;
-
-    final codeController = TextEditingController();
-    String? errorText;
-    final RestoreCallback restoreNavBar = Darkener.darken();
-
-    await showGeneralDialog(
-      context: context,
-      barrierDismissible: true,
-      barrierLabel: 'RedeemCodeDialog',
-      pageBuilder: (ctx, _, _) {
-        final screenWidth = MediaQuery.of(ctx).size.width;
-        final keyboardPadding = MediaQuery.of(ctx).viewInsets.bottom;
-
-        return AnimatedPadding(
-          padding: EdgeInsets.only(bottom: keyboardPadding),
-          duration: const Duration(milliseconds: 250),
-          curve: Curves.easeInOut,
-          child: Center(
-            child: SingleChildScrollView(
-              child: Material(
-                color: Colors.transparent,
-                child: Container(
-                  width: screenWidth * 0.8,
-                  decoration: BoxDecoration(
-                      color: AppColors.background,
-                      borderRadius: BorderRadius.circular(10)),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
-                    child: Consumer<SettingsActionProvider>(
-                      builder: (context, provider, child) {
-                        final isRedeeming = provider.isRedeemingCode;
-                        return StatefulBuilder(
-                          builder: (dialogContext, setDialogInnerState) {
-                            return Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Padding(
-                                  padding: EdgeInsets.all(screenWidth * 0.05),
-                                  child: Column(
-                                    children: [
-                                      Text(appLocalizations.creatorTag,
-                                          style: TextStyle(
-                                              fontSize: screenWidth * 0.045,
-                                              fontWeight: FontWeight.bold,
-                                              color: AppColors
-                                                  .primaryColor.inverted),
-                                          textAlign: TextAlign.center),
-                                      SizedBox(height: screenWidth * 0.03),
-                                      Text(appLocalizations.enterYourTag,
-                                          style: TextStyle(
-                                              color: AppColors.quinaryColor,
-                                              fontSize: screenWidth * 0.035),
-                                          textAlign: TextAlign.center),
-                                      SizedBox(height: screenWidth * 0.05),
-                                      ShakeWidget(
-                                        controller: _redeemCodeShakeController,
-                                        child: TextField(
-                                          controller: codeController,
-                                          autofocus: true,
-                                          style: TextStyle(
-                                              color: AppColors
-                                                  .primaryColor.inverted,
-                                              fontSize: screenWidth * 0.04),
-                                          decoration: InputDecoration(
-                                            labelText: appLocalizations.support,
-                                            labelStyle: TextStyle(
-                                                color: AppColors
-                                                    .primaryColor.inverted),
-                                            enabledBorder: OutlineInputBorder(
-                                                borderSide: BorderSide(
-                                                    color:
-                                                        AppColors.quinaryColor),
-                                                borderRadius:
-                                                    BorderRadius.circular(
-                                                        10.0)),
-                                            focusedBorder: OutlineInputBorder(
-                                                borderSide: BorderSide(
-                                                    color: AppColors
-                                                        .primaryColor.inverted),
-                                                borderRadius:
-                                                    BorderRadius.circular(
-                                                        10.0)),
-                                          ),
-                                        ),
-                                      ),
-                                      AnimatedSwitcher(
-                                        duration:
-                                            const Duration(milliseconds: 300),
-                                        child: errorText != null
-                                            ? Padding(
-                                                padding: EdgeInsets.only(
-                                                    top: screenWidth * 0.02),
-                                                child: Text(errorText!,
-                                                    style: TextStyle(
-                                                        color: Colors.red,
-                                                        fontSize:
-                                                            screenWidth * 0.03),
-                                                    key: ValueKey(errorText)))
-                                            : const SizedBox.shrink(
-                                                key: ValueKey("emptyError")),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                Divider(
-                                    color: AppColors.quinaryColor,
-                                    thickness: 0.5,
-                                    height: 1),
-                                IntrinsicHeight(
-                                  child: Row(
-                                    children: [
-                                      Expanded(
-                                        child: Material(
-                                          color: Colors.transparent,
-                                          child: InkWell(
-                                              onTap: isRedeeming
-                                                  ? null
-                                                  : () {
-                                                      HapticFeedback
-                                                          .lightImpact();
-                                                      Navigator.of(ctx).pop();
-                                                    },
-                                              splashColor: AppColors
-                                                  .septenaryColor
-                                                  .withValues(alpha: 0.1),
-                                              highlightColor: AppColors
-                                                  .septenaryColor
-                                                  .withValues(alpha: 0.1),
-                                              child: Container(
-                                                  alignment: Alignment.center,
-                                                  padding: EdgeInsets.symmetric(
-                                                      vertical:
-                                                          screenWidth * 0.04),
-                                                  child: Text(
-                                                      appLocalizations.cancel,
-                                                      style: TextStyle(
-                                                          color: AppColors
-                                                              .septenaryColor,
-                                                          fontSize:
-                                                              screenWidth *
-                                                                  0.04)))),
-                                        ),
-                                      ),
-                                      VerticalDivider(
-                                          width: 1,
-                                          thickness: 0.5,
-                                          color: AppColors.quinaryColor),
-                                      Expanded(
-                                        child: Material(
-                                          color: Colors.transparent,
-                                          child: InkWell(
-                                            splashColor: AppColors.senaryColor
-                                                .withValues(alpha: 0.1),
-                                            highlightColor: AppColors
-                                                .senaryColor
-                                                .withValues(alpha: 0.1),
-                                            onTap: isRedeeming
-                                                ? null
-                                                : () async {
-                                                    HapticFeedback
-                                                        .lightImpact();
-                                                    final code = codeController
-                                                        .text
-                                                        .trim();
-
-                                                    if (code.isEmpty) {
-                                                      if (ctx.mounted) {
-                                                        setDialogInnerState(
-                                                            () => errorText =
-                                                                appLocalizations
-                                                                    .tagCannotBeEmpty);
-                                                        _redeemCodeShakeController
-                                                            .forward(from: 0);
-                                                      }
-                                                      return;
-                                                    }
-
-                                                    try {
-                                                      await actionProvider
-                                                          .redeemCode(
-                                                              ctx, code);
-                                                      await generalProvider
-                                                          .refreshData();
-
-                                                      if (ctx.mounted) {
-                                                        Navigator.of(ctx).pop();
-                                                      }
-                                                    } catch (e) {
-                                                      if (ctx.mounted) {
-                                                        setDialogInnerState(
-                                                            () => errorText =
-                                                                e.toString());
-                                                        _redeemCodeShakeController
-                                                            .forward(from: 0);
-                                                      }
-                                                    }
-                                                  },
-                                            child: Container(
-                                              alignment: Alignment.center,
-                                              padding: EdgeInsets.symmetric(
-                                                  vertical: screenWidth * 0.04),
-                                              child: isRedeeming
-                                                  ? SizedBox(
-                                                      width: screenWidth * 0.05,
-                                                      height:
-                                                          screenWidth * 0.05,
-                                                      child:
-                                                          CircularProgressIndicator(
-                                                              strokeWidth: 2.0,
-                                                              color: AppColors
-                                                                  .senaryColor))
-                                                  : Text(
-                                                      appLocalizations.support,
-                                                      style: TextStyle(
-                                                          color: AppColors
-                                                              .senaryColor,
-                                                          fontSize:
-                                                              screenWidth *
-                                                                  0.04,
-                                                          fontWeight:
-                                                              FontWeight.bold)),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            );
-                          },
-                        );
-                      },
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        );
-      },
-    ).whenComplete(() {
-      restoreNavBar();
-    });
+    final actions=context.read<SettingsActionProvider>();
+    final general=context.read<SettingsGeneralProvider>();
+    final l=AppLocalizations.of(context)!;
+    String value='';
+    String? error;
+    await showPreferencePanel<void>(context,l.creatorTag,(_)=>StatefulBuilder(
+      builder:(ctx,refresh){
+        final busy=ctx.watch<SettingsActionProvider>().isRedeemingCode;
+        return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
+          Text(l.enterYourTag),
+          const SizedBox(height:14),
+          ShakeWidget(controller:_redeemCodeShakeController,
+            child:TextField(enabled:!busy,onChanged:(v)=>value=v.trim(),
+              decoration:InputDecoration(labelText:l.support,errorText:error))),
+          PanelButton(l.support,busy?null:()async{
+            if(value.isEmpty){
+              refresh(()=>error=l.tagCannotBeEmpty);
+              _redeemCodeShakeController.forward(from:0);
+              return;
+            }
+            try{
+              await actions.redeemCode(ctx,value);
+              await general.refreshData();
+              if(ctx.mounted && ModalRoute.of(ctx)?.isCurrent==true)Navigator.pop(ctx);
+            }catch(e){
+              if(!ctx.mounted)return;
+              refresh(()=>error=e.toString());
+              _redeemCodeShakeController.forward(from:0);
+            }
+          }),
+        ]);
+      }));
   }
 
-  /// Displays a page in a WebView modal.
   void _showWebView(BuildContext context, String title, String url) {
     showAppWebViewModal(context, title, url);
   }

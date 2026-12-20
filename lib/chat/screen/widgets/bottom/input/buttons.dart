@@ -419,7 +419,8 @@ class ActionButtonWidget extends StatelessWidget {
   }
 
   Widget _buildSendButton(double size, bool enabled, bool isConnected) {
-    final backgroundColor = AppColors.primaryColor.inverted;
+    PreferenceScope.watch(context);
+    final backgroundColor = AppColors.action;
     final iconColor = AppColors.primaryColor.withValues(
       alpha: enabled ? 1 : 0.45,
     );
@@ -436,7 +437,7 @@ class ActionButtonWidget extends StatelessWidget {
         height: size,
         decoration: BoxDecoration(
           color: backgroundColor,
-          border: Border.all(color: AppColors.primaryColor.inverted),
+          border: Border.all(color: AppColors.action),
           shape: BoxShape.circle,
         ),
         child: Padding(
@@ -694,13 +695,13 @@ class _AddPhotoButtonState extends State<AddPhotoButton> {
         : widget.bubbleProgress.clamp(0.0, 1.0);
     final bool visualActive = flowStage ? flowOn : isFeatureActive;
     final Color rawBackgroundColor = visualActive
-        ? AppColors.primaryColor.inverted
+        ? AppColors.action
         : AppColors.background;
     final Color backgroundColor = rawBackgroundColor.withValues(
       alpha: rawBackgroundColor.a * progress,
     );
     final Color rawBorderColor = visualActive
-        ? AppColors.primaryColor.inverted
+        ? AppColors.action
         : AppColors.border;
     final Color borderColor = rawBorderColor.withValues(
       alpha: rawBorderColor.a * progress,

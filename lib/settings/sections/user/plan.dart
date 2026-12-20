@@ -88,7 +88,7 @@ class _MyPlanButtonState extends State<_MyPlanButton>
               },
             ),
             // 2. SHINE OVERLAY (Visible ONLY to Free users)
-            if (isFreeUser)
+            if (isFreeUser && !MediaQuery.disableAnimationsOf(context))
               Positioned.fill(
                 child: IgnorePointer(
                     child: ClipRRect(

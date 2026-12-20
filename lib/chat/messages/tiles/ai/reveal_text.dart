@@ -26,6 +26,11 @@ class _RevealTextState extends State<RevealText> {
 
   @override
   Widget build(BuildContext context) {
+    if (MediaQuery.disableAnimationsOf(context)) {
+      return RichText(text: widget.text, textScaler: MediaQuery.textScalerOf(context),
+        selectionRegistrar: SelectionContainer.maybeOf(context),
+        selectionColor: DefaultSelectionStyle.of(context).selectionColor);
+    }
     final timeline = widget.timeline;
     final plain = widget.text.toPlainText(includeSemanticsLabels: false);
     if (_generation != timeline.generation) {

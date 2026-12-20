@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../l10n/app_localizations.dart';
 import '../../sheet.dart';
 import '../../theme.dart';
@@ -12,7 +13,9 @@ class AppLanguageSection extends StatelessWidget {
 
   /// Returns the localized language name corresponding to the given language code.
   String _getLocalizedLanguageName(
-      AppLocalizations localizations, String code) {
+    AppLocalizations localizations,
+    String code,
+  ) {
     switch (code) {
       case 'en':
         return localizations.english;
@@ -68,17 +71,17 @@ class AppLanguageSection extends StatelessWidget {
       {
         'code': 'pt',
         'name': appLocalizations.portuguese,
-        'native': 'Português'
+        'native': 'Português',
       },
       {
         'code': 'id',
         'name': appLocalizations.indonesian,
-        'native': 'Bahasa Indonesia'
+        'native': 'Bahasa Indonesia',
       },
       {
         'code': 'az',
         'name': appLocalizations.azerbaijani,
-        'native': 'Azərbaycan'
+        'native': 'Azərbaycan',
       },
       {'code': 'de', 'name': appLocalizations.german, 'native': 'Deutsch'},
       {'code': 'es', 'name': appLocalizations.spanish, 'native': 'Español'},
@@ -115,12 +118,19 @@ class AppLanguageSection extends StatelessWidget {
     ];
 
     final selectedLangCode = await showPreferencePanel<String>(
-        context, appLocalizations.language,(ctx) => SettingGroup([
-      for(final entry in languages) SettingRow(entry['native']!,
-          () => Navigator.pop(ctx,entry['code']),
-          trailing: entry['code']==localeProvider.locale.languageCode
-              ? Icon(Icons.check,color:AppColors.action) : const SizedBox.shrink()),
-    ]));
+      context,
+      appLocalizations.language,
+      (ctx) => SettingGroup([
+        for (final entry in languages)
+          SettingRow(
+            entry['native']!,
+            () => Navigator.pop(ctx, entry['code']),
+            trailing: entry['code'] == localeProvider.locale.languageCode
+                ? Icon(Icons.check, color: AppColors.action)
+                : const SizedBox.shrink(),
+          ),
+      ]),
+    );
     if (!context.mounted) return;
     if (selectedLangCode == null ||
         selectedLangCode == localeProvider.locale.languageCode) {
@@ -134,7 +144,8 @@ class AppLanguageSection extends StatelessWidget {
     modelCatalogProvider.refreshCatalog();
 
     debugPrint(
-        "[AppLanguageSection] Language changed to '$selectedLangCode'. All caches cleared, models are refreshing.");
+      "[AppLanguageSection] Language changed to '$selectedLangCode'. All caches cleared, models are refreshing.",
+    );
   }
 
   @override
@@ -145,11 +156,16 @@ class AppLanguageSection extends StatelessWidget {
     final appLocalizations = AppLocalizations.of(context)!;
 
     final currentLanguageCode = localeProvider.locale.languageCode;
-    final currentLanguageName =
-        _getLocalizedLanguageName(appLocalizations, currentLanguageCode);
+    final currentLanguageName = _getLocalizedLanguageName(
+      appLocalizations,
+      currentLanguageCode,
+    );
 
-    return SettingRow(appLocalizations.language,
-        () => _showLanguageSelectionDialog(context),
-        icon:Icons.translate_rounded,value:currentLanguageName);
+    return SettingRow(
+      appLocalizations.language,
+      () => _showLanguageSelectionDialog(context),
+      icon: Icons.translate_rounded,
+      value: currentLanguageName,
+    );
   }
 }

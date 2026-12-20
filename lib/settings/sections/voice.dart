@@ -28,26 +28,42 @@ class VoiceSection extends StatelessWidget {
     final catalog = context.watch<VoiceCatalogProvider>();
     final localizations = AppLocalizations.of(context)!;
 
-    final currentName=catalog.selectedVoice?.name ?? localizations.voiceDefaultOption;
-    return SettingRow(localizations.prefVoice,
-      () => openPreferences(context,PreferencePage.voice,localizations.prefVoice,
-        first:Builder(builder:(ctx){
-          final voices=ctx.watch<VoiceCatalogProvider>();
-          if(voices.voices.isEmpty) return const SizedBox.shrink();
-          return SettingRow(localizations.voiceSelection,()=>_showVoiceSelectionDialog(ctx),
-            value:voices.selectedVoice?.name ?? localizations.voiceDefaultOption);
-        })),
-      icon:Icons.graphic_eq_rounded,value:currentName);
+    final currentName =
+        catalog.selectedVoice?.name ?? localizations.voiceDefaultOption;
+    return SettingRow(
+      localizations.prefVoice,
+      () => openPreferences(
+        context,
+        PreferencePage.voice,
+        localizations.prefVoice,
+        first: Builder(
+          builder: (ctx) {
+            final voices = ctx.watch<VoiceCatalogProvider>();
+            if (voices.voices.isEmpty) return const SizedBox.shrink();
+            return SettingRow(
+              localizations.voiceSelection,
+              () => _showVoiceSelectionDialog(ctx),
+              value:
+                  voices.selectedVoice?.name ??
+                  localizations.voiceDefaultOption,
+            );
+          },
+        ),
+      ),
+      icon: Icons.graphic_eq_rounded,
+      value: currentName,
+    );
   }
 
   Future<void> _showVoiceSelectionDialog(BuildContext context) async {
     final catalog = context.read<VoiceCatalogProvider>();
     final localizations = AppLocalizations.of(context)!;
 
-    await showPreferencePanel<void>(context,localizations.voiceSelection, (dialogContext) => _VoiceSelectionDialog(
-        catalog: catalog,
-        localizations: localizations,
-      ),
+    await showPreferencePanel<void>(
+      context,
+      localizations.voiceSelection,
+      (dialogContext) =>
+          _VoiceSelectionDialog(catalog: catalog, localizations: localizations),
     );
   }
 }
@@ -154,108 +170,108 @@ class _VoiceSelectionDialogState extends State<_VoiceSelectionDialog> {
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: screenHeight * .64),
       child: ListView.builder(
-                shrinkWrap: true,
-                padding: EdgeInsets.only(bottom: screenHeight * 0.012),
-                itemCount: entries.length,
-                itemBuilder: (context, index) {
-                  final entry = entries[index];
+        shrinkWrap: true,
+        padding: EdgeInsets.only(bottom: screenHeight * 0.012),
+        itemCount: entries.length,
+        itemBuilder: (context, index) {
+          final entry = entries[index];
 
-                  if (entry.isHeader) {
-                    return Padding(
-                      padding: EdgeInsets.fromLTRB(
-                        screenWidth * 0.05,
-                        screenHeight * 0.016,
-                        screenWidth * 0.05,
-                        screenHeight * 0.006,
-                      ),
-                      child: Text(
-                        entry.header!,
-                        style: TextStyle(
-                          color: AppColors.quinaryColor,
-                          fontSize: screenWidth * 0.032,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 0.6,
+          if (entry.isHeader) {
+            return Padding(
+              padding: EdgeInsets.fromLTRB(
+                screenWidth * 0.05,
+                screenHeight * 0.016,
+                screenWidth * 0.05,
+                screenHeight * 0.006,
+              ),
+              child: Text(
+                entry.header!,
+                style: TextStyle(
+                  color: AppColors.quinaryColor,
+                  fontSize: screenWidth * 0.032,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 0.6,
+                ),
+              ),
+            );
+          }
+
+          final voice = entry.voice!;
+          final isSelected = voice.id == selectedId;
+          final isPreviewing = _previewingId == voice.id;
+
+          return InkWell(
+            onTap: () async {
+              CortexHaptics.selectionClick();
+              await widget.catalog.select(voice.id);
+              if (context.mounted) Navigator.of(context).pop();
+            },
+            child: Padding(
+              padding: EdgeInsets.symmetric(
+                horizontal: screenWidth * 0.05,
+                vertical: screenHeight * 0.015,
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          voice.name,
+                          style: TextStyle(
+                            color: AppColors.primaryColor.inverted,
+                            fontSize: screenWidth * 0.042,
+                            fontWeight: isSelected
+                                ? FontWeight.w600
+                                : FontWeight.w400,
+                          ),
                         ),
-                      ),
-                    );
-                  }
-
-                  final voice = entry.voice!;
-                  final isSelected = voice.id == selectedId;
-                  final isPreviewing = _previewingId == voice.id;
-
-                  return InkWell(
-                    onTap: () async {
-                      CortexHaptics.selectionClick();
-                      await widget.catalog.select(voice.id);
-                      if (context.mounted) Navigator.of(context).pop();
-                    },
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: screenWidth * 0.05,
-                        vertical: screenHeight * 0.015,
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  voice.name,
-                                  style: TextStyle(
-                                    color: AppColors.primaryColor.inverted,
-                                    fontSize: screenWidth * 0.042,
-                                    fontWeight: isSelected
-                                        ? FontWeight.w600
-                                        : FontWeight.w400,
-                                  ),
-                                ),
-                                if (voice.description != null) ...[
-                                  SizedBox(height: screenHeight * 0.004),
-                                  Text(
-                                    voice.description!,
-                                    style: TextStyle(
-                                      color: AppColors.quinaryColor,
-                                      fontSize: screenWidth * 0.033,
-                                    ),
-                                  ),
-                                ],
-                              ],
+                        if (voice.description != null) ...[
+                          SizedBox(height: screenHeight * 0.004),
+                          Text(
+                            voice.description!,
+                            style: TextStyle(
+                              color: AppColors.quinaryColor,
+                              fontSize: screenWidth * 0.033,
                             ),
                           ),
-                          IconButton(
-                            tooltip: widget.localizations.voicePreview,
-                            onPressed: () {
-                              CortexHaptics.lightImpact();
-                              _preview(voice.id);
-                            },
-                            icon: isPreviewing
-                                ? SizedBox(
-                                    width: screenWidth * 0.045,
-                                    height: screenWidth * 0.045,
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                      color: AppColors.primaryColor.inverted,
-                                    ),
-                                  )
-                                : Icon(
-                                    Icons.play_circle_outline,
-                                    color: AppColors.primaryColor.inverted,
-                                    size: CortexDesign.icon,
-                                  ),
-                          ),
-                          if (isSelected)
-                            Icon(
-                              Icons.check,
-                              color: AppColors.primaryColor.inverted,
-                              size: CortexDesign.icon,
-                            ),
                         ],
-                      ),
+                      ],
                     ),
-                  );
-                },
+                  ),
+                  IconButton(
+                    tooltip: widget.localizations.voicePreview,
+                    onPressed: () {
+                      CortexHaptics.lightImpact();
+                      _preview(voice.id);
+                    },
+                    icon: isPreviewing
+                        ? SizedBox(
+                            width: screenWidth * 0.045,
+                            height: screenWidth * 0.045,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: AppColors.primaryColor.inverted,
+                            ),
+                          )
+                        : Icon(
+                            Icons.play_circle_outline,
+                            color: AppColors.primaryColor.inverted,
+                            size: CortexDesign.icon,
+                          ),
+                  ),
+                  if (isSelected)
+                    Icon(
+                      Icons.check,
+                      color: AppColors.primaryColor.inverted,
+                      size: CortexDesign.icon,
+                    ),
+                ],
+              ),
+            ),
+          );
+        },
       ),
     );
   }

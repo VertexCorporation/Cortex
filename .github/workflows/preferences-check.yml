@@ -18,9 +18,9 @@ jobs:
       - run: flutter pub get && flutter gen-l10n
       - run: flutter analyze --no-fatal-infos --no-fatal-warnings
       - if: always()
-        run: flutter test --reporter expanded test/preferences_test.dart test/chat_scroll_test.dart test/space_store_test.dart test/composer_feature_state_test.dart test/voice_test.dart test/offline_setup_sheet_test.dart
+        run: flutter test --reporter expanded test/preferences_test.dart test/chat_scroll_test.dart test/space_store_test.dart test/composer_feature_state_test.dart test/voice_test.dart test/offline_setup_sheet_test.dart test/reveal_text_test.dart test/feature_media_test.dart test/prompt_firewall_test.dart test/startup_test.dart
       - name: Check formatting on the edited settings components
         if: always()
         run: |
-          dart format lib/settings/preferences.dart lib/settings/widgets/panel.dart lib/settings/sections/{delete,header,language,personalization,theme,voice}.dart lib/sheet.dart test/preferences_test.dart
+          dart format lib/settings/preferences.dart lib/settings/widgets/panel.dart lib/settings/sections/{delete,header,language,personalization,theme,voice}.dart lib/sheet.dart lib/settings/sections/{user,settings}.dart lib/settings/sections/user/{logout,edit,password}.dart test/preferences_test.dart
           git diff --no-color -- lib/settings lib/sheet.dart test/preferences_test.dart

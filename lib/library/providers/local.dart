@@ -11,7 +11,6 @@ import 'package:provider/provider.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:permission_handler/permission_handler.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../app.dart';
 import '../../cache.dart';
 import '../../notifications/introvert.dart';
 import '../backend/data/entity.dart';
@@ -20,8 +19,6 @@ import '../backend/download/download.dart';
 import '../backend/remove.dart';
 import '../backend/system.dart';
 import '../backend/utils.dart';
-import '../../../../darkener.dart';
-import '../../../../theme.dart';
 
 /// Data class for results from the background isolate.
 class _ProcessedStateData {

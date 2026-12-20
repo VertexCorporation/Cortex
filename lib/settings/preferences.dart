@@ -1,15 +1,37 @@
 import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Stable storage keys. Each value is an index into a bounded list of choices.
 enum Pref {
-  font(3, 1), leading(3, 1), wrap, accent(5), motion, contrast,
-  keyboard(2, 1), enter, times, plain, follow(2, 1), haptics(2, 1),
-  tone(3, 1), length(3, 1), emoji(3, 1), structure(3, 1), energy(3, 1),
-  address(3), replyLanguage(15), rate(3, 1), dictation(15), read(2, 1),
-  wifi, confirm(2, 1), space(3), privacy;
+  font(3, 1),
+  leading(3, 1),
+  wrap,
+  accent(5),
+  motion,
+  contrast,
+  keyboard(2, 1),
+  enter,
+  times,
+  plain,
+  follow(2, 1),
+  haptics(2, 1),
+  tone(3, 1),
+  length(3, 1),
+  emoji(3, 1),
+  structure(3, 1),
+  energy(3, 1),
+  address(3),
+  replyLanguage(15),
+  rate(3, 1),
+  dictation(15),
+  read(2, 1),
+  wifi,
+  confirm(2, 1),
+  space(3),
+  privacy;
 
   const Pref([this.count = 2, this.initial = 0]);
   final int count;
@@ -19,19 +41,51 @@ enum Pref {
   bool get enabled => value != 0;
 }
 
-const languageCodes = ['', 'tr','en','de','fr','es','it','pt','nl','az','ru','ar','hi','ja','zh'];
-const languageNames = ['', 'Türkçe','English','Deutsch','Français','Español','Italiano','Português','Nederlands','Azərbaycan','Русский','العربية','हिन्दी','日本語','中文'];
+const languageCodes = [
+  '',
+  'tr',
+  'en',
+  'de',
+  'fr',
+  'es',
+  'it',
+  'pt',
+  'nl',
+  'az',
+  'ru',
+  'ar',
+  'hi',
+  'ja',
+  'zh',
+];
+const languageNames = [
+  '',
+  'Türkçe',
+  'English',
+  'Deutsch',
+  'Français',
+  'Español',
+  'Italiano',
+  'Português',
+  'Nederlands',
+  'Azərbaycan',
+  'Русский',
+  'العربية',
+  'हिन्दी',
+  '日本語',
+  '中文',
+];
 
 class Preferences extends ChangeNotifier {
   Preferences._();
   static final instance = Preferences._();
   static const key = 'cortex.preferences.v1';
-  final _values = <Pref,int>{};
+  final _values = <Pref, int>{};
 
   int operator [](Pref p) => _values[p] ?? p.initial;
-  double get font => const [.9,1.0,1.16][Pref.font.value];
-  double get leading => const [1.20,1.38,1.65][Pref.leading.value];
-  double get rate => const [.8,1.0,1.2][Pref.rate.value];
+  double get font => const [.9, 1.0, 1.16][Pref.font.value];
+  double get leading => const [1.20, 1.38, 1.65][Pref.leading.value];
+  double get rate => const [.8, 1.0, 1.2][Pref.rate.value];
 
   static const platform = MethodChannel('com.vertex.cortex/preferences');
   static Future<bool> onWifi() async {
@@ -72,16 +126,18 @@ class Preferences extends ChangeNotifier {
   }
 
   Future<void> _writes = Future.value();
-  Future<void> apply(Map<Pref,int> changes) {
-    final patch = Map<Pref,int>.of(changes);
+  Future<void> apply(Map<Pref, int> changes) {
+    final patch = Map<Pref, int>.of(changes);
     final next = _writes.then((_) async {
       final merged = {..._values, ...patch};
       for (final e in merged.entries) {
         RangeError.checkValueInInterval(e.value, 0, e.key.count - 1);
       }
       final prefs = await SharedPreferences.getInstance();
-      final ok = await prefs.setString(key,
-          jsonEncode({for(final e in merged.entries) e.key.name:e.value}));
+      final ok = await prefs.setString(
+        key,
+        jsonEncode({for (final e in merged.entries) e.key.name: e.value}),
+      );
       if (!ok) throw StateError('Preferences write failed');
       _values.addAll(patch);
       if (patch.containsKey(Pref.privacy)) await syncPreview();
@@ -96,13 +152,34 @@ class Preferences extends ChangeNotifier {
   String get instruction {
     final language = languageNames[Pref.replyLanguage.value];
     final parts = [
-      const ['Use formal wording.', '', 'Use a warm conversational tone.'][Pref.tone.value],
-      const ['Be concise.', '', 'Give a detailed explanation.'][Pref.length.value],
-      const ['Avoid emojis.', '', 'Use emojis where appropriate.'][Pref.emoji.value],
-      const ['Prefer paragraphs.', '', 'Prefer headings and lists.'][Pref.structure.value],
+      const [
+        'Use formal wording.',
+        '',
+        'Use a warm conversational tone.',
+      ][Pref.tone.value],
+      const [
+        'Be concise.',
+        '',
+        'Give a detailed explanation.',
+      ][Pref.length.value],
+      const [
+        'Avoid emojis.',
+        '',
+        'Use emojis where appropriate.',
+      ][Pref.emoji.value],
+      const [
+        'Prefer paragraphs.',
+        '',
+        'Prefer headings and lists.',
+      ][Pref.structure.value],
       const ['Use a calm tone.', '', 'Be enthusiastic.'][Pref.energy.value],
-      const ['', 'Use informal second-person address.', 'Use polite second-person address.'][Pref.address.value],
-      if (language.isNotEmpty) 'Default to $language unless the user requests another language.',
+      const [
+        '',
+        'Use informal second-person address.',
+        'Use polite second-person address.',
+      ][Pref.address.value],
+      if (language.isNotEmpty)
+        'Default to $language unless the user requests another language.',
     ];
     return parts.where((v) => v.isNotEmpty).join(' ');
   }
@@ -125,11 +202,17 @@ class Preferences extends ChangeNotifier {
         continue;
       }
       if (!code) {
-        line = line.replaceFirst(RegExp(r'^\s{0,3}(?:#{1,6}|>|[-*+])\s+'), '')
-          .replaceAllMapped(RegExp(r'!?\[([^\]]*)\]\(([^)]+)\)'), (m) =>
-              m[1]!.isEmpty ? m[2]! : m[1]!)
-          .replaceAllMapped(RegExp(r'(\*\*|__|~~|`)(.+?)\1'), (m) => m[2]!)
-          .replaceAllMapped(RegExp(r'(^|\s)([*_])(\S(?:.*?\S)?)\2(?=\s|[.,!?]|$)'), (m) => m[1]! + m[3]!);
+        line = line
+            .replaceFirst(RegExp(r'^\s{0,3}(?:#{1,6}|>|[-*+])\s+'), '')
+            .replaceAllMapped(
+              RegExp(r'!?\[([^\]]*)\]\(([^)]+)\)'),
+              (m) => m[1]!.isEmpty ? m[2]! : m[1]!,
+            )
+            .replaceAllMapped(RegExp(r'(\*\*|__|~~|`)(.+?)\1'), (m) => m[2]!)
+            .replaceAllMapped(
+              RegExp(r'(^|\s)([*_])(\S(?:.*?\S)?)\2(?=\s|[.,!?]|$)'),
+              (m) => m[1]! + m[3]!,
+            );
       }
       result.add(line);
     }
@@ -147,7 +230,11 @@ abstract final class CortexHaptics {
 }
 
 class PreferenceScope extends InheritedNotifier<Preferences> {
-  const PreferenceScope({super.key, required super.notifier, required super.child});
+  const PreferenceScope({
+    super.key,
+    required super.notifier,
+    required super.child,
+  });
   static void watch(BuildContext context) {
     context.dependOnInheritedWidgetOfExactType<PreferenceScope>();
   }
@@ -159,7 +246,10 @@ class MessageClock extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(top: 4),
-    child: Text(TimeOfDay.fromDateTime(DateTime.fromMillisecondsSinceEpoch(time))
-        .format(context),style: Theme.of(context).textTheme.labelSmall),
+    child: Text(
+      TimeOfDay.fromDateTime(DateTime.fromMillisecondsSinceEpoch(time))
+          .format(context),
+      style: Theme.of(context).textTheme.labelSmall,
+    ),
   );
 }
