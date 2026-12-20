@@ -296,7 +296,7 @@ class _TasksScreenState extends State<TasksScreen> {
             tooltip: l10n.add,
             onPressed: _addTask,
             icon: SvgPicture.asset(
-              'assets/icons/add.svg',
+              'assets/icons/plus.svg',
               width: CortexDesign.icon,
               height: CortexDesign.icon,
               colorFilter: ColorFilter.mode(inverted, BlendMode.srcIn),

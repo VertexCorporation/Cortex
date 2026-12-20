@@ -1,10 +1,1 @@
-<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-        <mask id="gallery-mask">
-            <rect width="24" height="24" fill="white" />
-            <circle cx="8.5" cy="8.5" r="2" fill="black" />
-            <path d="M5.5 17L7.85 13.5C8.53 12.91 9.52 12.85 10.27 13.35L10.78 13.69C11.51 14.17 12.46 14.13 13.14 13.59L15.79 11.47C16.47 10.93 17.41 10.89 18.12 11.35L18.5 11.6V17Z" fill="black" />
-        </mask>
-    </defs>
-    <rect x="3" y="3" width="18" height="18" rx="3" fill="black" mask="url(#gallery-mask)" />
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#000" stroke="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill-rule="evenodd"><path d="M7.75 2.25h8.5a5.75 5.75 0 0 1 5.75 5.75v8a5.75 5.75 0 0 1 -5.75 5.75h-8.5a5.75 5.75 0 0 1 -5.75 -5.75v-8a5.75 5.75 0 0 1 5.75 -5.75ZM6.05 8a1.95 1.95 0 1 0 3.9 0a1.95 1.95 0 1 0 -3.9 0ZM4.3 17.3 8 13.5Q9 12.5 10.2 13.5L12 15 16.2 10.6Q17.2 9.6 18.4 10.7L20 12.3V16Q20 19.7 16.3 19.7H7.7Q5 19.7 4.3 17.3Z"/></svg>

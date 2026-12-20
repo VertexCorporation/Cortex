@@ -398,7 +398,6 @@ class AppInitializer with ChangeNotifier {
   Future<void> _precacheCoreSvgs() async {
     final List<String> coreSvgs = [
       'assets/cortex.svg',
-      'assets/icons/chat.svg',
       'assets/icons/features.svg',
       'assets/icons/on/axon.svg',
       'assets/icons/off/axon.svg',

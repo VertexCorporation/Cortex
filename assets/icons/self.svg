@@ -1,11 +1,1 @@
-<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-        <mask id="self-mask">
-            <rect width="24" height="24" fill="white" />
-            <ellipse cx="8.5" cy="10.5" rx="1.8" ry="1.8" fill="black" />
-            <ellipse cx="15.5" cy="10.5" rx="1.8" ry="1.8" fill="black" />
-            <path d="M9.8 15.5Q10.8 17 12 17Q13.2 17 14.2 15.5" stroke="black" stroke-width="0.9" stroke-linecap="round" fill="none" />
-        </mask>
-    </defs>
-    <rect x="2" y="3" width="20" height="18" rx="5" fill="black" mask="url(#self-mask)" />
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#000" stroke="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill-rule="evenodd"><path d="M7.75 2.25h8.5a5.75 5.75 0 0 1 5.75 5.75v8a5.75 5.75 0 0 1 -5.75 5.75h-8.5a5.75 5.75 0 0 1 -5.75 -5.75v-8a5.75 5.75 0 0 1 5.75 -5.75ZM7.35 10a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0 -2.5 0ZM14.15 10a1.25 1.25 0 1 0 2.5 0a1.25 1.25 0 1 0 -2.5 0ZM8 14Q8.4 12.8 9.5 14Q12 17 14.5 14Q15.6 12.8 16 14C16 18.5 8 18.5 8 14Z"/></svg>

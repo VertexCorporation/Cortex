@@ -264,7 +264,7 @@ class _DocumentLibraryScreenViewState
             onPressed: _addDocuments,
             tooltip: l10n.ragAddDocuments,
             icon: SvgPicture.asset(
-              'assets/icons/add.svg',
+              'assets/icons/plus.svg',
               width: CortexDesign.icon,
               height: CortexDesign.icon,
               colorFilter: ColorFilter.mode(

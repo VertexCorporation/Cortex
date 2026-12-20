@@ -43,7 +43,7 @@ class ModelsAppBar extends StatelessWidget implements PreferredSizeWidget {
         isTitle: false,
         onTap: onOpenCreateScreen,
         child: SvgPicture.asset(
-          'assets/icons/add.svg',
+          'assets/icons/plus.svg',
           width: CortexDesign.icon,
           height: CortexDesign.icon,
           colorFilter: ColorFilter.mode(

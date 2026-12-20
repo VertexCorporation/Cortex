@@ -1,10 +1,1 @@
-<svg width="24px" height="24px" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <rect x="2" y="2" width="20" height="20" rx="6" ry="6" stroke="black" stroke-width="2"
-        stroke-linecap="round" stroke-linejoin="round" />
-
-    <line x1="8" y1="2" x2="8" y2="22" stroke="black" stroke-width="2" stroke-linecap="round"
-        stroke-linejoin="round" />
-
-    <path d="M16 15L13 12L16 9" stroke="black" stroke-width="2" stroke-linecap="round"
-        stroke-linejoin="round" />
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#000" stroke="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill-rule="evenodd"><path d="M7.75 2.25h8.5a5.75 5.75 0 0 1 5.75 5.75v8a5.75 5.75 0 0 1 -5.75 5.75h-8.5a5.75 5.75 0 0 1 -5.75 -5.75v-8a5.75 5.75 0 0 1 5.75 -5.75ZM5.5 4h0.10000000000000009a1.7 1.7 0 0 1 1.7 1.7v12.6a1.7 1.7 0 0 1 -1.7 1.7h-0.10000000000000009a1.7 1.7 0 0 1 -1.7 -1.7v-12.6a1.7 1.7 0 0 1 1.7 -1.7ZM13 4h3.1999999999999993a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-3.1999999999999993a4 4 0 0 1 -4 -4v-8a4 4 0 0 1 4 -4ZM15.4 8.3Q17 7.7 16.8 9.5L14.3 12 16.8 14.5Q17 16.3 15.4 15.7L12.3 12.7Q11.6 12 12.3 11.3Z"/></svg>

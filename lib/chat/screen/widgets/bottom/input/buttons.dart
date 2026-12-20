@@ -800,7 +800,7 @@ class _AddPhotoButtonState extends State<AddPhotoButton> {
                       tween: ColorTween(end: iconColor),
                       builder: (context, color, child) {
                         return SvgPicture.asset(
-                          'assets/icons/add.svg',
+                          'assets/icons/plus.svg',
                           // The "+" glyph fills more of its circle so the
                           // hollow bubble reads the same size as the filled
                           // action button.

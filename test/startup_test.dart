@@ -70,7 +70,6 @@ void main() {
     // ve beklenmedik boş giriş içermediğini doğrular.
     const coreSvgs = [
       'assets/cortex.svg',
-      'assets/icons/chat.svg',
       'assets/icons/features.svg',
       'assets/icons/on/axon.svg',
       'assets/icons/off/axon.svg',
