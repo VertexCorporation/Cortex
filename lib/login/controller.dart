@@ -25,6 +25,17 @@ enum AuthMode { login, register }
 ///   3. Interacting with backend services (`LoginBackendService`).
 ///   4. Controlling all animations for the screen.
 class LoginController extends ChangeNotifier {
+  Future<void> Function()? onAuthenticated;
+  VoidCallback? onRejected;
+
+  Future<void> _finish(BuildContext context) async {
+    final callback = onAuthenticated;
+    if (callback != null) {
+      await callback();
+    } else {
+      Navigator.of(context).pop();
+    }
+  }
   // --- Dependencies (Initialized via `initialize`) ---
   late final LoginBackendService _backendService;
   late final IntrovertNotificationService _notificationService;
@@ -173,9 +184,10 @@ class LoginController extends ChangeNotifier {
     switch (result) {
       case LoginSuccess():
         AnalyticsService().logLoginSuccess('email');
-        Navigator.of(context).pop();
+        await _finish(context);
         break;
       case LoginInvalidCredentials():
+        onRejected?.call();
         _loginEmailError = l10n.invalidCredentials;
         _loginPasswordError =
             ' '; // Prevents default validator but shows field as invalid.
@@ -184,15 +196,18 @@ class LoginController extends ChangeNotifier {
         _setLoading(false);
         break;
       case LoginUserDisabled():
+        onRejected?.call();
         _loginEmailError = l10n.userDisabled;
         loginEmailShakeController.forward(from: 0);
         AnalyticsService().logLoginFailure('email', 'user_disabled');
         _setLoading(false);
         break;
       case LoginNetworkError():
+        onRejected?.call();
         _setLoading(false);
         break;
       case LoginUnknownError():
+        onRejected?.call();
         AnalyticsService().logLoginFailure('email', 'unknown_error');
         _setLoading(false);
         break;
@@ -223,32 +238,38 @@ class LoginController extends ChangeNotifier {
     switch (result) {
       case RegistrationSuccess():
         AnalyticsService().logRegisterSuccess('email');
-        Navigator.of(context).pop();
+        await _finish(context);
         break;
       case RegistrationUsernameTaken():
+        onRejected?.call();
         _registerUsernameError = l10n.usernameTaken;
         registerUsernameShakeController.forward(from: 0);
         _setLoading(false);
         break;
       case RegistrationInvalidUsername():
+        onRejected?.call();
         _registerUsernameError = l10n.invalidUsernameFormat;
         registerUsernameShakeController.forward(from: 0);
         _setLoading(false);
         break;
       case RegistrationEmailInUse():
+        onRejected?.call();
         _registerEmailError = l10n.emailAlreadyInUse;
         registerEmailShakeController.forward(from: 0);
         _setLoading(false);
         break;
       case RegistrationWeakPassword():
+        onRejected?.call();
         _registerPasswordError = l10n.weakPassword;
         registerPasswordShakeController.forward(from: 0);
         _setLoading(false);
         break;
       case RegistrationNetworkError():
+        onRejected?.call();
         _setLoading(false);
         break;
       case RegistrationUnknownError():
+        onRejected?.call();
         AnalyticsService().logRegisterFailure('email', 'unknown_error');
         _setLoading(false);
         break;
@@ -270,9 +291,10 @@ class LoginController extends ChangeNotifier {
     switch (result) {
       case GoogleSignInSuccess():
         AnalyticsService().logLoginSuccess('google');
-        if (context.mounted) Navigator.of(context).pop();
+        if (context.mounted) await _finish(context);
         break;
       case GoogleSignInFailure():
+        onRejected?.call();
         AnalyticsService().logLoginFailure('google', 'sign_in_failed');
         _setLoading(false);
         break;
@@ -280,6 +302,7 @@ class LoginController extends ChangeNotifier {
         _setLoading(false);
         break;
       case GoogleSignInNetworkError():
+        onRejected?.call();
         AnalyticsService().logLoginFailure('google', 'network_error');
         _setLoading(false);
         break;
@@ -302,7 +325,7 @@ class LoginController extends ChangeNotifier {
     switch (result) {
       case AnonymousSignInSuccess():
         AnalyticsService().logLoginSuccess('anonymous');
-        if (context.mounted) Navigator.of(context).pop();
+        if (context.mounted) await _finish(context);
         break;
       case AnonymousSignInNetworkError():
         AnalyticsService().logLoginFailure('anonymous', 'network_error');
@@ -330,9 +353,10 @@ class LoginController extends ChangeNotifier {
     switch (result) {
       case AppleSignInSuccess():
         AnalyticsService().logLoginSuccess('apple');
-        if (context.mounted) Navigator.of(context).pop();
+        if (context.mounted) await _finish(context);
         break;
       case AppleSignInFailure():
+        onRejected?.call();
         AnalyticsService().logLoginFailure('apple', 'sign_in_failed');
         _setLoading(false);
         break;
@@ -340,6 +364,7 @@ class LoginController extends ChangeNotifier {
         _setLoading(false);
         break;
       case AppleSignInNetworkError():
+        onRejected?.call();
         AnalyticsService().logLoginFailure('apple', 'network_error');
         _setLoading(false);
         break;
@@ -374,7 +399,7 @@ class LoginController extends ChangeNotifier {
         }
 
         if (context.mounted) {
-          Navigator.of(context).pop();
+          await _finish(context);
           _notificationService.showNotification(
               message: l10n.accountLinkedSuccess,
               type: NotificationType.success);
@@ -383,27 +408,32 @@ class LoginController extends ChangeNotifier {
             false); // Here we DO unblock because we popped the dialog, we didn't navigate to a new screen.
         break;
       case RegistrationUsernameTaken():
+        onRejected?.call();
         _registerUsernameError = l10n.usernameTaken;
         registerUsernameShakeController.forward(from: 0);
         _setLoading(false);
         break;
       case RegistrationInvalidUsername():
+        onRejected?.call();
         _registerUsernameError = l10n.invalidUsernameFormat;
         registerUsernameShakeController.forward(from: 0);
         _setLoading(false);
         break;
       case RegistrationEmailInUse():
+        onRejected?.call();
         _registerEmailError = l10n.emailAlreadyInUse;
         registerEmailShakeController.forward(from: 0);
         _setLoading(false);
         break;
       case RegistrationWeakPassword():
+        onRejected?.call();
         _registerPasswordError = l10n.weakPassword;
         registerPasswordShakeController.forward(from: 0);
         _setLoading(false);
         break;
       case RegistrationNetworkError():
       case RegistrationUnknownError():
+        onRejected?.call();
         _setLoading(false);
         break;
     }
