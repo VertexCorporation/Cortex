@@ -10,6 +10,333 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get socialAccountMissing => '找不到 Vertex 账户 。 签字继续。';
+
+  @override
+  String get pauseSpeech => '暂停';
+
+  @override
+  String get axonPlugins => '插件';
+
+  @override
+  String get axonComingSoon => '马上就来';
+
+  @override
+  String get prefGeneral => 'A. 概况';
+
+  @override
+  String get prefOther => '其他人员';
+
+  @override
+  String get prefGuest => '未签名';
+
+  @override
+  String get prefAppearance => '外观';
+
+  @override
+  String get prefSupport => '支持( A)';
+
+  @override
+  String get prefStyle => '响应样式';
+
+  @override
+  String get prefCustom => '自定义指令';
+
+  @override
+  String get prefChat => '聊天键盘( K)';
+
+  @override
+  String get prefDevice => '设备存储( S)';
+
+  @override
+  String get prefFont => '聊天文本大小';
+
+  @override
+  String get prefLeading => '行间距';
+
+  @override
+  String get prefWrap => '环绕代码行';
+
+  @override
+  String get prefAccent => '星座颜色';
+
+  @override
+  String get prefMotion => '减少运动';
+
+  @override
+  String get prefContrast => '增加对比度';
+
+  @override
+  String get prefKeyboard => '启动时显示键盘';
+
+  @override
+  String get prefEnter => '随 Enter 发送';
+
+  @override
+  String get prefTimes => '显示消息时间';
+
+  @override
+  String get prefPlain => '复制为纯文本';
+
+  @override
+  String get prefFollow => '自动跟踪回复';
+
+  @override
+  String get prefHaptics => '快速反馈';
+
+  @override
+  String get prefTone => '调音';
+
+  @override
+  String get prefLength => '答题长度';
+
+  @override
+  String get prefEmoji => 'Emoji';
+
+  @override
+  String get prefStructure => '标题和清单';
+
+  @override
+  String get prefEnergy => '终极主义';
+
+  @override
+  String get prefAddress => '地址形式';
+
+  @override
+  String get prefReplyLanguage => '回应语言';
+
+  @override
+  String get prefRate => '设备语音速度';
+
+  @override
+  String get prefDictation => '拼写语言';
+
+  @override
+  String get prefRead => '在语音聊天中讲答题';
+
+  @override
+  String get prefWifi => '仅在Wi-Fi上下载模型';
+
+  @override
+  String get prefConfirm => '下载前询问超过 100 MB';
+
+  @override
+  String get prefSpace => '默认空格标签';
+
+  @override
+  String get prefPrivacy => '在最近应用中隐藏应用程序预览';
+
+  @override
+  String get prefWifiNeeded => '连接到Wi-Fi下载此模式.';
+
+  @override
+  String get prefUnknownSize => '未知大小';
+
+  @override
+  String get prefAuto => '自动';
+
+  @override
+  String get prefNormal => '常规';
+
+  @override
+  String get prefSmall => '小点';
+
+  @override
+  String get prefLarge => '大块';
+
+  @override
+  String get prefCompact => '紧紧';
+
+  @override
+  String get prefWide => '宽';
+
+  @override
+  String get prefFormal => '正式';
+
+  @override
+  String get prefNatural => '自然活动';
+
+  @override
+  String get prefFriendly => '亲切';
+
+  @override
+  String get prefBrief => '短数';
+
+  @override
+  String get prefBalanced => '余额';
+
+  @override
+  String get prefDetailed => '详细情况';
+
+  @override
+  String get prefNever => '无';
+
+  @override
+  String get prefLess => '减';
+
+  @override
+  String get prefMore => '更多( E)';
+
+  @override
+  String get prefOften => '经常';
+
+  @override
+  String get prefInformal => '非正式';
+
+  @override
+  String get prefPolite => '礼貌';
+
+  @override
+  String get prefAll => '全体人员';
+
+  @override
+  String get prefPreview => '预览';
+
+  @override
+  String get prefSampleShort => '学习25分钟。';
+
+  @override
+  String get prefSample => '选一个话题。 学习25分钟,然后休息一会.';
+
+  @override
+  String get prefSampleLong => '选择一个话题和沉默通知。 学习25分钟,休息一小段,用自己的话来解释你学到了什么.';
+
+  @override
+  String get prefFriendlyIntro => '让我们一起开始吧。';
+
+  @override
+  String get prefFormalIntro => '建议的办法';
+
+  @override
+  String get prefEnterHint => '在物理键盘上,使用Shift + Enter换行。';
+
+  @override
+  String get prefMemoryHint => 'Cortex应该记得你什么?';
+
+  @override
+  String get prefInstructionsHint => 'Cortex应该如何回应?';
+
+  @override
+  String get prefExampleMemory => '我在学英语。 我喜欢日常生活中的例子。';
+
+  @override
+  String get prefExampleCustom => '以简短摘要开头,然后举个例子。';
+
+  @override
+  String get prefNewMemory => '添加内存';
+
+  @override
+  String get prefEditMemory => '编辑内存';
+
+  @override
+  String get prefVoice => '语音';
+
+  @override
+  String get prefAutoVoiceHint => '适用于一对一语音聊天. 流 保持自己的声音。';
+
+  @override
+  String get prefNeutral => '中立';
+
+  @override
+  String get prefBlue => '蓝色';
+
+  @override
+  String get prefGreen => '绿色';
+
+  @override
+  String get prefPurple => '紫色( 紫色 )';
+
+  @override
+  String get prefOrange => '橘子( 橙子)';
+
+  @override
+  String get prefReset => '重置为默认值';
+
+  @override
+  String get prefDownloadHint => '适用于新下载. 您的装置可能需要确认 。';
+
+  @override
+  String get welcomeIntro => '嗨,我是科特斯! 我让AI模特们聚在一起 用他们的力量,就像Doom医生,哈哈!';
+
+  @override
+  String get welcomeInvite => '但首先让我们互相了解一下。';
+
+  @override
+  String get welcomeHeading => '欢迎来到科特克斯!';
+
+  @override
+  String get welcomeAccount => '签入你的Vertex账户';
+
+  @override
+  String get welcomeLegal => '通过继续,你同意 服务条款和隐私政策。';
+
+  @override
+  String get featureImageShort => '图像';
+
+  @override
+  String get featureVideoShort => '视频';
+
+  @override
+  String get featureMusicShort => '音乐';
+
+  @override
+  String get featureVoiceShort => '语音';
+
+  @override
+  String get spaceTitle => '空间';
+
+  @override
+  String get spaceSuggested => '建议';
+
+  @override
+  String get spaceFavorites => '爱好者';
+
+  @override
+  String get spaceSearch => '搜索空间';
+
+  @override
+  String get spaceEmpty => '您的空间是空的。 添加您的第一个文件 。';
+
+  @override
+  String get spaceNoFavorites => '按下并持有一个文件以添加到最爱中.';
+
+  @override
+  String get spaceNoMatches => '没有匹配的文件';
+
+  @override
+  String get spaceHide => '从空格中删除';
+
+  @override
+  String get spaceHidden => '从太空中移除 。 文件还在您的设备上 。';
+
+  @override
+  String get spaceUndo => '撤销';
+
+  @override
+  String get spaceFavorite => '添加到最爱';
+
+  @override
+  String get spaceUnfavorite => '从最爱中删除';
+
+  @override
+  String get spaceRefresh => '刷新( E)';
+
+  @override
+  String get spaceRecent => '最新的第一个';
+
+  @override
+  String get spaceName => '按名称';
+
+  @override
+  String get spaceUnavailable => '此文件已无法使用 。';
+
+  @override
+  String get spaceMore => '更多选项';
+
+  @override
+  String get spaceOpen => '预览';
+
+  @override
   String get benefitMoreVoiceChat => '更多语音聊天';
 
   @override
@@ -51,10 +378,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get theme => '主题';
 
   @override
-  String get lightTheme => 'Light theme';
+  String get lightTheme => '轻主题';
 
   @override
-  String get darkTheme => 'Dark theme';
+  String get darkTheme => '黑暗主题';
 
   @override
   String get no => '否';
@@ -180,23 +507,22 @@ class AppLocalizationsZh extends AppLocalizations {
   String get unstarConversation => '不星';
 
   @override
-  String get renameConversation => 'Rename Conversation';
+  String get renameConversation => '重命名对话';
 
   @override
-  String get conversationName => 'Conversation name';
+  String get conversationName => '对话名称';
 
   @override
-  String get deleteConversation => 'Delete Conversation';
+  String get deleteConversation => '删除对话';
 
   @override
-  String get deleteConversationConfirm =>
-      'Are you sure you want to delete this conversation? This action cannot be undone.';
+  String get deleteConversationConfirm => '您确定要删除此对话吗 ? 这一行动是无法取消的。';
 
   @override
-  String get archive => 'Archive';
+  String get archive => '存档';
 
   @override
-  String get multiSelect => 'Select Multiple';
+  String get multiSelect => '选择多个';
 
   @override
   String get loginToYourAccount => '登录';
@@ -869,11 +1195,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get errorNetwork => '发生网络错误。请检查您的连接并重试。';
 
   @override
-  String get responseTruncatedNotice =>
-      'This response was cut short by the model and may be incomplete.';
+  String get responseTruncatedNotice => '这一答复被模型缩短,可能不完整。';
 
   @override
-  String get continueGenerating => 'Continue generating';
+  String get continueGenerating => '继续生成';
 
   @override
   String get baseModelForCharacterDescription => '所选的基础模型将决定角色的推理和响应能力。';
@@ -1595,13 +1920,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get listening => '正在听';
 
   @override
-  String get voiceConnecting => 'Connecting to microphone';
+  String get voiceConnecting => '连接到麦克风';
 
   @override
-  String get voiceSpeaking => 'Speaking';
+  String get voiceSpeaking => '说吧';
 
   @override
-  String get voiceUnavailable => 'Microphone unavailable';
+  String get voiceUnavailable => '无法使用麦克风';
 
   @override
   String get defaultViewTitle => '最近怎么样？';
@@ -1642,10 +1967,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get agentBlue => 'Blue';
 
   @override
-  String get agentGreen => 'Green';
+  String get agentGreen => '绿色';
 
   @override
-  String get agentYellow => 'Yellow';
+  String get agentYellow => '黄色';
 
   @override
   String get agentPurple => 'Purple';
@@ -1749,63 +2074,63 @@ class AppLocalizationsZh extends AppLocalizations {
   String get featureWebSearchDescription => '在网络上搜索实时信息';
 
   @override
-  String get ragFeatureTitle => 'Documents';
+  String get ragFeatureTitle => '页:1';
 
   @override
-  String get ragFeatureDescription => 'Chat about your own documents privately';
+  String get ragFeatureDescription => '私下谈你自己的文档';
 
   @override
-  String get ragScreenTitle => 'Document Chat';
+  String get ragScreenTitle => '文档聊天';
 
   @override
-  String get ragAddDocuments => 'Add documents';
+  String get ragAddDocuments => '添加文档';
 
   @override
-  String get ragEmptyTitle => 'No documents yet';
+  String get ragEmptyTitle => '还没有文件';
 
   @override
   String get ragEmptyDescription =>
-      'Add PDF, Word, Excel, PowerPoint or text files to chat about them.';
+      '添加 PDF, Word, Excel, PowerPoint 或文本文件来谈论它们.';
 
   @override
-  String get ragStatusReady => 'Ready';
+  String get ragStatusReady => '准备';
 
   @override
-  String get ragStatusIndexing => 'Indexing…';
+  String get ragStatusIndexing => '索引中...';
 
   @override
-  String get ragStatusFailed => 'Failed';
+  String get ragStatusFailed => '失败';
 
   @override
   String ragSelected(int count) {
-    return '$count selected';
+    return '$count人获选';
   }
 
   @override
-  String get ragEnableChat => 'Enable document chat';
+  String get ragEnableChat => '启用文档聊天';
 
   @override
-  String get ragDisableChat => 'Disable document chat';
+  String get ragDisableChat => '禁用文档聊天';
 
   @override
   String ragActiveDocs(int count) {
-    return '$count documents';
+    return '$count份文件';
   }
 
   @override
-  String get ragNoSelectionHint => 'Select documents to chat about';
+  String get ragNoSelectionHint => '选择要聊天的文档';
 
   @override
-  String get ragDeleteConfirm => 'Delete this document from the library?';
+  String get ragDeleteConfirm => '从库中删除此文档吗 ?';
 
   @override
-  String get ragFileTooBig => 'This file is larger than 10 MB.';
+  String get ragFileTooBig => '此文件大于 10 MB 。';
 
   @override
-  String get ragUnsupportedType => 'This file type is not supported.';
+  String get ragUnsupportedType => '此文件类型不支持 。';
 
   @override
-  String get ragAddedToChat => 'Added to document chat';
+  String get ragAddedToChat => '添加到文档聊天中';
 
   @override
   String get clearMemory => '清晰记忆';
@@ -1982,31 +2307,29 @@ class AppLocalizationsZh extends AppLocalizations {
   String get categoryInanimate => 'Inanimate';
 
   @override
-  String get voiceSelection => 'AI Voice';
+  String get voiceSelection => 'AI 语音';
 
   @override
-  String get voiceSelectionDescription =>
-      'Choose the voice Cortex speaks with in voice mode.';
+  String get voiceSelectionDescription => '选择语音 Cortex 在语音模式下说话.';
 
   @override
-  String get voiceDefaultOption => 'Default';
+  String get voiceDefaultOption => '默认';
 
   @override
-  String get voicePreview => 'Play sample';
+  String get voicePreview => '播放样本';
 
   @override
   String get voicePreviewText =>
-      'Hello, I am Cortex. How can I help you today?';
+      '你好,我是科特斯,你好吗? Hello, I am Cortex. 今天有什么需要帮忙的吗?';
 
   @override
-  String get voicePreviewFailed =>
-      'Could not play the sample. Check your connection or balance.';
+  String get voicePreviewFailed => '无法播放样本 。 检查你的连接或平衡。';
 
   @override
-  String get voiceMale => 'Male voices';
+  String get voiceMale => '男性声音';
 
   @override
-  String get voiceFemale => 'Female voices';
+  String get voiceFemale => '女性声音';
 
   @override
   String get premiumChatGateTitle => '解锁更多可能';
@@ -2121,100 +2444,95 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String voiceTimeRemaining(String time) {
-    return 'Voice time left: $time';
+    return '语音时间:$time';
   }
 
   @override
-  String get voiceDailyLimitReached =>
-      'You\'ve used today\'s voice time. It renews after midnight.';
+  String get voiceDailyLimitReached => '你用了今天的语音时间。 它在午夜后续订。';
 
   @override
-  String get offlineSetupWelcome => 'Would you like to use Cortex offline?';
+  String get offlineSetupWelcome => '你想用Cortex离线吗?';
 
   @override
   String get offlineSetupWelcomeBody =>
-      'Download a model once, then chat on your device without an internet connection. Your messages stay on your device. Online search and cloud media generation still need internet.';
+      '下载一个模型一次,然后在设备上聊天而不连接互联网. 您的留言留在您的设备上。 网络搜索和云媒体生成仍然需要互联网。';
 
   @override
-  String get offlineSetupChoiceTitle => 'Your own local Cortex';
+  String get offlineSetupChoiceTitle => '您的本地 Cortex 软件';
 
   @override
   String get offlineSetupChoiceBody =>
-      'Cortex offers a broad catalogue of offline models. Continue to let us recommend a suitable free model for your device. With Plus, you can choose a specific intelligence from the catalogue.';
+      'Cortex提供了广泛的离线模型目录. 继续让我们为您的设备推荐一个合适的免费模型. 通过Plus,你可以从目录中选择一个特定的智能.';
 
   @override
-  String get offlineSetupChooseSpecific => 'Choose an intelligence';
+  String get offlineSetupChooseSpecific => '选择一个智能';
 
   @override
-  String get offlineSetupContinue => 'Continue';
+  String get offlineSetupContinue => '继续';
 
   @override
-  String get offlineSetupChecking => 'Checking your device';
+  String get offlineSetupChecking => '检查您的设备';
 
   @override
   String get offlineSetupCheckingBody =>
-      'We are checking available memory and storage and comparing the catalogue requirements. No model is downloaded until you confirm.';
+      '我们正在检查现有的内存和储存,并比较目录要求。 在您确认前, 任何模型都不会被下载 。';
 
   @override
-  String get offlineSetupReadyTitle => 'Ready for offline chat';
+  String get offlineSetupReadyTitle => '准备离线聊天';
 
   @override
   String get offlineSetupReadyBody =>
-      'This recommendation leaves room for your device to keep running smoothly. Download it now, then tap Use Offline when it is ready. You can close this panel while the download continues.';
+      '此建议为您的设备继续顺利运行留下了空间 。 现在下载,然后在准备就绪时使用离线。 您可以在下载继续进行时关闭此面板 。';
 
   @override
-  String get offlineSetupNoMatch =>
-      'We could not safely recommend a model with the available device and catalogue information. Open Offline Models to review the options manually.';
+  String get offlineSetupNoMatch => '我们无法安全地推荐一个带有现有设备和目录信息的模型。 打开离线模型手动审查选项 。';
 
   @override
-  String get featureCreateMusicTitle => 'Create Music';
+  String get featureCreateMusicTitle => '创建音乐';
 
   @override
   String get featureCreateMusicDescription =>
-      'Describe the style, mood, duration and lyrics you want. Generate music with a compatible music model, then listen and share it. Uses your media credits.';
+      '描述你想要的风格,心情,持续时间和歌词. 以兼容的音乐模式生成音乐,然后聆听并分享. 使用你的媒体信用。';
 
   @override
-  String get musicGenerationUnavailable =>
-      'No compatible music generator is available in the current catalogue. Please try again later. No music request was sent.';
+  String get musicGenerationUnavailable => '当前目录中没有兼容的音乐生成器 。 请稍候再试 没有发出音乐请求 。';
 
   @override
-  String get tasksTitle => 'Tasks';
+  String get tasksTitle => '任务';
 
   @override
-  String get tasksIntro => 'Keep the things on your mind in one place.';
+  String get tasksIntro => '把事情放在一个地方';
 
   @override
-  String get tasksEmptyTitle => 'Nothing on your list yet';
+  String get tasksEmptyTitle => '你名单上还没有什么';
 
   @override
-  String get tasksEmptyBody => 'Add a task and get it off your mind.';
+  String get tasksEmptyBody => '增加一个任务,并把它从你的脑海里。';
 
   @override
-  String get taskNewTitle => 'New task';
+  String get taskNewTitle => '新任务';
 
   @override
-  String get taskInputHint => 'What needs doing?';
+  String get taskInputHint => '有什么需要做的吗?';
 
   @override
-  String get taskReminderAdd => 'Add reminder';
+  String get taskReminderAdd => '添加提醒';
 
   @override
-  String get taskReminderPermissionNeeded =>
-      'Task saved; notification permission is needed for its reminder.';
+  String get taskReminderPermissionNeeded => '任务已保存; 提醒需要通知权限 。';
 
   @override
   String get taskReminderMayBeDelayed => '提醒已保存。由于精确闹钟权限已关闭，Android 可能会延迟通知。';
 
   @override
-  String get examReminderSuggestion =>
-      'Would you like a reminder to follow up on this?';
+  String get examReminderSuggestion => '需要提醒你注意此事吗?';
 
   @override
-  String get examReminderAction => 'Set reminder';
+  String get examReminderAction => '设置提醒';
 
   @override
-  String get examReminderTaskTitle => 'Follow up on this';
+  String get examReminderTaskTitle => '跟进此事';
 
   @override
-  String get examReminderNotification => 'Time to follow up';
+  String get examReminderNotification => '后续行动时间';
 }

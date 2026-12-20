@@ -145,7 +145,7 @@ class _AxonConversationListState extends State<AxonConversationList> {
 
     // Keep shortcuts accessible even with an empty or loading inbox.
     final header = widget.header;
-    if (header != null) {
+    if (header != null && !(widget.isSearchActive && widget.searchController.text.isNotEmpty)) {
       final vm = context.watch<InboxViewModel>();
       return ScrollFog(
         scrollController: widget.scrollController,

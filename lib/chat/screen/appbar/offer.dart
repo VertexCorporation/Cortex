@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import 'package:cortex/design.dart';
 // lib/chat/screen/appbar/claim_offer.dart
 
@@ -94,14 +95,14 @@ class _ClaimOfferButtonState extends State<ClaimOfferButton>
 
     if (shouldUseSpecialOfferCopy) {
       buttonText = localizations.claimOffer;
-      buttonIconWidget = Icon(
+      buttonIconWidget = VertexIcon(
         Icons.card_giftcard_rounded,
         color: contentColor,
         size: CortexDesign.icon,
       );
     } else if (hasFreeTrial) {
       buttonText = localizations.freeOffer;
-      buttonIconWidget = Icon(
+      buttonIconWidget = VertexIcon(
         Icons.card_giftcard_rounded,
         color: contentColor,
         size: CortexDesign.icon,

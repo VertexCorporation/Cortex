@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/settings/sections/anonymous.dart
@@ -43,7 +44,7 @@ class AnonymousUpgradePanel extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.verified,
+                  VertexIcon(Icons.verified,
                       color: AppColors.primaryColor.inverted,
                       size: CortexDesign.icon),
                   SizedBox(width: screenWidth * 0.02),

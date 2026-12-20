@@ -294,7 +294,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
             bottomOffset: 0.02);
       } else {
         _notificationService.showNotification(
-            message: '${l10n.authError}: ${e.message}',
+            message: l10n.authError,
             type: NotificationType.error,
             bottomOffset: 0.02);
       }

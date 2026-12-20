@@ -105,6 +105,7 @@ class _TextFieldSection extends StatelessWidget {
                 !isDictating;
 
             return EdgeFog(
+              color: CortexGlass.panel,
               showStart: false,
               showEnd: showFog,
               endFogWidth: fontSize * 0.75,
@@ -134,6 +135,7 @@ class _TextFieldSection extends StatelessWidget {
                 readOnly: isVoiceLocked,
                 canRequestFocus: !isVoiceLocked,
                 decoration: InputDecoration(
+          filled: false,
                   isDense: true,
                   contentPadding: const EdgeInsets.symmetric(
                     vertical: verticalPadding,
@@ -274,7 +276,7 @@ class _DictationWave extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: BoxDecoration(color: AppColors.background),
+      decoration: BoxDecoration(color: CortexGlass.panel),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10.0),
         // Symmetric fog on both edges so the wave dissolves into the
@@ -282,10 +284,10 @@ class _DictationWave extends StatelessWidget {
         // strips reuse the app's single fog recipe and the sheet's own
         // color, ignore pointers and stay clipped to the wave's box —
         // controls, geometry and hit-testing are untouched.
-        child: const EdgeFog(
+        child: EdgeFog(color:CortexGlass.panel,
           startFogWidth: 32.0,
           endFogWidth: 32.0,
-          child: WaveformVisualizer(
+          child: const WaveformVisualizer(
             origin: WaveOrigin.right,
             height: double.infinity,
           ),

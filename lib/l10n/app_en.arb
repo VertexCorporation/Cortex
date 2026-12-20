@@ -1,4 +1,8 @@
 {
+  "socialAccountMissing": "No Vertex account was found. Sign up to continue.",
+  "pauseSpeech": "Pause",
+  "axonPlugins": "Plugins",
+  "axonComingSoon": "Coming soon",
   "prefGeneral": "General",
   "prefOther": "Other",
   "prefGuest": "Not signed in",

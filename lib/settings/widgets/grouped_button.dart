@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import 'package:cortex/glass.dart';
 import 'package:flutter/material.dart';
 
@@ -151,7 +152,7 @@ class SettingsActionRow extends StatelessWidget {
                       color: AppColors.primaryColor.inverted,
                       fontSize: width * 0.041,
                       fontWeight: FontWeight.w500))),
-          Icon(Icons.arrow_forward_ios,
+          VertexIcon(Icons.arrow_forward_ios,
               color: AppColors.primaryColor.inverted,
               size: CortexDesign.iconSize(width, tier: 1)),
         ]),

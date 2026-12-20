@@ -1,3 +1,5 @@
+import 'package:cortex/brand/icon.dart';
+import 'package:cortex/glass.dart';
 import 'package:cortex/design.dart';
 // lib/chat/screen/widgets/bottom/input/sections.dart
 //
@@ -208,7 +210,7 @@ class _AttachmentListWithFogState extends State<AttachmentListWithFog>
                           )
                         ],
                       ),
-                      child: const Icon(
+                      child: const VertexIcon(
                         Icons.close_rounded,
                         size: CortexDesign.icon,
                         color: Colors.white,
@@ -235,7 +237,7 @@ class _AttachmentListWithFogState extends State<AttachmentListWithFog>
             : 0,
         width: double.infinity,
         child: widget.attachments.isNotEmpty
-            ? ScrollFogHorizontal(
+            ? ScrollFogHorizontal(color:CortexGlass.panel,
                 scrollController: _scrollController,
                 child: AnimatedList(
                   key: _listKey,
@@ -282,7 +284,7 @@ class AttachmentItem extends StatelessWidget {
           width: size,
           height: size,
           fit: BoxFit.cover,
-          errorBuilder: (ctx, err, stack) => Icon(
+          errorBuilder: (ctx, err, stack) => VertexIcon(
               size: CortexDesign.icon,
               Icons.broken_image,
               color: AppColors.tertiaryColor),
@@ -300,7 +302,7 @@ class AttachmentItem extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
+            VertexIcon(
               _getFileIcon(attachment.extension),
               size: CortexDesign.icon,
               color: AppColors.primaryColor.inverted,
@@ -415,6 +417,7 @@ class TextFieldSection extends StatelessWidget {
         keyboardType: TextInputType.text,
         textInputAction: TextInputAction.send,
         decoration: InputDecoration(
+          filled: false,
           isDense: true,
           contentPadding: EdgeInsets.symmetric(
             vertical: verticalPadding,

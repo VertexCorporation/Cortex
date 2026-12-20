@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import 'package:cortex/design.dart';
 
 import '../../login/upgrade.dart';
@@ -158,7 +159,7 @@ class _ProfileHeaderSectionState extends State<ProfileHeaderSection>
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
+          VertexIcon(
             icon,
             color: AppColors.primaryColor.inverted,
             size: CortexDesign.icon,
@@ -304,8 +305,8 @@ class _ProfileHeaderSectionState extends State<ProfileHeaderSection>
             ),
             if (isAnonymous) ...[
               const SizedBox(width: 8),
-              Flexible(
-                fit: FlexFit.loose,
+              ConstrainedBox(
+                constraints:BoxConstraints(maxWidth:MediaQuery.sizeOf(context).width*.34),
                 child: FilledButton(
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.action,

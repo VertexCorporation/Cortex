@@ -1,3 +1,4 @@
+import 'package:cortex/glass.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/library/screen/models/widgets/body.dart
@@ -145,10 +146,10 @@ class ModelsBody extends StatelessWidget {
             padding: EdgeInsets.symmetric(
                 vertical: isTablet ? 16 : 12, horizontal: isTablet ? 20 : 16),
             decoration: BoxDecoration(
-              color: AppColors.secondaryColor,
-              borderRadius: BorderRadius.circular(12),
+              color: CortexGlass.dialog,
+              borderRadius: BorderRadius.circular(24),
               border:
-                  Border.all(color: AppColors.border.withValues(alpha: 0.5)),
+                  Border.all(color: CortexGlass.line),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.15),

@@ -1,3 +1,6 @@
+import 'package:cortex/brand/icon.dart';
+import 'package:cortex/glass.dart';
+import 'package:cortex/brand/mascot.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/login/view/login.dart
@@ -92,6 +95,8 @@ class _LoginFormState extends State<LoginForm> {
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           SizedBox(height: spacer),
+          CortexMascot(size:68,color:CortexGlass.ink,pose:CortexPose.welcome),
+          const SizedBox(height:18),
           FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
@@ -100,7 +105,7 @@ class _LoginFormState extends State<LoginForm> {
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 38 * widget.fontScale,
+                fontSize: 29 * widget.fontScale,
                 fontWeight: FontWeight.bold,
                 color: Theme.of(context).textTheme.titleLarge?.color,
               ),
@@ -112,7 +117,7 @@ class _LoginFormState extends State<LoginForm> {
               l10n.loginSubtitle,
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 10 * widget.fontScale,
+                fontSize: 14 * widget.fontScale,
                 color: Theme.of(context).textTheme.bodySmall?.color,
                 height: 1.2,
               ),
@@ -133,16 +138,16 @@ class _LoginFormState extends State<LoginForm> {
                   fontSize: 14 * widget.fontScale),
               decoration: InputDecoration(
                 filled: true,
-                fillColor: AppColors.secondaryColor,
+                fillColor: CortexGlass.raised,
                 labelText: l10n.email,
                 labelStyle: TextStyle(
                     color: Theme.of(context).textTheme.bodySmall?.color,
                     fontSize: 14 * widget.fontScale),
-                prefixIcon: Icon(Icons.email,
+                prefixIcon: VertexIcon(Icons.email,
                     color: Theme.of(context).iconTheme.color,
                     size: CortexDesign.icon),
                 border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10 * widget.fontScale),
+                    borderRadius: BorderRadius.circular(19 * widget.fontScale),
                     borderSide: BorderSide.none),
                 counterText: '',
                 errorMaxLines: 3,
@@ -178,12 +183,12 @@ class _LoginFormState extends State<LoginForm> {
                   fontSize: 14 * widget.fontScale),
               decoration: InputDecoration(
                 filled: true,
-                fillColor: AppColors.secondaryColor,
+                fillColor: CortexGlass.raised,
                 labelText: l10n.password,
                 labelStyle: TextStyle(
                     color: Theme.of(context).textTheme.bodySmall?.color,
                     fontSize: 14 * widget.fontScale),
-                prefixIcon: Icon(Icons.lock,
+                prefixIcon: VertexIcon(Icons.lock,
                     color: Theme.of(context).iconTheme.color,
                     size: CortexDesign.icon),
                 suffixIcon: IconButton(
@@ -191,7 +196,7 @@ class _LoginFormState extends State<LoginForm> {
                     duration: const Duration(milliseconds: 300),
                     transitionBuilder: (child, animation) =>
                         FadeTransition(opacity: animation, child: child),
-                    child: Icon(
+                    child: VertexIcon(
                       _isPasswordVisible
                           ? Icons.visibility
                           : Icons.visibility_off,
@@ -204,7 +209,7 @@ class _LoginFormState extends State<LoginForm> {
                       setState(() => _isPasswordVisible = !_isPasswordVisible),
                 ),
                 border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10 * widget.fontScale),
+                    borderRadius: BorderRadius.circular(19 * widget.fontScale),
                     borderSide: BorderSide.none),
                 counterText: '',
                 errorMaxLines: 3,
@@ -283,12 +288,12 @@ class _LoginFormState extends State<LoginForm> {
               width: double.infinity,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.background,
-                  foregroundColor: AppColors.primaryColor.inverted,
+                  backgroundColor: AppColors.action,
+                  foregroundColor: AppColors.action.inverted,
                   padding:
                       EdgeInsets.symmetric(vertical: 14 * widget.fontScale),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10 * widget.fontScale),
+                    borderRadius: BorderRadius.circular(19 * widget.fontScale),
                   ),
                   elevation: 0,
                   side: BorderSide(

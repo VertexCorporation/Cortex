@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import 'package:cortex/design.dart';
 // lib/boundary.dart
 
@@ -100,7 +101,7 @@ class _ErrorBoundaryState extends State<ErrorBoundary> {
                 color: AppColors.septenaryColor.withValues(alpha: 0.15),
                 shape: BoxShape.circle,
               ),
-              child: Icon(
+              child: VertexIcon(
                 Icons.auto_fix_high_rounded,
                 color: AppColors.septenaryColor,
                 size: CortexDesign.icon,
@@ -136,7 +137,7 @@ class _ErrorBoundaryState extends State<ErrorBoundary> {
                       _resetError();
                       widget.onAction?.call(BoundaryAction.offline);
                     },
-                    icon: const Icon(Icons.offline_bolt_outlined,
+                    icon: const VertexIcon(Icons.offline_bolt_outlined,
                         size: CortexDesign.icon),
                     label: const Text("Çevrimdışı"),
                     style: OutlinedButton.styleFrom(
@@ -157,7 +158,7 @@ class _ErrorBoundaryState extends State<ErrorBoundary> {
                       _resetError();
                       widget.onAction?.call(BoundaryAction.retry);
                     },
-                    icon: const Icon(Icons.refresh_rounded,
+                    icon: const VertexIcon(Icons.refresh_rounded,
                         size: CortexDesign.icon),
                     label: const Text("Tekrar Dene"),
                     style: ElevatedButton.styleFrom(

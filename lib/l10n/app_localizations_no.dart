@@ -10,6 +10,340 @@ class AppLocalizationsNo extends AppLocalizations {
   AppLocalizationsNo([String locale = 'no']) : super(locale);
 
   @override
+  String get socialAccountMissing =>
+      'Fant ingen Vertex-konto. Registrer deg for å fortsette.';
+
+  @override
+  String get pauseSpeech => 'Pause';
+
+  @override
+  String get axonPlugins => 'Utvidelser';
+
+  @override
+  String get axonComingSoon => 'Kommer snart';
+
+  @override
+  String get prefGeneral => 'Generelt';
+
+  @override
+  String get prefOther => 'Annet';
+
+  @override
+  String get prefGuest => 'Ikke logget inn';
+
+  @override
+  String get prefAppearance => 'Utseende';
+
+  @override
+  String get prefSupport => 'Hjelp og informasjon';
+
+  @override
+  String get prefStyle => 'Svarstil';
+
+  @override
+  String get prefCustom => 'Egne instruksjoner';
+
+  @override
+  String get prefChat => 'Chat og tastatur';
+
+  @override
+  String get prefDevice => 'Enhet og lagring';
+
+  @override
+  String get prefFont => 'Tekststørrelse';
+
+  @override
+  String get prefLeading => 'Linjeavstand';
+
+  @override
+  String get prefWrap => 'Bryt kodelinjer';
+
+  @override
+  String get prefAccent => 'Aksentfarge';
+
+  @override
+  String get prefMotion => 'Reduser bevegelse';
+
+  @override
+  String get prefContrast => 'Øk kontrasten';
+
+  @override
+  String get prefKeyboard => 'Åpne tastaturet automatisk';
+
+  @override
+  String get prefEnter => 'Send med Enter';
+
+  @override
+  String get prefTimes => 'Vis klokkeslett';
+
+  @override
+  String get prefPlain => 'Ren tekst';
+
+  @override
+  String get prefFollow => 'Følg svaret';
+
+  @override
+  String get prefHaptics => 'Følbar tilbakemelding';
+
+  @override
+  String get prefTone => 'Tone';
+
+  @override
+  String get prefLength => 'Lengde';
+
+  @override
+  String get prefEmoji => 'Emojier';
+
+  @override
+  String get prefStructure => 'Struktur';
+
+  @override
+  String get prefEnergy => 'Energi';
+
+  @override
+  String get prefAddress => 'Tiltaleform';
+
+  @override
+  String get prefReplyLanguage => 'Svarsspråk';
+
+  @override
+  String get prefRate => 'Talehastighet';
+
+  @override
+  String get prefDictation => 'Dikteringsspråk';
+
+  @override
+  String get prefRead => 'Les svar høyt';
+
+  @override
+  String get prefWifi => 'Last bare ned via Wi-Fi';
+
+  @override
+  String get prefConfirm => 'Bekreft nedlastinger';
+
+  @override
+  String get prefSpace => 'Standardfane i Mitt område';
+
+  @override
+  String get prefPrivacy => 'Skjul forhåndsvisning i nylige apper';
+
+  @override
+  String get prefWifiNeeded => 'Koble til Wi-Fi for å laste ned.';
+
+  @override
+  String get prefUnknownSize => 'Ukjent størrelse';
+
+  @override
+  String get prefAuto => 'Automatisk';
+
+  @override
+  String get prefNormal => 'Normal';
+
+  @override
+  String get prefSmall => 'Liten';
+
+  @override
+  String get prefLarge => 'Stor';
+
+  @override
+  String get prefCompact => 'Tett';
+
+  @override
+  String get prefWide => 'Bred';
+
+  @override
+  String get prefFormal => 'Formell';
+
+  @override
+  String get prefNatural => 'Naturlig';
+
+  @override
+  String get prefFriendly => 'Vennlig';
+
+  @override
+  String get prefBrief => 'Kort';
+
+  @override
+  String get prefBalanced => 'Balansert';
+
+  @override
+  String get prefDetailed => 'Detaljert';
+
+  @override
+  String get prefNever => 'Aldri';
+
+  @override
+  String get prefLess => 'Mindre';
+
+  @override
+  String get prefMore => 'Mer';
+
+  @override
+  String get prefOften => 'Ofte';
+
+  @override
+  String get prefInformal => 'Uformell';
+
+  @override
+  String get prefPolite => 'Høflig';
+
+  @override
+  String get prefAll => 'Alle';
+
+  @override
+  String get prefPreview => 'Forhåndsvisning';
+
+  @override
+  String get prefSampleShort => 'Velg et emne.';
+
+  @override
+  String get prefSample =>
+      'Velg et emne. Les i 25 minutter og ta en kort pause.';
+
+  @override
+  String get prefSampleLong =>
+      'Velg et emne og slå av varsler. Les i 25 minutter, ta en kort pause og forklar hva du lærte med egne ord.';
+
+  @override
+  String get prefFriendlyIntro => 'Vi setter i gang!';
+
+  @override
+  String get prefFormalIntro => 'Her er et forslag.';
+
+  @override
+  String get prefEnterHint => 'Trykk Enter for å sende.';
+
+  @override
+  String get prefMemoryHint => 'Hva skal Cortex huske?';
+
+  @override
+  String get prefInstructionsHint => 'Hvordan vil du at Cortex skal svare?';
+
+  @override
+  String get prefExampleMemory => 'Jeg studerer biologi.';
+
+  @override
+  String get prefExampleCustom => 'Gi korte svar.';
+
+  @override
+  String get prefNewMemory => 'Nytt minne';
+
+  @override
+  String get prefEditMemory => 'Rediger minne';
+
+  @override
+  String get prefVoice => 'Stemme';
+
+  @override
+  String get prefAutoVoiceHint => 'Les nye svar automatisk.';
+
+  @override
+  String get prefNeutral => 'Nøytral';
+
+  @override
+  String get prefBlue => 'Blå';
+
+  @override
+  String get prefGreen => 'Grønn';
+
+  @override
+  String get prefPurple => 'Lilla';
+
+  @override
+  String get prefOrange => 'Oransje';
+
+  @override
+  String get prefReset => 'Tilbakestill';
+
+  @override
+  String get prefDownloadHint =>
+      'Gjelder nye nedlastinger. Enheten kan fortsatt be om bekreftelse.';
+
+  @override
+  String get welcomeIntro =>
+      'Hei, jeg er Cortex! Jeg samler flere KI-er og kombinerer evnene deres.';
+
+  @override
+  String get welcomeInvite => 'Skal vi begynne?';
+
+  @override
+  String get welcomeHeading => 'Velkommen til Cortex!';
+
+  @override
+  String get welcomeAccount => 'Logg inn med Vertex-kontoen din.';
+
+  @override
+  String get welcomeLegal =>
+      'Ved å fortsette godtar du bruksvilkårene og personvernerklæringen.';
+
+  @override
+  String get featureImageShort => 'Bilde';
+
+  @override
+  String get featureVideoShort => 'Video';
+
+  @override
+  String get featureMusicShort => 'Musikk';
+
+  @override
+  String get featureVoiceShort => 'Lyd';
+
+  @override
+  String get spaceTitle => 'Mitt område';
+
+  @override
+  String get spaceSuggested => 'Anbefalt';
+
+  @override
+  String get spaceFavorites => 'Favoritter';
+
+  @override
+  String get spaceSearch => 'Søk i filer';
+
+  @override
+  String get spaceEmpty => 'Området er tomt. Legg til en fil.';
+
+  @override
+  String get spaceNoFavorites =>
+      'Hold inne en fil for å legge den til i favoritter.';
+
+  @override
+  String get spaceNoMatches => 'Ingen treff';
+
+  @override
+  String get spaceHide => 'Skjul';
+
+  @override
+  String get spaceHidden => 'Fil skjult';
+
+  @override
+  String get spaceUndo => 'Angre';
+
+  @override
+  String get spaceFavorite => 'Legg til i favoritter';
+
+  @override
+  String get spaceUnfavorite => 'Fjern fra favoritter';
+
+  @override
+  String get spaceRefresh => 'Oppdater';
+
+  @override
+  String get spaceRecent => 'Nyeste først';
+
+  @override
+  String get spaceName => 'Etter navn';
+
+  @override
+  String get spaceUnavailable => 'Filen er ikke tilgjengelig';
+
+  @override
+  String get spaceMore => 'Flere valg';
+
+  @override
+  String get spaceOpen => 'Åpne';
+
+  @override
   String get benefitMoreVoiceChat => 'Mer talechat';
 
   @override
@@ -51,10 +385,10 @@ class AppLocalizationsNo extends AppLocalizations {
   String get theme => 'Tema';
 
   @override
-  String get lightTheme => 'Light theme';
+  String get lightTheme => 'Lys';
 
   @override
-  String get darkTheme => 'Dark theme';
+  String get darkTheme => 'Mørk';
 
   @override
   String get no => 'Nei';
@@ -180,23 +514,23 @@ class AppLocalizationsNo extends AppLocalizations {
   String get unstarConversation => 'Fjern stjerne';
 
   @override
-  String get renameConversation => 'Rename Conversation';
+  String get renameConversation => 'Gi samtalen nytt navn';
 
   @override
-  String get conversationName => 'Conversation name';
+  String get conversationName => 'Samtalenavn';
 
   @override
-  String get deleteConversation => 'Delete Conversation';
+  String get deleteConversation => 'Slett samtale';
 
   @override
   String get deleteConversationConfirm =>
-      'Are you sure you want to delete this conversation? This action cannot be undone.';
+      'Vil du slette samtalen? Dette kan ikke angres.';
 
   @override
-  String get archive => 'Archive';
+  String get archive => 'Arkiver';
 
   @override
-  String get multiSelect => 'Select Multiple';
+  String get multiSelect => 'Velg flere';
 
   @override
   String get loginToYourAccount => 'Logg inn';
@@ -896,10 +1230,10 @@ class AppLocalizationsNo extends AppLocalizations {
 
   @override
   String get responseTruncatedNotice =>
-      'This response was cut short by the model and may be incomplete.';
+      'Svaret ble avbrutt og kan være ufullstendig.';
 
   @override
-  String get continueGenerating => 'Continue generating';
+  String get continueGenerating => 'Fortsett';
 
   @override
   String get baseModelForCharacterDescription =>
@@ -1680,13 +2014,13 @@ class AppLocalizationsNo extends AppLocalizations {
   String get listening => 'Lytter';
 
   @override
-  String get voiceConnecting => 'Connecting to microphone';
+  String get voiceConnecting => 'Kobler til mikrofonen';
 
   @override
-  String get voiceSpeaking => 'Speaking';
+  String get voiceSpeaking => 'Snakker';
 
   @override
-  String get voiceUnavailable => 'Microphone unavailable';
+  String get voiceUnavailable => 'Stemme utilgjengelig';
 
   @override
   String get defaultViewTitle => 'Hva skjer?';
@@ -1729,10 +2063,10 @@ class AppLocalizationsNo extends AppLocalizations {
   String get agentBlue => 'Blå';
 
   @override
-  String get agentGreen => 'Green';
+  String get agentGreen => 'Grønn';
 
   @override
-  String get agentYellow => 'Yellow';
+  String get agentYellow => 'Gul';
 
   @override
   String get agentPurple => 'Lilla';
@@ -1841,63 +2175,63 @@ class AppLocalizationsNo extends AppLocalizations {
       'Søk på nettet for sanntidsinformasjon';
 
   @override
-  String get ragFeatureTitle => 'Documents';
+  String get ragFeatureTitle => 'Dokumenter';
 
   @override
-  String get ragFeatureDescription => 'Chat about your own documents privately';
+  String get ragFeatureDescription => 'Snakk om dokumentene dine.';
 
   @override
-  String get ragScreenTitle => 'Document Chat';
+  String get ragScreenTitle => 'Dokumentchat';
 
   @override
-  String get ragAddDocuments => 'Add documents';
+  String get ragAddDocuments => 'Legg til dokumenter';
 
   @override
-  String get ragEmptyTitle => 'No documents yet';
+  String get ragEmptyTitle => 'Ingen dokumenter';
 
   @override
   String get ragEmptyDescription =>
-      'Add PDF, Word, Excel, PowerPoint or text files to chat about them.';
+      'Legg til PDF-, Word-, Excel-, PowerPoint- eller tekstfiler.';
 
   @override
-  String get ragStatusReady => 'Ready';
+  String get ragStatusReady => 'Klar';
 
   @override
-  String get ragStatusIndexing => 'Indexing…';
+  String get ragStatusIndexing => 'Indekserer';
 
   @override
-  String get ragStatusFailed => 'Failed';
+  String get ragStatusFailed => 'Mislyktes';
 
   @override
   String ragSelected(int count) {
-    return '$count selected';
+    return '$count valgt';
   }
 
   @override
-  String get ragEnableChat => 'Enable document chat';
+  String get ragEnableChat => 'Aktiver dokumentchat';
 
   @override
-  String get ragDisableChat => 'Disable document chat';
+  String get ragDisableChat => 'Deaktiver dokumentchat';
 
   @override
   String ragActiveDocs(int count) {
-    return '$count documents';
+    return '$count dokumenter';
   }
 
   @override
-  String get ragNoSelectionHint => 'Select documents to chat about';
+  String get ragNoSelectionHint => 'Velg dokumenter først.';
 
   @override
-  String get ragDeleteConfirm => 'Delete this document from the library?';
+  String get ragDeleteConfirm => 'Vil du slette dokumentet?';
 
   @override
-  String get ragFileTooBig => 'This file is larger than 10 MB.';
+  String get ragFileTooBig => 'Filen er for stor.';
 
   @override
-  String get ragUnsupportedType => 'This file type is not supported.';
+  String get ragUnsupportedType => 'Filtypen støttes ikke.';
 
   @override
-  String get ragAddedToChat => 'Added to document chat';
+  String get ragAddedToChat => 'Lagt til i samtalen';
 
   @override
   String get clearMemory => 'Tøm minne';
@@ -2084,31 +2418,29 @@ class AppLocalizationsNo extends AppLocalizations {
   String get categoryInanimate => 'Leveløst';
 
   @override
-  String get voiceSelection => 'AI Voice';
+  String get voiceSelection => 'Velg stemme';
 
   @override
-  String get voiceSelectionDescription =>
-      'Choose the voice Cortex speaks with in voice mode.';
+  String get voiceSelectionDescription => 'Velg stemmen Cortex bruker.';
 
   @override
-  String get voiceDefaultOption => 'Default';
+  String get voiceDefaultOption => 'Standard';
 
   @override
-  String get voicePreview => 'Play sample';
+  String get voicePreview => 'Spill av eksempel';
 
   @override
   String get voicePreviewText =>
-      'Hello, I am Cortex. How can I help you today?';
+      'Hei, jeg er Cortex. Hvordan kan jeg hjelpe deg?';
 
   @override
-  String get voicePreviewFailed =>
-      'Could not play the sample. Check your connection or balance.';
+  String get voicePreviewFailed => 'Sjekk tilkoblingen eller saldoen din.';
 
   @override
-  String get voiceMale => 'Male voices';
+  String get voiceMale => 'Mannsstemmer';
 
   @override
-  String get voiceFemale => 'Female voices';
+  String get voiceFemale => 'Kvinnestemmer';
 
   @override
   String get premiumChatGateTitle => 'Lås opp flere muligheter';
@@ -2226,101 +2558,100 @@ class AppLocalizationsNo extends AppLocalizations {
 
   @override
   String voiceTimeRemaining(String time) {
-    return 'Voice time left: $time';
+    return 'Gjenstående taletid er $time';
   }
 
   @override
   String get voiceDailyLimitReached =>
-      'You\'ve used today\'s voice time. It renews after midnight.';
+      'Dagens talegrense er nådd. Den tilbakestilles ved midnatt.';
 
   @override
-  String get offlineSetupWelcome => 'Would you like to use Cortex offline?';
+  String get offlineSetupWelcome => 'Vil du bruke Cortex uten nett?';
 
   @override
   String get offlineSetupWelcomeBody =>
-      'Download a model once, then chat on your device without an internet connection. Your messages stay on your device. Online search and cloud media generation still need internet.';
+      'Last ned en KI én gang. Meldinger lagres på enheten. Nettsøk og mediegenerering i skyen krever internett.';
 
   @override
-  String get offlineSetupChoiceTitle => 'Your own local Cortex';
+  String get offlineSetupChoiceTitle => 'Velg KI';
 
   @override
   String get offlineSetupChoiceBody =>
-      'Cortex offers a broad catalogue of offline models. Continue to let us recommend a suitable free model for your device. With Plus, you can choose a specific intelligence from the catalogue.';
+      'Vi kan anbefale en gratis KI for enheten din. Med Plus kan du velge selv.';
 
   @override
-  String get offlineSetupChooseSpecific => 'Choose an intelligence';
+  String get offlineSetupChooseSpecific => 'Velg selv';
 
   @override
-  String get offlineSetupContinue => 'Continue';
+  String get offlineSetupContinue => 'Fortsett';
 
   @override
-  String get offlineSetupChecking => 'Checking your device';
+  String get offlineSetupChecking => 'Sjekker enheten';
 
   @override
   String get offlineSetupCheckingBody =>
-      'We are checking available memory and storage and comparing the catalogue requirements. No model is downloaded until you confirm.';
+      'Vi sjekker minne og lagring. Ingenting lastes ned uten bekreftelse.';
 
   @override
-  String get offlineSetupReadyTitle => 'Ready for offline chat';
+  String get offlineSetupReadyTitle => 'Vår anbefaling';
 
   @override
   String get offlineSetupReadyBody =>
-      'This recommendation leaves room for your device to keep running smoothly. Download it now, then tap Use Offline when it is ready. You can close this panel while the download continues.';
+      'Last ned anbefalingen og trykk på Bruk uten nett. Du kan lukke dette vinduet mens nedlastingen pågår.';
 
   @override
   String get offlineSetupNoMatch =>
-      'We could not safely recommend a model with the available device and catalogue information. Open Offline Models to review the options manually.';
+      'Vi fant ingen passende KI. Se utvalget for bruk uten nett.';
 
   @override
-  String get featureCreateMusicTitle => 'Create Music';
+  String get featureCreateMusicTitle => 'Lag musikk';
 
   @override
   String get featureCreateMusicDescription =>
-      'Describe the style, mood, duration and lyrics you want. Generate music with a compatible music model, then listen and share it. Uses your media credits.';
+      'Beskriv stil, stemning, varighet og tekst. Dette bruker mediekreditter.';
 
   @override
   String get musicGenerationUnavailable =>
-      'No compatible music generator is available in the current catalogue. Please try again later. No music request was sent.';
+      'Ingen musikkgenerator er tilgjengelig. Prøv igjen senere.';
 
   @override
-  String get tasksTitle => 'Tasks';
+  String get tasksTitle => 'Oppgaver';
 
   @override
-  String get tasksIntro => 'Keep the things on your mind in one place.';
+  String get tasksIntro => 'Hold oversikt over oppgavene dine.';
 
   @override
-  String get tasksEmptyTitle => 'Nothing on your list yet';
+  String get tasksEmptyTitle => 'Ingen oppgaver';
 
   @override
-  String get tasksEmptyBody => 'Add a task and get it off your mind.';
+  String get tasksEmptyBody => 'Legg til din første oppgave.';
 
   @override
-  String get taskNewTitle => 'New task';
+  String get taskNewTitle => 'Ny oppgave';
 
   @override
-  String get taskInputHint => 'What needs doing?';
+  String get taskInputHint => 'Hva skal du gjøre?';
 
   @override
-  String get taskReminderAdd => 'Add reminder';
+  String get taskReminderAdd => 'Legg til påminnelse';
 
   @override
   String get taskReminderPermissionNeeded =>
-      'Task saved; notification permission is needed for its reminder.';
+      'Oppgaven er lagret. Tillat varsler for å få påminnelser.';
 
   @override
   String get taskReminderMayBeDelayed =>
       'Påminnelsen er lagret. Android kan forsinke den fordi tilgang til nøyaktige alarmer er slått av.';
 
   @override
-  String get examReminderSuggestion =>
-      'Would you like a reminder to follow up on this?';
+  String get examReminderSuggestion => 'Vil du ha en påminnelse?';
 
   @override
-  String get examReminderAction => 'Set reminder';
+  String get examReminderAction => 'Opprett påminnelse';
 
   @override
-  String get examReminderTaskTitle => 'Follow up on this';
+  String get examReminderTaskTitle => 'Følg opp dette';
 
   @override
-  String get examReminderNotification => 'Time to follow up';
+  String get examReminderNotification => 'På tide å følge opp';
 }

@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/roleplay/screens/character_profile_screen.dart
@@ -54,7 +55,7 @@ class _CharacterProfileScreenState extends State<CharacterProfileScreen> {
             color: Colors.black.withValues(alpha: 0.3),
             shape: BoxShape.circle,
           ),
-          child: const Icon(Icons.arrow_back_ios_new_rounded,
+          child: const VertexIcon(Icons.arrow_back_ios_new_rounded,
               color: Colors.white, size: CortexDesign.icon),
         ),
       ),
@@ -361,7 +362,7 @@ class _CharacterProfileScreenState extends State<CharacterProfileScreen> {
   Widget _buildCreatorRow(RoleplayCharacter char) {
     return Row(
       children: [
-        Icon(Icons.person_outline_rounded,
+        VertexIcon(Icons.person_outline_rounded,
             color: AppColors.tertiaryColor, size: CortexDesign.icon),
         const SizedBox(width: 6),
         Text(
@@ -453,7 +454,7 @@ class _StatChip extends StatelessWidget {
         child: Column(
           children: [
             if (icon != null)
-              Icon(icon, color: AppColors.senaryColor, size: CortexDesign.icon)
+              VertexIcon(icon, color: AppColors.senaryColor, size: CortexDesign.icon)
             else
               Text(emoji!, style: const TextStyle(fontSize: 18)),
             const SizedBox(height: 4),

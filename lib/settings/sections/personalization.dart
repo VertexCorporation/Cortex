@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -95,7 +96,7 @@ class _Memories extends StatelessWidget {
                       l.prefEditMemory,
                       (_) => _TextEditor(memory, original: entry),
                     ),
-                    trailing: Icon(
+                    trailing: VertexIcon(
                       Icons.edit_outlined,
                       size: 18,
                       color: AppColors.quinaryColor,

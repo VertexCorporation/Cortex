@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -126,7 +127,7 @@ class AppLanguageSection extends StatelessWidget {
             entry['native']!,
             () => Navigator.pop(ctx, entry['code']),
             trailing: entry['code'] == localeProvider.locale.languageCode
-                ? Icon(Icons.check, color: AppColors.action)
+                ? VertexIcon(Icons.check, color: AppColors.action)
                 : const SizedBox.shrink(),
           ),
       ]),

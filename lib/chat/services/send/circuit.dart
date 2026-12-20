@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import 'package:cortex/design.dart';
 // lib/chat/services/send/circuit.dart
 
@@ -40,7 +41,7 @@ class CircuitBreaker {
         duration: const Duration(seconds: 4),
         content: Row(
           children: [
-            Icon(
+            VertexIcon(
               Icons.bolt_rounded,
               color: AppColors.septenaryColor,
               size: CortexDesign.icon,

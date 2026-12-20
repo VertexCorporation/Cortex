@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/axon/widgets/header.dart
@@ -164,7 +165,7 @@ class AxonHeader extends StatelessWidget {
                                         highlightColor:
                                             splashColor.withValues(alpha: 0.05),
                                         child: Center(
-                                          child: Icon(
+                                          child: VertexIcon(
                                             Icons.search_rounded,
                                             size: CortexDesign.icon,
                                             color:
@@ -311,7 +312,7 @@ class AxonHeader extends StatelessWidget {
                             Padding(
                               padding:
                                   EdgeInsets.only(right: bubbleHeight * 0.25),
-                              child: Icon(
+                              child: VertexIcon(
                                 Icons.search_rounded,
                                 size: CortexDesign.icon,
                                 color: AppColors.tertiaryColor,

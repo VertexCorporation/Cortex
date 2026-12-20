@@ -11,6 +11,8 @@ abstract final class CortexGlass {
         ink.withValues(alpha: Pref.contrast.enabled ? .125 : .065),
         AppColors.currentTheme == 'light' ? Colors.white : AppColors.background,
       ).withValues(alpha: 0.72);
+  static Color get panel => Color.alphaBlend(fill, AppColors.background);
+  static Color get raised => Color.alphaBlend(ink.withValues(alpha:.065), panel);
   static Color get line => ink.withValues(alpha: Pref.contrast.enabled ? .46 : .12);
   static Color get dialog => Color.alphaBlend(fill, AppColors.background)
       .withValues(alpha: Pref.contrast.enabled ? 1 : .94);

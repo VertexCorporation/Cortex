@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/screens/models/screen/new/widgets/selector.dart
@@ -179,7 +180,7 @@ class _BaseModelSelectorState extends State<BaseModelSelector> {
                           BlendMode.srcIn),
                     ),
                   ),
-                Icon(Icons.lock_outline,
+                VertexIcon(Icons.lock_outline,
                     color:
                         AppColors.primaryColor.inverted.withValues(alpha: 0.5),
                     size: CortexDesign.icon),
@@ -344,7 +345,7 @@ class _BaseModelSelectorState extends State<BaseModelSelector> {
                       color: AppColors.tertiaryColor,
                       fontSize: textSize * 0.9,
                     ),
-                    prefixIcon: Icon(
+                    prefixIcon: VertexIcon(
                       Icons.search_rounded,
                       color: AppColors.tertiaryColor,
                       size: CortexDesign.icon,
@@ -352,7 +353,7 @@ class _BaseModelSelectorState extends State<BaseModelSelector> {
                     suffixIcon: _searchQuery.isNotEmpty
                         ? GestureDetector(
                             onTap: () => _searchController.clear(),
-                            child: Icon(
+                            child: VertexIcon(
                               Icons.close_rounded,
                               color: AppColors.tertiaryColor,
                               size: CortexDesign.icon,
@@ -360,7 +361,7 @@ class _BaseModelSelectorState extends State<BaseModelSelector> {
                           )
                         : null,
                     filled: true,
-                    fillColor: AppColors.background,
+                    fillColor: Theme.of(context).inputDecorationTheme.fillColor,
                     contentPadding:
                         EdgeInsets.symmetric(horizontal: sp12, vertical: sp8),
                     border: OutlineInputBorder(

@@ -38,17 +38,19 @@ class _AiBodyContent extends StatelessWidget {
     final thinkStartMatch = _thinkStart.firstMatch(fullText);
     if (thinkStartMatch != null) {
       final contentStart = thinkStartMatch.end;
-      final thinkEndMatch =
-          _thinkEnd.firstMatch(fullText.substring(contentStart));
-      final thinkEnd =
-          thinkEndMatch == null ? -1 : contentStart + thinkEndMatch.start;
+      final thinkEndMatch = _thinkEnd.firstMatch(
+        fullText.substring(contentStart),
+      );
+      final thinkEnd = thinkEndMatch == null
+          ? -1
+          : contentStart + thinkEndMatch.start;
       final contentEnd = thinkEnd != -1 ? thinkEnd : fullText.length;
 
       thinkContent = fullText.substring(contentStart, contentEnd).trim();
       thinkClosed = thinkEnd != -1;
 
-      mainText =
-          _withoutThinkingBlocks(fullText).replaceFirst(_leadingColons, '');
+      mainText = _withoutThinkingBlocks(fullText)
+          .replaceFirst(_leadingColons, '');
     }
 
     final bool hasMainText = mainText.isNotEmpty;
@@ -70,7 +72,10 @@ class _AiBodyContent extends StatelessWidget {
     final thinkBlock = hasThink
         ? Padding(
             padding: EdgeInsets.only(
-                top: 8 * scale, left: 2.0 * scale, bottom: 4 * scale),
+              top: 8 * scale,
+              left: 2.0 * scale,
+              bottom: 4 * scale,
+            ),
             // The SAME presentation pipeline the markdown think blocks use
             // (ThinkingWidget), driven here by the reasoning stream's real
             // lifecycle: `isFinished` is true only once the `</think>` tag
@@ -91,7 +96,10 @@ class _AiBodyContent extends StatelessWidget {
     final mediaBlock = hasMedia
         ? Padding(
             padding: EdgeInsets.only(
-                top: 8 * scale, left: 2.0 * scale, right: 2.0 * scale),
+              top: 8 * scale,
+              left: 2.0 * scale,
+              right: 2.0 * scale,
+            ),
             child: AnimatedSize(
               duration: const Duration(milliseconds: 320),
               curve: Curves.easeOutCubic,
@@ -104,7 +112,10 @@ class _AiBodyContent extends StatelessWidget {
     final toolBlock = hasToolActivity
         ? Padding(
             padding: EdgeInsets.only(
-                top: 4 * scale, left: 2.0 * scale, bottom: 2 * scale),
+              top: 4 * scale,
+              left: 2.0 * scale,
+              bottom: 2 * scale,
+            ),
             child: ToolActivityWidget(
               activeTool: message.toolActivity,
               steps: message.toolSteps,
@@ -120,7 +131,14 @@ class _AiBodyContent extends StatelessWidget {
             width: double.infinity,
             child: Padding(
               padding: EdgeInsets.only(top: 3 * scale, left: 2.0 * scale),
-              child: _buildContent(context, scale, mainText),
+              child: AnimatedSize(
+                alignment: AlignmentDirectional.topStart,
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 155),
+                curve: Curves.easeOutCubic,
+                child: _buildContent(context, scale, mainText),
+              ),
             ),
           )
         : const SizedBox.shrink();
@@ -137,10 +155,7 @@ class _AiBodyContent extends StatelessWidget {
         if (hasIncompleteNotice)
           Padding(
             padding: EdgeInsets.only(top: 6 * scale, left: 2.0 * scale),
-            child: _TruncationNotice(
-              scale: scale,
-              onContinue: onContinue,
-            ),
+            child: _TruncationNotice(scale: scale, onContinue: onContinue),
           ),
       ],
     );
@@ -170,7 +185,10 @@ class _AiBodyContent extends StatelessWidget {
     PreferenceScope.watch(context);
     s *= Preferences.instance.font;
     final baseStyle = TextStyle(
-        fontSize: 17 * s, height: Preferences.instance.leading, color: AppColors.primaryColor.inverted);
+      fontSize: 17 * s,
+      height: Preferences.instance.leading,
+      color: AppColors.primaryColor.inverted,
+    );
     // Parsing runs only when the visible source changes. Fade-only ticks are
     // listened to by the glyph painter and never rebuild this tree.
     final spans = _getParsedSpans(context, text, s);
@@ -178,6 +196,7 @@ class _AiBodyContent extends StatelessWidget {
       child: SelectionArea(
         child: RevealText(
           timeline: reveal,
+          anticipateWrap: true,
           text: TextSpan(style: baseStyle, children: spans),
         ),
       ),
@@ -185,17 +204,24 @@ class _AiBodyContent extends StatelessWidget {
   }
 
   List<InlineSpan> _getParsedSpans(
-      BuildContext context, String text, double s) {
+    BuildContext context,
+    String text,
+    double s,
+  ) {
     if (text.isEmpty) return [];
     final colorKey = AppColors.primaryColor.inverted.toARGB32();
     final citationKey = message.webSearchSources.toString();
-    final cacheKey = '$text:${reveal.visualComplete}:$citationKey:$s:$colorKey:${Pref.leading.value}:${Pref.wrap.value}';
+    final cacheKey =
+        '$text:${reveal.visualComplete}:$citationKey:$s:$colorKey:${Pref.leading.value}:${Pref.wrap.value}';
     if (parseCache.containsKey(cacheKey)) return parseCache[cacheKey]!;
 
-    final spans = parseText(context, text,
-        fontSize: 17 * s,
-        isFinished: reveal.visualComplete,
-        citations: message.webSearchSources);
+    final spans = parseText(
+      context,
+      text,
+      fontSize: 17 * s,
+      isFinished: reveal.visualComplete,
+      citations: message.webSearchSources,
+    );
 
     parseCache[cacheKey] = spans;
     if (parseCache.length > 8) {
@@ -230,7 +256,7 @@ class _TruncationNotice extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Icon(
+            VertexIcon(
               Icons.content_cut,
               size: 13 * scale,
               color: AppColors.tertiaryColor,
@@ -256,7 +282,7 @@ class _TruncationNotice extends StatelessWidget {
               height: 26 * scale,
               child: TextButton.icon(
                 onPressed: onContinue,
-                icon: Icon(
+                icon: VertexIcon(
                   Icons.play_arrow,
                   size: 14 * scale,
                   color: AppColors.tertiaryColor,
@@ -273,7 +299,9 @@ class _TruncationNotice extends StatelessWidget {
                 style: TextButton.styleFrom(
                   visualDensity: VisualDensity.compact,
                   padding: EdgeInsets.symmetric(
-                      horizontal: 6 * scale, vertical: 0),
+                    horizontal: 6 * scale,
+                    vertical: 0,
+                  ),
                   minimumSize: Size.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),

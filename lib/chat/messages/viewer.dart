@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // viewer.dart
@@ -222,7 +223,7 @@ class PhotoViewerState extends State<PhotoViewer>
                         AppBarButton(
                           onTap: () => Navigator.of(context).pop(),
                           size: screenSize.width * 0.11,
-                          child: Icon(
+                          child: VertexIcon(
                             Icons.close,
                             color: AppColors.primaryColor.inverted,
                             size: CortexDesign.icon,
@@ -720,7 +721,7 @@ class _VideoViewerState extends State<VideoViewer>
                                                 onPressed: () => _seekBy(
                                                     const Duration(
                                                         seconds: -10)),
-                                                icon: const Icon(
+                                                icon: const VertexIcon(
                                                     Icons.replay_10_rounded,
                                                     color: Colors.white,
                                                     size: CortexDesign.icon),
@@ -736,7 +737,7 @@ class _VideoViewerState extends State<VideoViewer>
                                                         .play();
                                                   }
                                                 },
-                                                icon: Icon(
+                                                icon: VertexIcon(
                                                   videoValue.isPlaying
                                                       ? Icons
                                                           .pause_circle_filled_rounded
@@ -751,7 +752,7 @@ class _VideoViewerState extends State<VideoViewer>
                                                 onPressed: () => _seekBy(
                                                     const Duration(
                                                         seconds: 10)),
-                                                icon: const Icon(
+                                                icon: const VertexIcon(
                                                     Icons.forward_10_rounded,
                                                     color: Colors.white,
                                                     size: CortexDesign.icon),
@@ -838,7 +839,7 @@ class _VideoViewerState extends State<VideoViewer>
                         AppBarButton(
                           onTap: () => Navigator.of(context).pop(),
                           size: screenSize.width * 0.11,
-                          child: Icon(
+                          child: VertexIcon(
                             Icons.close,
                             color: AppColors.primaryColor.inverted,
                             size: CortexDesign.icon,
@@ -885,7 +886,7 @@ class _VideoViewerState extends State<VideoViewer>
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(
+                              const VertexIcon(
                                   size: CortexDesign.icon,
                                   Icons.share_rounded,
                                   color: Colors.white),
@@ -904,7 +905,7 @@ class _VideoViewerState extends State<VideoViewer>
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(
+                              const VertexIcon(
                                   size: CortexDesign.icon,
                                   Icons.download_rounded,
                                   color: Colors.white),
@@ -1072,7 +1073,7 @@ class _AudioViewerState extends State<AudioViewer> {
                         AppBarButton(
                           onTap: () => Navigator.of(context).pop(),
                           size: screenSize.width * 0.11,
-                          child: Icon(
+                          child: VertexIcon(
                             Icons.close,
                             color: AppColors.primaryColor.inverted,
                             size: CortexDesign.icon,
@@ -1125,7 +1126,7 @@ class _AudioViewerState extends State<AudioViewer> {
                                   colorFilter: const ColorFilter.mode(
                                       Colors.white, BlendMode.srcIn),
                                 )
-                              : Icon(
+                              : VertexIcon(
                                   Icons.play_circle_fill_rounded,
                                   color: Colors.white,
                                   size: CortexDesign.icon,
@@ -1150,7 +1151,7 @@ class _AudioViewerState extends State<AudioViewer> {
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(
+                              const VertexIcon(
                                   size: CortexDesign.icon,
                                   Icons.share_rounded,
                                   color: Colors.white),
@@ -1169,7 +1170,7 @@ class _AudioViewerState extends State<AudioViewer> {
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(
+                              const VertexIcon(
                                   size: CortexDesign.icon,
                                   Icons.download_rounded,
                                   color: Colors.white),

@@ -1,3 +1,5 @@
+import 'package:cortex/glass.dart';
+import 'package:cortex/brand/mascot.dart';
 // lib/update.dart
 
 import 'package:cortex/app.dart';
@@ -114,13 +116,7 @@ class _UpdateRequiredScreenState extends State<UpdateRequiredScreen>
       child: SizedBox(
         height: imageHeight,
         width: double.infinity,
-        child: Image.asset(
-          'assets/neuro/yum.webp',
-          fit: BoxFit.cover,
-          alignment: Alignment.topCenter,
-          color: AppColors.background,
-          colorBlendMode: BlendMode.dstATop,
-        ),
+        child:Align(alignment:Alignment.bottomCenter,child:CortexMascot(size:imageHeight*.58,pose:CortexPose.happy,color:CortexGlass.ink.withValues(alpha:.15))),
       ),
     );
   }

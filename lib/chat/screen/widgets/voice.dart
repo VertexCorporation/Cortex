@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import 'package:cortex/settings/preferences.dart';
 // lib/chat/screen/widgets/voice.dart
 //
@@ -590,14 +591,14 @@ class _VoiceStatusIndicator extends StatelessWidget {
             builder: (context, constraints) {
               final maxLabelWidth = math.max(48.0, constraints.maxWidth - 90);
               final icon = state == VoiceState.listening
-                  ? Icon(Icons.mic_rounded, size: 17, color: foreground)
+                  ? VertexIcon(Icons.mic_rounded, size: 17, color: foreground)
                   : state == VoiceState.speaking
-                  ? Icon(Icons.volume_up_rounded, size: 17, color: foreground)
+                  ? VertexIcon(Icons.volume_up_rounded, size: 17, color: foreground)
                   : SizedBox(
                       width: 17,
                       height: 17,
                       child: state == VoiceState.failed
-                          ? Icon(
+                          ? VertexIcon(
                               Icons.mic_off_rounded,
                               size: 17,
                               color: foreground,

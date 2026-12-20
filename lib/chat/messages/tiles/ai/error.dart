@@ -103,7 +103,7 @@ class _AiErrorWidgetState extends State<_AiErrorWidget>
               children: [
                 Row(
                   children: [
-                    Icon(Icons.error_rounded,
+                    VertexIcon(Icons.error_rounded,
                         color: AppColors.septenaryColor,
                         size: CortexDesign.icon),
                     SizedBox(width: screenWidth * 0.02),
@@ -138,7 +138,7 @@ class _AiErrorWidgetState extends State<_AiErrorWidget>
                       turns: _isExpandedError ? 0.50 : 0.0,
                       duration: const Duration(milliseconds: 500),
                       curve: Curves.easeOutQuad,
-                      child: Icon(Icons.keyboard_arrow_down_rounded,
+                      child: VertexIcon(Icons.keyboard_arrow_down_rounded,
                           color: AppColors.septenaryColor,
                           size: CortexDesign.icon),
                     ),

@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import 'package:cortex/sheet.dart';
 import 'package:cortex/design.dart';
 // lib/roleplay/screens/create_character_screen.dart
@@ -153,7 +154,7 @@ class _CreateCharacterScreenState extends State<CreateCharacterScreen>
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(color: AppColors.border),
                   ),
-                  child: Icon(Icons.close_rounded,
+                  child: VertexIcon(Icons.close_rounded,
                       color: AppColors.primaryColor.inverted,
                       size: CortexDesign.icon),
                 ),
@@ -331,7 +332,7 @@ class _CreateCharacterScreenState extends State<CreateCharacterScreen>
                         ),
                       ),
                       child: isSelected
-                          ? const Icon(Icons.check_rounded,
+                          ? const VertexIcon(Icons.check_rounded,
                               color: Colors.white, size: CortexDesign.icon)
                           : null,
                     ),
@@ -457,7 +458,7 @@ class _CreateCharacterScreenState extends State<CreateCharacterScreen>
                       const SizedBox(width: 6),
                       GestureDetector(
                         onTap: () => setState(() => _traits.remove(t)),
-                        child: Icon(Icons.close_rounded,
+                        child: VertexIcon(Icons.close_rounded,
                             size: CortexDesign.icon,
                             color: AppColors.tertiaryColor),
                       ),
@@ -483,7 +484,7 @@ class _CreateCharacterScreenState extends State<CreateCharacterScreen>
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.add_rounded,
+                    VertexIcon(Icons.add_rounded,
                         color: AppColors.senaryColor, size: CortexDesign.icon),
                     const SizedBox(width: 6),
                     Text(
@@ -545,7 +546,7 @@ class _CreateCharacterScreenState extends State<CreateCharacterScreen>
                     const SizedBox(width: 8),
                     GestureDetector(
                       onTap: () => setState(() => _openers.removeAt(index)),
-                      child: Icon(
+                      child: VertexIcon(
                           size: CortexDesign.icon,
                           Icons.close_rounded,
                           color: AppColors.tertiaryColor),
@@ -558,7 +559,7 @@ class _CreateCharacterScreenState extends State<CreateCharacterScreen>
           if (_openers.length < 3)
             TextButton.icon(
               onPressed: () => setState(() => _openers.add('')),
-              icon: Icon(
+              icon: VertexIcon(
                   size: CortexDesign.icon,
                   Icons.add_rounded,
                   color: AppColors.senaryColor),
@@ -984,7 +985,7 @@ class _CreateCharacterScreenState extends State<CreateCharacterScreen>
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.arrow_back_rounded,
+                            VertexIcon(Icons.arrow_back_rounded,
                                 size: CortexDesign.icon,
                                 color: AppColors.primaryColor.inverted),
                             const SizedBox(width: 4),
@@ -1033,7 +1034,7 @@ class _CreateCharacterScreenState extends State<CreateCharacterScreen>
                               ),
                             ),
                             const SizedBox(width: 4),
-                            const Icon(Icons.arrow_forward_rounded,
+                            const VertexIcon(Icons.arrow_forward_rounded,
                                 color: Colors.white, size: CortexDesign.icon),
                           ],
                         ),
@@ -1381,7 +1382,7 @@ class _SummaryRow extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 10),
       child: Row(
         children: [
-          Icon(Icons.circle_rounded,
+          VertexIcon(Icons.circle_rounded,
               size: CortexDesign.icon, color: AppColors.tertiaryColor),
           const SizedBox(width: 8),
           Text(label,

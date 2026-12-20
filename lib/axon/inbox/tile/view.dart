@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'mobile_title.dart';
 import '../panel/actions/edit.dart';
@@ -188,7 +189,7 @@ class _AxonConversationTileState extends State<AxonConversationTile>
       },
       buttons: [
         ActionPanelButton(
-          customIcon: Icon(
+          customIcon: VertexIcon(
               manager.isStarred
                   ? Icons.star_rounded
                   : Icons.star_outline_rounded,
@@ -459,7 +460,7 @@ class _AxonConversationTileState extends State<AxonConversationTile>
                         ),
                       ),
                       child: isSelected
-                          ? Icon(
+                          ? VertexIcon(
                               Icons.check_rounded,
                               color: AppColors.primaryColor,
                               size: 15,
@@ -609,7 +610,7 @@ class _AxonConversationTileState extends State<AxonConversationTile>
                       return ScaleTransition(scale: animation, child: child);
                     },
                     child: widget.manager.isStarred
-                        ? Icon(
+                        ? VertexIcon(
                             Icons.star_rounded,
                             key: const ValueKey('star'),
                             size: CortexDesign.icon,

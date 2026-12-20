@@ -156,7 +156,11 @@ class Cortex extends StatelessWidget {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: colors.background,
+        fillColor: Color.alphaBlend(foreground.withValues(alpha:.11),colors.background),
+        contentPadding: const EdgeInsets.symmetric(horizontal:16,vertical:15),
+        border: OutlineInputBorder(borderRadius:BorderRadius.circular(18)),
+        enabledBorder: OutlineInputBorder(borderRadius:BorderRadius.circular(18),borderSide:BorderSide(color:foreground.withValues(alpha:.17))),
+        focusedBorder: OutlineInputBorder(borderRadius:BorderRadius.circular(18),borderSide:BorderSide(color:AppColors.action,width:1.5)),
         focusColor: AppColors.senaryColor,
         hintStyle: TextStyle(color: AppColors.tertiaryColor),
         labelStyle: TextStyle(color: AppColors.tertiaryColor),

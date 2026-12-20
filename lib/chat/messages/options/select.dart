@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/messages/options/select.dart
@@ -101,7 +102,7 @@ class SelectTextScreenState extends State<SelectTextScreen> {
               duration: const Duration(milliseconds: 300),
               transitionBuilder: (child, animation) =>
                   ScaleTransition(scale: animation, child: child),
-              child: Icon(
+              child: VertexIcon(
                 _hideSpecialFormatting
                     ? Icons.visibility_off
                     : Icons.visibility,

@@ -10,6 +10,347 @@ class AppLocalizationsIt extends AppLocalizations {
   AppLocalizationsIt([String locale = 'it']) : super(locale);
 
   @override
+  String get socialAccountMissing =>
+      'Nessun conto Vertex è stato trovato. Iscriviti per continuare.';
+
+  @override
+  String get pauseSpeech => 'Pausa';
+
+  @override
+  String get axonPlugins => 'Plugin';
+
+  @override
+  String get axonComingSoon => 'Arrivo presto';
+
+  @override
+  String get prefGeneral => 'Generale';
+
+  @override
+  String get prefOther => 'Altri';
+
+  @override
+  String get prefGuest => 'Accesso non effettuato';
+
+  @override
+  String get prefAppearance => 'Aspetto';
+
+  @override
+  String get prefSupport => 'Assistenza e informazioni';
+
+  @override
+  String get prefStyle => 'Stile di risposta';
+
+  @override
+  String get prefCustom => 'Istruzioni personalizzate';
+
+  @override
+  String get prefChat => 'Chat & tastiera';
+
+  @override
+  String get prefDevice => 'Dispositivi e archiviazione';
+
+  @override
+  String get prefFont => 'Dimensione del testo della chat';
+
+  @override
+  String get prefLeading => 'Spaziatura della linea';
+
+  @override
+  String get prefWrap => 'Linee di codice Wrap';
+
+  @override
+  String get prefAccent => 'Colore accento';
+
+  @override
+  String get prefMotion => 'Ridurre il movimento';
+
+  @override
+  String get prefContrast => 'Aumento del contrasto';
+
+  @override
+  String get prefKeyboard => 'Mostra la tastiera al lancio';
+
+  @override
+  String get prefEnter => 'Invia con Invio';
+
+  @override
+  String get prefTimes => 'Mostra gli orari dei messaggi';
+
+  @override
+  String get prefPlain => 'Copia come testo normale';
+
+  @override
+  String get prefFollow => 'Seguire le risposte automaticamente';
+
+  @override
+  String get prefHaptics => 'Feed haptico';
+
+  @override
+  String get prefTone => 'Tone';
+
+  @override
+  String get prefLength => 'Lunghezza della risposta';
+
+  @override
+  String get prefEmoji => 'Emoji';
+
+  @override
+  String get prefStructure => 'Rubriche: Paesaggio urbano, Edifici';
+
+  @override
+  String get prefEnergy => 'Enthusiasm';
+
+  @override
+  String get prefAddress => 'Forma di indirizzo';
+
+  @override
+  String get prefReplyLanguage => 'Lingua di risposta';
+
+  @override
+  String get prefRate => 'Velocità del discorso del dispositivo';
+
+  @override
+  String get prefDictation => 'Lingua di dittatura';
+
+  @override
+  String get prefRead => 'Parlare risposte in chat voce';
+
+  @override
+  String get prefWifi => 'Scarica solo i modelli su Wi-Fi';
+
+  @override
+  String get prefConfirm => 'Chiedi prima di scaricare oltre 100 MB';
+
+  @override
+  String get prefSpace => 'Scheda di spazio predefinito';
+
+  @override
+  String get prefPrivacy =>
+      'Nascondi l\'anteprima dell\'app nelle applicazioni recenti';
+
+  @override
+  String get prefWifiNeeded =>
+      'Connettiti al Wi-Fi per scaricare questo modello.';
+
+  @override
+  String get prefUnknownSize => 'Dimensione sconosciuta';
+
+  @override
+  String get prefAuto => 'Automatico';
+
+  @override
+  String get prefNormal => 'Normale';
+
+  @override
+  String get prefSmall => 'Piccolo';
+
+  @override
+  String get prefLarge => 'Grande';
+
+  @override
+  String get prefCompact => 'Tight';
+
+  @override
+  String get prefWide => 'Va bene';
+
+  @override
+  String get prefFormal => 'Formal';
+
+  @override
+  String get prefNatural => 'Naturale';
+
+  @override
+  String get prefFriendly => 'Amichevole';
+
+  @override
+  String get prefBrief => 'Breve';
+
+  @override
+  String get prefBalanced => 'Equilibrio';
+
+  @override
+  String get prefDetailed => 'Dettagli';
+
+  @override
+  String get prefNever => 'Nessuno';
+
+  @override
+  String get prefLess => 'Meno';
+
+  @override
+  String get prefMore => 'Altro';
+
+  @override
+  String get prefOften => 'Spesso';
+
+  @override
+  String get prefInformal => 'Informazioni';
+
+  @override
+  String get prefPolite => 'Politica';
+
+  @override
+  String get prefAll => 'Tutti';
+
+  @override
+  String get prefPreview => 'Anteprima';
+
+  @override
+  String get prefSampleShort => 'Studia per 25 minuti.';
+
+  @override
+  String get prefSample =>
+      'Scegli un argomento. Studiare per 25 minuti, poi prendere una breve pausa.';
+
+  @override
+  String get prefSampleLong =>
+      'Scegli un argomento e notifiche di silenzio. Studia per 25 minuti, fai una breve pausa e spiega cosa hai imparato nelle tue parole.';
+
+  @override
+  String get prefFriendlyIntro => 'Iniziamo insieme.';
+
+  @override
+  String get prefFormalIntro => 'Approccio consigliato';
+
+  @override
+  String get prefEnterHint =>
+      'Su una tastiera fisica, utilizzare Shift + Invio per una nuova linea.';
+
+  @override
+  String get prefMemoryHint => 'Cosa dovrebbe ricordare Cortex di te?';
+
+  @override
+  String get prefInstructionsHint => 'Come dovrebbe rispondere Cortex?';
+
+  @override
+  String get prefExampleMemory =>
+      'Sto imparando l\'inglese. Mi piacciono gli esempi della vita quotidiana.';
+
+  @override
+  String get prefExampleCustom =>
+      'Inizia con un breve riassunto, poi dare un esempio.';
+
+  @override
+  String get prefNewMemory => 'Aggiungi una memoria';
+
+  @override
+  String get prefEditMemory => 'Modifica della memoria';
+
+  @override
+  String get prefVoice => 'Voce';
+
+  @override
+  String get prefAutoVoiceHint =>
+      'Riguarda solo le chat vocali di uno su uno. Flow mantiene le proprie voci.';
+
+  @override
+  String get prefNeutral => 'Neutrale';
+
+  @override
+  String get prefBlue => 'Blu blu';
+
+  @override
+  String get prefGreen => 'Verde';
+
+  @override
+  String get prefPurple => 'Viola';
+
+  @override
+  String get prefOrange => 'Arancione';
+
+  @override
+  String get prefReset => 'Reset a defaults';
+
+  @override
+  String get prefDownloadHint =>
+      'Riguarda i nuovi download. Il dispositivo può ancora richiedere la conferma.';
+
+  @override
+  String get welcomeIntro =>
+      'Ciao, sono Cortex! Riunisco i modelli dell\'IA e uso i loro poteri, proprio come il Dottore Doom, haha!';
+
+  @override
+  String get welcomeInvite => 'Ma prima, andiamo a conoscerci.';
+
+  @override
+  String get welcomeHeading => 'Benvenuti a Cortex!';
+
+  @override
+  String get welcomeAccount => 'Accedi con il tuo account Vertex.';
+
+  @override
+  String get welcomeLegal =>
+      'Continuando, l\'utente accetta le Condizioni di servizio e l\'Informativa sulla privacy.';
+
+  @override
+  String get featureImageShort => 'Immagine';
+
+  @override
+  String get featureVideoShort => 'Video';
+
+  @override
+  String get featureMusicShort => 'Musica';
+
+  @override
+  String get featureVoiceShort => 'Voce';
+
+  @override
+  String get spaceTitle => 'Spazio';
+
+  @override
+  String get spaceSuggested => 'Suggerito';
+
+  @override
+  String get spaceFavorites => 'Preferiti';
+
+  @override
+  String get spaceSearch => 'Ricerca Spazio';
+
+  @override
+  String get spaceEmpty => 'Il tuo spazio è vuoto. Aggiungi il tuo primo file.';
+
+  @override
+  String get spaceNoFavorites =>
+      'Premere e tenere un file per aggiungerlo ai preferiti.';
+
+  @override
+  String get spaceNoMatches => 'Nessun file di corrispondenza';
+
+  @override
+  String get spaceHide => 'Rimuovi da Space';
+
+  @override
+  String get spaceHidden =>
+      'Rimossa dallo spazio. Il file è ancora sul tuo dispositivo.';
+
+  @override
+  String get spaceUndo => 'Undo';
+
+  @override
+  String get spaceFavorite => 'Aggiungi ai preferiti';
+
+  @override
+  String get spaceUnfavorite => 'Rimuovi dai preferiti';
+
+  @override
+  String get spaceRefresh => 'Rifiuti';
+
+  @override
+  String get spaceRecent => 'Il primo nuovo';
+
+  @override
+  String get spaceName => 'Per nome';
+
+  @override
+  String get spaceUnavailable => 'Questo file non è più disponibile.';
+
+  @override
+  String get spaceMore => 'Altre opzioni';
+
+  @override
+  String get spaceOpen => 'Anteprima';
+
+  @override
   String get benefitMoreVoiceChat => 'Più chat vocali';
 
   @override
@@ -51,10 +392,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get theme => 'Tema';
 
   @override
-  String get lightTheme => 'Light theme';
+  String get lightTheme => 'Tema della luce';
 
   @override
-  String get darkTheme => 'Dark theme';
+  String get darkTheme => 'Tema oscuro';
 
   @override
   String get no => 'No';
@@ -182,23 +523,23 @@ class AppLocalizationsIt extends AppLocalizations {
   String get unstarConversation => 'Rimuovi stella';
 
   @override
-  String get renameConversation => 'Rename Conversation';
+  String get renameConversation => 'Rinominare la conversazione';
 
   @override
-  String get conversationName => 'Conversation name';
+  String get conversationName => 'Nome di conversazione';
 
   @override
-  String get deleteConversation => 'Delete Conversation';
+  String get deleteConversation => 'Eliminare la conversazione';
 
   @override
   String get deleteConversationConfirm =>
-      'Are you sure you want to delete this conversation? This action cannot be undone.';
+      'Sei sicuro di voler eliminare questa conversazione? Questa azione non può essere annullata.';
 
   @override
-  String get archive => 'Archive';
+  String get archive => 'Archivio';
 
   @override
-  String get multiSelect => 'Select Multiple';
+  String get multiSelect => 'Selezionare più';
 
   @override
   String get loginToYourAccount => 'Accedi';
@@ -903,10 +1244,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get responseTruncatedNotice =>
-      'This response was cut short by the model and may be incomplete.';
+      'Questa risposta è stata tagliata breve dal modello e può essere incompleta.';
 
   @override
-  String get continueGenerating => 'Continue generating';
+  String get continueGenerating => 'Continuare a generare';
 
   @override
   String get baseModelForCharacterDescription =>
@@ -1692,13 +2033,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get listening => 'In ascolto';
 
   @override
-  String get voiceConnecting => 'Connecting to microphone';
+  String get voiceConnecting => 'Collegamento al microfono';
 
   @override
-  String get voiceSpeaking => 'Speaking';
+  String get voiceSpeaking => 'A proposito.';
 
   @override
-  String get voiceUnavailable => 'Microphone unavailable';
+  String get voiceUnavailable => 'Microfono non disponibile';
 
   @override
   String get defaultViewTitle => 'Che cosa succede?';
@@ -1741,10 +2082,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get agentBlue => 'Blue';
 
   @override
-  String get agentGreen => 'Green';
+  String get agentGreen => 'Verde';
 
   @override
-  String get agentYellow => 'Yellow';
+  String get agentYellow => 'Giallo';
 
   @override
   String get agentPurple => 'Purple';
@@ -1858,63 +2199,63 @@ class AppLocalizationsIt extends AppLocalizations {
       'Cerca sul web informazioni in tempo reale';
 
   @override
-  String get ragFeatureTitle => 'Documents';
+  String get ragFeatureTitle => 'Documenti';
 
   @override
-  String get ragFeatureDescription => 'Chat about your own documents privately';
+  String get ragFeatureDescription => 'Parlare dei propri documenti in privato';
 
   @override
-  String get ragScreenTitle => 'Document Chat';
+  String get ragScreenTitle => 'Chat del documento';
 
   @override
-  String get ragAddDocuments => 'Add documents';
+  String get ragAddDocuments => 'Aggiungi i documenti';
 
   @override
-  String get ragEmptyTitle => 'No documents yet';
+  String get ragEmptyTitle => 'Nessun documento ancora';
 
   @override
   String get ragEmptyDescription =>
-      'Add PDF, Word, Excel, PowerPoint or text files to chat about them.';
+      'Aggiungi PDF, Word, Excel, PowerPoint o file di testo per chattare su di loro.';
 
   @override
-  String get ragStatusReady => 'Ready';
+  String get ragStatusReady => 'Pronti';
 
   @override
-  String get ragStatusIndexing => 'Indexing…';
+  String get ragStatusIndexing => 'Indicizzazione...';
 
   @override
-  String get ragStatusFailed => 'Failed';
+  String get ragStatusFailed => 'Non e\' successo.';
 
   @override
   String ragSelected(int count) {
-    return '$count selected';
+    return '$count selezionato';
   }
 
   @override
-  String get ragEnableChat => 'Enable document chat';
+  String get ragEnableChat => 'Abilitare la chat di documento';
 
   @override
-  String get ragDisableChat => 'Disable document chat';
+  String get ragDisableChat => 'Disattivare la chat dei documenti';
 
   @override
   String ragActiveDocs(int count) {
-    return '$count documents';
+    return '$count documenti';
   }
 
   @override
-  String get ragNoSelectionHint => 'Select documents to chat about';
+  String get ragNoSelectionHint => 'Selezionare i documenti per chattare';
 
   @override
-  String get ragDeleteConfirm => 'Delete this document from the library?';
+  String get ragDeleteConfirm => 'Eliminare questo documento dalla biblioteca?';
 
   @override
-  String get ragFileTooBig => 'This file is larger than 10 MB.';
+  String get ragFileTooBig => 'Questo file è più grande di 10 MB.';
 
   @override
-  String get ragUnsupportedType => 'This file type is not supported.';
+  String get ragUnsupportedType => 'Questo tipo di file non è supportato.';
 
   @override
-  String get ragAddedToChat => 'Added to document chat';
+  String get ragAddedToChat => 'Aggiunto al documento chat';
 
   @override
   String get clearMemory => 'Memoria chiara';
@@ -2104,31 +2445,31 @@ class AppLocalizationsIt extends AppLocalizations {
   String get categoryInanimate => 'Inanimate';
 
   @override
-  String get voiceSelection => 'AI Voice';
+  String get voiceSelection => 'Voce di AI';
 
   @override
   String get voiceSelectionDescription =>
-      'Choose the voice Cortex speaks with in voice mode.';
+      'Scegliere la voce Cortex parla con in modalità vocale.';
 
   @override
-  String get voiceDefaultOption => 'Default';
+  String get voiceDefaultOption => 'Predefinito';
 
   @override
-  String get voicePreview => 'Play sample';
+  String get voicePreview => 'Esempio di gioco';
 
   @override
   String get voicePreviewText =>
-      'Hello, I am Cortex. How can I help you today?';
+      'Salve, sono Cortex. Come posso aiutarla oggi?';
 
   @override
   String get voicePreviewFailed =>
-      'Could not play the sample. Check your connection or balance.';
+      'Non poteva giocare il campione. Controlla la connessione o l\'equilibrio.';
 
   @override
-  String get voiceMale => 'Male voices';
+  String get voiceMale => 'Voci maschili';
 
   @override
-  String get voiceFemale => 'Female voices';
+  String get voiceFemale => 'Voci femminili';
 
   @override
   String get premiumChatGateTitle => 'Sblocca più possibilità';
@@ -2248,101 +2589,101 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String voiceTimeRemaining(String time) {
-    return 'Voice time left: $time';
+    return 'Tempo di voce a sinistra: $time';
   }
 
   @override
   String get voiceDailyLimitReached =>
-      'You\'ve used today\'s voice time. It renews after midnight.';
+      'Hai usato il tempo della voce di oggi. Si rinnova dopo mezzanotte.';
 
   @override
-  String get offlineSetupWelcome => 'Would you like to use Cortex offline?';
+  String get offlineSetupWelcome => 'Vuoi usare Cortex offline?';
 
   @override
   String get offlineSetupWelcomeBody =>
-      'Download a model once, then chat on your device without an internet connection. Your messages stay on your device. Online search and cloud media generation still need internet.';
+      'Scarica un modello una volta, quindi chatta sul tuo dispositivo senza una connessione internet. I tuoi messaggi rimangono sul tuo dispositivo. La ricerca online e la generazione di media cloud hanno ancora bisogno di internet.';
 
   @override
-  String get offlineSetupChoiceTitle => 'Your own local Cortex';
+  String get offlineSetupChoiceTitle => 'Il tuo locale Cortex';
 
   @override
   String get offlineSetupChoiceBody =>
-      'Cortex offers a broad catalogue of offline models. Continue to let us recommend a suitable free model for your device. With Plus, you can choose a specific intelligence from the catalogue.';
+      'Cortex offre un ampio catalogo di modelli offline. Continua a consigliarci un modello gratuito adatto per il tuo dispositivo. Con Plus, puoi scegliere una specifica intelligenza dal catalogo.';
 
   @override
-  String get offlineSetupChooseSpecific => 'Choose an intelligence';
+  String get offlineSetupChooseSpecific => 'Scegli un\'intelligenza';
 
   @override
-  String get offlineSetupContinue => 'Continue';
+  String get offlineSetupContinue => 'Continua';
 
   @override
-  String get offlineSetupChecking => 'Checking your device';
+  String get offlineSetupChecking => 'Controllare il dispositivo';
 
   @override
   String get offlineSetupCheckingBody =>
-      'We are checking available memory and storage and comparing the catalogue requirements. No model is downloaded until you confirm.';
+      'Stiamo controllando la memoria e lo stoccaggio disponibili e confrontando i requisiti del catalogo. Nessun modello viene scaricato fino a quando non si conferma.';
 
   @override
-  String get offlineSetupReadyTitle => 'Ready for offline chat';
+  String get offlineSetupReadyTitle => 'Pronto per chat offline';
 
   @override
   String get offlineSetupReadyBody =>
-      'This recommendation leaves room for your device to keep running smoothly. Download it now, then tap Use Offline when it is ready. You can close this panel while the download continues.';
+      'Questa raccomandazione lascia spazio al tuo dispositivo per continuare a funzionare senza intoppi. Scaricalo ora, quindi tocca Usa Offline quando è pronto. È possibile chiudere questo pannello mentre il download continua.';
 
   @override
   String get offlineSetupNoMatch =>
-      'We could not safely recommend a model with the available device and catalogue information. Open Offline Models to review the options manually.';
+      'Non potevamo consigliare in modo sicuro un modello con il dispositivo disponibile e le informazioni di catalogo. Apri modelli Offline per rivedere le opzioni manualmente.';
 
   @override
-  String get featureCreateMusicTitle => 'Create Music';
+  String get featureCreateMusicTitle => 'Crea musica';
 
   @override
   String get featureCreateMusicDescription =>
-      'Describe the style, mood, duration and lyrics you want. Generate music with a compatible music model, then listen and share it. Uses your media credits.';
+      'Descrivi lo stile, l\'umore, la durata e i testi che vuoi. Generare musica con un modello musicale compatibile, quindi ascoltarla e condividerla. Usa i tuoi crediti media.';
 
   @override
   String get musicGenerationUnavailable =>
-      'No compatible music generator is available in the current catalogue. Please try again later. No music request was sent.';
+      'Nel catalogo attuale non è disponibile nessun generatore di musica compatibile. Riprova più tardi. Nessuna richiesta di musica è stata inviata.';
 
   @override
-  String get tasksTitle => 'Tasks';
+  String get tasksTitle => 'Compiti';
 
   @override
-  String get tasksIntro => 'Keep the things on your mind in one place.';
+  String get tasksIntro => 'Tieni le cose sulla tua mente in un posto.';
 
   @override
-  String get tasksEmptyTitle => 'Nothing on your list yet';
+  String get tasksEmptyTitle => 'Non c\'è ancora niente nella tua lista';
 
   @override
-  String get tasksEmptyBody => 'Add a task and get it off your mind.';
+  String get tasksEmptyBody =>
+      'Aggiungete un compito e toglietelo dalla mente.';
 
   @override
-  String get taskNewTitle => 'New task';
+  String get taskNewTitle => 'Nuovo compito';
 
   @override
-  String get taskInputHint => 'What needs doing?';
+  String get taskInputHint => 'Che c\'e\' da fare?';
 
   @override
-  String get taskReminderAdd => 'Add reminder';
+  String get taskReminderAdd => 'Aggiungi promemoria';
 
   @override
   String get taskReminderPermissionNeeded =>
-      'Task saved; notification permission is needed for its reminder.';
+      'Attività salvata; il permesso di notifica è necessario per il suo promemoria.';
 
   @override
   String get taskReminderMayBeDelayed =>
       'Promemoria salvato. Android potrebbe ritardarlo perché l\'autorizzazione per gli allarmi esatti è disattivata.';
 
   @override
-  String get examReminderSuggestion =>
-      'Would you like a reminder to follow up on this?';
+  String get examReminderSuggestion => 'Vorresti un promemoria da seguire?';
 
   @override
-  String get examReminderAction => 'Set reminder';
+  String get examReminderAction => 'Set promemoria';
 
   @override
-  String get examReminderTaskTitle => 'Follow up on this';
+  String get examReminderTaskTitle => 'Seguici su questo';
 
   @override
-  String get examReminderNotification => 'Time to follow up';
+  String get examReminderNotification => 'Tempo di seguire';
 }

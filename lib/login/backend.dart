@@ -5,6 +5,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:developer' as dev;
 import 'dart:math';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:cortex/l10n/app_localizations.dart';
@@ -12,14 +13,18 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+
 import '../internet.dart';
+
 import 'package:provider/provider.dart';
+
 import '../initialization.dart';
 import '../main.dart';
 import '../notifications/extrovert.dart';
 import '../notifications/introvert.dart';
 import '../referral.dart';
 import 'anonymous.dart';
+
 import 'package:flutter/services.dart';
 import 'package:cortex/server/user.dart';
 import 'package:cortex/server/credits.dart';
@@ -71,6 +76,26 @@ class GoogleSignInSuccess extends GoogleSignInResult {
   GoogleSignInSuccess(this.user);
 }
 
+bool isMissingSocialAccount(Object error) {
+  final code = switch (error) {
+    FirebaseAuthException e => e.code,
+    FirebaseFunctionsException e => e.code,
+    PlatformException e => e.code,
+    _ => '',
+  };
+  return const {
+    'user-not-found',
+    'account-not-found',
+    'no-account',
+    'no-such-user',
+    'no-registered-account',
+  }.contains(code.toLowerCase().replaceAll('_', '-').replaceFirst('auth/', ''));
+}
+
+class GoogleAccountMissing extends GoogleSignInResult {}
+
+class AppleAccountMissing extends AppleSignInResult {}
+
 class GoogleSignInFailure extends GoogleSignInResult {}
 
 class GoogleSignInCancelled extends GoogleSignInResult {}
@@ -119,18 +144,20 @@ class LoginBackendService {
   Future<void> _ensureGoogleSignInInitialized() async {
     if (_googleSignInInitialized) return;
     _googleSignInInitialized = true;
-    final nonceRaw =
-        List<int>.generate(32, (_) => Random.secure().nextInt(256));
+    final nonceRaw = List<int>.generate(
+      32,
+      (_) => Random.secure().nextInt(256),
+    );
     final nonce = base64Url.encode(nonceRaw);
     await _googleSignIn.initialize(
-      serverClientId:
-          '561391430514-nqjp6jl1s9oqi8ddg2fhm83lbvg94qca.apps.googleusercontent.com',
+      serverClientId: '561391430514-nqjp6jl1s9oqi8ddg2fhm83lbvg94qca.apps.googleusercontent.com',
       nonce: nonce,
     );
   }
 
-  final FirebaseFunctions _functions =
-      FirebaseFunctions.instanceFor(region: 'europe-west1');
+  final FirebaseFunctions _functions = FirebaseFunctions.instanceFor(
+    region: 'europe-west1',
+  );
   final FlutterSecureStorage _secureStorage = const FlutterSecureStorage();
 
   /// Handles the entire email and password login flow.
@@ -142,18 +169,22 @@ class LoginBackendService {
     required bool rememberMe,
   }) async {
     final l10n = AppLocalizations.of(context)!;
-    final extrovertNotificationService =
-        context.read<ExtrovertNotificationService>();
+    final extrovertNotificationService = context
+        .read<ExtrovertNotificationService>();
 
     if (!await InternetService().hasInternet()) {
       notificationService.showNotification(
-          message: l10n.noInternetConnection, type: NotificationType.error);
+        message: l10n.noInternetConnection,
+        type: NotificationType.error,
+      );
       return LoginNetworkError();
     }
 
     try {
       final userCredential = await _auth.signInWithEmailAndPassword(
-          email: email, password: password);
+        email: email,
+        password: password,
+      );
       final user = userCredential.user;
       if (user == null) {
         throw FirebaseAuthException(code: 'user-not-found-after-signin');
@@ -165,12 +196,14 @@ class LoginBackendService {
 
       if (!user.emailVerified) {
         dev.log(
-            '[Auth.Login] User email not verified. UID: ${user.uid}. Triggering verification flow.',
-            name: 'LoginBackend');
+          '[Auth.Login] User email not verified. UID: ${user.uid}. Triggering verification flow.',
+          name: 'LoginBackend',
+        );
 
         final initializer = Provider.of<AppInitializer>(
-            navigatorKey.currentContext!,
-            listen: false);
+          navigatorKey.currentContext!,
+          listen: false,
+        );
         initializer.requestEmailVerification(
           email: user.email!,
           userId: user.uid,
@@ -183,15 +216,19 @@ class LoginBackendService {
       }
 
       dev.log(
-          '[Auth.Login] User verified. UID: ${user.uid}. Running post-login tasks.',
-          name: 'LoginBackend');
+        '[Auth.Login] User verified. UID: ${user.uid}. Running post-login tasks.',
+        name: 'LoginBackend',
+      );
 
       _safeTokenSync(extrovertNotificationService);
 
       return LoginSuccess(user);
     } on FirebaseAuthException catch (e) {
-      dev.log('[Auth.Login] FirebaseAuthException: ${e.code}',
-          name: 'LoginBackend', error: e.message);
+      dev.log(
+        '[Auth.Login] FirebaseAuthException: ${e.code}',
+        name: 'LoginBackend',
+        error: e.message,
+      );
       switch (e.code) {
         case 'invalid-credential':
         case 'user-not-found':
@@ -201,14 +238,22 @@ class LoginBackendService {
           return LoginUserDisabled();
         default:
           notificationService.showNotification(
-              message: l10n.authError, type: NotificationType.error);
+            message: l10n.authError,
+            type: NotificationType.error,
+          );
           return LoginUnknownError();
       }
     } catch (e, st) {
-      dev.log('[Auth.Login] Generic error',
-          name: 'LoginBackend', error: e, stackTrace: st);
+      dev.log(
+        '[Auth.Login] Generic error',
+        name: 'LoginBackend',
+        error: e,
+        stackTrace: st,
+      );
       notificationService.showNotification(
-          message: l10n.authError, type: NotificationType.error);
+        message: l10n.authError,
+        type: NotificationType.error,
+      );
       return LoginUnknownError();
     }
   }
@@ -222,16 +267,19 @@ class LoginBackendService {
     required String password,
   }) async {
     final l10n = AppLocalizations.of(context)!;
-    final extrovertNotificationService =
-        context.read<ExtrovertNotificationService>();
+    final extrovertNotificationService = context
+        .read<ExtrovertNotificationService>();
     final userProvider = context.read<UserProvider>();
     final initializer = Provider.of<AppInitializer>(
-        navigatorKey.currentContext!,
-        listen: false);
+      navigatorKey.currentContext!,
+      listen: false,
+    );
 
     if (!await InternetService().hasInternet()) {
       notificationService.showNotification(
-          message: l10n.noInternetConnection, type: NotificationType.error);
+        message: l10n.noInternetConnection,
+        type: NotificationType.error,
+      );
       return RegistrationNetworkError();
     }
 
@@ -240,8 +288,11 @@ class LoginBackendService {
 
       // --- ASYNC GAP 1 ---
       // --- ASYNC GAP 1 ---
-      final availability =
-          await _checkUsernameAvailability(username, notificationService, l10n);
+      final availability = await _checkUsernameAvailability(
+        username,
+        notificationService,
+        l10n,
+      );
 
       if (availability == UsernameStatus.invalid) {
         initializer.setRegistrationStatus(false);
@@ -259,7 +310,9 @@ class LoginBackendService {
 
       // --- ASYNC GAP 2 ---
       final userCredential = await _auth.createUserWithEmailAndPassword(
-          email: email, password: password);
+        email: email,
+        password: password,
+      );
       final user = userCredential.user;
       if (user == null) {
         throw FirebaseAuthException(code: 'user-creation-returned-null');
@@ -279,8 +332,9 @@ class LoginBackendService {
       user.sendEmailVerification().ignore();
 
       dev.log(
-          '[Auth.Register] Verification email sent & suggestion posted for UID: ${user.uid}.',
-          name: 'LoginBackend');
+        '[Auth.Register] Verification email sent & suggestion posted for UID: ${user.uid}.',
+        name: 'LoginBackend',
+      );
 
       initializer.requestEmailVerification(
         email: email,
@@ -291,8 +345,11 @@ class LoginBackendService {
 
       return RegistrationSuccess();
     } on FirebaseAuthException catch (e) {
-      dev.log('[Auth.Register] FirebaseAuthException: ${e.code}',
-          name: 'LoginBackend', error: e.message);
+      dev.log(
+        '[Auth.Register] FirebaseAuthException: ${e.code}',
+        name: 'LoginBackend',
+        error: e.message,
+      );
       switch (e.code) {
         case 'email-already-in-use':
           return RegistrationEmailInUse();
@@ -300,21 +357,30 @@ class LoginBackendService {
           return RegistrationWeakPassword();
         default:
           notificationService.showNotification(
-              message: l10n.authError, type: NotificationType.error);
+            message: l10n.authError,
+            type: NotificationType.error,
+          );
           return RegistrationUnknownError();
       }
     } catch (e, st) {
-      dev.log('[Auth.Register] Generic error',
-          name: 'LoginBackend', error: e, stackTrace: st);
+      dev.log(
+        '[Auth.Register] Generic error',
+        name: 'LoginBackend',
+        error: e,
+        stackTrace: st,
+      );
       notificationService.showNotification(
-          message: l10n.authError, type: NotificationType.error);
+        message: l10n.authError,
+        type: NotificationType.error,
+      );
       return RegistrationUnknownError();
     } finally {
       try {
         initializer.setRegistrationStatus(false);
       } catch (_) {
         dev.log(
-            'Warning: Initializer disposed before registration lock could be released.');
+          'Warning: Initializer disposed before registration lock could be released.',
+        );
       }
     }
   }
@@ -325,8 +391,8 @@ class LoginBackendService {
     required IntrovertNotificationService notificationService,
   }) async {
     final l10n = AppLocalizations.of(context)!;
-    final extrovertNotificationService =
-        context.read<ExtrovertNotificationService>();
+    final extrovertNotificationService = context
+        .read<ExtrovertNotificationService>();
 
     try {
       // Step 0: Initialize GoogleSignIn exactly once.
@@ -353,17 +419,21 @@ class LoginBackendService {
         try {
           userCredential = await currentUser.linkWithCredential(credential);
           wasAnonymousLinked = true;
-          dev.log('[Auth.Google] Successfully linked anonymous account.',
-              name: 'LoginBackend');
+          dev.log(
+            '[Auth.Google] Successfully linked anonymous account.',
+            name: 'LoginBackend',
+          );
 
-          final callable =
-              _functions.httpsCallable('completeAnonymousRegistration');
+          final callable = _functions.httpsCallable(
+            'completeAnonymousRegistration',
+          );
           await callable.call();
         } on FirebaseAuthException catch (e) {
           if (e.code == 'credential-already-in-use') {
             dev.log(
-                '[Auth.Google] Credential already in use. Falling back to signIn.',
-                name: 'LoginBackend');
+              '[Auth.Google] Credential already in use. Falling back to signIn.',
+              name: 'LoginBackend',
+            );
             userCredential = await _auth.signInWithCredential(credential);
           } else {
             rethrow;
@@ -390,17 +460,26 @@ class LoginBackendService {
 
       _safeTokenSync(extrovertNotificationService);
 
-      dev.log('[Auth.Google] Sign-in complete for UID: ${user.uid}.',
-          name: 'LoginBackend');
+      dev.log(
+        '[Auth.Google] Sign-in complete for UID: ${user.uid}.',
+        name: 'LoginBackend',
+      );
       return GoogleSignInSuccess(user);
     } catch (e, st) {
       final wasAnonymousLink = _auth.currentUser?.isAnonymous == true;
+      if (isMissingSocialAccount(e)) return GoogleAccountMissing();
 
       if (e is PlatformException && e.code == 'network_error') {
-        dev.log('[Auth.Google] Network error during Google Sign-In',
-            name: 'LoginBackend', error: e, stackTrace: st);
+        dev.log(
+          '[Auth.Google] Network error during Google Sign-In',
+          name: 'LoginBackend',
+          error: e,
+          stackTrace: st,
+        );
         notificationService.showNotification(
-            message: l10n.noInternetConnection, type: NotificationType.error);
+          message: l10n.noInternetConnection,
+          type: NotificationType.error,
+        );
         await _googleSignIn.disconnect().catchError((_) {});
         if (!wasAnonymousLink) {
           await _auth.signOut().catchError((_) {});
@@ -411,11 +490,14 @@ class LoginBackendService {
       if (e is GoogleSignInException &&
           e.code == GoogleSignInExceptionCode.unknownError) {
         dev.log(
-            '[Auth.Google] Credential Manager framework error (${e.description}). '
-            'User may retry.',
-            name: 'LoginBackend');
+          '[Auth.Google] Credential Manager framework error (${e.description}). '
+          'User may retry.',
+          name: 'LoginBackend',
+        );
         notificationService.showNotification(
-            message: l10n.authError, type: NotificationType.error);
+          message: l10n.authError,
+          type: NotificationType.error,
+        );
         return GoogleSignInFailure();
       }
 
@@ -423,15 +505,23 @@ class LoginBackendService {
               e.code == GoogleSignInExceptionCode.canceled) ||
           (e is PlatformException && e.code == 'sign_in_canceled') ||
           (e is FirebaseAuthException && e.code == 'canceled')) {
-        dev.log('[Auth.Google] Sign-in cancelled by the user.',
-            name: 'LoginBackend');
+        dev.log(
+          '[Auth.Google] Sign-in cancelled by the user.',
+          name: 'LoginBackend',
+        );
         return GoogleSignInCancelled();
       }
 
-      dev.log('[Auth.Google] Unexpected error during Google Sign-In',
-          name: 'LoginBackend', error: e, stackTrace: st);
+      dev.log(
+        '[Auth.Google] Unexpected error during Google Sign-In',
+        name: 'LoginBackend',
+        error: e,
+        stackTrace: st,
+      );
       notificationService.showNotification(
-          message: l10n.authError, type: NotificationType.error);
+        message: l10n.authError,
+        type: NotificationType.error,
+      );
       return GoogleSignInFailure();
     }
   }
@@ -442,8 +532,8 @@ class LoginBackendService {
     required IntrovertNotificationService notificationService,
   }) async {
     final l10n = AppLocalizations.of(context)!;
-    final extrovertNotificationService =
-        context.read<ExtrovertNotificationService>();
+    final extrovertNotificationService = context
+        .read<ExtrovertNotificationService>();
 
     if (!await InternetService().hasInternet()) {
       notificationService.showNotification(
@@ -464,16 +554,24 @@ class LoginBackendService {
       await AnonymousDeviceEntitlement.instance.registerIfAnonymous(user);
       _safeTokenSync(extrovertNotificationService);
 
-      dev.log('[Auth.Anonymous] Signed in anonymously. UID: ${user.uid}',
-          name: 'LoginBackend');
+      dev.log(
+        '[Auth.Anonymous] Signed in anonymously. UID: ${user.uid}',
+        name: 'LoginBackend',
+      );
 
       return AnonymousSignInSuccess(user);
     } catch (e, st) {
-      dev.log('[Auth.Anonymous] Error during anonymous sign-in',
-          name: 'LoginBackend', error: e, stackTrace: st);
+      dev.log(
+        '[Auth.Anonymous] Error during anonymous sign-in',
+        name: 'LoginBackend',
+        error: e,
+        stackTrace: st,
+      );
 
       notificationService.showNotification(
-          message: l10n.authError, type: NotificationType.error);
+        message: l10n.authError,
+        type: NotificationType.error,
+      );
       return AnonymousSignInFailure();
     }
   }
@@ -485,8 +583,8 @@ class LoginBackendService {
     required IntrovertNotificationService notificationService,
   }) async {
     final l10n = AppLocalizations.of(context)!;
-    final extrovertNotificationService =
-        context.read<ExtrovertNotificationService>();
+    final extrovertNotificationService = context
+        .read<ExtrovertNotificationService>();
 
     try {
       // 1) Use Firebase's native provider flow
@@ -502,26 +600,32 @@ class LoginBackendService {
         try {
           userCredential = await currentUser.linkWithProvider(appleProvider);
           wasAnonymousLinked = true;
-          dev.log('[Auth.Apple] Successfully linked anonymous account.',
-              name: 'LoginBackend');
+          dev.log(
+            '[Auth.Apple] Successfully linked anonymous account.',
+            name: 'LoginBackend',
+          );
 
-          final callable =
-              _functions.httpsCallable('completeAnonymousRegistration');
+          final callable = _functions.httpsCallable(
+            'completeAnonymousRegistration',
+          );
           await callable.call();
         } on FirebaseAuthException catch (e) {
           if (e.code == 'credential-already-in-use' && e.credential != null) {
             dev.log(
-                '[Auth.Apple] Credential already in use. Falling back to signIn.',
-                name: 'LoginBackend');
-            userCredential =
-                await FirebaseAuth.instance.signInWithCredential(e.credential!);
+              '[Auth.Apple] Credential already in use. Falling back to signIn.',
+              name: 'LoginBackend',
+            );
+            userCredential = await FirebaseAuth.instance.signInWithCredential(
+              e.credential!,
+            );
           } else {
             rethrow;
           }
         }
       } else {
-        userCredential =
-            await FirebaseAuth.instance.signInWithProvider(appleProvider);
+        userCredential = await FirebaseAuth.instance.signInWithProvider(
+          appleProvider,
+        );
       }
 
       final User? user = userCredential.user;
@@ -555,14 +659,21 @@ class LoginBackendService {
       // 4) Token sync (non-blocking)
       _safeTokenSync(extrovertNotificationService);
 
-      dev.log('[Auth.Apple] Sign-in complete for UID: ${user.uid}.',
-          name: 'LoginBackend');
+      dev.log(
+        '[Auth.Apple] Sign-in complete for UID: ${user.uid}.',
+        name: 'LoginBackend',
+      );
 
       return AppleSignInSuccess(user);
     } catch (e, st) {
-      if (e is FirebaseAuthException && e.code == 'network_request_failed') {
-        dev.log('[Auth.Apple] Network error during Apple Sign-In.',
-            name: 'LoginBackend');
+      if (isMissingSocialAccount(e)) return AppleAccountMissing();
+      if (e is FirebaseAuthException &&
+          (e.code == 'network_request_failed' ||
+              e.code == 'network-request-failed')) {
+        dev.log(
+          '[Auth.Apple] Network error during Apple Sign-In.',
+          name: 'LoginBackend',
+        );
         notificationService.showNotification(
           message: l10n.noInternetConnection,
           type: NotificationType.error,
@@ -572,13 +683,19 @@ class LoginBackendService {
 
       if ((e is FirebaseAuthException && e.code == 'canceled') ||
           (e is PlatformException && e.code == 'sign_in_canceled')) {
-        dev.log('[Auth.Apple] Sign-in cancelled by user.',
-            name: 'LoginBackend');
+        dev.log(
+          '[Auth.Apple] Sign-in cancelled by user.',
+          name: 'LoginBackend',
+        );
         return AppleSignInCancelled();
       }
 
-      dev.log('[Auth.Apple] Error during Apple Sign-In',
-          name: 'LoginBackend', error: e, stackTrace: st);
+      dev.log(
+        '[Auth.Apple] Error during Apple Sign-In',
+        name: 'LoginBackend',
+        error: e,
+        stackTrace: st,
+      );
 
       notificationService.showNotification(
         message: l10n.authError,
@@ -599,20 +716,25 @@ class LoginBackendService {
   }) async {
     final l10n = AppLocalizations.of(context)!;
     final user = _auth.currentUser;
-    final extrovertNotificationService =
-        context.read<ExtrovertNotificationService>();
+    final extrovertNotificationService = context
+        .read<ExtrovertNotificationService>();
 
     if (user == null || !user.isAnonymous) return RegistrationUnknownError();
 
     if (!await InternetService().hasInternet()) {
       notificationService.showNotification(
-          message: l10n.noInternetConnection, type: NotificationType.error);
+        message: l10n.noInternetConnection,
+        type: NotificationType.error,
+      );
       return RegistrationNetworkError();
     }
 
     try {
-      final availability =
-          await _checkUsernameAvailability(username, notificationService, l10n);
+      final availability = await _checkUsernameAvailability(
+        username,
+        notificationService,
+        l10n,
+      );
       if (availability == UsernameStatus.invalid) {
         return RegistrationInvalidUsername();
       }
@@ -620,12 +742,15 @@ class LoginBackendService {
         return RegistrationUsernameTaken();
       }
 
-      final credential =
-          EmailAuthProvider.credential(email: email, password: password);
+      final credential = EmailAuthProvider.credential(
+        email: email,
+        password: password,
+      );
       await user.linkWithCredential(credential);
 
-      final callable =
-          _functions.httpsCallable('completeAnonymousRegistration');
+      final callable = _functions.httpsCallable(
+        'completeAnonymousRegistration',
+      );
       await callable.call();
 
       _safeTokenSync(extrovertNotificationService);
@@ -641,21 +766,27 @@ class LoginBackendService {
           return RegistrationWeakPassword();
         default:
           notificationService.showNotification(
-              message: l10n.authError, type: NotificationType.error);
+            message: l10n.authError,
+            type: NotificationType.error,
+          );
           return RegistrationUnknownError();
       }
     } catch (e) {
       dev.log('[Auth.Link] Generic Error: $e', name: 'LoginBackend');
       notificationService.showNotification(
-          message: l10n.authError, type: NotificationType.error);
+        message: l10n.authError,
+        type: NotificationType.error,
+      );
       return RegistrationUnknownError();
     }
   }
 
   // --- Private Helper Methods ---
 
-  Future<void> _postUsernameSuggestion(
-      {required String uid, String? username}) async {
+  Future<void> _postUsernameSuggestion({
+    required String uid,
+    String? username,
+  }) async {
     try {
       final String? referrerId = await ReferralHandler.getSavedReferrerId();
       final expirationTime = DateTime.now().add(const Duration(hours: 1));
@@ -665,8 +796,10 @@ class LoginBackendService {
         'invitedBy': referrerId,
         'expireAt': Timestamp.fromDate(expirationTime),
       });
-      dev.log('[Auth.Suggestion] Posted suggestion for UID: $uid',
-          name: 'LoginBackend');
+      dev.log(
+        '[Auth.Suggestion] Posted suggestion for UID: $uid',
+        name: 'LoginBackend',
+      );
       if (referrerId != null) {
         ReferralHandler.clearSavedReferrerId();
       }
@@ -679,35 +812,51 @@ class LoginBackendService {
     }
   }
 
-  Future<UsernameStatus> _checkUsernameAvailability(String username,
-      IntrovertNotificationService ns, AppLocalizations l10n) async {
+  Future<UsernameStatus> _checkUsernameAvailability(
+    String username,
+    IntrovertNotificationService ns,
+    AppLocalizations l10n,
+  ) async {
     try {
       final callable = _functions.httpsCallable('isUsernameAvailable');
-      final result =
-          await callable.call<Map<String, dynamic>>({'username': username});
+      final result = await callable.call<Map<String, dynamic>>({
+        'username': username,
+      });
       final available = result.data['available'] as bool? ?? false;
       return available ? UsernameStatus.available : UsernameStatus.taken;
     } on FirebaseFunctionsException catch (e) {
       if (e.code == 'invalid-argument') {
-        dev.log('[UsernameCheck] Invalid argument: ${e.message}',
-            name: 'LoginBackend');
+        dev.log(
+          '[UsernameCheck] Invalid argument: ${e.message}',
+          name: 'LoginBackend',
+        );
         return UsernameStatus.invalid;
       }
-      dev.log('[UsernameCheck] FirebaseFunctionsException: ${e.code}',
-          name: 'LoginBackend', error: e.message);
+      dev.log(
+        '[UsernameCheck] FirebaseFunctionsException: ${e.code}',
+        name: 'LoginBackend',
+        error: e.message,
+      );
       ns.showNotification(
-          message: l10n.anErrorOccurred, type: NotificationType.error);
+        message: l10n.anErrorOccurred,
+        type: NotificationType.error,
+      );
       return UsernameStatus.error;
     } catch (e) {
       dev.log('[UsernameCheck] Generic error: $e', name: 'LoginBackend');
       ns.showNotification(
-          message: l10n.noInternetConnection, type: NotificationType.error);
+        message: l10n.noInternetConnection,
+        type: NotificationType.error,
+      );
       return UsernameStatus.error;
     }
   }
 
   Future<void> _handleSessionPersistence(
-      String email, String password, bool rememberMe) async {
+    String email,
+    String password,
+    bool rememberMe,
+  ) async {
     if (rememberMe) {
       await _secureStorage.write(key: 'email', value: email);
       await _secureStorage.write(key: 'password', value: password);

@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import 'package:cortex/sheet.dart';
 import 'package:cortex/design.dart';
 // lib/webview.dart
@@ -30,6 +31,7 @@ Future<void> showAppWebViewModal(
   return showCortexSheet(
     context: context,
     isScrollControlled: true,
+    showDragHandle:true,
     constraints: const BoxConstraints(maxWidth: double.infinity),
     builder: (BuildContext modalContext) {
       return _WebViewModalContent(url: url, title: title);
@@ -202,13 +204,7 @@ class _WebViewModalContentState extends State<_WebViewModalContent>
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                IconButton(
-                  icon: Icon(Icons.close,
-                      color: AppColors.primaryColor.inverted
-                          .withValues(alpha: 0.7),
-                      size: CortexDesign.icon),
-                  onPressed: () => Navigator.of(context).pop(),
-                ),
+                const SizedBox(width:48),
               ],
             ),
           ),
@@ -289,7 +285,7 @@ class _ErrorDisplay extends StatelessWidget {
           // A gentle pulsing animation for the error icon.
           ScaleTransition(
             scale: animation,
-            child: Icon(Icons.error_rounded,
+            child: VertexIcon(Icons.error_rounded,
                 color: AppColors.septenaryColor, size: CortexDesign.icon),
           ),
           const SizedBox(height: 24),

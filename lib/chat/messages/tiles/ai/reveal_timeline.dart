@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart' show CharacterRange;
 
@@ -18,12 +19,40 @@ class RevealTimeline extends ChangeNotifier {
 
   int get pendingLength => sourceText.length - revealedLength;
   String get visibleText => sourceText.substring(0, revealedLength);
+  // A bounded look-ahead uses only the received, unrevealed suffix.
+  static final _command = RegExp(r'\\[A-Za-z]+');
+  String get layoutHint {
+    if (pendingLength == 0) return '';
+    final tail = sourceText.substring(
+      revealedLength,
+      math.min(sourceText.length, revealedLength + 48),
+    );
+    if (tail.startsWith('\n') ||
+        tail.startsWith(r'\[') ||
+        tail.startsWith(r'$$'))
+      return '\n';
+    final word = RegExp(r'^[ \t]*[^\s<>]+').firstMatch(tail)?.group(0) ?? '';
+    return word
+        .replaceAllMapped(
+          _command,
+          (m) => switch (m[0]) {
+            r'\frac' || r'\sqrt' => '∑x',
+            r'\int' => '∫',
+            _ => 'α',
+          },
+        )
+        .replaceAll(RegExp(r'[{}_^$]'), '');
+  }
+
   bool get isSettled => clock.value - _lastRevealAt >= fadeMilliseconds;
   bool get visualComplete => networkComplete && pendingLength == 0 && isSettled;
   bool get needsFrames => pendingLength > 0 || !isSettled;
 
-  void reset(String text,
-      {required bool complete, bool showImmediately = false}) {
+  void reset(
+    String text, {
+    required bool complete,
+    bool showImmediately = false,
+  }) {
     generation++;
     verticalReveal = false;
     _catchUpRate = 0;
@@ -87,12 +116,12 @@ class RevealTimeline extends ChangeNotifier {
       final double targetRate = _catchUpRate > 0
           ? _catchUpRate
           : pressure > 91
-              ? pressure / .32
-              : pressure > 48
-                  ? 120.0
-                  : pressure > 15
-                      ? 55.0
-                      : 35.0;
+          ? pressure / .32
+          : pressure > 48
+          ? 120.0
+          : pressure > 15
+          ? 55.0
+          : 35.0;
       final count = math.max(1, (targetRate * ms / 1000).ceil());
       for (var i = 0; i < count && _cursor.moveNext(); i++) {
         revealedLength = _cursor.stringBeforeLength + _cursor.current.length;

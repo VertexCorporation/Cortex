@@ -1,3 +1,5 @@
+import 'package:cortex/brand/icon.dart';
+import 'package:cortex/glass.dart';
 import 'package:cortex/design.dart';
 // lib/notifications/introvert.dart
 
@@ -200,9 +202,9 @@ class IntrovertNotificationService {
                             BoxConstraints(maxWidth: maxWidthConstraint),
                         child: _AnimatedNotification(
                           message: message,
-                          backgroundColor: style.backgroundColor,
+                          backgroundColor: CortexGlass.dialog,
                           icon: style.icon,
-                          textColor: Colors.white,
+                          textColor: CortexGlass.ink,
                           duration: duration,
                           fontSize: 13.5,
                           // Fixed Style
@@ -332,7 +334,7 @@ class _AnimatedNotificationState extends State<_AnimatedNotification>
   @override
   Widget build(BuildContext context) {
     // --- STYLING CONSTANTS (From Code 2) ---
-    const double borderRadius = 12.0;
+    const double borderRadius = 24.0;
     const double gapSize = 10.0;
 
     return SlideTransition(
@@ -361,7 +363,7 @@ class _AnimatedNotificationState extends State<_AnimatedNotification>
                 color: widget.backgroundColor,
                 borderRadius: BorderRadius.circular(borderRadius),
                 border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.1),
+                  color: CortexGlass.line,
                   width: 0.5,
                 ),
               ),
@@ -369,7 +371,7 @@ class _AnimatedNotificationState extends State<_AnimatedNotification>
                 mainAxisSize: MainAxisSize.min, // Wrap content width
                 children: [
                   if (widget.icon != null) ...[
-                    Icon(
+                    VertexIcon(
                       widget.icon,
                       color: widget.textColor,
                       size: CortexDesign.icon,

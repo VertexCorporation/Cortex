@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import 'package:cortex/design.dart';
 // search.dart
 
@@ -100,7 +101,7 @@ class ModelsSearchController {
               color: AppColors.primaryColor.inverted.withValues(alpha: 0.5),
               fontSize: fontSize,
             ),
-            prefixIcon: Icon(Icons.search,
+            prefixIcon: VertexIcon(Icons.search,
                 size: CortexDesign.icon,
                 color: AppColors.primaryColor.inverted),
             filled: true,

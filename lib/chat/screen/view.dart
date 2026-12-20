@@ -381,11 +381,18 @@ class ChatViewState extends State<ChatView>
     final mainStack = Stack(
       children: [
         Positioned.fill(
-          child: _buildMainContent(
-            isLoadingMessages,
-            isMessagesEmpty,
-            isVoiceModeActive,
-            isVoiceOverlayExpanded,
+          child: Column(
+            children: [
+              const TtsPlayerOverlay(),
+              Expanded(
+                child: _buildMainContent(
+                  isLoadingMessages,
+                  isMessagesEmpty,
+                  isVoiceModeActive,
+                  isVoiceOverlayExpanded,
+                ),
+              ),
+            ],
           ),
         ),
         _buildBottomFog(screenHeight),
@@ -397,7 +404,7 @@ class ChatViewState extends State<ChatView>
           screenWidth,
           screenHeight,
         ),
-        const Positioned(top: 0, left: 0, right: 0, child: TtsPlayerOverlay()),
+
         _VoiceOverlayHost(
           active: isVoiceModeActive,
           panelHeight: bottomPanelHeightNotifier,

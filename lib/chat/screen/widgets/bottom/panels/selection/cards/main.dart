@@ -1,3 +1,5 @@
+import 'package:cortex/brand/icon.dart';
+import 'package:cortex/glass.dart';
 import 'package:cortex/design.dart';
 // lib/chat/screen/widgets/bottom/selection/cards/main.dart
 
@@ -49,7 +51,7 @@ class ModelCard extends StatelessWidget {
     final double arrowBoxWidth = isTablet ? 50.0 : screenWidth * 0.11;
 
     final Color cardBackgroundColor =
-        isSelected ? AppColors.primaryColor.inverted : AppColors.background;
+        isSelected ? AppColors.primaryColor.inverted : CortexGlass.raised;
 
     final Color iconContentColor =
         isSelected ? AppColors.primaryColor : AppColors.primaryColor.inverted;
@@ -142,7 +144,7 @@ class ModelCard extends StatelessWidget {
                                                   BlendMode.srcIn,
                                                 ),
                                               )
-                                            : Icon(Icons.broken_image,
+                                            : VertexIcon(Icons.broken_image,
                                                 size: CortexDesign.icon,
                                                 color: iconContentColor)))
                                     : (imagePath.startsWith('assets')
@@ -157,10 +159,10 @@ class ModelCard extends StatelessWidget {
                                                 fit: BoxFit.cover,
                                                 cacheWidth: 120,
                                               )
-                                            : Icon(Icons.broken_image,
+                                            : VertexIcon(Icons.broken_image,
                                                 size: CortexDesign.icon,
                                                 color: iconContentColor))))
-                                : Icon(Icons.token,
+                                : VertexIcon(Icons.token,
                                     size: CortexDesign.icon,
                                     color: iconContentColor),
                           ),
@@ -228,7 +230,7 @@ class ModelCard extends StatelessWidget {
                             turns: isExpanded ? 0.25 : 0.0,
                             duration: const Duration(milliseconds: 300),
                             curve: Curves.easeOutBack,
-                            child: Icon(
+                            child: VertexIcon(
                               Icons.chevron_right_rounded,
                               color: arrowColor,
                               size: CortexDesign.icon,

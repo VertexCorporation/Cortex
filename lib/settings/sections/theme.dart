@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -139,9 +140,9 @@ class AppThemeSection extends StatelessWidget {
               Navigator.pop(ctx, item['code'] as String);
             },
             trailing: item['enabled'] != true
-                ? const Icon(Icons.lock_outline_rounded, size: 18)
+                ? const VertexIcon(Icons.lock_outline_rounded, size: 18)
                 : item['code'] == themeProvider.currentTheme
-                ? Icon(Icons.check, color: AppColors.action)
+                ? VertexIcon(Icons.check, color: AppColors.action)
                 : Container(
                     width: 20,
                     height: 20,

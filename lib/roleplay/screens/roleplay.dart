@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import 'package:cortex/sheet.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
@@ -120,7 +121,7 @@ class _RoleplayChatScreenState extends State<RoleplayChatScreen>
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(color: AppColors.border),
               ),
-              child: Icon(Icons.arrow_back_ios_new_rounded,
+              child: VertexIcon(Icons.arrow_back_ios_new_rounded,
                   color: AppColors.primaryColor.inverted,
                   size: CortexDesign.icon),
             ),
@@ -191,7 +192,7 @@ class _RoleplayChatScreenState extends State<RoleplayChatScreen>
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(color: AppColors.border),
               ),
-              child: Icon(Icons.more_vert_rounded,
+              child: VertexIcon(Icons.more_vert_rounded,
                   color: AppColors.primaryColor.inverted,
                   size: CortexDesign.icon),
             ),
@@ -334,7 +335,7 @@ class _RoleplayChatScreenState extends State<RoleplayChatScreen>
                               ),
                             ),
                           ),
-                          Icon(Icons.send_rounded,
+                          VertexIcon(Icons.send_rounded,
                               color: AppColors.senaryColor,
                               size: CortexDesign.icon),
                         ],
@@ -515,7 +516,7 @@ class _RoleplayChatScreenState extends State<RoleplayChatScreen>
                             ),
                           ),
                         )
-                      : Icon(
+                      : VertexIcon(
                           Icons.send_rounded,
                           color:
                               canSend ? Colors.white : AppColors.tertiaryColor,
@@ -799,7 +800,7 @@ class _OptionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = color ?? AppColors.primaryColor.inverted;
     return ListTile(
-      leading: Icon(size: CortexDesign.icon, icon, color: c),
+      leading: VertexIcon(size: CortexDesign.icon, icon, color: c),
       title:
           Text(label, style: TextStyle(color: c, fontWeight: FontWeight.w600)),
       onTap: onTap,
