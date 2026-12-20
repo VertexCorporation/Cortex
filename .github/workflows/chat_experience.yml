@@ -32,7 +32,7 @@ jobs:
       - name: Analyze the application
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
       - name: News snapshot regression
-        run: flutter test test/news_version_test.dart
+        run: flutter test test/news_version_test.dart test/chat_failure_row_test.dart
       - name: Voice, Flow, offline setup and music regression tests
         run: >-
           flutter test test/offline_setup_test.dart test/offline_setup_sheet_test.dart

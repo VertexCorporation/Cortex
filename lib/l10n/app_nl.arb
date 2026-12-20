@@ -670,6 +670,7 @@
   "reportNotHelpful": "Dit is niet nuttig",
   "reportNotTrue": "Dit is niet waar",
   "reportSubmitted": "Rapport succesvol ingediend",
+  "mediaGenerationFailed": "Het genereren van media is mislukt. Probeer het straks opnieuw.",
   "requestFailed": "Er is een fout opgetreden, probeer het opnieuw.",
   "errorDetailsHint": "Tik om de details te bekijken.",
   "resendCode": "Verificatie e-mail opnieuw verzenden",

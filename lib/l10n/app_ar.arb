@@ -670,6 +670,7 @@
   "reportNotHelpful": "هذا غير مفيد",
   "reportNotTrue": "هذا غير صحيح",
   "reportSubmitted": "تم إرسال البلاغ بنجاح",
+  "mediaGenerationFailed": "تعذّر إنشاء الوسائط. حاول مرة أخرى لاحقًا.",
   "requestFailed": "حدث خطأ، يرجى المحاولة مرة أخرى.",
   "errorDetailsHint": "اضغط لعرض التفاصيل.",
   "resendCode": "إعادة إرسال بريد التحقق",

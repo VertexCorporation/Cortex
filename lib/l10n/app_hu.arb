@@ -231,6 +231,7 @@
   "grayscale": "Szürkeárnyalatos",
   "ocean": "Óceán",
   "scarletSnow": "Skarlát hó",
+  "mediaGenerationFailed": "Nem sikerült létrehozni a médiát. Próbáld újra később.",
   "requestFailed": "Hiba történt. Kérjük, próbálja újra.",
   "errorDetailsHint": "Koppintson a részletek megtekintéséhez.",
   "changeModel": "Változás",

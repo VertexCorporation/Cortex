@@ -261,6 +261,7 @@
   "grayscale": "Gråtoner",
   "ocean": "Havet",
   "scarletSnow": "Scarlet Snow",
+  "mediaGenerationFailed": "Kunne ikke generere medier. Prøv igjen om litt.",
   "requestFailed": "Det oppsto en feil, prøv igjen.",
   "errorDetailsHint": "Trykk for å se detaljene.",
   "changeModel": "Endre",

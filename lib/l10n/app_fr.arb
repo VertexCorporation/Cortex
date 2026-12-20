@@ -670,6 +670,7 @@
   "reportNotHelpful": "Ce n'est pas utile",
   "reportNotTrue": "Ce n'est pas vrai",
   "reportSubmitted": "Le signalement a été soumis avec succès.",
+  "mediaGenerationFailed": "La création du média a échoué. Réessayez dans un instant.",
   "requestFailed": "Une erreur est survenue, veuillez réessayer.",
   "errorDetailsHint": "Appuyez pour afficher les détails.",
   "resendCode": "Renvoyer l'e-mail de vérification",

@@ -536,7 +536,7 @@ class _AIMessageTileState extends State<AIMessageTile>
           crossFadeState: widget.message.isError
               ? CrossFadeState.showFirst
               : CrossFadeState.showSecond,
-          firstChild: _buildErrorOnlyTile(context, scale),
+          firstChild: _buildErrorOnlyTile(),
           secondChild: _buildStandardTile(context, scale),
         );
         // ListView gives this tile a finite cross-axis width. Locking it here
@@ -549,28 +549,14 @@ class _AIMessageTileState extends State<AIMessageTile>
     );
   }
 
-  Widget _buildErrorOnlyTile(BuildContext context, double scale) {
+  Widget _buildErrorOnlyTile() {
     return FadeTransition(
       opacity: _entryScaleAnim,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(6, 8, 6, 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AnimatedSize(
-                duration: const Duration(milliseconds: 300),
-                curve: Curves.easeOutCubic,
-                alignment: Alignment.topLeft,
-                child: Padding(
-                  padding: EdgeInsets.only(top: 8 * scale),
-                  child: _AiErrorWidget(message: widget.message, scale: scale),
-                ),
-              ),
-            ],
-          ),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        child: ChatFailureRow(
+          message: widget.message,
+          onRetry: widget.onRegenerate,
         ),
       ),
     );

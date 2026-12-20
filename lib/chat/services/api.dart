@@ -565,6 +565,10 @@ class ApiService {
                       final statusCode = int.tryParse(message ?? '') ?? 0;
                       userMsg = localizations.falErrorGenericStatus(statusCode);
                       break;
+                    case 'MEDIA_GENERATION_FAILED':
+                    case 'MEDIA_GENERATION_UNAVAILABLE':
+                      userMsg = localizations.mediaGenerationFailed;
+                      break;
                     case 'AI_SERVICE_ERROR':
                     case 'MODERATION_UNAVAILABLE':
                       // Always use localized error — never show raw backend messages
@@ -836,6 +840,7 @@ class ApiService {
                 e.message.contains('407') ||
                 e.message.contains('429') ||
                 e.message.contains('50'))) {
+          if (generationTarget != null) rethrow;
           // Attempt silent fallback
           try {
             final prefs = await SharedPreferences.getInstance();
@@ -867,11 +872,22 @@ class ApiService {
 
     try {
       final token = await requestToken();
-      return await attemptRequestWithFailover(token);
-    } on DioException catch (e) {
-      if (e.response?.statusCode == 401 || e.response?.statusCode == 403) {
-        final token = await requestToken(forceRefresh: true);
+      try {
         return await attemptRequestWithFailover(token);
+      } on DioException catch (e) {
+        final status = e.response?.statusCode;
+        if (status != 401 && status != 403) rethrow;
+        final refreshed = await requestToken(forceRefresh: true);
+        return await attemptRequestWithFailover(refreshed);
+      }
+    } on DioException catch (e) {
+      final status = e.response?.statusCode;
+      if (status != null) {
+        debugPrint('[ChatRequest] GenID: $generationId | HTTP: $status');
+        if (status == 401) {
+          throw ApiException(localizations.errorUserNotAuthenticated, code: 'NO_USER');
+        }
+        throw ApiException(localizations.errorServer, code: 'HTTP_$status');
       }
       if (e.type == DioExceptionType.cancel) throw UserCancelledException();
       debugPrint(
@@ -879,8 +895,8 @@ class ApiService {
       throw ApiException(localizations.errorNetwork, code: 'CONNECTION_ERROR');
     } catch (e) {
       if (e is UserCancelledException || e is ApiException) rethrow;
-      debugPrint('[ApiService] Chat request failed (untyped): $e');
-      throw ApiException(localizations.errorNetwork);
+      debugPrint('[ChatRequest] GenID: $generationId | Error: ${e.runtimeType}');
+      throw ApiException(localizations.errorServer);
     } finally {
       _cancelToken = null;
     }

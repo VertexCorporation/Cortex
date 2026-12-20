@@ -770,6 +770,7 @@
   "reportNotHelpful": "Dies ist nicht hilfreich",
   "reportNotTrue": "Dies ist nicht wahr",
   "reportSubmitted": "Meldung erfolgreich eingereicht",
+  "mediaGenerationFailed": "Medien konnten nicht erstellt werden. Versuche es später erneut.",
   "requestFailed": "Ein Fehler ist aufgetreten, bitte versuche es erneut.",
   "errorDetailsHint": "Zum Anzeigen der Details tippen.",
   "resendCode": "Bestätigungs-E-Mail erneut senden",

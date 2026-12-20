@@ -380,6 +380,7 @@
   "grayscale": "Grayscale",
   "ocean": "Ocean",
   "scarletSnow": "Scarlet Snow",
+  "mediaGenerationFailed": "Media generation failed. Try again in a moment.",
   "requestFailed": "An error occurred, please try again.",
   "errorDetailsHint": "Tap to see the details.",
   "changeModel": "Change",

@@ -231,6 +231,7 @@
   "grayscale": "Stupně šedi",
   "ocean": "Oceán",
   "scarletSnow": "Scarlet Snow",
+  "mediaGenerationFailed": "Média se nepodařilo vytvořit. Zkuste to za chvíli znovu.",
   "requestFailed": "Došlo k chybě, zkuste to prosím znovu.",
   "errorDetailsHint": "Klepnutím zobrazíte podrobnosti.",
   "changeModel": "Změnit",

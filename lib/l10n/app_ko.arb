@@ -670,6 +670,7 @@
   "reportNotHelpful": "도움이 되지 않습니다.",
   "reportNotTrue": "사실이 아닙니다.",
   "reportSubmitted": "신고가 성공적으로 제출되었습니다.",
+  "mediaGenerationFailed": "미디어를 생성하지 못했습니다. 잠시 후 다시 시도해 주세요.",
   "requestFailed": "오류가 발생했습니다. 다시 시도해주세요.",
   "errorDetailsHint": "탭하면 자세한 내용이 표시됩니다.",
   "resendCode": "인증 이메일 재전송",

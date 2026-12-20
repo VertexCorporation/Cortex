@@ -231,6 +231,7 @@
   "grayscale": "Gråskala",
   "ocean": "Ocean",
   "scarletSnow": "Scarlet Snow",
+  "mediaGenerationFailed": "Det gick inte att skapa mediet. Försök igen om en stund.",
   "requestFailed": "Ett fel uppstod, försök igen.",
   "errorDetailsHint": "Tryck för att se detaljerna.",
   "changeModel": "Ändra",

@@ -38,7 +38,7 @@ class RegenerateService {
     debugPrint(
         "$logPrefix: onContinue called for index: $aiMessageIndex.");
     final localizations = AppLocalizations.of(context)!;
-    if (_conversationProvider.isWaitingForResponse) {
+    if (_preparingRegeneration || _conversationProvider.isWaitingForResponse) {
       debugPrint("$logPrefix: Operation already in progress. Aborting.");
       return;
     }
@@ -105,6 +105,8 @@ class RegenerateService {
     }
   }
 
+  bool _preparingRegeneration = false;
+
   Future<void> onRegenerate(
     int messageIndex, {
     required BuildContext context,
@@ -115,13 +117,28 @@ class RegenerateService {
     debugPrint(
         "$logPrefix: onRegenerate called for index: $messageIndex. Override model: '${newModelId ?? 'none'}'. Is Dynamic: $isDynamicRegenerate");
     final localizations = AppLocalizations.of(context)!;
-    if (_conversationProvider.isWaitingForResponse) {
+    if (_preparingRegeneration || _conversationProvider.isWaitingForResponse) {
       debugPrint("$logPrefix: Operation already in progress. Aborting.");
       return;
     }
     _scrollService.hideButtonImmediately();
     try {
-      await _stopService.stopResponse();
+      _preparingRegeneration = true;
+      final before = _conversationProvider.messages;
+      final failed = messageIndex >= 0 && messageIndex < before.length &&
+              before[messageIndex].isError
+          ? before[messageIndex]
+          : null;
+      try {
+        await _stopService.stopResponse();
+      } finally {
+        _preparingRegeneration = false;
+      }
+      if (failed != null &&
+          (_conversationProvider.isWaitingForResponse ||
+              !identical(_conversationProvider.messages.lastOrNull, failed))) {
+        return;
+      }
       if (!context.mounted) {
         debugPrint(
             "$logPrefix: Context is no longer mounted after stopResponse. Aborting.");
@@ -155,7 +172,9 @@ class RegenerateService {
         final String resolvedModelId = newModelId ??
             (messageIndex < messages.length
                 ? messages[messageIndex].model
-                : userMessageForRegeneration.model)!;
+                : userMessageForRegeneration.model) ??
+            userMessageForRegeneration.model ??
+            'cortex/auto';
         modelIdForRequest = resolvedModelId;
         modelIdForProvider = resolvedModelId;
         debugPrint(

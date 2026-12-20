@@ -670,6 +670,7 @@
   "reportNotHelpful": "これは役に立ちません",
   "reportNotTrue": "これは真実ではありません",
   "reportSubmitted": "報告が正常に送信されました",
+  "mediaGenerationFailed": "メディアを生成できませんでした。しばらくしてからもう一度お試しください。",
   "requestFailed": "エラーが発生しました。もう一度お試しください。",
   "errorDetailsHint": "タップして詳細を表示します。",
   "resendCode": "確認メールを再送信",

@@ -814,6 +814,7 @@
   "reportNotHelpful": "Bu yardımcı değil",
   "reportNotTrue": "Bu doğru değil",
   "reportSubmitted": "Rapor başarıyla gönderildi.",
+  "mediaGenerationFailed": "Medya oluşturulamadı. Biraz sonra tekrar deneyebilirsin.",
   "requestFailed": "Bir hata oluştu, lütfen tekrar deneyin.",
   "errorDetailsHint": "Detayları görmek için dokunun.",
   "resendCode": "Doğrulama e-postasını yeniden gönder",

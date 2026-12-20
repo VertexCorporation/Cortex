@@ -670,6 +670,7 @@
   "reportNotHelpful": "यह मददगार नहीं है",
   "reportNotTrue": "यह सच नहीं है",
   "reportSubmitted": "रिपोर्ट सफलतापूर्वक सबमिट की गई",
+  "mediaGenerationFailed": "मीडिया नहीं बन पाया। थोड़ी देर बाद फिर कोशिश करें।",
   "requestFailed": "एक त्रुटि हुई, कृपया पुनः प्रयास करें।",
   "errorDetailsHint": "विवरण देखने के लिए टैप करें।",
   "resendCode": "सत्यापन ई-मेल पुनः भेजें",
