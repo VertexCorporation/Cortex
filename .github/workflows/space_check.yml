@@ -1,0 +1,20 @@
+name: Space and glass checks
+on:
+  push:
+    branches: ['test/space-glass-6f2133']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.47.2'
+          cache: true
+      - run: flutter pub get && flutter gen-l10n
+      - run: flutter analyze --no-fatal-warnings --no-fatal-infos lib/appbar.dart lib/axon/content.dart lib/axon/inbox/panel/view.dart lib/axon/widgets/menu.dart lib/chat/messages/options/panel.dart lib/chat/screen/default/view.dart lib/chat/screen/widgets/bottom/input/input.dart lib/chat/screen/widgets/bottom/panels/attachments/sheet.dart lib/chat/screen/widgets/bottom/panels/features/sheet.dart lib/chat/screen/widgets/bottom/panels/selection/sheet.dart lib/glass.dart lib/sheet.dart lib/space/store.dart lib/space/view.dart test/space_store_test.dart
+      - if: always()
+        run: flutter test test/space_store_test.dart test/axon_mobile_test.dart test/screen_root_stability_test.dart test/conversation_title_uniqueness_test.dart
