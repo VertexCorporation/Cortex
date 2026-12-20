@@ -1,0 +1,105 @@
+name: Cortex verification
+on:
+  push:
+    branches: ['test/android-space-pdfs-agp8']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.47.2'
+          cache: true
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: '21'
+      - name: Prefer the Google Cloud Maven Central mirror on shared runners
+        run: |
+          mkdir -p "$HOME/.gradle/init.d"
+          cat > "$HOME/.gradle/init.d/cortex-mirror.gradle" <<'GRADLE'
+          def centralMirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+          // Include Flutter's Gradle plugin build, which resolves Kotlin separately.
+          beforeSettings { settings ->
+              settings.pluginManagement.repositories.maven { url = centralMirror }
+              settings.dependencyResolutionManagement.repositories.maven { url = centralMirror }
+          }
+          settingsEvaluated { settings ->
+              settings.pluginManagement.repositories.gradlePluginPortal()
+          }
+          beforeProject { project ->
+              project.buildscript.repositories.maven { url = centralMirror }
+              // Flutter forbids adding repositories to its included project.
+              project.repositories.withType(org.gradle.api.artifacts.repositories.MavenArtifactRepository).all { repo ->
+                  if (repo.url.host == 'repo.maven.apache.org') repo.setUrl(centralMirror)
+              }
+          }
+          GRADLE
+
+      - name: Prepare minimal Android picker test
+        run: |
+          flutter create --org com.vertex --platforms=android --no-pub --empty /tmp/spaceprobe
+          mkdir -p /tmp/spaceprobe/lib/space
+          cp lib/space/{source,store}.dart /tmp/spaceprobe/lib/space/
+          cp android/app/src/main/kotlin/com/vertex/cortex/SpaceDocuments.kt /tmp/spaceprobe/android/app/src/main/kotlin/com/vertex/spaceprobe/
+          cp scripts/spaceprobe/main.dart /tmp/spaceprobe/lib/main.dart
+          cp android/gradle/wrapper/gradle-wrapper.properties /tmp/spaceprobe/android/gradle/wrapper/
+          cp android/{gradle.properties,build.gradle} /tmp/spaceprobe/android/
+          sed '/include ":llama"/d' android/settings.gradle > /tmp/spaceprobe/android/settings.gradle
+          cd /tmp/spaceprobe
+          rm -f android/{app/build,settings,build}.gradle.kts
+          cat >android/app/build.gradle <<'GRADLE'
+          plugins {
+              id 'com.android.application'
+              id 'kotlin-android'
+              id 'dev.flutter.flutter-gradle-plugin'
+          }
+          android {
+              namespace = 'com.vertex.spaceprobe'
+              compileSdk = 36
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_21
+                  targetCompatibility JavaVersion.VERSION_21
+              }
+              kotlinOptions { jvmTarget = '21' }
+              defaultConfig {
+                  applicationId 'com.vertex.spaceprobe'
+                  minSdk = 26
+                  targetSdk = 36
+                  versionCode 1
+                  versionName '1'
+              }
+          }
+          flutter { source '../..' }
+          GRADLE
+          cat >android/app/src/main/kotlin/com/vertex/spaceprobe/MainActivity.kt <<'KOTLIN'
+          package com.vertex.spaceprobe
+          import com.vertex.cortex.SpaceDocuments
+          import io.flutter.embedding.android.FlutterActivity
+          import io.flutter.embedding.engine.FlutterEngine
+          class MainActivity: FlutterActivity() {
+              override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+                  super.configureFlutterEngine(flutterEngine)
+                  SpaceDocuments.register(applicationContext, flutterEngine.dartExecutor.binaryMessenger)
+              }
+          }
+          KOTLIN
+          flutter pub add file_picker:11.0.3 crypto:3.0.7 path:1.9.1 sqflite:2.4.2+1 shared_preferences:2.5.5
+          flutter build apk --debug --target-platform android-x64
+          sudo setfacl -m u:"$(whoami)":rw /dev/kvm
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-source-test
+          path: /tmp/spaceprobe/build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 1
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: python3 scripts/spaceprobe/run.py
