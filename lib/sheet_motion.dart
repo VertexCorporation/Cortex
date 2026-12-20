@@ -1,0 +1,127 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+/// Full-screen sheet with independent foreground and backdrop transitions.
+class WelcomeRoute extends PopupRoute<void> {
+  WelcomeRoute(this.builder)
+    : super(settings: const RouteSettings(name: '/welcome'));
+  final WidgetBuilder builder;
+  bool locked = false;
+  bool arriving = true;
+  @override
+  TickerFuture didPush() {
+    final result = super.didPush();
+    result.whenCompleteOrCancel(() {
+      arriving = false;
+    });
+    return result;
+  }
+
+  @override
+  Duration get reverseTransitionDuration => const Duration(milliseconds: 390);
+  @override
+  Color? get barrierColor => null;
+  @override
+  bool get barrierDismissible => false;
+  @override
+  String? get barrierLabel => null;
+  @override
+  Duration get transitionDuration => const Duration(milliseconds: 320);
+  @override
+  Widget buildPage(
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+  ) => builder(context);
+
+  void drag(double dy, double height) {
+    if (height <= 0 ||
+        locked ||
+        !isCurrent ||
+        popGestureInProgress ||
+        controller!.isAnimating)
+      return;
+    controller!.value = (controller!.value - dy / height).clamp(.001, 1.0);
+  }
+
+  void settle([double velocity = 0]) {
+    if (!isCurrent || popGestureInProgress || controller!.isAnimating) return;
+    if (!locked &&
+        (velocity > 700 || (velocity > -500 && controller!.value < .70))) {
+      navigator!.pop();
+    } else {
+      controller!.animateTo(1, curve: Curves.easeOutCubic);
+    }
+  }
+}
+
+/// Only the topmost, dismissible sheet may claim Android predictive back.
+/// Native Flutter bottom sheets still own their vertical drag physics on both OSes.
+class SheetBackObserver extends NavigatorObserver with WidgetsBindingObserver {
+  ModalRoute<dynamic>? _top;
+  ModalRoute<dynamic>? _active;
+
+  @override
+  void didChangeTop(Route<dynamic> topRoute, Route<dynamic>? previousTopRoute) {
+    _top = topRoute is ModalRoute ? topRoute : null;
+  }
+
+  @override
+  bool handleStartBackGesture(PredictiveBackEvent event) {
+    final route = _top;
+    if (route == null ||
+        !route.isCurrent ||
+        event.isButtonEvent ||
+        !route.popGestureEnabled ||
+        route.popGestureInProgress)
+      return false;
+    if (route is ModalBottomSheetRoute) {
+      if (!route.isDismissible || !route.enableDrag) return false;
+    } else if (route is! WelcomeRoute || route.locked) {
+      return false;
+    }
+    _active = route;
+    route.handleStartBackGesture(progress: 1);
+    return true;
+  }
+
+  @override
+  void handleUpdateBackGestureProgress(PredictiveBackEvent event) {
+    final route = _active;
+    if (route == null || !route.isCurrent) return;
+    // Standard sheets apply an extra ease-out curve to their route value.
+    final p = event.progress.clamp(0.0, 1.0);
+    route.handleUpdateBackGestureProgress(
+      progress: route is WelcomeRoute
+          ? 1 - .92 * p
+          : 1 - Curves.easeOut.transform(p) * .9,
+    );
+  }
+
+  @override
+  void handleCancelBackGesture() {
+    final route = _active;
+    _active = null;
+    if (route == null) return;
+    if (route.navigator != null) {
+      route.handleCancelBackGesture();
+    } else if (navigator?.userGestureInProgress == true) {
+      navigator!.didStopUserGesture();
+    }
+  }
+
+  @override
+  void handleCommitBackGesture() {
+    final route = _active;
+    if (route == null) return;
+    if (!route.isCurrent || route.popDisposition != RoutePopDisposition.pop) {
+      handleCancelBackGesture();
+      return;
+    }
+    _active = null;
+    // Reverse from the last preview frame, without restarting at full height.
+    final nav = route.navigator!;
+    nav.pop();
+    nav.didStopUserGesture();
+  }
+}

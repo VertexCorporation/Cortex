@@ -86,6 +86,8 @@ import 'library/backend/download/download.dart';
 import 'library/providers/catalog.dart';
 import 'library/providers/local.dart';
 import 'lifecycle.dart';
+import 'sheet_motion.dart';
+import 'login/welcome_account.dart';
 import 'news/service.dart';
 import 'notifications/extrovert.dart';
 import 'notifications/introvert.dart';
@@ -423,12 +425,59 @@ class _AppGatekeeperState extends State<AppGatekeeper> {
   bool _startupReady = false;
   bool _bootstrapFailed = false;
   bool _splashGone = false;
+  bool _showingWelcome = false;
+  final _sheets = SheetBackObserver();
+
+  Future<void> _finishSplash() async {
+    if (!mounted || _animationComplete) return;
+    final nav = navigatorKey.currentState;
+    if (!_bootstrapFailed && nav != null && !nav.canPop()) {
+      try {
+        final prefs = await SharedPreferences.getInstance();
+        if (!mounted || !nav.mounted) return;
+        final user = FirebaseAuth.instance.currentUser;
+        final init = nav.context.read<AppInitializer>();
+        if (!nav.canPop() && init.status == AppStatus.ready &&
+            (user == null || user.isAnonymous) &&
+            prefs.getBool('has_completed_onboarding') != true) {
+          final route = WelcomeRoute((_) => const WelcomeAccount());
+          void checkGate() {
+            if (!route.isActive || init.status == AppStatus.ready) return;
+            if (init.status == AppStatus.maintenance || init.status == AppStatus.updateRequired) {
+              nav.removeRoute(route);
+            }
+          }
+          nav.push(route);
+          init.addListener(checkGate);
+          setState(() {
+            _showingWelcome = true;
+            _animationComplete = _splashGone = true;
+          });
+          try {
+            await route.popped;
+            if (init.status == AppStatus.ready || init.status == AppStatus.needsVerification) {
+              unawaited(prefs.setBool('has_completed_onboarding', true));
+            }
+            await route.completed;
+          } finally {
+            init.removeListener(checkGate);
+            if (mounted) setState(() => _showingWelcome = false);
+          }
+          return;
+        }
+      } catch (error) {
+        debugPrint('Welcome unavailable: ${error.runtimeType}');
+      }
+    }
+    if (mounted) setState(() => _animationComplete = true);
+  }
   StreamSubscription<Uri?>? _widgetClickSubscription;
   Uri? _pendingWidgetUri;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(_sheets);
     if (!kIsWeb &&
         (defaultTargetPlatform == TargetPlatform.android ||
             defaultTargetPlatform == TargetPlatform.iOS)) {
@@ -495,6 +544,7 @@ class _AppGatekeeperState extends State<AppGatekeeper> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(_sheets);
     _widgetClickSubscription?.cancel();
     super.dispose();
   }
@@ -521,7 +571,7 @@ class _AppGatekeeperState extends State<AppGatekeeper> {
             // blank or intermediate frame in between.
             AnimatedOpacity(
               opacity: _animationComplete ? 1 : 0,
-              duration: fadeDuration,
+              duration: _showingWelcome ? Duration.zero : fadeDuration,
               curve: Curves.ease,
               child: FutureBuilder<BootstrapResult>(
                 future: _bootstrapFuture,
@@ -562,11 +612,12 @@ class _AppGatekeeperState extends State<AppGatekeeper> {
                             ),
                           ],
                           child: Cortex(
+                            sheetObserver: _sheets,
                             navigatorKey: navigatorKey,
                             startupScreen: AppLifecycleManager(
                               onStartupReady: _ready,
                               startupVisible:
-                                  !_splashGone || !_startupReady,
+                                  !_splashGone || !_startupReady || _showingWelcome,
                             ),
                           ),
                         );
@@ -588,9 +639,7 @@ class _AppGatekeeperState extends State<AppGatekeeper> {
                 },
                 child: CortexStartupSplash(
                   ready: _startupReady || _bootstrapFailed,
-                  onComplete: () {
-                    if (mounted) setState(() => _animationComplete = true);
-                  },
+                  onComplete: _finishSplash,
                 ),
               ),
           ],
@@ -1050,4 +1099,3 @@ List<SingleChildWidget> _buildChatAndLibraryProviders(String initialModelId,
     ),
   ];
 }
-

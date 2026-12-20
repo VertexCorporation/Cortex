@@ -26,10 +26,12 @@ class Cortex extends StatelessWidget {
     super.key,
     required this.navigatorKey,
     this.startupScreen,
+    this.sheetObserver,
   });
 
   final GlobalKey<NavigatorState> navigatorKey;
   final Widget? startupScreen;
+  final NavigatorObserver? sheetObserver;
 
   static ThemeData? _cachedThemeData;
   static String? _cachedThemeName;
@@ -188,6 +190,7 @@ class Cortex extends StatelessWidget {
           navigatorKey: navigatorKey,
           navigatorObservers: <NavigatorObserver>[
             AnalyticsService().observer,
+            if (sheetObserver != null) sheetObserver!,
           ],
           theme: themeFor(themeProvider.currentTheme),
           builder: (BuildContext context, Widget? child) {
@@ -224,4 +227,3 @@ extension InvertedColor on Color {
     }
   }
 }
-
