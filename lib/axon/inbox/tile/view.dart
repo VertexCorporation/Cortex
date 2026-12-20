@@ -1,3 +1,4 @@
+import 'mobile_title.dart';
 import '../panel/actions/edit.dart';
 import 'package:cortex/design.dart';
 // lib/axon/inbox/widgets/tiles/view.dart
@@ -382,16 +383,11 @@ class _AxonConversationTileState extends State<AxonConversationTile>
           constraints: const BoxConstraints(minHeight: 44),
           alignment: AlignmentDirectional.centerStart,
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-          child: Text(
-            widget.manager.conversationTitle,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontFamily: 'Inter',
-              fontSize: 16,
-              fontWeight: isActive ? FontWeight.w600 : FontWeight.w400,
-              color: textColor,
-            ),
+          child: AxonMobileTitle(
+            title: widget.manager.conversationTitle,
+            starred: widget.manager.isStarred,
+            active: isActive,
+            color: textColor,
           ),
         ),
       );

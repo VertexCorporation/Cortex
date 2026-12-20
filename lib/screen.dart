@@ -2,7 +2,6 @@ import 'package:cortex/design.dart';
 // lib/screen.dart
 
 import 'dart:async';
-import 'dart:ui' show ImageFilter;
 
 import 'package:uuid/uuid.dart';
 
@@ -17,6 +16,7 @@ import 'main.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import 'axon/transition.dart';
 import 'axon/view.dart';
 import 'chat/controller.dart';
 import 'chat/providers/conversation.dart';
@@ -398,10 +398,15 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
     if (target > 0.0) {
       _beginAxonInteraction();
     }
+    final mobile = MediaQuery.sizeOf(context).width < 800;
+    final distance = (target - _axonController.value).abs();
+    final millis = target > 0 ? 280 : 210;
     _axonController.animateTo(
       target,
-      duration: const Duration(milliseconds: 200),
-      curve: Curves.easeOutCubic,
+      duration: mobile
+          ? Duration(milliseconds: (millis * distance).round())
+          : const Duration(milliseconds: 200),
+      curve: mobile ? Curves.easeOutQuad : Curves.easeOutCubic,
     );
   }
 
@@ -1105,23 +1110,12 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
                           offstage: rawValue == 0,
                           child: TickerMode(
                             enabled: rawValue > 0,
-                            child: Transform.translate(
-                              offset: Offset((rawValue - 1) * screenWidth, 0),
-                              child: ClipRect(
-                                child: BackdropFilter(
-                                  filter: ImageFilter.blur(
-                                    sigmaX: 35 * rawValue,
-                                    sigmaY: 35 * rawValue,
-                                  ),
-                                  child: Opacity(
-                                    opacity: rawValue,
-                                    child: _getAxonWidget(
-                                      rawValue > 0,
-                                      _getCurrentViewIndex(),
-                                      screenWidth,
-                                    ),
-                                  ),
-                                ),
+                            child: AxonTransition(
+                              progress: rawValue,
+                              child: _getAxonWidget(
+                                rawValue > 0,
+                                _getCurrentViewIndex(),
+                                screenWidth,
                               ),
                             ),
                           ),

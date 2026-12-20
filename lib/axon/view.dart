@@ -161,7 +161,7 @@ class _AxonState extends State<Axon> with SingleTickerProviderStateMixin {
       excluding: !widget.isOpen,
       child: Material(
         color: MediaQuery.sizeOf(context).width < 800
-            ? AppColors.background.withValues(alpha: 0.70)
+            ? AppColors.background.withValues(alpha: 0.60)
             : AppColors.background,
         child: SafeArea(
           child: AxonContent(

@@ -312,7 +312,7 @@ class AxonContent extends StatelessWidget {
                         IconButton(
                           tooltip: l.searchHint,
                           onPressed: () => searchFocusNode.requestFocus(),
-                          icon: Icon(Icons.search_rounded, size: CortexDesign.icon, color: ink),
+                          icon: Icon(Icons.search_rounded, size: 26, color: ink),
                         ),
                       ],
                     ),
