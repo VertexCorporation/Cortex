@@ -115,6 +115,7 @@ class MainActivity : FlutterFragmentActivity() {
         super.configureFlutterEngine(flutterEngine)
 
         val messenger = flutterEngine.dartExecutor.binaryMessenger
+        SpaceDocuments.register(applicationContext, messenger)
 
         widgetChannel = MethodChannel(messenger, "com.vertex.cortex/widget")
         widgetChannel?.setMethodCallHandler { call, result ->

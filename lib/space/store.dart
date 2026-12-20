@@ -6,14 +6,17 @@ import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
 
+import 'source.dart';
+
 class SpaceFile {
-  SpaceFile(this.path, this.title, this.timestamp);
+  SpaceFile(this.path, this.title, this.timestamp, {this.source});
+  final String? source;
   final String path;
   final String title;
   final int timestamp;
   String get name => p.basename(path);
   String get extension => p.extension(path).toLowerCase();
-  late final String key = sha256.convert(utf8.encode(path)).toString();
+  late final String key = sha256.convert(utf8.encode(source ?? path)).toString();
   bool get image => const {
     '.png', '.jpg', '.jpeg', '.webp', '.gif', '.heic', '.bmp', '.avif',
   }.contains(extension);
@@ -43,6 +46,15 @@ class SpaceStore {
     }
   }
 
+  SpaceFile _item(String path, String title, int time) =>
+      SpaceFile(path, title, time, source: SpaceSource.uri(prefs, path));
+
+  Future<bool> isVisible(SpaceFile file) async {
+    if (!await available(file.path)) return false;
+    final source = file.source;
+    return source == null || await SpaceSource.exists(source);
+  }
+
   Set<String> get favorites => _read('favorites');
   Future<void> favorite(SpaceFile file, bool value) {
     final keys = favorites;
@@ -66,7 +78,7 @@ class SpaceStore {
       final normalized = p.normalize(path);
       accepted = true;
       added.add(normalized);
-      hidden.remove(SpaceFile(normalized, '', 0).key);
+      hidden.remove(_item(normalized, '', 0).key);
     }
     if (!accepted) return false;
     await _set('added', added);
@@ -114,7 +126,7 @@ class SpaceStore {
     void record(String path, String title, int timestamp) {
       if (!p.isAbsolute(path)) return;
       final normalized = p.normalize(path);
-      files.putIfAbsent(normalized, () => SpaceFile(normalized, title, timestamp));
+      files.putIfAbsent(normalized, () => _item(normalized, title, timestamp));
     }
 
     for (final row in rows) {
@@ -150,9 +162,12 @@ class SpaceStore {
     for (var i = 0; i < candidates.length; i += 16) {
       final batch = candidates.skip(i).take(16);
       final found = await Future.wait(batch.map((f) async =>
-          await available(f.path) ? f : null));
+          await isVisible(f) ? f : null));
       visible.addAll(found.whereType<SpaceFile>());
     }
-    return visible..sort((a, b) => b.timestamp.compareTo(a.timestamp));
+    final seen = <String>{};
+    visible.sort((a, b) => b.timestamp.compareTo(a.timestamp));
+    return visible.where((file) => seen.add(file.key)).toList();
+
   }
 }

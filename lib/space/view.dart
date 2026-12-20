@@ -16,6 +16,7 @@ import '../l10n/app_localizations.dart';
 import '../rag/extractors.dart';
 import '../theme.dart';
 import 'store.dart';
+import 'source.dart';
 
 class SpacePage extends StatefulWidget {
   const SpacePage({super.key});
@@ -78,7 +79,8 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
   }
 
   Future<void> _prune() async {
-    if (_checking || !mounted || ModalRoute.of(context)?.isCurrent != true ||
+    final store = _store;
+    if (store == null || _checking || !mounted || ModalRoute.of(context)?.isCurrent != true ||
         WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) {
       return;
     }
@@ -88,7 +90,7 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
     try {
       for (final item in _items) {
         if (!mounted || version != _version) return;
-        if (!await SpaceStore.available(item.path)) missing.add(item);
+        if (!await store.isVisible(item)) missing.add(item);
       }
       if (mounted && version == _version && missing.isNotEmpty) {
         setState(() => _items = _items.where((e) => !missing.contains(e)).toList());
@@ -135,9 +137,16 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
   }
 
   Future<void> _pick() => _run((store) async {
-    final result = await FilePicker.platform.pickFiles(allowMultiple: true);
+    final result = await FilePicker.pickFiles(allowMultiple: true);
     if (!mounted || result == null || store.uid != _uid) return;
-    final paths = result.paths.whereType<String>().toList();
+    final paths = <String>[];
+    for (final picked in result.files) {
+      final path = picked.path;
+      if (path == null) continue;
+      await SpaceSource.remember(path, picked.identifier);
+      paths.add(path);
+    }
+    if (!mounted || store.uid != _uid) return;
     final added = await store.add(paths);
     if (!mounted || store.uid != _uid) return;
     if (!added) {
@@ -172,7 +181,7 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
   });
 
   Future<void> _open(SpaceFile file, {bool share = false}) => _run((store) async {
-    final exists = await SpaceStore.available(file.path);
+    final exists = await store.isVisible(file);
     if (!mounted || store.uid != _uid) return;
     if (!exists) {
       _notice(l.spaceUnavailable);

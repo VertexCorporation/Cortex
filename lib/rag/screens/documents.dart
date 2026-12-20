@@ -79,7 +79,7 @@ class _DocumentLibraryScreenViewState
 
     FilePickerResult? result;
     try {
-      result = await FilePicker.platform.pickFiles(
+      result = await FilePicker.pickFiles(
         type: FileType.custom,
         allowedExtensions: kRagDocumentExtensions.toList(),
         allowMultiple: true,

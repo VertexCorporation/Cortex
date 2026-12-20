@@ -1,4 +1,8 @@
 {
+  "featureImageShort": "Bild",
+  "featureVideoShort": "Video",
+  "featureMusicShort": "Musik",
+  "featureVoiceShort": "Stimme",
   "spaceTitle": "Bereich",
   "spaceSuggested": "Vorschläge",
   "spaceFavorites": "Favoriten",

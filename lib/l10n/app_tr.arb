@@ -1,4 +1,8 @@
 {
+  "featureImageShort": "Görüntü",
+  "featureVideoShort": "Video",
+  "featureMusicShort": "Müzik",
+  "featureVoiceShort": "Ses",
   "spaceTitle": "Alan",
   "spaceSuggested": "Önerilenler",
   "spaceFavorites": "Favoriler",

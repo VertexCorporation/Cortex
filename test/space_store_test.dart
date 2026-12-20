@@ -2,6 +2,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:cortex/space/store.dart';
+import 'package:cortex/space/source.dart';
+import 'package:crypto/crypto.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -81,5 +84,32 @@ void main() {
     expect(await SpaceStore(db, prefs, 'bob', store.resolveDocument).load(), isEmpty);
     await doc.delete();
     expect(await store.load(), isEmpty);
+  });
+
+  test('source deleted while both cached PDFs remain', () async {
+    final cached = await doc.copy('${root.path}/cached.pdf');
+    final sources = <String>{};
+    for (final f in [doc, cached]) {
+      final uri = 'content://downloads/document/${f.uri.pathSegments.last}';
+      sources.add(uri);
+      await prefs.setString('space.source.${sha256.convert(utf8.encode(f.path))}', uri);
+    }
+    final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SpaceSource.channel, (MethodCall call) async {
+      expect(call.method, 'exists');
+      return sources.contains(call.arguments);
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(SpaceSource.channel, null));
+    await store.add([doc.path]);
+    await message(cached.path);
+    final files = await store.load();
+    expect(files, hasLength(2));
+    await store.hide(files.firstWhere((f) => f.path == doc.path));
+    expect(sources, hasLength(2));
+    expect((await store.load()).single.path, cached.path);
+    sources.remove('content://downloads/document/cached.pdf');
+    expect(await store.load(), isEmpty);
+    expect(await doc.exists(), isTrue);
+    expect(await cached.exists(), isTrue);
   });
 }
