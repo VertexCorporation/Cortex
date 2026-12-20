@@ -742,6 +742,8 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
         source: 'open_conversation',
       );
     });
+    // This callback can be registered while the app is between frames.
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   void startNewConversation({
@@ -810,6 +812,8 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
         }
       }
     });
+    // This callback can be registered while the app is between frames.
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   Future<void> startChatWithModel(ModelEntity model) {
