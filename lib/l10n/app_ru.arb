@@ -1,4 +1,8 @@
 {
+  "chatImageEditFailed": "Не удалось изменить изображение.",
+  "chatMediaFailed": "Не удалось создать медиафайл.",
+  "chatServiceBusy": "Сервис занят. Повторите попытку чуть позже.",
+  "chatAttachmentsTooLarge": "Вложения слишком большие. Выберите файлы поменьше.",
   "benefitMoreVoiceChat": "Больше голосового общения",
   "@@locale": "ru",
   "accessSettingsDescription": "Получите доступ к справке, активируйте коды, поделитесь Cortex и ознакомьтесь с нашими политиками.",

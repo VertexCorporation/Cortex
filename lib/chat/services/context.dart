@@ -29,6 +29,24 @@ class ContextService {
     required this._modelService,
   });
 
+  // Keep failed turns visible locally, but don't resubmit their images or
+  // instructions on every follow-up. An explicit retry replaces the error
+  // placeholder or appends a new turn, so the original inputs are sent once.
+  static List<Message> historyForRequest(List<Message> messages) {
+    final result = <Message>[];
+    for (var i = 0; i < messages.length; i++) {
+      final m = messages[i];
+      if (!m.includeInContext || m.isThinking || m.isError || !m.isVisible) {
+        continue;
+      }
+      if (m.isUserMessage && i + 1 < messages.length && messages[i + 1].isError) {
+        continue;
+      }
+      result.add(m);
+    }
+    return result;
+  }
+
   /// Builds the list of messages for the API context.
   Future<List<Map<String, dynamic>>> buildContextMessages({
     bool includeLastUser = true,
@@ -42,12 +60,7 @@ class ContextService {
 
     // Read the message list from the conversation provider and filter for valid context.
     // We specifically exclude messages that are not visible to the user (e.g., pre-input prompts).
-    List<Message> history = _conversationProvider.messages
-        .where(
-          (m) =>
-              m.includeInContext && !m.isThinking && !m.isError && m.isVisible,
-        )
-        .toList();
+    final history = historyForRequest(_conversationProvider.messages);
 
     // Retrieve only current-account chat excerpts, and never add them to a
     // continuation or regeneration where the original context already exists.
@@ -118,15 +131,9 @@ class ContextService {
           modality: 'image',
         );
 
-    // If we're regenerating a response, exclude the last user message
-    // because it will be added again by the SendService.
-    if (!includeLastUser && history.isNotEmpty) {
-      final int lastUserMessageIndex = history.lastIndexWhere(
-        (m) => m.isUserMessage,
-      );
-      if (lastUserMessageIndex != -1) {
-        history = history.sublist(0, lastUserMessageIndex);
-      }
+    // SendService builds the current user turn separately, including files.
+    if (!includeLastUser && history.isNotEmpty && history.last.isUserMessage) {
+      history.removeLast();
     }
 
     // Loop through the filtered history and format each message into the API's required JSON structure.

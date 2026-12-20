@@ -1,4 +1,8 @@
 {
+  "chatImageEditFailed": "A képet nem sikerült szerkeszteni.",
+  "chatMediaFailed": "A médiatartalom nem hozható létre.",
+  "chatServiceBusy": "A szolgáltatás foglalt. Próbáld újra később.",
+  "chatAttachmentsTooLarge": "A mellékletek túl nagyok. Válassz kisebb fájlokat.",
   "benefitMoreVoiceChat": "Több hangalapú csevegés",
   "@@locale": "hu",
   "systemTimeInfo": "Jelenlegi dátum és idő: {formattedTime}.",

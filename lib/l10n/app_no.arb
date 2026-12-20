@@ -1,4 +1,8 @@
 {
+  "chatImageEditFailed": "Kunne ikke redigere bildet.",
+  "chatMediaFailed": "Kunne ikke generere medieinnhold.",
+  "chatServiceBusy": "Tjenesten er opptatt. Prøv igjen om litt.",
+  "chatAttachmentsTooLarge": "Vedleggene er for store. Velg mindre filer.",
   "benefitMoreVoiceChat": "Mer talechat",
   "@@locale": "no",
   "systemTimeInfo": "Gjeldende dato og klokkeslett: {formattedTime}.",

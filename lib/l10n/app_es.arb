@@ -1,4 +1,8 @@
 {
+  "chatImageEditFailed": "No se pudo editar la imagen.",
+  "chatMediaFailed": "No se pudo generar el contenido multimedia.",
+  "chatServiceBusy": "El servicio está ocupado. Inténtalo en unos instantes.",
+  "chatAttachmentsTooLarge": "Los archivos adjuntos son demasiado grandes. Elige otros más pequeños.",
   "benefitMoreVoiceChat": "Más chat de voz",
   "@@locale": "es",
   "accessSettingsDescription": "Accede a la ayuda, canjea códigos, comparte Cortex y consulta nuestras políticas.",

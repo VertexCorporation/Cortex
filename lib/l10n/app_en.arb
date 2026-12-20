@@ -1,4 +1,8 @@
 {
+  "chatImageEditFailed": "Couldn’t edit the image.",
+  "chatMediaFailed": "Couldn’t generate the media.",
+  "chatServiceBusy": "The service is busy. Try again shortly.",
+  "chatAttachmentsTooLarge": "Attachments are too large. Choose smaller files.",
   "prefGeneral": "General",
   "prefOther": "Other",
   "prefGuest": "Not signed in",

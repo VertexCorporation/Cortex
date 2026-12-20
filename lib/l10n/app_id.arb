@@ -1,4 +1,8 @@
 {
+  "chatImageEditFailed": "Gambar tidak dapat diedit.",
+  "chatMediaFailed": "Media tidak dapat dibuat.",
+  "chatServiceBusy": "Layanan sedang sibuk. Coba lagi sebentar lagi.",
+  "chatAttachmentsTooLarge": "Lampiran terlalu besar. Pilih file yang lebih kecil.",
   "benefitMoreVoiceChat": "Lebih banyak obrolan suara",
   "@@locale": "id",
   "accessSettingsDescription": "Akses bantuan, tukarkan kode, bagikan Cortex, dan lihat kebijakan kami.",

@@ -12,6 +12,7 @@ import 'package:cortex/chat/providers/conversation.dart';
 import 'package:cortex/chat/providers/input.dart';
 import 'package:cortex/chat/providers/session.dart';
 import 'package:cortex/chat/services/api.dart';
+import 'package:cortex/chat/services/chat_failure.dart';
 import 'package:cortex/server/credits.dart';
 import 'package:cortex/chat/services/background.dart';
 import 'package:cortex/chat/services/context.dart';
@@ -283,6 +284,7 @@ class SendService {
     required AppLocalizations localizations,
     required String messageText,
     bool isRegenerate = false,
+    Message? retryUserMessage,
     int? regenerateAiIndex,
     String? overrideModelId,
     bool isHidden = false,
@@ -337,7 +339,16 @@ class SendService {
     final String displayText = text;
     List<String> currentAttachmentPaths = [];
 
-    if (isRegenerate) {
+    final startingConversation = _conversationProvider.conversationID;
+    final activeMode = retryUserMessage == null
+        ? _inputProvider.featureMode
+        : ChatInputMode.values.firstWhere(
+            (mode) => mode.name == retryUserMessage.inputMode,
+            orElse: () => ChatInputMode.none,
+          );
+    if (retryUserMessage != null) {
+      currentAttachmentPaths = List.of(retryUserMessage.attachmentPaths);
+    } else if (isRegenerate) {
       final messages = _conversationProvider.messages;
       final lastUserMessage = messages.reversed.firstWhere(
         (m) => m.isUserMessage,
@@ -390,7 +401,6 @@ class SendService {
       // -----------------------------------------------------------------------
       // 2. FEATURE MODES (Study, Quiz, etc.)
       // -----------------------------------------------------------------------
-      final activeMode = _inputProvider.featureMode;
       final bool enableThinkingMode =
           activeMode == ChatInputMode.featureReasoning;
       String textForApi = text;
@@ -428,8 +438,6 @@ class SendService {
       langCode = Localizations.localeOf(context).languageCode;
       // Read before the await below; the context must not be touched across it.
       final creditsManager = context.read<CreditsManager>();
-      final hasInternet = await InternetConnection().hasInternetAccess;
-
       var originalUiModelId =
           overrideModelId ??
           (sessionProvider.isDynamicChat
@@ -466,6 +474,20 @@ class SendService {
         langCode: langCode,
         modelService: _modelService,
       );
+      // Only local variants and optional remote title generation need
+      // a reachability hint. Cloud chat uses the gateway's actual response.
+      final hasInternet = selectedModelIsServerSide ||
+          await InternetConnection().hasInternetAccess;
+      if (_conversationProvider.conversationID != startingConversation ||
+          !context.mounted ||
+          (retryUserMessage != null &&
+              !_conversationProvider.messages.contains(retryUserMessage))) {
+        return false;
+      }
+      if (startingConversation != null &&
+          _activeSendConversations.contains(startingConversation)) {
+        return false;
+      }
       if (lowCreditsForcesDynamicChat(
         canChooseModel: creditsManager.canChooseModel,
         selectedModelIsServerSide: selectedModelIsServerSide,
@@ -635,13 +657,12 @@ class SendService {
         selectedModelForSnapshot,
       );
 
-      if (isServerSide && !hasInternet) {
-        throw ApiException(localizations.checkYourInternet);
-      }
-
+      // Reachability probes can fail while Fulcrum is available. Use the
+      // actual request to distinguish HTTP errors from a lost connection.
       // Optimistic UI Message
       final userMessage = Message(
         text: displayText,
+        inputMode: activeMode.name,
         isUserMessage: true,
         attachmentPaths: currentAttachmentPaths,
         isAttachmentUploading: currentAttachmentPaths.isNotEmpty,
@@ -760,18 +781,14 @@ class SendService {
       }
       targetAiMessageIndex = aiMessageIndex;
 
-      // Guard: prevent duplicate sends for the same conversation.
-      if (targetConvId != null &&
-          _activeSendConversations.contains(targetConvId)) {
-        debugPrint("SendService: Already sending for $targetConvId. Ignored.");
-        return false;
-      }
       if (targetConvId != null) _activeSendConversations.add(targetConvId);
       if (targetConvId != null && isServerSide) {
         _backgroundTaskService.markActive(targetConvId);
       }
 
-      _inputProvider.clearAttachments();
+      if (retryUserMessage == null && !isRegenerate) {
+        _inputProvider.clearAttachments();
+      }
 
       // 🚀 ASYNC AI MEMORY EXTRACTION
       if (isServerSide &&
@@ -987,10 +1004,29 @@ class SendService {
                   ? _conversationProvider.messages[aiMessageIndex].text
                   : null,
               hardenUserTurn: firewallVerdict.needsHardening,
+              assistantOnly: flowParticipantTurn,
             );
             success = true;
           } catch (e) {
+            if (e is UserCancelledException) rethrow;
+            if (e is ApiException &&
+                (!canRetryChatFailure(e.code) ||
+                    e.code == 'IMAGE_EDIT_FAILED' ||
+                    e.code == 'MEDIA_GENERATION_FAILED' ||
+                    e.code == 'MEDIA_GENERATION_UNAVAILABLE' ||
+                    e.code == 'PROVIDER_RATE_LIMITED' ||
+                    e.code == 'RATE_LIMIT_EXCEEDED' ||
+                    e.code == 'RATE_LIMITED' ||
+                    e.code == 'CONNECTION_ERROR' ||
+                    (currentAttachmentPaths.isNotEmpty &&
+                        (e.statusCode != null || e.code == 'FAL_OFFLINE')) ||
+                    e.code == 'MODERATION_UNAVAILABLE')) {
+              rethrow;
+            }
             if (e is ApiException && e.code == 'EMPTY_RESPONSE') {
+              if (generationTarget != null || currentAttachmentPaths.isNotEmpty) {
+                rethrow;
+              }
               if (attempt >= 3) {
                 if (!hasTriedDynamicServerFallback &&
                     _shouldFallbackServerErrorToDynamic(e, apiModelIdForSend)) {
@@ -1287,6 +1323,11 @@ class SendService {
           isRegenerate,
           regenerateAiIndex,
           localizations,
+          failedUserText: displayText,
+          failedAttachmentPaths: currentAttachmentPaths,
+          failedMode: activeMode.name,
+          failedModel: overrideModelId ?? (sessionProvider.isDynamicChat
+              ? 'cortex/auto' : sessionProvider.modelId),
           generationTarget: generationTarget,
           langCode: langCode,
         );
@@ -1373,6 +1414,7 @@ class SendService {
     String? continuationPartial,
     String? flowParticipant,
     bool hardenUserTurn = false,
+    bool assistantOnly = false,
   }) async {
     // [VoiceLoop] boundary evidence (debug-only): the chat request left the
     // client for the model.
@@ -1399,7 +1441,7 @@ class SendService {
           // resumes the answer it gave to it). The partial answer itself is
           // appended manually below — it is marked `isThinking` for the UI and
           // therefore excluded from the provider history.
-          includeLastUser: !isContinue,
+          includeLastUser: isContinue || assistantOnly,
           includePastConversationRecall: !isContinue,
           targetModelId: modelId,
           langCode: langCode,
@@ -1451,7 +1493,10 @@ class SendService {
     }
     for (var path in attachments) {
       final block = await Utils.processAttachment(path);
-      if (block == null) continue;
+      if (block == null) {
+        throw ApiException(localizations.spaceUnavailable,
+            code: 'ATTACHMENT_UNAVAILABLE');
+      }
       // FIREWALL: inlined text files are untrusted as well.
       if (block["type"] == "text" &&
           block["text"] is String &&
@@ -2171,6 +2216,8 @@ class SendService {
     int? regenerateAiIndex,
     AppLocalizations localizations, {
     String? failedUserText,
+    String? failedMode,
+    String? failedModel,
     List<String>? failedAttachmentPaths,
     String? generationTarget,
     String? langCode,
@@ -2178,6 +2225,7 @@ class SendService {
     String errorMessage = error is ApiException
         ? error.message
         : localizations.anErrorOccurred;
+    final errorCode = error is ApiException ? error.code : null;
     final bool isContentFlagError =
         error is ApiException &&
         error.message == localizations.errorPromptFlagged;
@@ -2220,10 +2268,13 @@ class SendService {
         regenerateAiIndex,
         errorMessage,
         isContentFlagError,
+        errorCode: isContentFlagError ? 'CONTENT_FLAGGED' : errorCode,
       );
     } else {
       final userMessagePlaceholder = Message(
         text: failedUserText ?? "",
+        inputMode: failedMode,
+        model: failedModel,
         isUserMessage: true,
         attachmentPaths:
             failedAttachmentPaths ??
@@ -2235,6 +2286,7 @@ class SendService {
         userMessagePlaceholder,
         errorMessage,
         isContentFlagError,
+        errorCode: isContentFlagError ? 'CONTENT_FLAGGED' : errorCode,
       );
     }
   }
@@ -2471,23 +2523,9 @@ class SendService {
     final code = error.code?.toUpperCase();
     if (code == null || code.isEmpty) return true;
 
-    const userFacingCodes = <String>{
-      'NO_USER',
-      'CONTENT_FLAGGED',
-      'MODERATION_UNAVAILABLE',
-      'PREMIUM_TRIAL_EXHAUSTED',
-      'PREDIT_EXHAUSTED',
-      'DREDIT_EXHAUSTED',
-      'INSUFFICIENT_USER_CREDITS',
-      'LIMIT_IMAGE_INSUFFICIENT',
-      'LIMIT_VIDEO_INSUFFICIENT',
-      'LIMIT_AUDIO_INSUFFICIENT',
-      'LIMIT_MEDIA_INSUFFICIENT',
-      'VIDEO_ULTRA_ONLY',
-      'PROMPT_FIREWALL_BLOCKED',
-    };
-
-    if (userFacingCodes.contains(code)) return false;
+    if (!canRetryChatFailure(code) || code == 'MODERATION_UNAVAILABLE') {
+      return false;
+    }
 
     // Provider-side/runtime failures should not leak as raw model failures.
     // Give Cortex dynamic chat one clean chance; if that also fails, the
@@ -2730,6 +2768,7 @@ class SendService {
       final errorMessage = Message(
         id: existingMsg?.id,
         text: errorText,
+        errorCode: error is ApiException ? error.code : null,
         isUserMessage: false,
         isThinking: false,
         isError: true,
@@ -2766,28 +2805,6 @@ class SendService {
     localizations: localizations,
   );
 }
-
-/// Typed server codes that mean a credit refusal. Mirrors the provider-limit
-/// set in `chat/services/api.dart` — that file decides that a failure *is* a
-/// credit refusal; this set decides how the refusal is worded. The two must
-/// stay in step.
-const Set<String> _creditRefusalCodes = {
-  'INSUFFICIENT_USER_CREDITS',
-  'PREDIT_EXHAUSTED',
-  'DREDIT_EXHAUSTED',
-  'PREMIUM_TRIAL_EXHAUSTED',
-  'DYNAMIC_CREDITS_EXHAUSTED',
-  'LIMIT_IMAGE_INSUFFICIENT',
-  'LIMIT_VIDEO_INSUFFICIENT',
-  'LIMIT_AUDIO_INSUFFICIENT',
-  'LIMIT_MEDIA_INSUFFICIENT',
-  'INSUFFICIENT_CREDITS',
-  'INSUFFICIENT_BALANCE',
-  'CREDITS_EXHAUSTED',
-  'CREDIT_EXHAUSTED',
-  'QUOTA_EXCEEDED',
-  'PAYMENT_REQUIRED',
-};
 
 /// Whether the unified credit engine forces this send onto Dynamic Chat.
 ///
@@ -2857,7 +2874,7 @@ String? creditRefusalRecoveryMessage({
   required AppLocalizations localizations,
 }) {
   final normalizedCode = code?.toUpperCase();
-  if (normalizedCode == null || !_creditRefusalCodes.contains(normalizedCode)) {
+  if (normalizedCode == null || !chatCreditCodes.contains(normalizedCode)) {
     return null;
   }
 

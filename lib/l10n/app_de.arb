@@ -1,4 +1,8 @@
 {
+  "chatImageEditFailed": "Das Bild konnte nicht bearbeitet werden.",
+  "chatMediaFailed": "Medien konnten nicht erstellt werden.",
+  "chatServiceBusy": "Der Dienst ist ausgelastet. Versuche es gleich noch einmal.",
+  "chatAttachmentsTooLarge": "Anhänge sind zu groß. Wähle kleinere Dateien.",
   "prefGeneral": "Allgemein",
   "prefOther": "Weitere",
   "prefGuest": "Nicht angemeldet",

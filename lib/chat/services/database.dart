@@ -12,7 +12,7 @@ class DbHelper {
 
   Database? _db;
   Future<Database>? _openingDb;
-  static const int _latestVersion = 14; // Define the latest version here
+  static const int _latestVersion = 15; // Define the latest version here
 
   Future<Database> get db async {
     if (_db != null) return _db!;
@@ -78,6 +78,9 @@ class DbHelper {
         webSearchSources  TEXT,
         toolSteps         TEXT,
         isIncomplete      INTEGER DEFAULT 0,
+        isError           INTEGER DEFAULT 0,
+        errorCode         TEXT,
+        inputMode         TEXT,
         flowParticipant   TEXT
       );
     ''');
@@ -262,6 +265,11 @@ class DbHelper {
             CREATE INDEX IF NOT EXISTS idx_conversations_owner
             ON conversations(ownerUid);
           ''');
+          break;
+        case 15:
+          batch.execute('ALTER TABLE messages ADD COLUMN isError INTEGER DEFAULT 0;');
+          batch.execute('ALTER TABLE messages ADD COLUMN errorCode TEXT;');
+          batch.execute('ALTER TABLE messages ADD COLUMN inputMode TEXT;');
           break;
       }
     }

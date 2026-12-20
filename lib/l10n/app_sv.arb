@@ -1,4 +1,8 @@
 {
+  "chatImageEditFailed": "Det gick inte att redigera bilden.",
+  "chatMediaFailed": "Det gick inte att skapa medieinnehållet.",
+  "chatServiceBusy": "Tjänsten är upptagen. Försök igen om en stund.",
+  "chatAttachmentsTooLarge": "Bilagorna är för stora. Välj mindre filer.",
   "benefitMoreVoiceChat": "Mer röstchatt",
   "@@locale": "sv",
   "systemTimeInfo": "Aktuellt datum och tid: {formattedTime}.",

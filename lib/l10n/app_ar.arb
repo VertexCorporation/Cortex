@@ -1,4 +1,8 @@
 {
+  "chatImageEditFailed": "تعذّر تعديل الصورة.",
+  "chatMediaFailed": "تعذّر إنشاء الوسائط.",
+  "chatServiceBusy": "الخدمة مشغولة. حاول مجددًا بعد قليل.",
+  "chatAttachmentsTooLarge": "المرفقات كبيرة جدًا. اختر ملفات أصغر.",
   "benefitMoreVoiceChat": "المزيد من الدردشة الصوتية",
   "@@locale": "ar",
   "accessSettingsDescription": "احصل على المساعدة، واسترداد الرموز، ومشاركة Cortex، واطلع على سياساتنا.",

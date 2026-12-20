@@ -1,4 +1,8 @@
 {
+  "chatImageEditFailed": "Şəkli redaktə etmək olmadı.",
+  "chatMediaFailed": "Media yaradıla bilmədi.",
+  "chatServiceBusy": "Xidmət hazırda məşğuldur. Bir az sonra yenidən cəhd et.",
+  "chatAttachmentsTooLarge": "Əlavələr çox böyükdür. Daha kiçik fayllar seç.",
   "benefitMoreVoiceChat": "Daha çox səsli söhbət",
   "archive": "Arxivlə",
   "conversationName": "Söhbət Adı",

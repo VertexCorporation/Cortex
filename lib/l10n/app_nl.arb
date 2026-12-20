@@ -1,4 +1,8 @@
 {
+  "chatImageEditFailed": "De afbeelding kon niet worden bewerkt.",
+  "chatMediaFailed": "De media konden niet worden gemaakt.",
+  "chatServiceBusy": "De dienst is druk. Probeer het straks opnieuw.",
+  "chatAttachmentsTooLarge": "De bijlagen zijn te groot. Kies kleinere bestanden.",
   "benefitMoreVoiceChat": "Meer spraakchats",
   "@@locale": "nl",
   "accessSettingsDescription": "Krijg toegang tot help, wissel codes in, deel Cortex, en bekijk ons beleid.",

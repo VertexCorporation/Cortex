@@ -1,4 +1,8 @@
 {
+  "chatImageEditFailed": "इमेज एडिट नहीं हो सकी।",
+  "chatMediaFailed": "मीडिया नहीं बन सका।",
+  "chatServiceBusy": "सेवा व्यस्त है। थोड़ी देर में फिर कोशिश करें।",
+  "chatAttachmentsTooLarge": "अटैचमेंट बहुत बड़े हैं। छोटी फ़ाइलें चुनें।",
   "benefitMoreVoiceChat": "ज़्यादा वॉइस चैट",
   "@@locale": "hi",
   "accessSettingsDescription": "सहायता तक पहुंचें, कोड रिडीम करें, Cortex साझा करें, और हमारी नीतियां देखें।",

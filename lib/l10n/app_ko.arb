@@ -1,4 +1,8 @@
 {
+  "chatImageEditFailed": "이미지를 편집하지 못했어요.",
+  "chatMediaFailed": "미디어를 생성하지 못했어요.",
+  "chatServiceBusy": "서비스가 혼잡합니다. 잠시 후 다시 시도하세요.",
+  "chatAttachmentsTooLarge": "첨부 파일이 너무 큽니다. 더 작은 파일을 선택하세요.",
   "benefitMoreVoiceChat": "더 많은 음성 채팅",
   "@@locale": "ko",
   "accessSettingsDescription": "도움말에 액세스하고, 코드를 사용하고, Cortex를 공유하고, 정책을 확인하세요.",

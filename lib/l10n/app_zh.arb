@@ -1,4 +1,8 @@
 {
+  "chatImageEditFailed": "无法编辑图片。",
+  "chatMediaFailed": "无法生成媒体内容。",
+  "chatServiceBusy": "服务繁忙，请稍后重试。",
+  "chatAttachmentsTooLarge": "附件过大，请选择较小的文件。",
   "benefitMoreVoiceChat": "更多语音聊天",
   "@@locale": "zh",
   "accessSettingsDescription": "获取帮助，兑换代码，分享 Cortex，以及查看我们的政策。",

@@ -1,4 +1,8 @@
 {
+  "chatImageEditFailed": "Görsel düzenlenemedi.",
+  "chatMediaFailed": "Medya oluşturulamadı.",
+  "chatServiceBusy": "Hizmet şu an meşgul. Biraz sonra tekrar dene.",
+  "chatAttachmentsTooLarge": "Ekler çok büyük. Daha küçük dosyalar seç.",
   "prefGeneral": "Genel",
   "prefOther": "Diğer",
   "prefGuest": "Oturum açılmadı",
@@ -335,7 +339,7 @@
   "@errorLoadingTitle": {
     "description": "Model verileri getirilemediğinde hata ekranı başlığı."
   },
-  "errorNetwork": "Bir ağ hatası oluştu. Lütfen bağlantınızı kontrol edip tekrar deneyin.",
+  "errorNetwork": "Sunucuya bağlanılamadı.",
   "responseTruncatedNotice": "Bu yanıt model tarafından kısa kesildi ve eksik olabilir.",
   "continueGenerating": "Üretmeye devam et",
   "@errorNetwork": {},
@@ -347,7 +351,7 @@
   "errorRateLimit": "Son zamanlarda çok fazla model oluşturdunuz, lütfen tekrar denemeden önce bir süre bekleyin.",
   "errorReachedLimit": "Limitinize ulaştınız, daha fazlasının kilidini açmak ve sohbete devam etmek için yükseltme yapın.",
   "@errorReachedLimit": {},
-  "errorServer": "Beklenmedik bir sunucu hatası oluştu. Lütfen daha sonra tekrar deneyin.",
+  "errorServer": "Sunucu yanıt veremedi. Biraz sonra tekrar dene.",
   "@errorServer": {},
   "errorUserNotAuthenticated": "Bu eylemi gerçekleştirmek için giriş yapmış olmalısınız.",
   "@errorUserNotAuthenticated": {},

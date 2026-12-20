@@ -67,6 +67,9 @@ class Message {
 
   /// Indicates that this message represents an error.
   final bool isError;
+  final String? errorCode;
+  // The original composer mode belongs to the user turn, not the live draft.
+  final String? inputMode;
 
   /// A UI-specific property for fade animations. Defaults to 1.0.
   final double opacity;
@@ -127,6 +130,8 @@ class Message {
     this.isReported = false,
     this.isThinking = false,
     this.isError = false,
+    this.errorCode,
+    this.inputMode,
     this.opacity = 1.0,
     this.isAttachmentUploading = false,
     this.parsedSpans,
@@ -154,6 +159,8 @@ class Message {
     required this.isReported,
     required this.isThinking,
     required this.isError,
+    required this.errorCode,
+    required this.inputMode,
     required this.opacity,
     required this.isAttachmentUploading,
     required this.parsedSpans,
@@ -198,6 +205,8 @@ class Message {
     bool? isReported,
     bool? isThinking,
     bool? isError,
+    String? errorCode,
+    String? inputMode,
     double? opacity,
     bool? isAttachmentUploading,
     List<InlineSpan>? parsedSpans,
@@ -229,6 +238,8 @@ class Message {
       isReported: isReported ?? this.isReported,
       isThinking: isThinking ?? this.isThinking,
       isError: isError ?? this.isError,
+      errorCode: isError == false ? null : errorCode ?? this.errorCode,
+      inputMode: inputMode ?? this.inputMode,
       opacity: opacity ?? this.opacity,
       isAttachmentUploading:
           isAttachmentUploading ?? this.isAttachmentUploading,
@@ -261,6 +272,8 @@ class Message {
       isReported: isReported,
       isThinking: isThinking,
       isError: isError,
+      errorCode: errorCode,
+      inputMode: inputMode,
       opacity: opacity,
       isAttachmentUploading: isAttachmentUploading,
       parsedSpans: parsedSpans,
@@ -338,6 +351,8 @@ class Message {
       isReported: (map['isReported'] as int? ?? 0) == 1,
       isThinking: (map['isThinking'] as int? ?? 0) == 1,
       isError: (map['isError'] as int? ?? 0) == 1,
+      errorCode: map['errorCode'] as String?,
+      inputMode: map['inputMode'] as String?,
       opacity: 1.0,
       isAttachmentUploading: false,
       parsedSpans: null,
@@ -386,6 +401,8 @@ class Message {
       'isReported': isReported ? 1 : 0,
       'isThinking': isThinking ? 1 : 0,
       'isError': isError ? 1 : 0,
+      'errorCode': errorCode,
+      'inputMode': inputMode,
       'opacity': opacity,
       'isAttachmentUploading': isAttachmentUploading ? 1 : 0,
       'isVisible': isVisible ? 1 : 0,

@@ -1,4 +1,8 @@
 {
+  "chatImageEditFailed": "画像を編集できませんでした。",
+  "chatMediaFailed": "メディアを生成できませんでした。",
+  "chatServiceBusy": "サービスが混み合っています。しばらくしてからもう一度お試しください。",
+  "chatAttachmentsTooLarge": "添付ファイルが大きすぎます。小さいファイルを選んでください。",
   "benefitMoreVoiceChat": "音声チャットの利用枠を拡大",
   "@@locale": "ja",
   "accessSettingsDescription": "ヘルプへのアクセス、コードの引き換え、Cortexの共有、および当社のポリシーの表示。",
