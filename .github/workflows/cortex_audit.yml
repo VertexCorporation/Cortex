@@ -1,0 +1,120 @@
+name: Check signed Android bundle without distribution
+
+on:
+  push:
+    branches: ['test/signed-picker-check']
+  workflow_dispatch:
+    inputs:
+      ios_only:
+        description: Build iOS / TestFlight only; skip Android (takes precedence if both are selected)
+        required: false
+        type: boolean
+        default: false
+      android_only:
+        description: Build Android artifacts only; skip the iOS/TestFlight job
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  build-android:
+    if: ${{ !inputs.ios_only }}
+    name: Verify Android AAB
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - name: Checkout Code (including llama.cpp)
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Setup Java 21 (matches Gradle toolchains)
+        uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: '21'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.47.2'
+          cache: true
+
+      - name: Prepare diagnostic directory
+        run: mkdir -p build-logs
+
+      - name: Flutter SDK information
+        shell: bash
+        run: |
+          set -o pipefail
+          flutter --version 2>&1 | tee build-logs/android-flutter-version.log
+          java -version 2>&1 | tee build-logs/android-java-version.log
+
+      - name: Install dependencies and generate localizations
+        shell: bash
+        run: |
+          set -o pipefail
+          flutter pub get --enforce-lockfile 2>&1 | tee build-logs/android-pub-get.log
+          flutter gen-l10n 2>&1 | tee build-logs/android-gen-l10n.log
+
+      - name: Generate adaptive icons from the checked-in Cortex artwork
+        run: dart run flutter_launcher_icons
+
+      - name: Verify native llama.cpp source is checked out
+        shell: bash
+        run: |
+          test -f vendor/llama.cpp/CMakeLists.txt || { echo 'ERROR: vendor/llama.cpp missing. Check submodule checkout.'; exit 1; }
+          test -f android/llama/src/main/cpp/CMakeLists.txt || { echo 'ERROR: Android llama CMakeLists.txt missing.'; exit 1; }
+
+      - name: Configure Android signing or select debug build
+        id: signing
+        shell: bash
+        env:
+          CORTEX_JKS_BASE64: ${{ secrets.CORTEX_JKS }}
+          JKS_PASSWORD: ${{ secrets.JKS_PASSWORD }}
+        run: bash scripts/ci/configure_android_signing.sh
+
+      - name: Check startup, storage and shared gateway regressions
+        run: flutter test test/startup_test.dart test/crypto_helper_test.dart test/conversation_title_uniqueness_test.dart test/fulcrum_http_test.dart
+
+      - name: Prefer the Google Cloud Maven Central mirror on shared runners
+        run: |
+          mkdir -p "$HOME/.gradle/init.d"
+          cat > "$HOME/.gradle/init.d/cortex-mirror.gradle" <<'GRADLE'
+          def centralMirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+          // Include Flutter's Gradle plugin build, which resolves Kotlin separately.
+          beforeSettings { settings ->
+              settings.pluginManagement.repositories.maven { url = centralMirror }
+              settings.dependencyResolutionManagement.repositories.maven { url = centralMirror }
+          }
+          settingsEvaluated { settings ->
+              settings.pluginManagement.repositories.gradlePluginPortal()
+          }
+          beforeProject { project ->
+              project.buildscript.repositories.maven { url = centralMirror }
+              // Flutter forbids adding repositories to its included project.
+              project.repositories.withType(org.gradle.api.artifacts.repositories.MavenArtifactRepository).all { repo ->
+                  if (repo.url.host == 'repo.maven.apache.org') repo.setUrl(centralMirror)
+              }
+          }
+          GRADLE
+
+      - name: Confirm resolved picker before building
+        run: |
+          test "${{ steps.signing.outputs.release_ready }}" = true
+          flutter pub deps --json > /tmp/resolved.json
+          jq -er '.packages[] | select(.name=="file_picker") | .version=="11.0.3"' /tmp/resolved.json
+          git diff --exit-code pubspec.lock
+      - name: Build and verify signed Android test bundle only
+        run: |
+          flutter build appbundle --release --no-pub
+          bundle=build/app/outputs/bundle/release/app-release.aab
+          jarsigner -verify "$bundle"
+          unzip -p "$bundle" base/assets/flutter_assets/NOTICES.Z | gzip -dc > /tmp/notices
+          grep -m1 file_picker /tmp/notices
+          sha256sum "$bundle"
+          git diff --exit-code pubspec.lock
