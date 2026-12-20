@@ -1,3 +1,4 @@
+import 'package:cortex/plugins/client.dart';
 // lib/chat/parts/bottom.dart
 
 import 'dart:async';
@@ -382,6 +383,9 @@ class _ChatInputPanelState extends State<ChatInputPanel>
       context: context,
       localizations: localizations,
       messageText: messageText,
+      selectedPlugins: inputProvider.pluginDraft.snapshot(
+        PluginClient.signedIn ?? '', messageText,
+      ),
     );
 
     // UI Cleanup AFTER initiating send
