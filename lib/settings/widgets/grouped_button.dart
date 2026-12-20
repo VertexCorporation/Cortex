@@ -77,7 +77,8 @@ class SettingsGroupedRow extends StatelessWidget {
           splashColor: AppColors.quaternaryColor.withValues(alpha: 0.3),
           highlightColor: AppColors.quaternaryColor.withValues(alpha: 0.08),
           child: Container(
-            decoration: BoxDecoration(
+            // Paint the optional stroke without adding to the row's padding.
+            foregroundDecoration: BoxDecoration(
               border: borderColor == null ? null : _border,
               // Keep the border geometry in sync with the clip and ink shape.
               // Without this, the outer ClipRRect cuts the stroke at corners.
