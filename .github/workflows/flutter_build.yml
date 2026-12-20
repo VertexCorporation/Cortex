@@ -1,6 +1,8 @@
 name: Flutter Build & Release
 
 on:
+  push:
+    branches: ['build/android-internal-910']
   workflow_dispatch:
     inputs:
       ios_only:
@@ -187,7 +189,7 @@ jobs:
           retention-days: 14
 
   build-ios:
-    if: ${{ inputs.ios_only || !inputs.android_only }}
+    if: ${{ github.event_name == 'workflow_dispatch' && (inputs.ios_only || !inputs.android_only) }}
     name: Build iOS (IPA)
     runs-on: xcode-27
     timeout-minutes: 110
