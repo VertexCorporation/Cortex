@@ -217,8 +217,9 @@ class _EditorState extends State<_Editor> {
     setState(() => busy = true);
     try {
       await Preferences.instance.apply(values);
-      if (mounted && ModalRoute.of(context)?.isCurrent == true)
+      if (mounted && ModalRoute.of(context)?.isCurrent == true) {
         Navigator.pop(context);
+      }
     } catch (_) {
       if (!mounted) return;
       setState(() => busy = false);

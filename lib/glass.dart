@@ -12,6 +12,13 @@ abstract final class CortexGlass {
         AppColors.currentTheme == 'light' ? Colors.white : AppColors.background,
       ).withValues(alpha: 0.72);
   static Color get line => ink.withValues(alpha: Pref.contrast.enabled ? .46 : .12);
+  static Color get dialog => Color.alphaBlend(fill, AppColors.background)
+      .withValues(alpha: Pref.contrast.enabled ? 1 : .94);
+  static RoundedRectangleBorder get shape => RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(26), side: BorderSide(color: line));
+  static BoxDecoration get decoration => BoxDecoration(
+      color: dialog, borderRadius: BorderRadius.circular(26),
+      border: Border.all(color: line));
   static ImageFilter get blur => ImageFilter.blur(sigmaX: 16, sigmaY: 16);
 }
 

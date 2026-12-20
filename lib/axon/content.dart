@@ -1,3 +1,4 @@
+import 'package:cortex/sheet.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/glass.dart';
 import 'package:cortex/space/view.dart';
@@ -91,10 +92,10 @@ class AxonContent extends StatelessWidget {
         : FirebaseAuth.instance.currentUser?.photoURL;
 
     void showComingSoon() {
-      showDialog<void>(
+      showCortexDialog<void>(
         context: context,
         builder: (dialogContext) => AlertDialog(
-          backgroundColor: surface,
+          shape: CortexGlass.shape, backgroundColor: CortexGlass.dialog,
           surfaceTintColor: Colors.transparent,
           title: Text(tr ? 'Yakında' : 'Coming soon',
               style: TextStyle(color: ink, fontSize: 18)),
@@ -567,12 +568,11 @@ class AxonContent extends StatelessWidget {
                                 ? null
                                 : () {
                                     CortexHaptics.heavyImpact();
-                                    showDialog(
+                                    showCortexDialog(
                                       context: context,
                                       builder: (BuildContext dialogContext) {
                                         return AlertDialog(
-                                          backgroundColor:
-                                              AppColors.secondaryColor,
+          shape: CortexGlass.shape, backgroundColor: CortexGlass.dialog,
                                           title: Text(
                                             localizations.localeName == 'tr'
                                                 ? 'Seçilenleri Sil?'

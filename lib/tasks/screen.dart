@@ -1,3 +1,5 @@
+import 'package:cortex/glass.dart';
+import 'package:cortex/sheet.dart';
 import 'package:cortex/notifications/extrovert/service.dart';
 import 'package:cortex/tasks/service.dart';
 import 'package:cortex/tasks/task.dart';
@@ -43,23 +45,20 @@ class _TasksScreenState extends State<TasksScreen> {
     final l10n = AppLocalizations.of(context)!;
     final controller = TextEditingController();
     DateTime? reminder;
-    final title = await showDialog<String>(
+    final title = await showCortexDialog<String>(
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, refresh) {
           final textColor = AppColors.primaryColor.inverted;
           final accent = AppColors.senaryColor;
           return Dialog(
-            backgroundColor: AppColors.secondaryColor,
+            backgroundColor: CortexGlass.dialog,
             elevation: 0,
             insetPadding: const EdgeInsets.symmetric(
               horizontal: 24,
               vertical: 20,
             ),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(CortexDesign.cardRadius),
-              side: BorderSide(color: AppColors.border.withValues(alpha: 0.7)),
-            ),
+            shape: CortexGlass.shape,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 440),
               child: Padding(

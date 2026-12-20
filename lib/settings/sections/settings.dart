@@ -7,6 +7,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 
 import 'package:url_launcher/url_launcher.dart';
+
 import '../../app.dart';
 import '../../sheet.dart';
 import '../widgets/panel.dart';
@@ -18,6 +19,7 @@ import '../../webview.dart';
 import '../providers/general.dart';
 import '../widgets/grouped_button.dart';
 import '../providers/actions.dart';
+
 import 'package:cortex/invite.dart';
 import 'package:cortex/meet.dart';
 
@@ -42,7 +44,9 @@ class _SettingsSectionState extends State<SettingsSection>
   void initState() {
     super.initState();
     _redeemCodeShakeController = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 500));
+      vsync: this,
+      duration: const Duration(milliseconds: 500),
+    );
   }
 
   @override
@@ -55,48 +59,74 @@ class _SettingsSectionState extends State<SettingsSection>
   Future<void> _launchURL(BuildContext context, String url) async {
     final notificationService = context.read<IntrovertNotificationService>();
     final appLocalizations = AppLocalizations.of(context)!;
-    if (!await launchUrl(Uri.parse(url),
-        mode: LaunchMode.externalApplication)) {
+    if (!await launchUrl(
+      Uri.parse(url),
+      mode: LaunchMode.externalApplication,
+    )) {
       notificationService.showNotification(
-          message: appLocalizations.anErrorOccurred,
-          type: NotificationType.error);
+        message: appLocalizations.anErrorOccurred,
+        type: NotificationType.error,
+      );
     }
   }
 
   /// Displays the "Redeem Code" dialog, driven by `SettingsActionProvider`.
   Future<void> _showRedeemCodeDialog(BuildContext context) async {
-    final actions=context.read<SettingsActionProvider>();
-    final general=context.read<SettingsGeneralProvider>();
-    final l=AppLocalizations.of(context)!;
-    String value='';
+    final actions = context.read<SettingsActionProvider>();
+    final general = context.read<SettingsGeneralProvider>();
+    final l = AppLocalizations.of(context)!;
+    String value = '';
     String? error;
-    await showPreferencePanel<void>(context,l.creatorTag,(_)=>StatefulBuilder(
-      builder:(ctx,refresh){
-        final busy=ctx.watch<SettingsActionProvider>().isRedeemingCode;
-        return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-          Text(l.enterYourTag),
-          const SizedBox(height:14),
-          ShakeWidget(controller:_redeemCodeShakeController,
-            child:TextField(enabled:!busy,onChanged:(v)=>value=v.trim(),
-              decoration:InputDecoration(labelText:l.support,errorText:error))),
-          PanelButton(l.support,busy?null:()async{
-            if(value.isEmpty){
-              refresh(()=>error=l.tagCannotBeEmpty);
-              _redeemCodeShakeController.forward(from:0);
-              return;
-            }
-            try{
-              await actions.redeemCode(ctx,value);
-              await general.refreshData();
-              if(ctx.mounted && ModalRoute.of(ctx)?.isCurrent==true)Navigator.pop(ctx);
-            }catch(e){
-              if(!ctx.mounted)return;
-              refresh(()=>error=e.toString());
-              _redeemCodeShakeController.forward(from:0);
-            }
-          }),
-        ]);
-      }));
+    await showPreferencePanel<void>(
+      context,
+      l.creatorTag,
+      (_) => StatefulBuilder(
+        builder: (ctx, refresh) {
+          final busy = ctx.watch<SettingsActionProvider>().isRedeemingCode;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(l.enterYourTag),
+              const SizedBox(height: 14),
+              ShakeWidget(
+                controller: _redeemCodeShakeController,
+                child: TextField(
+                  enabled: !busy,
+                  onChanged: (v) => value = v.trim(),
+                  decoration: InputDecoration(
+                    labelText: l.support,
+                    errorText: error,
+                  ),
+                ),
+              ),
+              PanelButton(
+                l.support,
+                busy
+                    ? null
+                    : () async {
+                        if (value.isEmpty) {
+                          refresh(() => error = l.tagCannotBeEmpty);
+                          _redeemCodeShakeController.forward(from: 0);
+                          return;
+                        }
+                        try {
+                          await actions.redeemCode(ctx, value);
+                          await general.refreshData();
+                          if (ctx.mounted &&
+                              ModalRoute.of(ctx)?.isCurrent == true)
+                            Navigator.pop(ctx);
+                        } catch (e) {
+                          if (!ctx.mounted) return;
+                          refresh(() => error = e.toString());
+                          _redeemCodeShakeController.forward(from: 0);
+                        }
+                      },
+              ),
+            ],
+          );
+        },
+      ),
+    );
   }
 
   void _showWebView(BuildContext context, String title, String url) {
@@ -104,11 +134,13 @@ class _SettingsSectionState extends State<SettingsSection>
   }
 
   /// Builds a styled button for a setting item.
-  Widget _buildSettingsButton(BuildContext context,
-      {required String text,
-      required Widget icon,
-      required VoidCallback onPressed,
-      required SettingsRowPosition position}) {
+  Widget _buildSettingsButton(
+    BuildContext context, {
+    required String text,
+    required Widget icon,
+    required VoidCallback onPressed,
+    required SettingsRowPosition position,
+  }) {
     final screenWidth = MediaQuery.of(context).size.width;
     final scale = (screenWidth / 375).clamp(0.85, 1.25);
     return SettingsGroupedRow(
@@ -123,14 +155,20 @@ class _SettingsSectionState extends State<SettingsSection>
           icon,
           SizedBox(width: screenWidth * 0.04),
           Expanded(
-              child: Text(text,
-                  style: TextStyle(
-                      color: AppColors.primaryColor.inverted,
-                      fontSize: screenWidth * 0.04,
-                      fontWeight: FontWeight.w500))),
-          Icon(Icons.arrow_forward_ios,
-              color: AppColors.primaryColor.inverted,
-              size: CortexDesign.iconSize(screenWidth, tier: 1)),
+            child: Text(
+              text,
+              style: TextStyle(
+                color: AppColors.primaryColor.inverted,
+                fontSize: screenWidth * 0.04,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+          Icon(
+            Icons.arrow_forward_ios,
+            color: AppColors.primaryColor.inverted,
+            size: CortexDesign.iconSize(screenWidth, tier: 1),
+          ),
         ],
       ),
     );
@@ -145,12 +183,12 @@ class _SettingsSectionState extends State<SettingsSection>
       {
         'key': 'help',
         'icon': Icons.help,
-        'action': () => _launchURL(context, "https://discord.gg/sK53fypPBZ")
+        'action': () => _launchURL(context, "https://discord.gg/sK53fypPBZ"),
       },
       {
         'key': 'shareApp',
         'icon': 'assets/icons/world.svg',
-        'action': () => InviteService().createAndShareReferralLink(context)
+        'action': () => InviteService().createAndShareReferralLink(context),
       },
       {
         'key': 'ourStory',
@@ -167,36 +205,47 @@ class _SettingsSectionState extends State<SettingsSection>
               },
             ),
           );
-        }
+        },
       },
       {
         'key': 'rateUs',
         'icon': 'assets/icons/on/star.svg',
-        'action': () => _launchURL(context,
-            "https://play.google.com/store/apps/details?id=com.vertex.cortex")
+        'action': () => _launchURL(
+          context,
+          "https://play.google.com/store/apps/details?id=com.vertex.cortex",
+        ),
       },
       {
         'key': 'redeemCode',
         'icon': Icons.redeem,
-        'action': () => _showRedeemCodeDialog(context)
+        'action': () => _showRedeemCodeDialog(context),
       },
       {
         'key': 'termsOfService',
         'icon': Icons.article,
-        'action': () => _showWebView(context, appLocalizations.termsOfService,
-            "https://vertexishere.com/cortex-terms-of-service")
+        'action': () => _showWebView(
+          context,
+          appLocalizations.termsOfService,
+          "https://vertexishere.com/cortex-terms-of-service",
+        ),
       },
       {
         'key': 'privacyPolicy',
         'icon': Icons.privacy_tip,
-        'action': () => _showWebView(context, appLocalizations.privacyPolicy,
-            "https://vertexishere.com/cortex-privacy-policy")
+        'action': () => _showWebView(
+          context,
+          appLocalizations.privacyPolicy,
+          "https://vertexishere.com/cortex-privacy-policy",
+        ),
       },
       {
         'key': 'copyrights',
         'icon': 'assets/icons/copyrights.svg',
-        'action': () => _showWebView(context, appLocalizations.copyrights,
-            "https://vertexishere.com/cortex-attributions")
+        'action': () => _showWebView(
+          context,
+          appLocalizations.copyrights,
+          "https://vertexishere.com/cortex-attributions",
+        ),
       },
     ];
 
@@ -234,8 +283,8 @@ class _SettingsSectionState extends State<SettingsSection>
             final position = index == 0
                 ? SettingsRowPosition.first
                 : index == settingsButtons.length - 1
-                    ? SettingsRowPosition.last
-                    : SettingsRowPosition.middle;
+                ? SettingsRowPosition.last
+                : SettingsRowPosition.middle;
 
             if (key == 'shareApp') {
               return SettingsGroupedRow(
@@ -261,16 +310,21 @@ class _SettingsSectionState extends State<SettingsSection>
             final iconData = item['icon'];
             Widget iconWidget;
             if (iconData is IconData) {
-              iconWidget = Icon(iconData,
-                  color: AppColors.primaryColor.inverted,
-                  size: CortexDesign.iconSize(screenWidth, tier: 2));
+              iconWidget = Icon(
+                iconData,
+                color: AppColors.primaryColor.inverted,
+                size: CortexDesign.iconSize(screenWidth, tier: 2),
+              );
             } else if (iconData is String && iconData.endsWith('.svg')) {
               iconWidget = SvgPicture.asset(
-                  height: CortexDesign.iconSize(screenWidth, tier: 2),
-                  iconData,
-                  width: CortexDesign.iconSize(screenWidth, tier: 2),
-                  colorFilter: ColorFilter.mode(
-                      AppColors.primaryColor.inverted, BlendMode.srcIn));
+                height: CortexDesign.iconSize(screenWidth, tier: 2),
+                iconData,
+                width: CortexDesign.iconSize(screenWidth, tier: 2),
+                colorFilter: ColorFilter.mode(
+                  AppColors.primaryColor.inverted,
+                  BlendMode.srcIn,
+                ),
+              );
             } else {
               iconWidget = const SizedBox.shrink();
             }
@@ -375,18 +429,16 @@ class _PremiumButtonState extends State<_PremiumButton>
             // 1. BASE CONTAINER
             Container(
               padding: EdgeInsets.symmetric(
-                  horizontal: widget.horizontalPadding ?? screenWidth * 0.04,
-                  vertical: screenWidth * 0.03),
+                horizontal: widget.horizontalPadding ?? screenWidth * 0.04,
+                vertical: screenWidth * 0.03,
+              ),
               decoration: BoxDecoration(
                 // Unified background color
                 color: AppColors.premium.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(widget.borderRadius),
                 // Unified border
                 border: widget.hasBorder
-                    ? Border.all(
-                        color: AppColors.premium,
-                        width: 1,
-                      )
+                    ? Border.all(color: AppColors.premium, width: 1)
                     : null,
               ),
               child: Row(
@@ -399,7 +451,9 @@ class _PremiumButtonState extends State<_PremiumButton>
                         widget.iconPath,
                         width: CortexDesign.icon,
                         colorFilter: ColorFilter.mode(
-                            AppColors.premium, BlendMode.srcIn),
+                          AppColors.premium,
+                          BlendMode.srcIn,
+                        ),
                       ),
                       SizedBox(width: screenWidth * 0.04),
                       Text(

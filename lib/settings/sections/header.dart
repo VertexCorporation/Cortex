@@ -84,7 +84,9 @@ class _ProfileHeaderSectionState extends State<ProfileHeaderSection>
     final generalProvider = Provider.of<SettingsGeneralProvider>(context);
 
     // Read the definitive subscription state directly from the provider's getter.
-    final bool newSubscribed = generalProvider.subscription.isPaid && !MediaQuery.disableAnimationsOf(context);
+    final bool newSubscribed =
+        generalProvider.subscription.isPaid &&
+        !MediaQuery.disableAnimationsOf(context);
 
     // Compare with the last known state to decide if the animation needs to change.
     if (newSubscribed != _lastKnownSubscribed) {

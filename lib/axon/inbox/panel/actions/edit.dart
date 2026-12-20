@@ -1,3 +1,5 @@
+import 'package:cortex/glass.dart';
+import 'package:cortex/sheet.dart';
 import 'package:cortex/settings/preferences.dart';
 // lib/axon/inbox/widgets/tiles/actions/edit.dart
 
@@ -45,7 +47,7 @@ Future<String?> showEditTitleDialog({
 
   // 2. Show the dialog with a polished transition.
   try {
-    await showGeneralDialog(
+    await showCortexDialog(
       context: context,
       barrierDismissible: true,
       barrierLabel: "EditConversationTitle",
@@ -78,11 +80,9 @@ Future<String?> showEditTitleDialog({
                     color: Colors.transparent,
                     child: Container(
                       width: isTablet ? 400 : screenWidth * 0.8,
-                      decoration: BoxDecoration(
-                          color: AppColors.secondaryColor,
-                          borderRadius: BorderRadius.circular(10)),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(10),
+                      decoration: CortexGlass.decoration,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(26),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [

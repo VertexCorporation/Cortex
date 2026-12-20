@@ -27,8 +27,10 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog>
     const shakeDuration = Duration(milliseconds: 500);
     _oldPassShake = AnimationController(vsync: this, duration: shakeDuration);
     _newPassShake = AnimationController(vsync: this, duration: shakeDuration);
-    _confirmPassShake =
-        AnimationController(vsync: this, duration: shakeDuration);
+    _confirmPassShake = AnimationController(
+      vsync: this,
+      duration: shakeDuration,
+    );
     _oldPassController = TextEditingController();
     _newPassController = TextEditingController();
     _confirmPassController = TextEditingController();
@@ -77,8 +79,11 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog>
     }
 
     try {
-      await actionProvider.changePassword(context,
-          oldPassword: oldPass, newPassword: newPass);
+      await actionProvider.changePassword(
+        context,
+        oldPassword: oldPass,
+        newPassword: newPass,
+      );
       if (mounted) {
         navigator.pop(); // Pop the dialog
         navigator.pop(); // Pop the SettingsScreen
@@ -93,19 +98,50 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog>
 
   @override
   Widget build(BuildContext context) {
-    final l=AppLocalizations.of(context)!;
-    final busy=context.watch<SettingsActionProvider>().isChangingPassword;
-    Widget password(TextEditingController controller,AnimationController shake,
-        String label,String? error) => Padding(padding:const EdgeInsets.only(top:10),
-          child: ShakeWidget(controller:shake,child:TextField(
-            controller:controller,obscureText:true,enabled:!busy,
-            autocorrect:false,enableSuggestions:false,
-            decoration:InputDecoration(labelText:label,errorText:error))));
-    return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-      password(_oldPassController,_oldPassShake,l.oldPassword,_oldPassError),
-      password(_newPassController,_newPassShake,l.newPassword,_newPassError),
-      password(_confirmPassController,_confirmPassShake,l.confirmPassword,_confirmPassError),
-      PanelButton(l.save,busy?null:_handleChangePassword),
-    ]);
+    final l = AppLocalizations.of(context)!;
+    final busy = context.watch<SettingsActionProvider>().isChangingPassword;
+    Widget password(
+      TextEditingController controller,
+      AnimationController shake,
+      String label,
+      String? error,
+    ) => Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: ShakeWidget(
+        controller: shake,
+        child: TextField(
+          controller: controller,
+          obscureText: true,
+          enabled: !busy,
+          autocorrect: false,
+          enableSuggestions: false,
+          decoration: InputDecoration(labelText: label, errorText: error),
+        ),
+      ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        password(
+          _oldPassController,
+          _oldPassShake,
+          l.oldPassword,
+          _oldPassError,
+        ),
+        password(
+          _newPassController,
+          _newPassShake,
+          l.newPassword,
+          _newPassError,
+        ),
+        password(
+          _confirmPassController,
+          _confirmPassShake,
+          l.confirmPassword,
+          _confirmPassError,
+        ),
+        PanelButton(l.save, busy ? null : _handleChangePassword),
+      ],
+    );
   }
 }

@@ -1,3 +1,5 @@
+import 'package:cortex/glass.dart';
+import 'package:cortex/sheet.dart';
 // lib/library/providers/catalog.dart
 
 import 'dart:async';
@@ -366,7 +368,7 @@ class ModelCatalogProvider extends ChangeNotifier {
     final screenWidth = MediaQuery.sizeOf(context).width;
     final screenHeight = MediaQuery.sizeOf(context).height;
 
-    final result = await showGeneralDialog<bool>(
+    final result = await showCortexDialog<bool>(
       context: context,
       barrierDismissible: true,
       barrierLabel: 'RemoveModelConfirmation',
@@ -377,12 +379,9 @@ class ModelCatalogProvider extends ChangeNotifier {
             color: Colors.transparent,
             child: Container(
               width: screenWidth * 0.8,
-              decoration: BoxDecoration(
-                color: AppColors.secondaryColor,
-                borderRadius: BorderRadius.circular(10),
-              ),
+              decoration: CortexGlass.decoration,
               child: ClipRRect(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(26),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [

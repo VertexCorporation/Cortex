@@ -1,3 +1,5 @@
+import 'package:cortex/glass.dart';
+import 'package:cortex/sheet.dart';
 import 'package:cortex/design.dart';
 // lib/rag/screens/document_library_screen.dart
 //
@@ -131,10 +133,10 @@ class _DocumentLibraryScreenViewState
 
   Future<void> _confirmDelete(RagDocument doc) async {
     final l10n = AppLocalizations.of(context)!;
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showCortexDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: AppColors.secondaryColor,
+          shape: CortexGlass.shape, backgroundColor: CortexGlass.dialog,
         title: Text(
           l10n.ragDeleteConfirm,
           style: TextStyle(color: AppColors.primaryColor.inverted),

@@ -167,8 +167,9 @@ class _TextEditorState extends State<_TextEditor> {
         final index = widget.original == null
             ? -1
             : entries.indexOf(widget.original!);
-        if (widget.original != null && index < 0)
+        if (widget.original != null && index < 0) {
           throw StateError('Memory changed');
+        }
         if (remove) {
           await memory.removeMemory(index);
         } else {
@@ -191,14 +192,16 @@ class _TextEditorState extends State<_TextEditor> {
           }
         }
       }
-      if (mounted && ModalRoute.of(context)?.isCurrent == true)
+      if (mounted && ModalRoute.of(context)?.isCurrent == true) {
         Navigator.pop(context);
+      }
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         setState(() {
           saving = false;
           error = l.anErrorOccurred;
         });
+      }
     }
   }
 

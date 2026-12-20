@@ -21,11 +21,13 @@ class _EditProfileDialogState extends State<_EditProfileDialog>
   void initState() {
     super.initState();
     _shakeController = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 500));
+      vsync: this,
+      duration: const Duration(milliseconds: 500),
+    );
     // Initialize the controller here, using context.read for one-time access.
-    final initialUsername = context
-            .read<SettingsGeneralProvider>()
-            .userData?['username'] as String? ??
+    final initialUsername =
+        context.read<SettingsGeneralProvider>().userData?['username']
+            as String? ??
         '';
     _nameController = TextEditingController(text: initialUsername);
   }
@@ -74,13 +76,25 @@ class _EditProfileDialogState extends State<_EditProfileDialog>
 
   @override
   Widget build(BuildContext context) {
-    final l=AppLocalizations.of(context)!;
-    final busy=context.watch<SettingsActionProvider>().isUpdatingUsername;
-    return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-      ShakeWidget(controller:_shakeController, child:TextField(
-        controller:_nameController,maxLength:20,enabled:!busy,
-        decoration:InputDecoration(labelText:l.username,errorText:_errorText))),
-      PanelButton(l.save,busy?null:_handleUpdate),
-    ]);
+    final l = AppLocalizations.of(context)!;
+    final busy = context.watch<SettingsActionProvider>().isUpdatingUsername;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ShakeWidget(
+          controller: _shakeController,
+          child: TextField(
+            controller: _nameController,
+            maxLength: 20,
+            enabled: !busy,
+            decoration: InputDecoration(
+              labelText: l.username,
+              errorText: _errorText,
+            ),
+          ),
+        ),
+        PanelButton(l.save, busy ? null : _handleUpdate),
+      ],
+    );
   }
 }

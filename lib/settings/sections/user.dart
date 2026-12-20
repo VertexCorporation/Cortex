@@ -4,7 +4,7 @@ import 'package:cortex/funds/funds.dart';
 import 'package:cortex/navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../app.dart';
+
 import '../../sheet.dart';
 import '../widgets/panel.dart';
 import '../../l10n/app_localizations.dart';
@@ -31,21 +31,45 @@ class UserSection extends StatelessWidget {
   Widget build(BuildContext context) {
     context.watch<ThemeProvider>();
     final l = AppLocalizations.of(context)!;
-    final password = context.select((AuthService auth) => auth.hasPasswordProvider());
-    return Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
-      const _MyPlanButton(),
-      const SizedBox(height:14),
-      SettingGroup([
-        SettingRow(l.editProfile,()=>showPreferencePanel<void>(
-            context,l.editProfile,(_)=>const _EditProfileDialog()),
-            icon:Icons.person_outline_rounded),
-        if(password)SettingRow(l.changePassword,()=>showPreferencePanel<void>(
-            context,l.changePassword,(_)=>const _ChangePasswordDialog()),
-            icon:Icons.lock_outline_rounded),
-        SettingRow(l.logout,()=>showPreferencePanel<void>(
-            context,l.logout,(_)=>const _LogoutDialog()),
-            icon:Icons.logout_rounded),
-      ]),
-    ]);
+    final password = context.select(
+      (AuthService auth) => auth.hasPasswordProvider(),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const _MyPlanButton(),
+        const SizedBox(height: 14),
+        SettingGroup([
+          SettingRow(
+            l.editProfile,
+            () => showPreferencePanel<void>(
+              context,
+              l.editProfile,
+              (_) => const _EditProfileDialog(),
+            ),
+            icon: Icons.person_outline_rounded,
+          ),
+          if (password)
+            SettingRow(
+              l.changePassword,
+              () => showPreferencePanel<void>(
+                context,
+                l.changePassword,
+                (_) => const _ChangePasswordDialog(),
+              ),
+              icon: Icons.lock_outline_rounded,
+            ),
+          SettingRow(
+            l.logout,
+            () => showPreferencePanel<void>(
+              context,
+              l.logout,
+              (_) => const _LogoutDialog(),
+            ),
+            icon: Icons.logout_rounded,
+          ),
+        ]),
+      ],
+    );
   }
 }

@@ -125,10 +125,10 @@ class Preferences extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> _writes = Future.value();
+  Future<void>? _writes;
   Future<void> apply(Map<Pref, int> changes) {
     final patch = Map<Pref, int>.of(changes);
-    final next = _writes.then((_) async {
+    final next = (_writes ?? Future<void>.value()).then((_) async {
       final merged = {..._values, ...patch};
       for (final e in merged.entries) {
         RangeError.checkValueInInterval(e.value, 0, e.key.count - 1);
@@ -143,7 +143,11 @@ class Preferences extends ChangeNotifier {
       if (patch.containsKey(Pref.privacy)) await syncPreview();
       notifyListeners();
     });
-    _writes = next.catchError((Object _) {});
+    final tail = next.catchError((Object _) {});
+    _writes = tail;
+    tail.whenComplete(() {
+      if (identical(_writes, tail)) _writes = null;
+    });
     return next;
   }
 

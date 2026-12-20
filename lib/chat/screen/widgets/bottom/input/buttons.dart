@@ -252,6 +252,7 @@ class ActionButtonWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    PreferenceScope.watch(context);
     final bool isConnected = context.watch<InternetProvider>().isConnected;
     final speechService = context.watch<SpeechService>();
     final inputProvider = context.watch<InputProvider>();
@@ -419,7 +420,6 @@ class ActionButtonWidget extends StatelessWidget {
   }
 
   Widget _buildSendButton(double size, bool enabled, bool isConnected) {
-    PreferenceScope.watch(context);
     final backgroundColor = AppColors.action;
     final iconColor = AppColors.primaryColor.withValues(
       alpha: enabled ? 1 : 0.45,
@@ -670,6 +670,7 @@ class _AddPhotoButtonState extends State<AddPhotoButton> {
 
   @override
   Widget build(BuildContext context) {
+    PreferenceScope.watch(context);
     final inputProvider = context.watch<InputProvider>();
     final screenWidth = MediaQuery.sizeOf(context).width;
 
