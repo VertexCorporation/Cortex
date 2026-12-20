@@ -71,18 +71,19 @@ class ChatStorageService {
         );
         if (existing.isNotEmpty) return existing.first['title'] as String?;
 
-        final uniqueTitle = await _uniqueConversationTitle(txn, title, id);
+        // Conversation IDs are unique. Display names may be shared.
+        final displayTitle = title.trim().isEmpty ? 'New Chat' : title.trim();
         await txn.insert('conversations', {
           'id': id,
           'ownerUid': _currentOwnerUid,
-          'title': uniqueTitle,
+          'title': displayTitle,
           'modelId': modelId,
           'modelTitle': modelTitle ?? '',
           'modelImagePath': modelImagePath ?? '',
           'isStarred': isStarred ? 1 : 0,
           'lastMessageDate': DateTime.now().millisecondsSinceEpoch,
         }, conflictAlgorithm: ConflictAlgorithm.ignore);
-        return uniqueTitle;
+        return displayTitle;
       });
 
       AppDataState().markUserDataAsChanged();
@@ -91,31 +92,6 @@ class ChatStorageService {
       _handleDiskError(e, 'saveConversation');
       return null;
     }
-  }
-
-  static Future<String> _uniqueConversationTitle(
-    DatabaseExecutor executor,
-    String requestedTitle,
-    String conversationId,
-  ) async {
-    final baseTitle = requestedTitle.trim().isEmpty
-        ? 'New Chat'
-        : requestedTitle.trim();
-    var candidate = baseTitle;
-    var suffix = 2;
-
-    while ((await executor.query(
-      'conversations',
-      columns: ['id'],
-      where: 'id != ? AND title = ? COLLATE NOCASE',
-      whereArgs: [conversationId, candidate],
-      limit: 1,
-    )).isNotEmpty) {
-      candidate = '$baseTitle ($suffix)';
-      suffix++;
-    }
-
-    return candidate;
   }
 
   /// Returns a small set of relevant turns from this Firebase user's earlier
@@ -821,43 +797,18 @@ class ChatStorageService {
 
     try {
       final db = await DbHelper().db;
-      final updatedTitle = await db.transaction((txn) async {
-        final rows = await txn.query(
-          'conversations',
-          columns: ['title'],
-          where: 'id = ?',
-          whereArgs: [id],
-          limit: 1,
-        );
-        if (rows.isEmpty) return null;
-        final currentTitle = rows.first['title'] as String?;
-        if (expectedCurrentTitle != null &&
-            currentTitle != expectedCurrentTitle) {
-          return null;
-        }
-
-        final uniqueTitle = await _uniqueConversationTitle(
-          txn,
-          trimmedTitle,
-          id,
-        );
-        final where = expectedCurrentTitle == null
-            ? 'id = ?'
-            : 'id = ? AND title = ?';
-        final whereArgs = expectedCurrentTitle == null
+      // The compare-and-set also protects manual renames from late AI results.
+      final affectedRows = await db.update(
+        'conversations',
+        {'title': trimmedTitle},
+        where: expectedCurrentTitle == null ? 'id = ?' : 'id = ? AND title = ?',
+        whereArgs: expectedCurrentTitle == null
             ? <Object?>[id]
-            : <Object?>[id, expectedCurrentTitle];
-        final affectedRows = await txn.update(
-          'conversations',
-          {'title': uniqueTitle},
-          where: where,
-          whereArgs: whereArgs,
-        );
-        return affectedRows > 0 ? uniqueTitle : null;
-      });
-
+            : <Object?>[id, expectedCurrentTitle],
+      );
+      final updatedTitle = affectedRows > 0 ? trimmedTitle : null;
       debugPrint(
-        "[ChatStorage.rename] source=$source id=$id updated=${updatedTitle != null} expected=${expectedCurrentTitle != null} title='$updatedTitle'",
+        "[ChatStorage.rename] source=$source id=$id updated=${updatedTitle != null} expected=${expectedCurrentTitle != null}",
       );
 
       if (updatedTitle == null) return null;

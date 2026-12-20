@@ -27,7 +27,7 @@ void main() {
         .setMockMethodCallHandler(pathProviderChannel, null);
   });
 
-  test('new and renamed chats get distinct titles ignoring case', () async {
+  test('new and renamed chats can share titles and reject stale AI renames', () async {
     final first = await ChatStorageService.saveConversation(
       'title-test-1',
       'Project notes',
@@ -35,18 +35,27 @@ void main() {
     );
     final second = await ChatStorageService.saveConversation(
       'title-test-2',
-      'project notes',
+      'Project notes',
       const [],
     );
+    await ChatStorageService.renameConversation('title-test-2', 'Draft');
     final renamed = await ChatStorageService.renameConversation(
       'title-test-2',
-      'PROJECT NOTES',
+      'Project notes',
       source: 'test',
     );
 
     expect(first, 'Project notes');
-    expect(second, 'project notes (2)');
-    expect(renamed, 'PROJECT NOTES (2)');
+    expect(second, 'Project notes');
+    expect(renamed, 'Project notes');
+
+    final stale = await ChatStorageService.renameConversation(
+      'title-test-2',
+      'Late AI title',
+      expectedCurrentTitle: 'Draft',
+      source: 'titlegen',
+    );
+    expect(stale, isNull);
 
     final rows = await (await DbHelper().db).query(
       'conversations',
@@ -57,7 +66,7 @@ void main() {
     );
     expect(rows.map((row) => row['title']), [
       'Project notes',
-      'PROJECT NOTES (2)',
+      'Project notes',
     ]);
   });
 }

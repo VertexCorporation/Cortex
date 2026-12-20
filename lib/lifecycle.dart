@@ -136,6 +136,7 @@ class _AppLifecycleManagerState extends State<AppLifecycleManager>
             if (mounted) {
               mainScreenKey.currentState?.startNewConversation(
                 autoFocus: true,
+                initialLaunch: true,
                 restoreDefaultModel: false,
               );
             }

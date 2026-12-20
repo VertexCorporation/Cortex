@@ -49,6 +49,23 @@ class _AxonConversationTileState extends State<AxonConversationTile>
 
   // Custom Timer for faster "Long Press" detection
   Timer? _holdTimer;
+  Timer? _releaseTimer;
+  bool _pressed = false;
+
+  void _setPressed(bool value) {
+    _releaseTimer?.cancel();
+    if (mounted && _pressed != value) setState(() => _pressed = value);
+  }
+
+  void _releaseAfterTap() {
+    // A quick tap can start and end in one frame. Keep its feedback
+    // visible during the drawer's exit, without delaying navigation.
+    _releaseTimer?.cancel();
+    _releaseTimer = Timer(
+      const Duration(milliseconds: 120),
+      () => _setPressed(false),
+    );
+  }
 
   // Animation controller for the delete slide effect
   late AnimationController _deleteController;
@@ -95,6 +112,7 @@ class _AxonConversationTileState extends State<AxonConversationTile>
   void dispose() {
     widget.manager.removeListener(_onManagerChange);
     _holdTimer?.cancel();
+    _releaseTimer?.cancel();
     _deleteController.dispose();
     super.dispose();
   }
@@ -109,6 +127,7 @@ class _AxonConversationTileState extends State<AxonConversationTile>
       return;
     }
 
+    _setPressed(true);
     // 350ms threshold for "Long Press" -> Show Context Menu
     _holdTimer = Timer(const Duration(milliseconds: 350), () {
       HapticFeedback.lightImpact();
@@ -126,6 +145,7 @@ class _AxonConversationTileState extends State<AxonConversationTile>
 
     if (_holdTimer?.isActive ?? false) {
       _holdTimer?.cancel();
+      _releaseAfterTap();
       HapticFeedback.lightImpact();
       _openChat();
     }
@@ -133,6 +153,7 @@ class _AxonConversationTileState extends State<AxonConversationTile>
 
   void _onTapCancel() {
     _holdTimer?.cancel();
+    if (_panelController == null) _setPressed(false);
   }
 
   void _openChat() {
@@ -162,6 +183,7 @@ class _AxonConversationTileState extends State<AxonConversationTile>
       touchPosition: touchPosition,
       onClosed: () {
         _panelController = null;
+        _setPressed(false);
       },
       buttons: [
         ActionPanelButton(
@@ -325,9 +347,16 @@ class _AxonConversationTileState extends State<AxonConversationTile>
     final Color textColor = AppColors.primaryColor.inverted;
 
     if (screenWidth < 800) {
+      final highlighted = _pressed || (isSelectionMode ? isSelected : isActive);
       return GestureDetector(
         behavior: HitTestBehavior.opaque,
+        onTapDown: (_) => _setPressed(true),
+        onTapCancel: () {
+          if (_panelController == null) _setPressed(false);
+        },
         onTap: () {
+          _setPressed(true);
+          _releaseAfterTap();
           HapticFeedback.selectionClick();
           if (isSelectionMode) {
             inboxViewModel.toggleSelectConversation(widget.manager.conversationID);
@@ -337,15 +366,22 @@ class _AxonConversationTileState extends State<AxonConversationTile>
         },
         onLongPressStart: isSelectionMode ? null : (details) {
           HapticFeedback.lightImpact();
+          _setPressed(true);
           _showContextMenu(details.globalPosition);
         },
-        child: Container(
-          color: isSelectionMode && isSelected
-              ? textColor.withValues(alpha: 0.08)
-              : null,
-          constraints: const BoxConstraints(minHeight: 48),
+        child: AnimatedContainer(
+          duration: Duration(milliseconds: highlighted ? 95 : 170),
+          curve: Curves.easeOut,
+          margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            color: textColor.withValues(
+              alpha: highlighted ? (_pressed ? 0.11 : 0.065) : 0,
+            ),
+          ),
+          constraints: const BoxConstraints(minHeight: 44),
           alignment: AlignmentDirectional.centerStart,
-          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 9),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
           child: Text(
             widget.manager.conversationTitle,
             maxLines: 1,
@@ -362,7 +398,9 @@ class _AxonConversationTileState extends State<AxonConversationTile>
     }
 
     // In selection mode, we highlight selected tiles
-    final Color targetBackgroundColor = isSelectionMode
+    final Color targetBackgroundColor = _pressed
+        ? textColor.withValues(alpha: 0.11)
+        : isSelectionMode
         ? (isSelected
             ? AppColors.primaryColor.inverted.withValues(alpha: 0.08)
             : Colors.transparent)
