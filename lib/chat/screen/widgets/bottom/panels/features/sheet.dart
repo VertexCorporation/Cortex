@@ -1,3 +1,4 @@
+import 'package:cortex/glass.dart';
 // lib/chat/screen/widgets/bottom/panels/features/sheet.dart
 
 import 'package:cortex/app.dart';
@@ -113,7 +114,7 @@ class _FeaturesSheetContentState extends State<_FeaturesSheetContent> {
         maxHeight: screenHeight * 0.55,
       ),
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: Colors.transparent,
         borderRadius: BorderRadius.vertical(top: Radius.circular(topRadius)),
       ),
       child: Column(
@@ -126,7 +127,7 @@ class _FeaturesSheetContentState extends State<_FeaturesSheetContent> {
               width: MediaQuery.sizeOf(context).width * 0.12,
               height: 4,
               decoration: BoxDecoration(
-                color: AppColors.background.withValues(alpha: 0.86),
+                color: CortexGlass.line,
                 borderRadius: BorderRadius.circular(10),
               ),
             ),

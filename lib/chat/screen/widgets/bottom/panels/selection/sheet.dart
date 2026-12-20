@@ -1,3 +1,4 @@
+import 'package:cortex/glass.dart';
 import 'package:cortex/design.dart';
 // lib/chat/screen/widgets/bottom/selection/sheet.dart
 
@@ -350,7 +351,7 @@ class _ModelSheetContentState extends State<_ModelSheetContent>
       expand: false,
       builder: (context, sheetScrollController) {
         return Material(
-          color: AppColors.background,
+          color: Colors.transparent,
           borderRadius: BorderRadius.vertical(top: Radius.circular(topRadius)),
           clipBehavior: Clip.antiAlias,
           child: Column(
@@ -887,9 +888,9 @@ class _VariantsPanel extends StatelessWidget {
       margin: EdgeInsets.only(bottom: padding),
       padding: EdgeInsets.all(padding),
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: CortexGlass.fill,
         borderRadius: BorderRadius.circular(width * 0.05),
-        border: Border.all(color: AppColors.border),
+        border: Border.all(color: CortexGlass.line),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

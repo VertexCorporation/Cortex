@@ -1,3 +1,4 @@
+import 'package:cortex/glass.dart';
 import '../appbar/premium.dart';
 import 'package:cortex/design.dart';
 // lib/chat/screen/default/view.dart
@@ -460,9 +461,9 @@ class _ChatEmptyStateState extends State<ChatEmptyState>
       height: height,
       padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
       decoration: BoxDecoration(
-        color: AppColors.background.withValues(alpha: 0.4),
+        color: CortexGlass.fill,
         border: Border.all(
-          color: AppColors.border,
+          color: CortexGlass.line,
           width: 0.5,
         ),
         borderRadius: border,
@@ -472,15 +473,18 @@ class _ChatEmptyStateState extends State<ChatEmptyState>
 
     return Opacity(
       opacity: isDisabled ? 0.4 : 1.0,
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: border,
-        child: InkWell(
+      child: GlassClip(
+        radius: border,
+        child: Material(
+          color: Colors.transparent,
           borderRadius: border,
-          onTap: isDisabled ? null : onTap,
-          splashColor: iconColor.withValues(alpha: 0.14),
-          highlightColor: iconColor.withValues(alpha: 0.06),
-          child: innerContainer,
+          child: InkWell(
+            borderRadius: border,
+            onTap: isDisabled ? null : onTap,
+            splashColor: iconColor.withValues(alpha: 0.14),
+            highlightColor: iconColor.withValues(alpha: 0.06),
+            child: innerContainer,
+          ),
         ),
       ),
     );

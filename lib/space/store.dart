@@ -1,0 +1,152 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:crypto/crypto.dart';
+import 'package:path/path.dart' as p;
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:sqflite/sqflite.dart';
+
+class SpaceFile {
+  SpaceFile(this.path, this.title, this.timestamp);
+  final String path;
+  final String title;
+  final int timestamp;
+  String get name => p.basename(path);
+  String get extension => p.extension(path).toLowerCase();
+  String get key => sha256.convert(utf8.encode(path)).toString();
+  bool get image => const {
+    '.png', '.jpg', '.jpeg', '.webp', '.gif', '.heic', '.bmp', '.avif',
+  }.contains(extension);
+  bool get video => const {
+    '.mp4', '.webm', '.mov', '.mkv', '.m4v',
+  }.contains(extension);
+  bool get audio => const {
+    '.mp3', '.wav', '.aac', '.m4a', '.flac', '.ogg',
+  }.contains(extension);
+}
+
+/// A view over existing local files. No filesystem writes or message edits.
+class SpaceStore {
+  SpaceStore(this.db, this.prefs, this.uid, this.resolveDocument);
+  final Database db;
+  final SharedPreferences prefs;
+  final String? uid;
+  final Future<File> Function(String) resolveDocument;
+
+  String get _prefix => 'space.v1.${uid ?? "local-guest"}.';
+  Set<String> _read(String name) =>
+      (prefs.getStringList('$_prefix$name') ?? const <String>[]).toSet();
+
+  Future<void> _set(String name, Set<String> values) async {
+    if (!await prefs.setStringList('$_prefix$name', values.toList())) {
+      throw StateError('Space preferences not saved');
+    }
+  }
+
+  Set<String> get favorites => _read('favorites');
+  Future<void> favorite(SpaceFile file, bool value) {
+    final keys = favorites;
+    if (value) {
+      keys.add(file.key);
+    } else {
+      keys.remove(file.key);
+    }
+    return _set('favorites', keys);
+  }
+
+  Future<void> hide(SpaceFile file) => _set('hidden', _read('hidden')..add(file.key));
+  Future<void> restore(SpaceFile file) => _set('hidden', _read('hidden')..remove(file.key));
+
+  Future<void> add(Iterable<String> paths) async {
+    final added = _read('added');
+    final hidden = _read('hidden');
+    for (final path in paths) {
+      if (!await available(path)) continue;
+      final normalized = p.normalize(path);
+      added.add(normalized);
+      hidden.remove(SpaceFile(normalized, '', 0).key);
+    }
+    await _set('added', added);
+    await _set('hidden', hidden);
+  }
+
+  static Future<bool> available(String path) async {
+    if (!p.isAbsolute(path) || path.contains('\x00')) return false;
+    try {
+      return await FileSystemEntity.type(path, followLinks: false) ==
+          FileSystemEntityType.file;
+    } on FileSystemException {
+      return false;
+    }
+  }
+
+  static Iterable<String> _attachments(String raw) {
+    if (!raw.trimLeft().startsWith('[')) return [raw];
+    try {
+      final list = jsonDecode(raw);
+      if (list is List) return list.whereType<String>();
+    } on FormatException {
+      // A malformed attachment must not suppress other messages.
+    }
+    return const [];
+  }
+
+  static final _marker = RegExp(
+    r'<<<WIDGET:code_execution>>>(.*?)<<<END>>>', dotAll: true,
+  );
+
+  Future<List<SpaceFile>> load() async {
+    final rows = await db.rawQuery('''
+      SELECT c.title, m.photoPath, m.ts,
+        CASE WHEN m.isUser = 0 AND instr(m.text, '<<<WIDGET:code_execution>>>') > 0
+          THEN m.text END AS card
+      FROM conversations c JOIN messages m ON m.conversationId = c.id
+      WHERE c.ownerUid IS ? AND (length(m.photoPath) > 0 OR
+        (m.isUser = 0 AND instr(m.text, '<<<WIDGET:code_execution>>>') > 0))
+      ORDER BY m.ts DESC, m.id DESC
+    ''', [uid]);
+    final files = <String, SpaceFile>{};
+    final hidden = _read('hidden');
+    void record(String path, String title, int timestamp) {
+      if (!p.isAbsolute(path)) return;
+      final normalized = p.normalize(path);
+      files.putIfAbsent(normalized, () => SpaceFile(normalized, title, timestamp));
+    }
+
+    for (final row in rows) {
+      final title = row['title'] as String? ?? '';
+      final timestamp = row['ts'] as int? ?? 0;
+      for (final path in _attachments(row['photoPath'] as String? ?? '')) {
+        record(path, title, timestamp);
+      }
+      for (final match in _marker.allMatches(row['card'] as String? ?? '')) {
+        try {
+          final data = jsonDecode(match[1]!);
+          if (data is! Map || data['artifact_path'] is! String) continue;
+          // Never accept model-supplied paths without the chat sandbox check.
+          final file = await resolveDocument(data['artifact_path'] as String);
+          record(file.path, title, timestamp);
+        } on Exception {
+          continue;
+        } on ArgumentError {
+          continue;
+        }
+      }
+    }
+    for (final path in _read('added')) {
+      final stat = await FileStat.stat(path);
+      if (stat.type == FileSystemEntityType.file) {
+        record(path, '', stat.modified.millisecondsSinceEpoch);
+      }
+    }
+    final visible = <SpaceFile>[];
+    final candidates = files.values.where((f) => !hidden.contains(f.key)).toList();
+    for (var i = 0; i < candidates.length; i += 16) {
+      final batch = candidates.skip(i).take(16);
+      final found = await Future.wait(batch.map((f) async =>
+          await available(f.path) ? f : null));
+      visible.addAll(found.whereType<SpaceFile>());
+    }
+    return visible..sort((a, b) => b.timestamp.compareTo(a.timestamp));
+  }
+}

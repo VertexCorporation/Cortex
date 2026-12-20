@@ -1,13 +1,12 @@
+import 'package:cortex/glass.dart';
 // lib/chat/widgets/options/panel.dart
 
-import 'dart:ui' as ui;
 import 'package:cortex/chat/messages/messages.dart';
 import 'package:cortex/chat/messages/options/select.dart';
 import 'package:cortex/chat/providers/conversation.dart';
 import 'package:cortex/chat/providers/session.dart';
 import 'package:cortex/internet.dart';
 import 'package:cortex/l10n/app_localizations.dart';
-import 'package:cortex/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -438,16 +437,14 @@ class _AnimatedMessageOptionsPanelState
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(borderRadius),
                 child: BackdropFilter(
-                  filter: ui.ImageFilter.blur(sigmaX: 6.0, sigmaY: 6.0),
+                  filter: CortexGlass.blur,
                   child: Container(
                     width: panelWidth,
                     decoration: BoxDecoration(
-                      color: widget.message.isUserMessage
-                          ? AppColors.quaternaryColor
-                          : AppColors.background,
+                      color: CortexGlass.fill,
                       borderRadius: BorderRadius.circular(borderRadius),
                       border: Border.all(
-                        color: AppColors.border,
+                        color: CortexGlass.line,
                         width: 0.8,
                       ),
                       boxShadow: const [

@@ -5,6 +5,7 @@ import 'package:cortex/l10n/app_localizations.dart';
 
 // Components
 import 'item.dart';
+import 'package:cortex/space/view.dart';
 
 class AxonMenu extends StatelessWidget {
   final double referenceWidth;
@@ -72,6 +73,17 @@ class AxonMenu extends StatelessWidget {
             referenceWidth: referenceWidth,
             reduceIconSize: true,
             isActive: activeTab == 7,
+          ),
+          SizedBox(height: verticalSpacing),
+
+          AxonItem(
+            label: localizations.spaceTitle,
+            iconPath: 'assets/icons/off/space.svg',
+            onTap: () => SpacePage.open(context),
+            screenHeight: screenHeight,
+            referenceWidth: referenceWidth,
+            reduceIconSize: true,
+            isActive: false,
           ),
           SizedBox(height: verticalSpacing),
 

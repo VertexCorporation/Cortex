@@ -1,6 +1,5 @@
-import 'dart:ui';
+import 'package:cortex/glass.dart';
 import 'package:flutter/material.dart';
-import 'theme.dart';
 
 class LiquidGlassPanel extends StatelessWidget {
   final Widget child;
@@ -16,11 +15,11 @@ class LiquidGlassPanel extends StatelessWidget {
     return ClipRRect(
       borderRadius: borderRadius,
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+        filter: CortexGlass.blur,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            color: AppColors.background.withValues(alpha: .86),
-            border: Border.all(color: AppColors.border.withValues(alpha: .8)),
+            color: CortexGlass.fill,
+            border: Border.all(color: CortexGlass.line),
             borderRadius: borderRadius,
           ),
           child: child,

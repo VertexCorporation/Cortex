@@ -1,10 +1,10 @@
+import 'package:cortex/glass.dart';
 // lib/inbox/widgets/tiles/actions/panel.dart
 
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import '../../../../../theme.dart';
 import 'buttons.dart';
 
 class ActionPanelController {
@@ -196,35 +196,38 @@ class _AnimatedPanelContainerState extends State<_AnimatedPanelContainer>
       child: ScaleTransition(
         scale: progress.drive(Tween<double>(begin: 0.94, end: 1)),
         alignment: origin,
-        child: Material(
-          color: Colors.transparent,
-          child: Container(
-            width: widget.width,
-            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-            decoration: BoxDecoration(
-              color: AppColors.background,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: AppColors.border,
-                width: 0.2,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.1),
-                  blurRadius: 15,
-                  offset: const Offset(0, 5),
-                )
-              ],
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (int i = 0; i < widget.buttons.length; i++) ...[
-                  if (i > 0) const SizedBox(height: 6),
-                  widget.buttons[i],
+        child: GlassClip(
+          radius: BorderRadius.circular(12),
+          child: Material(
+            color: Colors.transparent,
+            child: Container(
+              width: widget.width,
+              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+              decoration: BoxDecoration(
+                color: CortexGlass.fill,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: CortexGlass.line,
+                  width: 0.8,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.1),
+                    blurRadius: 15,
+                    offset: const Offset(0, 5),
+                  )
                 ],
-              ],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (int i = 0; i < widget.buttons.length; i++) ...[
+                    if (i > 0) const SizedBox(height: 6),
+                    widget.buttons[i],
+                  ],
+                ],
+              ),
             ),
           ),
         ),

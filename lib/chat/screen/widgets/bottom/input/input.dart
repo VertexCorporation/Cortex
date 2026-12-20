@@ -1,3 +1,4 @@
+import 'package:cortex/glass.dart';
 import 'package:cortex/design.dart';
 
 import 'dart:async';
@@ -506,12 +507,15 @@ class InputFieldState extends State<InputField> with TickerProviderStateMixin {
                     scaleY: 1.0 - 0.45 * voiceT,
                     child: Opacity(
                       opacity: 1.0 - voiceT,
-                      child: DecoratedBox(
-                        key: const ValueKey('composer_capsule'),
-                        decoration: BoxDecoration(
-                          color: AppColors.background,
-                          borderRadius: BorderRadius.circular(radius),
-                          border: Border.all(color: AppColors.border, width: 1),
+                      child: GlassClip(
+                        radius: BorderRadius.circular(radius),
+                        child: DecoratedBox(
+                          key: const ValueKey('composer_capsule'),
+                          decoration: BoxDecoration(
+                            color: CortexGlass.fill,
+                            borderRadius: BorderRadius.circular(radius),
+                            border: Border.all(color: CortexGlass.line, width: 1),
+                          ),
                         ),
                       ),
                     ),

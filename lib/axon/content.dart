@@ -1,4 +1,5 @@
-import 'dart:ui' show ImageFilter;
+import 'package:cortex/glass.dart';
+import 'package:cortex/space/view.dart';
 
 import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuth;
 import 'package:cortex/design.dart';
@@ -83,7 +84,7 @@ class AxonContent extends StatelessWidget {
     final tr = Localizations.localeOf(context).languageCode == 'tr';
     final ink = AppColors.primaryColor.inverted;
     final surface = AppColors.currentTheme == 'light' ? Colors.white : AppColors.background;
-    final neutral = Color.alphaBlend(ink.withValues(alpha: 0.065), surface);
+    final neutral = CortexGlass.fill;
     final user = context.watch<UserProvider>();
     final photo = user.isAnonymous || !user.isUserStateReady
         ? null
@@ -117,7 +118,7 @@ class AxonContent extends StatelessWidget {
       (l.library, shortcutAsset('library', 1), onLibraryTap),
       (l.tasksTitle, shortcutAsset('tasks', 7), onTasksTap),
       (tr ? 'Eklentiler' : 'Plugins', shortcutAsset('plugins', null), showComingSoon),
-      (tr ? 'Alan' : 'Space', shortcutAsset('space', null), showComingSoon),
+      (l.spaceTitle, shortcutAsset('space', null), () => SpacePage.open(context)),
       (l.create, shortcutAsset('create', 3), onCreateAITap),
       (tr ? 'Haber' : l.news, shortcutAsset('news', 2), onNewsTap),
     ];
@@ -158,16 +159,16 @@ class AxonContent extends StatelessWidget {
     }
 
     Widget glassPill({required Widget child, bool primary = false}) {
-      final tint = primary ? ink : neutral;
+      final tint = primary ? ink.withValues(alpha: 0.86) : neutral;
       return ClipRRect(
         borderRadius: BorderRadius.circular(24),
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+          filter: CortexGlass.blur,
           blendMode: BlendMode.src,
           child: Material(
-            color: tint.withValues(alpha: primary ? 0.86 : 0.72),
+            color: tint,
             shape: StadiumBorder(
-              side: BorderSide(color: ink.withValues(alpha: 0.12)),
+              side: BorderSide(color: CortexGlass.line),
             ),
             child: SizedBox(height: 48, child: child),
           ),
