@@ -81,6 +81,7 @@ Future<void> _pumpComposer(
   required TextEditingController text,
   required FocusNode focus,
   _Session? session,
+  bool isServerSideModel = true,
   Future<void> Function()? onSend,
 }) async {
   final loc = await AppLocalizations.delegate.load(const Locale('en'));
@@ -117,7 +118,7 @@ Future<void> _pumpComposer(
             userTier: SubscriptionTier.free,
             isStorageSufficient: true,
             totalCredits: 0,
-            isServerSideModel: true,
+            isServerSideModel: isServerSideModel,
             onStop: () {},
             canHandleImage: false,
             modelMissing: false,
@@ -137,7 +138,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     final store = await SharedPreferences.getInstance();
     Preferences.instance.load(store);
-    await Preferences.instance.apply({Pref.enter:1});
+    await Preferences.instance.apply({Pref.enter: 1});
     addTearDown(() async {
       await store.remove(Preferences.key);
       Preferences.instance.load(store);
@@ -149,8 +150,18 @@ void main() {
     addTearDown(input.dispose);
     addTearDown(text.dispose);
     addTearDown(focus.dispose);
-    await _pumpComposer(tester, input: input, text: text, focus: focus,
-        onSend: () async { sends++; });
+    // Use a loaded local model so the server credit gate cannot block
+    // this keyboard test. Empty messages must still be blocked.
+    await _pumpComposer(
+      tester,
+      input: input,
+      text: text,
+      focus: focus,
+      isServerSideModel: false,
+      onSend: () async {
+        sends++;
+      },
+    );
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'Hello');
     await tester.pumpAndSettle();
@@ -160,6 +171,11 @@ void main() {
     await tester.pump();
     expect(text.text, 'Hello\n');
     expect(sends, 0);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pump();
+    expect(sends, 1);
+    text.clear();
+    await tester.pumpAndSettle();
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pump();
     expect(sends, 1);
