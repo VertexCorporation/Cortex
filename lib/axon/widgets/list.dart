@@ -138,11 +138,18 @@ class _AxonConversationListState extends State<AxonConversationList> {
 
   @override
   Widget build(BuildContext context) {
-    final query=context.select<InboxViewModel,String>((vm)=>vm.appliedQuery);
-    return SearchResults(query,child:_results(context,query));
+    final (session, query) = context.select<InboxViewModel, (int, String)>(
+      (vm) => (vm.searchSession, vm.appliedQuery),
+    );
+    return SearchResults(
+      query,
+      key: ValueKey(session),
+      child: _results(context, query),
+    );
   }
-  Widget _results(BuildContext context,String query){
-    final localizations=AppLocalizations.of(context)!;
+
+  Widget _results(BuildContext context, String query) {
+    final localizations = AppLocalizations.of(context)!;
     // Use context.select to only rebuild when isLoading changes.
     final bool isLoading = context.select<InboxViewModel, bool>(
       (vm) => vm.isLoading,

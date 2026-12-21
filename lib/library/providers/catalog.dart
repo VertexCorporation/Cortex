@@ -5,7 +5,6 @@ import 'package:cortex/sheet.dart';
 
 import 'dart:async';
 import 'package:cortex/app.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -360,20 +359,13 @@ class ModelCatalogProvider extends ChangeNotifier {
     // we don't need to trigger a full network reload. We can just sync our state.
     final modelsFromServiceCache = _modelService.getCachedModelsSync();
 
-    // If the cached list from the service is not empty and is different from our current list,
-    // we update our list. This avoids a full, expensive reload cycle.
-    if (modelsFromServiceCache.isNotEmpty &&
-        !listEquals(_allModels, modelsFromServiceCache)) {
-      debugPrint(
-          "[ModelCatalogProvider] Detected change in ModelService cache. Performing a lightweight refresh.");
-      _allModels = modelsFromServiceCache;
-      notifyListeners(); // This is safe now because it doesn't trigger a reload loop.
-    } else {
-      debugPrint(
-          "[ModelCatalogProvider] Data source changed, but no new data in service cache. Likely a language change. Triggering full reload.");
-      // This will now only be called for language changes or retries, breaking the loop.
+    if (modelsFromServiceCache.isEmpty) {
       retryLoad();
+      return;
     }
+    if (identical(_allModels, modelsFromServiceCache)) return;
+    _allModels = modelsFromServiceCache;
+    notifyListeners();
   }
 
   /// The core data fetching method. This is now the ONLY way data is loaded.

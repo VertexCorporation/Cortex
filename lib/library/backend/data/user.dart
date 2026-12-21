@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:mutex/mutex.dart';
 // models/backend/data/user.dart
 
@@ -35,11 +36,22 @@ class UserModels {
     }
   }
 
+  // Preserve the completed byte count, independent of later catalogue revisions.
+  static Future<int?> completedBytes(String modelId) async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getInt('gguf_bytes_$modelId');
+  }
+
   /// Adds or updates a single downloaded model's path.
   static Future<void> addDownloadedModel(
       String modelId, String filePath) async {
     await _writes.protect(() async {
       final models = await loadDownloadedModelPaths();
+      final file = File(filePath);
+      if (await file.exists()) {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setInt('gguf_bytes_$modelId', await file.length());
+      }
       models[modelId] = filePath;
       await saveDownloadedModelPaths(models);
     });
@@ -50,6 +62,8 @@ class UserModels {
     await _writes.protect(() async {
       final models = await loadDownloadedModelPaths();
       models.remove(modelId);
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.remove('gguf_bytes_$modelId');
       await saveDownloadedModelPaths(models);
     });
   }

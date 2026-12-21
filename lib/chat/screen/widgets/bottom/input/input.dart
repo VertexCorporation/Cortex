@@ -153,6 +153,7 @@ class InputField extends StatefulWidget {
 }
 
 class InputFieldState extends State<InputField> with TickerProviderStateMixin {
+  final _plugins = GlobalKey<PluginPickerState>();
   final InputService _inputService = InputService();
 
   // Shared composer geometry. The capsule occupies a share of the
@@ -498,6 +499,7 @@ class InputFieldState extends State<InputField> with TickerProviderStateMixin {
                       CortexDesign.readingInset(viewportWidth) + capsuleInset,
                 ),
                 child: PluginPicker(
+                  key: _plugins,
                   controller: widget.controller,
                   focus: widget.textFieldFocusNode,
                   draft: inputProvider.pluginDraft,
@@ -827,6 +829,10 @@ class InputFieldState extends State<InputField> with TickerProviderStateMixin {
                   bottom: 0,
                   child: Center(
                     child: AddPhotoButton(
+                      onPlugins: (widget.isDynamicChatMode || widget.isServerSideModel) &&
+                              !widget.isEditingMode && !widget.isSending && !isVoiceMode
+                          ? () => _plugins.currentState?.browse()
+                          : null,
                       isLimitExceeded: widget.isLimitExceeded,
                       isPhotoLoading: widget.isPhotoLoading,
                       localizations: widget.localizations,

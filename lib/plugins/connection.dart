@@ -146,7 +146,14 @@ class _ConnectionState extends State<_Connection> with WidgetsBindingObserver {
       final completed = generation;
       if (widget.pick && plugin.permission != 'off') {
         await Future<void>.delayed(const Duration(milliseconds: 300));
-        if (mounted && _live(completed)) Navigator.pop(context, plugin);
+        if (mounted &&
+            _live(completed) &&
+            ModalRoute.of(context)?.isCurrent == true &&
+            installed &&
+            plugin.account == expected &&
+            plugin.permission != 'off') {
+          Navigator.pop(context, plugin);
+        }
       }
     } catch (_) {
       // The browser may return before Composio has activated the account.
@@ -246,6 +253,14 @@ class _ConnectionState extends State<_Connection> with WidgetsBindingObserver {
       if (failed)
         _hint(phase == _Phase.timeout ? l.pluginsTimeout : l.pluginsFailed),
       if (busy || waiting) ...[
+        if (busy)
+          const Padding(
+            padding: EdgeInsets.all(12),
+            child: SizedBox.square(
+              dimension: 22,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            ),
+          ),
         if (waiting) ...[
           _hint(l.pluginsWait),
           TextButton(

@@ -15,10 +15,10 @@ class PluginPicker extends StatefulWidget {
   final bool enabled;
   final PluginApi? api;
   @override
-  State<PluginPicker> createState() => _PluginPickerState();
+  State<PluginPicker> createState() => PluginPickerState();
 }
 
-class _PluginPickerState extends State<PluginPicker>
+class PluginPickerState extends State<PluginPicker>
     with SingleTickerProviderStateMixin {
   late final animation = AnimationController(
     vsync: this,
@@ -35,6 +35,15 @@ class _PluginPickerState extends State<PluginPicker>
   String query = '';
   bool choosing = false;
   bool _hadChips = false;
+  String? _browsing;
+
+  /// Open from the + sheet without touching text, attachments or selection.
+  void browse() {
+    if (!widget.enabled || choosing) return;
+    _browsing = widget.controller.text;
+    widget.focus.requestFocus();
+    if (widget.focus.hasFocus) _sync();
+  }
 
   @override
   void initState() {
@@ -50,13 +59,13 @@ class _PluginPickerState extends State<PluginPicker>
   }
 
   @override
-  void didUpdateWidget(PluginPicker old) {
-    super.didUpdateWidget(old);
-    if (old.controller != widget.controller ||
-        old.focus != widget.focus ||
-        old.enabled != widget.enabled) {
-      old.controller.removeListener(_sync);
-      old.focus.removeListener(_sync);
+  void didUpdateWidget(PluginPicker oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller ||
+        oldWidget.focus != widget.focus ||
+        oldWidget.enabled != widget.enabled) {
+      oldWidget.controller.removeListener(_sync);
+      oldWidget.focus.removeListener(_sync);
       widget.controller.addListener(_sync);
       widget.focus.addListener(_sync);
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -68,7 +77,12 @@ class _PluginPickerState extends State<PluginPicker>
   void _sync() {
     if (choosing || !mounted) return;
     final value = widget.controller.value;
-    final next = widget.enabled && widget.focus.hasFocus
+    if (!widget.enabled || !widget.focus.hasFocus || value.text != _browsing) {
+      _browsing = null;
+    }
+    final next = _browsing != null
+        ? PluginMention(value.text.length, value.text.length, '')
+        : widget.enabled && widget.focus.hasFocus
         ? PluginMention.at(value)
         : null;
     widget.draft.retain(value.text);
@@ -81,8 +95,9 @@ class _PluginPickerState extends State<PluginPicker>
         next.query == query &&
         next.start == mention!.start &&
         next.end == mention!.end &&
-        catalog?.api.current == true)
+        catalog?.api.current == true) {
       return;
+    }
     debounce?.cancel();
     final opening = mention == null;
     mention = next;
@@ -113,7 +128,10 @@ class _PluginPickerState extends State<PluginPicker>
     }
     final model = catalog;
     if (model != null &&
-        (opening || model.search != query || model.items.isEmpty)) {
+        (opening ||
+            model.search != query ||
+            model.displayedQuery != query ||
+            model.items.isEmpty)) {
       if (model.search != query) model.invalidateSearch();
       debounce = Timer(
         query.isEmpty ? Duration.zero : const Duration(milliseconds: 200),
@@ -125,6 +143,7 @@ class _PluginPickerState extends State<PluginPicker>
   }
 
   Future<void> _select(Plugin plugin) async {
+    final browsing = _browsing != null;
     final composer = widget.controller;
     final originalDraft = widget.draft;
     final draft = composer.value;
@@ -153,8 +172,22 @@ class _PluginPickerState extends State<PluginPicker>
       if (selected != null &&
           selected.connected &&
           selected.permission != 'off') {
-        widget.controller.value = token.insert(draft.text, selected.slug);
+        if (browsing) {
+          final prefix =
+              draft.text.isEmpty || RegExp(r'\s$').hasMatch(draft.text)
+              ? draft.text
+              : '${draft.text} ';
+          _browsing = null;
+          widget.controller.value = PluginMention(
+            prefix.length,
+            prefix.length,
+            '',
+          ).insert(prefix, selected.slug);
+        } else {
+          widget.controller.value = token.insert(draft.text, selected.slug);
+        }
         widget.draft.select(model.api.uid, selected);
+        setState(() {});
       }
       widget.focus.requestFocus();
     } finally {

@@ -259,6 +259,7 @@ class ModelDownloadController {
 
     final prefs = await SharedPreferences.getInstance();
     bool needsUIRefresh = false;
+    final savedPaths = await UserModels.loadDownloadedModelPaths();
 
     for (final id in _offlineModelAndVariantIds(models)) {
       final manager = managers[id];
@@ -302,29 +303,17 @@ class ModelDownloadController {
           _downloadTaskIds.remove(id);
         }
 
-        // Fix: Orphaned File Cleanup
-        // If the task is gone from the DB, and we don't think it's downloaded,
-        // and we are starting fresh... the file is likely a zombie partial.
-        if (isFreshStart) {
-          // DURABLE STATE CHECK (bug fix): the catalog-derived map alone is
-          // not sufficient — a Synapse id change empties it even though the
-          // model is downloaded. The persisted UserModels record is durable.
-          final isDownloaded =
-              (await UserModels.loadDownloadedModelPaths()).containsKey(id) ||
-                  (groundTruthDownloadStates[id] ?? false);
-          if (!isDownloaded) {
-            final path = getFilePathById(id);
-            final file = File(path);
-            if (await file.exists()) {
-              debugPrint(
-                  "[DL-SYNC] orphan cleanup | id='$id' | deleting zombie partial (no record, no task): '$path'");
-              try {
-                await file.delete();
-              } catch (e) {
-                debugPrint("Error deleting orphan: $e");
-              }
-            }
+        // A missing OS task is not evidence that an existing model is
+        // disposable. Only remove staging files owned by interrupted transfers.
+        if (isFreshStart && taskId != null && !savedPaths.containsKey(id)) {
+          final tmp = File('${getFilePathById(id)}.tmp');
+          try {
+            if (await tmp.exists()) await tmp.delete();
+          } on FileSystemException catch (e) {
+            debugPrint('Cannot remove interrupted staging file: $e');
           }
+          effectiveManager.failed = true;
+          needsUIRefresh = true;
         }
 
         continue;
@@ -668,7 +657,8 @@ class ModelDownloadController {
       }
     } else {
       final file = File(downloadedPaths[id]!);
-      final exists = await ModelSecurity.isUsableModel(file);
+      final exists = await ModelSecurity.isUsableModel(file,
+          completedBytes: await UserModels.completedBytes(id));
 
       if (!exists) {
         await UserModels.removeDownloadedModel(id);

@@ -65,10 +65,11 @@ class ModelSecurity {
   }
 
   /// Validates the GGUF magic header before the app marks a model downloaded.
-  static Future<bool> isUsableModel(File file) async {
+  static Future<bool> isUsableModel(File file, {int? completedBytes}) async {
     try {
       // Check the fixed GGUF header before trusting an installation record.
-      if (!await isValidGgufFile(file) || await file.length() <= 24) {
+      final length = await file.length();
+      if (length <= 24 || (completedBytes != null && length != completedBytes)) {
         return false;
       }
       final handle = await file.open();
@@ -76,12 +77,13 @@ class ModelSecurity {
         final header = await handle.read(24);
         if (header.length != 24) return false;
         final bytes = ByteData.sublistView(header);
+        if (bytes.getUint32(0, Endian.big) != 0x47475546) return false;
         final version = bytes.getUint32(4, Endian.little);
         final tensors = bytes.getUint64(8, Endian.little);
         return version >= 1 &&
             version <= 3 &&
             tensors > 0 &&
-            tensors < await file.length() ~/ 8;
+            tensors < length ~/ 8;
       } finally {
         await handle.close();
       }

@@ -1,3 +1,4 @@
+import 'package:cortex/library/providers/catalog.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/theme.dart';
 import 'package:cortex/glass.dart';
@@ -22,7 +23,9 @@ import 'package:cortex/main.dart';
 import '../appbar/premium.dart';
 
 Future<void> showOfflineSetup(BuildContext context) async {
-  if (context.read<ConversationProvider>().messages.isNotEmpty) {
+  final local = context.read<ModelLocalStateProvider>();
+  if (context.read<ConversationProvider>().messages.isNotEmpty ||
+      hasInstalledOfflineModel(context.read<ModelCatalogProvider>().allModels, local)) {
     handleUseOfflineAction(context);
     return;
   }

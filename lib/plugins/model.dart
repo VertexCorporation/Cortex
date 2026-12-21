@@ -57,6 +57,7 @@ class PluginCatalog extends ChangeNotifier {
   final String language;
   final items = <String, Plugin>{};
   final installed = <String, Plugin>{};
+  final disconnected = <String>{};
   final categories = <String, String>{};
   String search = '', category = '';
   String displayedQuery = '';
@@ -78,6 +79,7 @@ class PluginCatalog extends ChangeNotifier {
       .where((p) => RegExp(r'^[a-z0-9][a-z0-9_-]{0,79}$').hasMatch(p.slug));
 
   void _updateInstalled(Json data) {
+    disconnected.addAll(installed.keys);
     installed
       ..clear()
       ..addEntries(
@@ -85,6 +87,7 @@ class PluginCatalog extends ChangeNotifier {
             .where((p) => p.connected)
             .map((p) => MapEntry(p.slug, p)),
       );
+    disconnected.removeAll(installed.keys);
   }
 
   Future<void> load({String? query, String? filter, bool more = false}) async {

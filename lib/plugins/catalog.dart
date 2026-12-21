@@ -275,6 +275,13 @@ class _PluginPageState extends State<PluginPage> {
     if (scroll.hasClients) scroll.jumpTo(0);
     setState(() => onlyInstalled = installed);
     if (installed) return;
+    if (!catalog.loading &&
+        !catalog.failed &&
+        catalog.items.isNotEmpty &&
+        catalog.displayedQuery == search.text.trim() &&
+        catalog.displayedCategory == category) {
+      return;
+    }
     void run() => catalog.load(query: search.text.trim(), filter: category);
     if (typing) {
       catalog.invalidateSearch();
@@ -321,11 +328,13 @@ class _PluginPageState extends State<PluginPage> {
     final l = _l(context);
     final linked = catalog.installed[plugin.slug];
     final status = linked == null
-        ? '＋ ${l.pluginsConnect}'
+        ? catalog.disconnected.contains(plugin.slug)
+              ? '↻ ${l.pluginsConnect}'
+              : '＋ ${l.pluginsConnect}'
         : switch (linked.permission) {
             'off' => l.pluginsOff,
-            'ask' => l.pluginsAsk,
-            'read_only' => l.pluginsRead,
+            'ask' => '✓ ${l.pluginsAsk}',
+            'read_only' => '✓ ${l.pluginsRead}',
             _ => l.pluginsConnected,
           };
     Widget line(Widget text, {double width = 1}) => !skeleton

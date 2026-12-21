@@ -21,16 +21,18 @@ class ModelDataUtils {
   }
 
   static String? getOptimalDownloadUrl(ModelEntity model) {
-    if (model.isServerSide || (model.variants?.isEmpty ?? true))
+    if (model.isServerSide || (model.variants?.isEmpty ?? true)) {
       return model.url;
+    }
     final id = getOptimalVariantId(model);
     return id == null ? null : model.variants![id]['url'] as String?;
   }
 
   /// ID, URL and resource requirements must describe one downloadable file.
   static String? getOptimalVariantId(ModelEntity model) {
-    if (model.isServerSide || (model.variants?.isEmpty ?? true))
+    if (model.isServerSide || (model.variants?.isEmpty ?? true)) {
       return model.id;
+    }
     String? best;
     var ram = 0, size = 0;
     for (final entry in model.variants!.entries) {

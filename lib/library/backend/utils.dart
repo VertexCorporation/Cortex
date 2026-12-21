@@ -127,8 +127,8 @@ class ModelsBackendUtils {
   /// Scans the given [models] list on an isolate and returns a map
   /// `{ modelId : isFileComplete }`.
   ///
-  /// *A file is considered **complete** if its size is ≥ 98 % of the expected
-  /// `.gguf` size.*  (Guards against partially-downloaded artefacts).
+  /// Use the installation record and the actual file. Remote size estimates
+  /// may refer to a newer variant than the one already installed.
   static Future<Map<String, bool>> collectFileStates(
       List<Map<String, dynamic>> models, String filesDir) async {
     dev.log(
@@ -146,8 +146,9 @@ class ModelsBackendUtils {
     for (final model in models) {
       final id = model['id'] as String;
       final path = downloadedPaths[id];
-      fileStates[id] =
-          path != null && await ModelSecurity.isUsableModel(File(path));
+      fileStates[id] = path != null &&
+          await ModelSecurity.isUsableModel(File(path),
+              completedBytes: await UserModels.completedBytes(id));
     }
 
     dev.log("[Utils] Final collected states: $fileStates",

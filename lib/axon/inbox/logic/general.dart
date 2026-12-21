@@ -173,6 +173,7 @@ class InboxViewModel extends ChangeNotifier {
 
   int _searchVersion = 0;
   String appliedQuery = '';
+  int searchSession = 0;
   void filterConversations(String query) {
     _searchVersion++;
     _currentSearchQuery = query.trim().toLowerCase();
@@ -426,6 +427,11 @@ class InboxViewModel extends ChangeNotifier {
     _allConversationIDs = [];
     _filteredConversationIDs = [];
     _isLoading = false;
+    _searchDebounce?.cancel();
+    _searchVersion++;
+    searchSession++;
+    searchHits = [];
+    appliedQuery = '';
     _currentSearchQuery = '';
 
     final context = mainScreenKey.currentContext;

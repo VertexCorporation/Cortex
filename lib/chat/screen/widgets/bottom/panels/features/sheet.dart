@@ -27,12 +27,13 @@ import 'package:camera/camera.dart';
 import '../../input/service.dart';
 
 Future<void> showFeaturesSheet({
+  VoidCallback? onPlugins,
   required BuildContext context,
   required TextEditingController controller,
 }) async {
   FocusScope.of(context).unfocus();
 
-  await showCortexSheet<void>(
+  final browse = await showCortexSheet<bool>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
@@ -42,21 +43,25 @@ Future<void> showFeaturesSheet({
     builder: (BuildContext modalContext) {
       return ScaledBottomSheet(
         child: _FeaturesSheetContent(
+          canBrowsePlugins: onPlugins != null,
           controller: controller,
           parentContext: context,
         ),
       );
     },
   );
+  if (browse == true && context.mounted) onPlugins?.call();
 }
 
 class _FeaturesSheetContent extends StatefulWidget {
   final TextEditingController controller;
   final BuildContext parentContext;
+  final bool canBrowsePlugins;
 
   const _FeaturesSheetContent({
     required this.controller,
     required this.parentContext,
+    required this.canBrowsePlugins,
   });
 
   @override
@@ -274,6 +279,13 @@ class _FeaturesSheetContentState extends State<_FeaturesSheetContent> {
                     Padding(
                       padding: EdgeInsets.symmetric(horizontal: contentHorizontalPadding),
                       child: Column(children: [
+                        if (widget.canBrowsePlugins && !isOfflineModelSelected)
+                          FeaturesSheetButton(
+                            iconPath: 'assets/icons/mention.svg',
+                            title: l10n.pluginsTitle,
+                            description: l10n.pluginsUse,
+                            onTap: () => Navigator.pop(context, true),
+                          ),
                         // 1. USE OFFLINE
                         FeaturesSheetButton(
                           iconPath: 'assets/icons/context.svg',
