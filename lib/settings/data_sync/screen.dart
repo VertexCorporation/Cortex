@@ -12,6 +12,7 @@ import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../app.dart';
+import '../../chat/providers/input.dart';
 import '../../design.dart';
 import '../../internet.dart';
 import '../../l10n/app_localizations.dart';
@@ -313,12 +314,15 @@ class _DataSyncScreenState extends State<DataSyncScreen> {
             _NavRow(
               title: l10n.dataSyncClearCache,
               trailing: formatBytes(u[StorageCategory.cache]),
-              onTap: () async {
-                final freed = await sync.clearCache();
+              onTap: () => _guarded(context, () async {
+                final drafts = context.read<InputProvider>().attachments;
+                final freed = await sync.clearCache(
+                  keep: [for (final a in drafts) a.file.path],
+                );
                 if (context.mounted) {
                   _toast(context, l10n.dataSyncCacheCleared(formatBytes(freed)));
                 }
-              },
+              }),
             ),
             _NavRow(
               title: l10n.dataSyncManageDownloads,

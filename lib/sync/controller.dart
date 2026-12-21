@@ -361,8 +361,8 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
-  Future<int> clearCache() async {
-    final freed = await StorageUsageService.clearCache();
+  Future<int> clearCache({Iterable<String> keep = const []}) async {
+    final freed = await StorageUsageService.clearCache(keep: keep);
     unawaited(refreshUsage(includeCloud: false));
     return freed;
   }

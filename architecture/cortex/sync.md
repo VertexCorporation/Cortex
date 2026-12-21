@@ -13,7 +13,7 @@ Opt-in hybrid storage: SQLite on the device stays the source of truth for the UI
 | `controller.dart` | `SyncController` (Provider) — binds the per-account DB on auth changes, decides when to sync, settings toggles |
 | `preferences.dart` | `SyncPreferences`, `SyncCursor` — per-uid settings, cursors, wipe epoch, device id |
 | `open_conversation.dart` | `OpenConversationTracker` — chat currently on screen (set by `ConversationProvider`) |
-| `storage_usage.dart` | `StorageUsageService` — per-category device usage, cache clear, downloaded-file management |
+| `storage_usage.dart` | `StorageUsageService` — per-category device usage, cache clear (keeps files any account's chats reference), downloaded models, generated documents and synced media |
 | `export.dart` | `ChatExportService` — zip with `chats.json` + media |
 
 UI: `settings/sections/data_sync.dart` (entry row), `settings/data_sync/screen.dart`, `storage_bar.dart`, `downloads.dart`.

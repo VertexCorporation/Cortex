@@ -3112,6 +3112,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dataSyncDeleteAllDownloads => 'Delete all';
 
   @override
+  String get dataSyncUnusedFiles => 'Unused files';
+
+  @override
+  String get dataSyncDeleteFileTitle => 'Delete from this device?';
+
+  @override
+  String get dataSyncDeleteModelBody =>
+      'You can download it again later. Your chats are kept.';
+
+  @override
+  String get dataSyncDeleteDocumentBody =>
+      'This document can\'t be recovered. Your chats are kept.';
+
+  @override
   String get dataSyncSectionData => 'Your data';
 
   @override
