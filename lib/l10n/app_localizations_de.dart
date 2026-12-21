@@ -2696,4 +2696,167 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get examReminderNotification => 'Zeit zum Follow-up';
+
+  @override
+  String get pluginsTitle => 'Erweiterungen';
+
+  @override
+  String get pluginsInstalled => 'Installiert';
+
+  @override
+  String get pluginsPopular => 'Beliebt';
+
+  @override
+  String get pluginsAll => 'Alle';
+
+  @override
+  String get pluginsSearch => 'Erweiterungen suchen';
+
+  @override
+  String get pluginsMore => 'Mehr anzeigen';
+
+  @override
+  String get pluginsEmpty => 'Keine Erweiterungen gefunden';
+
+  @override
+  String get pluginsError =>
+      'Erweiterungen konnten nicht geladen werden. Prüfe deine Verbindung.';
+
+  @override
+  String get pluginsConnect => 'Verbinden';
+
+  @override
+  String get pluginsWait =>
+      'Schließe die Verbindung im Browser ab und kehre zu Cortex zurück.';
+
+  @override
+  String get pluginsFailed =>
+      'Verbindung konnte nicht bestätigt werden. Versuche es erneut.';
+
+  @override
+  String get pluginsTimeout => 'Zeitüberschreitung beim Verbinden.';
+
+  @override
+  String get pluginsConnected => 'Verbunden';
+
+  @override
+  String get pluginsPermission => 'Zugriff im Chat';
+
+  @override
+  String get pluginsAsk => 'Jedes Mal fragen';
+
+  @override
+  String get pluginsAllow => 'Ohne Rückfrage zulassen';
+
+  @override
+  String get pluginsRead => 'Nur lesen';
+
+  @override
+  String get pluginsOff => 'Aus';
+
+  @override
+  String get pluginsDisconnect => 'Verbindung trennen';
+
+  @override
+  String get pluginsDisconnectHint =>
+      'Cortex verliert den Zugriff auf dieses Konto.';
+
+  @override
+  String get pluginsActions => 'Verfügbare Aktionen';
+
+  @override
+  String get pluginsReview => 'Aktion prüfen';
+
+  @override
+  String get pluginsRun => 'Einmal ausführen';
+
+  @override
+  String get pluginsNotice =>
+      'Die Aktion verwendet dein verbundenes Konto. Das Ergebnis wird mit dem Chatmodell geteilt.';
+
+  @override
+  String get pluginsUse => 'Im Chat verwenden';
+
+  @override
+  String get pluginsAccess =>
+      'Über Composio verbinden. Aktionsdetails und Ergebnisse werden bei der Nutzung mit dem Chatmodell geteilt.';
+
+  @override
+  String get markupTool => 'Zeichnen';
+
+  @override
+  String get resizeTool => 'Größe';
+
+  @override
+  String get removeTool => 'Entfernen';
+
+  @override
+  String get autoMemory => 'Automatisch speichern';
+
+  @override
+  String get pastMemory => 'Erinnerungen aus früheren Chats nutzen';
+
+  @override
+  String get importMemory => 'Erinnerungen importieren';
+
+  @override
+  String get exportMemory => 'Erinnerungen exportieren';
+
+  @override
+  String get pasteMemory =>
+      'Eine Angabe pro Zeile oder Datei auswählen (TXT, JSON)';
+
+  @override
+  String get jobLabel => 'Beruf';
+
+  @override
+  String get interestLabel => 'Interessen';
+
+  @override
+  String get goalLabel => 'Ziele';
+
+  @override
+  String get noticePrefs => 'Benachrichtigungen';
+
+  @override
+  String get quietTime => 'Ruhezeiten';
+
+  @override
+  String get loginMethods => 'Anmeldemethoden';
+
+  @override
+  String get createdOn => 'Konto erstellt';
+
+  @override
+  String get switchUser => 'Konto wechseln';
+
+  @override
+  String get verifyAgain => 'Bitte erneut anmelden.';
+
+  @override
+  String get mailNotice => 'E-Mail-Benachrichtigungen';
+
+  @override
+  String get memoryManual => 'Manuell hinzugefügt';
+
+  @override
+  String get memoryImportSource => 'Importiert';
+
+  @override
+  String get memoryChatSource => 'Aus Chat';
+
+  @override
+  String get pickFile => 'Datei auswählen';
+
+  @override
+  String get customColor => 'Eigene Farbe';
+
+  @override
+  String get photoSource => 'Profilbild';
+
+  @override
+  String get memoryAccepted => 'Hinzugefügt / übersprungen';
+
+  @override
+  String get quietHint => 'In Ruhezeiten sind Erinnerungen stumm.';
 }

@@ -2666,4 +2666,163 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get examReminderNotification => 'Takip etme zamanı';
+
+  @override
+  String get pluginsTitle => 'Eklentiler';
+
+  @override
+  String get pluginsInstalled => 'Kurulu';
+
+  @override
+  String get pluginsPopular => 'Popüler';
+
+  @override
+  String get pluginsAll => 'Tümü';
+
+  @override
+  String get pluginsSearch => 'Eklenti ara';
+
+  @override
+  String get pluginsMore => 'Daha fazla göster';
+
+  @override
+  String get pluginsEmpty => 'Eklenti bulunamadı';
+
+  @override
+  String get pluginsError => 'Eklentiler yenilenemedi. Bağlantını kontrol et.';
+
+  @override
+  String get pluginsConnect => 'Bağlan';
+
+  @override
+  String get pluginsWait => 'Tarayıcıda bağlantıyı tamamlayıp Cortex’e dön.';
+
+  @override
+  String get pluginsFailed => 'Bağlantı doğrulanamadı. Tekrar dene.';
+
+  @override
+  String get pluginsTimeout => 'Bağlantı süresi doldu.';
+
+  @override
+  String get pluginsConnected => 'Bağlandı';
+
+  @override
+  String get pluginsPermission => 'Sohbet erişimi';
+
+  @override
+  String get pluginsAsk => 'Her seferinde sor';
+
+  @override
+  String get pluginsAllow => 'Sormadan izin ver';
+
+  @override
+  String get pluginsRead => 'Yalnızca oku';
+
+  @override
+  String get pluginsOff => 'Kapalı';
+
+  @override
+  String get pluginsDisconnect => 'Bağlantıyı kaldır';
+
+  @override
+  String get pluginsDisconnectHint => 'Cortex bu hesaba erişimini kaybedecek.';
+
+  @override
+  String get pluginsActions => 'Kullanılabilir işlemler';
+
+  @override
+  String get pluginsReview => 'İşlemi incele';
+
+  @override
+  String get pluginsRun => 'Bir kez çalıştır';
+
+  @override
+  String get pluginsNotice =>
+      'Bu işlem bağlı hesabını kullanır. Sonuç sohbet modeliyle paylaşılır.';
+
+  @override
+  String get pluginsUse => 'Sohbette kullan';
+
+  @override
+  String get pluginsAccess =>
+      'Composio üzerinden bağlan. Eklentiyi kullandığında işlem ayrıntıları ve sonuçlar sohbet modeliyle paylaşılır.';
+
+  @override
+  String get markupTool => 'Çiz';
+
+  @override
+  String get resizeTool => 'Boyutlandır';
+
+  @override
+  String get removeTool => 'Kaldır';
+
+  @override
+  String get autoMemory => 'Hafızayı otomatik güncelle';
+
+  @override
+  String get pastMemory => 'Geçmiş sohbetlerden kaydedilen bilgileri kullan';
+
+  @override
+  String get importMemory => 'Hafızayı içe aktar';
+
+  @override
+  String get exportMemory => 'Hafızayı dışa aktar';
+
+  @override
+  String get pasteMemory =>
+      'Her satıra bir bilgi yapıştır veya hafıza dosyası seç (TXT, JSON)';
+
+  @override
+  String get jobLabel => 'Meslek';
+
+  @override
+  String get interestLabel => 'İlgi alanları';
+
+  @override
+  String get goalLabel => 'Hedefler';
+
+  @override
+  String get noticePrefs => 'Bildirimler';
+
+  @override
+  String get quietTime => 'Sessiz saatler';
+
+  @override
+  String get loginMethods => 'Oturum açma yöntemleri';
+
+  @override
+  String get createdOn => 'Hesap oluşturulma tarihi';
+
+  @override
+  String get switchUser => 'Hesap değiştir';
+
+  @override
+  String get verifyAgain => 'Devam etmek için tekrar giriş yap.';
+
+  @override
+  String get mailNotice => 'E-posta bildirimleri';
+
+  @override
+  String get memoryManual => 'Elle eklendi';
+
+  @override
+  String get memoryImportSource => 'İçe aktarıldı';
+
+  @override
+  String get memoryChatSource => 'Sohbetten';
+
+  @override
+  String get pickFile => 'Dosya seç';
+
+  @override
+  String get customColor => 'Özel renk';
+
+  @override
+  String get photoSource => 'Profil fotoğrafı';
+
+  @override
+  String get memoryAccepted => 'Eklenen / atlanan';
+
+  @override
+  String get quietHint => 'Sessiz saatlerde hatırlatmalar gösterilmez.';
 }

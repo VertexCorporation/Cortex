@@ -2709,4 +2709,164 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get examReminderNotification => 'Il est temps de faire un suivi';
+
+  @override
+  String get pluginsTitle => 'Plugins';
+
+  @override
+  String get pluginsInstalled => 'Installed';
+
+  @override
+  String get pluginsPopular => 'Popular';
+
+  @override
+  String get pluginsAll => 'All';
+
+  @override
+  String get pluginsSearch => 'Search plugins';
+
+  @override
+  String get pluginsMore => 'Show more';
+
+  @override
+  String get pluginsEmpty => 'No plugins found';
+
+  @override
+  String get pluginsError => 'Couldn’t refresh plugins. Check your connection.';
+
+  @override
+  String get pluginsConnect => 'Connect';
+
+  @override
+  String get pluginsWait => 'Finish in your browser, then return to Cortex.';
+
+  @override
+  String get pluginsFailed => 'Couldn’t verify the connection. Try again.';
+
+  @override
+  String get pluginsTimeout => 'Connection timed out.';
+
+  @override
+  String get pluginsConnected => 'Connected';
+
+  @override
+  String get pluginsPermission => 'Access in chat';
+
+  @override
+  String get pluginsAsk => 'Ask every time';
+
+  @override
+  String get pluginsAllow => 'Allow without asking';
+
+  @override
+  String get pluginsRead => 'Read only';
+
+  @override
+  String get pluginsOff => 'Off';
+
+  @override
+  String get pluginsDisconnect => 'Disconnect';
+
+  @override
+  String get pluginsDisconnectHint =>
+      'Cortex will lose access to this account.';
+
+  @override
+  String get pluginsActions => 'Available actions';
+
+  @override
+  String get pluginsReview => 'Review action';
+
+  @override
+  String get pluginsRun => 'Run once';
+
+  @override
+  String get pluginsNotice =>
+      'This action will use your connected account. Its result will be shared with the chat model.';
+
+  @override
+  String get pluginsUse => 'Use in chat';
+
+  @override
+  String get pluginsAccess =>
+      'Connect via Composio. When you use this plugin, action details and results are shared with the chat model.';
+
+  @override
+  String get markupTool => 'Draw';
+
+  @override
+  String get resizeTool => 'Resize';
+
+  @override
+  String get removeTool => 'Remove';
+
+  @override
+  String get autoMemory => 'Save memories automatically';
+
+  @override
+  String get pastMemory => 'Reference memories from past chats';
+
+  @override
+  String get importMemory => 'Import memories';
+
+  @override
+  String get exportMemory => 'Export memories';
+
+  @override
+  String get pasteMemory =>
+      'Paste one fact per line or choose a memory file (TXT, JSON)';
+
+  @override
+  String get jobLabel => 'Occupation';
+
+  @override
+  String get interestLabel => 'Interests';
+
+  @override
+  String get goalLabel => 'Goals';
+
+  @override
+  String get noticePrefs => 'Notifications';
+
+  @override
+  String get quietTime => 'Quiet hours';
+
+  @override
+  String get loginMethods => 'Sign-in methods';
+
+  @override
+  String get createdOn => 'Account created';
+
+  @override
+  String get switchUser => 'Switch account';
+
+  @override
+  String get verifyAgain => 'Please sign in again to continue.';
+
+  @override
+  String get mailNotice => 'Email notifications';
+
+  @override
+  String get memoryManual => 'Added manually';
+
+  @override
+  String get memoryImportSource => 'Imported';
+
+  @override
+  String get memoryChatSource => 'From chat';
+
+  @override
+  String get pickFile => 'Choose file';
+
+  @override
+  String get customColor => 'Custom color';
+
+  @override
+  String get photoSource => 'Profile photo';
+
+  @override
+  String get memoryAccepted => 'Added / skipped';
+
+  @override
+  String get quietHint => 'Reminders during quiet hours are muted.';
 }

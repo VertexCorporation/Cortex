@@ -4871,6 +4871,318 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Time to follow up'**
   String get examReminderNotification;
+
+  /// No description provided for @pluginsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plugins'**
+  String get pluginsTitle;
+
+  /// No description provided for @pluginsInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Installed'**
+  String get pluginsInstalled;
+
+  /// No description provided for @pluginsPopular.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular'**
+  String get pluginsPopular;
+
+  /// No description provided for @pluginsAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get pluginsAll;
+
+  /// No description provided for @pluginsSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search plugins'**
+  String get pluginsSearch;
+
+  /// No description provided for @pluginsMore.
+  ///
+  /// In en, this message translates to:
+  /// **'Show more'**
+  String get pluginsMore;
+
+  /// No description provided for @pluginsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No plugins found'**
+  String get pluginsEmpty;
+
+  /// No description provided for @pluginsError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t refresh plugins. Check your connection.'**
+  String get pluginsError;
+
+  /// No description provided for @pluginsConnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get pluginsConnect;
+
+  /// No description provided for @pluginsWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish in your browser, then return to Cortex.'**
+  String get pluginsWait;
+
+  /// No description provided for @pluginsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t verify the connection. Try again.'**
+  String get pluginsFailed;
+
+  /// No description provided for @pluginsTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection timed out.'**
+  String get pluginsTimeout;
+
+  /// No description provided for @pluginsConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Connected'**
+  String get pluginsConnected;
+
+  /// No description provided for @pluginsPermission.
+  ///
+  /// In en, this message translates to:
+  /// **'Access in chat'**
+  String get pluginsPermission;
+
+  /// No description provided for @pluginsAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask every time'**
+  String get pluginsAsk;
+
+  /// No description provided for @pluginsAllow.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow without asking'**
+  String get pluginsAllow;
+
+  /// No description provided for @pluginsRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Read only'**
+  String get pluginsRead;
+
+  /// No description provided for @pluginsOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get pluginsOff;
+
+  /// No description provided for @pluginsDisconnect.
+  ///
+  /// In en, this message translates to:
+  /// **'Disconnect'**
+  String get pluginsDisconnect;
+
+  /// No description provided for @pluginsDisconnectHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Cortex will lose access to this account.'**
+  String get pluginsDisconnectHint;
+
+  /// No description provided for @pluginsActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Available actions'**
+  String get pluginsActions;
+
+  /// No description provided for @pluginsReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review action'**
+  String get pluginsReview;
+
+  /// No description provided for @pluginsRun.
+  ///
+  /// In en, this message translates to:
+  /// **'Run once'**
+  String get pluginsRun;
+
+  /// No description provided for @pluginsNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'This action will use your connected account. Its result will be shared with the chat model.'**
+  String get pluginsNotice;
+
+  /// No description provided for @pluginsUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Use in chat'**
+  String get pluginsUse;
+
+  /// No description provided for @pluginsAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect via Composio. When you use this plugin, action details and results are shared with the chat model.'**
+  String get pluginsAccess;
+
+  /// No description provided for @markupTool.
+  ///
+  /// In en, this message translates to:
+  /// **'Draw'**
+  String get markupTool;
+
+  /// No description provided for @resizeTool.
+  ///
+  /// In en, this message translates to:
+  /// **'Resize'**
+  String get resizeTool;
+
+  /// No description provided for @removeTool.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get removeTool;
+
+  /// No description provided for @autoMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'Save memories automatically'**
+  String get autoMemory;
+
+  /// No description provided for @pastMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference memories from past chats'**
+  String get pastMemory;
+
+  /// No description provided for @importMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'Import memories'**
+  String get importMemory;
+
+  /// No description provided for @exportMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'Export memories'**
+  String get exportMemory;
+
+  /// No description provided for @pasteMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste one fact per line or choose a memory file (TXT, JSON)'**
+  String get pasteMemory;
+
+  /// No description provided for @jobLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Occupation'**
+  String get jobLabel;
+
+  /// No description provided for @interestLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Interests'**
+  String get interestLabel;
+
+  /// No description provided for @goalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Goals'**
+  String get goalLabel;
+
+  /// No description provided for @noticePrefs.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get noticePrefs;
+
+  /// No description provided for @quietTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet hours'**
+  String get quietTime;
+
+  /// No description provided for @loginMethods.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in methods'**
+  String get loginMethods;
+
+  /// No description provided for @createdOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Account created'**
+  String get createdOn;
+
+  /// No description provided for @switchUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch account'**
+  String get switchUser;
+
+  /// No description provided for @verifyAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Please sign in again to continue.'**
+  String get verifyAgain;
+
+  /// No description provided for @mailNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Email notifications'**
+  String get mailNotice;
+
+  /// No description provided for @memoryManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Added manually'**
+  String get memoryManual;
+
+  /// No description provided for @memoryImportSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported'**
+  String get memoryImportSource;
+
+  /// No description provided for @memoryChatSource.
+  ///
+  /// In en, this message translates to:
+  /// **'From chat'**
+  String get memoryChatSource;
+
+  /// No description provided for @pickFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose file'**
+  String get pickFile;
+
+  /// No description provided for @customColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom color'**
+  String get customColor;
+
+  /// No description provided for @photoSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile photo'**
+  String get photoSource;
+
+  /// No description provided for @memoryAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'Added / skipped'**
+  String get memoryAccepted;
+
+  /// No description provided for @quietHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminders during quiet hours are muted.'**
+  String get quietHint;
 }
 
 class _AppLocalizationsDelegate
