@@ -10,6 +10,26 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get duplicateTurn =>
+      'This request was already accepted. It wasn’t sent again.';
+
+  @override
+  String get switchCamera => 'Switch camera';
+
+  @override
+  String get cameraAccessNeeded => 'Allow camera access in Settings.';
+
+  @override
+  String get cameraMissing => 'No camera found.';
+
+  @override
+  String get cameraBusy =>
+      'Camera unavailable. Close other camera apps and retry.';
+
+  @override
+  String get visionUnavailable => 'No available model can read this image.';
+
+  @override
   String get chatNotificationReply => 'Reply';
 
   @override
@@ -50,6 +70,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get axonComingSoon => 'Coming soon';
+
+  @override
+  String get chatImageEditFailed => 'Couldn’t edit the image.';
+
+  @override
+  String get chatMediaFailed => 'Couldn’t generate the media.';
+
+  @override
+  String get chatServiceBusy => 'The service is busy. Try again shortly.';
+
+  @override
+  String get chatAttachmentsTooLarge =>
+      'Attachments are too large. Choose smaller files.';
 
   @override
   String get prefGeneral => 'General';

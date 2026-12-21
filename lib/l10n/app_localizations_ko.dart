@@ -10,6 +10,24 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
+  String get duplicateTurn => '이미 접수된 요청이므로 다시 보내지 않았습니다.';
+
+  @override
+  String get switchCamera => '카메라 전환';
+
+  @override
+  String get cameraAccessNeeded => '설정에서 카메라 접근을 허용하세요.';
+
+  @override
+  String get cameraMissing => '카메라를 찾을 수 없습니다.';
+
+  @override
+  String get cameraBusy => '카메라를 사용하는 다른 앱을 닫고 다시 시도하세요.';
+
+  @override
+  String get visionUnavailable => '현재 이 이미지를 읽을 수 있는 모델이 없습니다.';
+
+  @override
   String get chatNotificationReply => '답장';
 
   @override
@@ -48,6 +66,18 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get axonComingSoon => '곧 출시';
+
+  @override
+  String get chatImageEditFailed => '이미지를 편집하지 못했어요.';
+
+  @override
+  String get chatMediaFailed => '미디어를 생성하지 못했어요.';
+
+  @override
+  String get chatServiceBusy => '서비스가 혼잡합니다. 잠시 후 다시 시도하세요.';
+
+  @override
+  String get chatAttachmentsTooLarge => '첨부 파일이 너무 큽니다. 더 작은 파일을 선택하세요.';
 
   @override
   String get prefGeneral => '(주)대영';
@@ -2956,7 +2986,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get dataSyncNow => 'Sync now';
 
   @override
-  String get dataSyncStateDisabled => 'Off';
+  String get dataSyncStateDisabled => '끄기';
 
   @override
   String get dataSyncStateIdle => 'Up to date';
@@ -2990,7 +3020,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get dataSyncSectionStorage => 'Storage';
+  String get dataSyncSectionStorage => '저장 공간';
 
   @override
   String get dataSyncDeviceStorage => 'On this device';
@@ -3014,7 +3044,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get dataSyncCatImages => 'Images';
 
   @override
-  String get dataSyncCatDocuments => 'Documents';
+  String get dataSyncCatDocuments => '한국어 (Korean)';
 
   @override
   String get dataSyncCatAudio => 'Voice recordings';

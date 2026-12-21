@@ -382,7 +382,7 @@ class ApiService {
           _proxyBaseUrl,
           data: jsonEncode({
             "generationId": generationId,
-            if (turnKey != null) "turnKey": turnKey,
+            "turnKey": ?turnKey,
             "generateTitle": onTitleReceived != null,
             "model": targetModel,
             "messages": messages,

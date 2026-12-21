@@ -10,6 +10,27 @@ class AppLocalizationsHu extends AppLocalizations {
   AppLocalizationsHu([String locale = 'hu']) : super(locale);
 
   @override
+  String get duplicateTurn =>
+      'A kérés már beérkezett, ezért nem küldtük el újra.';
+
+  @override
+  String get switchCamera => 'Kameraváltás';
+
+  @override
+  String get cameraAccessNeeded =>
+      'Engedélyezd a kamera használatát a beállításokban.';
+
+  @override
+  String get cameraMissing => 'Nem található kamera.';
+
+  @override
+  String get cameraBusy =>
+      'A kamera nem érhető el. Zárd be a többi kameraalkalmazást és próbáld újra.';
+
+  @override
+  String get visionUnavailable => 'Nincs elérhető modell a kép értelmezéséhez.';
+
+  @override
   String get chatNotificationReply => 'Válasz';
 
   @override
@@ -50,6 +71,19 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get axonComingSoon => 'Hamarosan.';
+
+  @override
+  String get chatImageEditFailed => 'A képet nem sikerült szerkeszteni.';
+
+  @override
+  String get chatMediaFailed => 'A médiatartalom nem hozható létre.';
+
+  @override
+  String get chatServiceBusy => 'A szolgáltatás foglalt. Próbáld újra később.';
+
+  @override
+  String get chatAttachmentsTooLarge =>
+      'A mellékletek túl nagyok. Válassz kisebb fájlokat.';
 
   @override
   String get prefGeneral => 'Általános';
@@ -3041,7 +3075,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get dataSyncNow => 'Sync now';
 
   @override
-  String get dataSyncStateDisabled => 'Off';
+  String get dataSyncStateDisabled => 'Ki';
 
   @override
   String get dataSyncStateIdle => 'Up to date';
@@ -3075,7 +3109,7 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get dataSyncSectionStorage => 'Storage';
+  String get dataSyncSectionStorage => 'Tárolás';
 
   @override
   String get dataSyncDeviceStorage => 'On this device';
@@ -3099,7 +3133,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get dataSyncCatImages => 'Images';
 
   @override
-  String get dataSyncCatDocuments => 'Documents';
+  String get dataSyncCatDocuments => 'Dokumentumok';
 
   @override
   String get dataSyncCatAudio => 'Voice recordings';

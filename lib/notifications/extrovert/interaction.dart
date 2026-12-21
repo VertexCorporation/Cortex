@@ -50,7 +50,7 @@ extension ExtrovertInteraction on ExtrovertNotificationService {
             'notificationWelcomeOfferTitle') {
       debugPrint("[Extrovert] Navigating to FundsScreen (Special Offer)");
       navigatorKey.currentState
-          ?.push(PageRouteBuilder(pageBuilder: (_, __, ___) => const FundsScreen()));
+          ?.push(PageRouteBuilder(pageBuilder: (_, _, _) => const FundsScreen()));
     } else if (screen == 'tasks') {
       _openTasksFromNotification();
     } else if (finalData['notification_title_key'] ==

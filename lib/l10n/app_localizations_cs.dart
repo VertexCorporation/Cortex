@@ -10,6 +10,27 @@ class AppLocalizationsCs extends AppLocalizations {
   AppLocalizationsCs([String locale = 'cs']) : super(locale);
 
   @override
+  String get duplicateTurn =>
+      'Žádost již byla přijata a nebyla odeslána znovu.';
+
+  @override
+  String get switchCamera => 'Přepnout kameru';
+
+  @override
+  String get cameraAccessNeeded => 'Povolte přístup ke kameře v nastavení.';
+
+  @override
+  String get cameraMissing => 'Kamera nebyla nalezena.';
+
+  @override
+  String get cameraBusy =>
+      'Kamera není dostupná. Zavřete ostatní aplikace s kamerou a zkuste to znovu.';
+
+  @override
+  String get visionUnavailable =>
+      'Žádný dostupný model nedokáže přečíst tento obrázek.';
+
+  @override
   String get chatNotificationReply => 'Odpovědět';
 
   @override
@@ -49,6 +70,19 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get axonComingSoon => 'Už brzy.';
+
+  @override
+  String get chatImageEditFailed => 'Obrázek se nepodařilo upravit.';
+
+  @override
+  String get chatMediaFailed => 'Média se nepodařilo vytvořit.';
+
+  @override
+  String get chatServiceBusy => 'Služba je vytížená. Zkuste to za chvíli.';
+
+  @override
+  String get chatAttachmentsTooLarge =>
+      'Přílohy jsou příliš velké. Vyberte menší soubory.';
 
   @override
   String get prefGeneral => 'Obecné';
@@ -3026,7 +3060,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dataSyncNow => 'Sync now';
 
   @override
-  String get dataSyncStateDisabled => 'Off';
+  String get dataSyncStateDisabled => 'Vypnuto';
 
   @override
   String get dataSyncStateIdle => 'Up to date';
@@ -3060,7 +3094,7 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get dataSyncSectionStorage => 'Storage';
+  String get dataSyncSectionStorage => 'Skladování';
 
   @override
   String get dataSyncDeviceStorage => 'On this device';
@@ -3084,7 +3118,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dataSyncCatImages => 'Images';
 
   @override
-  String get dataSyncCatDocuments => 'Documents';
+  String get dataSyncCatDocuments => 'Dokumenty';
 
   @override
   String get dataSyncCatAudio => 'Voice recordings';

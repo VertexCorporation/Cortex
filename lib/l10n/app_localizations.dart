@@ -96,8 +96,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -105,9 +104,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -133,6 +130,42 @@ abstract class AppLocalizations {
     Locale('sv'),
     Locale('zh'),
   ];
+
+  /// No description provided for @duplicateTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'This request was already accepted. It wasn’t sent again.'**
+  String get duplicateTurn;
+
+  /// No description provided for @switchCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch camera'**
+  String get switchCamera;
+
+  /// No description provided for @cameraAccessNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow camera access in Settings.'**
+  String get cameraAccessNeeded;
+
+  /// No description provided for @cameraMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'No camera found.'**
+  String get cameraMissing;
+
+  /// No description provided for @cameraBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera unavailable. Close other camera apps and retry.'**
+  String get cameraBusy;
+
+  /// No description provided for @visionUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No available model can read this image.'**
+  String get visionUnavailable;
 
   /// No description provided for @chatNotificationReply.
   ///
@@ -211,6 +244,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Coming soon'**
   String get axonComingSoon;
+
+  /// No description provided for @chatImageEditFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t edit the image.'**
+  String get chatImageEditFailed;
+
+  /// No description provided for @chatMediaFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t generate the media.'**
+  String get chatMediaFailed;
+
+  /// No description provided for @chatServiceBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'The service is busy. Try again shortly.'**
+  String get chatServiceBusy;
+
+  /// No description provided for @chatAttachmentsTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachments are too large. Choose smaller files.'**
+  String get chatAttachmentsTooLarge;
 
   /// No description provided for @prefGeneral.
   ///

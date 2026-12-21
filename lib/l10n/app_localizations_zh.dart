@@ -10,6 +10,24 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get duplicateTurn => '该请求已受理，未重复发送。';
+
+  @override
+  String get switchCamera => '切换摄像头';
+
+  @override
+  String get cameraAccessNeeded => '请在设置中允许使用相机。';
+
+  @override
+  String get cameraMissing => '未找到相机。';
+
+  @override
+  String get cameraBusy => '相机不可用。请关闭使用相机的其他应用后重试。';
+
+  @override
+  String get visionUnavailable => '当前没有可读取此图片的模型。';
+
+  @override
   String get chatNotificationReply => '回复';
 
   @override
@@ -48,6 +66,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get axonComingSoon => '马上就来';
+
+  @override
+  String get chatImageEditFailed => '无法编辑图片。';
+
+  @override
+  String get chatMediaFailed => '无法生成媒体内容。';
+
+  @override
+  String get chatServiceBusy => '服务繁忙，请稍后重试。';
+
+  @override
+  String get chatAttachmentsTooLarge => '附件过大，请选择较小的文件。';
 
   @override
   String get prefGeneral => 'A. 概况';
@@ -2891,7 +2921,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dataSyncNow => 'Sync now';
 
   @override
-  String get dataSyncStateDisabled => 'Off';
+  String get dataSyncStateDisabled => '关闭';
 
   @override
   String get dataSyncStateIdle => 'Up to date';
@@ -2925,7 +2955,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get dataSyncSectionStorage => 'Storage';
+  String get dataSyncSectionStorage => '存储';
 
   @override
   String get dataSyncDeviceStorage => 'On this device';
@@ -2949,7 +2979,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dataSyncCatImages => 'Images';
 
   @override
-  String get dataSyncCatDocuments => 'Documents';
+  String get dataSyncCatDocuments => '页:1';
 
   @override
   String get dataSyncCatAudio => 'Voice recordings';

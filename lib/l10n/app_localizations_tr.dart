@@ -10,6 +10,26 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
+  String get duplicateTurn => 'Bu istek daha önce alındı. Tekrar gönderilmedi.';
+
+  @override
+  String get switchCamera => 'Kamerayı değiştir';
+
+  @override
+  String get cameraAccessNeeded => 'Ayarlardan kamera erişimine izin ver.';
+
+  @override
+  String get cameraMissing => 'Kamera bulunamadı.';
+
+  @override
+  String get cameraBusy =>
+      'Kamera açılamadı. Kamerayı kullanan diğer uygulamaları kapatıp tekrar dene.';
+
+  @override
+  String get visionUnavailable =>
+      'Şu anda bu görseli okuyabilecek bir model yok.';
+
+  @override
   String get chatNotificationReply => 'Yanıtla';
 
   @override
@@ -50,6 +70,19 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get axonComingSoon => 'Yakında';
+
+  @override
+  String get chatImageEditFailed => 'Görsel düzenlenemedi.';
+
+  @override
+  String get chatMediaFailed => 'Medya oluşturulamadı.';
+
+  @override
+  String get chatServiceBusy => 'Hizmet şu an meşgul. Biraz sonra tekrar dene.';
+
+  @override
+  String get chatAttachmentsTooLarge =>
+      'Ekler çok büyük. Daha küçük dosyalar seç.';
 
   @override
   String get prefGeneral => 'Genel';
@@ -1255,8 +1288,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Limitinize ulaştınız, daha fazlasının kilidini açmak ve sohbete devam etmek için yükseltme yapın.';
 
   @override
-  String get errorServer =>
-      'Beklenmedik bir sunucu hatası oluştu. Lütfen daha sonra tekrar deneyin.';
+  String get errorServer => 'Sunucu yanıt veremedi. Biraz sonra tekrar dene.';
 
   @override
   String get errorNetwork =>

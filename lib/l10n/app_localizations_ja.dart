@@ -10,6 +10,24 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
+  String get duplicateTurn => 'このリクエストは受付済みのため、再送信しませんでした。';
+
+  @override
+  String get switchCamera => 'カメラを切り替える';
+
+  @override
+  String get cameraAccessNeeded => '設定でカメラへのアクセスを許可してください。';
+
+  @override
+  String get cameraMissing => 'カメラが見つかりません。';
+
+  @override
+  String get cameraBusy => 'カメラを使用中の他のアプリを閉じて再試行してください。';
+
+  @override
+  String get visionUnavailable => 'この画像を読み取れるモデルがありません。';
+
+  @override
   String get chatNotificationReply => '返信';
 
   @override
@@ -49,6 +67,18 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get axonComingSoon => '近日公開予定';
+
+  @override
+  String get chatImageEditFailed => '画像を編集できませんでした。';
+
+  @override
+  String get chatMediaFailed => 'メディアを生成できませんでした。';
+
+  @override
+  String get chatServiceBusy => 'サービスが混み合っています。しばらくしてからもう一度お試しください。';
+
+  @override
+  String get chatAttachmentsTooLarge => '添付ファイルが大きすぎます。小さいファイルを選んでください。';
 
   @override
   String get prefGeneral => '総合案内';
@@ -2951,7 +2981,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dataSyncNow => 'Sync now';
 
   @override
-  String get dataSyncStateDisabled => 'Off';
+  String get dataSyncStateDisabled => 'オフ';
 
   @override
   String get dataSyncStateIdle => 'Up to date';
@@ -2985,7 +3015,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get dataSyncSectionStorage => 'Storage';
+  String get dataSyncSectionStorage => 'ストレージ';
 
   @override
   String get dataSyncDeviceStorage => 'On this device';
@@ -3009,7 +3039,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dataSyncCatImages => 'Images';
 
   @override
-  String get dataSyncCatDocuments => 'Documents';
+  String get dataSyncCatDocuments => 'ドキュメント';
 
   @override
   String get dataSyncCatAudio => 'Voice recordings';

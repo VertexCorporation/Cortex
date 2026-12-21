@@ -10,6 +10,25 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get duplicateTurn => 'تم قبول الطلب مسبقًا ولم تتم إعادة إرساله.';
+
+  @override
+  String get switchCamera => 'تبديل الكاميرا';
+
+  @override
+  String get cameraAccessNeeded => 'اسمح بالوصول إلى الكاميرا من الإعدادات.';
+
+  @override
+  String get cameraMissing => 'لم يتم العثور على كاميرا.';
+
+  @override
+  String get cameraBusy =>
+      'الكاميرا غير متاحة. أغلق التطبيقات التي تستخدمها وحاول مجددًا.';
+
+  @override
+  String get visionUnavailable => 'لا يتوفر نموذج يمكنه قراءة هذه الصورة.';
+
+  @override
   String get chatNotificationReply => 'رد';
 
   @override
@@ -49,6 +68,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get axonComingSoon => 'قريباً';
+
+  @override
+  String get chatImageEditFailed => 'تعذّر تعديل الصورة.';
+
+  @override
+  String get chatMediaFailed => 'تعذّر إنشاء الوسائط.';
+
+  @override
+  String get chatServiceBusy => 'الخدمة مشغولة. حاول مجددًا بعد قليل.';
+
+  @override
+  String get chatAttachmentsTooLarge => 'المرفقات كبيرة جدًا. اختر ملفات أصغر.';
 
   @override
   String get prefGeneral => 'معلومات عامة';
@@ -3018,7 +3049,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dataSyncNow => 'Sync now';
 
   @override
-  String get dataSyncStateDisabled => 'Off';
+  String get dataSyncStateDisabled => 'إيقاف';
 
   @override
   String get dataSyncStateIdle => 'Up to date';
@@ -3052,7 +3083,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get dataSyncSectionStorage => 'Storage';
+  String get dataSyncSectionStorage => 'التخزين';
 
   @override
   String get dataSyncDeviceStorage => 'On this device';
@@ -3076,7 +3107,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dataSyncCatImages => 'Images';
 
   @override
-  String get dataSyncCatDocuments => 'Documents';
+  String get dataSyncCatDocuments => 'الوثائق';
 
   @override
   String get dataSyncCatAudio => 'Voice recordings';

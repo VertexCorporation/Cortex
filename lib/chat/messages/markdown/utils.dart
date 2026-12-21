@@ -36,13 +36,17 @@ const _maxGeneratedFileBytes = 64 * 1024 * 1024;
 Uri? _resolveGeneratedFileUri(String rawUrl) {
   final raw = Uri.tryParse(rawUrl.trim());
   if (raw == null || raw.userInfo.isNotEmpty || raw.hasFragment ||
-      (raw.hasAuthority && !raw.hasScheme)) return null;
+      (raw.hasAuthority && !raw.hasScheme)) {
+    return null;
+  }
   final uri = Uri.parse(_generatedFileOrigin).resolveUri(raw);
   if (uri.scheme != 'https' || uri.origin != _generatedFileOrigin ||
       uri.pathSegments.length < 2 ||
       !const {'file', 'files'}.contains(uri.pathSegments.first) ||
       uri.pathSegments.any((part) => part.isEmpty || part == '..' ||
-          part == '.' || part.contains('/') || part.contains('\\'))) return null;
+          part == '.' || part.contains('/') || part.contains('\\'))) {
+    return null;
+  }
   return uri;
 }
 

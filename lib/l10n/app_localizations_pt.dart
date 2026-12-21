@@ -10,6 +10,28 @@ class AppLocalizationsPt extends AppLocalizations {
   AppLocalizationsPt([String locale = 'pt']) : super(locale);
 
   @override
+  String get duplicateTurn =>
+      'Esta solicitação já foi aceita e não foi reenviada.';
+
+  @override
+  String get switchCamera => 'Trocar câmera';
+
+  @override
+  String get cameraAccessNeeded =>
+      'Permita o acesso à câmera nas configurações.';
+
+  @override
+  String get cameraMissing => 'Nenhuma câmera encontrada.';
+
+  @override
+  String get cameraBusy =>
+      'Câmera indisponível. Feche outros apps de câmera e tente novamente.';
+
+  @override
+  String get visionUnavailable =>
+      'Nenhum modelo disponível pode ler esta imagem.';
+
+  @override
   String get chatNotificationReply => 'Responder';
 
   @override
@@ -49,6 +71,20 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get axonComingSoon => 'Em breve.';
+
+  @override
+  String get chatImageEditFailed => 'Não foi possível editar a imagem.';
+
+  @override
+  String get chatMediaFailed => 'Não foi possível gerar a mídia.';
+
+  @override
+  String get chatServiceBusy =>
+      'O serviço está ocupado. Tente de novo em instantes.';
+
+  @override
+  String get chatAttachmentsTooLarge =>
+      'Os anexos são muito grandes. Escolha arquivos menores.';
 
   @override
   String get prefGeneral => 'Geral';
@@ -3044,7 +3080,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get dataSyncNow => 'Sync now';
 
   @override
-  String get dataSyncStateDisabled => 'Off';
+  String get dataSyncStateDisabled => 'Desativado';
 
   @override
   String get dataSyncStateIdle => 'Up to date';
@@ -3078,7 +3114,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get dataSyncSectionStorage => 'Storage';
+  String get dataSyncSectionStorage => 'Armazenamento';
 
   @override
   String get dataSyncDeviceStorage => 'On this device';
@@ -3102,7 +3138,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get dataSyncCatImages => 'Images';
 
   @override
-  String get dataSyncCatDocuments => 'Documents';
+  String get dataSyncCatDocuments => 'Documentos';
 
   @override
   String get dataSyncCatAudio => 'Voice recordings';

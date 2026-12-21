@@ -10,6 +10,26 @@ class AppLocalizationsAz extends AppLocalizations {
   AppLocalizationsAz([String locale = 'az']) : super(locale);
 
   @override
+  String get duplicateTurn =>
+      'Bu sorğu artıq qəbul edilib. Təkrar göndərilmədi.';
+
+  @override
+  String get switchCamera => 'Kameranı dəyiş';
+
+  @override
+  String get cameraAccessNeeded => 'Parametrlərdə kameraya girişə icazə verin.';
+
+  @override
+  String get cameraMissing => 'Kamera tapılmadı.';
+
+  @override
+  String get cameraBusy =>
+      'Kamera açılmadı. Digər kamera tətbiqlərini bağlayıb yenidən cəhd edin.';
+
+  @override
+  String get visionUnavailable => 'Hazırda bu şəkli oxuya bilən model yoxdur.';
+
+  @override
   String get chatNotificationReply => 'Cavab ver';
 
   @override
@@ -49,6 +69,20 @@ class AppLocalizationsAz extends AppLocalizations {
 
   @override
   String get axonComingSoon => 'Ətraflı';
+
+  @override
+  String get chatImageEditFailed => 'Şəkli redaktə etmək olmadı.';
+
+  @override
+  String get chatMediaFailed => 'Media yaradıla bilmədi.';
+
+  @override
+  String get chatServiceBusy =>
+      'Xidmət hazırda məşğuldur. Bir az sonra yenidən cəhd et.';
+
+  @override
+  String get chatAttachmentsTooLarge =>
+      'Əlavələr çox böyükdür. Daha kiçik fayllar seç.';
 
   @override
   String get prefGeneral => 'Ümumi';
@@ -3031,7 +3065,7 @@ class AppLocalizationsAz extends AppLocalizations {
   String get dataSyncNow => 'Sync now';
 
   @override
-  String get dataSyncStateDisabled => 'Off';
+  String get dataSyncStateDisabled => 'Bağlı';
 
   @override
   String get dataSyncStateIdle => 'Up to date';
@@ -3065,7 +3099,7 @@ class AppLocalizationsAz extends AppLocalizations {
   }
 
   @override
-  String get dataSyncSectionStorage => 'Storage';
+  String get dataSyncSectionStorage => 'Depolama';
 
   @override
   String get dataSyncDeviceStorage => 'On this device';
@@ -3089,7 +3123,7 @@ class AppLocalizationsAz extends AppLocalizations {
   String get dataSyncCatImages => 'Images';
 
   @override
-  String get dataSyncCatDocuments => 'Documents';
+  String get dataSyncCatDocuments => 'Sənədlər';
 
   @override
   String get dataSyncCatAudio => 'Voice recordings';

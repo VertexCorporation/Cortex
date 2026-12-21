@@ -10,6 +10,28 @@ class AppLocalizationsIt extends AppLocalizations {
   AppLocalizationsIt([String locale = 'it']) : super(locale);
 
   @override
+  String get duplicateTurn =>
+      'La richiesta è già stata accettata e non è stata inviata di nuovo.';
+
+  @override
+  String get switchCamera => 'Cambia fotocamera';
+
+  @override
+  String get cameraAccessNeeded =>
+      'Consenti l’accesso alla fotocamera nelle impostazioni.';
+
+  @override
+  String get cameraMissing => 'Nessuna fotocamera trovata.';
+
+  @override
+  String get cameraBusy =>
+      'Fotocamera non disponibile. Chiudi le altre app che la usano e riprova.';
+
+  @override
+  String get visionUnavailable =>
+      'Nessun modello disponibile può leggere questa immagine.';
+
+  @override
   String get chatNotificationReply => 'Rispondi';
 
   @override
@@ -50,6 +72,20 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get axonComingSoon => 'Arrivo presto';
+
+  @override
+  String get chatImageEditFailed => 'Impossibile modificare l’immagine.';
+
+  @override
+  String get chatMediaFailed =>
+      'Impossibile generare il contenuto multimediale.';
+
+  @override
+  String get chatServiceBusy => 'Il servizio è occupato. Riprova tra poco.';
+
+  @override
+  String get chatAttachmentsTooLarge =>
+      'Gli allegati sono troppo grandi. Scegli file più piccoli.';
 
   @override
   String get prefGeneral => 'Generale';
@@ -3046,7 +3082,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dataSyncNow => 'Sync now';
 
   @override
-  String get dataSyncStateDisabled => 'Off';
+  String get dataSyncStateDisabled => 'Disattivato';
 
   @override
   String get dataSyncStateIdle => 'Up to date';
@@ -3080,7 +3116,7 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get dataSyncSectionStorage => 'Storage';
+  String get dataSyncSectionStorage => 'Archiviazione';
 
   @override
   String get dataSyncDeviceStorage => 'On this device';
@@ -3104,7 +3140,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dataSyncCatImages => 'Images';
 
   @override
-  String get dataSyncCatDocuments => 'Documents';
+  String get dataSyncCatDocuments => 'Documenti';
 
   @override
   String get dataSyncCatAudio => 'Voice recordings';

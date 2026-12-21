@@ -10,6 +10,27 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
+  String get duplicateTurn =>
+      'अनुरोध पहले ही स्वीकार हो चुका है। इसे दोबारा नहीं भेजा गया।';
+
+  @override
+  String get switchCamera => 'कैमरा बदलें';
+
+  @override
+  String get cameraAccessNeeded => 'सेटिंग में कैमरे की अनुमति दें।';
+
+  @override
+  String get cameraMissing => 'कैमरा नहीं मिला।';
+
+  @override
+  String get cameraBusy =>
+      'कैमरा उपलब्ध नहीं है। कैमरे का इस्तेमाल करने वाले ऐप बंद करके फिर कोशिश करें।';
+
+  @override
+  String get visionUnavailable =>
+      'इस तस्वीर को पढ़ने के लिए कोई मॉडल उपलब्ध नहीं है।';
+
+  @override
   String get chatNotificationReply => 'जवाब दें';
 
   @override
@@ -49,6 +70,19 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get axonComingSoon => 'जल्द आ रहा है';
+
+  @override
+  String get chatImageEditFailed => 'इमेज एडिट नहीं हो सकी।';
+
+  @override
+  String get chatMediaFailed => 'मीडिया नहीं बन सका।';
+
+  @override
+  String get chatServiceBusy => 'सेवा व्यस्त है। थोड़ी देर में फिर कोशिश करें।';
+
+  @override
+  String get chatAttachmentsTooLarge =>
+      'अटैचमेंट बहुत बड़े हैं। छोटी फ़ाइलें चुनें।';
 
   @override
   String get prefGeneral => 'जनरल';
@@ -3028,7 +3062,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get dataSyncNow => 'Sync now';
 
   @override
-  String get dataSyncStateDisabled => 'Off';
+  String get dataSyncStateDisabled => 'बंद';
 
   @override
   String get dataSyncStateIdle => 'Up to date';
@@ -3062,7 +3096,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get dataSyncSectionStorage => 'Storage';
+  String get dataSyncSectionStorage => 'स्टोरेज';
 
   @override
   String get dataSyncDeviceStorage => 'On this device';
@@ -3086,7 +3120,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get dataSyncCatImages => 'Images';
 
   @override
-  String get dataSyncCatDocuments => 'Documents';
+  String get dataSyncCatDocuments => 'दस्तावेज़';
 
   @override
   String get dataSyncCatAudio => 'Voice recordings';

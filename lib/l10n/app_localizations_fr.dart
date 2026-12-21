@@ -10,6 +10,27 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get duplicateTurn =>
+      'Cette demande a déjà été acceptée. Elle n’a pas été renvoyée.';
+
+  @override
+  String get switchCamera => 'Changer de caméra';
+
+  @override
+  String get cameraAccessNeeded => 'Autorisez la caméra dans les réglages.';
+
+  @override
+  String get cameraMissing => 'Aucune caméra détectée.';
+
+  @override
+  String get cameraBusy =>
+      'Caméra indisponible. Fermez les autres applications qui l’utilisent et réessayez.';
+
+  @override
+  String get visionUnavailable =>
+      'Aucun modèle disponible ne peut lire cette image.';
+
+  @override
   String get chatNotificationReply => 'Répondre';
 
   @override
@@ -50,6 +71,20 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get axonComingSoon => 'Bientôt';
+
+  @override
+  String get chatImageEditFailed => 'Impossible de modifier l’image.';
+
+  @override
+  String get chatMediaFailed => 'Impossible de générer le contenu multimédia.';
+
+  @override
+  String get chatServiceBusy =>
+      'Le service est occupé. Réessayez dans un instant.';
+
+  @override
+  String get chatAttachmentsTooLarge =>
+      'Les pièces jointes sont trop volumineuses. Choisissez des fichiers plus petits.';
 
   @override
   String get prefGeneral => 'Généralités';
@@ -3070,7 +3105,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dataSyncNow => 'Sync now';
 
   @override
-  String get dataSyncStateDisabled => 'Off';
+  String get dataSyncStateDisabled => 'Désactivé';
 
   @override
   String get dataSyncStateIdle => 'Up to date';
@@ -3104,7 +3139,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get dataSyncSectionStorage => 'Storage';
+  String get dataSyncSectionStorage => 'Stockage';
 
   @override
   String get dataSyncDeviceStorage => 'On this device';

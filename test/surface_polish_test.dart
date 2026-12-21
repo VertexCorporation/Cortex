@@ -61,7 +61,11 @@ void main() {
     );
     await tester.pump();
     await tester.pumpAndSettle();
-    Offset edges() => tester.allRenderObjects.whereType<RenderScrollFog>().single.edgeWidths;
+    Offset edges() => tester.allRenderObjects
+        .whereType<RenderScrollFog>()
+        .toSet()
+        .single
+        .edgeWidths;
     expect(edges().dx, greaterThan(0));
     expect(edges().dy, 0);
   });
@@ -148,7 +152,11 @@ void main() {
     );
     await tester.pump();
     await tester.pumpAndSettle();
-    Offset edges() => tester.allRenderObjects.whereType<RenderScrollFog>().single.edgeWidths;
+    Offset edges() => tester.allRenderObjects
+        .whereType<RenderScrollFog>()
+        .toSet()
+        .single
+        .edgeWidths;
     expect(edges().dx, 0);
     expect(edges().dy, greaterThan(0));
     c.jumpTo(50);
