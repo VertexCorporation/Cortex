@@ -10,6 +10,28 @@ class AppLocalizationsIt extends AppLocalizations {
   AppLocalizationsIt([String locale = 'it']) : super(locale);
 
   @override
+  String get cortexCalls => 'Chiamate da Cortex';
+
+  @override
+  String get cortexCallsHint =>
+      'Nell’app su questo dispositivo al massimo una volta a settimana dalle 10 alle 20, rispettando gli orari di silenzio. Può chiederti dei tuoi obiettivi.';
+
+  @override
+  String get callIncoming => 'Chiamata vocale in arrivo';
+
+  @override
+  String get callDecline => 'Rifiuta';
+
+  @override
+  String get callAnswer => 'Rispondi';
+
+  @override
+  String get callHello => 'Ciao! Come stai oggi?';
+
+  @override
+  String get callGoals => 'Ciao! Come va con i tuoi obiettivi?';
+
+  @override
   String get socialAccountMissing =>
       'Nessun conto Vertex è stato trovato. Iscriviti per continuare.';
 

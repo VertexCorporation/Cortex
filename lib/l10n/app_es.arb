@@ -1,4 +1,11 @@
 {
+  "cortexCalls": "Llamadas de Cortex",
+  "cortexCallsHint": "En la app en este dispositivo, como máximo una vez por semana de 10 a 20 h. Respeta el horario de silencio. Puede preguntar por tus metas.",
+  "callIncoming": "Llamada entrante",
+  "callDecline": "Rechazar",
+  "callAnswer": "Responder",
+  "callHello": "¡Hola! ¿Cómo estás hoy?",
+  "callGoals": "¡Hola! ¿Cómo vas con tus metas?",
   "prefGeneral": "General",
   "prefOther": "Otros",
   "prefGuest": "No está firmado",

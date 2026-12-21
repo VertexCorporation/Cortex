@@ -1,4 +1,11 @@
 {
+  "cortexCalls": "Panggilan dari Cortex",
+  "cortexCallsHint": "Di aplikasi pada perangkat ini, maksimal seminggu sekali pukul 10.00–20.00 di luar jam tenang. Cortex bisa menanyakan targetmu.",
+  "callIncoming": "Panggilan suara masuk",
+  "callDecline": "Tolak",
+  "callAnswer": "Jawab",
+  "callHello": "Hai! Apa kabar hari ini?",
+  "callGoals": "Hai! Bagaimana perkembangan targetmu?",
   "prefGeneral": "Umum",
   "prefOther": "Lainnya",
   "prefGuest": "Tidak masuk",

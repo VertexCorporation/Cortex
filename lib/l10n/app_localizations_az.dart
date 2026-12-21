@@ -10,6 +10,28 @@ class AppLocalizationsAz extends AppLocalizations {
   AppLocalizationsAz([String locale = 'az']) : super(locale);
 
   @override
+  String get cortexCalls => 'Cortex zəngləri';
+
+  @override
+  String get cortexCallsHint =>
+      'Bu cihazda tətbiq açıq olanda 10:00–20:00 arası həftədə ən çox bir dəfə. Sakit saatlara riayət edir. Hədəflərini soruşa bilər.';
+
+  @override
+  String get callIncoming => 'Gələn səsli zəng';
+
+  @override
+  String get callDecline => 'Rədd et';
+
+  @override
+  String get callAnswer => 'Cavab ver';
+
+  @override
+  String get callHello => 'Salam! Bu gün necəsən?';
+
+  @override
+  String get callGoals => 'Salam! Hədəflərinlə bağlı işlər necə gedir?';
+
+  @override
   String get socialAccountMissing =>
       'Vertex hesabı tapılmadı. Davam etmək üçün qeydiyyatdan keçin.';
 

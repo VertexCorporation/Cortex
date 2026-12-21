@@ -10,6 +10,28 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
+  String get cortexCalls => 'Cortex की कॉल';
+
+  @override
+  String get cortexCallsHint =>
+      'इस डिवाइस पर ऐप में सुबह 10 से रात 8 के बीच हफ़्ते में अधिकतम एक बार। शांत समय में कॉल नहीं आएगी। Cortex आपके लक्ष्यों के बारे में पूछ सकता है।';
+
+  @override
+  String get callIncoming => 'वॉइस कॉल आ रही है';
+
+  @override
+  String get callDecline => 'अस्वीकार करें';
+
+  @override
+  String get callAnswer => 'जवाब दें';
+
+  @override
+  String get callHello => 'नमस्ते! आज आप कैसे हैं?';
+
+  @override
+  String get callGoals => 'नमस्ते! आपके लक्ष्यों पर काम कैसा चल रहा है?';
+
+  @override
   String get socialAccountMissing =>
       'कोई वर्टेक्स खाता नहीं मिला। जारी रखने के लिए साइन अप करें।';
 

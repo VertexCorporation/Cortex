@@ -1,4 +1,11 @@
 {
+  "cortexCalls": "Cortex からの通話",
+  "cortexCallsHint": "この端末のアプリ内で、10時から20時の間に週1回まで。通知を停止した時間帯を除きます。目標について尋ねることがあります。",
+  "callIncoming": "音声通話の着信",
+  "callDecline": "拒否",
+  "callAnswer": "応答",
+  "callHello": "こんにちは！今日の調子はどうですか？",
+  "callGoals": "こんにちは！目標に向けての進み具合はどうですか？",
   "prefGeneral": "総合案内",
   "prefOther": "その他:",
   "prefGuest": "サインインされていない",

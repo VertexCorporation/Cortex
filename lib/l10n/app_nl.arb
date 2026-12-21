@@ -1,4 +1,11 @@
 {
+  "cortexCalls": "Oproepen van Cortex",
+  "cortexCallsHint": "In de app op dit apparaat maximaal één keer per week tussen 10 en 20 uur, buiten stille uren. Cortex kan naar je doelen vragen.",
+  "callIncoming": "Inkomende spraakoproep",
+  "callDecline": "Weigeren",
+  "callAnswer": "Opnemen",
+  "callHello": "Hoi! Hoe gaat het vandaag?",
+  "callGoals": "Hoi! Hoe gaat het met je doelen?",
   "prefGeneral": "Algemeen",
   "prefOther": "Overige gevallen",
   "prefGuest": "Niet aangemeld",

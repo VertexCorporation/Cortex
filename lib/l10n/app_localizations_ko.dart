@@ -10,6 +10,28 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
+  String get cortexCalls => 'Cortex 전화';
+
+  @override
+  String get cortexCallsHint =>
+      '이 기기의 앱에서 오전 10시부터 오후 8시까지 주 1회 이내로 전화합니다. 방해 금지 시간은 제외하며 목표에 관해 물어볼 수 있어요.';
+
+  @override
+  String get callIncoming => '음성 전화 수신';
+
+  @override
+  String get callDecline => '거절';
+
+  @override
+  String get callAnswer => '받기';
+
+  @override
+  String get callHello => '안녕하세요! 오늘 기분은 어때요?';
+
+  @override
+  String get callGoals => '안녕하세요! 목표를 향해 잘 나아가고 있나요?';
+
+  @override
   String get socialAccountMissing => 'Vertex 계정이 없습니다. 계속하려면.';
 
   @override

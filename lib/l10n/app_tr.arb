@@ -1,4 +1,11 @@
 {
+  "cortexCalls": "Cortex aramaları",
+  "cortexCallsHint": "Bu cihazda, uygulama açıkken 10.00–20.00 arasında haftada en fazla bir kez arar. Sessiz saatlere uyar. Profilindeki hedeflerini sorabilir.",
+  "callIncoming": "Gelen sesli arama",
+  "callDecline": "Reddet",
+  "callAnswer": "Yanıtla",
+  "callHello": "Selam! Bugün nasılsın?",
+  "callGoals": "Selam! Hedeflerinle ilgili işler nasıl gidiyor?",
   "socialAccountMissing": "Bu hesapla eşleşen bir Vertex hesabı bulunamadı. Devam etmek için kayıt ol.",
   "pauseSpeech": "Duraklat",
   "axonPlugins": "Eklentiler",

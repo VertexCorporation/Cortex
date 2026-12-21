@@ -10,6 +10,28 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get cortexCalls => 'مكالمات Cortex';
+
+  @override
+  String get cortexCallsHint =>
+      'داخل التطبيق على هذا الجهاز مرة واحدة أسبوعيًا كحد أقصى بين 10 صباحًا و8 مساءً مع مراعاة ساعات الهدوء. قد يسأل عن أهدافك.';
+
+  @override
+  String get callIncoming => 'مكالمة صوتية واردة';
+
+  @override
+  String get callDecline => 'رفض';
+
+  @override
+  String get callAnswer => 'رد';
+
+  @override
+  String get callHello => 'مرحبًا! كيف حالك اليوم؟';
+
+  @override
+  String get callGoals => 'مرحبًا! كيف تتقدم نحو أهدافك؟';
+
+  @override
   String get socialAccountMissing =>
       'لم يتم العثور على حساب فيرتكس وقّعْ للاستمرار.';
 

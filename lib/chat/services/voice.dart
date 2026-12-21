@@ -741,6 +741,7 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
     required String locale,
     required Function(String) onFinalSentence,
     String? systemPrompt,
+    String? greeting,
   }) async {
     if (_activeGeneration != null) {
       debugPrint(
@@ -817,6 +818,14 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
       return;
     }
     await _beginListening(gen);
+    if (greeting != null &&
+        gen == _activeGeneration &&
+        _state == VoiceState.listening &&
+        _liveTranscript.isEmpty) {
+      setAiGenerationComplete(false);
+      onAiStreamCallback(greeting);
+      onAiResponseFinished();
+    }
   }
 
   bool _checkLimits(BuildContext context) {

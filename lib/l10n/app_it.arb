@@ -1,4 +1,11 @@
 {
+  "cortexCalls": "Chiamate da Cortex",
+  "cortexCallsHint": "Nell’app su questo dispositivo al massimo una volta a settimana dalle 10 alle 20, rispettando gli orari di silenzio. Può chiederti dei tuoi obiettivi.",
+  "callIncoming": "Chiamata vocale in arrivo",
+  "callDecline": "Rifiuta",
+  "callAnswer": "Rispondi",
+  "callHello": "Ciao! Come stai oggi?",
+  "callGoals": "Ciao! Come va con i tuoi obiettivi?",
   "prefGeneral": "Generale",
   "prefOther": "Altri",
   "prefGuest": "Accesso non effettuato",
