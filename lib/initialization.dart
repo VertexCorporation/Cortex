@@ -857,7 +857,8 @@ class AppInitializer with ChangeNotifier {
         _startFalStatusListener();
 
         // 4. Check Verification Status
-        if (user.emailVerified || user.isAnonymous) {
+        // Debug builds never stop at the e-mail verification gate.
+        if (user.emailVerified || user.isAnonymous || kDebugMode) {
           // User is logically ready. Now check/wait for their database doc.
 
           bool userDocumentReady = false;

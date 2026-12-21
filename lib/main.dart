@@ -441,7 +441,9 @@ class _AppGatekeeperState extends State<AppGatekeeper> {
         if (!mounted || !nav.mounted) return;
         final user = FirebaseAuth.instance.currentUser;
         final init = nav.context.read<AppInitializer>();
+        // Debug builds skip the welcome/sign-in gate and go straight in.
         if (!nav.canPop() && init.status == AppStatus.ready &&
+            !kDebugMode &&
             (user == null || user.isAnonymous) &&
             prefs.getBool('has_completed_onboarding') != true) {
           final route = WelcomeRoute((_) => const WelcomeAccount());

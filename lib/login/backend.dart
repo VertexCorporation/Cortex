@@ -10,6 +10,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:cortex/l10n/app_localizations.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -507,7 +508,7 @@ class LoginBackendService {
     final extrovertNotificationService = context
         .read<ExtrovertNotificationService>();
 
-    if (!await InternetService().hasInternet()) {
+    if (!kDebugMode && !await InternetService().hasInternet()) {
       notificationService.showNotification(
         message: l10n.noInternetConnection,
         type: NotificationType.error,
@@ -523,7 +524,20 @@ class LoginBackendService {
         throw FirebaseAuthException(code: 'anonymous-user-null');
       }
 
-      await AnonymousDeviceEntitlement.instance.registerIfAnonymous(user);
+      if (kDebugMode) {
+        // Debug: the entitlements callable may not exist on local/dev
+        // projects; never let it block the guest session.
+        try {
+          await AnonymousDeviceEntitlement.instance.registerIfAnonymous(user);
+        } catch (e) {
+          dev.log(
+            '[Auth.Anonymous] Debug: skipped anonymous entitlement: $e',
+            name: 'LoginBackend',
+          );
+        }
+      } else {
+        await AnonymousDeviceEntitlement.instance.registerIfAnonymous(user);
+      }
       _safeTokenSync(extrovertNotificationService);
 
       dev.log(
