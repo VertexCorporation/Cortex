@@ -93,6 +93,21 @@ class Cortex extends StatelessWidget {
       primaryColor: colors.background,
       scaffoldBackgroundColor: colors.background,
       colorScheme: scheme,
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith<Color?>((states) {
+          if (!states.contains(WidgetState.selected)) return null;
+          final thumb = isDark ? Colors.white : Colors.black;
+          return states.contains(WidgetState.disabled)
+              ? thumb.withValues(alpha: .48)
+              : thumb;
+        }),
+        trackColor: WidgetStateProperty.resolveWith<Color?>((states) {
+          if (!states.contains(WidgetState.selected)) return null;
+          return foreground.withValues(
+            alpha: states.contains(WidgetState.disabled) ? .14 : .34,
+          );
+        }),
+      ),
       dividerTheme: DividerThemeData(
         color: colors.border,
         thickness: 1,

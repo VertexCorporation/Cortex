@@ -6,6 +6,14 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('Axon opening takes 200 ms and respects partial drags and motion settings', () {
+    expect(axonSettleDuration(from: 0, target: 1, reduced: false),
+        const Duration(milliseconds: 200));
+    expect(axonSettleDuration(from: .75, target: 1, reduced: false),
+        const Duration(milliseconds: 50));
+    expect(axonSettleDuration(from: 0, target: 1, reduced: true), Duration.zero);
+  });
+
   const body = ValueKey('body');
   const footer = ValueKey('footer');
 

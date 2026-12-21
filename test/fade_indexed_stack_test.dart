@@ -37,12 +37,14 @@ void main() {
   ) async {
     await tester.pumpWidget(_host(0));
     await tester.pumpAndSettle();
+    expect(find.text('other screen', skipOffstage: false), findsNothing);
     final originalState = tester.state<_DependentScreenState>(
       find.byType(_DependentScreen),
     );
 
     await tester.pumpWidget(_host(1));
     await tester.pumpAndSettle();
+    expect(find.text('other screen'), findsOneWidget);
     expect(
       tester.state<_DependentScreenState>(find.byType(_DependentScreen)),
       same(originalState),

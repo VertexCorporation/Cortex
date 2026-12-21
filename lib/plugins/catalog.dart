@@ -1,3 +1,4 @@
+import 'package:cortex/search_bar.dart';
 import 'package:cortex/plugins/categories.dart';
 import 'package:cortex/loading.dart';
 import 'package:cortex/fog.dart';
@@ -434,6 +435,7 @@ class _PluginPageState extends State<PluginPage> {
     }
     return Scaffold(
       backgroundColor: AppColors.background,
+      extendBodyBehindAppBar: true,
       appBar: CortexAppBar(
         titleText: l.pluginsTitle,
         scrollController: scroll,
@@ -477,7 +479,7 @@ class _PluginPageState extends State<PluginPage> {
                       else
                         ScrollFog(
                           scrollController: scroll,
-                          topFogHeight: 18,
+                          topFogHeight: MediaQuery.sizeOf(context).height * .02,
                           bottomFogHeight: 92,
                           child: RefreshIndicator(
                             onRefresh: () => catalog.load(),
@@ -487,6 +489,9 @@ class _PluginPageState extends State<PluginPage> {
                               keyboardDismissBehavior:
                                   ScrollViewKeyboardDismissBehavior.onDrag,
                               slivers: [
+                                SliverToBoxAdapter(
+                                  child: SizedBox(height: MediaQuery.paddingOf(context).top),
+                                ),
                                 SliverPadding(
                                   padding: EdgeInsets.symmetric(
                                     horizontal: gutter,
@@ -618,49 +623,14 @@ class _PluginPageState extends State<PluginPage> {
                         bottom: 16,
                         left: gutter,
                         right: gutter,
-                        child: Center(
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 560),
-                            child: GlassSearchSurface(
-                              child: TextField(
-                                controller: search,
-                                style: TextStyle(color: _ink),
-                                cursorColor: _ink,
-                                onChanged: (_) => _filter(
-                                  typing: true,
-                                  installed: onlyInstalled,
-                                ),
-                                textInputAction: TextInputAction.search,
-                                decoration: InputDecoration(
-                                  hintText: l.pluginsSearch,
-                                  hintStyle: TextStyle(color: _muted),
-                                  filled: false,
-                                  border: InputBorder.none,
-                                  enabledBorder: InputBorder.none,
-                                  focusedBorder: InputBorder.none,
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    vertical: 16,
-                                  ),
-                                  prefixIcon: VertexIcon(
-                                    Icons.search_rounded,
-                                    color: _muted,
-                                  ),
-                                  suffixIcon: search.text.isEmpty
-                                      ? null
-                                      : IconButton(
-                                          icon: VertexIcon(
-                                            Icons.close,
-                                            color: _ink,
-                                          ),
-                                          onPressed: () {
-                                            search.clear();
-                                            _filter();
-                                          },
-                                        ),
-                                ),
-                              ),
-                            ),
+                        child: CortexSearchBar(
+                          controller: search,
+                          hintText: l.pluginsSearch,
+                          onChanged: (_) => _filter(
+                            typing: true,
+                            installed: onlyInstalled,
                           ),
+                          onClear: () => _filter(),
                         ),
                       ),
                     ],

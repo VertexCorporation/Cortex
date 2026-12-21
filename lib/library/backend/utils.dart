@@ -58,7 +58,7 @@ class ModelsBackendUtils {
   ///
   /// The formula mirrors sizes in `ModelTile`, so update both in lock-step.
   static double calculateCategoryHeight(
-    List<Map<String, dynamic>> models,
+    List<Object> models,
     double screenWidth,
   ) {
     const modelsPerColumn = 3;
@@ -77,17 +77,11 @@ class ModelsBackendUtils {
         : narrowScreenFloor;
     final spacing = screenWidth * verticalSpacingFactor;
 
-    final totalColumns = (models.length / modelsPerColumn).ceil();
-    var maxColumnHeight = 0.0;
-
-    for (var i = 0; i < totalColumns; i++) {
-      final start = i * modelsPerColumn;
-      final end = (start + modelsPerColumn).clamp(0, models.length);
-      final entries = end - start;
-      final columnHeight = entries * cardHeight + (entries - 1) * spacing;
-      maxColumnHeight =
-          columnHeight > maxColumnHeight ? columnHeight : maxColumnHeight;
-    }
+    // The tallest column is always the first, with at most three cards.
+    final entries = models.length.clamp(0, modelsPerColumn);
+    final maxColumnHeight = entries == 0
+        ? 0.0
+        : entries * cardHeight + (entries - 1) * spacing;
 
     // Add a little breathing room (20 % of one card).
     final dynamicGap = cardHeight * 0.2;

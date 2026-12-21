@@ -1,9 +1,9 @@
+import 'package:cortex/search_bar.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/axon/widgets/header.dart
 
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
@@ -48,7 +48,6 @@ class AxonHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
-    final bool isRtl = Directionality.of(context) == TextDirection.rtl;
 
     // --- User Data for Avatar ---
     final userProvider = context.watch<UserProvider>();
@@ -72,7 +71,6 @@ class AxonHeader extends StatelessWidget {
     final double iconHeight = screenHeight * 0.032;
 
     final double bubbleHeight = screenHeight * 0.054;
-    final double fontSizeSearch = referenceWidth * 0.04;
 
     // Pill corner radius
     final double radius = bubbleHeight / 2;
@@ -242,84 +240,12 @@ class AxonHeader extends StatelessWidget {
                     opacity: searchProgress,
                     child: IgnorePointer(
                       ignoring: searchProgress < 0.3,
-                      child: Container(
-                        height: bubbleHeight,
-                        decoration: BoxDecoration(
-                          color: AppColors.background,
-                          borderRadius: BorderRadius.circular(radius),
-                          border: Border.all(
-                            color: isSearchActive
-                                ? AppColors.primaryColor.inverted
-                                    .withValues(alpha: 0.3)
-                                : AppColors.border.withValues(alpha: 0.2),
-                            width: 0.5,
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            // LEFT: Back arrow (arrov.svg)
-                            Material(
-                              type: MaterialType.transparency,
-                              child: InkWell(
-                                customBorder: const CircleBorder(),
-                                onTap: onExitSearchTap,
-                                child: Container(
-                                  width: bubbleHeight,
-                                  height: bubbleHeight,
-                                  alignment: Alignment.center,
-                                  child: Transform.rotate(
-                                    angle: isRtl ? -math.pi / 2 : math.pi / 2,
-                                    child: SvgPicture.asset(
-                                      'assets/icons/arrov.svg',
-                                      width: CortexDesign.icon,
-                                      height: CortexDesign.icon,
-                                      colorFilter: ColorFilter.mode(
-                                        AppColors.primaryColor.inverted,
-                                        BlendMode.srcIn,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-
-                            // CENTER: Search input field
-                            Expanded(
-                              child: TextField(
-                                controller: searchController,
-                                focusNode: searchFocusNode,
-                                style: TextStyle(
-                                  color: AppColors.primaryColor.inverted,
-                                  fontSize: fontSizeSearch,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                                decoration: InputDecoration(
-                                  hintText: localizations.searchHint,
-                                  hintStyle: TextStyle(
-                                    color: AppColors.tertiaryColor,
-                                    fontSize: fontSizeSearch,
-                                  ),
-                                  border: InputBorder.none,
-                                  isDense: true,
-                                  contentPadding: EdgeInsets.zero,
-                                ),
-                                textAlignVertical: TextAlignVertical.center,
-                                onChanged: onSearchChanged,
-                              ),
-                            ),
-
-                            // RIGHT: Search icon
-                            Padding(
-                              padding:
-                                  EdgeInsets.only(right: bubbleHeight * 0.25),
-                              child: VertexIcon(
-                                Icons.search_rounded,
-                                size: CortexDesign.icon,
-                                color: AppColors.tertiaryColor,
-                              ),
-                            ),
-                          ],
-                        ),
+                      child: CortexSearchBar(
+                        controller: searchController,
+                        hintText: localizations.searchHint,
+                        focusNode: searchFocusNode,
+                        onChanged: onSearchChanged,
+                        onClose: onExitSearchTap,
                       ),
                     ),
                   ),

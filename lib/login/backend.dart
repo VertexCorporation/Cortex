@@ -162,21 +162,15 @@ class LoginBackendService {
 
   /// Handles the entire email and password login flow.
   Future<LoginResult> loginWithEmail({
-    required BuildContext context, // Used only for AppLocalizations.
-    required IntrovertNotificationService notificationService,
+    required BuildContext context,
     required String email,
     required String password,
     required bool rememberMe,
   }) async {
-    final l10n = AppLocalizations.of(context)!;
     final extrovertNotificationService = context
         .read<ExtrovertNotificationService>();
 
     if (!await InternetService().hasInternet()) {
-      notificationService.showNotification(
-        message: l10n.noInternetConnection,
-        type: NotificationType.error,
-      );
       return LoginNetworkError();
     }
 
@@ -236,11 +230,9 @@ class LoginBackendService {
           return LoginInvalidCredentials();
         case 'user-disabled':
           return LoginUserDisabled();
+        case 'network-request-failed':
+          return LoginNetworkError();
         default:
-          notificationService.showNotification(
-            message: l10n.authError,
-            type: NotificationType.error,
-          );
           return LoginUnknownError();
       }
     } catch (e, st) {
@@ -250,10 +242,6 @@ class LoginBackendService {
         error: e,
         stackTrace: st,
       );
-      notificationService.showNotification(
-        message: l10n.authError,
-        type: NotificationType.error,
-      );
       return LoginUnknownError();
     }
   }
@@ -261,12 +249,10 @@ class LoginBackendService {
   /// Handles the entire user registration flow.
   Future<RegistrationResult> registerWithEmail({
     required BuildContext context,
-    required IntrovertNotificationService notificationService,
     required String username,
     required String email,
     required String password,
   }) async {
-    final l10n = AppLocalizations.of(context)!;
     final extrovertNotificationService = context
         .read<ExtrovertNotificationService>();
     final userProvider = context.read<UserProvider>();
@@ -276,10 +262,6 @@ class LoginBackendService {
     );
 
     if (!await InternetService().hasInternet()) {
-      notificationService.showNotification(
-        message: l10n.noInternetConnection,
-        type: NotificationType.error,
-      );
       return RegistrationNetworkError();
     }
 
@@ -288,11 +270,7 @@ class LoginBackendService {
 
       // --- ASYNC GAP 1 ---
       // --- ASYNC GAP 1 ---
-      final availability = await _checkUsernameAvailability(
-        username,
-        notificationService,
-        l10n,
-      );
+      final availability = await _checkUsernameAvailability(username);
 
       if (availability == UsernameStatus.invalid) {
         initializer.setRegistrationStatus(false);
@@ -355,11 +333,9 @@ class LoginBackendService {
           return RegistrationEmailInUse();
         case 'weak-password':
           return RegistrationWeakPassword();
+        case 'network-request-failed':
+          return RegistrationNetworkError();
         default:
-          notificationService.showNotification(
-            message: l10n.authError,
-            type: NotificationType.error,
-          );
           return RegistrationUnknownError();
       }
     } catch (e, st) {
@@ -368,10 +344,6 @@ class LoginBackendService {
         name: 'LoginBackend',
         error: e,
         stackTrace: st,
-      );
-      notificationService.showNotification(
-        message: l10n.authError,
-        type: NotificationType.error,
       );
       return RegistrationUnknownError();
     } finally {
@@ -709,12 +681,10 @@ class LoginBackendService {
   /// Triggers the Cloud Function 'completeAnonymousRegistration' upon success.
   Future<RegistrationResult> linkAnonymousWithEmail({
     required BuildContext context,
-    required IntrovertNotificationService notificationService,
     required String username,
     required String email,
     required String password,
   }) async {
-    final l10n = AppLocalizations.of(context)!;
     final user = _auth.currentUser;
     final extrovertNotificationService = context
         .read<ExtrovertNotificationService>();
@@ -722,25 +692,16 @@ class LoginBackendService {
     if (user == null || !user.isAnonymous) return RegistrationUnknownError();
 
     if (!await InternetService().hasInternet()) {
-      notificationService.showNotification(
-        message: l10n.noInternetConnection,
-        type: NotificationType.error,
-      );
       return RegistrationNetworkError();
     }
 
     try {
-      final availability = await _checkUsernameAvailability(
-        username,
-        notificationService,
-        l10n,
-      );
+      final availability = await _checkUsernameAvailability(username);
       if (availability == UsernameStatus.invalid) {
         return RegistrationInvalidUsername();
       }
-      if (availability != UsernameStatus.available) {
-        return RegistrationUsernameTaken();
-      }
+      if (availability == UsernameStatus.error) return RegistrationUnknownError();
+      if (availability == UsernameStatus.taken) return RegistrationUsernameTaken();
 
       final credential = EmailAuthProvider.credential(
         email: email,
@@ -764,19 +725,13 @@ class LoginBackendService {
           return RegistrationEmailInUse();
         case 'weak-password':
           return RegistrationWeakPassword();
+        case 'network-request-failed':
+          return RegistrationNetworkError();
         default:
-          notificationService.showNotification(
-            message: l10n.authError,
-            type: NotificationType.error,
-          );
           return RegistrationUnknownError();
       }
     } catch (e) {
       dev.log('[Auth.Link] Generic Error: $e', name: 'LoginBackend');
-      notificationService.showNotification(
-        message: l10n.authError,
-        type: NotificationType.error,
-      );
       return RegistrationUnknownError();
     }
   }
@@ -812,11 +767,7 @@ class LoginBackendService {
     }
   }
 
-  Future<UsernameStatus> _checkUsernameAvailability(
-    String username,
-    IntrovertNotificationService ns,
-    AppLocalizations l10n,
-  ) async {
+  Future<UsernameStatus> _checkUsernameAvailability(String username) async {
     try {
       final callable = _functions.httpsCallable('isUsernameAvailable');
       final result = await callable.call<Map<String, dynamic>>({
@@ -837,17 +788,9 @@ class LoginBackendService {
         name: 'LoginBackend',
         error: e.message,
       );
-      ns.showNotification(
-        message: l10n.anErrorOccurred,
-        type: NotificationType.error,
-      );
       return UsernameStatus.error;
     } catch (e) {
       dev.log('[UsernameCheck] Generic error: $e', name: 'LoginBackend');
-      ns.showNotification(
-        message: l10n.noInternetConnection,
-        type: NotificationType.error,
-      );
       return UsernameStatus.error;
     }
   }
