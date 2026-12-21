@@ -10,6 +10,28 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get cortexCalls => 'Звонки от Cortex';
+
+  @override
+  String get cortexCallsHint =>
+      'В приложении на этом устройстве не чаще раза в неделю с 10 до 20 часов, кроме тихих часов. Cortex может спросить о ваших целях.';
+
+  @override
+  String get callIncoming => 'Входящий голосовой вызов';
+
+  @override
+  String get callDecline => 'Отклонить';
+
+  @override
+  String get callAnswer => 'Ответить';
+
+  @override
+  String get callHello => 'Привет! Как сегодня дела?';
+
+  @override
+  String get callGoals => 'Привет! Как продвигается работа над вашими целями?';
+
+  @override
   String get socialAccountMissing =>
       'Аккаунт Vertex не найден. Подпишитесь, чтобы продолжить.';
 

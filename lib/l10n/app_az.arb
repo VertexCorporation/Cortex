@@ -1,4 +1,11 @@
 {
+  "cortexCalls": "Cortex zəngləri",
+  "cortexCallsHint": "Bu cihazda tətbiq açıq olanda 10:00–20:00 arası həftədə ən çox bir dəfə. Sakit saatlara riayət edir. Hədəflərini soruşa bilər.",
+  "callIncoming": "Gələn səsli zəng",
+  "callDecline": "Rədd et",
+  "callAnswer": "Cavab ver",
+  "callHello": "Salam! Bu gün necəsən?",
+  "callGoals": "Salam! Hədəflərinlə bağlı işlər necə gedir?",
   "prefGeneral": "Ümumi",
   "prefOther": "Digər",
   "prefGuest": "Qeyd olunub",

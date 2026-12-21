@@ -1,4 +1,11 @@
 {
+  "cortexCalls": "Cortex-hívások",
+  "cortexCallsHint": "Az alkalmazásban ezen az eszközön legfeljebb hetente egyszer 10 és 20 óra között, a csendes időszakon kívül. A céljaidról is kérdezhet.",
+  "callIncoming": "Bejövő hanghívás",
+  "callDecline": "Elutasítás",
+  "callAnswer": "Fogadás",
+  "callHello": "Szia! Hogy vagy ma?",
+  "callGoals": "Szia! Hogy haladsz a céljaiddal?",
   "prefGeneral": "Általános",
   "prefOther": "Egyéb",
   "prefGuest": "Nincs bejelentve",

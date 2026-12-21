@@ -1,4 +1,11 @@
 {
+  "cortexCalls": "Calls from Cortex",
+  "cortexCallsHint": "In the app on this device, at most once a week between 10 AM and 8 PM. Quiet hours apply. Cortex can ask about your profile goals.",
+  "callIncoming": "Incoming voice call",
+  "callDecline": "Decline",
+  "callAnswer": "Answer",
+  "callHello": "Hi! How are you today?",
+  "callGoals": "Hi! How are things going with your goals?",
   "socialAccountMissing": "No Vertex account was found. Sign up to continue.",
   "pauseSpeech": "Pause",
   "axonPlugins": "Plugins",

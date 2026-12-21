@@ -1,4 +1,11 @@
 {
+  "cortexCalls": "Samtal från Cortex",
+  "cortexCallsHint": "I appen på den här enheten högst en gång i veckan kl. 10–20 utanför tysta timmar. Cortex kan fråga om dina mål.",
+  "callIncoming": "Inkommande röstsamtal",
+  "callDecline": "Avvisa",
+  "callAnswer": "Svara",
+  "callHello": "Hej! Hur mår du i dag?",
+  "callGoals": "Hej! Hur går det med dina mål?",
   "prefGeneral": "General general",
   "prefOther": "Andra",
   "prefGuest": "Inte inloggad",

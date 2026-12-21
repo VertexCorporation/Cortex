@@ -10,6 +10,28 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get cortexCalls => 'Cortex 来电';
+
+  @override
+  String get cortexCallsHint =>
+      '仅在此设备的应用内，每周最多一次，时间为 10:00 至 20:00，避开静音时段。Cortex 可能会询问你的目标。';
+
+  @override
+  String get callIncoming => '语音来电';
+
+  @override
+  String get callDecline => '拒绝';
+
+  @override
+  String get callAnswer => '接听';
+
+  @override
+  String get callHello => '你好！今天过得怎么样？';
+
+  @override
+  String get callGoals => '你好！你的目标进展如何？';
+
+  @override
   String get socialAccountMissing => '找不到 Vertex 账户 。 签字继续。';
 
   @override

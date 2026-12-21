@@ -10,6 +10,28 @@ class AppLocalizationsCs extends AppLocalizations {
   AppLocalizationsCs([String locale = 'cs']) : super(locale);
 
   @override
+  String get cortexCalls => 'Hovory od Cortexu';
+
+  @override
+  String get cortexCallsHint =>
+      'V aplikaci na tomto zařízení nejvýše jednou týdně mezi 10 a 20 h mimo dobu klidu. Může se zeptat na tvé cíle.';
+
+  @override
+  String get callIncoming => 'Příchozí hovor';
+
+  @override
+  String get callDecline => 'Odmítnout';
+
+  @override
+  String get callAnswer => 'Přijmout';
+
+  @override
+  String get callHello => 'Ahoj! Jak se dnes máš?';
+
+  @override
+  String get callGoals => 'Ahoj! Jak se ti daří plnit cíle?';
+
+  @override
   String get socialAccountMissing =>
       'Nebyl nalezen žádný Vertex účet. Zaregistrujte se a pokračujte.';
 

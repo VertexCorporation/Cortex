@@ -134,6 +134,48 @@ abstract class AppLocalizations {
     Locale('zh'),
   ];
 
+  /// No description provided for @cortexCalls.
+  ///
+  /// In en, this message translates to:
+  /// **'Calls from Cortex'**
+  String get cortexCalls;
+
+  /// No description provided for @cortexCallsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'In the app on this device, at most once a week between 10 AM and 8 PM. Quiet hours apply. Cortex can ask about your profile goals.'**
+  String get cortexCallsHint;
+
+  /// No description provided for @callIncoming.
+  ///
+  /// In en, this message translates to:
+  /// **'Incoming voice call'**
+  String get callIncoming;
+
+  /// No description provided for @callDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get callDecline;
+
+  /// No description provided for @callAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer'**
+  String get callAnswer;
+
+  /// No description provided for @callHello.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi! How are you today?'**
+  String get callHello;
+
+  /// No description provided for @callGoals.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi! How are things going with your goals?'**
+  String get callGoals;
+
   /// No description provided for @socialAccountMissing.
   ///
   /// In en, this message translates to:

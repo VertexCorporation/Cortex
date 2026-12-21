@@ -10,6 +10,28 @@ class AppLocalizationsHu extends AppLocalizations {
   AppLocalizationsHu([String locale = 'hu']) : super(locale);
 
   @override
+  String get cortexCalls => 'Cortex-hívások';
+
+  @override
+  String get cortexCallsHint =>
+      'Az alkalmazásban ezen az eszközön legfeljebb hetente egyszer 10 és 20 óra között, a csendes időszakon kívül. A céljaidról is kérdezhet.';
+
+  @override
+  String get callIncoming => 'Bejövő hanghívás';
+
+  @override
+  String get callDecline => 'Elutasítás';
+
+  @override
+  String get callAnswer => 'Fogadás';
+
+  @override
+  String get callHello => 'Szia! Hogy vagy ma?';
+
+  @override
+  String get callGoals => 'Szia! Hogy haladsz a céljaiddal?';
+
+  @override
   String get socialAccountMissing =>
       'Nem találtak Vertex fiókot. Jelentkezz, hogy folytassuk.';
 

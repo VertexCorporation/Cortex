@@ -1,4 +1,11 @@
 {
+  "cortexCalls": "Anrufe von Cortex",
+  "cortexCallsHint": "In der App auf diesem Gerät höchstens einmal pro Woche von 10 bis 20 Uhr. Ruhezeiten gelten. Cortex kann nach deinen Zielen fragen.",
+  "callIncoming": "Eingehender Sprachanruf",
+  "callDecline": "Ablehnen",
+  "callAnswer": "Annehmen",
+  "callHello": "Hallo! Wie geht es dir heute?",
+  "callGoals": "Hallo! Wie läuft es mit deinen Zielen?",
   "welcomeIntro": "Hallo, ich bin Cortex! Ich bringe KI-Modelle zusammen und nutze ihre Kräfte, genau wie Doctor Doom, haha!",
   "welcomeInvite": "Aber zuerst, lass uns einander kennenlernen.",
   "welcomeHeading": "Willkommen bei Cortex!",

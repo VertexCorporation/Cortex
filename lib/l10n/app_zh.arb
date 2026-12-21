@@ -1,4 +1,11 @@
 {
+  "cortexCalls": "Cortex 来电",
+  "cortexCallsHint": "仅在此设备的应用内，每周最多一次，时间为 10:00 至 20:00，避开静音时段。Cortex 可能会询问你的目标。",
+  "callIncoming": "语音来电",
+  "callDecline": "拒绝",
+  "callAnswer": "接听",
+  "callHello": "你好！今天过得怎么样？",
+  "callGoals": "你好！你的目标进展如何？",
   "prefGeneral": "A. 概况",
   "prefOther": "其他人员",
   "prefGuest": "未签名",

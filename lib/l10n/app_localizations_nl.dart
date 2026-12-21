@@ -10,6 +10,28 @@ class AppLocalizationsNl extends AppLocalizations {
   AppLocalizationsNl([String locale = 'nl']) : super(locale);
 
   @override
+  String get cortexCalls => 'Oproepen van Cortex';
+
+  @override
+  String get cortexCallsHint =>
+      'In de app op dit apparaat maximaal één keer per week tussen 10 en 20 uur, buiten stille uren. Cortex kan naar je doelen vragen.';
+
+  @override
+  String get callIncoming => 'Inkomende spraakoproep';
+
+  @override
+  String get callDecline => 'Weigeren';
+
+  @override
+  String get callAnswer => 'Opnemen';
+
+  @override
+  String get callHello => 'Hoi! Hoe gaat het vandaag?';
+
+  @override
+  String get callGoals => 'Hoi! Hoe gaat het met je doelen?';
+
+  @override
   String get socialAccountMissing =>
       'Er is geen Vertex-account gevonden. Meld je aan om verder te gaan.';
 

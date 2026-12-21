@@ -10,6 +10,28 @@ class AppLocalizationsId extends AppLocalizations {
   AppLocalizationsId([String locale = 'id']) : super(locale);
 
   @override
+  String get cortexCalls => 'Panggilan dari Cortex';
+
+  @override
+  String get cortexCallsHint =>
+      'Di aplikasi pada perangkat ini, maksimal seminggu sekali pukul 10.00–20.00 di luar jam tenang. Cortex bisa menanyakan targetmu.';
+
+  @override
+  String get callIncoming => 'Panggilan suara masuk';
+
+  @override
+  String get callDecline => 'Tolak';
+
+  @override
+  String get callAnswer => 'Jawab';
+
+  @override
+  String get callHello => 'Hai! Apa kabar hari ini?';
+
+  @override
+  String get callGoals => 'Hai! Bagaimana perkembangan targetmu?';
+
+  @override
   String get socialAccountMissing =>
       'Tidak ditemukan akun Vertex. Daftar untuk melanjutkan.';
 

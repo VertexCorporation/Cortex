@@ -10,6 +10,28 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
+  String get cortexCalls => 'Cortex からの通話';
+
+  @override
+  String get cortexCallsHint =>
+      'この端末のアプリ内で、10時から20時の間に週1回まで。通知を停止した時間帯を除きます。目標について尋ねることがあります。';
+
+  @override
+  String get callIncoming => '音声通話の着信';
+
+  @override
+  String get callDecline => '拒否';
+
+  @override
+  String get callAnswer => '応答';
+
+  @override
+  String get callHello => 'こんにちは！今日の調子はどうですか？';
+
+  @override
+  String get callGoals => 'こんにちは！目標に向けての進み具合はどうですか？';
+
+  @override
   String get socialAccountMissing =>
       'Vertexアカウントが見つかりませんでした。 続行するには、サインアップしてください。';
 

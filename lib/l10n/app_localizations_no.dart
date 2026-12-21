@@ -10,6 +10,28 @@ class AppLocalizationsNo extends AppLocalizations {
   AppLocalizationsNo([String locale = 'no']) : super(locale);
 
   @override
+  String get cortexCalls => 'Anrop fra Cortex';
+
+  @override
+  String get cortexCallsHint =>
+      'I appen på denne enheten maks én gang i uken mellom kl. 10 og 20 utenom stilletid. Cortex kan spørre om målene dine.';
+
+  @override
+  String get callIncoming => 'Innkommende taleanrop';
+
+  @override
+  String get callDecline => 'Avvis';
+
+  @override
+  String get callAnswer => 'Svar';
+
+  @override
+  String get callHello => 'Hei! Hvordan har du det i dag?';
+
+  @override
+  String get callGoals => 'Hei! Hvordan går det med målene dine?';
+
+  @override
   String get socialAccountMissing =>
       'Fant ingen Vertex-konto. Registrer deg for å fortsette.';
 

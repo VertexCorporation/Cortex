@@ -10,6 +10,28 @@ class AppLocalizationsSv extends AppLocalizations {
   AppLocalizationsSv([String locale = 'sv']) : super(locale);
 
   @override
+  String get cortexCalls => 'Samtal från Cortex';
+
+  @override
+  String get cortexCallsHint =>
+      'I appen på den här enheten högst en gång i veckan kl. 10–20 utanför tysta timmar. Cortex kan fråga om dina mål.';
+
+  @override
+  String get callIncoming => 'Inkommande röstsamtal';
+
+  @override
+  String get callDecline => 'Avvisa';
+
+  @override
+  String get callAnswer => 'Svara';
+
+  @override
+  String get callHello => 'Hej! Hur mår du i dag?';
+
+  @override
+  String get callGoals => 'Hej! Hur går det med dina mål?';
+
+  @override
   String get socialAccountMissing =>
       'Inget Vertex konto hittades. Registrera dig för att fortsätta.';
 

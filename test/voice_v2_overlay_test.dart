@@ -79,6 +79,7 @@ class _OverlayVoice extends ChangeNotifier implements VoiceService {
     required String locale,
     required Function(String) onFinalSentence,
     String? systemPrompt,
+    String? greeting,
   }) async {
     startSessionCalls++;
   }

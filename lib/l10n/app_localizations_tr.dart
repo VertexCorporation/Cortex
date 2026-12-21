@@ -10,6 +10,28 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
+  String get cortexCalls => 'Cortex aramaları';
+
+  @override
+  String get cortexCallsHint =>
+      'Bu cihazda, uygulama açıkken 10.00–20.00 arasında haftada en fazla bir kez arar. Sessiz saatlere uyar. Profilindeki hedeflerini sorabilir.';
+
+  @override
+  String get callIncoming => 'Gelen sesli arama';
+
+  @override
+  String get callDecline => 'Reddet';
+
+  @override
+  String get callAnswer => 'Yanıtla';
+
+  @override
+  String get callHello => 'Selam! Bugün nasılsın?';
+
+  @override
+  String get callGoals => 'Selam! Hedeflerinle ilgili işler nasıl gidiyor?';
+
+  @override
   String get socialAccountMissing =>
       'Bu hesapla eşleşen bir Vertex hesabı bulunamadı. Devam etmek için kayıt ol.';
 

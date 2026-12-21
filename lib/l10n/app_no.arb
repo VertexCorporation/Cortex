@@ -1,4 +1,11 @@
 {
+  "cortexCalls": "Anrop fra Cortex",
+  "cortexCallsHint": "I appen på denne enheten maks én gang i uken mellom kl. 10 og 20 utenom stilletid. Cortex kan spørre om målene dine.",
+  "callIncoming": "Innkommende taleanrop",
+  "callDecline": "Avvis",
+  "callAnswer": "Svar",
+  "callHello": "Hei! Hvordan har du det i dag?",
+  "callGoals": "Hei! Hvordan går det med målene dine?",
   "prefGeneral": "Generelt",
   "prefOther": "Annet",
   "prefGuest": "Ikke logget inn",
