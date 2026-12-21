@@ -48,6 +48,8 @@ class ModelService with ChangeNotifier {
   final Map<String, bool> _imageFileChecks = {};
 
   bool _imageFileExists(String path) {
+    // Web has no synchronous file system; dart:io File.existsSync throws.
+    if (kIsWeb) return false;
     if (_imageFileChecks.isEmpty) {
       // Coalesce repeated lookups within this synchronous render/build only.
       // Do not keep stale existence results across later event-loop turns.

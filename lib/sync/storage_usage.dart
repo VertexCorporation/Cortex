@@ -5,6 +5,7 @@
 
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/painting.dart';
 import 'package:mime/mime.dart';
 import 'package:path/path.dart' as p;
@@ -70,6 +71,8 @@ class StorageUsageService {
 
   /// Scans what this account's chats reference plus models and caches.
   static Future<StorageUsage> scan() async {
+    // Web has no local file system access for dart:io; report empty usage.
+    if (kIsWeb) return StorageUsage.empty;
     final totals = <StorageCategory, int>{};
     void add(StorageCategory c, int n) => totals[c] = (totals[c] ?? 0) + n;
 
@@ -151,6 +154,7 @@ class StorageUsageService {
 
   /// Files downloaded by sync, newest first.
   static Future<List<DownloadedFile>> downloadedFiles() async {
+    if (kIsWeb) return const [];
     final dir = await syncedMediaDirectory();
     final out = <DownloadedFile>[];
     await for (final f in _files(dir)) {
