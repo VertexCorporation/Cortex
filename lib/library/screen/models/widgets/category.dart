@@ -74,7 +74,8 @@ class _ModelCategorySectionState extends State<ModelCategorySection> {
 
   // Category state
   String _selectedCategory = 'categoryAll';
-  bool _isMenuOpen = false;
+  final _angle = ValueNotifier<double>(0);
+  ActionPanelController? _menu;
 
   @override
   void initState() {
@@ -84,6 +85,8 @@ class _ModelCategorySectionState extends State<ModelCategorySection> {
 
   @override
   void dispose() {
+    _menu?.close();
+    _angle.dispose();
     _pageController.dispose();
     super.dispose();
   }
@@ -348,7 +351,8 @@ class _ModelCategorySectionState extends State<ModelCategorySection> {
                           controller: _pageController,
                           padEnds: true,
                           physics: const ClampingScrollPhysics(),
-                          itemCount: (filteredModels.length / _perColumn).ceil(),
+                          itemCount:
+                              (filteredModels.length / _perColumn).ceil(),
                           itemBuilder: (_, index) => _buildModelColumn(
                             filteredModels,
                             screenWidth,
@@ -385,8 +389,7 @@ class _ModelCategorySectionState extends State<ModelCategorySection> {
           final double finalAppliedScale =
               1.0 + (animationProgress * (maxTargetScale - 1.0));
           final double headerApproxHeight = screenWidth * 0.08;
-          final double contentOriginalHeight =
-              height + headerApproxHeight;
+          final double contentOriginalHeight = height + headerApproxHeight;
           final double extraHeight =
               (contentOriginalHeight * finalAppliedScale) -
                   contentOriginalHeight;
@@ -428,9 +431,10 @@ class _ModelCategorySectionState extends State<ModelCategorySection> {
           if (widget.subCategories != null && widget.subCategories!.isNotEmpty)
             GestureDetector(
               onTapDown: (details) {
-                setState(() {
-                  _isMenuOpen = true;
-                });
+                if (_menu != null) {
+                  _menu!.close();
+                  return;
+                }
                 final loc = AppLocalizations.of(context)!;
                 final List<ActionPanelButton> buttons =
                     widget.subCategories!.map((cat) {
@@ -452,18 +456,22 @@ class _ModelCategorySectionState extends State<ModelCategorySection> {
                       ActionPanelController.closeCurrent();
                       setState(() {
                         _selectedCategory = cat;
-                        _isMenuOpen = false;
                       });
                       CortexHaptics.lightImpact();
                     },
                   );
                 }).toList();
 
-                showActionPanel(
+                _menu = showActionPanel(
+                  dismissOnBack: true,
+                  onProgress: (value) {
+                    if (mounted) _angle.value = value * 3.141592653589793;
+                  },
                   context: context,
                   touchPosition: details.globalPosition,
                   onClosed: () {
-                    if (mounted) setState(() => _isMenuOpen = false);
+                    _menu = null;
+                    if (mounted) _angle.value = 0;
                   },
                   buttons: buttons,
                 );
@@ -484,14 +492,16 @@ class _ModelCategorySectionState extends State<ModelCategorySection> {
                       ),
                     ),
                     const SizedBox(width: 4),
-                    VertexIcon(
-                      _isMenuOpen
-                          ? Icons.keyboard_arrow_up_rounded
-                          : Icons.keyboard_arrow_down_rounded,
-                      size: CortexDesign.icon,
-                      color: AppColors.primaryColor.inverted
-                          .withValues(alpha: 0.7),
-                    ),
+                    ValueListenableBuilder<double>(
+                        valueListenable: _angle,
+                        builder: (_, angle, child) =>
+                            Transform.rotate(angle: angle, child: child),
+                        child: VertexIcon(
+                          Icons.keyboard_arrow_down_rounded,
+                          size: CortexDesign.icon,
+                          color: AppColors.primaryColor.inverted
+                              .withValues(alpha: 0.7),
+                        )),
                   ],
                 ),
               ),

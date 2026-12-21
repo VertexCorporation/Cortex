@@ -1,3 +1,5 @@
+import 'package:cortex/design.dart';
+import 'package:cortex/l10n/app_localizations.dart';
 // lib/library/screen/model/widgets/body.dart
 
 import 'package:flutter/material.dart';
@@ -19,12 +21,29 @@ class BodyContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (provider.mainModel == null) {
-      return const Center(
-          child: Text("Error: Model data could not be loaded."));
+      return Center(
+          child: Text(AppLocalizations.of(context)!.errorLoadingMessage));
     }
-
-    final double horizontalPadding = MediaQuery.of(context).size.width * 0.04;
-
+    final width = MediaQuery.sizeOf(context).width;
+    final horizontalPadding = CortexDesign.gutter(width);
+    final info =
+        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      if (provider.displaySummary.trim().isNotEmpty)
+        SummarySection(provider: provider),
+      if (provider.isCharacterModel) ...[
+        const _Spacing(),
+        BaseModelSelectionSection(provider: provider)
+      ],
+      if (provider.displayDescription.trim().isNotEmpty) ...[
+        const _Spacing(),
+        DescriptionSection(provider: provider)
+      ],
+    ]);
+    final features = FeaturesSection(provider: provider);
+    final wide = width >= 840 &&
+        provider.parsedFeatures.isNotEmpty &&
+        (provider.displaySummary.isNotEmpty ||
+            provider.displayDescription.isNotEmpty);
     return SingleChildScrollView(
       key: const ValueKey('model_detail_scroll_view'),
       controller: scrollController,
@@ -35,28 +54,34 @@ class BodyContent extends StatelessWidget {
         horizontalPadding, // Right
         MediaQuery.of(context).size.height * 0.02,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ModelHeader(provider: provider),
-          const _Spacing(),
-          if (provider.displaySummary.trim().isNotEmpty) ...[
-            SummarySection(provider: provider),
-            const _Spacing(),
-          ],
-          if (provider.isCharacterModel) ...[
-            BaseModelSelectionSection(provider: provider),
-            const _Spacing(),
-          ],
-          if (provider.displayDescription.trim().isNotEmpty) ...[
-            DescriptionSection(provider: provider),
-            const _Spacing(),
-          ],
-          if (provider.parsedFeatures.isNotEmpty) ...[
-            FeaturesSection(provider: provider),
-          ],
-        ],
-      ),
+      child: Center(
+          child: ConstrainedBox(
+              constraints: BoxConstraints(
+                  maxWidth: wide
+                      ? CortexDesign.pageWidth
+                      : CortexDesign.readingWidth),
+              child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ModelHeader(provider: provider),
+                    const SizedBox(height: 24),
+                    if (wide)
+                      Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(flex: 3, child: info),
+                            const SizedBox(width: 20),
+                            Expanded(flex: 2, child: features),
+                          ])
+                    else ...[
+                      info,
+                      if (provider.parsedFeatures.isNotEmpty) ...[
+                        const _Spacing(),
+                        features
+                      ]
+                    ],
+                    const SizedBox(height: 84),
+                  ]))),
     );
   }
 }

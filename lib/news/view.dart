@@ -1,3 +1,4 @@
+import 'package:cortex/search_results.dart';
 import 'package:cortex/search_bar.dart';
 import 'package:cortex/design.dart';
 // lib/news/view.dart
@@ -65,8 +66,8 @@ class _NewsScreenState extends State<NewsScreen>
   void _checkFeed() {
     if (!mounted) return;
     context.read<NewsService>().loadNewsForLanguage(
-      Localizations.localeOf(context).languageCode,
-    );
+          Localizations.localeOf(context).languageCode,
+        );
   }
 
   @override
@@ -170,7 +171,8 @@ class _NewsScreenState extends State<NewsScreen>
                 // C. Search Bar
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
                     child: CortexSearchBar(
                       controller: _searchController,
                       onChanged: _onSearchChanged,
@@ -182,13 +184,14 @@ class _NewsScreenState extends State<NewsScreen>
                 SliverToBoxAdapter(child: SizedBox(height: searchGap)),
 
                 // D. Content List
-                _buildContent(
-                  newsService,
-                  l10n,
-                  screenWidth,
-                  screenHeight,
-                  horizontalPadding,
-                ),
+                SearchResults.sliver(_searchQuery,
+                    child: _buildContent(
+                      newsService,
+                      l10n,
+                      screenWidth,
+                      screenHeight,
+                      horizontalPadding,
+                    )),
 
                 SliverToBoxAdapter(
                     child: SizedBox(

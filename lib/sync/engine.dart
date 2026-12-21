@@ -21,6 +21,13 @@
 //     duplication.
 //   * Remote changes to the chat that is open on screen are parked in
 //     `sync_inbox` and applied after it closes.
+//
+// Ownership
+//   * A database can hold chats of several accounts (see DbHelper). Chats whose
+//     `ownerUid` is another account are never uploaded; chats with an unknown
+//     owner (NULL) only if the user included them (`prefs.syncUnowned`).
+//     `_prepare` enforces this for every queued change, because the triggers
+//     do not know who is signed in.
 
 import 'dart:async';
 import 'dart:convert';
@@ -137,7 +144,10 @@ class SyncEngine {
           FROM messages
           WHERE uuid IS NOT NULL AND uuid != ''
             AND photoPath IS NOT NULL AND length(photoPath) > 0
-        ''', [_nowMs()]);
+            AND NOT EXISTS (SELECT 1 FROM conversations c
+                            WHERE c.id = messages.conversationId
+                              AND NOT ($_mayUploadSql))
+        ''', [_nowMs(), uid]);
       });
 
   Future<void> _enqueueAllLocal() async {
@@ -147,12 +157,16 @@ class SyncEngine {
       await txn.rawInsert('''
         INSERT OR IGNORE INTO sync_outbox (kind, entityId, op, conversationId, enqueuedAt)
         SELECT '${SyncSchema.kindConversation}', id, 'upsert', id, ? FROM conversations
-      ''', [now]);
+        WHERE $_mayUploadSql
+      ''', [now, uid]);
       await txn.rawInsert('''
         INSERT OR IGNORE INTO sync_outbox (kind, entityId, op, conversationId, enqueuedAt)
         SELECT '${SyncSchema.kindMessage}', uuid, 'upsert', conversationId, ?
         FROM messages WHERE uuid IS NOT NULL AND uuid != ''
-      ''', [now]);
+          AND NOT EXISTS (SELECT 1 FROM conversations c
+                          WHERE c.id = messages.conversationId
+                            AND NOT ($_mayUploadSql))
+      ''', [now, uid]);
       // Deletions that happened while capture was off.
       await txn.rawInsert('''
         INSERT OR IGNORE INTO sync_outbox (kind, entityId, op, conversationId, enqueuedAt)
@@ -167,6 +181,17 @@ class SyncEngine {
           AND s.entityId NOT IN (SELECT uuid FROM messages WHERE uuid IS NOT NULL)
       ''', [now]);
     });
+  }
+
+  /// Chats in the database whose owner is unknown.
+  Future<int> unownedChatCount() async {
+    final db = await database();
+    return Sqflite.firstIntValue(
+          await db.rawQuery(
+            'SELECT COUNT(*) FROM conversations WHERE ownerUid IS NULL',
+          ),
+        ) ??
+        0;
   }
 
   Future<int> pendingCount() async {
@@ -382,7 +407,10 @@ class SyncEngine {
       whereArgs: [id],
     );
     if (updated == 0) {
-      await txn.insert('conversations', row,
+      // Only new rows get an owner. An existing row keeps its own, even NULL:
+      // enabling sync uploads every local chat, so being in this account's
+      // cloud does not prove who wrote a chat already on this device.
+      await txn.insert('conversations', {...row, 'ownerUid': uid},
           conflictAlgorithm: ConflictAlgorithm.replace);
       changes.reset = true; // a new chat appeared: the inbox must reload
     }
@@ -450,6 +478,7 @@ class SyncEngine {
     if (convRows.isEmpty) {
       await txn.insert('conversations', {
         'id': convId,
+        'ownerUid': uid,
         'title': 'New Chat',
         'lastMessageDate': createdAt,
         'createdAt': createdAt,
@@ -645,6 +674,7 @@ class SyncEngine {
           deleted: true,
         );
       }
+      if (!_mayUpload(rows.first['ownerUid'])) return _Prepared.drop(entry);
       final payload = SyncCodec.conversationPayload(rows.first);
       final hash = SyncCodec.hashOf(payload);
       if (state != null && !state.deleted && state.hash == hash) {
@@ -698,6 +728,13 @@ class SyncEngine {
 
     final row = rows.first;
     final convId = row['conversationId'] as String?;
+    // Before the attachments: _ensureUploaded sends files right away.
+    final chat = await db.query('conversations',
+        columns: ['ownerUid'], where: 'id = ?', whereArgs: [convId], limit: 1);
+    if (!_mayUpload(chat.isEmpty ? null : chat.first['ownerUid'])) {
+      return _Prepared.drop(entry);
+    }
+
     // Do not upload a response that is still streaming into the open chat;
     // try again once it settles. This also debounces rapid re-saves.
     if (OpenConversationTracker.isOpen(convId) &&
@@ -748,6 +785,14 @@ class SyncEngine {
       mediaBytesAdded: mediaAdded,
     );
   }
+
+  /// Whether a chat with this `ownerUid` may go to this account's cloud.
+  bool _mayUpload(Object? ownerUid) =>
+      ownerUid == null ? prefs.syncUnowned : ownerUid == uid;
+
+  /// [_mayUpload] as a condition on `conversations`; takes [uid] as argument.
+  String get _mayUploadSql =>
+      'COALESCE(ownerUid = ?, ${prefs.syncUnowned ? 1 : 0})';
 
   Future<void> _backoff(
     Database db,

@@ -10,6 +10,30 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get duplicateTurn => '该请求已受理，未重复发送。';
+
+  @override
+  String get switchCamera => '切换摄像头';
+
+  @override
+  String get cameraAccessNeeded => '请在设置中允许使用相机。';
+
+  @override
+  String get cameraMissing => '未找到相机。';
+
+  @override
+  String get cameraBusy => '相机不可用。请关闭使用相机的其他应用后重试。';
+
+  @override
+  String get visionUnavailable => '当前没有可读取此图片的模型。';
+
+  @override
+  String get chatNotificationReply => '回复';
+
+  @override
+  String get replaceSystemDraft => '替换当前草稿和附件吗？';
+
+  @override
   String get cortexCalls => 'Cortex 来电';
 
   @override
@@ -42,6 +66,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get axonComingSoon => '马上就来';
+
+  @override
+  String get chatImageEditFailed => '无法编辑图片。';
+
+  @override
+  String get chatMediaFailed => '无法生成媒体内容。';
+
+  @override
+  String get chatServiceBusy => '服务繁忙，请稍后重试。';
+
+  @override
+  String get chatAttachmentsTooLarge => '附件过大，请选择较小的文件。';
 
   @override
   String get prefGeneral => 'A. 概况';
@@ -2885,7 +2921,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dataSyncNow => 'Sync now';
 
   @override
-  String get dataSyncStateDisabled => 'Off';
+  String get dataSyncStateDisabled => '关闭';
 
   @override
   String get dataSyncStateIdle => 'Up to date';
@@ -2919,7 +2955,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get dataSyncSectionStorage => 'Storage';
+  String get dataSyncSectionStorage => '存储';
 
   @override
   String get dataSyncDeviceStorage => 'On this device';
@@ -2943,7 +2979,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dataSyncCatImages => 'Images';
 
   @override
-  String get dataSyncCatDocuments => 'Documents';
+  String get dataSyncCatDocuments => '页:1';
 
   @override
   String get dataSyncCatAudio => 'Voice recordings';
@@ -2983,6 +3019,20 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dataSyncDeleteAllDownloads => 'Delete all';
+
+  @override
+  String get dataSyncUnusedFiles => 'Unused files';
+
+  @override
+  String get dataSyncDeleteFileTitle => 'Delete from this device?';
+
+  @override
+  String get dataSyncDeleteModelBody =>
+      'You can download it again later. Your chats are kept.';
+
+  @override
+  String get dataSyncDeleteDocumentBody =>
+      'This document can\'t be recovered. Your chats are kept.';
 
   @override
   String get dataSyncSectionData => 'Your data';
@@ -3043,6 +3093,27 @@ class AppLocalizationsZh extends AppLocalizations {
   String get dataSyncEnableConfirm => 'Turn on';
 
   @override
+  String get dataSyncUnownedTitle => 'Include older chats?';
+
+  @override
+  String dataSyncUnownedBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Cortex cannot tell which account wrote $count chats on this device.',
+      one: 'Cortex cannot tell which account wrote 1 chat on this device.',
+    );
+    return '$_temp0 If someone else has used Cortex here, some may be theirs.\n\nChats you leave out stay on this device, and new messages in them are not synced either.';
+  }
+
+  @override
+  String get dataSyncUnownedInclude => 'Include them';
+
+  @override
+  String get dataSyncUnownedExclude => 'Leave them out';
+
+  @override
   String get dataSyncDisableTitle => 'Turn off cloud sync?';
 
   @override
@@ -3054,4 +3125,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dataSyncDisableDelete => 'Delete the cloud copy';
+
+  @override
+  String get identity => '身份';
+
+  @override
+  String get accessoryColors => '配饰颜色';
+
+  @override
+  String get voicesEmpty => '暂无可用语音。';
+
+  @override
+  String unlinkExplanation(String method, String remaining) {
+    return '移除 $method 后将无法使用该方式登录。仍可使用以下方式登录：$remaining。';
+  }
 }

@@ -1,3 +1,4 @@
+import 'package:cortex/notifications/introvert.dart';
 import 'package:cortex/loading.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/glass.dart';
@@ -367,11 +368,11 @@ class _DocumentLibraryScreenViewState
 
   void _showToast(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(message), duration: const Duration(seconds: 2)),
-      );
+    IntrovertNotificationService.show(
+      context,
+      message,
+      type: NotificationType.neutral,
+    );
   }
 }
 

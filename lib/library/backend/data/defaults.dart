@@ -563,6 +563,20 @@ class ModelDefaults {
     }
   };
 
+  // Gemma 4 IT uses a system role and asymmetric turn delimiters.
+  static const Map<String, dynamic> _gemma4Format = {
+    'template': 'gemma4',
+    'tokens': {
+      'system_start': '<|turn>system\n',
+      'system_end': '<turn|>\n',
+      'user_start': '<|turn>user\n',
+      'user_end': '<turn|>\n',
+      'assistant_start': '<|turn>model\n',
+      'assistant_end': '<turn|>\n',
+      'stop_generation': ['<turn|>', '<eos>'],
+    }
+  };
+
   static const Map<String, dynamic> _gemmaFormat = {
     'template': 'gemma',
     'tokens': {
@@ -612,6 +626,9 @@ class ModelDefaults {
     }
     if (id.contains('llama-2') || id.contains('llama2')) {
       return _llama2Format;
+    }
+    if (RegExp(r'(?:^|[^a-z0-9])gemma[-_ .]?4(?:$|[-_ ./])').hasMatch(id)) {
+      return _gemma4Format;
     }
     if (id.contains('gemma')) {
       return _gemmaFormat;

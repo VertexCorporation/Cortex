@@ -33,6 +33,7 @@ class SyncPreferences {
     required this.wifiOnly,
     required this.syncChats,
     required this.syncMedia,
+    required this.syncUnowned,
     required this.lastSuccessAt,
     required this.cursors,
     required this.knownWipeEpoch,
@@ -43,6 +44,7 @@ class SyncPreferences {
         wifiOnly: true,
         syncChats: true,
         syncMedia: false,
+        syncUnowned: false,
         lastSuccessAt: null,
         cursors: {},
         knownWipeEpoch: 0,
@@ -52,6 +54,10 @@ class SyncPreferences {
   bool wifiOnly;
   bool syncChats;
   bool syncMedia;
+
+  /// Whether chats with an unknown owner (`ownerUid` NULL) are uploaded. Asked
+  /// every time the user turns sync on while such chats exist.
+  bool syncUnowned;
   DateTime? lastSuccessAt;
   Map<String, SyncCursor> cursors;
   int knownWipeEpoch;
@@ -82,6 +88,9 @@ class SyncPreferences {
         wifiOnly: map['wifiOnly'] != false,
         syncChats: map['syncChats'] != false,
         syncMedia: map['syncMedia'] == true,
+        // Sync that was on before this choice existed has already uploaded
+        // these chats; keep them in sync until the user is asked.
+        syncUnowned: (map['syncUnowned'] ?? map['enabled']) == true,
         lastSuccessAt:
             last is int ? DateTime.fromMillisecondsSinceEpoch(last) : null,
         cursors: cursors,
@@ -101,6 +110,7 @@ class SyncPreferences {
         'wifiOnly': wifiOnly,
         'syncChats': syncChats,
         'syncMedia': syncMedia,
+        'syncUnowned': syncUnowned,
         'lastSuccessAt': lastSuccessAt?.millisecondsSinceEpoch,
         'cursors': cursors.map((k, v) => MapEntry(k, v.toJson())),
         'knownWipeEpoch': knownWipeEpoch,

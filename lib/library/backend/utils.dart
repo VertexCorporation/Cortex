@@ -79,9 +79,8 @@ class ModelsBackendUtils {
 
     // The tallest column is always the first, with at most three cards.
     final entries = models.length.clamp(0, modelsPerColumn);
-    final maxColumnHeight = entries == 0
-        ? 0.0
-        : entries * cardHeight + (entries - 1) * spacing;
+    final maxColumnHeight =
+        entries == 0 ? 0.0 : entries * cardHeight + (entries - 1) * spacing;
 
     // Add a little breathing room (20 % of one card).
     final dynamicGap = cardHeight * 0.2;
@@ -128,8 +127,8 @@ class ModelsBackendUtils {
   /// Scans the given [models] list on an isolate and returns a map
   /// `{ modelId : isFileComplete }`.
   ///
-  /// *A file is considered **complete** if its size is ≥ 98 % of the expected
-  /// `.gguf` size.*  (Guards against partially-downloaded artefacts).
+  /// Use the installation record and the actual file. Remote size estimates
+  /// may refer to a newer variant than the one already installed.
   static Future<Map<String, bool>> collectFileStates(
       List<Map<String, dynamic>> models, String filesDir) async {
     dev.log(
@@ -146,9 +145,10 @@ class ModelsBackendUtils {
     // 3. Iterate through all models provided.
     for (final model in models) {
       final id = model['id'] as String;
-      // A model is considered downloaded if and only if it has an entry
-      // in our persistent UserModels record.
-      fileStates[id] = downloadedPaths.containsKey(id);
+      final path = downloadedPaths[id];
+      fileStates[id] = path != null &&
+          await ModelSecurity.isUsableModel(File(path),
+              completedBytes: await UserModels.completedBytes(id));
     }
 
     dev.log("[Utils] Final collected states: $fileStates",
@@ -193,6 +193,7 @@ class ModelsBackendUtils {
   static CompatibilityStatus getCompatibilityStatus({
     required SystemInfoData? sys,
     required int? modelSizeInMB,
+    int? requiredRamMB,
   }) {
     // 0) If we have no system info, assume insufficient RAM for safety.
     if (sys == null) return CompatibilityStatus.insufficientRAM;
@@ -205,7 +206,9 @@ class ModelsBackendUtils {
 
     // 2) Calculate needed RAM: approximately twice the on-disk size.
     const double ramMultiplier = 2.0;
-    final needRamMB = (modelSizeInMB * ramMultiplier).ceil();
+    final needRamMB = requiredRamMB != null && requiredRamMB > 0
+        ? requiredRamMB
+        : (modelSizeInMB * ramMultiplier).ceil();
 
     // 3) Normalize reported RAM to MB (some devices report GB < 128).
     int hasRamMB = sys.deviceMemory; // Already in MB on most devices.
@@ -215,7 +218,8 @@ class ModelsBackendUtils {
     }
 
     // 4) Calculate needed storage: on-disk size + 10% buffer.
-    final needStoreMB = (modelSizeInMB * 1.1).ceil();
+    final needStoreMB =
+        (modelSizeInMB + (modelSizeInMB * .1).clamp(100, 500)).ceil();
     final freeMB = sys.freeStorage; // Already in MB from native code.
 
     // 5) Check each resource.

@@ -208,8 +208,10 @@ class LibraryScreenState extends State<LibraryScreen>
           }
           if (downloadedId != null) {
             await _catalogProvider!.startChatWithModel(downloadedId);
-            return;
+          } else {
+            await _catalogProvider!.openModelDetail(context, id);
           }
+          return;
         }
         final variants = model.variants!.values.toList();
         await _catalogProvider!.startChatWithModel(variants.first['id']);

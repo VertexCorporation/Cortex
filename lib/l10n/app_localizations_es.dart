@@ -10,6 +10,34 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
+  String get duplicateTurn =>
+      'Esta solicitud ya se aceptó. No se volvió a enviar.';
+
+  @override
+  String get switchCamera => 'Cambiar cámara';
+
+  @override
+  String get cameraAccessNeeded => 'Permite el acceso a la cámara en Ajustes.';
+
+  @override
+  String get cameraMissing => 'No se encontró ninguna cámara.';
+
+  @override
+  String get cameraBusy =>
+      'Cámara no disponible. Cierra otras apps de cámara e inténtalo de nuevo.';
+
+  @override
+  String get visionUnavailable =>
+      'Ningún modelo disponible puede leer esta imagen.';
+
+  @override
+  String get chatNotificationReply => 'Responder';
+
+  @override
+  String get replaceSystemDraft =>
+      '¿Reemplazar el borrador actual y los archivos adjuntos?';
+
+  @override
   String get cortexCalls => 'Llamadas de Cortex';
 
   @override
@@ -43,6 +71,20 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get axonComingSoon => 'Pronto.';
+
+  @override
+  String get chatImageEditFailed => 'No se pudo editar la imagen.';
+
+  @override
+  String get chatMediaFailed => 'No se pudo generar el contenido multimedia.';
+
+  @override
+  String get chatServiceBusy =>
+      'El servicio está ocupado. Inténtalo en unos instantes.';
+
+  @override
+  String get chatAttachmentsTooLarge =>
+      'Los archivos adjuntos son demasiado grandes. Elige otros más pequeños.';
 
   @override
   String get prefGeneral => 'General';
@@ -3048,7 +3090,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dataSyncNow => 'Sync now';
 
   @override
-  String get dataSyncStateDisabled => 'Off';
+  String get dataSyncStateDisabled => 'Desactivado';
 
   @override
   String get dataSyncStateIdle => 'Up to date';
@@ -3082,7 +3124,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get dataSyncSectionStorage => 'Storage';
+  String get dataSyncSectionStorage => 'Almacenamiento';
 
   @override
   String get dataSyncDeviceStorage => 'On this device';
@@ -3106,7 +3148,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dataSyncCatImages => 'Images';
 
   @override
-  String get dataSyncCatDocuments => 'Documents';
+  String get dataSyncCatDocuments => 'Documentos';
 
   @override
   String get dataSyncCatAudio => 'Voice recordings';
@@ -3146,6 +3188,20 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get dataSyncDeleteAllDownloads => 'Delete all';
+
+  @override
+  String get dataSyncUnusedFiles => 'Unused files';
+
+  @override
+  String get dataSyncDeleteFileTitle => 'Delete from this device?';
+
+  @override
+  String get dataSyncDeleteModelBody =>
+      'You can download it again later. Your chats are kept.';
+
+  @override
+  String get dataSyncDeleteDocumentBody =>
+      'This document can\'t be recovered. Your chats are kept.';
 
   @override
   String get dataSyncSectionData => 'Your data';
@@ -3206,6 +3262,27 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dataSyncEnableConfirm => 'Turn on';
 
   @override
+  String get dataSyncUnownedTitle => 'Include older chats?';
+
+  @override
+  String dataSyncUnownedBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Cortex cannot tell which account wrote $count chats on this device.',
+      one: 'Cortex cannot tell which account wrote 1 chat on this device.',
+    );
+    return '$_temp0 If someone else has used Cortex here, some may be theirs.\n\nChats you leave out stay on this device, and new messages in them are not synced either.';
+  }
+
+  @override
+  String get dataSyncUnownedInclude => 'Include them';
+
+  @override
+  String get dataSyncUnownedExclude => 'Leave them out';
+
+  @override
   String get dataSyncDisableTitle => 'Turn off cloud sync?';
 
   @override
@@ -3217,4 +3294,18 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get dataSyncDisableDelete => 'Delete the cloud copy';
+
+  @override
+  String get identity => 'Identidad';
+
+  @override
+  String get accessoryColors => 'Colores de accesorios';
+
+  @override
+  String get voicesEmpty => 'Aún no hay voces disponibles.';
+
+  @override
+  String unlinkExplanation(String method, String remaining) {
+    return 'Si eliminas $method, no podrás iniciar sesión con ese método. Podrás seguir usando $remaining.';
+  }
 }

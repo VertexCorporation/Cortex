@@ -59,6 +59,37 @@ void main() {
     await expectLater(request(), throwsA(isA<ApiException>()));
   }
 
+  for (final entry in {
+    413: 'ATTACHMENT_TOO_LARGE',
+    429: 'RATE_LIMITED',
+    503: 'HTTP_503',
+  }.entries) {
+    test('HTTP ${entry.key} is not a connectivity error', () async {
+      auth.user = TestUser('a', (_) async => 'token');
+      responseStatus = entry.key;
+      await expectLater(request(), throwsA(isA<ApiException>().having(
+          (e) => e.code, 'code', entry.value)));
+      expect(headers, hasLength(1));
+    });
+  }
+
+  test('SSE edit failures use localized copy and hide upstream details', () async {
+    auth.user = TestUser('a', (_) async => 'token');
+    dio.interceptors.insert(0, InterceptorsWrapper(onRequest: (options, handler) {
+      handler.resolve(Response<ResponseBody>(
+        requestOptions: options,
+        statusCode: 200,
+        data: ResponseBody.fromString(
+          'event: error\ndata: {"code":"IMAGE_EDIT_FAILED","message":"provider credit exhausted"}\n\n',
+          200,
+        ),
+      ));
+    }));
+    await expectLater(request(), throwsA(isA<ApiException>()
+        .having((e) => e.code, 'code', 'IMAGE_EDIT_FAILED')
+        .having((e) => e.message, 'copy', AppLocalizationsEn().chatImageEditFailed)));
+  });
+
   test('a reused service obtains the active account token on each request', () async {
     auth.user = TestUser('a', (_) async => 'token-a');
     await rejectedRequest();

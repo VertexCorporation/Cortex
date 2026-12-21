@@ -25,6 +25,11 @@ if [[ -n "${APPLE_QUICK_CHAT_PROFILE_BASE64:-}" && -n "${APPLE_TASKS_PROFILE_BAS
 else
   echo "::notice::Building the signed app without home screen widgets because the widget profile pair is incomplete."
 fi
+if [[ -n "${APPLE_SHARE_PROFILE_BASE64:-}" ]]; then
+  variables+=(APPLE_SHARE_PROFILE_BASE64)
+else
+  echo "::notice::CortexShare excluded from the signed app because APPLE_SHARE_PROFILE_BASE64 is missing."
+fi
 for variable in "${variables[@]}"; do
   profile="$RUNNER_TEMP/cortex-build-profile-$variable.mobileprovision"
   printf '%s' "${!variable}" | base64 -D > "$profile"

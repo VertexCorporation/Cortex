@@ -37,6 +37,7 @@ import 'axon/inbox/panel/view.dart'; // [NEW] For global panel close
 import 'initialization.dart';
 import 'language.dart';
 import 'library/backend/data/entity.dart';
+import 'library/backend/data/service.dart';
 import 'library/providers/catalog.dart';
 import 'library/providers/local.dart';
 import 'library/screen/models/controller.dart';
@@ -50,6 +51,13 @@ import 'rag/screens/documents.dart';
 import 'tasks/screen.dart';
 import 'stack.dart';
 import 'boundary.dart';
+import 'chat/services/send.dart';
+import 'l10n/app_localizations.dart';
+import 'server/user.dart';
+import 'system/actions.dart';
+import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuth;
+
+part 'system/dispatch.dart';
 
 enum MainScreenView {
   chat,
@@ -258,6 +266,7 @@ class MainScreenState extends State<MainScreen>
 
   @override
   void dispose() {
+    ChatActions.instance.detach(_handleChatAction);
     WidgetsBinding.instance.removeObserver(this);
     _axonController.dispose();
     _searchModeController.dispose();
@@ -270,6 +279,8 @@ class MainScreenState extends State<MainScreen>
   }
 
   void sessionReady() {
+    if (!mounted) return;
+    ChatActions.instance.attach(_handleChatAction);
     _sessionReady = true;
     _tryLaunchFocus();
   }

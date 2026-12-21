@@ -1,3 +1,4 @@
+import 'package:cortex/notifications/introvert.dart';
 import 'package:cortex/loading.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/settings/preferences.dart';
@@ -40,7 +41,7 @@ class VoiceSection extends StatelessWidget {
         first: Builder(
           builder: (ctx) {
             final voices = ctx.watch<VoiceCatalogProvider>();
-            if (voices.voices.isEmpty) return const SizedBox.shrink();
+
             return SettingRow(
               localizations.voiceSelection,
               () => _showVoiceSelectionDialog(ctx),
@@ -60,11 +61,17 @@ class VoiceSection extends StatelessWidget {
     final catalog = context.read<VoiceCatalogProvider>();
     final localizations = AppLocalizations.of(context)!;
 
+    catalog.load(force: true);
     await showPreferencePanel<void>(
       context,
       localizations.voiceSelection,
-      (dialogContext) =>
-          _VoiceSelectionDialog(catalog: catalog, localizations: localizations),
+      (dialogContext) => ListenableBuilder(
+        listenable: catalog,
+        builder: (_, _) => _VoiceSelectionDialog(
+          catalog: catalog,
+          localizations: localizations,
+        ),
+      ),
     );
   }
 }
@@ -97,6 +104,7 @@ class _VoiceSelectionDialogState extends State<_VoiceSelectionDialog> {
   /// Which row is currently fetching or playing its sample. Only one at a time
   /// — overlapping samples are unlistenable and each one costs credits.
   String? _previewingId;
+  int _request = 0;
 
   @override
   void dispose() {
@@ -107,8 +115,10 @@ class _VoiceSelectionDialogState extends State<_VoiceSelectionDialog> {
   }
 
   Future<void> _preview(String voiceId) async {
+    final request = ++_request;
     if (_previewingId != null) {
       await RemoteTtsService.instance.stop();
+      if (!mounted || request != _request) return;
       if (_previewingId == voiceId) {
         if (mounted) setState(() => _previewingId = null);
         return;
@@ -122,17 +132,19 @@ class _VoiceSelectionDialogState extends State<_VoiceSelectionDialog> {
       voiceId: voiceId,
     );
 
-    if (!mounted) return;
-    if (audio == null) {
+    if (!mounted || request != _request) return;
+    if (audio == null || !await RemoteTtsService.instance.play(audio)) {
+      if (!mounted || request != _request) return;
       setState(() => _previewingId = null);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(widget.localizations.voicePreviewFailed)),
+      IntrovertNotificationService.show(
+        context,
+        widget.localizations.voicePreviewFailed,
+        type: NotificationType.error,
       );
       return;
     }
 
-    await RemoteTtsService.instance.play(audio);
-    if (mounted && _previewingId == voiceId) {
+    if (mounted && request == _request && _previewingId == voiceId) {
       setState(() => _previewingId = null);
     }
   }
@@ -165,7 +177,36 @@ class _VoiceSelectionDialogState extends State<_VoiceSelectionDialog> {
     Theme.of(context);
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
-    final voices = widget.catalog.voices;
+    final catalog = widget.catalog;
+    final l = widget.localizations;
+    final voices = catalog.voices;
+    if (catalog.isLoading) {
+      return Padding(
+        padding: const EdgeInsets.all(24),
+        child: Center(
+          child: CircularProgressIndicator(semanticsLabel: l.surfaceLoading),
+        ),
+      );
+    }
+    final status = switch (catalog.error) {
+      VoiceLoadError.network => l.errorNetwork,
+      VoiceLoadError.server => l.errorLoadingMessage,
+      null => l.voicesEmpty,
+    };
+    final retry = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Semantics(
+          liveRegion: true,
+          child: Text(status, textAlign: TextAlign.center),
+        ),
+        TextButton(
+          onPressed: () => catalog.load(force: true),
+          child: Text(l.retry),
+        ),
+      ],
+    );
+    if (voices.isEmpty) return retry;
     final entries = _entriesFor(voices);
     final selectedId = widget.catalog.effectiveVoiceId;
 
@@ -174,9 +215,10 @@ class _VoiceSelectionDialogState extends State<_VoiceSelectionDialog> {
       child: ListView.builder(
         shrinkWrap: true,
         padding: EdgeInsets.only(bottom: screenHeight * 0.012),
-        itemCount: entries.length,
+        itemCount: entries.length + (catalog.error == null ? 0 : 1),
         itemBuilder: (context, index) {
-          final entry = entries[index];
+          if (catalog.error != null && index == 0) return retry;
+          final entry = entries[catalog.error == null ? index : index - 1];
 
           if (entry.isHeader) {
             return Padding(
@@ -205,7 +247,16 @@ class _VoiceSelectionDialogState extends State<_VoiceSelectionDialog> {
           return InkWell(
             onTap: () async {
               CortexHaptics.selectionClick();
-              await widget.catalog.select(voice.id);
+              if (!await widget.catalog.select(voice.id)) {
+                if (context.mounted) {
+                  IntrovertNotificationService.show(
+                    context,
+                    l.requestFailed,
+                    type: NotificationType.error,
+                  );
+                }
+                return;
+              }
               if (context.mounted) Navigator.of(context).pop();
             },
             child: Padding(
@@ -252,7 +303,9 @@ class _VoiceSelectionDialogState extends State<_VoiceSelectionDialog> {
                         ? SizedBox(
                             width: screenWidth * 0.045,
                             height: screenWidth * 0.045,
-                            child: ActionShimmer(color: AppColors.primaryColor.inverted),
+                            child: ActionShimmer(
+                              color: AppColors.primaryColor.inverted,
+                            ),
                           )
                         : VertexIcon(
                             Icons.play_circle_outline,

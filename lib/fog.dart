@@ -301,11 +301,11 @@ class _Mask extends SingleChildRenderObjectWidget {
   final bool vertical;
   final double first, last;
   @override
-  RenderObject createRenderObject(BuildContext context) => _RenderMask(this);
+  RenderObject createRenderObject(BuildContext context) => RenderScrollFog._(this);
 
   @override
-  void updateRenderObject(BuildContext context, _RenderMask renderObject) {
-    renderObject.update(this);
+  void updateRenderObject(BuildContext context, RenderScrollFog renderObject) {
+    renderObject._update(this);
   }
 
   // Capture geometry only. The render object must not retain old children.
@@ -336,17 +336,19 @@ class _Mask extends SingleChildRenderObjectWidget {
 
 /// Avoid creating a composited mask layer for a list that fits. Keep the
 /// render object mounted so changes never reparent the scrollable or editor.
-class _RenderMask extends RenderShaderMask {
-  _RenderMask(_Mask mask)
+class RenderScrollFog extends RenderShaderMask {
+  RenderScrollFog._(_Mask mask)
     : _widths = Offset(mask.first, mask.last),
       _vertical = mask.vertical,
       super(shaderCallback: mask.shader, blendMode: BlendMode.dstIn);
 
   Offset _widths;
   bool _vertical;
+  @visibleForTesting
+  Offset get edgeWidths => _widths;
   bool get active => _widths != Offset.zero;
 
-  void update(_Mask mask) {
+  void _update(_Mask mask) {
     final next = Offset(mask.first, mask.last);
     if (next == _widths && _vertical == mask.vertical) return;
     final wasActive = active;

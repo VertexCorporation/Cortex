@@ -10,6 +10,34 @@ class AppLocalizationsHu extends AppLocalizations {
   AppLocalizationsHu([String locale = 'hu']) : super(locale);
 
   @override
+  String get duplicateTurn =>
+      'A kérés már beérkezett, ezért nem küldtük el újra.';
+
+  @override
+  String get switchCamera => 'Kameraváltás';
+
+  @override
+  String get cameraAccessNeeded =>
+      'Engedélyezd a kamera használatát a beállításokban.';
+
+  @override
+  String get cameraMissing => 'Nem található kamera.';
+
+  @override
+  String get cameraBusy =>
+      'A kamera nem érhető el. Zárd be a többi kameraalkalmazást és próbáld újra.';
+
+  @override
+  String get visionUnavailable => 'Nincs elérhető modell a kép értelmezéséhez.';
+
+  @override
+  String get chatNotificationReply => 'Válasz';
+
+  @override
+  String get replaceSystemDraft =>
+      'Lecseréled a jelenlegi piszkozatot és a mellékleteket?';
+
+  @override
   String get cortexCalls => 'Cortex-hívások';
 
   @override
@@ -43,6 +71,19 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get axonComingSoon => 'Hamarosan.';
+
+  @override
+  String get chatImageEditFailed => 'A képet nem sikerült szerkeszteni.';
+
+  @override
+  String get chatMediaFailed => 'A médiatartalom nem hozható létre.';
+
+  @override
+  String get chatServiceBusy => 'A szolgáltatás foglalt. Próbáld újra később.';
+
+  @override
+  String get chatAttachmentsTooLarge =>
+      'A mellékletek túl nagyok. Válassz kisebb fájlokat.';
 
   @override
   String get prefGeneral => 'Általános';
@@ -3034,7 +3075,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get dataSyncNow => 'Sync now';
 
   @override
-  String get dataSyncStateDisabled => 'Off';
+  String get dataSyncStateDisabled => 'Ki';
 
   @override
   String get dataSyncStateIdle => 'Up to date';
@@ -3068,7 +3109,7 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get dataSyncSectionStorage => 'Storage';
+  String get dataSyncSectionStorage => 'Tárolás';
 
   @override
   String get dataSyncDeviceStorage => 'On this device';
@@ -3092,7 +3133,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get dataSyncCatImages => 'Images';
 
   @override
-  String get dataSyncCatDocuments => 'Documents';
+  String get dataSyncCatDocuments => 'Dokumentumok';
 
   @override
   String get dataSyncCatAudio => 'Voice recordings';
@@ -3132,6 +3173,20 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get dataSyncDeleteAllDownloads => 'Delete all';
+
+  @override
+  String get dataSyncUnusedFiles => 'Unused files';
+
+  @override
+  String get dataSyncDeleteFileTitle => 'Delete from this device?';
+
+  @override
+  String get dataSyncDeleteModelBody =>
+      'You can download it again later. Your chats are kept.';
+
+  @override
+  String get dataSyncDeleteDocumentBody =>
+      'This document can\'t be recovered. Your chats are kept.';
 
   @override
   String get dataSyncSectionData => 'Your data';
@@ -3192,6 +3247,27 @@ class AppLocalizationsHu extends AppLocalizations {
   String get dataSyncEnableConfirm => 'Turn on';
 
   @override
+  String get dataSyncUnownedTitle => 'Include older chats?';
+
+  @override
+  String dataSyncUnownedBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Cortex cannot tell which account wrote $count chats on this device.',
+      one: 'Cortex cannot tell which account wrote 1 chat on this device.',
+    );
+    return '$_temp0 If someone else has used Cortex here, some may be theirs.\n\nChats you leave out stay on this device, and new messages in them are not synced either.';
+  }
+
+  @override
+  String get dataSyncUnownedInclude => 'Include them';
+
+  @override
+  String get dataSyncUnownedExclude => 'Leave them out';
+
+  @override
   String get dataSyncDisableTitle => 'Turn off cloud sync?';
 
   @override
@@ -3203,4 +3279,18 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get dataSyncDisableDelete => 'Delete the cloud copy';
+
+  @override
+  String get identity => 'Identitás';
+
+  @override
+  String get accessoryColors => 'Kiegészítők színei';
+
+  @override
+  String get voicesEmpty => 'Nincs elérhető hang.';
+
+  @override
+  String unlinkExplanation(String method, String remaining) {
+    return 'A(z) $method eltávolítása után ezzel a módszerrel nem jelentkezhet be. Továbbra is használható: $remaining.';
+  }
 }

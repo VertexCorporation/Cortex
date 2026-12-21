@@ -1,3 +1,4 @@
+import 'backend/security.dart';
 // lib/library/utils.dart
 
 import 'package:cortex/library/backend/data/service.dart';
@@ -19,64 +20,40 @@ class ModelDataUtils {
     return s;
   }
 
-  /// Finds and returns the optimal variant URL with the lowest RAM (and size) requirements.
   static String? getOptimalDownloadUrl(ModelEntity model) {
-    if (model.isServerSide) return model.url;
-    if (model.variants == null || model.variants!.isEmpty) return model.url;
-
-    var lowestVariantKey = model.variants!.keys.first;
-    int lowestRam = 9999999;
-
-    for (var entry in model.variants!.entries) {
-      final variantData = entry.value as Map<String, dynamic>;
-      final ram = int.tryParse(variantData['ram']?.toString() ?? '') ?? 999999;
-      final size =
-          int.tryParse(variantData['size']?.toString() ?? '') ?? 999999;
-
-      if (ram < lowestRam) {
-        lowestRam = ram;
-        lowestVariantKey = entry.key;
-      } else if (ram == lowestRam && ram != 999999) {
-        final currentLowestData =
-            model.variants![lowestVariantKey] as Map<String, dynamic>;
-        final currentLowestSize =
-            int.tryParse(currentLowestData['size']?.toString() ?? '') ?? 999999;
-        if (size < currentLowestSize) {
-          lowestVariantKey = entry.key;
-        }
-      }
+    if (model.isServerSide || (model.variants?.isEmpty ?? true)) {
+      return model.url;
     }
-    return model.variants![lowestVariantKey]['url'] as String?;
+    final id = getOptimalVariantId(model);
+    return id == null ? null : model.variants![id]['url'] as String?;
   }
 
-  /// Finds and returns the optimal variant ID with the lowest RAM (and size) requirements.
+  /// ID, URL and resource requirements must describe one downloadable file.
   static String? getOptimalVariantId(ModelEntity model) {
-    if (model.isServerSide) return model.id;
-    if (model.variants == null || model.variants!.isEmpty) return model.id;
-
-    var lowestVariantKey = model.variants!.keys.first;
-    int lowestRam = 9999999;
-
-    for (var entry in model.variants!.entries) {
-      final variantData = entry.value as Map<String, dynamic>;
-      final ram = int.tryParse(variantData['ram']?.toString() ?? '') ?? 999999;
-      final size =
-          int.tryParse(variantData['size']?.toString() ?? '') ?? 999999;
-
-      if (ram < lowestRam) {
-        lowestRam = ram;
-        lowestVariantKey = entry.key;
-      } else if (ram == lowestRam && ram != 999999) {
-        final currentLowestData =
-            model.variants![lowestVariantKey] as Map<String, dynamic>;
-        final currentLowestSize =
-            int.tryParse(currentLowestData['size']?.toString() ?? '') ?? 999999;
-        if (size < currentLowestSize) {
-          lowestVariantKey = entry.key;
-        }
+    if (model.isServerSide || (model.variants?.isEmpty ?? true)) {
+      return model.id;
+    }
+    String? best;
+    var ram = 0, size = 0;
+    for (final entry in model.variants!.entries) {
+      final row = entry.value;
+      if (row is! Map || row['url'] is! String) continue;
+      try {
+        ModelSecurity.requireTrustedDownloadUri(row['url']);
+      } on FormatException {
+        continue;
+      }
+      final nextRam = int.tryParse('${row['ram']}') ?? 0x7fffffff;
+      final nextSize = int.tryParse('${row['size']}') ?? 0x7fffffff;
+      if (best == null ||
+          nextRam < ram ||
+          (nextRam == ram && nextSize < size)) {
+        best = entry.key;
+        ram = nextRam;
+        size = nextSize;
       }
     }
-    return lowestVariantKey;
+    return best;
   }
 
   /// Finds the parent series [ModelEntity] for a given model variant ID.

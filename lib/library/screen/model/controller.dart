@@ -146,8 +146,7 @@ class ModelDetailView extends StatelessWidget {
         final appBarState = appBarKey.currentState;
         if (appBarState != null && appBarState.isPanelOpen) {
           await appBarState.dismissVariantOverlay();
-          if (!context.mounted) return;
-          handlePop();
+          return;
         } else {
           handlePop();
         }
