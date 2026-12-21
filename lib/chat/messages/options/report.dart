@@ -1,3 +1,4 @@
+import 'package:cortex/counted_field.dart';
 import 'package:cortex/loading.dart';
 import 'package:cortex/glass.dart';
 import 'package:cortex/sheet.dart';
@@ -17,16 +18,13 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cortex/l10n/app_localizations.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 import 'package:provider/provider.dart';
+
 import '../../../darkener.dart';
 import '../../../notifications/introvert.dart';
 import '../../../theme.dart';
 
 /// Defines the possible reasons for reporting a message.
-enum ReportSubject {
-  harmful,
-  notTrue,
-  notHelpful,
-}
+enum ReportSubject { harmful, notTrue, notHelpful }
 
 /// A dialog for reporting an AI message.
 class ReportDialog extends StatefulWidget {
@@ -167,8 +165,9 @@ class _ReportDialogState extends State<ReportDialog>
       }
 
       notificationServiceBeforePop.showNotification(
-          message: localizationsBeforePop.reportSubmitted,
-          type: NotificationType.success);
+        message: localizationsBeforePop.reportSubmitted,
+        type: NotificationType.success,
+      );
     } catch (e) {
       if (kDebugMode) {
         debugPrint("$logPrefix An error occurred during submission: $e");
@@ -212,7 +211,8 @@ class _ReportDialogState extends State<ReportDialog>
     widget.onReportSuccess();
     if (kDebugMode) {
       debugPrint(
-          "[ReportDialog] Called onReportSuccess callback to update parent UI.");
+        "[ReportDialog] Called onReportSuccess callback to update parent UI.",
+      );
     }
   }
 
@@ -244,7 +244,11 @@ class _ReportDialogState extends State<ReportDialog>
                 children: [
                   Padding(
                     padding: EdgeInsets.fromLTRB(
-                        20.0 * scale, 20.0 * scale, 20.0 * scale, 12.0 * scale),
+                      20.0 * scale,
+                      20.0 * scale,
+                      20.0 * scale,
+                      12.0 * scale,
+                    ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -259,26 +263,37 @@ class _ReportDialogState extends State<ReportDialog>
                           ),
                         ),
                         SizedBox(height: 16.0 * scale),
-                        TextField(
+                        CountedField(
                           controller: _descriptionController,
-                          maxLength: 150,
-                          maxLines: 3,
-                          style: TextStyle(
+                          limit: 150,
+                          child: TextField(
+                            controller: _descriptionController,
+                            maxLength: 150,
+                            maxLines: 3,
+                            style: TextStyle(
                               color: AppColors.tertiaryColor,
-                              fontSize: 16 * scale),
-                          decoration: InputDecoration(
-                            labelText: localizations.reportDescriptionLabel,
-                            alignLabelWithHint: true,
-                            labelStyle: TextStyle(
-                                color: AppColors.tertiaryColor,
-                                fontSize: 16 * scale),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(18.0 * scale),
-                              borderSide: BorderSide(color: AppColors.border),
+                              fontSize: 16 * scale,
                             ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(18.0 * scale),
-                              borderSide: BorderSide(color: colors.primary),
+                            decoration: InputDecoration(
+                              counterText: '',
+                              hintText: localizations.reportDescriptionLabel,
+                              alignLabelWithHint: true,
+                              labelStyle: TextStyle(
+                                color: AppColors.tertiaryColor,
+                                fontSize: 16 * scale,
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(
+                                  18.0 * scale,
+                                ),
+                                borderSide: BorderSide(color: AppColors.border),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(
+                                  18.0 * scale,
+                                ),
+                                borderSide: BorderSide(color: colors.primary),
+                              ),
                             ),
                           ),
                         ),
@@ -350,9 +365,13 @@ class _ReportDialogState extends State<ReportDialog>
           children: [
             Padding(
               padding: EdgeInsets.only(left: 12.0 * scale),
-              child: Text(label,
-                  style: TextStyle(
-                      color: AppColors.tertiaryColor, fontSize: 16 * scale)),
+              child: Text(
+                label,
+                style: TextStyle(
+                  color: AppColors.tertiaryColor,
+                  fontSize: 16 * scale,
+                ),
+              ),
             ),
             Transform.scale(
               scale: scale, // Scale the checkbox widget itself
@@ -384,7 +403,7 @@ class _ReportDialogState extends State<ReportDialog>
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const SizedBox(height:8),
+        const SizedBox(height: 8),
         IntrinsicHeight(
           child: Row(
             children: [

@@ -1,3 +1,4 @@
+import 'package:cortex/counted_field.dart';
 import 'package:cortex/dialog.dart';
 import 'package:cortex/glass.dart';
 import 'package:cortex/sheet.dart';
@@ -6,6 +7,7 @@ import 'package:cortex/settings/preferences.dart';
 
 import 'package:flutter/material.dart';
 import 'package:cortex/l10n/app_localizations.dart';
+
 import '../../../../app.dart';
 import '../../../../darkener.dart';
 import '../../../../main.dart';
@@ -23,8 +25,9 @@ Future<String?> showEditTitleDialog({
   // retries don't steal focus from this dialog's TextField.
   mainScreenKey.currentState?.setDialogOpen(true);
 
-  final TextEditingController controller =
-      TextEditingController(text: initialTitle);
+  final TextEditingController controller = TextEditingController(
+    text: initialTitle,
+  );
   final localizations = AppLocalizations.of(context)!;
   final screenWidth = MediaQuery.sizeOf(context).width;
 
@@ -37,7 +40,8 @@ Future<String?> showEditTitleDialog({
     final text = controller.text.trim();
     final canSave = text.isNotEmpty && text != initialTitle;
     debugPrint(
-        "[AxonRename.Dialog] submit trigger=$trigger canSave=$canSave titleLength=${text.length}");
+      "[AxonRename.Dialog] submit trigger=$trigger canSave=$canSave titleLength=${text.length}",
+    );
 
     if (!canSave) return;
 
@@ -82,8 +86,8 @@ Future<String?> showEditTitleDialog({
                     child: Container(
                       width: isTablet ? 400 : screenWidth * 0.8,
                       decoration: CortexGlass.decoration,
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(26),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(26),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
@@ -102,45 +106,57 @@ Future<String?> showEditTitleDialog({
                                     textAlign: TextAlign.center,
                                   ),
                                   SizedBox(height: screenWidth * 0.05),
-                                  TextField(
+                                  CountedField(
                                     controller: controller,
-                                    autofocus: true,
-                                    maxLength: 32,
-                                    decoration: InputDecoration(
-                                      labelText: localizations.newTitle,
-                                      labelStyle: TextStyle(
-                                        color: AppColors.primaryColor.inverted,
-                                        fontSize: 14,
-                                      ),
-                                      isDense: true,
-                                      counterText: "",
-                                      contentPadding:
-                                          const EdgeInsets.symmetric(
-                                        vertical: 12,
-                                        horizontal: 12,
-                                      ),
-                                      enabledBorder: OutlineInputBorder(
-                                        borderSide: BorderSide(
-                                            color: AppColors.quinaryColor),
-                                        borderRadius: BorderRadius.circular(10),
-                                      ),
-                                      focusedBorder: OutlineInputBorder(
-                                        borderSide: BorderSide(
+                                    limit: 32,
+                                    child: TextField(
+                                      controller: controller,
+                                      autofocus: true,
+                                      maxLength: 32,
+                                      decoration: InputDecoration(
+                                        hintText: localizations.newTitle,
+                                        labelStyle: TextStyle(
                                           color:
                                               AppColors.primaryColor.inverted,
-                                          width: 1.0,
+                                          fontSize: 14,
                                         ),
-                                        borderRadius: BorderRadius.circular(10),
+                                        isDense: true,
+                                        counterText: "",
+                                        contentPadding:
+                                            const EdgeInsets.symmetric(
+                                              vertical: 12,
+                                              horizontal: 12,
+                                            ),
+                                        enabledBorder: OutlineInputBorder(
+                                          borderSide: BorderSide(
+                                            color: AppColors.quinaryColor,
+                                          ),
+                                          borderRadius: BorderRadius.circular(
+                                            10,
+                                          ),
+                                        ),
+                                        focusedBorder: OutlineInputBorder(
+                                          borderSide: BorderSide(
+                                            color:
+                                                AppColors.primaryColor.inverted,
+                                            width: 1.0,
+                                          ),
+                                          borderRadius: BorderRadius.circular(
+                                            10,
+                                          ),
+                                        ),
                                       ),
+                                      style: TextStyle(
+                                        color: AppColors.primaryColor.inverted,
+                                        fontSize: screenWidth * 0.04,
+                                      ),
+                                      textInputAction: TextInputAction.done,
+                                      onSubmitted: (_) => submitTitle(
+                                        ctx,
+                                        trigger: 'keyboard_done',
+                                      ),
+                                      onChanged: (_) => setStateDialog(() {}),
                                     ),
-                                    style: TextStyle(
-                                      color: AppColors.primaryColor.inverted,
-                                      fontSize: screenWidth * 0.04,
-                                    ),
-                                    textInputAction: TextInputAction.done,
-                                    onSubmitted: (_) => submitTitle(ctx,
-                                        trigger: 'keyboard_done'),
-                                    onChanged: (_) => setStateDialog(() {}),
                                   ),
                                 ],
                               ),
@@ -165,7 +181,8 @@ Future<String?> showEditTitleDialog({
                                         child: Container(
                                           alignment: Alignment.center,
                                           padding: EdgeInsets.symmetric(
-                                              vertical: screenWidth * 0.04),
+                                            vertical: screenWidth * 0.04,
+                                          ),
                                           child: Text(
                                             localizations.cancel,
                                             style: TextStyle(
@@ -184,29 +201,36 @@ Future<String?> showEditTitleDialog({
                                       color: Colors.transparent,
                                       child: InkWell(
                                         onTap: isChanged
-                                            ? () => submitTitle(ctx,
-                                                trigger: 'save_button')
+                                            ? () => submitTitle(
+                                                ctx,
+                                                trigger: 'save_button',
+                                              )
                                             : null,
                                         splashColor: AppColors
-                                            .primaryColor.inverted
+                                            .primaryColor
+                                            .inverted
                                             .withValues(alpha: 0.1),
                                         highlightColor: AppColors
-                                            .primaryColor.inverted
+                                            .primaryColor
+                                            .inverted
                                             .withValues(alpha: 0.1),
                                         child: Container(
                                           alignment: Alignment.center,
                                           padding: EdgeInsets.symmetric(
-                                              vertical: screenWidth * 0.04),
+                                            vertical: screenWidth * 0.04,
+                                          ),
                                           child: AnimatedOpacity(
                                             duration: const Duration(
-                                                milliseconds: 250),
+                                              milliseconds: 250,
+                                            ),
                                             opacity: isChanged ? 1.0 : 0.5,
                                             child: Text(
                                               localizations.save,
                                               style: TextStyle(
                                                 fontSize: screenWidth * 0.04,
                                                 color: AppColors
-                                                    .primaryColor.inverted,
+                                                    .primaryColor
+                                                    .inverted,
                                               ),
                                             ),
                                           ),
@@ -234,9 +258,10 @@ Future<String?> showEditTitleDialog({
         return FadeTransition(
           opacity: animation,
           child: ScaleTransition(
-            scale: Tween<double>(begin: 0.95, end: 1.0).animate(
-              CurvedAnimation(parent: animation, curve: curve),
-            ),
+            scale: Tween<double>(
+              begin: 0.95,
+              end: 1.0,
+            ).animate(CurvedAnimation(parent: animation, curve: curve)),
             child: child,
           ),
         );

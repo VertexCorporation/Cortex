@@ -169,8 +169,10 @@ class PhotoViewerState extends State<PhotoViewer>
       await action();
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context)!.requestFailed)),
+        IntrovertNotificationService.show(
+          context,
+          AppLocalizations.of(context)!.requestFailed,
+          type: NotificationType.error,
         );
       }
     } finally {
@@ -211,10 +213,10 @@ class PhotoViewerState extends State<PhotoViewer>
     final result = await GallerySaver.saveImage(current.path);
     if (!mounted) return;
     final l = AppLocalizations.of(context)!;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(result == true ? l.downloadSuccess : l.downloadFailed),
-      ),
+    IntrovertNotificationService.show(
+      context,
+      result == true ? l.downloadSuccess : l.downloadFailed,
+      type: result == true ? NotificationType.success : NotificationType.error,
     );
   }
 
@@ -670,8 +672,10 @@ class _VideoViewerState extends State<VideoViewer>
                               }
                             } catch (_) {
                               if (context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(content: Text(l.requestFailed)),
+                                IntrovertNotificationService.show(
+                                  context,
+                                  l.requestFailed,
+                                  type: NotificationType.error,
                                 );
                               }
                             } finally {

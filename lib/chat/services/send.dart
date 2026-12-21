@@ -1,3 +1,4 @@
+import 'package:cortex/notifications/introvert.dart';
 import 'package:cortex/plugins/catalog.dart';
 import 'package:cortex/plugins/client.dart';
 import 'package:cortex/plugins/model.dart' show Plugin;
@@ -825,24 +826,10 @@ class SendService {
                   }
                 }
                 if (memoryAdded && context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        langCode == 'tr'
-                            ? "Hafıza güncellendi"
-                            : "Memory updated",
-                        style: TextStyle(
-                          color: Color(0xFF131314).withValues(alpha: 0.9),
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      backgroundColor: Color(0xFFF1F3F4),
-                      behavior: SnackBarBehavior.floating,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      duration: const Duration(seconds: 2),
-                    ),
+                  IntrovertNotificationService.show(
+                    context,
+                    langCode == 'tr' ? 'Hafıza güncellendi' : 'Memory updated',
+                    type: NotificationType.success,
                   );
                 }
               }

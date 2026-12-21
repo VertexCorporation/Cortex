@@ -81,7 +81,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
               constraints: BoxConstraints(maxWidth: containerMaxWidth),
               child: AnimatedSlide(
                 offset: _controller.authMode == AuthMode.login
-                    ? Offset.zero : const Offset(0, -.025),
+                    ? const Offset(0, .025) : Offset.zero,
                 duration: MediaQuery.disableAnimationsOf(context)
                     ? Duration.zero : const Duration(milliseconds: 300),
                 curve: Curves.easeOutCubic,

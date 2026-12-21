@@ -35,7 +35,8 @@ enum Pref {
   cortexEyes(9),
   cortexFrames(9),
   cortexHat(9),
-  cortexColor(9);
+  cortexColor(9),
+  accessory(9);
 
   const Pref([this.count = 2, this.initial = 0]);
   final int count;

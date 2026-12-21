@@ -1,3 +1,4 @@
+import 'package:cortex/notifications/introvert.dart';
 import 'package:cortex/search_bar.dart';
 import 'package:cortex/fog.dart';
 import 'package:cortex/loading.dart';
@@ -151,32 +152,12 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
   }
 
   void _notice(String message, {SnackBarAction? action}) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(22),
-          ),
-          backgroundColor: CortexGlass.panel,
-          content: Row(
-            children: [
-              VertexIcon(
-                action == null
-                    ? Icons.info_outline
-                    : Icons.remove_circle_outline,
-                color: CortexGlass.ink,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(message, style: TextStyle(color: CortexGlass.ink)),
-              ),
-            ],
-          ),
-          action: action,
-        ),
-      );
+    IntrovertNotificationService.show(
+      context,
+      message,
+      label: action?.label,
+      onPressed: action?.onPressed,
+    );
   }
 
   Future<void> _pick() => _run((store) async {
