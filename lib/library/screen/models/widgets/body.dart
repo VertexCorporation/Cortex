@@ -1,3 +1,4 @@
+import 'package:cortex/search_results.dart';
 import 'package:cortex/glass.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
@@ -147,8 +148,7 @@ class ModelsBody extends StatelessWidget {
             decoration: BoxDecoration(
               color: CortexGlass.dialog,
               borderRadius: BorderRadius.circular(24),
-              border:
-                  Border.all(color: CortexGlass.line),
+              border: Border.all(color: CortexGlass.line),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.15),
@@ -217,10 +217,10 @@ class ModelsBody extends StatelessWidget {
         slivers: [
           SliverToBoxAdapter(child: SizedBox(height: topPadding)),
           SliverToBoxAdapter(child: searchController.buildSearchBar()),
-          if (isSearching)
-            searchController.buildResultsSliver(screenWidth)
-          else
-            SliverToBoxAdapter(child: _buildDefaultModelList(context)),
+          SearchResults.sliver(searchController.query.value,
+              child: isSearching
+                  ? searchController.buildResultsSliver(screenWidth)
+                  : SliverToBoxAdapter(child: _buildDefaultModelList(context))),
         ],
       ),
     );

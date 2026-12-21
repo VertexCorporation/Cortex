@@ -1,3 +1,4 @@
+import 'package:cortex/search_results.dart';
 import 'package:cortex/search_bar.dart';
 import 'package:cortex/l10n/app_localizations.dart';
 import 'package:cortex/brand/icon.dart';
@@ -96,7 +97,11 @@ class _DiscoverScreenState extends State<DiscoverScreen>
                 _buildHeader(),
                 _buildSearchBar(),
                 _buildCategoryTabs(),
-                Expanded(child: _buildCharacterGrid()),
+                Expanded(
+                    child: SearchResults(
+                        context.select<RoleplayProvider, String>(
+                            (p) => p.searchQuery),
+                        child: _buildCharacterGrid())),
               ],
             ),
           ),
@@ -217,7 +222,8 @@ class _DiscoverScreenState extends State<DiscoverScreen>
       child: CortexSearchBar(
         controller: _searchController,
         hintText: AppLocalizations.of(context)!.searchHint,
-        onChanged: (query) => context.read<RoleplayProvider>().setSearchQuery(query),
+        onChanged: (query) =>
+            context.read<RoleplayProvider>().setSearchQuery(query),
       ),
     );
   }

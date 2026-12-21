@@ -1,3 +1,4 @@
+import 'package:cortex/search_results.dart';
 import 'package:cortex/loading.dart';
 import 'package:cortex/design.dart';
 // lib/axon/widgets/list.dart
@@ -137,7 +138,11 @@ class _AxonConversationListState extends State<AxonConversationList> {
 
   @override
   Widget build(BuildContext context) {
-    final localizations = AppLocalizations.of(context)!;
+    final query=context.select<InboxViewModel,String>((vm)=>vm.appliedQuery);
+    return SearchResults(query,child:_results(context,query));
+  }
+  Widget _results(BuildContext context,String query){
+    final localizations=AppLocalizations.of(context)!;
     // Use context.select to only rebuild when isLoading changes.
     final bool isLoading = context.select<InboxViewModel, bool>(
       (vm) => vm.isLoading,
@@ -149,7 +154,7 @@ class _AxonConversationListState extends State<AxonConversationList> {
     // Keep shortcuts accessible even with an empty or loading inbox.
     final header = widget.header;
     if (header != null &&
-        !(widget.isSearchActive && widget.searchController.text.isNotEmpty)) {
+        !(widget.isSearchActive && query.isNotEmpty)) {
       final vm = context.watch<InboxViewModel>();
       return ScrollFog(
         scrollController: widget.scrollController,
@@ -226,11 +231,11 @@ class _AxonConversationListState extends State<AxonConversationList> {
     InboxViewModel inboxViewModel,
     double horizontalPadding,
   ) {
-    final bool hasSearchText = widget.searchController.text.trim().isNotEmpty;
+    final bool hasSearchText = inboxViewModel.appliedQuery.isNotEmpty;
     final bool isDeepSearch =
         widget.isSearchActive &&
         hasSearchText &&
-        widget.searchController.text.trim().length >= 2;
+        inboxViewModel.appliedQuery.length >= 2;
 
     final List<String> currentIds = inboxViewModel.conversations;
     final List<SearchHit> searchHits = inboxViewModel.searchHits;

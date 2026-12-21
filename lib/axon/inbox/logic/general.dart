@@ -159,6 +159,7 @@ class InboxViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
+    _searchVersion++;
     _searchDebounce?.cancel();
     _lastMessageSubscription?.cancel();
     _externalChangeSubscription?.cancel();
@@ -170,7 +171,10 @@ class InboxViewModel extends ChangeNotifier {
     super.dispose();
   }
 
+  int _searchVersion = 0;
+  String appliedQuery = '';
   void filterConversations(String query) {
+    _searchVersion++;
     _currentSearchQuery = query.trim().toLowerCase();
 
     // Debounce search to prevent UI freezing on typing
@@ -182,14 +186,17 @@ class InboxViewModel extends ChangeNotifier {
 
   // FEATURE: Deep Search Implementation with DB Query
   Future<void> _applyFilter() async {
+    final version = ++_searchVersion;
     if (_currentSearchQuery.isEmpty) {
       _filteredConversationIDs = List.from(_allConversationIDs);
       searchHits = [];
     } else {
       // For short queries, we still only filter titles to avoid DB spam
       if (_currentSearchQuery.length >= 2) {
-        searchHits =
+        final hits =
             await ChatStorageService.searchMessagesDeep(_currentSearchQuery);
+        if (version != _searchVersion) return;
+        searchHits = hits;
       } else {
         searchHits = [];
       }
@@ -204,6 +211,7 @@ class InboxViewModel extends ChangeNotifier {
             .contains(_currentSearchQuery);
       }).toList();
     }
+    appliedQuery = _currentSearchQuery;
     notifyListeners();
   }
 
