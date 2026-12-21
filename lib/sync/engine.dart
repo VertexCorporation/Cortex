@@ -382,7 +382,10 @@ class SyncEngine {
       whereArgs: [id],
     );
     if (updated == 0) {
-      await txn.insert('conversations', row,
+      // Only new rows get an owner. An existing row keeps its own, even NULL:
+      // enabling sync uploads every local chat, so being in this account's
+      // cloud does not prove who wrote a chat already on this device.
+      await txn.insert('conversations', {...row, 'ownerUid': uid},
           conflictAlgorithm: ConflictAlgorithm.replace);
       changes.reset = true; // a new chat appeared: the inbox must reload
     }
@@ -450,6 +453,7 @@ class SyncEngine {
     if (convRows.isEmpty) {
       await txn.insert('conversations', {
         'id': convId,
+        'ownerUid': uid,
         'title': 'New Chat',
         'lastMessageDate': createdAt,
         'createdAt': createdAt,

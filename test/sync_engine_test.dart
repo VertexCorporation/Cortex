@@ -125,7 +125,7 @@ class Device {
             modelTitle TEXT DEFAULT '', modelImagePath TEXT DEFAULT '',
             isStarred INTEGER DEFAULT 0, starredDate INTEGER DEFAULT 0,
             lastMessageDate INTEGER DEFAULT 0, isArchived INTEGER DEFAULT 0,
-            ${SyncSchema.conversationColumnsV14})''');
+            ownerUid TEXT, ${SyncSchema.conversationColumnsV14})''');
           await d.execute('''CREATE TABLE messages (
             id INTEGER PRIMARY KEY AUTOINCREMENT, uuid TEXT, conversationId TEXT,
             idx INTEGER, text TEXT, isUser INTEGER, photoPath TEXT,
@@ -312,6 +312,75 @@ void main() {
     await b.engine.run();
     expect(await a.db.query('conversations'), isEmpty);
     expect(await b.db.query('conversations'), isEmpty);
+  });
+
+  test('chats received from the cloud belong to the syncing account', () async {
+    final remote = FakeRemote();
+    final a = Device('a', remote);
+    final b = Device('b', remote);
+    await a.open();
+    await b.open();
+    Future<Object?> ownerOnB(String id) async => (await b.db.query(
+          'conversations',
+          where: 'id = ?',
+          whereArgs: [id],
+        )).single['ownerUid'];
+
+    await a.saveChat('c1', [('m1', 'hello')]);
+    await a.engine.run();
+    expect(
+      remote.cols[SyncRemote.conversations]!['c1'],
+      isNot(contains('ownerUid')),
+    );
+    final writes = remote.writes;
+    await b.engine.run();
+    expect(await ownerOnB('c1'), 'u1-b');
+
+    // A message can arrive before its chat: the placeholder is owned too, and
+    // stays owned once the chat document fills it.
+    final chat = remote.cols[SyncRemote.conversations]!.remove('c1')!;
+    await b.db.delete('sync_state');
+    await b.db.delete('messages');
+    await b.db.delete('conversations');
+    await b.db.delete('sync_outbox');
+    b.prefs.cursors.clear();
+    await b.engine.run();
+    expect(await ownerOnB('c1'), 'u1-b');
+    remote.cols[SyncRemote.conversations]!['c1'] = chat;
+    b.prefs.cursors.clear();
+    await b.engine.run();
+    expect(await ownerOnB('c1'), 'u1-b');
+    expect((await b.db.query('conversations')).single['title'], 'Chat');
+    expect(remote.writes, writes);
+  });
+
+  test('a remote update does not change the owner of a local chat', () async {
+    final remote = FakeRemote();
+    final a = Device('a', remote);
+    final b = Device('b', remote);
+    await a.open();
+    await b.open();
+    await a.saveChat('unowned', [('m1', 'x')]);
+    await a.saveChat('other', [('m2', 'y')]);
+    await a.engine.run();
+    await b.engine.run();
+    await b.db.update('conversations', {'ownerUid': null},
+        where: "id = 'unowned'");
+    await b.db.update('conversations', {'ownerUid': 'someone-else'},
+        where: "id = 'other'");
+    await b.engine.run();
+
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+    await a.db.update('conversations', {'title': 'Renamed'});
+    await a.engine.run();
+    // FakeRemote's clock is far behind the wall clock, so a queued local edit
+    // would win; the queue must be empty for the remote title to apply.
+    expect(await b.engine.pendingCount(), 0);
+    await b.engine.run();
+
+    final rows = await b.db.query('conversations', orderBy: 'id');
+    expect(rows.map((r) => r['title']), ['Renamed', 'Renamed']);
+    expect(rows.map((r) => r['ownerUid']), ['someone-else', null]);
   });
 
   test('payload hash ignores key order', () {
