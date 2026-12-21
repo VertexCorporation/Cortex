@@ -202,13 +202,11 @@ class AppInitializer with ChangeNotifier {
     required String email,
     required String userId,
     String? username,
-    String? password,
   }) {
     _verificationScreenData = {
       'email': email,
       'userId': userId,
       'username': username ?? '',
-      'password': password ?? '',
     };
     _updateStatus(AppStatus.needsVerification);
   }
@@ -805,7 +803,6 @@ class AppInitializer with ChangeNotifier {
 
       // 2. Resolve Current User
       User? user = FirebaseAuth.instance.currentUser;
-      user ??= await _attemptAutoLogin();
 
       if (user == null) {
         debugPrint(
@@ -923,7 +920,6 @@ class AppInitializer with ChangeNotifier {
             'email': data?['email'] ?? user.email ?? '',
             'username': data?['username'] ?? '',
             'userId': user.uid,
-            'password': '', // Password not needed for simple status check
           };
           _updateStatus(AppStatus.needsVerification);
         }
@@ -1075,45 +1071,6 @@ class AppInitializer with ChangeNotifier {
       debugPrint("[_waitForUserDocument] Fatal error checking stream: $e");
       return false;
     }
-  }
-
-  /// Tries to auto-login the user using credentials stored in secure storage.
-  Future<User?> _attemptAutoLogin() async {
-    debugPrint(
-      'Startup: No active Firebase session. Checking secure storage for auto-login...',
-    );
-    const secureStorage = FlutterSecureStorage();
-
-    try {
-      final rememberMe = await secureStorage.read(key: 'remember_me');
-      if (rememberMe == 'true') {
-        final email = await secureStorage.read(key: 'email');
-        final password = await secureStorage.read(key: 'password');
-
-        if (email != null && password != null) {
-          final cred = await FirebaseAuth.instance.signInWithEmailAndPassword(
-            email: email,
-            password: password,
-          );
-          debugPrint(
-            'Startup: Auto-login successful for UID: ${cred.user!.uid}',
-          );
-          return cred.user;
-        }
-      }
-    } catch (e) {
-      debugPrint(
-        'Startup: Auto-login failed (credentials might be outdated). '
-        'Clearing auth-related keys. Error: $e',
-      );
-      await Future.wait([
-        secureStorage.delete(key: 'email'),
-        secureStorage.delete(key: 'password'),
-        secureStorage.delete(key: 'remember_me'),
-      ]);
-    }
-
-    return null;
   }
 
   /// Helper to run a function in the background without awaiting it.

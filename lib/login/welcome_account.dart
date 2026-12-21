@@ -1,3 +1,4 @@
+import '../security/passkeys.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/material.dart';
@@ -227,6 +228,11 @@ class _WelcomeAccountState extends State<WelcomeAccount>
                 tr ? 'Apple ile devam et' : l.continueWithApple,
                 () => _auth.signInWithApple(context),
               ),
+              if (login) PasskeyEntry(builder:(text)=>Padding(
+                padding:EdgeInsets.only(top:7+gap*.35),
+                child:social(const Icon(Icons.key_rounded,size:22),text,
+                  ()=>_auth.signInWithPasskey(context)),
+              )),
             ],
             SizedBox(height: gap),
             Wrap(

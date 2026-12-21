@@ -1,10 +1,11 @@
+import 'package:cortex/security/devices.dart';
+import 'package:cortex/security/identity.dart';
 // lib/login/backend.dart
 // It's good practice to have a more generic name if it might handle more than just login in the future.
 
 import 'dart:async';
-import 'dart:convert';
+import 'package:cortex/security/google.dart';
 import 'dart:developer' as dev;
-import 'dart:math';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
@@ -139,21 +140,6 @@ class LoginBackendService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final GoogleSignIn _googleSignIn = GoogleSignIn.instance;
-  bool _googleSignInInitialized = false;
-
-  Future<void> _ensureGoogleSignInInitialized() async {
-    if (_googleSignInInitialized) return;
-    _googleSignInInitialized = true;
-    final nonceRaw = List<int>.generate(
-      32,
-      (_) => Random.secure().nextInt(256),
-    );
-    final nonce = base64Url.encode(nonceRaw);
-    await _googleSignIn.initialize(
-      serverClientId: '561391430514-nqjp6jl1s9oqi8ddg2fhm83lbvg94qca.apps.googleusercontent.com',
-      nonce: nonce,
-    );
-  }
 
   final FirebaseFunctions _functions = FirebaseFunctions.instanceFor(
     region: 'europe-west1',
@@ -175,22 +161,22 @@ class LoginBackendService {
     }
 
     try {
-      final userCredential = await _auth.signInWithEmailAndPassword(
+      final userCredential = await withSecondFactor(() => _auth.signInWithEmailAndPassword(
         email: email,
         password: password,
-      );
+      ));
       final user = userCredential.user;
       if (user == null) {
         throw FirebaseAuthException(code: 'user-not-found-after-signin');
       }
 
-      await _handleSessionPersistence(email, password, rememberMe);
+      await _handleSessionPersistence(email, rememberMe);
       // Removed redundant user.reload() for optimization.
       // The user object from signInWithEmailAndPassword is fresh enough for our needs.
 
       if (!user.emailVerified) {
         dev.log(
-          '[Auth.Login] User email not verified. UID: ${user.uid}. Triggering verification flow.',
+          '[Auth.Login] User email not verified. Triggering verification flow.',
           name: 'LoginBackend',
         );
 
@@ -201,7 +187,6 @@ class LoginBackendService {
         initializer.requestEmailVerification(
           email: user.email!,
           userId: user.uid,
-          password: password,
         );
 
         _safeTokenSync(extrovertNotificationService);
@@ -210,7 +195,7 @@ class LoginBackendService {
       }
 
       dev.log(
-        '[Auth.Login] User verified. UID: ${user.uid}. Running post-login tasks.',
+        '[Auth.Login] User verified. Running post-login tasks.',
         name: 'LoginBackend',
       );
 
@@ -221,12 +206,13 @@ class LoginBackendService {
       dev.log(
         '[Auth.Login] FirebaseAuthException: ${e.code}',
         name: 'LoginBackend',
-        error: e.message,
       );
       switch (e.code) {
         case 'invalid-credential':
         case 'user-not-found':
         case 'wrong-password':
+        case 'invalid-verification-code':
+          unawaited(Devices.recordFailure(email));
           return LoginInvalidCredentials();
         case 'user-disabled':
           return LoginUserDisabled();
@@ -239,7 +225,6 @@ class LoginBackendService {
       dev.log(
         '[Auth.Login] Generic error',
         name: 'LoginBackend',
-        error: e,
         stackTrace: st,
       );
       return LoginUnknownError();
@@ -299,7 +284,7 @@ class LoginBackendService {
       userProvider.listenToUserData(user);
       CreditsManager.instance.listenToCredits(userProvider);
       dev.log(
-        '[Auth.Register] Manually attached UserProvider & CreditsManager listeners for new user (UID: ${user.uid}).',
+        '[Auth.Register] Manually attached UserProvider & CreditsManager listeners for new user.',
         name: 'LoginBackend',
       );
 
@@ -310,7 +295,7 @@ class LoginBackendService {
       user.sendEmailVerification().ignore();
 
       dev.log(
-        '[Auth.Register] Verification email sent & suggestion posted for UID: ${user.uid}.',
+        '[Auth.Register] Verification email sent & suggestion posted.',
         name: 'LoginBackend',
       );
 
@@ -318,7 +303,6 @@ class LoginBackendService {
         email: email,
         userId: user.uid,
         username: username,
-        password: password,
       );
 
       return RegistrationSuccess();
@@ -326,7 +310,6 @@ class LoginBackendService {
       dev.log(
         '[Auth.Register] FirebaseAuthException: ${e.code}',
         name: 'LoginBackend',
-        error: e.message,
       );
       switch (e.code) {
         case 'email-already-in-use':
@@ -342,7 +325,6 @@ class LoginBackendService {
       dev.log(
         '[Auth.Register] Generic error',
         name: 'LoginBackend',
-        error: e,
         stackTrace: st,
       );
       return RegistrationUnknownError();
@@ -367,22 +349,7 @@ class LoginBackendService {
         .read<ExtrovertNotificationService>();
 
     try {
-      // Step 0: Initialize GoogleSignIn exactly once.
-      await _ensureGoogleSignInInitialized();
-
-      // Step 1: Initiate the user-interactive sign-in process using authenticate().
-      // This shows the Google account picker UI.
-      final GoogleSignInAccount googleUser = await _googleSignIn.authenticate();
-
-      // Step 2: Get the authentication tokens from the successful sign-in.
-      final GoogleSignInAuthentication googleAuth = googleUser.authentication;
-
-      // Step 3: Create a Firebase credential using the idToken.
-      final AuthCredential credential = GoogleAuthProvider.credential(
-        idToken: googleAuth.idToken,
-      );
-
-      // Step 4: Sign in or Link to Firebase.
+      final credential = await requestGoogleCredential();
       UserCredential userCredential;
       final currentUser = _auth.currentUser;
       bool wasAnonymousLinked = false;
@@ -406,13 +373,13 @@ class LoginBackendService {
               '[Auth.Google] Credential already in use. Falling back to signIn.',
               name: 'LoginBackend',
             );
-            userCredential = await _auth.signInWithCredential(credential);
+            userCredential = await withSecondFactor(() => _auth.signInWithCredential(credential));
           } else {
             rethrow;
           }
         }
       } else {
-        userCredential = await _auth.signInWithCredential(credential);
+        userCredential = await withSecondFactor(() => _auth.signInWithCredential(credential));
       }
 
       final User? user = userCredential.user;
@@ -433,7 +400,7 @@ class LoginBackendService {
       _safeTokenSync(extrovertNotificationService);
 
       dev.log(
-        '[Auth.Google] Sign-in complete for UID: ${user.uid}.',
+        '[Auth.Google] Sign-in complete.',
         name: 'LoginBackend',
       );
       return GoogleSignInSuccess(user);
@@ -445,7 +412,6 @@ class LoginBackendService {
         dev.log(
           '[Auth.Google] Network error during Google Sign-In',
           name: 'LoginBackend',
-          error: e,
           stackTrace: st,
         );
         notificationService.showNotification(
@@ -462,7 +428,7 @@ class LoginBackendService {
       if (e is GoogleSignInException &&
           e.code == GoogleSignInExceptionCode.unknownError) {
         dev.log(
-          '[Auth.Google] Credential Manager framework error (${e.description}). '
+          '[Auth.Google] Credential Manager framework error. '
           'User may retry.',
           name: 'LoginBackend',
         );
@@ -487,7 +453,6 @@ class LoginBackendService {
       dev.log(
         '[Auth.Google] Unexpected error during Google Sign-In',
         name: 'LoginBackend',
-        error: e,
         stackTrace: st,
       );
       notificationService.showNotification(
@@ -527,7 +492,7 @@ class LoginBackendService {
       _safeTokenSync(extrovertNotificationService);
 
       dev.log(
-        '[Auth.Anonymous] Signed in anonymously. UID: ${user.uid}',
+        '[Auth.Anonymous] Signed in anonymously.',
         name: 'LoginBackend',
       );
 
@@ -536,7 +501,6 @@ class LoginBackendService {
       dev.log(
         '[Auth.Anonymous] Error during anonymous sign-in',
         name: 'LoginBackend',
-        error: e,
         stackTrace: st,
       );
 
@@ -587,17 +551,17 @@ class LoginBackendService {
               '[Auth.Apple] Credential already in use. Falling back to signIn.',
               name: 'LoginBackend',
             );
-            userCredential = await FirebaseAuth.instance.signInWithCredential(
+            userCredential = await withSecondFactor(() => FirebaseAuth.instance.signInWithCredential(
               e.credential!,
-            );
+            ));
           } else {
             rethrow;
           }
         }
       } else {
-        userCredential = await FirebaseAuth.instance.signInWithProvider(
+        userCredential = await withSecondFactor(() => FirebaseAuth.instance.signInWithProvider(
           appleProvider,
-        );
+        ));
       }
 
       final User? user = userCredential.user;
@@ -632,7 +596,7 @@ class LoginBackendService {
       _safeTokenSync(extrovertNotificationService);
 
       dev.log(
-        '[Auth.Apple] Sign-in complete for UID: ${user.uid}.',
+        '[Auth.Apple] Sign-in complete.',
         name: 'LoginBackend',
       );
 
@@ -665,7 +629,6 @@ class LoginBackendService {
       dev.log(
         '[Auth.Apple] Error during Apple Sign-In',
         name: 'LoginBackend',
-        error: e,
         stackTrace: st,
       );
 
@@ -731,7 +694,7 @@ class LoginBackendService {
           return RegistrationUnknownError();
       }
     } catch (e) {
-      dev.log('[Auth.Link] Generic Error: $e', name: 'LoginBackend');
+      dev.log('[Auth.Link] Generic error', name: 'LoginBackend');
       return RegistrationUnknownError();
     }
   }
@@ -762,7 +725,6 @@ class LoginBackendService {
       dev.log(
         '[Auth.Suggestion] WARNING: Failed to post username suggestion. The backend will self-heal.',
         name: 'LoginBackend',
-        error: error,
       );
     }
   }
@@ -778,7 +740,7 @@ class LoginBackendService {
     } on FirebaseFunctionsException catch (e) {
       if (e.code == 'invalid-argument') {
         dev.log(
-          '[UsernameCheck] Invalid argument: ${e.message}',
+          '[UsernameCheck] Invalid argument',
           name: 'LoginBackend',
         );
         return UsernameStatus.invalid;
@@ -786,23 +748,21 @@ class LoginBackendService {
       dev.log(
         '[UsernameCheck] FirebaseFunctionsException: ${e.code}',
         name: 'LoginBackend',
-        error: e.message,
       );
       return UsernameStatus.error;
     } catch (e) {
-      dev.log('[UsernameCheck] Generic error: $e', name: 'LoginBackend');
+      dev.log('[UsernameCheck] Generic error', name: 'LoginBackend');
       return UsernameStatus.error;
     }
   }
 
   Future<void> _handleSessionPersistence(
     String email,
-    String password,
     bool rememberMe,
   ) async {
     if (rememberMe) {
       await _secureStorage.write(key: 'email', value: email);
-      await _secureStorage.write(key: 'password', value: password);
+      await _secureStorage.delete(key: 'password');
       await _secureStorage.write(key: 'remember_me', value: 'true');
     } else {
       // Don't wipe unrelated keys (tokens, device state, etc.).

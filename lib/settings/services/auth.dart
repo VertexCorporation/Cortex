@@ -1,3 +1,6 @@
+import 'package:cortex/security/devices.dart';
+import 'package:cortex/security/lock.dart';
+import 'package:cortex/security/identity.dart';
 // lib/settings/services/auth.dart
 
 import 'package:firebase_auth/firebase_auth.dart';
@@ -79,7 +82,7 @@ class AuthService {
         email: currentUser!.email!,
         password: password,
       );
-      await currentUser!.reauthenticateWithCredential(credential);
+      await withSecondFactor(() => currentUser!.reauthenticateWithCredential(credential));
     } on FirebaseAuthException catch (e) {
       debugPrint("AuthService: Re-authentication error: ${e.code}");
       throw AuthException(e.code);
@@ -95,11 +98,13 @@ class AuthService {
       throw AuthException('no-user-signed-in');
     }
     // First, ensure the user is who they say they are.
+    final account = currentUser!;
     await _reauthenticate(oldPassword);
+    if (currentUser?.uid != account.uid) throw AuthException('user-mismatch');
 
     // If re-authentication is successful, update the password.
     try {
-      await currentUser!.updatePassword(newPassword);
+      await account.updatePassword(newPassword);
     } on FirebaseAuthException catch (e) {
       debugPrint("AuthService: Update password error: ${e.code}");
       throw AuthException(e.code);
@@ -107,11 +112,17 @@ class AuthService {
   }
 
   Future<void> signOutFromProviders() async {
+    final account = currentUser;
+    if (mobileSecurity && account != null && !account.isAnonymous) {
+      try {
+        await Devices.call(account, 'logout').timeout(const Duration(seconds: 2));
+      } catch (_) { /* Local sign-out must also work offline. */ }
+    }
     // Best-effort provider cleanup.
     try {
       await _googleSignIn.signOut().timeout(const Duration(seconds: 2));
     } catch (e) {
-      debugPrint("AuthService: Google signOut error or timeout: $e");
+      debugPrint("AuthService: Google signOut error or timeout");
     }
 
     // Firebase sign-out is mandatory. Do not swallow errors here.

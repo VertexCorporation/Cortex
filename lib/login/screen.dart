@@ -1,3 +1,4 @@
+import '../security/passkeys.dart';
 import 'view/fields.dart';
 import 'package:cortex/glass.dart';
 import 'package:cortex/settings/preferences.dart';
@@ -300,6 +301,15 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
           ignoring: isDisabled,
           child: Column(
             children: [
+              if (!isRegisterMode) PasskeyEntry(builder: (text) => Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: SizedBox(width:double.infinity,child:ElevatedButton.icon(
+                  style:elegantButtonStyle,
+                  onPressed:()=>_controller.signInWithPasskey(context),
+                  icon:const Icon(Icons.key_rounded),
+                  label:Text(text),
+                )),
+              )),
               // --- Apple Sign-In Button ---
               SizedBox(
                 width: double.infinity,

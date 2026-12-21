@@ -265,55 +265,13 @@ class FirestoreSyncRemote implements SyncRemote {
 
   @override
   Future<void> deleteCloudData({required bool wipeEverywhere}) async {
-    try {
-      // Preferred: server-side recursive delete (Fulcrum `syncDeleteCloudData`).
-      await _functions
-          .httpsCallable(
-            'syncDeleteCloudData',
-            options: HttpsCallableOptions(timeout: const Duration(minutes: 9)),
-          )
-          // `dynamic`: platform channels return Map<Object?, Object?>.
-          .call<dynamic>({'wipeEverywhere': wipeEverywhere});
-      return;
-    } on FirebaseFunctionsException catch (e) {
-      if (e.code != 'not-found' && e.code != 'unimplemented') rethrow;
-      // The callable is not deployed yet: fall back to client-side deletion.
-    }
-    await _clientSideDelete(wipeEverywhere: wipeEverywhere);
-  }
-
-  Future<void> _clientSideDelete({required bool wipeEverywhere}) async {
-    for (final name in [SyncRemote.messages, SyncRemote.conversations]) {
-      while (true) {
-        final snap = await _guard(
-          () => _col(name)
-              .limit(_batchLimit)
-              .get(const GetOptions(source: Source.server)),
-        );
-        if (snap.docs.isEmpty) break;
-        final batch = _db.batch();
-        for (final d in snap.docs) {
-          batch.delete(d.reference);
-        }
-        await _guard(batch.commit);
-      }
-    }
-    try {
-      final listing = await _storage.ref('users/$uid/sync-media').listAll();
-      for (final item in listing.items) {
-        await item.delete();
-      }
-    } on FirebaseException catch (_) {
-      // Nothing uploaded yet.
-    }
-    await _guard(
-      () => _stateRef.set({
-        'docBytes': 0,
-        'mediaBytes': 0,
-        if (wipeEverywhere) 'wipeEpoch': FieldValue.increment(1),
-        'updatedAt': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true)),
-    );
+    // Only the server may wipe a cloud account and advance the wipe epoch.
+    await _functions
+        .httpsCallable(
+          'syncDeleteCloudData',
+          options: HttpsCallableOptions(timeout: const Duration(minutes: 9)),
+        )
+        .call<dynamic>({'wipeEverywhere': wipeEverywhere});
   }
 
   Future<T> _guard<T>(Future<T> Function() op) async {

@@ -99,7 +99,8 @@ class UserSection extends StatelessWidget {
 
 /// Account security summary: e-mail verification state and password change.
 class SecuritySection extends StatelessWidget {
-  const SecuritySection({super.key});
+  final bool showTitle;
+  const SecuritySection({super.key, this.showTitle = true});
 
   @override
   Widget build(BuildContext context) {
@@ -114,21 +115,23 @@ class SecuritySection extends StatelessWidget {
     );
     final String? email = context.read<AuthService>().currentUser?.email;
     final double screenWidth = MediaQuery.sizeOf(context).width;
-    final double scale = screenWidth / 400.0;
+    final double scale = (screenWidth / 400.0).clamp(0.85, 1.25);
     final bool canChangePassword = hasInternet && hasPassword;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          l10n.security,
-          style: TextStyle(
-            color: AppColors.primaryColor.inverted,
-            fontSize: 18 * scale,
-            fontWeight: FontWeight.w600,
+        if (showTitle) ...[
+          Text(
+            l10n.security,
+            style: TextStyle(
+              color: AppColors.primaryColor.inverted,
+              fontSize: 18 * scale,
+              fontWeight: FontWeight.w600,
+            ),
           ),
-        ),
-        SizedBox(height: 4 * scale),
+          SizedBox(height: 4 * scale),
+        ],
         Text(
           l10n.securityDescription,
           style: TextStyle(

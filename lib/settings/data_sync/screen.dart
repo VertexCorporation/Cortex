@@ -1,3 +1,4 @@
+import 'package:cortex/security/identity.dart';
 // lib/settings/data_sync/screen.dart
 //
 // Settings > Data & Sync: cloud sync switches, status, storage usage, export
@@ -206,6 +207,7 @@ class _DataSyncScreenState extends State<DataSyncScreen> {
       _toast(context, l10n.dataSyncNeedsConnection);
       return;
     }
+    if (choice == 'delete' && (!await verifyIdentity(context) || !context.mounted)) return;
     await _guarded(
       context,
       () => sync.setEnabled(false, keepCloudData: choice == 'keep'),
@@ -427,6 +429,7 @@ class _DataSyncScreenState extends State<DataSyncScreen> {
       _toast(context, l10n.dataSyncNeedsConnection);
       return;
     }
+    if (needsNetwork && (!await verifyIdentity(context) || !context.mounted)) return;
     HapticFeedback.mediumImpact();
     await _guarded(context, action);
   }

@@ -10,6 +10,8 @@ import '../cache.dart';
 import '../notifications/introvert.dart';
 import '../settings/providers/general.dart';
 import 'backend.dart';
+import '../security/passkeys.dart';
+import '../security/lock.dart';
 
 /// Defines the authentication mode for the UI.
 enum AuthMode { login, register }
@@ -309,6 +311,24 @@ class LoginController extends ChangeNotifier {
     );
     onRejected?.call();
     if (_authMode == AuthMode.login) switchAuthMode();
+  }
+
+  Future<void> signInWithPasskey(BuildContext context) async {
+    if (_isLoading) return;
+    _clearServerErrors();
+    _setLoading(true);
+    try {
+      await CortexPasskeys.login();
+    } catch (_) {
+      if (!context.mounted) return;
+      _setLoading(false);
+      _notificationService.showNotification(
+        message: securityText(context,'Geçiş anahtarıyla giriş yapılamadı. Kayıtlı giriş yöntemini kullan.','Could not use the passkey. Use your usual sign-in method.'),
+        type: NotificationType.error,
+      );
+      return;
+    }
+    if (context.mounted) await _finish(context);
   }
 
   /// Handles Google Sign-In. Requires a fresh `BuildContext` from the UI.

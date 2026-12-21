@@ -147,7 +147,7 @@ class ApiService {
         debugPrint(
             '[ApiService] Debug anonymous session established: ${candidate?.uid}');
       } catch (e) {
-        debugPrint('[ApiService] Debug anonymous sign-in failed: $e');
+        debugPrint('[ApiService] Debug anonymous sign-in failed.');
       }
     }
     if (candidate == null) {
@@ -201,7 +201,7 @@ class ApiService {
           pendingEventTasks.add(
             callbackResult.then((_) {}).catchError((e) {
               if (kDebugMode) {
-                debugPrint("[SSE] Media callback error: $e");
+                debugPrint("[SSE] Media callback error.");
               }
             }),
           );
@@ -775,7 +775,7 @@ class ApiService {
               } catch (e) {
                 // JSON parse error - likely incomplete chunk, will be handled next
                 if (kDebugMode) {
-                  debugPrint("[SSE] JSON parse error: $e");
+                  debugPrint("[SSE] JSON parse error.");
                 }
               }
               currentEvent = '';
@@ -879,11 +879,11 @@ class ApiService {
       }
       if (e.type == DioExceptionType.cancel) throw UserCancelledException();
       debugPrint(
-          '[ApiService] Chat request failed: type=${e.type} error=${e.error} message=${e.message}');
+          '[ApiService] Chat request failed: type=${e.type} status=${e.response?.statusCode}');
       throw ApiException(localizations.errorNetwork, code: 'CONNECTION_ERROR');
     } catch (e) {
       if (e is UserCancelledException || e is ApiException) rethrow;
-      debugPrint('[ApiService] Chat request failed (untyped): $e');
+      debugPrint('[ApiService] Chat request failed (untyped)');
       throw ApiException(localizations.errorNetwork);
     } finally {
       _cancelToken = null;
@@ -990,7 +990,7 @@ class ApiService {
         }
       }
     } catch (e) {
-      debugPrint('[PromptOpt] Error: $e');
+      debugPrint('[PromptOpt] Error.');
     }
     return null;
   }
@@ -1055,10 +1055,10 @@ class ApiService {
         return generateChatTitle(userInput, systemPrompt, criticalInstruction,
             langCode: langCode, isRetry: true);
       } else {
-        debugPrint('[TitleGen] DioException generating title: $e');
+        debugPrint('[TitleGen] DioException generating title.');
       }
     } catch (e) {
-      debugPrint('[TitleGen] Error generating title: $e');
+      debugPrint('[TitleGen] Error generating title.');
     }
     return null;
   }
@@ -1151,7 +1151,7 @@ class ApiService {
         }
       }
     } catch (e) {
-      debugPrint('[CreditRecovery] Natural reply composition failed: $e');
+      debugPrint('[CreditRecovery] Natural reply composition failed.');
     }
     return null;
   }
@@ -1212,10 +1212,10 @@ class ApiService {
         debugPrint(
             '[MemoryExtraction] Unexpected payload (not a JSON array); extraction failed.');
       } else {
-        debugPrint('[MemoryExtraction] Response missing title field: $data');
+        debugPrint('[MemoryExtraction] Response missing title field.');
       }
     } catch (e) {
-      debugPrint('[MemoryExtraction] Error extracting memory: $e');
+      debugPrint('[MemoryExtraction] Error extracting memory.');
     }
     return null;
   }

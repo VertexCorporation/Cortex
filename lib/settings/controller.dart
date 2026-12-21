@@ -1,3 +1,4 @@
+import '../security/screen.dart';
 import 'package:cortex/loading.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
@@ -142,8 +143,11 @@ class _SettingsScreenState extends State<SettingsScreen>
         const _UnverifiedAccountPanel(),
       if (!isAnonymous && generalProvider.hasInternet)
         const Padding(padding: EdgeInsets.only(top:16),child: UserSection()),
-      if (!isAnonymous && generalProvider.hasInternet)
-        const Padding(padding: EdgeInsets.only(top:16),child: SecuritySection()),
+      const SizedBox(height: 16),
+      SettingGroup([
+        SettingRow(l10n.security, () => openSecurity(context),
+            icon: Icons.shield_outlined),
+      ]),
       SettingLabel(l10n.prefGeneral),
       const SettingGroup([AppLanguageSection(), AppThemeSection(), VoiceSection()]),
       SettingLabel(l10n.personalization),
