@@ -178,7 +178,35 @@ class _DataSyncScreenState extends State<DataSyncScreen> {
       _toast(context, l10n.dataSyncNeedsConnection);
       return;
     }
-    await _guarded(context, () => sync.setEnabled(true));
+    await _guarded(context, () async {
+      final unowned = await sync.unownedChatCount();
+      if (!context.mounted) return;
+      final include =
+          unowned == 0 ? false : await _askUnowned(context, unowned);
+      if (include == null) return; // cancelled: sync stays off
+      await sync.setEnabled(true, includeUnowned: include);
+    });
+  }
+
+  /// Chats written before the app stored their owner may be someone else's on
+  /// a shared device. Returns null when the user backs out.
+  Future<bool?> _askUnowned(BuildContext context, int count) {
+    final l10n = AppLocalizations.of(context)!;
+    return showDialog<bool>(
+      context: context,
+      builder: (ctx) => _CortexDialog(
+        title: l10n.dataSyncUnownedTitle,
+        body: _DialogText(l10n.dataSyncUnownedBody(count)),
+        vertical: true,
+        actions: [
+          _DialogAction(
+              l10n.dataSyncUnownedInclude, () => Navigator.pop(ctx, true)),
+          _DialogAction(
+              l10n.dataSyncUnownedExclude, () => Navigator.pop(ctx, false)),
+          _DialogAction(l10n.cancel, () => Navigator.pop(ctx)),
+        ],
+      ),
+    );
   }
 
   Future<void> _confirmDisable(BuildContext context) async {

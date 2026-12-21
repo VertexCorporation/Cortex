@@ -5808,6 +5808,30 @@ abstract class AppLocalizations {
   /// **'Turn on'**
   String get dataSyncEnableConfirm;
 
+  /// No description provided for @dataSyncUnownedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Include older chats?'**
+  String get dataSyncUnownedTitle;
+
+  /// No description provided for @dataSyncUnownedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Cortex cannot tell which account wrote 1 chat on this device.} other{Cortex cannot tell which account wrote {count} chats on this device.}} If someone else has used Cortex here, some may be theirs.\n\nChats you leave out stay on this device, and new messages in them are not synced either.'**
+  String dataSyncUnownedBody(int count);
+
+  /// No description provided for @dataSyncUnownedInclude.
+  ///
+  /// In en, this message translates to:
+  /// **'Include them'**
+  String get dataSyncUnownedInclude;
+
+  /// No description provided for @dataSyncUnownedExclude.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave them out'**
+  String get dataSyncUnownedExclude;
+
   /// No description provided for @dataSyncDisableTitle.
   ///
   /// In en, this message translates to:

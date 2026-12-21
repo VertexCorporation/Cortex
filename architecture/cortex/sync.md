@@ -46,9 +46,9 @@ Every write sets `updatedAt = serverTimestamp()` and `deviceId`; tombstones also
 - Remote changes for the open chat go to `sync_inbox` and are applied by `SyncController` when it closes; a message still settling in the open chat is pushed ≥8 s later.
 - `wipeEpoch` increases on "delete everywhere"; devices with a lower known epoch wipe their local chats on their next sync. Enabling sync adopts the current epoch first.
 - **Chats of another account are never uploaded.** A database can hold them: the legacy `chat.sqlite` was shared by all accounts, and web still shares one file. If `ownerUid` is set and is not the syncing uid, the chat, its messages and its media stay on the device. `SyncEngine._prepare` drops the queued change without a request; the triggers still queue it, because SQLite does not know who is signed in. `_enqueueAllLocal` and `enqueueMessagesWithMedia` do not queue such chats at all.
-- Skipping never deletes: a copy uploaded before this rule existed stays in the cloud until the user deletes the chat. Only `upsert` is blocked; deleting such a chat still removes the uploaded copy.
+- Skipping never deletes: a copy that is already in the cloud stays there until the user deletes the chat. Only `upsert` is blocked; deleting such a chat still removes the uploaded copy.
 - What the signed-in user writes in another account's chat is not uploaded either: ownership is per chat.
-- Chats with an unknown owner (`ownerUid` NULL) are uploaded.
+- **Chats with an unknown owner** (`ownerUid` NULL) follow `SyncPreferences.syncUnowned`. The settings screen asks each time the user turns sync on while such chats exist; the answer never changes `ownerUid`. Accounts that had sync on before the question existed keep these chats in sync until they turn it off and on again.
 
 ## When sync runs (`SyncController`)
 
