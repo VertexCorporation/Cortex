@@ -28,6 +28,10 @@ android {
                 arguments += "-DCMAKE_MODULE_LINKER_FLAGS=-Wl,-z,max-page-size=16384"
                 arguments += "-DCMAKE_EXE_LINKER_FLAGS=-Wl,-z,max-page-size=16384"
                 
+                System.getenv("CORTEX_CCACHE")?.let { cache ->
+                    arguments += "-DCMAKE_C_COMPILER_LAUNCHER=$cache"
+                    arguments += "-DCMAKE_CXX_COMPILER_LAUNCHER=$cache"
+                }
                 cppFlags += listOf()
                 arguments += listOf()
 

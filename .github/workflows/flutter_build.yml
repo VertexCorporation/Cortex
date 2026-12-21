@@ -1,8 +1,15 @@
 name: Flutter Build & Release
 
 on:
+  push:
+    branches: [main]
+    paths: ['pubspec.yaml']
   workflow_dispatch:
     inputs:
+      aab_only:
+        description: Fast signed AAB only (skip APK, emulator and iOS)
+        type: boolean
+        default: false
       ios_only:
         description: Build iOS / TestFlight only; skip Android (takes precedence if both are selected)
         required: false
@@ -19,7 +26,11 @@ permissions:
 
 jobs:
   build-android:
-    if: ${{ !inputs.ios_only }}
+    if: ${{ !inputs.ios_only && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[aab]')) }}
+    env:
+      BUNDLE_ONLY: ${{ inputs.aab_only || github.event_name == 'push' }}
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_MAXSIZE: 500M
     name: Build Android (APK & AAB)
     runs-on: ubuntu-latest
     timeout-minutes: 100
@@ -34,6 +45,21 @@ jobs:
         with:
           distribution: zulu
           java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+      - name: Cache native llama compilation
+        uses: actions/cache@v4
+        with:
+          path: .ccache
+          key: llama-v1-${{ runner.os }}-${{ hashFiles('android/llama/build.gradle.kts', 'android/llama/src/main/cpp/**') }}-${{ github.sha }}
+          restore-keys: llama-v1-${{ runner.os }}-
+      - name: Enable native compilation cache
+        run: |
+          command -v ccache || sudo apt-get install -y ccache || exit 0
+          echo "CORTEX_CCACHE=$(command -v ccache)" >> "$GITHUB_ENV"
+          echo 'org.gradle.caching=true' >> android/gradle.properties
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -76,8 +102,12 @@ jobs:
           JKS_PASSWORD: ${{ secrets.JKS_PASSWORD }}
         run: bash scripts/ci/configure_android_signing.sh
 
+      - name: Require release signing for bundle-only builds
+        if: env.BUNDLE_ONLY == 'true' && steps.signing.outputs.release_ready != 'true'
+        run: exit 1
+
       - name: Check startup, storage and shared gateway regressions
-        run: flutter test test/startup_test.dart test/crypto_helper_test.dart test/conversation_title_uniqueness_test.dart test/fulcrum_http_test.dart
+        run: flutter test --no-pub test/experience_test.dart test/plugins_test.dart test/startup_test.dart test/crypto_helper_test.dart test/conversation_title_uniqueness_test.dart test/fulcrum_http_test.dart
 
       - name: Prefer the Google Cloud Maven Central mirror on shared runners
         run: |
@@ -102,18 +132,18 @@ jobs:
           GRADLE
 
       - name: Build signed release APK
-        if: steps.signing.outputs.release_ready == 'true'
+        if: env.BUNDLE_ONLY != 'true' && steps.signing.outputs.release_ready == 'true'
         shell: bash
         run: |
           set -o pipefail
-          flutter build apk --release 2>&1 | tee build-logs/android-release-apk.log
+          flutter build apk --no-pub --release 2>&1 | tee build-logs/android-release-apk.log
 
       - name: Build signed release AAB
         if: steps.signing.outputs.release_ready == 'true'
         shell: bash
         run: |
           set -o pipefail
-          flutter build appbundle --release 2>&1 | tee build-logs/android-release-aab.log
+          flutter build appbundle --no-pub --release 2>&1 | tee build-logs/android-release-aab.log
 
       - name: Build debug APK (signing secrets absent)
         if: steps.signing.outputs.release_ready == 'false'
@@ -124,7 +154,7 @@ jobs:
           flutter build apk --debug --target-platform android-arm64 2>&1 | tee build-logs/android-debug-apk.log
 
       - name: Upload Android release files
-        if: steps.signing.outputs.release_ready == 'true' && success()
+        if: env.BUNDLE_ONLY != 'true' && steps.signing.outputs.release_ready == 'true' && success()
         uses: actions/upload-artifact@v4
         with:
           name: android-release-artifacts
@@ -153,14 +183,14 @@ jobs:
           retention-days: 14
 
       - name: Enable KVM for the Android launch test
-        if: steps.signing.outputs.release_ready == 'true'
+        if: env.BUNDLE_ONLY != 'true' && steps.signing.outputs.release_ready == 'true'
         run: |
           sudo setfacl -m u:"$(whoami)":rw /dev/kvm
           (cd android && ./gradlew --stop) || true
           command -v tesseract || sudo apt-get install -y tesseract-ocr
 
       - name: Launch the signed APK on Android
-        if: steps.signing.outputs.release_ready == 'true'
+        if: env.BUNDLE_ONLY != 'true' && steps.signing.outputs.release_ready == 'true'
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -187,7 +217,7 @@ jobs:
           retention-days: 14
 
   build-ios:
-    if: ${{ inputs.ios_only || !inputs.android_only }}
+    if: ${{ github.event_name == 'workflow_dispatch' && (inputs.ios_only || (!inputs.android_only && !inputs.aab_only)) }}
     name: Build iOS (IPA)
     runs-on: xcode-27
     timeout-minutes: 110
