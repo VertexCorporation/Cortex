@@ -32,19 +32,19 @@ class LookPreview extends StatelessWidget {
     required this.look,
     required this.size,
     required this.ink,
-    this.animate = true,
+    this.accessory, this.animate = true,
     this.smile = false,
   });
   final CortexLook look;
   final double size;
   final Color ink;
-  final bool animate, smile;
+  final Color? accessory; final bool animate, smile;
   @override
   Widget build(BuildContext context) {
     final art = CustomPaint(
       key: ValueKey(look),
       size: Size.square(size),
-      painter: _Face(look, ink, smile, AppColors.action),
+      painter: _Face(look, ink, smile, accessory??AppColors.accessory),
     );
     if (!animate ||
         MediaQuery.disableAnimationsOf(context) ||

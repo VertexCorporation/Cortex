@@ -1,3 +1,4 @@
+import 'package:cortex/notifications/introvert.dart';
 // lib/chat/services/regenerate.dart
 
 import 'dart:async';
@@ -7,7 +8,7 @@ import 'package:cortex/chat/services/send.dart';
 import 'package:cortex/chat/services/stop.dart';
 import 'package:cortex/chat/services/storage.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart' show ScaffoldMessenger, SnackBar;
+
 import 'package:cortex/chat/messages/messages.dart';
 import '../../l10n/app_localizations.dart';
 import 'chat_failure.dart';
@@ -99,8 +100,10 @@ class RegenerateService {
         }
       }
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(localizations.anErrorOccurred)),
+        IntrovertNotificationService.show(
+          context,
+          localizations.anErrorOccurred,
+          type: NotificationType.error,
         );
       }
     }

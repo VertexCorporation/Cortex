@@ -1,5 +1,6 @@
 import 'package:shimmer/shimmer.dart';
 import 'package:cortex/search_results.dart';
+import 'package:cortex/notifications/introvert.dart';
 import 'package:cortex/search_bar.dart';
 import 'package:cortex/plugins/categories.dart';
 import 'package:cortex/loading.dart';
@@ -311,8 +312,11 @@ class _PluginPageState extends State<PluginPage> {
         await catalog.refreshAccounts();
       } catch (_) {
         if (mounted) {
-          ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text(_l(context).pluginsError)));
+          IntrovertNotificationService.show(
+            context,
+            _l(context).pluginsError,
+            type: NotificationType.error,
+          );
         }
       }
     }

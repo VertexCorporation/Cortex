@@ -995,5 +995,9 @@
   "dataSyncDisableTitle": "Turn off cloud sync?",
   "dataSyncDisableBody": "What should happen to the chats already stored in the cloud?",
   "dataSyncDisableKeep": "Keep the cloud copy",
-  "dataSyncDisableDelete": "Delete the cloud copy"
+  "dataSyncDisableDelete": "Delete the cloud copy",
+  "identity": "Identitás",
+  "accessoryColors": "Kiegészítők színei",
+  "voicesEmpty": "Nincs elérhető hang.",
+  "unlinkExplanation": "A(z) {method} eltávolítása után ezzel a módszerrel nem jelentkezhet be. Továbbra is használható: {remaining}."
 }

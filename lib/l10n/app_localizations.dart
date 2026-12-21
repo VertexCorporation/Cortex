@@ -5891,6 +5891,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete the cloud copy'**
   String get dataSyncDisableDelete;
+
+  /// No description provided for @identity.
+  ///
+  /// In en, this message translates to:
+  /// **'Identity'**
+  String get identity;
+
+  /// No description provided for @accessoryColors.
+  ///
+  /// In en, this message translates to:
+  /// **'Accessory colors'**
+  String get accessoryColors;
+
+  /// No description provided for @voicesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No voices available yet.'**
+  String get voicesEmpty;
+
+  /// No description provided for @unlinkExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Removing {method} disables sign-in with that method. You can still sign in using {remaining}.'**
+  String unlinkExplanation(String method, String remaining);
 }
 
 class _AppLocalizationsDelegate

@@ -1,3 +1,4 @@
+import 'package:cortex/counted_field.dart';
 import 'package:cortex/design.dart';
 import 'package:cortex/loading.dart';
 import 'package:cortex/glass.dart';
@@ -241,28 +242,33 @@ class _ReportDialogState extends State<ReportDialog> {
                         ),
                       ),
                       SizedBox(height: 16.0 * scale),
-                      TextField(
+                      CountedField(
                         controller: _descriptionController,
-                        maxLength: 150,
-                        maxLines: 3,
-                        style: TextStyle(
-                          color: AppColors.tertiaryColor,
-                          fontSize: 16 * scale,
-                        ),
-                        decoration: InputDecoration(
-                          labelText: localizations.reportDescriptionLabel,
-                          alignLabelWithHint: true,
-                          labelStyle: TextStyle(
+                        limit: 150,
+                        child: TextField(
+                          controller: _descriptionController,
+                          maxLength: 150,
+                          maxLines: 3,
+                          style: TextStyle(
                             color: AppColors.tertiaryColor,
                             fontSize: 16 * scale,
                           ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(18.0 * scale),
-                            borderSide: BorderSide(color: AppColors.border),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(18.0 * scale),
-                            borderSide: BorderSide(color: colors.primary),
+                          decoration: InputDecoration(
+                            counterText: '',
+                            hintText: localizations.reportDescriptionLabel,
+                            alignLabelWithHint: true,
+                            labelStyle: TextStyle(
+                              color: AppColors.tertiaryColor,
+                              fontSize: 16 * scale,
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(18.0 * scale),
+                              borderSide: BorderSide(color: AppColors.border),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(18.0 * scale),
+                              borderSide: BorderSide(color: colors.primary),
+                            ),
                           ),
                         ),
                       ),

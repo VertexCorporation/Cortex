@@ -3232,4 +3232,18 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get dataSyncDisableDelete => 'Delete the cloud copy';
+
+  @override
+  String get identity => 'पहचान';
+
+  @override
+  String get accessoryColors => 'एक्सेसरी के रंग';
+
+  @override
+  String get voicesEmpty => 'अभी कोई आवाज़ उपलब्ध नहीं है।';
+
+  @override
+  String unlinkExplanation(String method, String remaining) {
+    return '$method हटाने पर आप इस तरीके से साइन इन नहीं कर पाएँगे। आप $remaining से साइन इन कर सकेंगे।';
+  }
 }

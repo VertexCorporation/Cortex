@@ -1,3 +1,4 @@
+import 'package:cortex/counted_field.dart';
 import 'package:cortex/design.dart';
 import 'package:cortex/dialog.dart';
 import 'package:cortex/glass.dart';
@@ -106,55 +107,59 @@ Future<String?> showEditTitleDialog({
                                       height:
                                           screenWidth.clamp(0.0, 440.0) * 0.05,
                                     ),
-                                    TextField(
+                                    CountedField(
                                       controller: controller,
-                                      autofocus: true,
-                                      maxLength: 32,
-                                      decoration: InputDecoration(
-                                        labelText: localizations.newTitle,
-                                        labelStyle: TextStyle(
-                                          color:
-                                              AppColors.primaryColor.inverted,
-                                          fontSize: 14,
-                                        ),
-                                        isDense: true,
-                                        counterText: "",
-                                        contentPadding:
-                                            const EdgeInsets.symmetric(
-                                              vertical: 12,
-                                              horizontal: 12,
-                                            ),
-                                        enabledBorder: OutlineInputBorder(
-                                          borderSide: BorderSide(
-                                            color: AppColors.quinaryColor,
-                                          ),
-                                          borderRadius: BorderRadius.circular(
-                                            10,
-                                          ),
-                                        ),
-                                        focusedBorder: OutlineInputBorder(
-                                          borderSide: BorderSide(
+                                      limit: 32,
+                                      child: TextField(
+                                        controller: controller,
+                                        autofocus: true,
+                                        maxLength: 32,
+                                        decoration: InputDecoration(
+                                          hintText: localizations.newTitle,
+                                          labelStyle: TextStyle(
                                             color:
                                                 AppColors.primaryColor.inverted,
-                                            width: 1.0,
+                                            fontSize: 14,
                                           ),
-                                          borderRadius: BorderRadius.circular(
-                                            10,
+                                          isDense: true,
+                                          counterText: "",
+                                          contentPadding:
+                                              const EdgeInsets.symmetric(
+                                                vertical: 12,
+                                                horizontal: 12,
+                                              ),
+                                          enabledBorder: OutlineInputBorder(
+                                            borderSide: BorderSide(
+                                              color: AppColors.quinaryColor,
+                                            ),
+                                            borderRadius: BorderRadius.circular(
+                                              10,
+                                            ),
+                                          ),
+                                          focusedBorder: OutlineInputBorder(
+                                            borderSide: BorderSide(
+                                              color:
+                                                  AppColors.primaryColor.inverted,
+                                              width: 1.0,
+                                            ),
+                                            borderRadius: BorderRadius.circular(
+                                              10,
+                                            ),
                                           ),
                                         ),
+                                        style: TextStyle(
+                                          color: AppColors.primaryColor.inverted,
+                                          fontSize:
+                                              screenWidth.clamp(0.0, 440.0) *
+                                              0.04,
+                                        ),
+                                        textInputAction: TextInputAction.done,
+                                        onSubmitted: (_) => submitTitle(
+                                          ctx,
+                                          trigger: 'keyboard_done',
+                                        ),
+                                        onChanged: (_) => setStateDialog(() {}),
                                       ),
-                                      style: TextStyle(
-                                        color: AppColors.primaryColor.inverted,
-                                        fontSize:
-                                            screenWidth.clamp(0.0, 440.0) *
-                                            0.04,
-                                      ),
-                                      textInputAction: TextInputAction.done,
-                                      onSubmitted: (_) => submitTitle(
-                                        ctx,
-                                        trigger: 'keyboard_done',
-                                      ),
-                                      onChanged: (_) => setStateDialog(() {}),
                                     ),
                                   ],
                                 ),

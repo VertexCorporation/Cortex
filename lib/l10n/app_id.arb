@@ -1242,5 +1242,9 @@
   "dataSyncDisableTitle": "Turn off cloud sync?",
   "dataSyncDisableBody": "What should happen to the chats already stored in the cloud?",
   "dataSyncDisableKeep": "Keep the cloud copy",
-  "dataSyncDisableDelete": "Delete the cloud copy"
+  "dataSyncDisableDelete": "Delete the cloud copy",
+  "identity": "Identitas",
+  "accessoryColors": "Warna aksesori",
+  "voicesEmpty": "Belum ada suara yang tersedia.",
+  "unlinkExplanation": "Jika {method} dihapus, Anda tidak dapat masuk dengan metode ini lagi. Anda masih dapat menggunakan {remaining}."
 }

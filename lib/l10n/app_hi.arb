@@ -1242,5 +1242,9 @@
   "dataSyncDisableTitle": "Turn off cloud sync?",
   "dataSyncDisableBody": "What should happen to the chats already stored in the cloud?",
   "dataSyncDisableKeep": "Keep the cloud copy",
-  "dataSyncDisableDelete": "Delete the cloud copy"
+  "dataSyncDisableDelete": "Delete the cloud copy",
+  "identity": "पहचान",
+  "accessoryColors": "एक्सेसरी के रंग",
+  "voicesEmpty": "अभी कोई आवाज़ उपलब्ध नहीं है।",
+  "unlinkExplanation": "{method} हटाने पर आप इस तरीके से साइन इन नहीं कर पाएँगे। आप {remaining} से साइन इन कर सकेंगे।"
 }

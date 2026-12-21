@@ -995,5 +995,9 @@
   "dataSyncDisableTitle": "Turn off cloud sync?",
   "dataSyncDisableBody": "What should happen to the chats already stored in the cloud?",
   "dataSyncDisableKeep": "Keep the cloud copy",
-  "dataSyncDisableDelete": "Delete the cloud copy"
+  "dataSyncDisableDelete": "Delete the cloud copy",
+  "identity": "Identita",
+  "accessoryColors": "Barvy doplňků",
+  "voicesEmpty": "Nejsou dostupné žádné hlasy.",
+  "unlinkExplanation": "Po odebrání metody {method} se s ní již nepřihlásíte. Stále můžete použít {remaining}."
 }

@@ -1278,7 +1278,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get falErrorImageRequired =>
-      'Bu yapay zeka bir referans görseli gerektiriyor, lütfen bir görsel ekleyip tekrar deneyin.';
+      'Bu yapay zekâ bir referans görseli gerektiriyor, lütfen bir görsel ekleyip tekrar deneyin.';
 
   @override
   String get falErrorAudioRequired =>
@@ -2455,7 +2455,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get categoryInanimate => 'Cansız';
 
   @override
-  String get voiceSelection => 'Yapay Zeka Sesi';
+  String get voiceSelection => 'Yapay Zekâ Sesi';
 
   @override
   String get voiceSelectionDescription =>
@@ -3228,4 +3228,18 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get dataSyncDisableDelete => 'Buluttaki kopyayı sil';
+
+  @override
+  String get identity => 'Kimlik';
+
+  @override
+  String get accessoryColors => 'Aksesuar Renkleri';
+
+  @override
+  String get voicesEmpty => 'Henüz kullanılabilir ses yok.';
+
+  @override
+  String unlinkExplanation(String method, String remaining) {
+    return '$method yöntemini kaldırırsanız bu yöntemle giriş yapamazsınız. Giriş için kullanabileceğiniz diğer yöntemler: $remaining.';
+  }
 }

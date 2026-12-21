@@ -3233,4 +3233,18 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get dataSyncDisableDelete => 'Delete the cloud copy';
+
+  @override
+  String get identity => 'Identitet';
+
+  @override
+  String get accessoryColors => 'Tillbehörsfärger';
+
+  @override
+  String get voicesEmpty => 'Inga röster tillgängliga.';
+
+  @override
+  String unlinkExplanation(String method, String remaining) {
+    return 'Om du tar bort $method kan du inte längre logga in med den metoden. Du kan använda $remaining.';
+  }
 }

@@ -1,3 +1,4 @@
+import 'package:cortex/notifications/introvert.dart';
 import 'package:cortex/l10n/app_localizations.dart';
 import 'package:cortex/notifications/extrovert/service.dart';
 import 'package:cortex/tasks/service.dart';
@@ -119,17 +120,12 @@ class ExamReminderSuggestion {
         ? '$timeLabel saat $clockLabel için hatırlatma kurayım mı?'
         : 'Want me to remind you on $timeLabel at $clockLabel?';
 
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(suggestion),
-          action: SnackBarAction(
-            label: l10n.examReminderAction,
-            onPressed: () => _schedule(context, message, scheduledAt),
-          ),
-        ),
-      );
+    IntrovertNotificationService.show(
+      context,
+      suggestion,
+      label: l10n.examReminderAction,
+      onPressed: () => _schedule(context, message, scheduledAt),
+    );
   }
 
   static Future<void> _schedule(
@@ -171,12 +167,17 @@ class ExamReminderSuggestion {
     );
     await taskService.save(tasks);
     if (context.mounted && notificationId == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.taskReminderPermissionNeeded)),
+      IntrovertNotificationService.show(
+        context,
+        l10n.taskReminderPermissionNeeded,
+        type: NotificationType.warning,
       );
     } else if (context.mounted && reminderMayBeDelayed) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l10n.taskReminderMayBeDelayed)));
+      IntrovertNotificationService.show(
+        context,
+        l10n.taskReminderMayBeDelayed,
+        type: NotificationType.warning,
+      );
     }
   }
 

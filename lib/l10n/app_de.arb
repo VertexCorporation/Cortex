@@ -1242,5 +1242,9 @@
   "dataSyncDisableTitle": "Turn off cloud sync?",
   "dataSyncDisableBody": "What should happen to the chats already stored in the cloud?",
   "dataSyncDisableKeep": "Keep the cloud copy",
-  "dataSyncDisableDelete": "Delete the cloud copy"
+  "dataSyncDisableDelete": "Delete the cloud copy",
+  "identity": "Identität",
+  "accessoryColors": "Accessoirefarben",
+  "voicesEmpty": "Noch keine Stimmen verfügbar.",
+  "unlinkExplanation": "Nach dem Entfernen von {method} ist die Anmeldung damit nicht mehr möglich. Verfügbar bleiben: {remaining}."
 }

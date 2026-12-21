@@ -1242,5 +1242,9 @@
   "dataSyncDisableTitle": "Turn off cloud sync?",
   "dataSyncDisableBody": "What should happen to the chats already stored in the cloud?",
   "dataSyncDisableKeep": "Keep the cloud copy",
-  "dataSyncDisableDelete": "Delete the cloud copy"
+  "dataSyncDisableDelete": "Delete the cloud copy",
+  "identity": "Identidad",
+  "accessoryColors": "Colores de accesorios",
+  "voicesEmpty": "Aún no hay voces disponibles.",
+  "unlinkExplanation": "Si eliminas {method}, no podrás iniciar sesión con ese método. Podrás seguir usando {remaining}."
 }

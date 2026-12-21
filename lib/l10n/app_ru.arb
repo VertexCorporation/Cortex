@@ -1242,5 +1242,9 @@
   "dataSyncDisableTitle": "Turn off cloud sync?",
   "dataSyncDisableBody": "What should happen to the chats already stored in the cloud?",
   "dataSyncDisableKeep": "Keep the cloud copy",
-  "dataSyncDisableDelete": "Delete the cloud copy"
+  "dataSyncDisableDelete": "Delete the cloud copy",
+  "identity": "Идентичность",
+  "accessoryColors": "Цвета аксессуаров",
+  "voicesEmpty": "Пока нет доступных голосов.",
+  "unlinkExplanation": "После удаления {method} войти этим способом будет нельзя. Доступные способы входа: {remaining}."
 }

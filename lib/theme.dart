@@ -358,6 +358,32 @@ class AppColors {
       : _cachedColors.border;
   static Color get _contrastInk =>
       background.computeLuminance() < .45 ? Colors.white : Colors.black;
+  static Color get accessory => accessoryAt(Pref.accessory.value);
+  static Color accessoryAt(int index) => Color(
+    (background.computeLuminance() < .45
+        ? const [
+            0xffeeeeef,
+            0xff99b7ff,
+            0xff6ed9df,
+            0xff70d9a5,
+            0xffd0dc76,
+            0xffffc06e,
+            0xffff928d,
+            0xffff98cf,
+            0xffbf9cff,
+          ]
+        : const [
+            0xff29292d,
+            0xff3459c9,
+            0xff007786,
+            0xff08704c,
+            0xff626e04,
+            0xff975607,
+            0xffb53232,
+            0xffa72b72,
+            0xff7040bc,
+          ])[index],
+  );
   static Color get action => Preferences.accent(
     background.computeLuminance() < .45
         ? const Color(0xfff9f9f9)

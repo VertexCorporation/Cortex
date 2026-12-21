@@ -1242,5 +1242,9 @@
   "dataSyncDisableTitle": "Turn off cloud sync?",
   "dataSyncDisableBody": "What should happen to the chats already stored in the cloud?",
   "dataSyncDisableKeep": "Keep the cloud copy",
-  "dataSyncDisableDelete": "Delete the cloud copy"
+  "dataSyncDisableDelete": "Delete the cloud copy",
+  "identity": "アイデンティティ",
+  "accessoryColors": "アクセサリーの色",
+  "voicesEmpty": "利用できる音声はまだありません。",
+  "unlinkExplanation": "{method} を削除すると、この方法でログインできなくなります。引き続き {remaining} でログインできます。"
 }

@@ -3245,4 +3245,18 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get dataSyncDisableDelete => 'Delete the cloud copy';
+
+  @override
+  String get identity => 'Identitás';
+
+  @override
+  String get accessoryColors => 'Kiegészítők színei';
+
+  @override
+  String get voicesEmpty => 'Nincs elérhető hang.';
+
+  @override
+  String unlinkExplanation(String method, String remaining) {
+    return 'A(z) $method eltávolítása után ezzel a módszerrel nem jelentkezhet be. Továbbra is használható: $remaining.';
+  }
 }

@@ -1,3 +1,6 @@
+import 'package:cortex/notifications/introvert.dart';
+import 'package:cortex/login/view/fields.dart';
+
 import 'dart:convert';
 
 import 'package:firebase_auth/firebase_auth.dart';
@@ -51,8 +54,11 @@ class LegacyRestore extends StatelessWidget {
         await memory.restoreLegacy(ticket);
       } catch (_) {
         if (context.mounted) {
-          ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text(l.requestFailed)));
+          IntrovertNotificationService.show(
+            context,
+            l.requestFailed,
+            type: NotificationType.error,
+          );
         }
       }
     }, icon: Icons.restore);
@@ -361,18 +367,35 @@ class PersonalProfile extends StatefulWidget {
 
 class _ProfileState extends State<PersonalProfile> {
   late final values = List.of(widget.memory.profile);
+  late final controllers = [
+    for (final v in values) TextEditingController(text: v),
+  ];
+  @override
+  void dispose() {
+    for (final c in controllers) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    final labels = [l.nameLabel, l.jobLabel, l.interestLabel, l.goalLabel];
+    final labels = [l.displayName, l.jobLabel, l.interestLabel, l.goalLabel];
     return Column(
       children: [
         for (var i = 0; i < 4; i++)
-          TextFormField(
-            initialValue: values[i],
-            maxLength: 160,
-            decoration: InputDecoration(labelText: labels[i]),
-            onChanged: (v) => values[i] = v.trim(),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 14),
+            child: AccountField(
+              controller: controllers[i],
+              label: labels[i],
+              kind: AccountFieldKind.text,
+              enabled: true,
+              lines: i < 2 ? 1 : 3,
+              maxLength: 160,
+              changed: () => values[i] = controllers[i].text.trim(),
+            ),
           ),
         FilledButton(
           onPressed: () async {

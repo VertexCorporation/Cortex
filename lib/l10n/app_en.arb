@@ -1420,5 +1420,19 @@
   "dataSyncDisableTitle": "Turn off cloud sync?",
   "dataSyncDisableBody": "What should happen to the chats already stored in the cloud?",
   "dataSyncDisableKeep": "Keep the cloud copy",
-  "dataSyncDisableDelete": "Delete the cloud copy"
+  "dataSyncDisableDelete": "Delete the cloud copy",
+  "identity": "Identity",
+  "accessoryColors": "Accessory colors",
+  "voicesEmpty": "No voices available yet.",
+  "unlinkExplanation": "Removing {method} disables sign-in with that method. You can still sign in using {remaining}.",
+  "@unlinkExplanation": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      },
+      "remaining": {
+        "type": "String"
+      }
+    }
+  }
 }

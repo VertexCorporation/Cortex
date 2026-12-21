@@ -3235,4 +3235,18 @@ class AppLocalizationsAz extends AppLocalizations {
 
   @override
   String get dataSyncDisableDelete => 'Delete the cloud copy';
+
+  @override
+  String get identity => 'Kimlik';
+
+  @override
+  String get accessoryColors => 'Aksesuar rəngləri';
+
+  @override
+  String get voicesEmpty => 'Hələ səs yoxdur.';
+
+  @override
+  String unlinkExplanation(String method, String remaining) {
+    return '$method üsulunu silsəniz, bu üsulla daxil ola bilməyəcəksiniz. Qalan giriş üsulları: $remaining.';
+  }
 }

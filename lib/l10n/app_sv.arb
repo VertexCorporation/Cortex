@@ -995,5 +995,9 @@
   "dataSyncDisableTitle": "Turn off cloud sync?",
   "dataSyncDisableBody": "What should happen to the chats already stored in the cloud?",
   "dataSyncDisableKeep": "Keep the cloud copy",
-  "dataSyncDisableDelete": "Delete the cloud copy"
+  "dataSyncDisableDelete": "Delete the cloud copy",
+  "identity": "Identitet",
+  "accessoryColors": "Tillbehörsfärger",
+  "voicesEmpty": "Inga röster tillgängliga.",
+  "unlinkExplanation": "Om du tar bort {method} kan du inte längre logga in med den metoden. Du kan använda {remaining}."
 }

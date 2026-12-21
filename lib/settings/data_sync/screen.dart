@@ -1,3 +1,4 @@
+import 'package:cortex/notifications/introvert.dart';
 // lib/settings/data_sync/screen.dart
 //
 // Settings > Data & Sync: cloud sync switches, status, storage usage, export
@@ -487,9 +488,11 @@ class _DataSyncScreenState extends State<DataSyncScreen> {
   }
 
   void _toast(BuildContext context, String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+    IntrovertNotificationService.show(
+      context,
+      message,
+      type: NotificationType.neutral,
+    );
   }
 }
 

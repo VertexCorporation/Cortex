@@ -1242,5 +1242,9 @@
   "dataSyncDisableTitle": "Turn off cloud sync?",
   "dataSyncDisableBody": "What should happen to the chats already stored in the cloud?",
   "dataSyncDisableKeep": "Keep the cloud copy",
-  "dataSyncDisableDelete": "Delete the cloud copy"
+  "dataSyncDisableDelete": "Delete the cloud copy",
+  "identity": "Identità",
+  "accessoryColors": "Colori degli accessori",
+  "voicesEmpty": "Nessuna voce disponibile.",
+  "unlinkExplanation": "Rimuovendo {method} non potrai più accedere con questo metodo. Potrai usare {remaining}."
 }

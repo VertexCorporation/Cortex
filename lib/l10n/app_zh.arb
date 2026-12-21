@@ -1242,5 +1242,9 @@
   "dataSyncDisableTitle": "Turn off cloud sync?",
   "dataSyncDisableBody": "What should happen to the chats already stored in the cloud?",
   "dataSyncDisableKeep": "Keep the cloud copy",
-  "dataSyncDisableDelete": "Delete the cloud copy"
+  "dataSyncDisableDelete": "Delete the cloud copy",
+  "identity": "身份",
+  "accessoryColors": "配饰颜色",
+  "voicesEmpty": "暂无可用语音。",
+  "unlinkExplanation": "移除 {method} 后将无法使用该方式登录。仍可使用以下方式登录：{remaining}。"
 }
