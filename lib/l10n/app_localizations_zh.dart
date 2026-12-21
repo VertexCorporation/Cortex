@@ -2537,162 +2537,158 @@ class AppLocalizationsZh extends AppLocalizations {
   String get examReminderNotification => '后续行动时间';
 
   @override
-  String get pluginsTitle => 'Plugins';
+  String get pluginsTitle => '插件';
 
   @override
-  String get pluginsInstalled => 'Installed';
+  String get pluginsInstalled => '已安装';
 
   @override
-  String get pluginsPopular => 'Popular';
+  String get pluginsPopular => '热门';
 
   @override
-  String get pluginsAll => 'All';
+  String get pluginsAll => '全部';
 
   @override
-  String get pluginsSearch => 'Search plugins';
+  String get pluginsSearch => '搜索插件';
 
   @override
-  String get pluginsMore => 'Show more';
+  String get pluginsMore => '显示更多';
 
   @override
-  String get pluginsEmpty => 'No plugins found';
+  String get pluginsEmpty => '未找到插件';
 
   @override
-  String get pluginsError => 'Couldn’t refresh plugins. Check your connection.';
+  String get pluginsError => '请检查网络连接。';
 
   @override
-  String get pluginsConnect => 'Connect';
+  String get pluginsConnect => '连接';
 
   @override
-  String get pluginsWait => 'Finish in your browser, then return to Cortex.';
+  String get pluginsWait => '在浏览器中完成操作后返回 Cortex。';
 
   @override
-  String get pluginsFailed => 'Couldn’t verify the connection. Try again.';
+  String get pluginsFailed => '无法验证连接，请重试。';
 
   @override
-  String get pluginsTimeout => 'Connection timed out.';
+  String get pluginsTimeout => '连接超时。';
 
   @override
-  String get pluginsConnected => 'Connected';
+  String get pluginsConnected => '已连接';
 
   @override
-  String get pluginsPermission => 'Access in chat';
+  String get pluginsPermission => '聊天访问权限';
 
   @override
-  String get pluginsAsk => 'Ask every time';
+  String get pluginsAsk => '每次询问';
 
   @override
-  String get pluginsAllow => 'Allow without asking';
+  String get pluginsAllow => '无需询问';
 
   @override
-  String get pluginsRead => 'Read only';
+  String get pluginsRead => '只读';
 
   @override
-  String get pluginsOff => 'Off';
+  String get pluginsOff => '关闭';
 
   @override
-  String get pluginsDisconnect => 'Disconnect';
+  String get pluginsDisconnect => '断开连接';
 
   @override
-  String get pluginsDisconnectHint =>
-      'Cortex will lose access to this account.';
+  String get pluginsDisconnectHint => 'Cortex 将无法再访问此账号。';
 
   @override
-  String get pluginsActions => 'Available actions';
+  String get pluginsActions => '可用操作';
 
   @override
-  String get pluginsReview => 'Review action';
+  String get pluginsReview => '检查操作';
 
   @override
-  String get pluginsRun => 'Run once';
+  String get pluginsRun => '运行一次';
 
   @override
-  String get pluginsNotice =>
-      'This action will use your connected account. Its result will be shared with the chat model.';
+  String get pluginsNotice => '此操作将使用已连接的账号，结果将分享给聊天模型。';
 
   @override
-  String get pluginsUse => 'Use in chat';
+  String get pluginsUse => '在聊天中使用';
 
   @override
-  String get pluginsAccess =>
-      'Connect via Composio. When you use this plugin, action details and results are shared with the chat model.';
+  String get pluginsAccess => '通过 Composio 连接。操作详情和结果会分享给聊天模型。';
 
   @override
-  String get markupTool => 'Draw';
+  String get markupTool => '绘制';
 
   @override
-  String get resizeTool => 'Resize';
+  String get resizeTool => '调整大小';
 
   @override
-  String get removeTool => 'Remove';
+  String get removeTool => '移除';
 
   @override
-  String get autoMemory => 'Save memories automatically';
+  String get autoMemory => '自动保存记忆';
 
   @override
-  String get pastMemory => 'Reference memories from past chats';
+  String get pastMemory => '使用过去聊天中的记忆';
 
   @override
-  String get importMemory => 'Import memories';
+  String get importMemory => '导入记忆';
 
   @override
-  String get exportMemory => 'Export memories';
+  String get exportMemory => '导出记忆';
 
   @override
-  String get pasteMemory =>
-      'Paste one fact per line or choose a memory file (TXT, JSON)';
+  String get pasteMemory => '每行粘贴一条信息，或选择 TXT、JSON 文件';
 
   @override
-  String get jobLabel => 'Occupation';
+  String get jobLabel => '职业';
 
   @override
-  String get interestLabel => 'Interests';
+  String get interestLabel => '兴趣';
 
   @override
-  String get goalLabel => 'Goals';
+  String get goalLabel => '目标';
 
   @override
-  String get noticePrefs => 'Notifications';
+  String get noticePrefs => '通知';
 
   @override
-  String get quietTime => 'Quiet hours';
+  String get quietTime => '免打扰时段';
 
   @override
-  String get loginMethods => 'Sign-in methods';
+  String get loginMethods => '登录方式';
 
   @override
-  String get createdOn => 'Account created';
+  String get createdOn => '账号创建时间';
 
   @override
-  String get switchUser => 'Switch account';
+  String get switchUser => '切换账号';
 
   @override
-  String get verifyAgain => 'Please sign in again to continue.';
+  String get verifyAgain => '请重新登录。';
 
   @override
-  String get mailNotice => 'Email notifications';
+  String get mailNotice => '邮件通知';
 
   @override
-  String get memoryManual => 'Added manually';
+  String get memoryManual => '手动添加';
 
   @override
-  String get memoryImportSource => 'Imported';
+  String get memoryImportSource => '已导入';
 
   @override
-  String get memoryChatSource => 'From chat';
+  String get memoryChatSource => '来自聊天';
 
   @override
-  String get pickFile => 'Choose file';
+  String get pickFile => '选择文件';
 
   @override
-  String get customColor => 'Custom color';
+  String get customColor => '自定义颜色';
 
   @override
-  String get photoSource => 'Profile photo';
+  String get photoSource => '头像';
 
   @override
-  String get memoryAccepted => 'Added / skipped';
+  String get memoryAccepted => '已添加 / 已跳过';
 
   @override
-  String get quietHint => 'Reminders during quiet hours are muted.';
+  String get quietHint => '免打扰时段内暂停提醒。';
 }

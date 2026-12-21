@@ -2670,162 +2670,160 @@ class AppLocalizationsCs extends AppLocalizations {
   String get examReminderNotification => 'Je čas pokračovat.';
 
   @override
-  String get pluginsTitle => 'Plugins';
+  String get pluginsTitle => 'Doplňky';
 
   @override
-  String get pluginsInstalled => 'Installed';
+  String get pluginsInstalled => 'Nainstalované';
 
   @override
-  String get pluginsPopular => 'Popular';
+  String get pluginsPopular => 'Oblíbené';
 
   @override
-  String get pluginsAll => 'All';
+  String get pluginsAll => 'Vše';
 
   @override
-  String get pluginsSearch => 'Search plugins';
+  String get pluginsSearch => 'Hledat doplňky';
 
   @override
-  String get pluginsMore => 'Show more';
+  String get pluginsMore => 'Zobrazit více';
 
   @override
-  String get pluginsEmpty => 'No plugins found';
+  String get pluginsEmpty => 'Žádné doplňky';
 
   @override
-  String get pluginsError => 'Couldn’t refresh plugins. Check your connection.';
+  String get pluginsError => 'Zkontrolujte připojení.';
 
   @override
-  String get pluginsConnect => 'Connect';
+  String get pluginsConnect => 'Připojit';
 
   @override
-  String get pluginsWait => 'Finish in your browser, then return to Cortex.';
+  String get pluginsWait => 'Dokončete v prohlížeči a vraťte se do Cortexu.';
 
   @override
-  String get pluginsFailed => 'Couldn’t verify the connection. Try again.';
+  String get pluginsFailed => 'Ověření selhalo. Zkuste to znovu.';
 
   @override
-  String get pluginsTimeout => 'Connection timed out.';
+  String get pluginsTimeout => 'Čas vypršel.';
 
   @override
-  String get pluginsConnected => 'Connected';
+  String get pluginsConnected => 'Připojeno';
 
   @override
-  String get pluginsPermission => 'Access in chat';
+  String get pluginsPermission => 'Přístup v chatu';
 
   @override
-  String get pluginsAsk => 'Ask every time';
+  String get pluginsAsk => 'Vždy se ptát';
 
   @override
-  String get pluginsAllow => 'Allow without asking';
+  String get pluginsAllow => 'Povolit bez dotazu';
 
   @override
-  String get pluginsRead => 'Read only';
+  String get pluginsRead => 'Pouze čtení';
 
   @override
-  String get pluginsOff => 'Off';
+  String get pluginsOff => 'Vypnuto';
 
   @override
-  String get pluginsDisconnect => 'Disconnect';
+  String get pluginsDisconnect => 'Odpojit';
 
   @override
-  String get pluginsDisconnectHint =>
-      'Cortex will lose access to this account.';
+  String get pluginsDisconnectHint => 'Cortex ztratí přístup k účtu.';
 
   @override
-  String get pluginsActions => 'Available actions';
+  String get pluginsActions => 'Dostupné akce';
 
   @override
-  String get pluginsReview => 'Review action';
+  String get pluginsReview => 'Zkontrolovat akci';
 
   @override
-  String get pluginsRun => 'Run once';
+  String get pluginsRun => 'Spustit jednou';
 
   @override
   String get pluginsNotice =>
-      'This action will use your connected account. Its result will be shared with the chat model.';
+      'Použije se připojený účet a výsledek se sdílí s modelem.';
 
   @override
-  String get pluginsUse => 'Use in chat';
+  String get pluginsUse => 'Použít v chatu';
 
   @override
   String get pluginsAccess =>
-      'Connect via Composio. When you use this plugin, action details and results are shared with the chat model.';
+      'Připojení přes Composio. Podrobnosti a výsledky akcí se sdílí s modelem.';
 
   @override
-  String get markupTool => 'Draw';
+  String get markupTool => 'Kreslit';
 
   @override
-  String get resizeTool => 'Resize';
+  String get resizeTool => 'Velikost';
 
   @override
-  String get removeTool => 'Remove';
+  String get removeTool => 'Odebrat';
 
   @override
-  String get autoMemory => 'Save memories automatically';
+  String get autoMemory => 'Automatická paměť';
 
   @override
-  String get pastMemory => 'Reference memories from past chats';
+  String get pastMemory => 'Použít vzpomínky z předchozích chatů';
 
   @override
-  String get importMemory => 'Import memories';
+  String get importMemory => 'Importovat vzpomínky';
 
   @override
-  String get exportMemory => 'Export memories';
+  String get exportMemory => 'Exportovat vzpomínky';
 
   @override
-  String get pasteMemory =>
-      'Paste one fact per line or choose a memory file (TXT, JSON)';
+  String get pasteMemory => 'Jeden údaj na řádek nebo soubor TXT, JSON';
 
   @override
-  String get jobLabel => 'Occupation';
+  String get jobLabel => 'Povolání';
 
   @override
-  String get interestLabel => 'Interests';
+  String get interestLabel => 'Zájmy';
 
   @override
-  String get goalLabel => 'Goals';
+  String get goalLabel => 'Cíle';
 
   @override
-  String get noticePrefs => 'Notifications';
+  String get noticePrefs => 'Oznámení';
 
   @override
-  String get quietTime => 'Quiet hours';
+  String get quietTime => 'Doba klidu';
 
   @override
-  String get loginMethods => 'Sign-in methods';
+  String get loginMethods => 'Způsoby přihlášení';
 
   @override
-  String get createdOn => 'Account created';
+  String get createdOn => 'Účet vytvořen';
 
   @override
-  String get switchUser => 'Switch account';
+  String get switchUser => 'Přepnout účet';
 
   @override
-  String get verifyAgain => 'Please sign in again to continue.';
+  String get verifyAgain => 'Přihlaste se znovu.';
 
   @override
-  String get mailNotice => 'Email notifications';
+  String get mailNotice => 'E-mailová oznámení';
 
   @override
-  String get memoryManual => 'Added manually';
+  String get memoryManual => 'Ručně';
 
   @override
-  String get memoryImportSource => 'Imported';
+  String get memoryImportSource => 'Importováno';
 
   @override
-  String get memoryChatSource => 'From chat';
+  String get memoryChatSource => 'Z chatu';
 
   @override
-  String get pickFile => 'Choose file';
+  String get pickFile => 'Vybrat soubor';
 
   @override
-  String get customColor => 'Custom color';
+  String get customColor => 'Vlastní barva';
 
   @override
-  String get photoSource => 'Profile photo';
+  String get photoSource => 'Profilový obrázek';
 
   @override
-  String get memoryAccepted => 'Added / skipped';
+  String get memoryAccepted => 'Přidáno / přeskočeno';
 
   @override
-  String get quietHint => 'Reminders during quiet hours are muted.';
+  String get quietHint => 'Připomínky jsou v době klidu ztlumeny.';
 }

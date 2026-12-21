@@ -2688,162 +2688,160 @@ class AppLocalizationsRu extends AppLocalizations {
   String get examReminderNotification => 'Время следить';
 
   @override
-  String get pluginsTitle => 'Plugins';
+  String get pluginsTitle => 'Плагины';
 
   @override
-  String get pluginsInstalled => 'Installed';
+  String get pluginsInstalled => 'Установленные';
 
   @override
-  String get pluginsPopular => 'Popular';
+  String get pluginsPopular => 'Популярные';
 
   @override
-  String get pluginsAll => 'All';
+  String get pluginsAll => 'Все';
 
   @override
-  String get pluginsSearch => 'Search plugins';
+  String get pluginsSearch => 'Поиск плагинов';
 
   @override
-  String get pluginsMore => 'Show more';
+  String get pluginsMore => 'Показать ещё';
 
   @override
-  String get pluginsEmpty => 'No plugins found';
+  String get pluginsEmpty => 'Нет плагинов';
 
   @override
-  String get pluginsError => 'Couldn’t refresh plugins. Check your connection.';
+  String get pluginsError => 'Проверьте подключение.';
 
   @override
-  String get pluginsConnect => 'Connect';
+  String get pluginsConnect => 'Подключить';
 
   @override
-  String get pluginsWait => 'Finish in your browser, then return to Cortex.';
+  String get pluginsWait => 'Завершите в браузере и вернитесь в Cortex.';
 
   @override
-  String get pluginsFailed => 'Couldn’t verify the connection. Try again.';
+  String get pluginsFailed => 'Ошибка проверки. Повторите попытку.';
 
   @override
-  String get pluginsTimeout => 'Connection timed out.';
+  String get pluginsTimeout => 'Время ожидания истекло.';
 
   @override
-  String get pluginsConnected => 'Connected';
+  String get pluginsConnected => 'Подключено';
 
   @override
-  String get pluginsPermission => 'Access in chat';
+  String get pluginsPermission => 'Доступ в чате';
 
   @override
-  String get pluginsAsk => 'Ask every time';
+  String get pluginsAsk => 'Всегда спрашивать';
 
   @override
-  String get pluginsAllow => 'Allow without asking';
+  String get pluginsAllow => 'Разрешить без запроса';
 
   @override
-  String get pluginsRead => 'Read only';
+  String get pluginsRead => 'Только чтение';
 
   @override
-  String get pluginsOff => 'Off';
+  String get pluginsOff => 'Выкл.';
 
   @override
-  String get pluginsDisconnect => 'Disconnect';
+  String get pluginsDisconnect => 'Отключить';
 
   @override
-  String get pluginsDisconnectHint =>
-      'Cortex will lose access to this account.';
+  String get pluginsDisconnectHint => 'Cortex потеряет доступ к аккаунту.';
 
   @override
-  String get pluginsActions => 'Available actions';
+  String get pluginsActions => 'Доступные действия';
 
   @override
-  String get pluginsReview => 'Review action';
+  String get pluginsReview => 'Проверить действие';
 
   @override
-  String get pluginsRun => 'Run once';
+  String get pluginsRun => 'Выполнить один раз';
 
   @override
   String get pluginsNotice =>
-      'This action will use your connected account. Its result will be shared with the chat model.';
+      'Будет использован подключённый аккаунт. Результат получит модель.';
 
   @override
-  String get pluginsUse => 'Use in chat';
+  String get pluginsUse => 'Использовать в чате';
 
   @override
   String get pluginsAccess =>
-      'Connect via Composio. When you use this plugin, action details and results are shared with the chat model.';
+      'Подключение через Composio. Модель получит детали и результаты действий.';
 
   @override
-  String get markupTool => 'Draw';
+  String get markupTool => 'Рисовать';
 
   @override
-  String get resizeTool => 'Resize';
+  String get resizeTool => 'Размер';
 
   @override
-  String get removeTool => 'Remove';
+  String get removeTool => 'Убрать';
 
   @override
-  String get autoMemory => 'Save memories automatically';
+  String get autoMemory => 'Автоматическая память';
 
   @override
-  String get pastMemory => 'Reference memories from past chats';
+  String get pastMemory => 'Использовать записи из прошлых чатов';
 
   @override
-  String get importMemory => 'Import memories';
+  String get importMemory => 'Импорт памяти';
 
   @override
-  String get exportMemory => 'Export memories';
+  String get exportMemory => 'Экспорт памяти';
 
   @override
-  String get pasteMemory =>
-      'Paste one fact per line or choose a memory file (TXT, JSON)';
+  String get pasteMemory => 'Один факт на строку или файл TXT, JSON';
 
   @override
-  String get jobLabel => 'Occupation';
+  String get jobLabel => 'Профессия';
 
   @override
-  String get interestLabel => 'Interests';
+  String get interestLabel => 'Интересы';
 
   @override
-  String get goalLabel => 'Goals';
+  String get goalLabel => 'Цели';
 
   @override
-  String get noticePrefs => 'Notifications';
+  String get noticePrefs => 'Уведомления';
 
   @override
-  String get quietTime => 'Quiet hours';
+  String get quietTime => 'Тихие часы';
 
   @override
-  String get loginMethods => 'Sign-in methods';
+  String get loginMethods => 'Способы входа';
 
   @override
-  String get createdOn => 'Account created';
+  String get createdOn => 'Аккаунт создан';
 
   @override
-  String get switchUser => 'Switch account';
+  String get switchUser => 'Сменить аккаунт';
 
   @override
-  String get verifyAgain => 'Please sign in again to continue.';
+  String get verifyAgain => 'Войдите снова.';
 
   @override
-  String get mailNotice => 'Email notifications';
+  String get mailNotice => 'Уведомления по почте';
 
   @override
-  String get memoryManual => 'Added manually';
+  String get memoryManual => 'Вручную';
 
   @override
-  String get memoryImportSource => 'Imported';
+  String get memoryImportSource => 'Импорт';
 
   @override
-  String get memoryChatSource => 'From chat';
+  String get memoryChatSource => 'Из чата';
 
   @override
-  String get pickFile => 'Choose file';
+  String get pickFile => 'Выбрать файл';
 
   @override
-  String get customColor => 'Custom color';
+  String get customColor => 'Свой цвет';
 
   @override
-  String get photoSource => 'Profile photo';
+  String get photoSource => 'Фото профиля';
 
   @override
-  String get memoryAccepted => 'Added / skipped';
+  String get memoryAccepted => 'Добавлено / пропущено';
 
   @override
-  String get quietHint => 'Reminders during quiet hours are muted.';
+  String get quietHint => 'В эти часы напоминания отключены.';
 }

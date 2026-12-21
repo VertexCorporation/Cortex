@@ -2671,162 +2671,160 @@ class AppLocalizationsHi extends AppLocalizations {
   String get examReminderNotification => 'पालन करने का समय';
 
   @override
-  String get pluginsTitle => 'Plugins';
+  String get pluginsTitle => 'प्लगइन';
 
   @override
-  String get pluginsInstalled => 'Installed';
+  String get pluginsInstalled => 'इंस्टॉल किए गए';
 
   @override
-  String get pluginsPopular => 'Popular';
+  String get pluginsPopular => 'लोकप्रिय';
 
   @override
-  String get pluginsAll => 'All';
+  String get pluginsAll => 'सभी';
 
   @override
-  String get pluginsSearch => 'Search plugins';
+  String get pluginsSearch => 'प्लगइन खोजें';
 
   @override
-  String get pluginsMore => 'Show more';
+  String get pluginsMore => 'और देखें';
 
   @override
-  String get pluginsEmpty => 'No plugins found';
+  String get pluginsEmpty => 'कोई प्लगइन नहीं';
 
   @override
-  String get pluginsError => 'Couldn’t refresh plugins. Check your connection.';
+  String get pluginsError => 'कनेक्शन जाँचें।';
 
   @override
-  String get pluginsConnect => 'Connect';
+  String get pluginsConnect => 'जोड़ें';
 
   @override
-  String get pluginsWait => 'Finish in your browser, then return to Cortex.';
+  String get pluginsWait => 'ब्राउज़र में पूरा करके Cortex पर लौटें।';
 
   @override
-  String get pluginsFailed => 'Couldn’t verify the connection. Try again.';
+  String get pluginsFailed => 'पुष्टि नहीं हुई। फिर कोशिश करें।';
 
   @override
-  String get pluginsTimeout => 'Connection timed out.';
+  String get pluginsTimeout => 'समय समाप्त।';
 
   @override
-  String get pluginsConnected => 'Connected';
+  String get pluginsConnected => 'जुड़ा हुआ';
 
   @override
-  String get pluginsPermission => 'Access in chat';
+  String get pluginsPermission => 'चैट में पहुँच';
 
   @override
-  String get pluginsAsk => 'Ask every time';
+  String get pluginsAsk => 'हर बार पूछें';
 
   @override
-  String get pluginsAllow => 'Allow without asking';
+  String get pluginsAllow => 'बिना पूछे अनुमति दें';
 
   @override
-  String get pluginsRead => 'Read only';
+  String get pluginsRead => 'केवल पढ़ें';
 
   @override
-  String get pluginsOff => 'Off';
+  String get pluginsOff => 'बंद';
 
   @override
-  String get pluginsDisconnect => 'Disconnect';
+  String get pluginsDisconnect => 'डिस्कनेक्ट करें';
 
   @override
-  String get pluginsDisconnectHint =>
-      'Cortex will lose access to this account.';
+  String get pluginsDisconnectHint => 'Cortex की इस खाते तक पहुँच समाप्त होगी।';
 
   @override
-  String get pluginsActions => 'Available actions';
+  String get pluginsActions => 'उपलब्ध कार्रवाइयाँ';
 
   @override
-  String get pluginsReview => 'Review action';
+  String get pluginsReview => 'कार्रवाई जाँचें';
 
   @override
-  String get pluginsRun => 'Run once';
+  String get pluginsRun => 'एक बार चलाएँ';
 
   @override
   String get pluginsNotice =>
-      'This action will use your connected account. Its result will be shared with the chat model.';
+      'आपका जुड़ा खाता इस्तेमाल होगा और परिणाम मॉडल के साथ साझा होगा।';
 
   @override
-  String get pluginsUse => 'Use in chat';
+  String get pluginsUse => 'चैट में उपयोग करें';
 
   @override
   String get pluginsAccess =>
-      'Connect via Composio. When you use this plugin, action details and results are shared with the chat model.';
+      'Composio से जुड़ें। कार्रवाई का विवरण और परिणाम मॉडल से साझा होता है।';
 
   @override
-  String get markupTool => 'Draw';
+  String get markupTool => 'बनाएँ';
 
   @override
-  String get resizeTool => 'Resize';
+  String get resizeTool => 'आकार बदलें';
 
   @override
-  String get removeTool => 'Remove';
+  String get removeTool => 'हटाएँ';
 
   @override
-  String get autoMemory => 'Save memories automatically';
+  String get autoMemory => 'यादें अपने आप सहेजें';
 
   @override
-  String get pastMemory => 'Reference memories from past chats';
+  String get pastMemory => 'पिछली चैट की यादें देखें';
 
   @override
-  String get importMemory => 'Import memories';
+  String get importMemory => 'यादें आयात करें';
 
   @override
-  String get exportMemory => 'Export memories';
+  String get exportMemory => 'यादें निर्यात करें';
 
   @override
-  String get pasteMemory =>
-      'Paste one fact per line or choose a memory file (TXT, JSON)';
+  String get pasteMemory => 'हर पंक्ति में एक तथ्य या TXT, JSON फ़ाइल';
 
   @override
-  String get jobLabel => 'Occupation';
+  String get jobLabel => 'पेशा';
 
   @override
-  String get interestLabel => 'Interests';
+  String get interestLabel => 'रुचियाँ';
 
   @override
-  String get goalLabel => 'Goals';
+  String get goalLabel => 'लक्ष्य';
 
   @override
-  String get noticePrefs => 'Notifications';
+  String get noticePrefs => 'सूचनाएँ';
 
   @override
-  String get quietTime => 'Quiet hours';
+  String get quietTime => 'शांत समय';
 
   @override
-  String get loginMethods => 'Sign-in methods';
+  String get loginMethods => 'लॉगिन के तरीके';
 
   @override
-  String get createdOn => 'Account created';
+  String get createdOn => 'खाता बना';
 
   @override
-  String get switchUser => 'Switch account';
+  String get switchUser => 'खाता बदलें';
 
   @override
-  String get verifyAgain => 'Please sign in again to continue.';
+  String get verifyAgain => 'फिर लॉग इन करें।';
 
   @override
-  String get mailNotice => 'Email notifications';
+  String get mailNotice => 'ईमेल सूचनाएँ';
 
   @override
-  String get memoryManual => 'Added manually';
+  String get memoryManual => 'मैन्युअल';
 
   @override
-  String get memoryImportSource => 'Imported';
+  String get memoryImportSource => 'आयातित';
 
   @override
-  String get memoryChatSource => 'From chat';
+  String get memoryChatSource => 'चैट से';
 
   @override
-  String get pickFile => 'Choose file';
+  String get pickFile => 'फ़ाइल चुनें';
 
   @override
-  String get customColor => 'Custom color';
+  String get customColor => 'अपना रंग';
 
   @override
-  String get photoSource => 'Profile photo';
+  String get photoSource => 'प्रोफ़ाइल फ़ोटो';
 
   @override
-  String get memoryAccepted => 'Added / skipped';
+  String get memoryAccepted => 'जोड़े गए / छोड़े गए';
 
   @override
-  String get quietHint => 'Reminders during quiet hours are muted.';
+  String get quietHint => 'शांत समय में रिमाइंडर मौन रहते हैं।';
 }

@@ -2681,162 +2681,162 @@ class AppLocalizationsHu extends AppLocalizations {
   String get examReminderNotification => 'A nyomon követés ideje';
 
   @override
-  String get pluginsTitle => 'Plugins';
+  String get pluginsTitle => 'Bővítmények';
 
   @override
-  String get pluginsInstalled => 'Installed';
+  String get pluginsInstalled => 'Telepítve';
 
   @override
-  String get pluginsPopular => 'Popular';
+  String get pluginsPopular => 'Népszerű';
 
   @override
-  String get pluginsAll => 'All';
+  String get pluginsAll => 'Összes';
 
   @override
-  String get pluginsSearch => 'Search plugins';
+  String get pluginsSearch => 'Bővítmények keresése';
 
   @override
-  String get pluginsMore => 'Show more';
+  String get pluginsMore => 'Továbbiak';
 
   @override
-  String get pluginsEmpty => 'No plugins found';
+  String get pluginsEmpty => 'Nincs találat';
 
   @override
-  String get pluginsError => 'Couldn’t refresh plugins. Check your connection.';
+  String get pluginsError => 'Ellenőrizd a kapcsolatot.';
 
   @override
-  String get pluginsConnect => 'Connect';
+  String get pluginsConnect => 'Kapcsolódás';
 
   @override
-  String get pluginsWait => 'Finish in your browser, then return to Cortex.';
+  String get pluginsWait =>
+      'Fejezd be a böngészőben, majd térj vissza a Cortexhez.';
 
   @override
-  String get pluginsFailed => 'Couldn’t verify the connection. Try again.';
+  String get pluginsFailed => 'Sikertelen ellenőrzés. Próbáld újra.';
 
   @override
-  String get pluginsTimeout => 'Connection timed out.';
+  String get pluginsTimeout => 'Időtúllépés.';
 
   @override
-  String get pluginsConnected => 'Connected';
+  String get pluginsConnected => 'Csatlakoztatva';
 
   @override
-  String get pluginsPermission => 'Access in chat';
+  String get pluginsPermission => 'Csevegési hozzáférés';
 
   @override
-  String get pluginsAsk => 'Ask every time';
+  String get pluginsAsk => 'Mindig kérdezzen';
 
   @override
-  String get pluginsAllow => 'Allow without asking';
+  String get pluginsAllow => 'Engedélyezés kérdés nélkül';
 
   @override
-  String get pluginsRead => 'Read only';
+  String get pluginsRead => 'Csak olvasás';
 
   @override
-  String get pluginsOff => 'Off';
+  String get pluginsOff => 'Ki';
 
   @override
-  String get pluginsDisconnect => 'Disconnect';
+  String get pluginsDisconnect => 'Leválasztás';
 
   @override
   String get pluginsDisconnectHint =>
-      'Cortex will lose access to this account.';
+      'A Cortex elveszíti a hozzáférést a fiókhoz.';
 
   @override
-  String get pluginsActions => 'Available actions';
+  String get pluginsActions => 'Elérhető műveletek';
 
   @override
-  String get pluginsReview => 'Review action';
+  String get pluginsReview => 'Művelet áttekintése';
 
   @override
-  String get pluginsRun => 'Run once';
+  String get pluginsRun => 'Egyszeri futtatás';
 
   @override
   String get pluginsNotice =>
-      'This action will use your connected account. Its result will be shared with the chat model.';
+      'A kapcsolt fiókot használjuk, az eredményt megosztjuk a modellel.';
 
   @override
-  String get pluginsUse => 'Use in chat';
+  String get pluginsUse => 'Használat a csevegésben';
 
   @override
   String get pluginsAccess =>
-      'Connect via Composio. When you use this plugin, action details and results are shared with the chat model.';
+      'Kapcsolódás a Composio segítségével. A modell megkapja a részleteket és az eredményeket.';
 
   @override
-  String get markupTool => 'Draw';
+  String get markupTool => 'Rajz';
 
   @override
-  String get resizeTool => 'Resize';
+  String get resizeTool => 'Átméretezés';
 
   @override
-  String get removeTool => 'Remove';
+  String get removeTool => 'Eltávolítás';
 
   @override
-  String get autoMemory => 'Save memories automatically';
+  String get autoMemory => 'Automatikus memória';
 
   @override
-  String get pastMemory => 'Reference memories from past chats';
+  String get pastMemory => 'Korábbi beszélgetések emlékeinek használata';
 
   @override
-  String get importMemory => 'Import memories';
+  String get importMemory => 'Emlékek importálása';
 
   @override
-  String get exportMemory => 'Export memories';
+  String get exportMemory => 'Emlékek exportálása';
 
   @override
-  String get pasteMemory =>
-      'Paste one fact per line or choose a memory file (TXT, JSON)';
+  String get pasteMemory => 'Soronként egy adat vagy TXT-, JSON-fájl';
 
   @override
-  String get jobLabel => 'Occupation';
+  String get jobLabel => 'Foglalkozás';
 
   @override
-  String get interestLabel => 'Interests';
+  String get interestLabel => 'Érdeklődés';
 
   @override
-  String get goalLabel => 'Goals';
+  String get goalLabel => 'Célok';
 
   @override
-  String get noticePrefs => 'Notifications';
+  String get noticePrefs => 'Értesítések';
 
   @override
-  String get quietTime => 'Quiet hours';
+  String get quietTime => 'Csendes időszak';
 
   @override
-  String get loginMethods => 'Sign-in methods';
+  String get loginMethods => 'Belépési módok';
 
   @override
-  String get createdOn => 'Account created';
+  String get createdOn => 'Fiók létrehozva';
 
   @override
-  String get switchUser => 'Switch account';
+  String get switchUser => 'Fiókváltás';
 
   @override
-  String get verifyAgain => 'Please sign in again to continue.';
+  String get verifyAgain => 'Jelentkezz be újra.';
 
   @override
-  String get mailNotice => 'Email notifications';
+  String get mailNotice => 'E-mail-értesítések';
 
   @override
-  String get memoryManual => 'Added manually';
+  String get memoryManual => 'Kézi';
 
   @override
-  String get memoryImportSource => 'Imported';
+  String get memoryImportSource => 'Importált';
 
   @override
-  String get memoryChatSource => 'From chat';
+  String get memoryChatSource => 'Csevegésből';
 
   @override
-  String get pickFile => 'Choose file';
+  String get pickFile => 'Fájl kiválasztása';
 
   @override
-  String get customColor => 'Custom color';
+  String get customColor => 'Egyéni szín';
 
   @override
-  String get photoSource => 'Profile photo';
+  String get photoSource => 'Profilkép';
 
   @override
-  String get memoryAccepted => 'Added / skipped';
+  String get memoryAccepted => 'Hozzáadva / kihagyva';
 
   @override
-  String get quietHint => 'Reminders during quiet hours are muted.';
+  String get quietHint => 'Ebben az időszakban az emlékeztetők némák.';
 }

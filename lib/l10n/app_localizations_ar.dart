@@ -2661,162 +2661,160 @@ class AppLocalizationsAr extends AppLocalizations {
   String get examReminderNotification => 'وقت المتابعة';
 
   @override
-  String get pluginsTitle => 'Plugins';
+  String get pluginsTitle => 'الإضافات';
 
   @override
-  String get pluginsInstalled => 'Installed';
+  String get pluginsInstalled => 'المثبتة';
 
   @override
-  String get pluginsPopular => 'Popular';
+  String get pluginsPopular => 'الشائعة';
 
   @override
-  String get pluginsAll => 'All';
+  String get pluginsAll => 'الكل';
 
   @override
-  String get pluginsSearch => 'Search plugins';
+  String get pluginsSearch => 'بحث في الإضافات';
 
   @override
-  String get pluginsMore => 'Show more';
+  String get pluginsMore => 'عرض المزيد';
 
   @override
-  String get pluginsEmpty => 'No plugins found';
+  String get pluginsEmpty => 'لا توجد إضافات';
 
   @override
-  String get pluginsError => 'Couldn’t refresh plugins. Check your connection.';
+  String get pluginsError => 'تحقق من الاتصال.';
 
   @override
-  String get pluginsConnect => 'Connect';
+  String get pluginsConnect => 'اتصال';
 
   @override
-  String get pluginsWait => 'Finish in your browser, then return to Cortex.';
+  String get pluginsWait => 'أكمل في المتصفح ثم عد إلى Cortex.';
 
   @override
-  String get pluginsFailed => 'Couldn’t verify the connection. Try again.';
+  String get pluginsFailed => 'تعذر التحقق. حاول مجددًا.';
 
   @override
-  String get pluginsTimeout => 'Connection timed out.';
+  String get pluginsTimeout => 'انتهت مهلة الاتصال.';
 
   @override
-  String get pluginsConnected => 'Connected';
+  String get pluginsConnected => 'متصل';
 
   @override
-  String get pluginsPermission => 'Access in chat';
+  String get pluginsPermission => 'الوصول في المحادثة';
 
   @override
-  String get pluginsAsk => 'Ask every time';
+  String get pluginsAsk => 'السؤال دائمًا';
 
   @override
-  String get pluginsAllow => 'Allow without asking';
+  String get pluginsAllow => 'السماح دون سؤال';
 
   @override
-  String get pluginsRead => 'Read only';
+  String get pluginsRead => 'قراءة فقط';
 
   @override
-  String get pluginsOff => 'Off';
+  String get pluginsOff => 'إيقاف';
 
   @override
-  String get pluginsDisconnect => 'Disconnect';
+  String get pluginsDisconnect => 'قطع الاتصال';
 
   @override
-  String get pluginsDisconnectHint =>
-      'Cortex will lose access to this account.';
+  String get pluginsDisconnectHint => 'سيفقد Cortex إمكانية الوصول إلى الحساب.';
 
   @override
-  String get pluginsActions => 'Available actions';
+  String get pluginsActions => 'الإجراءات المتاحة';
 
   @override
-  String get pluginsReview => 'Review action';
+  String get pluginsReview => 'مراجعة الإجراء';
 
   @override
-  String get pluginsRun => 'Run once';
+  String get pluginsRun => 'تشغيل مرة واحدة';
 
   @override
   String get pluginsNotice =>
-      'This action will use your connected account. Its result will be shared with the chat model.';
+      'سيُستخدم حسابك المتصل وستُشارك النتيجة مع النموذج.';
 
   @override
-  String get pluginsUse => 'Use in chat';
+  String get pluginsUse => 'استخدام في المحادثة';
 
   @override
   String get pluginsAccess =>
-      'Connect via Composio. When you use this plugin, action details and results are shared with the chat model.';
+      'اتصل عبر Composio. تتم مشاركة تفاصيل الإجراءات ونتائجها مع النموذج.';
 
   @override
-  String get markupTool => 'Draw';
+  String get markupTool => 'رسم';
 
   @override
-  String get resizeTool => 'Resize';
+  String get resizeTool => 'تغيير الحجم';
 
   @override
-  String get removeTool => 'Remove';
+  String get removeTool => 'إزالة';
 
   @override
-  String get autoMemory => 'Save memories automatically';
+  String get autoMemory => 'حفظ الذاكرة تلقائيًا';
 
   @override
-  String get pastMemory => 'Reference memories from past chats';
+  String get pastMemory => 'استخدام ذكريات المحادثات السابقة';
 
   @override
-  String get importMemory => 'Import memories';
+  String get importMemory => 'استيراد الذاكرة';
 
   @override
-  String get exportMemory => 'Export memories';
+  String get exportMemory => 'تصدير الذاكرة';
 
   @override
-  String get pasteMemory =>
-      'Paste one fact per line or choose a memory file (TXT, JSON)';
+  String get pasteMemory => 'معلومة في كل سطر أو ملف TXT أو JSON';
 
   @override
-  String get jobLabel => 'Occupation';
+  String get jobLabel => 'المهنة';
 
   @override
-  String get interestLabel => 'Interests';
+  String get interestLabel => 'الاهتمامات';
 
   @override
-  String get goalLabel => 'Goals';
+  String get goalLabel => 'الأهداف';
 
   @override
-  String get noticePrefs => 'Notifications';
+  String get noticePrefs => 'الإشعارات';
 
   @override
-  String get quietTime => 'Quiet hours';
+  String get quietTime => 'ساعات الهدوء';
 
   @override
-  String get loginMethods => 'Sign-in methods';
+  String get loginMethods => 'طرق تسجيل الدخول';
 
   @override
-  String get createdOn => 'Account created';
+  String get createdOn => 'تاريخ إنشاء الحساب';
 
   @override
-  String get switchUser => 'Switch account';
+  String get switchUser => 'تبديل الحساب';
 
   @override
-  String get verifyAgain => 'Please sign in again to continue.';
+  String get verifyAgain => 'سجّل الدخول مجددًا.';
 
   @override
-  String get mailNotice => 'Email notifications';
+  String get mailNotice => 'إشعارات البريد الإلكتروني';
 
   @override
-  String get memoryManual => 'Added manually';
+  String get memoryManual => 'يدوي';
 
   @override
-  String get memoryImportSource => 'Imported';
+  String get memoryImportSource => 'مستورد';
 
   @override
-  String get memoryChatSource => 'From chat';
+  String get memoryChatSource => 'من المحادثة';
 
   @override
-  String get pickFile => 'Choose file';
+  String get pickFile => 'اختيار ملف';
 
   @override
-  String get customColor => 'Custom color';
+  String get customColor => 'لون مخصص';
 
   @override
-  String get photoSource => 'Profile photo';
+  String get photoSource => 'صورة الحساب';
 
   @override
-  String get memoryAccepted => 'Added / skipped';
+  String get memoryAccepted => 'مضاف / متخطى';
 
   @override
-  String get quietHint => 'Reminders during quiet hours are muted.';
+  String get quietHint => 'تُكتم التذكيرات في ساعات الهدوء.';
 }

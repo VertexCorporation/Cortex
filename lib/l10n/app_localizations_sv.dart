@@ -2671,162 +2671,160 @@ class AppLocalizationsSv extends AppLocalizations {
   String get examReminderNotification => 'Dags att följa upp';
 
   @override
-  String get pluginsTitle => 'Plugins';
+  String get pluginsTitle => 'Tillägg';
 
   @override
-  String get pluginsInstalled => 'Installed';
+  String get pluginsInstalled => 'Installerade';
 
   @override
-  String get pluginsPopular => 'Popular';
+  String get pluginsPopular => 'Populära';
 
   @override
-  String get pluginsAll => 'All';
+  String get pluginsAll => 'Alla';
 
   @override
-  String get pluginsSearch => 'Search plugins';
+  String get pluginsSearch => 'Sök tillägg';
 
   @override
-  String get pluginsMore => 'Show more';
+  String get pluginsMore => 'Visa mer';
 
   @override
-  String get pluginsEmpty => 'No plugins found';
+  String get pluginsEmpty => 'Inga tillägg';
 
   @override
-  String get pluginsError => 'Couldn’t refresh plugins. Check your connection.';
+  String get pluginsError => 'Kontrollera anslutningen.';
 
   @override
-  String get pluginsConnect => 'Connect';
+  String get pluginsConnect => 'Anslut';
 
   @override
-  String get pluginsWait => 'Finish in your browser, then return to Cortex.';
+  String get pluginsWait => 'Slutför i webbläsaren och återgå till Cortex.';
 
   @override
-  String get pluginsFailed => 'Couldn’t verify the connection. Try again.';
+  String get pluginsFailed => 'Kunde inte verifiera. Försök igen.';
 
   @override
-  String get pluginsTimeout => 'Connection timed out.';
+  String get pluginsTimeout => 'Tiden gick ut.';
 
   @override
-  String get pluginsConnected => 'Connected';
+  String get pluginsConnected => 'Ansluten';
 
   @override
-  String get pluginsPermission => 'Access in chat';
+  String get pluginsPermission => 'Åtkomst i chatten';
 
   @override
-  String get pluginsAsk => 'Ask every time';
+  String get pluginsAsk => 'Fråga alltid';
 
   @override
-  String get pluginsAllow => 'Allow without asking';
+  String get pluginsAllow => 'Tillåt utan att fråga';
 
   @override
-  String get pluginsRead => 'Read only';
+  String get pluginsRead => 'Endast läsning';
 
   @override
-  String get pluginsOff => 'Off';
+  String get pluginsOff => 'Av';
 
   @override
-  String get pluginsDisconnect => 'Disconnect';
+  String get pluginsDisconnect => 'Koppla från';
 
   @override
-  String get pluginsDisconnectHint =>
-      'Cortex will lose access to this account.';
+  String get pluginsDisconnectHint => 'Cortex förlorar åtkomst till kontot.';
 
   @override
-  String get pluginsActions => 'Available actions';
+  String get pluginsActions => 'Tillgängliga åtgärder';
 
   @override
-  String get pluginsReview => 'Review action';
+  String get pluginsReview => 'Granska åtgärd';
 
   @override
-  String get pluginsRun => 'Run once';
+  String get pluginsRun => 'Kör en gång';
 
   @override
   String get pluginsNotice =>
-      'This action will use your connected account. Its result will be shared with the chat model.';
+      'Ditt anslutna konto används och resultatet delas med modellen.';
 
   @override
-  String get pluginsUse => 'Use in chat';
+  String get pluginsUse => 'Använd i chatten';
 
   @override
   String get pluginsAccess =>
-      'Connect via Composio. When you use this plugin, action details and results are shared with the chat model.';
+      'Anslut via Composio. Åtgärdsdetaljer och resultat delas med modellen.';
 
   @override
-  String get markupTool => 'Draw';
+  String get markupTool => 'Rita';
 
   @override
-  String get resizeTool => 'Resize';
+  String get resizeTool => 'Ändra storlek';
 
   @override
-  String get removeTool => 'Remove';
+  String get removeTool => 'Ta bort';
 
   @override
-  String get autoMemory => 'Save memories automatically';
+  String get autoMemory => 'Automatiskt minne';
 
   @override
-  String get pastMemory => 'Reference memories from past chats';
+  String get pastMemory => 'Använd minnen från tidigare chattar';
 
   @override
-  String get importMemory => 'Import memories';
+  String get importMemory => 'Importera minnen';
 
   @override
-  String get exportMemory => 'Export memories';
+  String get exportMemory => 'Exportera minnen';
 
   @override
-  String get pasteMemory =>
-      'Paste one fact per line or choose a memory file (TXT, JSON)';
+  String get pasteMemory => 'En uppgift per rad eller TXT- eller JSON-fil';
 
   @override
-  String get jobLabel => 'Occupation';
+  String get jobLabel => 'Yrke';
 
   @override
-  String get interestLabel => 'Interests';
+  String get interestLabel => 'Intressen';
 
   @override
-  String get goalLabel => 'Goals';
+  String get goalLabel => 'Mål';
 
   @override
-  String get noticePrefs => 'Notifications';
+  String get noticePrefs => 'Aviseringar';
 
   @override
-  String get quietTime => 'Quiet hours';
+  String get quietTime => 'Tysta timmar';
 
   @override
-  String get loginMethods => 'Sign-in methods';
+  String get loginMethods => 'Inloggningsmetoder';
 
   @override
-  String get createdOn => 'Account created';
+  String get createdOn => 'Konto skapat';
 
   @override
-  String get switchUser => 'Switch account';
+  String get switchUser => 'Byt konto';
 
   @override
-  String get verifyAgain => 'Please sign in again to continue.';
+  String get verifyAgain => 'Logga in igen.';
 
   @override
-  String get mailNotice => 'Email notifications';
+  String get mailNotice => 'E-postaviseringar';
 
   @override
-  String get memoryManual => 'Added manually';
+  String get memoryManual => 'Manuellt';
 
   @override
-  String get memoryImportSource => 'Imported';
+  String get memoryImportSource => 'Importerat';
 
   @override
-  String get memoryChatSource => 'From chat';
+  String get memoryChatSource => 'Från chatt';
 
   @override
-  String get pickFile => 'Choose file';
+  String get pickFile => 'Välj fil';
 
   @override
-  String get customColor => 'Custom color';
+  String get customColor => 'Egen färg';
 
   @override
-  String get photoSource => 'Profile photo';
+  String get photoSource => 'Profilbild';
 
   @override
-  String get memoryAccepted => 'Added / skipped';
+  String get memoryAccepted => 'Tillagda / överhoppade';
 
   @override
-  String get quietHint => 'Reminders during quiet hours are muted.';
+  String get quietHint => 'Påminnelser tystas under dessa timmar.';
 }

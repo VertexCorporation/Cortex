@@ -2603,162 +2603,158 @@ class AppLocalizationsKo extends AppLocalizations {
   String get examReminderNotification => '위로 따르는 시간';
 
   @override
-  String get pluginsTitle => 'Plugins';
+  String get pluginsTitle => '플러그인';
 
   @override
-  String get pluginsInstalled => 'Installed';
+  String get pluginsInstalled => '설치됨';
 
   @override
-  String get pluginsPopular => 'Popular';
+  String get pluginsPopular => '인기';
 
   @override
-  String get pluginsAll => 'All';
+  String get pluginsAll => '전체';
 
   @override
-  String get pluginsSearch => 'Search plugins';
+  String get pluginsSearch => '플러그인 검색';
 
   @override
-  String get pluginsMore => 'Show more';
+  String get pluginsMore => '더 보기';
 
   @override
-  String get pluginsEmpty => 'No plugins found';
+  String get pluginsEmpty => '플러그인 없음';
 
   @override
-  String get pluginsError => 'Couldn’t refresh plugins. Check your connection.';
+  String get pluginsError => '연결을 확인하세요.';
 
   @override
-  String get pluginsConnect => 'Connect';
+  String get pluginsConnect => '연결';
 
   @override
-  String get pluginsWait => 'Finish in your browser, then return to Cortex.';
+  String get pluginsWait => '브라우저에서 완료하고 Cortex로 돌아오세요.';
 
   @override
-  String get pluginsFailed => 'Couldn’t verify the connection. Try again.';
+  String get pluginsFailed => '확인 실패. 다시 시도하세요.';
 
   @override
-  String get pluginsTimeout => 'Connection timed out.';
+  String get pluginsTimeout => '시간 초과';
 
   @override
-  String get pluginsConnected => 'Connected';
+  String get pluginsConnected => '연결됨';
 
   @override
-  String get pluginsPermission => 'Access in chat';
+  String get pluginsPermission => '채팅 접근 권한';
 
   @override
-  String get pluginsAsk => 'Ask every time';
+  String get pluginsAsk => '항상 묻기';
 
   @override
-  String get pluginsAllow => 'Allow without asking';
+  String get pluginsAllow => '묻지 않고 허용';
 
   @override
-  String get pluginsRead => 'Read only';
+  String get pluginsRead => '읽기 전용';
 
   @override
-  String get pluginsOff => 'Off';
+  String get pluginsOff => '끄기';
 
   @override
-  String get pluginsDisconnect => 'Disconnect';
+  String get pluginsDisconnect => '연결 해제';
 
   @override
-  String get pluginsDisconnectHint =>
-      'Cortex will lose access to this account.';
+  String get pluginsDisconnectHint => 'Cortex가 이 계정에 접근할 수 없게 됩니다.';
 
   @override
-  String get pluginsActions => 'Available actions';
+  String get pluginsActions => '사용 가능한 작업';
 
   @override
-  String get pluginsReview => 'Review action';
+  String get pluginsReview => '작업 검토';
 
   @override
-  String get pluginsRun => 'Run once';
+  String get pluginsRun => '한 번 실행';
 
   @override
-  String get pluginsNotice =>
-      'This action will use your connected account. Its result will be shared with the chat model.';
+  String get pluginsNotice => '연결한 계정을 사용하고 결과를 모델과 공유합니다.';
 
   @override
-  String get pluginsUse => 'Use in chat';
+  String get pluginsUse => '채팅에서 사용';
 
   @override
-  String get pluginsAccess =>
-      'Connect via Composio. When you use this plugin, action details and results are shared with the chat model.';
+  String get pluginsAccess => 'Composio로 연결합니다. 작업 세부 정보와 결과를 모델과 공유합니다.';
 
   @override
-  String get markupTool => 'Draw';
+  String get markupTool => '그리기';
 
   @override
-  String get resizeTool => 'Resize';
+  String get resizeTool => '크기 조정';
 
   @override
-  String get removeTool => 'Remove';
+  String get removeTool => '제거';
 
   @override
-  String get autoMemory => 'Save memories automatically';
+  String get autoMemory => '자동 메모리 저장';
 
   @override
-  String get pastMemory => 'Reference memories from past chats';
+  String get pastMemory => '이전 채팅의 메모리 참조';
 
   @override
-  String get importMemory => 'Import memories';
+  String get importMemory => '메모리 가져오기';
 
   @override
-  String get exportMemory => 'Export memories';
+  String get exportMemory => '메모리 내보내기';
 
   @override
-  String get pasteMemory =>
-      'Paste one fact per line or choose a memory file (TXT, JSON)';
+  String get pasteMemory => '한 줄에 한 항목을 입력하거나 TXT, JSON 파일 선택';
 
   @override
-  String get jobLabel => 'Occupation';
+  String get jobLabel => '직업';
 
   @override
-  String get interestLabel => 'Interests';
+  String get interestLabel => '관심사';
 
   @override
-  String get goalLabel => 'Goals';
+  String get goalLabel => '목표';
 
   @override
-  String get noticePrefs => 'Notifications';
+  String get noticePrefs => '알림';
 
   @override
-  String get quietTime => 'Quiet hours';
+  String get quietTime => '방해 금지 시간';
 
   @override
-  String get loginMethods => 'Sign-in methods';
+  String get loginMethods => '로그인 방법';
 
   @override
-  String get createdOn => 'Account created';
+  String get createdOn => '계정 생성일';
 
   @override
-  String get switchUser => 'Switch account';
+  String get switchUser => '계정 전환';
 
   @override
-  String get verifyAgain => 'Please sign in again to continue.';
+  String get verifyAgain => '다시 로그인하세요.';
 
   @override
-  String get mailNotice => 'Email notifications';
+  String get mailNotice => '이메일 알림';
 
   @override
-  String get memoryManual => 'Added manually';
+  String get memoryManual => '직접 추가';
 
   @override
-  String get memoryImportSource => 'Imported';
+  String get memoryImportSource => '가져옴';
 
   @override
-  String get memoryChatSource => 'From chat';
+  String get memoryChatSource => '채팅에서';
 
   @override
-  String get pickFile => 'Choose file';
+  String get pickFile => '파일 선택';
 
   @override
-  String get customColor => 'Custom color';
+  String get customColor => '사용자 지정 색상';
 
   @override
-  String get photoSource => 'Profile photo';
+  String get photoSource => '프로필 사진';
 
   @override
-  String get memoryAccepted => 'Added / skipped';
+  String get memoryAccepted => '추가 / 건너뜀';
 
   @override
-  String get quietHint => 'Reminders during quiet hours are muted.';
+  String get quietHint => '이 시간에는 알림이 울리지 않습니다.';
 }

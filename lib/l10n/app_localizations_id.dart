@@ -2681,162 +2681,161 @@ class AppLocalizationsId extends AppLocalizations {
   String get examReminderNotification => 'Waktu untuk menindaklanjuti';
 
   @override
-  String get pluginsTitle => 'Plugins';
+  String get pluginsTitle => 'Plugin';
 
   @override
-  String get pluginsInstalled => 'Installed';
+  String get pluginsInstalled => 'Terpasang';
 
   @override
-  String get pluginsPopular => 'Popular';
+  String get pluginsPopular => 'Populer';
 
   @override
-  String get pluginsAll => 'All';
+  String get pluginsAll => 'Semua';
 
   @override
-  String get pluginsSearch => 'Search plugins';
+  String get pluginsSearch => 'Cari plugin';
 
   @override
-  String get pluginsMore => 'Show more';
+  String get pluginsMore => 'Lihat lagi';
 
   @override
-  String get pluginsEmpty => 'No plugins found';
+  String get pluginsEmpty => 'Plugin tidak ditemukan';
 
   @override
-  String get pluginsError => 'Couldn’t refresh plugins. Check your connection.';
+  String get pluginsError => 'Periksa koneksi.';
 
   @override
-  String get pluginsConnect => 'Connect';
+  String get pluginsConnect => 'Hubungkan';
 
   @override
-  String get pluginsWait => 'Finish in your browser, then return to Cortex.';
+  String get pluginsWait => 'Selesaikan di peramban lalu kembali ke Cortex.';
 
   @override
-  String get pluginsFailed => 'Couldn’t verify the connection. Try again.';
+  String get pluginsFailed => 'Gagal memverifikasi. Coba lagi.';
 
   @override
-  String get pluginsTimeout => 'Connection timed out.';
+  String get pluginsTimeout => 'Waktu habis.';
 
   @override
-  String get pluginsConnected => 'Connected';
+  String get pluginsConnected => 'Terhubung';
 
   @override
-  String get pluginsPermission => 'Access in chat';
+  String get pluginsPermission => 'Akses di obrolan';
 
   @override
-  String get pluginsAsk => 'Ask every time';
+  String get pluginsAsk => 'Selalu tanya';
 
   @override
-  String get pluginsAllow => 'Allow without asking';
+  String get pluginsAllow => 'Izinkan tanpa bertanya';
 
   @override
-  String get pluginsRead => 'Read only';
+  String get pluginsRead => 'Hanya baca';
 
   @override
-  String get pluginsOff => 'Off';
+  String get pluginsOff => 'Nonaktif';
 
   @override
-  String get pluginsDisconnect => 'Disconnect';
+  String get pluginsDisconnect => 'Putuskan';
 
   @override
   String get pluginsDisconnectHint =>
-      'Cortex will lose access to this account.';
+      'Cortex akan kehilangan akses ke akun ini.';
 
   @override
-  String get pluginsActions => 'Available actions';
+  String get pluginsActions => 'Tindakan tersedia';
 
   @override
-  String get pluginsReview => 'Review action';
+  String get pluginsReview => 'Tinjau tindakan';
 
   @override
-  String get pluginsRun => 'Run once';
+  String get pluginsRun => 'Jalankan sekali';
 
   @override
   String get pluginsNotice =>
-      'This action will use your connected account. Its result will be shared with the chat model.';
+      'Akun terhubung akan digunakan dan hasilnya dibagikan ke model.';
 
   @override
-  String get pluginsUse => 'Use in chat';
+  String get pluginsUse => 'Pakai di obrolan';
 
   @override
   String get pluginsAccess =>
-      'Connect via Composio. When you use this plugin, action details and results are shared with the chat model.';
+      'Hubungkan melalui Composio. Detail dan hasil tindakan dibagikan ke model.';
 
   @override
-  String get markupTool => 'Draw';
+  String get markupTool => 'Gambar';
 
   @override
-  String get resizeTool => 'Resize';
+  String get resizeTool => 'Ubah ukuran';
 
   @override
-  String get removeTool => 'Remove';
+  String get removeTool => 'Hapus';
 
   @override
-  String get autoMemory => 'Save memories automatically';
+  String get autoMemory => 'Memori otomatis';
 
   @override
-  String get pastMemory => 'Reference memories from past chats';
+  String get pastMemory => 'Gunakan memori obrolan sebelumnya';
 
   @override
-  String get importMemory => 'Import memories';
+  String get importMemory => 'Impor memori';
 
   @override
-  String get exportMemory => 'Export memories';
+  String get exportMemory => 'Ekspor memori';
 
   @override
-  String get pasteMemory =>
-      'Paste one fact per line or choose a memory file (TXT, JSON)';
+  String get pasteMemory => 'Satu fakta per baris atau berkas TXT, JSON';
 
   @override
-  String get jobLabel => 'Occupation';
+  String get jobLabel => 'Pekerjaan';
 
   @override
-  String get interestLabel => 'Interests';
+  String get interestLabel => 'Minat';
 
   @override
-  String get goalLabel => 'Goals';
+  String get goalLabel => 'Tujuan';
 
   @override
-  String get noticePrefs => 'Notifications';
+  String get noticePrefs => 'Notifikasi';
 
   @override
-  String get quietTime => 'Quiet hours';
+  String get quietTime => 'Jam senyap';
 
   @override
-  String get loginMethods => 'Sign-in methods';
+  String get loginMethods => 'Metode masuk';
 
   @override
-  String get createdOn => 'Account created';
+  String get createdOn => 'Akun dibuat';
 
   @override
-  String get switchUser => 'Switch account';
+  String get switchUser => 'Ganti akun';
 
   @override
-  String get verifyAgain => 'Please sign in again to continue.';
+  String get verifyAgain => 'Masuk kembali.';
 
   @override
-  String get mailNotice => 'Email notifications';
+  String get mailNotice => 'Notifikasi email';
 
   @override
-  String get memoryManual => 'Added manually';
+  String get memoryManual => 'Manual';
 
   @override
-  String get memoryImportSource => 'Imported';
+  String get memoryImportSource => 'Diimpor';
 
   @override
-  String get memoryChatSource => 'From chat';
+  String get memoryChatSource => 'Dari obrolan';
 
   @override
-  String get pickFile => 'Choose file';
+  String get pickFile => 'Pilih berkas';
 
   @override
-  String get customColor => 'Custom color';
+  String get customColor => 'Warna khusus';
 
   @override
-  String get photoSource => 'Profile photo';
+  String get photoSource => 'Foto profil';
 
   @override
-  String get memoryAccepted => 'Added / skipped';
+  String get memoryAccepted => 'Ditambahkan / dilewati';
 
   @override
-  String get quietHint => 'Reminders during quiet hours are muted.';
+  String get quietHint => 'Pengingat dibisukan selama jam senyap.';
 }

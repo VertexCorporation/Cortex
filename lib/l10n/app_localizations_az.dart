@@ -2674,162 +2674,160 @@ class AppLocalizationsAz extends AppLocalizations {
   String get examReminderNotification => 'Vaxt';
 
   @override
-  String get pluginsTitle => 'Plugins';
+  String get pluginsTitle => 'Əlavələr';
 
   @override
-  String get pluginsInstalled => 'Installed';
+  String get pluginsInstalled => 'Quraşdırılıb';
 
   @override
-  String get pluginsPopular => 'Popular';
+  String get pluginsPopular => 'Populyar';
 
   @override
-  String get pluginsAll => 'All';
+  String get pluginsAll => 'Hamısı';
 
   @override
-  String get pluginsSearch => 'Search plugins';
+  String get pluginsSearch => 'Əlavə axtar';
 
   @override
-  String get pluginsMore => 'Show more';
+  String get pluginsMore => 'Daha çox';
 
   @override
-  String get pluginsEmpty => 'No plugins found';
+  String get pluginsEmpty => 'Əlavə tapılmadı';
 
   @override
-  String get pluginsError => 'Couldn’t refresh plugins. Check your connection.';
+  String get pluginsError => 'Bağlantını yoxla.';
 
   @override
-  String get pluginsConnect => 'Connect';
+  String get pluginsConnect => 'Qoş';
 
   @override
-  String get pluginsWait => 'Finish in your browser, then return to Cortex.';
+  String get pluginsWait => 'Brauzerdə tamamla və Cortex-ə qayıt.';
 
   @override
-  String get pluginsFailed => 'Couldn’t verify the connection. Try again.';
+  String get pluginsFailed => 'Yoxlama alınmadı. Yenidən cəhd et.';
 
   @override
-  String get pluginsTimeout => 'Connection timed out.';
+  String get pluginsTimeout => 'Vaxt bitdi.';
 
   @override
-  String get pluginsConnected => 'Connected';
+  String get pluginsConnected => 'Qoşuldu';
 
   @override
-  String get pluginsPermission => 'Access in chat';
+  String get pluginsPermission => 'Söhbətdə giriş';
 
   @override
-  String get pluginsAsk => 'Ask every time';
+  String get pluginsAsk => 'Hər dəfə soruş';
 
   @override
-  String get pluginsAllow => 'Allow without asking';
+  String get pluginsAllow => 'Soruşmadan icazə ver';
 
   @override
-  String get pluginsRead => 'Read only';
+  String get pluginsRead => 'Yalnız oxu';
 
   @override
-  String get pluginsOff => 'Off';
+  String get pluginsOff => 'Bağlı';
 
   @override
-  String get pluginsDisconnect => 'Disconnect';
+  String get pluginsDisconnect => 'Əlaqəni kəs';
 
   @override
-  String get pluginsDisconnectHint =>
-      'Cortex will lose access to this account.';
+  String get pluginsDisconnectHint => 'Cortex bu hesaba girişi itirəcək.';
 
   @override
-  String get pluginsActions => 'Available actions';
+  String get pluginsActions => 'Mövcud əməliyyatlar';
 
   @override
-  String get pluginsReview => 'Review action';
+  String get pluginsReview => 'Əməliyyatı yoxla';
 
   @override
-  String get pluginsRun => 'Run once';
+  String get pluginsRun => 'Bir dəfə icra et';
 
   @override
   String get pluginsNotice =>
-      'This action will use your connected account. Its result will be shared with the chat model.';
+      'Qoşulmuş hesabın istifadə ediləcək və nəticə modellə paylaşılacaq.';
 
   @override
-  String get pluginsUse => 'Use in chat';
+  String get pluginsUse => 'Söhbətdə istifadə et';
 
   @override
   String get pluginsAccess =>
-      'Connect via Composio. When you use this plugin, action details and results are shared with the chat model.';
+      'Composio ilə qoşul. Əməliyyatın təfərrüatları və nəticələri modellə paylaşılır.';
 
   @override
-  String get markupTool => 'Draw';
+  String get markupTool => 'Çək';
 
   @override
-  String get resizeTool => 'Resize';
+  String get resizeTool => 'Ölçü';
 
   @override
-  String get removeTool => 'Remove';
+  String get removeTool => 'Sil';
 
   @override
-  String get autoMemory => 'Save memories automatically';
+  String get autoMemory => 'Avtomatik yaddaş';
 
   @override
-  String get pastMemory => 'Reference memories from past chats';
+  String get pastMemory => 'Əvvəlki söhbətlərin yaddaşından istifadə et';
 
   @override
-  String get importMemory => 'Import memories';
+  String get importMemory => 'Yaddaşı idxal et';
 
   @override
-  String get exportMemory => 'Export memories';
+  String get exportMemory => 'Yaddaşı ixrac et';
 
   @override
-  String get pasteMemory =>
-      'Paste one fact per line or choose a memory file (TXT, JSON)';
+  String get pasteMemory => 'Hər sətirdə bir fakt və ya TXT, JSON faylı';
 
   @override
-  String get jobLabel => 'Occupation';
+  String get jobLabel => 'Peşə';
 
   @override
-  String get interestLabel => 'Interests';
+  String get interestLabel => 'Maraqlar';
 
   @override
-  String get goalLabel => 'Goals';
+  String get goalLabel => 'Hədəflər';
 
   @override
-  String get noticePrefs => 'Notifications';
+  String get noticePrefs => 'Bildirişlər';
 
   @override
-  String get quietTime => 'Quiet hours';
+  String get quietTime => 'Səssiz saatlar';
 
   @override
-  String get loginMethods => 'Sign-in methods';
+  String get loginMethods => 'Giriş üsulları';
 
   @override
-  String get createdOn => 'Account created';
+  String get createdOn => 'Hesab yaradılıb';
 
   @override
-  String get switchUser => 'Switch account';
+  String get switchUser => 'Hesabı dəyiş';
 
   @override
-  String get verifyAgain => 'Please sign in again to continue.';
+  String get verifyAgain => 'Yenidən daxil ol.';
 
   @override
-  String get mailNotice => 'Email notifications';
+  String get mailNotice => 'E-poçt bildirişləri';
 
   @override
-  String get memoryManual => 'Added manually';
+  String get memoryManual => 'Əl ilə';
 
   @override
-  String get memoryImportSource => 'Imported';
+  String get memoryImportSource => 'İdxal edilib';
 
   @override
-  String get memoryChatSource => 'From chat';
+  String get memoryChatSource => 'Söhbətdən';
 
   @override
-  String get pickFile => 'Choose file';
+  String get pickFile => 'Fayl seç';
 
   @override
-  String get customColor => 'Custom color';
+  String get customColor => 'Xüsusi rəng';
 
   @override
-  String get photoSource => 'Profile photo';
+  String get photoSource => 'Profil şəkli';
 
   @override
-  String get memoryAccepted => 'Added / skipped';
+  String get memoryAccepted => 'Əlavə edildi / ötürüldü';
 
   @override
-  String get quietHint => 'Reminders during quiet hours are muted.';
+  String get quietHint => 'Bu saatlarda xatırlatmalar səssizdir.';
 }

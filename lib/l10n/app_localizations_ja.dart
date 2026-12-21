@@ -2598,162 +2598,158 @@ class AppLocalizationsJa extends AppLocalizations {
   String get examReminderNotification => 'フォローアップする時間';
 
   @override
-  String get pluginsTitle => 'Plugins';
+  String get pluginsTitle => 'プラグイン';
 
   @override
-  String get pluginsInstalled => 'Installed';
+  String get pluginsInstalled => 'インストール済み';
 
   @override
-  String get pluginsPopular => 'Popular';
+  String get pluginsPopular => '人気';
 
   @override
-  String get pluginsAll => 'All';
+  String get pluginsAll => 'すべて';
 
   @override
-  String get pluginsSearch => 'Search plugins';
+  String get pluginsSearch => 'プラグインを検索';
 
   @override
-  String get pluginsMore => 'Show more';
+  String get pluginsMore => 'さらに表示';
 
   @override
-  String get pluginsEmpty => 'No plugins found';
+  String get pluginsEmpty => '見つかりません';
 
   @override
-  String get pluginsError => 'Couldn’t refresh plugins. Check your connection.';
+  String get pluginsError => '接続を確認してください。';
 
   @override
-  String get pluginsConnect => 'Connect';
+  String get pluginsConnect => '接続';
 
   @override
-  String get pluginsWait => 'Finish in your browser, then return to Cortex.';
+  String get pluginsWait => 'ブラウザで完了し、Cortex に戻ってください。';
 
   @override
-  String get pluginsFailed => 'Couldn’t verify the connection. Try again.';
+  String get pluginsFailed => '確認できません。再試行してください。';
 
   @override
-  String get pluginsTimeout => 'Connection timed out.';
+  String get pluginsTimeout => 'タイムアウトしました。';
 
   @override
-  String get pluginsConnected => 'Connected';
+  String get pluginsConnected => '接続済み';
 
   @override
-  String get pluginsPermission => 'Access in chat';
+  String get pluginsPermission => 'チャットでのアクセス';
 
   @override
-  String get pluginsAsk => 'Ask every time';
+  String get pluginsAsk => '毎回確認';
 
   @override
-  String get pluginsAllow => 'Allow without asking';
+  String get pluginsAllow => '確認なしで許可';
 
   @override
-  String get pluginsRead => 'Read only';
+  String get pluginsRead => '読み取り専用';
 
   @override
-  String get pluginsOff => 'Off';
+  String get pluginsOff => 'オフ';
 
   @override
-  String get pluginsDisconnect => 'Disconnect';
+  String get pluginsDisconnect => '接続解除';
 
   @override
-  String get pluginsDisconnectHint =>
-      'Cortex will lose access to this account.';
+  String get pluginsDisconnectHint => 'Cortex はこのアカウントにアクセスできなくなります。';
 
   @override
-  String get pluginsActions => 'Available actions';
+  String get pluginsActions => '利用可能な操作';
 
   @override
-  String get pluginsReview => 'Review action';
+  String get pluginsReview => '操作を確認';
 
   @override
-  String get pluginsRun => 'Run once';
+  String get pluginsRun => '一度だけ実行';
 
   @override
-  String get pluginsNotice =>
-      'This action will use your connected account. Its result will be shared with the chat model.';
+  String get pluginsNotice => '接続済みのアカウントを使用し、結果をモデルと共有します。';
 
   @override
-  String get pluginsUse => 'Use in chat';
+  String get pluginsUse => 'チャットで使用';
 
   @override
-  String get pluginsAccess =>
-      'Connect via Composio. When you use this plugin, action details and results are shared with the chat model.';
+  String get pluginsAccess => 'Composio で接続します。操作の詳細と結果をモデルと共有します。';
 
   @override
-  String get markupTool => 'Draw';
+  String get markupTool => '描画';
 
   @override
-  String get resizeTool => 'Resize';
+  String get resizeTool => 'サイズ変更';
 
   @override
-  String get removeTool => 'Remove';
+  String get removeTool => '削除';
 
   @override
-  String get autoMemory => 'Save memories automatically';
+  String get autoMemory => 'メモリを自動保存';
 
   @override
-  String get pastMemory => 'Reference memories from past chats';
+  String get pastMemory => '過去のチャットのメモリを参照';
 
   @override
-  String get importMemory => 'Import memories';
+  String get importMemory => 'メモリを読み込む';
 
   @override
-  String get exportMemory => 'Export memories';
+  String get exportMemory => 'メモリを書き出す';
 
   @override
-  String get pasteMemory =>
-      'Paste one fact per line or choose a memory file (TXT, JSON)';
+  String get pasteMemory => '1行に1件貼り付けるか TXT、JSON ファイルを選択';
 
   @override
-  String get jobLabel => 'Occupation';
+  String get jobLabel => '職業';
 
   @override
-  String get interestLabel => 'Interests';
+  String get interestLabel => '興味';
 
   @override
-  String get goalLabel => 'Goals';
+  String get goalLabel => '目標';
 
   @override
-  String get noticePrefs => 'Notifications';
+  String get noticePrefs => '通知';
 
   @override
-  String get quietTime => 'Quiet hours';
+  String get quietTime => '通知オフの時間帯';
 
   @override
-  String get loginMethods => 'Sign-in methods';
+  String get loginMethods => 'ログイン方法';
 
   @override
-  String get createdOn => 'Account created';
+  String get createdOn => 'アカウント作成日';
 
   @override
-  String get switchUser => 'Switch account';
+  String get switchUser => 'アカウントを切り替える';
 
   @override
-  String get verifyAgain => 'Please sign in again to continue.';
+  String get verifyAgain => '再度ログインしてください。';
 
   @override
-  String get mailNotice => 'Email notifications';
+  String get mailNotice => 'メール通知';
 
   @override
-  String get memoryManual => 'Added manually';
+  String get memoryManual => '手動追加';
 
   @override
-  String get memoryImportSource => 'Imported';
+  String get memoryImportSource => '読み込み済み';
 
   @override
-  String get memoryChatSource => 'From chat';
+  String get memoryChatSource => 'チャットから';
 
   @override
-  String get pickFile => 'Choose file';
+  String get pickFile => 'ファイルを選択';
 
   @override
-  String get customColor => 'Custom color';
+  String get customColor => 'カスタムカラー';
 
   @override
-  String get photoSource => 'Profile photo';
+  String get photoSource => 'プロフィール写真';
 
   @override
-  String get memoryAccepted => 'Added / skipped';
+  String get memoryAccepted => '追加 / スキップ';
 
   @override
-  String get quietHint => 'Reminders during quiet hours are muted.';
+  String get quietHint => 'この時間帯のリマインダーはオフになります。';
 }
