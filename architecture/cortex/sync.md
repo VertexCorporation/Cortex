@@ -6,7 +6,7 @@ Opt-in hybrid storage: SQLite on the device stays the source of truth for the UI
 
 | File | Responsibility |
 |---|---|
-| `schema.dart` | `SyncSchema` — v14 tables, change-capture triggers, `message_meta` ordering, v13→v14 migration statements |
+| `schema.dart` | `SyncSchema` — sync tables, change-capture triggers, `message_meta` ordering, sync part of the v15 migration |
 | `codec.dart` | `SyncCodec`, `SyncMediaRef` — row ⇄ document mapping, canonical payload hash (pure Dart) |
 | `engine.dart` | `SyncEngine` — push (outbox), delta pull, conflict rules, deferral of the open chat, media upload/download, scoped deletes |
 | `remote.dart` | `SyncRemote` interface, `FirestoreSyncRemote` (Firestore + Storage + `syncDeleteCloudData` callable) |
@@ -21,7 +21,10 @@ UI: `settings/sections/data_sync.dart` (entry row), `settings/data_sync/screen.d
 ## Local database
 
 - **Per-account files.** `DbHelper.bindAccount(uid)` switches to `chat_<uid>.sqlite`; the legacy shared `chat.sqlite` is adopted once by the first account that opens the app (existing users keep their history). Web keeps the shared file (IndexedDB cannot be renamed).
-- **v14 tables:** `sync_control` (capture on/off + `applying` flag), `sync_outbox` (coalesced durable queue, PK kind+id), `sync_state` (last hash/bytes/tombstone agreed with the server), `sync_inbox` (remote changes parked for the open chat), `media_blobs`, `remote_media`, `message_meta` (uuid → `createdAt`).
+- **Schema version 15.** Two different schemas were built as version 14: one added `conversations.ownerUid` with `idx_conversations_owner` and `idx_messages_ts`, the other the sync tables and `createdAt`/`updatedAt`. v15 contains both. `DbHelper._migrateTo15` therefore never trusts the number 14: it checks columns with `PRAGMA table_info` and adds only what is missing. `_onCreate` must produce the same schema (`test/chat_db_schema_v15_test.dart` compares them). The next schema change needs version 16; never change what an existing version means.
+- **Back-fill** of `createdAt`, message uuids and `message_meta` runs only when the sync tables are new. In a database that already syncs, it would queue every chat for upload again.
+- **`ownerUid`** is written by `saveConversation` and read by past-chat recall, Space and memory origins. The migration leaves missing owners NULL: `chat.sqlite` was shared by all accounts on the device, so adopting the file does not prove who wrote a chat. Those chats stay in the inbox and search, but are left out of recall, a signed-in user's Space and memory origins. It is local only and not part of the sync payload.
+- **Sync tables:** `sync_control` (capture on/off + `applying` flag), `sync_outbox` (coalesced durable queue, PK kind+id), `sync_state` (last hash/bytes/tombstone agreed with the server), `sync_inbox` (remote changes parked for the open chat), `media_blobs`, `remote_media`, `message_meta` (uuid → `createdAt`).
 - **Change capture by triggers** on `conversations`/`messages`, active only when `sync_control.enabled = 1 AND applying = 0`. No write path in `ChatStorageService` had to change, and the engine never echoes its own remote writes.
 - **Ordering.** `message_meta.createdAt` survives `saveCurrentMessages`' delete + re-insert and is monotonic within a chat per device. After applying remote messages the chat is renumbered by `(createdAt, uuid)`.
 
