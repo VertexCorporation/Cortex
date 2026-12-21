@@ -5706,6 +5706,30 @@ abstract class AppLocalizations {
   /// **'Delete all'**
   String get dataSyncDeleteAllDownloads;
 
+  /// No description provided for @dataSyncUnusedFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Unused files'**
+  String get dataSyncUnusedFiles;
+
+  /// No description provided for @dataSyncDeleteFileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete from this device?'**
+  String get dataSyncDeleteFileTitle;
+
+  /// No description provided for @dataSyncDeleteModelBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can download it again later. Your chats are kept.'**
+  String get dataSyncDeleteModelBody;
+
+  /// No description provided for @dataSyncDeleteDocumentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This document can\'t be recovered. Your chats are kept.'**
+  String get dataSyncDeleteDocumentBody;
+
   /// No description provided for @dataSyncSectionData.
   ///
   /// In en, this message translates to:

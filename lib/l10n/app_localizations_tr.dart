@@ -3119,6 +3119,20 @@ class AppLocalizationsTr extends AppLocalizations {
   String get dataSyncDeleteAllDownloads => 'Tümünü sil';
 
   @override
+  String get dataSyncUnusedFiles => 'Kullanılmayan dosyalar';
+
+  @override
+  String get dataSyncDeleteFileTitle => 'Bu cihazdan silinsin mi?';
+
+  @override
+  String get dataSyncDeleteModelBody =>
+      'Daha sonra yeniden indirebilirsin. Sohbetlerin silinmez.';
+
+  @override
+  String get dataSyncDeleteDocumentBody =>
+      'Bu belge geri getirilemez. Sohbetlerin silinmez.';
+
+  @override
   String get dataSyncSectionData => 'Verilerin';
 
   @override
