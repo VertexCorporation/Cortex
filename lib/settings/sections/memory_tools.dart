@@ -1,10 +1,7 @@
-import 'memory_archive.dart';
-
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:file_picker/file_picker.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -89,7 +86,7 @@ class MemoryTools extends StatelessWidget {
           l.importMemory,
           (_) => _Import(memory),
         ),
-        icon: Icons.file_open_outlined,
+        icon: Icons.content_paste_rounded,
       ),
       if (memory.memoryList.isNotEmpty) ...[
         SettingRow(l.exportMemory, () async {
@@ -138,168 +135,234 @@ class _Import extends StatefulWidget {
 
 class _ImportState extends State<_Import> {
   final input = TextEditingController();
-  final picked = <String>{};
   late final int ticket;
-  List<String>? entries;
-  String? message;
-  String? platform;
-  int total = 0;
-  bool busy = false;
   @override
   void initState() {
     super.initState();
     ticket = widget.memory.generation;
   }
 
+  bool busy = false, copied = false;
+  String? message;
+  List<String> rows = [];
+  int skipped = 0;
   @override
   void dispose() {
     input.dispose();
     super.dispose();
   }
 
+  void updateRows(String raw) => setState(() {
+    final tr = Localizations.localeOf(context).languageCode == 'tr';
+    message = null;
+    try {
+      inspect(raw);
+    } on FormatException {
+      rows = [];
+      skipped = 0;
+      message = raw.length > 12000
+          ? (tr
+                ? 'Lütfen metni 12.000 karakterin altına indir.'
+                : 'Shorten the text to 12,000 characters.')
+          : tr
+          ? 'Her satıra bir bilgi yapıştır.'
+          : 'Paste one fact per line.';
+    }
+  });
+
+  void inspect(String raw) {
+    if (raw.length > 12000) throw const FormatException();
+    final existing = widget.memory.memoryList.toSet();
+    final unique = <String>{};
+    var count = 0;
+    final bullet = RegExp(r'^\s*(?:[-*•]|\d+[.)])\s+');
+    for (final s
+        in const LineSplitter()
+            .convert(raw)
+            .where((s) => !s.trimLeft().startsWith('```'))
+            .map((line) => line.replaceFirst(bullet, ''))
+            .map((e) => e.trim())
+            .where((e) => e.isNotEmpty)) {
+      count++;
+      if (!existing.contains(s) &&
+          s.length <= UserMemoryProvider.memoryCharLimit &&
+          PromptFirewall.inspect(s).action == FirewallAction.allow) {
+        unique.add(s);
+      }
+    }
+    rows = unique.toList();
+    skipped = count - rows.length;
+  }
+
+  Future<void> save() async {
+    final m = widget.memory;
+    final l = AppLocalizations.of(context)!;
+    if (ticket != m.generation || !m.ready) {
+      setState(() => message = l.requestFailed);
+      return;
+    }
+    FocusScope.of(context).unfocus();
+    setState(() => busy = true);
+    try {
+      final n = await m.importLines(rows);
+      if (!mounted) return;
+      if (ticket != m.generation) throw StateError('Account changed');
+      setState(() {
+        message = '${l.memoryAccepted}  $n / $skipped';
+        input.clear();
+        rows = [];
+        skipped = 0;
+      });
+    } catch (_) {
+      if (mounted) setState(() => message = l.requestFailed);
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
+    final tr = Localizations.localeOf(context).languageCode == 'tr';
     final m = widget.memory;
-    void preview(String text) {
-      try {
-        final rows = parseFacts(text)
-            .map((s) => s.trim())
-            .where((s) => s.isNotEmpty)
-            .toList();
-        final unique = rows
-            .where(
-              (s) =>
-                  s.length <= 2048 &&
-                  !m.memoryList.contains(s) &&
-                  PromptFirewall.inspect(s).action == FirewallAction.allow,
-            )
-            .toSet();
-        setState(() {
-          total = rows.length;
-          entries = unique.take(200).toList();
-          picked
-            ..clear()
-            ..addAll(entries!);
-          message = '${l.importMemory}  ${picked.length} / ${rows.length}';
-        });
-      } catch (_) {
-        setState(() => message = l.requestFailed);
-      }
-    }
-
-    return Column(
-      children: [
-        SheetBusy(busy),
-        if (entries == null) ...[
-          Wrap(
-            spacing: 8,
-            children: [
-              for (final name in ['Cortex', 'ChatGPT', 'Claude'])
-                ChoiceChip(
-                  label: Text(name),
-                  selected: platform == name,
-                  onSelected: (yes) =>
-                      setState(() => platform = yes ? name : null),
-                ),
-            ],
-          ),
+    final budget =
+        (UserMemoryProvider.memoryCharLimit -
+                m.memory.length -
+                (m.memory.isEmpty ? 0 : 1))
+            .clamp(0, UserMemoryProvider.memoryCharLimit);
+    final used = rows.join('\n').length;
+    final prompt = tr
+        ? 'Benimle ilgili hatırladığın kalıcı bilgileri, hedeflerimi, projelerimi ve yanıt tercihlerini önem sırasına göre özetle. Yalnızca sana söylediğim bilgileri kullan. Tahminleri, hassas verileri ve gizli anahtarları çıkar. Birinci tekil şahısla, başlıksız, her satırda tek bilgi olacak şekilde en fazla $budget karakter düz metin yaz. Hiçbir şey hatırlamıyorsan bunu belirt.'
+        : 'Summarize what you remember about my long-term goals, projects, background and response preferences, most important first. Only include facts I shared. Omit guesses, sensitive data and secrets. Write in the first person, one fact per line, plain text without headings, up to $budget characters. Say if you remember nothing.';
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        minHeight: MediaQuery.sizeOf(context).height * .65,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SheetBusy(busy),
           Text(
-            Localizations.localeOf(context).languageCode == 'tr'
-                ? 'TXT, Markdown, hafıza JSON dosyası veya memories.json içeren ZIP (32 MB). Yalnızca sohbet içeren arşivler desteklenmez.'
-                : 'TXT, Markdown, memory JSON or a ZIP containing memories.json (32 MB). Chat-only archives are unsupported.',
+            tr
+                ? '1. Bu istemi diğer yapay zekâya gönder'
+                : '1. Send this prompt to your other AI',
+            style: const TextStyle(fontWeight: FontWeight.w600),
           ),
+          const SizedBox(height: 12),
+          SettingGroup([
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+              child: SelectableText(
+                prompt,
+                style: const TextStyle(height: 1.4, fontSize: 14),
+              ),
+            ),
+            TextButton.icon(
+              onPressed: budget == 0
+                  ? null
+                  : () async {
+                      try {
+                        await Clipboard.setData(ClipboardData(text: prompt));
+                        if (mounted) setState(() => copied = true);
+                      } catch (_) {
+                        if (mounted) setState(() => message = l.requestFailed);
+                      }
+                    },
+              icon: Icon(copied ? Icons.check : Icons.copy_rounded, size: 18),
+              label: Text(copied ? (tr ? 'Kopyalandı' : 'Copied') : l.copy),
+            ),
+          ]),
+          const SizedBox(height: 22),
+          Text(
+            tr
+                ? '2. Yanıtı yapıştır ve gözden geçir'
+                : '2. Paste and review the reply',
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 12),
           TextField(
             controller: input,
-            minLines: 3,
-            maxLines: 8,
-            decoration: InputDecoration(hintText: l.pasteMemory),
-          ),
-          TextButton(
-            onPressed: () async {
-              try {
-                final file = (await FilePicker.pickFiles(
-                  type: FileType.custom,
-                  allowedExtensions: ['json', 'txt', 'md', 'zip'],
-                ))?.files.single;
-                if (file == null) return;
-                final zip = file.name.toLowerCase().endsWith('.zip');
-                if (file.size > (zip ? 32000000 : 1000000)) {
-                  throw const FormatException();
-                }
-                final source = File(file.path!);
-                final text = zip
-                    ? await readMemoryZip(await source.readAsBytes())
-                    : await source.readAsString();
-                if (mounted) preview(text);
-              } catch (_) {
-                if (mounted) setState(() => message = l.requestFailed);
-              }
-            },
-            child: Text(l.pickFile),
-          ),
-          FilledButton(
-            onPressed: () => preview(input.text),
-            child: Text(l.importMemory),
-          ),
-        ] else ...[
-          for (final text in entries!)
-            CheckboxListTile(
-              title: Text(text),
-              value: picked.contains(text),
-              onChanged: busy
-                  ? null
-                  : (v) => setState(() {
-                      if (v == true) {
-                        picked.add(text);
-                      } else {
-                        picked.remove(text);
-                      }
-                    }),
+            enabled: !busy,
+            minLines: 5,
+            maxLines: 9,
+
+            decoration: InputDecoration(
+              suffixIcon: IconButton(
+                tooltip: MaterialLocalizations.of(context).pasteButtonLabel,
+                icon: const Icon(Icons.content_paste_rounded),
+                onPressed: busy
+                    ? null
+                    : () async {
+                        try {
+                          final text = (await Clipboard.getData(
+                            Clipboard.kTextPlain,
+                          ))?.text;
+                          if (!mounted ||
+                              busy ||
+                              text == null ||
+                              text.isEmpty) {
+                            return;
+                          }
+                          final selection = input.selection;
+                          final next = selection.isValid
+                              ? input.text.replaceRange(
+                                  selection.start,
+                                  selection.end,
+                                  text,
+                                )
+                              : input.text + text;
+                          input.value = TextEditingValue(
+                            text: next,
+                            selection: TextSelection.collapsed(
+                              offset: selection.isValid
+                                  ? selection.start + text.length
+                                  : next.length,
+                            ),
+                          );
+                          updateRows(next);
+                        } catch (_) {
+                          if (mounted) {
+                            setState(() => message = l.requestFailed);
+                          }
+                        }
+                      },
+              ),
+
+              hintText: tr
+                  ? 'Saklamak istemediğin satırları sil.'
+                  : 'Remove any lines you don’t want to keep.',
             ),
-          TextButton(
-            onPressed: busy
-                ? null
-                : () => setState(() {
-                    entries = null;
-                    message = null;
-                  }),
-            child: Text(l.cancel),
+            onChanged: updateRows,
           ),
-          FilledButton(
-            onPressed: busy || picked.isEmpty
-                ? null
-                : () async {
-                    setState(() => busy = true);
-                    final before = m.memoryList.length;
-                    try {
-                      for (final e in picked) {
-                        if (ticket != m.generation) return;
-                        await m.addMemory(
-                          e,
-                          source: 'import',
-                          platform: platform,
-                        );
-                      }
-                      final n = m.memoryList.length - before;
-                      if (mounted) {
-                        setState(() {
-                          message = '${l.memoryAccepted}  $n / ${total - n}';
-                          entries = null;
-                          input.clear();
-                        });
-                      }
-                    } catch (_) {
-                      if (mounted) setState(() => message = l.requestFailed);
-                    } finally {
-                      if (mounted) setState(() => busy = false);
-                    }
-                  },
-            child: Text(l.save),
+          const SizedBox(height: 8),
+          Text(
+            tr
+                ? '${rows.length} bilgi · $used / $budget karakter'
+                : '${rows.length} facts · $used / $budget characters',
           ),
+          if (skipped > 0)
+            Text(
+              tr
+                  ? '$skipped satır tekrarlı, çok uzun veya güvenlik filtresine takıldı.'
+                  : '$skipped duplicate, oversized or unsafe lines excluded.',
+            ),
+          if (used > budget || budget == 0) Text(l.memoryLimitReached),
+          if (message != null)
+            Semantics(liveRegion: true, child: Text(message!)),
+          PanelButton(
+            l.save,
+            busy || rows.isEmpty || used > budget || rows.length > 200
+                ? null
+                : save,
+          ),
+          if (rows.length > 200)
+            Text(
+              tr
+                  ? 'Tek seferde en fazla 200 bilgi ekleyebilirsin.'
+                  : 'Import up to 200 facts at a time.',
+            ),
         ],
-        if (message != null) Text(message!),
-      ],
+      ),
     );
   }
 }

@@ -31,7 +31,11 @@ enum Pref {
   wifi,
   confirm(2, 1),
   space(3),
-  privacy;
+  privacy,
+  cortexEyes(9),
+  cortexFrames(6),
+  cortexHat(6),
+  cortexColor(12);
 
   const Pref([this.count = 2, this.initial = 0]);
   final int count;

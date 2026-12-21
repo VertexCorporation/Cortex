@@ -1,3 +1,4 @@
+import 'cortex_editor.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -62,6 +63,7 @@ class PersonalizationSection extends StatelessWidget {
         () => openPreferences(context, PreferencePage.style, l.prefStyle),
         icon: Icons.text_fields_rounded,
       ),
+      const CortexSetting(),
     ]);
   }
 }

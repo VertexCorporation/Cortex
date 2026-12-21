@@ -61,6 +61,7 @@ class SettingRow extends StatelessWidget {
     this.onTap, {
     super.key,
     this.icon,
+    this.leading,
     this.value,
     this.trailing,
     this.danger = false,
@@ -68,6 +69,7 @@ class SettingRow extends StatelessWidget {
   final String title;
   final VoidCallback onTap;
   final IconData? icon;
+  final Widget? leading;
   final String? value;
   final Widget? trailing;
   final bool danger;
@@ -94,8 +96,8 @@ class SettingRow extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             child: Row(
               children: [
-                if (icon != null) ...[
-                  VertexIcon(icon, size: 21, color: ink),
+                if (leading != null || icon != null) ...[
+                  leading ?? VertexIcon(icon, size: 21, color: ink),
                   const SizedBox(width: 13),
                 ],
                 Expanded(
