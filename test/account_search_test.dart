@@ -5,6 +5,7 @@ import 'package:cortex/login/view/fields.dart';
 import 'package:cortex/login/view/register.dart';
 import 'package:cortex/search_bar.dart';
 import 'package:cortex/sheet_motion.dart';
+import 'package:cortex/settings/widgets/grouped_button.dart';
 import 'package:cortex/startup/welcome.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -138,10 +139,15 @@ void main() {
     expect(VertexIcon.assets[Icons.alternate_email], 'assets/icons/mention.svg');
     final fields = find.byType(TextField);
     await tester.enterText(fields.first, 'example');
+    tester.view.viewInsets = const FakeViewPadding(bottom: 260);
+    await tester.pumpAndSettle();
+    expect(fields.last.hitTestable(), findsOneWidget);
+    expect(tester.getBottomLeft(fields.last).dy, lessThanOrEqualTo(308));
     await tester.enterText(fields.last, 'sample-password');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
     expect(submitted, 0);
+    tester.view.resetViewInsets();
     await tester.pumpWidget(form(true));
     await tester.pumpAndSettle();
     await tester.tap(find.byType(FilledButton));
@@ -171,6 +177,25 @@ void main() {
     expect(query.text, isEmpty);
     expect(events, ['model', '']);
     expect(find.byIcon(Icons.tune), findsOneWidget);
+  });
+
+  testWidgets('Settings rows show a contrasting ripple and respond once', (tester) async {
+    var taps = 0;
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: SettingsGroupedRow(
+          position: SettingsRowPosition.standalone,
+          onTap: () => taps++,
+          child: const Text('Support'),
+        ),
+      ),
+    ));
+    final well = tester.widget<InkWell>(find.byType(InkWell));
+    expect(well.splashFactory, InkRipple.splashFactory);
+    expect(well.splashColor!.a, greaterThan(.2));
+    await tester.tap(find.text('Support'));
+    await tester.pumpAndSettle();
+    expect(taps, 1);
   });
 
   test('Active switch thumb contrasts with the current theme', () {

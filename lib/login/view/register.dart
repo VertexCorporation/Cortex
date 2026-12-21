@@ -18,6 +18,7 @@ class RegisterForm extends StatefulWidget {
   final AnimationController emailShakeController;
   final AnimationController passwordShakeController;
   final String? initialEmail;
+  final ValueChanged<String>? emailChanged;
 
   const RegisterForm({
     super.key,
@@ -32,6 +33,7 @@ class RegisterForm extends StatefulWidget {
     required this.emailShakeController,
     required this.passwordShakeController,
     this.initialEmail,
+    this.emailChanged,
   });
 
   @override
@@ -121,7 +123,10 @@ class _RegisterFormState extends State<RegisterForm> {
               kind: AccountFieldKind.email,
               label: l.email,
               enabled: !widget.isLoading,
-              changed: _changed,
+              changed: () {
+                widget.emailChanged?.call(_email.text);
+                _changed();
+              },
               registering: true,
             ),
           ),

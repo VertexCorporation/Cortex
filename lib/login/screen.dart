@@ -94,7 +94,9 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                       children: [
                         // 1. FORMS (Login / Register CrossFade)
                         AnimatedCrossFade(
-                          duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 210),
+                          duration: MediaQuery.disableAnimationsOf(context)
+                              ? Duration.zero
+                              : const Duration(milliseconds: 210),
                           firstCurve: Curves.easeInOut,
                           secondCurve: Curves.easeInOut,
                           sizeCurve: Curves.easeInOut,
@@ -139,12 +141,14 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                         SizedBox(height: 8 * fontScale),
 
                         // 2. OR DIVIDER
-                        _buildOrDivider(l10n, fontScale),
+                        if (bottomInset == 0)
+                          _buildOrDivider(l10n, fontScale),
 
                         SizedBox(height: 8 * fontScale),
 
                         // 3. SOCIAL BUTTONS
-                        _buildSocialButtons(l10n, screenHeight, fontScale),
+                        if (bottomInset == 0)
+                          _buildSocialButtons(l10n, screenHeight, fontScale),
 
                         // 4. TERMS AND CONDITIONS (Register Only - Animated)
                         AnimatedSize(
@@ -167,8 +171,9 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                         // 5. SWITCH ACCOUNT
                         _buildSwitchAuthModeButton(l10n, fontScale),
 
-                        // 6. GUEST LOGIN (Bottom - Always Visible)
-                        _buildGuestLoginButton(l10n, fontScale, screenHeight),
+                        // 6. GUEST LOGIN
+                        if (bottomInset == 0)
+                          _buildGuestLoginButton(l10n, fontScale, screenHeight),
                       ],
                     ),
                   ),
@@ -185,8 +190,6 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
 
   Widget _buildGuestLoginButton(
       AppLocalizations l10n, double fontScale, double screenHeight) {
-    // No "isRegisterMode" check. It is now always visible.
-    // No "checkbox" requirement. It is frictionless.
 
     return Column(
       children: [
@@ -338,11 +341,13 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                         height: CortexDesign.icon,
                       ),
                       SizedBox(width: 12 * fontScale),
-                      Text(
-                        l10n.continueWithGoogle,
-                        style: TextStyle(
-                            fontSize: 16 * fontScale,
-                            fontWeight: FontWeight.w600),
+                      Flexible(
+                        child: Text(
+                          l10n.continueWithGoogle,
+                          style: TextStyle(
+                              fontSize: 16 * fontScale,
+                              fontWeight: FontWeight.w600),
+                        ),
                       ),
                     ],
                   ),
@@ -421,7 +426,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
             _controller.authMode == AuthMode.login ? l10n.signUp : l10n.logIn,
             style: TextStyle(
                 fontSize: 16 * fontScale,
-                color: Colors.blue,
+                color: AppColors.action,
                 fontWeight: FontWeight.bold),
           ),
         ),

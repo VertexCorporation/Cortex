@@ -190,7 +190,7 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
     }
     _axonController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 200),
+      duration: axonOpenDuration,
       value: 0.0,
     );
 
@@ -421,15 +421,13 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
       _beginAxonInteraction();
     }
     final mobile = MediaQuery.sizeOf(context).width < 800;
-    final distance = (target - _axonController.value).abs();
-    final millis = MediaQuery.disableAnimationsOf(context)
-        ? 0
-        : target > 0
-        ? 200
-        : 210;
     _axonController.animateTo(
       target,
-      duration: Duration(milliseconds: (millis * distance).round()),
+      duration: axonSettleDuration(
+        from: _axonController.value,
+        target: target,
+        reduced: MediaQuery.disableAnimationsOf(context),
+      ),
       curve: mobile ? Curves.easeOut : Curves.easeOutCubic,
     );
   }

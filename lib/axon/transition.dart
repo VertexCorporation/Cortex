@@ -4,6 +4,18 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
+const axonOpenDuration = Duration(milliseconds: 200);
+
+Duration axonSettleDuration({
+  required double from,
+  required double target,
+  required bool reduced,
+}) {
+  if (reduced) return Duration.zero;
+  final millis = target > 0 ? axonOpenDuration.inMilliseconds : 210;
+  return Duration(milliseconds: (millis * (target - from).abs()).round());
+}
+
 /// Keep the entire underlying page, including the composer and navigation,
 /// on a single plane. The system status bar stays outside this transform.
 class AxonBackdrop extends StatefulWidget {

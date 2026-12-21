@@ -25,6 +25,7 @@ class _WelcomeAccountState extends State<WelcomeAccount>
   late WelcomeRoute _route;
   late String _intro, _invite;
   String? _locale;
+  late String? _email = widget.email;
 
   @override
   void initState() {
@@ -87,6 +88,12 @@ class _WelcomeAccountState extends State<WelcomeAccount>
     super.dispose();
   }
 
+  final _panelTheme = ThemeData.dark(useMaterial3: true).copyWith(
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(foregroundColor: Colors.white),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
@@ -122,11 +129,7 @@ class _WelcomeAccountState extends State<WelcomeAccount>
       ),
     );
     return Theme(
-      data: ThemeData.dark(useMaterial3: true).copyWith(
-        textButtonTheme: TextButtonThemeData(
-          style: TextButton.styleFrom(foregroundColor: Colors.white),
-        ),
-      ),
+      data: _panelTheme,
       child: Welcome(
         motion: _motion,
         intro: _intro,
@@ -139,7 +142,8 @@ class _WelcomeAccountState extends State<WelcomeAccount>
             if (login) ...[
               AccountHeading(l.welcomeHeading, l.welcomeAccount),
               WelcomeFields(
-                initialEmail: widget.email,
+                initialEmail: _email,
+                emailChanged: (email) => _email = email,
                 motion: _motion,
                 emailLabel: l.email,
                 passwordLabel: l.password,
@@ -164,7 +168,8 @@ class _WelcomeAccountState extends State<WelcomeAccount>
                 usernameShakeController: _auth.registerUsernameShakeController,
                 emailShakeController: _auth.registerEmailShakeController,
                 passwordShakeController: _auth.registerPasswordShakeController,
-                initialEmail: widget.email,
+                initialEmail: _email,
+                emailChanged: (email) => _email = email,
                 onInputChanged: _auth.clearErrorsOnInput,
                 onSubmit: (u, e, p) =>
                     FirebaseAuth.instance.currentUser?.isAnonymous == true

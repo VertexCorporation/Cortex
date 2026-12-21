@@ -100,20 +100,23 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
     final keyboard = mq.viewInsets.bottom;
     final screen = mq.size.height;
     final available = math.max(0.0, screen - keyboard - mq.padding.top);
-    final keyboardProgress = available < 480 && keyboard == 0
-        ? 1.0
-        : (keyboard / 186).clamp(0.0, 1.0);
+    final keyboardProgress = (keyboard / 186).clamp(0.0, 1.0);
     final collapse = math.max(keyboardProgress, progress);
-    final compact = collapse >= 1;
+    final landscape = screen < 480;
+    final compact = collapse >= 1 || landscape;
     final faceSize = lerpDouble(64, 46, collapse)!;
     final header = math.min(
       available * .40,
-      lerpDouble(math.max(174.0, available * .28), 68, collapse)!,
+      lerpDouble(
+        landscape ? 78.0 : math.max(174.0, available * .28),
+        landscape ? 48.0 : 68.0,
+        collapse,
+      )!,
     );
     final height = math.max(28.0, available - header);
     final width = math.min(520.0, mq.size.width);
     final top = mq.padding.top;
-    final centerY = top + header * lerpDouble(.26, .5, collapse)!;
+    final centerY = top + header * (landscape ? .5 : lerpDouble(.26, .5, collapse)!);
     final compactHeight = math.min(
       available,
       lerpDouble(
@@ -152,7 +155,11 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
               ),
               child: AnimatedBuilder(
                 animation: _time,
-                child: FixedAuthLayout(child: widget.form),
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => FocusScope.of(context).unfocus(),
+                  child: FixedAuthLayout(child: widget.form),
+                ),
                 builder: (_, child) => _reveal(
                   child!,
                   const Interval(
@@ -326,8 +333,10 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
 /// horizontal scrolling. Never read the password to animate the face.
 class WelcomeFields extends StatefulWidget {
   final String? initialEmail;
+  final ValueChanged<String>? emailChanged;
   const WelcomeFields({
     this.initialEmail,
+    this.emailChanged,
     super.key,
     required this.motion,
     required this.emailLabel,
@@ -446,6 +455,7 @@ class _WelcomeFieldsState extends State<WelcomeFields> {
       enabled: !widget.busy,
       submit: _send,
       changed: () {
+        if (!pass) widget.emailChanged?.call(_email.text);
         if (_problem != null) setState(() => _problem = null);
         widget.changed();
       },

@@ -149,7 +149,7 @@ class AccountError extends StatelessWidget {
       switchOutCurve: Curves.easeInCubic,
       transitionBuilder: (child, animation) => SizeTransition(
         sizeFactor: animation,
-        axisAlignment: -1,
+        alignment: Alignment.topCenter,
         child: FadeTransition(
           opacity: animation,
           child: SlideTransition(
@@ -213,27 +213,33 @@ class AccountHeading extends StatelessWidget {
   final String title, subtitle;
 
   @override
-  Widget build(BuildContext context) => Column(
-    children: [
-      Text(
-        title,
-        textAlign: TextAlign.center,
-        style: const TextStyle(
-          fontSize: 25,
-          fontWeight: FontWeight.bold,
-          letterSpacing: -.8,
+  Widget build(BuildContext context) {
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    if (keyboard > 0 && MediaQuery.sizeOf(context).height - keyboard < 430) {
+      return const SizedBox(height: 4);
+    }
+    return Column(
+      children: [
+        Text(
+          title,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontSize: 25,
+            fontWeight: FontWeight.bold,
+            letterSpacing: -.8,
+          ),
         ),
-      ),
-      const SizedBox(height: 4),
-      Text(
-        subtitle,
-        style: TextStyle(
-          color: Theme.of(context).colorScheme.onSurface.withValues(alpha: .65),
-          fontSize: 15,
+        const SizedBox(height: 4),
+        Text(
+          subtitle,
+          style: TextStyle(
+            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: .65),
+            fontSize: 15,
+          ),
+          textAlign: TextAlign.center,
         ),
-        textAlign: TextAlign.center,
-      ),
-      const SizedBox(height: 17),
-    ],
-  );
+        const SizedBox(height: 17),
+      ],
+    );
+  }
 }

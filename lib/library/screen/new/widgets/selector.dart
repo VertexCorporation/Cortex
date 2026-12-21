@@ -49,8 +49,8 @@ class _BaseModelSelectorState extends State<BaseModelSelector> {
   void initState() {
     super.initState();
     _searchController.addListener(() {
-      setState(
-          () => _searchQuery = _searchController.text.toLowerCase().trim());
+      final next = _searchController.text.toLowerCase().trim();
+      if (_searchQuery != next) setState(() => _searchQuery = next);
     });
   }
 

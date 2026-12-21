@@ -173,11 +173,13 @@ class _UpgradeAccountScreenState extends State<UpgradeAccountScreen>
                       height: CortexDesign.icon,
                     ),
                     SizedBox(width: 12 * fontScale),
-                    Text(
-                      l10n.continueWithGoogle,
-                      style: TextStyle(
-                        fontSize: 16 * fontScale,
-                        fontWeight: FontWeight.w600,
+                    Flexible(
+                      child: Text(
+                        l10n.continueWithGoogle,
+                        style: TextStyle(
+                          fontSize: 16 * fontScale,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],
@@ -259,7 +261,7 @@ class _UpgradeAccountScreenState extends State<UpgradeAccountScreen>
             _controller.authMode == AuthMode.login ? l10n.signUp : l10n.logIn,
             style: TextStyle(
               fontSize: 16 * fontScale,
-              color: Colors.blue,
+              color: AppColors.action,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -315,7 +317,9 @@ class _UpgradeAccountScreenState extends State<UpgradeAccountScreen>
 
                                 // A) Forms — CrossFade between Login and Register
                                 AnimatedCrossFade(
-                                  duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 210),
+                                  duration: MediaQuery.disableAnimationsOf(context)
+                                      ? Duration.zero
+                                      : const Duration(milliseconds: 210),
                                   firstCurve: Curves.easeInOut,
                                   secondCurve: Curves.easeInOut,
                                   sizeCurve: Curves.easeInOut,
@@ -371,10 +375,12 @@ class _UpgradeAccountScreenState extends State<UpgradeAccountScreen>
                                 ),
 
                                 // B) Divider
-                                _buildOrDivider(l10n, fontScale),
+                                if (bottomInset == 0)
+                                  _buildOrDivider(l10n, fontScale),
 
                                 // C) Social Buttons
-                                _buildSocialButtons(l10n, screenHeight, fontScale),
+                                if (bottomInset == 0)
+                                  _buildSocialButtons(l10n, screenHeight, fontScale),
 
                                 // D) Terms Checkbox — Register mode only
                                 AnimatedSize(
