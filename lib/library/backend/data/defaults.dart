@@ -613,6 +613,20 @@ class ModelDefaults {
     }
   };
 
+  /// Catalogs may specify a known template without serializing its tokens.
+  /// Resolve exact aliases only. Unknown names still use the model fallback.
+  static Map<String, dynamic>? declaredFormat(String? name) {
+    return switch (name?.trim().toLowerCase()) {
+      'gemma4' || 'gemma-4' => _gemma4Format,
+      'gemma' => _gemmaFormat,
+      'llama3' || 'llama-3' => _llama3Format,
+      'llama2' || 'llama-2' => _llama2Format,
+      'phi3' || 'phi-3_glm' || 'phi-3' => _phi3Format,
+      'chatml' || 'qwen' => _chatmlFormat,
+      _ => null,
+    };
+  }
+
   /// Returns a smart fallback format based on the model ID, mirroring the
   /// canonical chat-template metadata that Synapse publishes in the catalog
   /// (`chatFormat.template`). This is only a LAST RESORT for models stored

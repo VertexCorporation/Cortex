@@ -972,8 +972,21 @@ class OfflineService {
   // Prompt assembly and streaming must agree on the same stop tokens.
   static ChatFormat _resolveChatFormat(ModelEntity model) {
     final format = model.chatFormat;
-    if (format != null && format.tokens != null) return format;
-    return ChatFormat.fromMap(ModelDefaults.getFallbackFormat(model.id));
+    final tokens = format?.tokens;
+    // A complete custom format wins even if a derivative kept its base ID.
+    // [INST] formats need no assistant prefix, so don't require one.
+    if (format != null &&
+        tokens != null &&
+        (tokens.userStart?.isNotEmpty ?? false) &&
+        (tokens.userEnd?.isNotEmpty ?? false) &&
+        ((tokens.assistantEnd?.isNotEmpty ?? false) ||
+            tokens.stopGeneration.any((stop) => stop.isNotEmpty))) {
+      return format;
+    }
+    return ChatFormat.fromMap(
+      ModelDefaults.declaredFormat(format?.template) ??
+          ModelDefaults.getFallbackFormat(model.id),
+    );
   }
 
   Future<String> _buildFormattedPrompt({

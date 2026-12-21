@@ -349,6 +349,40 @@ void main() {
       expect(prompt, contains('[/INST]'));
     });
 
+    test('declared formats survive renamed models and missing token maps', () async {
+      for (final entry in {
+        'gemma4': '<|turn>model',
+        'gemma': '<start_of_turn>model',
+        'llama-3': '<|start_header_id|>assistant',
+        'llama2': '[/INST]',
+        'phi-3_glm': '<|assistant|>',
+        'chatml': '<|im_start|>assistant',
+      }.entries) {
+        final h = _Harness(model: offlineModel(
+          id: 'publisher/renamed',
+          chatFormat: {'template': entry.key},
+        ));
+        await h.send('Merhaba', 'convA');
+        expect(h.prompts.single, contains(entry.value), reason: entry.key);
+      }
+    });
+
+    test('empty token maps use family fallback and custom tokens win', () async {
+      final empty = _Harness(model: offlineModel(
+        id: 'gemma-4-e2b-it',
+        chatFormat: {'tokens': <String, dynamic>{}},
+      ));
+      await empty.send('Merhaba', 'convA');
+      expect(empty.prompts.single, contains('<|turn>model'));
+
+      final custom = _Harness(model: offlineModel(
+        id: 'gemma-4-e2b-it',
+        chatFormat: {...qwenChatFormat(), 'template': 'gemma4'},
+      ));
+      await custom.send('Merhaba', 'convA');
+      expect(custom.prompts.single, contains('<|im_start|>assistant'));
+    });
+
     test('Gemma 4 without catalog tokens uses the IT template', () async {
       final h = _Harness(model: offlineModel(id: 'google/gemma-4-E2B-it'));
       await h.send('Merhaba', 'convA');
