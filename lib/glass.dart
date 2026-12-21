@@ -10,16 +10,17 @@ import 'theme.dart';
 /// Axon's profile/search surface. Outlines remain opt-in.
 abstract final class CortexGlass {
   static Color get ink => AppColors.primaryColor.inverted;
-  static Color get fill => Color.alphaBlend(
-    ink.withValues(
-      alpha: Pref.contrast.enabled
-          ? .125
-          : AppColors.currentTheme == 'light'
-          ? .022
-          : .065,
-    ),
-    AppColors.currentTheme == 'light' ? Colors.white : AppColors.background,
-  ).withValues(alpha: 0.72);
+  static Color get fill {
+    // The translucent layer needs to stay distinct after compositing on white.
+    if (AppColors.currentTheme == 'light' && !Pref.contrast.enabled) {
+      return const Color(0xB8EAEDF3);
+    }
+    return Color.alphaBlend(
+      ink.withValues(alpha: Pref.contrast.enabled ? .125 : .065),
+      AppColors.background,
+    ).withValues(alpha: .72);
+  }
+
   static Color get panel => Color.alphaBlend(fill, AppColors.background);
   static Color get raised =>
       Color.alphaBlend(ink.withValues(alpha: .065), panel);

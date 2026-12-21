@@ -95,18 +95,18 @@ class AppColors {
 
   static final Map<String, ThemeColors> _themeDefinitions = {
     'light': ThemeColors(
-      primaryColor: const Color(0xFFF9F9F9),
-      secondaryColor: const Color(0xFFF8F8F8),
+      primaryColor: const Color(0xFFFFFFFF),
+      secondaryColor: const Color(0xFFF0F2F6),
       tertiaryColor: const Color(0xFF535353),
-      quaternaryColor: const Color(0xFFEAEAEA),
+      quaternaryColor: const Color(0xFFE5E8EF),
       quinaryColor: const Color(0xA8000000),
       senaryColor: const Color(0xFF0D62FE),
       septenaryColor: const Color(0xFFFF322B),
       // Soft Red (was 0xFFFA2626)
-      background: const Color(0xFFF9F9F9),
+      background: const Color(0xFFFFFFFF),
       border: const Color(0x1F0A0A0A),
       premium: const Color(0xFF9900FF),
-      navigationBarColor: const Color(0xFFF9F9F9),
+      navigationBarColor: const Color(0xFFFFFFFF),
       statusBarColor: Colors.transparent,
       navigationBarIconBrightness: Brightness.dark,
       statusBarIconBrightness: Brightness.dark,
@@ -147,7 +147,7 @@ class AppColors {
     'nature': ThemeColors(
       primaryColor: Colors.black,
       secondaryColor: const Color(0xff225a41),
-      tertiaryColor: const Color(0xff79b191),
+      tertiaryColor: const Color(0xFF9ED2B3),
       quaternaryColor: const Color(0xff204c3a),
       quinaryColor: Colors.white70,
       senaryColor: const Color(0xFF23852C),
@@ -163,7 +163,7 @@ class AppColors {
     'behindTheSlaughter': ThemeColors(
       primaryColor: Colors.black,
       secondaryColor: const Color(0xFF5A189A),
-      tertiaryColor: const Color(0xFFC77DFF),
+      tertiaryColor: const Color(0xFFD99FFF),
       quaternaryColor: const Color(0xFF3C096C),
       quinaryColor: Colors.white70,
       senaryColor: const Color(0xFF9D4EDD),
@@ -179,7 +179,7 @@ class AppColors {
     'grayscale': ThemeColors(
       primaryColor: Colors.black,
       secondaryColor: const Color(0xFF4D5359),
-      tertiaryColor: const Color(0xFF9DA3A9),
+      tertiaryColor: const Color(0xFFC1C7CD),
       quaternaryColor: const Color(0xFF36393D),
       quinaryColor: Colors.white70,
       senaryColor: const Color(0xFF707478),
@@ -194,7 +194,7 @@ class AppColors {
     ),
     'ocean': ThemeColors(
       primaryColor: Colors.black,
-      secondaryColor: const Color(0xff0259a1),
+      secondaryColor: const Color(0xFF025398),
       tertiaryColor: const Color(0xFFB0DFFF),
       quaternaryColor: const Color(0xff025395),
       quinaryColor: Colors.white70,
@@ -242,9 +242,9 @@ class AppColors {
     ),
     'sunset': ThemeColors(
       primaryColor: Colors.black,
-      secondaryColor: const Color(0xFFD64933),
+      secondaryColor: const Color(0xFF902B20),
       tertiaryColor: const Color(0xFFFFB347),
-      quaternaryColor: const Color(0xFF9E2A2B),
+      quaternaryColor: const Color(0xFF812228),
       quinaryColor: Colors.white70,
       senaryColor: const Color(0xFFE36414),
       septenaryColor: const Color(0xFF0F4C5C),
@@ -259,7 +259,7 @@ class AppColors {
     'coffee': ThemeColors(
       primaryColor: Colors.black,
       secondaryColor: const Color(0xFF6F4E37),
-      tertiaryColor: const Color(0xFFD4A373),
+      tertiaryColor: const Color(0xFFF1C493),
       quaternaryColor: const Color(0xFF5E3A21),
       quinaryColor: Colors.white70,
       senaryColor: const Color(0xFFA67C52),
@@ -275,7 +275,7 @@ class AppColors {
     'deepSpace': ThemeColors(
       primaryColor: Colors.black,
       secondaryColor: const Color(0xFF14142B),
-      tertiaryColor: const Color(0xFF5A5A8C),
+      tertiaryColor: const Color(0xFF9999CC),
       quaternaryColor: const Color(0xFF0C0C1C),
       quinaryColor: Colors.white70,
       senaryColor: const Color(0xFF333366),
