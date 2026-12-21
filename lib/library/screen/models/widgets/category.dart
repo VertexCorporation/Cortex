@@ -337,9 +337,6 @@ class _ModelCategorySectionState extends State<ModelCategorySection> {
                   // Fog genişliğini padding + ekstra içerik kadar yap
                   startFogWidth: sectionHPad + 32.0,
                   endFogWidth: sectionHPad + 32.0,
-                  // Fog'u widget sınırlarının dışına taşır (tablet'te ekran kenarına ulaşması için)
-                  // sectionHPad kadar taşırarak fog'un tam ekran kenarından başlamasını sağlıyoruz
-                  edgeOverflow: sectionHPad,
                   child: Padding(
                     padding: EdgeInsets.symmetric(horizontal: sectionHPad),
                     child: Directionality(

@@ -14,7 +14,7 @@ class SettingGroup extends StatelessWidget {
   final List<Widget> children;
   @override
   Widget build(BuildContext context) {
-    Theme.of(context);
+    AppColors.watch(context);
     return Material(
       color: CortexGlass.fill,
       borderRadius: BorderRadius.circular(23),
@@ -36,7 +36,7 @@ class SettingLabel extends StatelessWidget {
   final String text;
   @override
   Widget build(BuildContext context) {
-    Theme.of(context);
+    AppColors.watch(context);
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(14, 23, 12, 8),
       child: Align(
@@ -74,7 +74,7 @@ class SettingRow extends StatelessWidget {
   final bool danger;
   @override
   Widget build(BuildContext context) {
-    Theme.of(context);
+    AppColors.watch(context);
     final ink = danger
         ? (AppColors.background.computeLuminance() < .45
               ? const Color(0xffff9292)
@@ -149,7 +149,7 @@ class PanelButton extends StatelessWidget {
   final bool danger;
   @override
   Widget build(BuildContext context) {
-    Theme.of(context);
+    AppColors.watch(context);
     final color = danger ? const Color(0xffbc2738) : AppColors.action;
     return Padding(
       padding: const EdgeInsets.only(top: 18),
@@ -233,7 +233,18 @@ class _EditorState extends State<_Editor> {
   void set(Pref p, int value) {
     if (busy) return;
     setState(() => values[p] = value);
+    if (p == Pref.accent) Preferences.instance.previewAccent(value);
     if (v(Pref.haptics) == 1) CortexHaptics.selectionClick();
+  }
+
+  @override
+  void dispose() {
+    if (widget.page == PreferencePage.appearance) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        Preferences.instance.previewAccent(null);
+      });
+    }
+    super.dispose();
   }
 
   Future<void> save() async {
@@ -496,7 +507,7 @@ class _EditorState extends State<_Editor> {
 
   @override
   Widget build(BuildContext context) {
-    Theme.of(context);
+    AppColors.watch(context);
     final l = AppLocalizations.of(context)!;
     final labels = {
       Pref.font: l.prefFont,
@@ -556,6 +567,7 @@ class _EditorState extends State<_Editor> {
               : () => setState(() {
                   for (final p in items) {
                     values[p] = p.initial;
+                    if (p == Pref.accent) Preferences.instance.previewAccent(p.initial);
                   }
                 }),
           child: Text(

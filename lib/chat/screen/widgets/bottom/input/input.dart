@@ -72,7 +72,7 @@ double composerCapsuleInset(double viewportWidth, {required bool expanded}) {
             buttonSize * 2 +
             InputFieldState.buttonGap +
             InputFieldState.inputGap);
-    final double responsiveFont = screenWidth >= 600
+    final double responsiveFont = screenWidth >= CortexDesign.medium
         ? screenWidth * 0.025
         : screenWidth * 0.04;
     // A livable collapsed field: 1.2em of glyph room plus the field's
@@ -447,9 +447,10 @@ class InputFieldState extends State<InputField> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
+    AppColors.watch(context);
     final viewportWidth = MediaQuery.of(context).size.width;
     final screenWidth = viewportWidth.clamp(0.0, CortexDesign.readingWidth);
-    final bool isTablet = screenWidth >= 600;
+    final bool isTablet = screenWidth >= CortexDesign.medium;
 
     // Watched so provider flips (dictation, feature modes, VOICE MODE and
     // its activation) rebuild this subtree: the row reads the

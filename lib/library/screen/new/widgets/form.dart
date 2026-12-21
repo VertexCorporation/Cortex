@@ -1,3 +1,4 @@
+import 'package:cortex/design.dart';
 // lib/screens/models/screen/new/widgets/form.dart
 
 import 'package:cortex/app.dart';
@@ -27,7 +28,7 @@ class CreationFormSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
-    final bool isTablet = screenWidth >= 600;
+    final bool isTablet = screenWidth >= CortexDesign.medium;
 
     // --- TABLET OPTIMIZATIONS ---
     final double titleSize = isTablet ? 26.0 : screenWidth * 0.05;

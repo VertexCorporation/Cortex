@@ -1,3 +1,4 @@
+import 'package:cortex/design.dart';
 // lib/library/screen/model/controller.dart
 
 import 'package:cortex/analytics/service.dart';
@@ -152,12 +153,8 @@ class ModelDetailView extends StatelessWidget {
         }
       },
       child: Builder(builder: (context) {
-        final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
-        return AnimatedPadding(
-          padding: EdgeInsets.only(bottom: bottomInset),
-          duration: const Duration(milliseconds: 250),
-          curve: Curves.easeOutCubic,
-          child: Scaffold(
+        return KeyboardInset(
+              child: Scaffold(
             resizeToAvoidBottomInset: false,
             backgroundColor: AppColors.background,
             extendBodyBehindAppBar: true,

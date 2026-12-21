@@ -137,6 +137,7 @@ class _AxonConversationListState extends State<AxonConversationList> {
 
   @override
   Widget build(BuildContext context) {
+    AppColors.watch(context);
     final localizations = AppLocalizations.of(context)!;
     // Use context.select to only rebuild when isLoading changes.
     final bool isLoading = context.select<InboxViewModel, bool>(
@@ -371,15 +372,10 @@ class _AxonConversationListState extends State<AxonConversationList> {
     BuildContext context,
     AppLocalizations localizations,
   ) {
-    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
-
-    return AnimatedPadding(
-      duration: const Duration(milliseconds: 250),
-      curve: Curves.easeOutCubic,
+    return Padding(
       key: const ValueKey('no_results'),
       padding: EdgeInsets.only(
         top: widget.screenHeight * 0.05,
-        bottom: bottomInset > 0 ? bottomInset * 0.8 : 0,
         left: widget.referenceWidth * 0.05,
         right: widget.referenceWidth * 0.05,
       ),
@@ -435,6 +431,7 @@ class _SkeletonTilePlain extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppColors.watch(context);
     // 1. Margins
     final double marginV = screenHeight * 0.003;
     final double marginH = referenceWidth * 0.01;

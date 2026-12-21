@@ -120,7 +120,7 @@ class ModelsBody extends StatelessWidget {
         ? _kWarningPanelVisibleBottom
         : _kWarningPanelHiddenBottom;
     final screenWidth = MediaQuery.sizeOf(context).width;
-    final bool isTablet = screenWidth >= 600;
+    final bool isTablet = screenWidth >= CortexDesign.medium;
 
     // --- DYNAMIC WIDTH FOR TABLET ---
     // Tablet: 5% margin (90% width). Phone: 4% margin (92% width).
@@ -230,7 +230,7 @@ class ModelsBody extends StatelessWidget {
     final loc = AppLocalizations.of(context)!;
     final screenWidth = MediaQuery.sizeOf(context).width;
     final screenHeight = MediaQuery.sizeOf(context).height;
-    final bool isTablet = screenWidth >= 600;
+    final bool isTablet = screenWidth >= CortexDesign.medium;
 
     final self = allModels.where((model) => model.category == 'self').toList();
     final local = allModels

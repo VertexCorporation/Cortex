@@ -1,3 +1,4 @@
+import 'package:cortex/design.dart';
 // lib/chat/screen/widgets/bottom/selection/skeleton.dart
 
 import 'package:cortex/theme.dart';
@@ -23,7 +24,7 @@ class ModelSelectionSkeleton extends StatelessWidget {
     final childAspectRatio = itemWidth / desiredHeight;
 
     // Border Radius (matching ModelCard)
-    final double borderRadius = sw >= 600 ? 24 : sw * 0.05;
+    final double borderRadius = sw >= CortexDesign.medium ? 24 : sw * 0.05;
 
     // Fine-tuned alignment padding
     return Padding(
@@ -119,7 +120,7 @@ class ModelSelectionSkeleton extends StatelessWidget {
   Widget _buildSeparator(double sw) {
     final sp16 = sw * 0.04;
     final sp12 = sw * 0.03;
-    final categoryHeight = sw >= 600 ? sw * 0.025 : sw * 0.038;
+    final categoryHeight = sw >= CortexDesign.medium ? sw * 0.025 : sw * 0.038;
 
     return SliverToBoxAdapter(
       child: Padding(

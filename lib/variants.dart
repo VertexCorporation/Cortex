@@ -297,7 +297,7 @@ class Variants {
     required Function(Map<String, dynamic>) onSelect,
   }) {
     final screenWidth = MediaQuery.sizeOf(context).width;
-    final bool isTablet = screenWidth >= 600;
+    final bool isTablet = screenWidth >= CortexDesign.medium;
 
     // --- 1. DEFINE CONSTANTS (Scaled for Tablet/Phone) ---
     final double iconSize = isTablet ? screenWidth * 0.035 : screenWidth * 0.04;

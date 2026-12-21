@@ -3,25 +3,46 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class ThemeProvider extends ChangeNotifier {
-  String _currentTheme;
-
-  ThemeProvider(this._currentTheme) {
-    AppColors.currentTheme = _currentTheme;
-    updateSystemUIOverlayStyle();
+class ThemeProvider extends ChangeNotifier with WidgetsBindingObserver {
+  ThemeProvider(this._selection) {
+    WidgetsBinding.instance.addObserver(this);
+    _publish();
   }
 
+  String _selection;
+  String get selection => _selection;
+  late String _currentTheme;
   String get currentTheme => _currentTheme;
 
-  void changeTheme(String theme) async {
-    if (_currentTheme == theme) return; // Prevent unnecessary notifications
-
-    _currentTheme = theme;
-    AppColors.currentTheme = theme;
+  void _publish() {
+    _currentTheme = _selection == 'system'
+        ? (WidgetsBinding.instance.platformDispatcher.platformBrightness ==
+                  Brightness.dark
+              ? 'dark'
+              : 'light')
+        : _selection;
+    AppColors.currentTheme = _currentTheme;
     updateSystemUIOverlayStyle();
-    notifyListeners(); // This is the ONLY place that should notify.
+    notifyListeners();
+  }
+
+  @override
+  void didChangePlatformBrightness() {
+    if (_selection == 'system') _publish();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  Future<void> changeTheme(String theme) async {
+    if (_selection == theme) return;
+    _selection = theme;
+    _publish();
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('selectedTheme', theme);
+    if (_selection == theme) await prefs.setString('selectedTheme', theme);
   }
 
   // It's a side effect, not a state change that affects the UI tree.
@@ -84,6 +105,12 @@ class ThemeColors {
 }
 
 class AppColors {
+  /// Register dependencies even when a subtree is cached across transitions.
+  static void watch(BuildContext context) {
+    Theme.of(context);
+    PreferenceScope.watch(context);
+  }
+
   static String _currentTheme = 'light';
 
   static String get currentTheme => _currentTheme;

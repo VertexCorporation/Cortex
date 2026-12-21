@@ -89,7 +89,7 @@ class _SettingsScreenState extends State<SettingsScreen>
         // reasonable proportions when presented in a 680px desktop dialog.
         final double scaleReferenceWidth =
             containerWidth > 500 ? 500 : containerWidth;
-        final bool isTablet = containerWidth >= 600;
+        final bool isTablet = containerWidth >= CortexDesign.medium;
 
         // Override MediaQuery so child widgets don't calculate based on the massive 1920px screen
         return MediaQuery(
@@ -173,7 +173,7 @@ class _SettingsScreenState extends State<SettingsScreen>
         alignment: Alignment.topCenter,
         child: Container(
           constraints:
-              BoxConstraints(maxWidth: isTablet ? 800 : double.infinity),
+              BoxConstraints(maxWidth: isTablet ? CortexDesign.readingWidth : double.infinity),
           child: ScrollConfiguration(
             behavior:
                 ScrollConfiguration.of(context).copyWith(overscroll: false),
@@ -284,7 +284,7 @@ class __UnverifiedAccountPanelState extends State<_UnverifiedAccountPanel> {
     final generalProvider = context.watch<SettingsGeneralProvider>();
     final screenWidth = MediaQuery.sizeOf(context).width;
     final screenHeight = MediaQuery.sizeOf(context).height;
-    final bool isTablet = screenWidth >= 600;
+    final bool isTablet = screenWidth >= CortexDesign.medium;
 
     final timeStr = _formatRemainingTime(_remainingSeconds);
 
