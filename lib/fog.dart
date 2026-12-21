@@ -16,20 +16,28 @@ class FogSurface extends InheritedWidget {
     required Color color,
     required ShapeBorder shape,
     required Widget child,
-  }) => DecoratedBox(
-    position: DecorationPosition.foreground,
-    decoration: ShapeDecoration(shape: shape),
-    child: ClipPath(
-      clipper: ShapeBorderClipper(shape: shape),
-      child: ClipPath(
-        clipper: _Interior(shape),
-        child: ColoredBox(
-          color: color,
-          child: FogSurface(color: color, child: child),
+  }) => Builder(
+    builder: (context) {
+      final direction = Directionality.of(context);
+      return DecoratedBox(
+        position: DecorationPosition.foreground,
+        decoration: ShapeDecoration(shape: shape),
+        child: ClipPath(
+          clipper: _Interior(shape, direction),
+          child: ColoredBox(
+            color: color,
+            // Clipping alone hides the first and last pixels of a viewport.
+            // Lay it out inside the actual stroke, including its alignment.
+            child: Padding(
+              padding: shape.dimensions.resolve(direction),
+              child: FogSurface(color: color, child: child),
+            ),
+          ),
         ),
-      ),
-    ),
+      );
+    },
   );
+
   static Color of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<FogSurface>()?.color ??
       AppColors.background;
@@ -38,12 +46,15 @@ class FogSurface extends InheritedWidget {
 }
 
 class _Interior extends CustomClipper<Path> {
-  const _Interior(this.shape);
+  const _Interior(this.shape, this.direction);
+  final TextDirection direction;
   final ShapeBorder shape;
   @override
-  Path getClip(Size size) => shape.getInnerPath(Offset.zero & size);
+  Path getClip(Size size) =>
+      shape.getInnerPath(Offset.zero & size, textDirection: direction);
   @override
-  bool shouldReclip(_Interior oldClipper) => shape != oldClipper.shape;
+  bool shouldReclip(_Interior oldClipper) =>
+      shape != oldClipper.shape || direction != oldClipper.direction;
 }
 
 // --- VERTICAL FOG ---
@@ -127,10 +138,13 @@ class EdgeFog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    final start = showStart ? startFogWidth : 0.0;
+    final end = showEnd ? endFogWidth : 0.0;
     return _Mask(
       vertical: false,
-      first: showStart ? startFogWidth : 0,
-      last: showEnd ? endFogWidth : 0,
+      first: rtl ? end : start,
+      last: rtl ? start : end,
       child: child,
     );
   }
@@ -184,6 +198,14 @@ class _ViewportFogState extends State<_ViewportFog> {
   bool vertical = true;
   Offset widths = Offset.zero;
   bool queued = false;
+  bool _rtl = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _rtl = Directionality.maybeOf(context) == TextDirection.rtl;
+    schedule();
+  }
 
   void schedule() {
     if (queued) return;
@@ -203,9 +225,14 @@ class _ViewportFogState extends State<_ViewportFog> {
         final reverse = axisDirectionIsReversed(p.axisDirection);
         final before = p.extentBefore > widget.threshold;
         final after = p.extentAfter > widget.threshold;
+        // Scroll direction controls which edge has hidden content. Reading
+        // direction independently maps logical start/end to physical edges.
+        final rtl = !axis && _rtl;
+        final first = rtl ? widget.trailing : widget.leading;
+        final last = rtl ? widget.leading : widget.trailing;
         next = Offset(
-          (reverse ? after : before) ? widget.leading : 0,
-          (reverse ? before : after) ? widget.trailing : 0,
+          (reverse ? after : before) ? first : 0,
+          (reverse ? before : after) ? last : 0,
         );
       }
       if (next != widths || vertical != axis) {

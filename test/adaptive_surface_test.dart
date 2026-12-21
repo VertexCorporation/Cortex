@@ -199,15 +199,89 @@ void main() {
         expect(await sample(0, 0), Colors.transparent);
         expect(await sample(50, 5), const Color(0xff00ff00));
         expect(await sample(50, 95), isNot(const Color(0xff00ff00)));
-        controller.jumpTo(200);
+        expect(controller.position.viewportDimension, 94);
+        controller.jumpTo(controller.position.maxScrollExtent);
         await tester.pumpAndSettle();
         expect(await sample(50, 5), isNot(const Color(0xff00ff00)));
         expect(await sample(50, 95), const Color(0xff00ff00));
-        await draw(100, 6);
+        await draw(88, 6);
+        expect(controller.position.viewportDimension, 88);
+        expect(controller.position.maxScrollExtent, 0);
         expect(await sample(50, 4), const Color(0xffff0000));
         expect(await sample(50, 7), const Color(0xff00ff00));
         expect(await sample(50, 92), const Color(0xff00ff00));
       },
     );
   }
+
+  testWidgets('RTL fog exposes translucent fill only at the hidden edge', (
+    tester,
+  ) async {
+    const key = ValueKey('rtl-strip');
+    final controller = ScrollController();
+    addTearDown(controller.dispose);
+    Future<int> alpha(int x) async {
+      final boundary = tester.renderObject<RenderRepaintBoundary>(
+        find.byKey(key),
+      );
+      final image = boundary.toImageSync();
+      final bytes = (await tester.runAsync(
+        () => image.toByteData(format: ui.ImageByteFormat.rawRgba),
+      ))!;
+      image.dispose();
+      return bytes.getUint8(4 * (100 * 20 + x) + 3);
+    }
+
+    await tester.pumpWidget(
+      MaterialApp(
+        scrollBehavior: const CortexScrollBehavior(),
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Center(
+            child: RepaintBoundary(
+              key: key,
+              child: SizedBox(
+                width: 100,
+                height: 40,
+                child: FogSurface.framed(
+                  color: const Color(0x800000ff),
+                  shape: const RoundedRectangleBorder(
+                    side: BorderSide(width: 4),
+                    borderRadius: BorderRadiusDirectional.only(
+                      topStart: Radius.circular(16),
+                    ),
+                  ),
+                  child: ScrollFogHorizontal(
+                    scrollController: controller,
+                    startFogWidth: 8,
+                    endFogWidth: 32,
+                    child: SingleChildScrollView(
+                      controller: controller,
+                      scrollDirection: Axis.horizontal,
+                      child: const SizedBox(
+                        width: 240,
+                        child: ColoredBox(color: Colors.green),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(controller.position.viewportDimension, 92);
+    expect(await alpha(2), 255);
+    expect(await alpha(4), inInclusiveRange(128, 136));
+    expect(await alpha(20), inExclusiveRange(170, 220));
+    expect(await alpha(95), 255);
+    controller.jumpTo(controller.position.maxScrollExtent);
+    await tester.pumpAndSettle();
+    expect(await alpha(4), 255);
+    expect(await alpha(84), 255);
+    expect(await alpha(95), inExclusiveRange(128, 155));
+    expect(await alpha(97), 255);
+  });
 }
