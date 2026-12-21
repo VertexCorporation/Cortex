@@ -93,7 +93,22 @@ import java.net.URL
 import java.util.Locale
 import java.util.UUID
 
-class CortexWidgetAskActivity : ComponentActivity() {
+// Keep the widget entry point private. External callers can supply only a draft.
+class CortexSelectionActivity : CortexWidgetAskActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        val selection = if (intent.action == Intent.ACTION_PROCESS_TEXT && intent.type == "text/plain") {
+            intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT)?.toString().orEmpty()
+        } else ""
+        intent = Intent()
+        initialDraft = selection
+        super.onCreate(savedInstanceState)
+        if (selection.isBlank()) finish()
+    }
+}
+
+open class CortexWidgetAskActivity : ComponentActivity() {
+    protected var initialDraft = ""
+
 
     companion object {
         const val EXTRA_WIDGET_PROMPT = "extra_widget_prompt"
@@ -165,7 +180,7 @@ class CortexWidgetAskActivity : ComponentActivity() {
             (savedLang ?: Locale.getDefault().language).startsWith("tr", ignoreCase = true)
         }
 
-        var promptText by remember { mutableStateOf("") }
+        var promptText by remember { mutableStateOf(initialDraft) }
         var askedQuestion by remember {
             mutableStateOf(prefs.getString(CortexAppWidgetProvider.KEY_LAST_QUESTION, "") ?: "")
         }

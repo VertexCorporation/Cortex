@@ -163,6 +163,21 @@
             android:foregroundServiceType="microphone" />
 
         <activity
+            android:name=".CortexSelectionActivity"
+            android:label="@string/ask_cortex_selection"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@style/WidgetOverlayTheme"
+            android:windowSoftInputMode="stateVisible|adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.PROCESS_TEXT" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+        </activity>
+
+        <activity
             android:name=".CortexWidgetAskActivity"
             android:exported="false"
             android:excludeFromRecents="true"

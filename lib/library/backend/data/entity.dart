@@ -49,7 +49,7 @@ class ModelEntity {
     return result.trim();
   }
 
-  /// The unique identifier for the model (e.g., 'gpt-5', 'neuro').
+  /// The unique identifier for the model (e.g., 'gpt-5', 'cortex/auto').
   final String id;
 
   /// The display-ready, localized title.

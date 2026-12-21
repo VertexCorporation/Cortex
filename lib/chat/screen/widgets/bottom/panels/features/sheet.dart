@@ -444,7 +444,7 @@ void _selectDynamicModel(BuildContext context) {
     inputProvider.clearFeatureMode();
   }
 
-  // Dynamic chat is provider-native; do not fallback to arbitrary models (e.g. neuro).
+  // Dynamic chat is provider-native; do not fallback to arbitrary models.
   sessionProvider.startDynamicConversation(savePreference: true);
 }
 
