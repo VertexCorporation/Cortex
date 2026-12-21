@@ -69,7 +69,57 @@ class AppLocalizationsCs extends AppLocalizations {
   String get prefChat => 'Klávesnice chatu';
 
   @override
-  String get prefDevice => 'Zařízení a úložiště';
+  String get prefDevice => 'Data a synchronizace';
+
+  @override
+  String get storageOnDevice => 'Využito v tomto zařízení';
+
+  @override
+  String get storageModels => 'Modely';
+
+  @override
+  String get storageFiles => 'Média a dokumenty';
+
+  @override
+  String get storageChats => 'Chaty';
+
+  @override
+  String get storageCache => 'Mezipaměť';
+
+  @override
+  String get storageClear => 'Vymazat mezipaměť';
+
+  @override
+  String get storageClearHint =>
+      'Vaše chaty, přílohy a modely zůstanou zachovány.';
+
+  @override
+  String storageFreed(String size) {
+    return 'Uvolněno $size';
+  }
+
+  @override
+  String get storageDownloads => 'Spravovat stažené soubory';
+
+  @override
+  String get storageDocuments => 'Dokumenty';
+
+  @override
+  String get storageUnused => 'Nepoužívané soubory';
+
+  @override
+  String get storageNoDownloads => 'Zatím nic nestaženo.';
+
+  @override
+  String get storageDeleteTitle => 'Smazat z tohoto zařízení?';
+
+  @override
+  String get storageDeleteModelHint =>
+      'Později si ho můžete stáhnout znovu. Vaše chaty zůstanou zachovány.';
+
+  @override
+  String get storageDeleteDocumentHint =>
+      'Tento dokument nelze obnovit. Vaše chaty zůstanou zachovány.';
 
   @override
   String get prefFont => 'Velikost textu chatu';

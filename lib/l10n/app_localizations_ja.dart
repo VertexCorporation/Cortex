@@ -69,7 +69,54 @@ class AppLocalizationsJa extends AppLocalizations {
   String get prefChat => 'チャット&キーボード';
 
   @override
-  String get prefDevice => 'デバイスとストレージ';
+  String get prefDevice => 'データと同期';
+
+  @override
+  String get storageOnDevice => 'このデバイスの使用量';
+
+  @override
+  String get storageModels => 'モデル';
+
+  @override
+  String get storageFiles => 'メディアとドキュメント';
+
+  @override
+  String get storageChats => 'チャット';
+
+  @override
+  String get storageCache => 'キャッシュ';
+
+  @override
+  String get storageClear => 'キャッシュを消去';
+
+  @override
+  String get storageClearHint => 'チャット、添付ファイル、モデルは削除されません。';
+
+  @override
+  String storageFreed(String size) {
+    return '$sizeを解放しました';
+  }
+
+  @override
+  String get storageDownloads => 'ダウンロードを管理';
+
+  @override
+  String get storageDocuments => 'ドキュメント';
+
+  @override
+  String get storageUnused => '未使用のファイル';
+
+  @override
+  String get storageNoDownloads => 'ダウンロードはまだありません。';
+
+  @override
+  String get storageDeleteTitle => 'このデバイスから削除しますか？';
+
+  @override
+  String get storageDeleteModelHint => '後でもう一度ダウンロードできます。チャットは削除されません。';
+
+  @override
+  String get storageDeleteDocumentHint => 'このドキュメントは復元できません。チャットは削除されません。';
 
   @override
   String get prefFont => 'テキストサイズをチャット';

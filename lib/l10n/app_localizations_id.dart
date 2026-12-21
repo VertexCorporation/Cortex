@@ -69,7 +69,57 @@ class AppLocalizationsId extends AppLocalizations {
   String get prefChat => 'Papan ketik obrolan';
 
   @override
-  String get prefDevice => 'Perangkat dan penyimpanan';
+  String get prefDevice => 'Data dan sinkronisasi';
+
+  @override
+  String get storageOnDevice => 'Digunakan di perangkat ini';
+
+  @override
+  String get storageModels => 'Model';
+
+  @override
+  String get storageFiles => 'Media dan dokumen';
+
+  @override
+  String get storageChats => 'Obrolan';
+
+  @override
+  String get storageCache => 'Cache';
+
+  @override
+  String get storageClear => 'Hapus cache';
+
+  @override
+  String get storageClearHint =>
+      'Obrolan, lampiran, dan model Anda tetap disimpan.';
+
+  @override
+  String storageFreed(String size) {
+    return '$size dikosongkan';
+  }
+
+  @override
+  String get storageDownloads => 'Kelola unduhan';
+
+  @override
+  String get storageDocuments => 'Dokumen';
+
+  @override
+  String get storageUnused => 'File yang tidak digunakan';
+
+  @override
+  String get storageNoDownloads => 'Belum ada unduhan.';
+
+  @override
+  String get storageDeleteTitle => 'Hapus dari perangkat ini?';
+
+  @override
+  String get storageDeleteModelHint =>
+      'Anda dapat mengunduhnya lagi nanti. Obrolan Anda tetap disimpan.';
+
+  @override
+  String get storageDeleteDocumentHint =>
+      'Dokumen ini tidak dapat dipulihkan. Obrolan Anda tetap disimpan.';
 
   @override
   String get prefFont => 'Ukuran teks percakapan';

@@ -69,7 +69,57 @@ class AppLocalizationsAz extends AppLocalizations {
   String get prefChat => 'Chat & klassik';
 
   @override
-  String get prefDevice => 'Cihaz və saxlama';
+  String get prefDevice => 'Məlumatlar və sinxronizasiya';
+
+  @override
+  String get storageOnDevice => 'Bu cihazda istifadə olunan';
+
+  @override
+  String get storageModels => 'Modellər';
+
+  @override
+  String get storageFiles => 'Media və sənədlər';
+
+  @override
+  String get storageChats => 'Söhbətlər';
+
+  @override
+  String get storageCache => 'Keş';
+
+  @override
+  String get storageClear => 'Keşi təmizlə';
+
+  @override
+  String get storageClearHint =>
+      'Söhbətlərin, əlavələrin və modellərin silinmir.';
+
+  @override
+  String storageFreed(String size) {
+    return '$size yer boşaldıldı';
+  }
+
+  @override
+  String get storageDownloads => 'Endirilənləri idarə et';
+
+  @override
+  String get storageDocuments => 'Sənədlər';
+
+  @override
+  String get storageUnused => 'İstifadə olunmayan fayllar';
+
+  @override
+  String get storageNoDownloads => 'Hələ heç nə endirilməyib.';
+
+  @override
+  String get storageDeleteTitle => 'Bu cihazdan silinsin?';
+
+  @override
+  String get storageDeleteModelHint =>
+      'Sonra yenidən endirə bilərsən. Söhbətlərin silinmir.';
+
+  @override
+  String get storageDeleteDocumentHint =>
+      'Bu sənəd bərpa edilə bilməz. Söhbətlərin silinmir.';
 
   @override
   String get prefFont => 'E-poçt ünvanı';

@@ -68,7 +68,54 @@ class AppLocalizationsZh extends AppLocalizations {
   String get prefChat => '聊天键盘( K)';
 
   @override
-  String get prefDevice => '设备存储( S)';
+  String get prefDevice => '数据与同步';
+
+  @override
+  String get storageOnDevice => '此设备已用空间';
+
+  @override
+  String get storageModels => '模型';
+
+  @override
+  String get storageFiles => '媒体和文档';
+
+  @override
+  String get storageChats => '聊天';
+
+  @override
+  String get storageCache => '缓存';
+
+  @override
+  String get storageClear => '清除缓存';
+
+  @override
+  String get storageClearHint => '您的聊天、附件和模型会保留。';
+
+  @override
+  String storageFreed(String size) {
+    return '已释放 $size';
+  }
+
+  @override
+  String get storageDownloads => '管理下载内容';
+
+  @override
+  String get storageDocuments => '文档';
+
+  @override
+  String get storageUnused => '未使用的文件';
+
+  @override
+  String get storageNoDownloads => '尚无下载内容。';
+
+  @override
+  String get storageDeleteTitle => '要从此设备删除吗？';
+
+  @override
+  String get storageDeleteModelHint => '您可以稍后重新下载。您的聊天会保留。';
+
+  @override
+  String get storageDeleteDocumentHint => '此文档无法恢复。您的聊天会保留。';
 
   @override
   String get prefFont => '聊天文本大小';

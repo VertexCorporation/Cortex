@@ -251,8 +251,98 @@ abstract class AppLocalizations {
   /// No description provided for @prefDevice.
   ///
   /// In en, this message translates to:
-  /// **'Device & storage'**
+  /// **'Data & sync'**
   String get prefDevice;
+
+  /// No description provided for @storageOnDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Used on this device'**
+  String get storageOnDevice;
+
+  /// No description provided for @storageModels.
+  ///
+  /// In en, this message translates to:
+  /// **'Models'**
+  String get storageModels;
+
+  /// No description provided for @storageFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Media and documents'**
+  String get storageFiles;
+
+  /// No description provided for @storageChats.
+  ///
+  /// In en, this message translates to:
+  /// **'Chats'**
+  String get storageChats;
+
+  /// No description provided for @storageCache.
+  ///
+  /// In en, this message translates to:
+  /// **'Cache'**
+  String get storageCache;
+
+  /// No description provided for @storageClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear cache'**
+  String get storageClear;
+
+  /// No description provided for @storageClearHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your chats, attachments and models are kept.'**
+  String get storageClearHint;
+
+  /// No description provided for @storageFreed.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} freed'**
+  String storageFreed(String size);
+
+  /// No description provided for @storageDownloads.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage downloads'**
+  String get storageDownloads;
+
+  /// No description provided for @storageDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get storageDocuments;
+
+  /// No description provided for @storageUnused.
+  ///
+  /// In en, this message translates to:
+  /// **'Unused files'**
+  String get storageUnused;
+
+  /// No description provided for @storageNoDownloads.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing downloaded yet.'**
+  String get storageNoDownloads;
+
+  /// No description provided for @storageDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete from this device?'**
+  String get storageDeleteTitle;
+
+  /// No description provided for @storageDeleteModelHint.
+  ///
+  /// In en, this message translates to:
+  /// **'You can download it again later. Your chats are kept.'**
+  String get storageDeleteModelHint;
+
+  /// No description provided for @storageDeleteDocumentHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This document can\'t be recovered. Your chats are kept.'**
+  String get storageDeleteDocumentHint;
 
   /// No description provided for @prefFont.
   ///

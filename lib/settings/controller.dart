@@ -20,6 +20,7 @@ import 'sections/delete.dart';
 import 'sections/header.dart';
 import 'sections/language.dart';
 import 'sections/settings.dart';
+import 'sections/storage.dart';
 import 'sections/theme.dart';
 import 'sections/voice.dart';
 import 'sections/personalization.dart';
@@ -149,7 +150,8 @@ class _SettingsScreenState extends State<SettingsScreen>
       SettingGroup([
         SettingRow(l10n.prefChat,()=>openPreferences(context,PreferencePage.chat,l10n.prefChat),
             icon:Icons.chat_bubble_outline_rounded),
-        SettingRow(l10n.prefDevice,()=>openPreferences(context,PreferencePage.device,l10n.prefDevice),
+        SettingRow(l10n.prefDevice,()=>openPreferences(context,PreferencePage.device,l10n.prefDevice,
+            first:StorageSection.supported?const StorageSection():null),
             icon:Icons.storage_rounded),
         SettingRow(l10n.prefSupport,()=>showPreferencePanel<void>(
             context,l10n.prefSupport,(_)=>const SettingsSection()),icon:Icons.help_outline_rounded),

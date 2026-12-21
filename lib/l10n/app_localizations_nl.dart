@@ -69,7 +69,57 @@ class AppLocalizationsNl extends AppLocalizations {
   String get prefChat => 'Chattoetsenbord';
 
   @override
-  String get prefDevice => 'Apparaatopslag';
+  String get prefDevice => 'Gegevens en synchronisatie';
+
+  @override
+  String get storageOnDevice => 'Gebruikt op dit apparaat';
+
+  @override
+  String get storageModels => 'Modellen';
+
+  @override
+  String get storageFiles => 'Media en documenten';
+
+  @override
+  String get storageChats => 'Chats';
+
+  @override
+  String get storageCache => 'Cache';
+
+  @override
+  String get storageClear => 'Cache wissen';
+
+  @override
+  String get storageClearHint =>
+      'Je chats, bijlagen en modellen blijven bewaard.';
+
+  @override
+  String storageFreed(String size) {
+    return '$size vrijgemaakt';
+  }
+
+  @override
+  String get storageDownloads => 'Downloads beheren';
+
+  @override
+  String get storageDocuments => 'Documenten';
+
+  @override
+  String get storageUnused => 'Ongebruikte bestanden';
+
+  @override
+  String get storageNoDownloads => 'Nog niets gedownload.';
+
+  @override
+  String get storageDeleteTitle => 'Van dit apparaat verwijderen?';
+
+  @override
+  String get storageDeleteModelHint =>
+      'Je kunt het later opnieuw downloaden. Je chats blijven bewaard.';
+
+  @override
+  String get storageDeleteDocumentHint =>
+      'Dit document kan niet worden hersteld. Je chats blijven bewaard.';
 
   @override
   String get prefFont => 'Chatten-tekstgrootte';

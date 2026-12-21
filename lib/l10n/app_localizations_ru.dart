@@ -69,7 +69,56 @@ class AppLocalizationsRu extends AppLocalizations {
   String get prefChat => 'Чат и клавиатура';
 
   @override
-  String get prefDevice => 'Устройство и хранилище';
+  String get prefDevice => 'Данные и синхронизация';
+
+  @override
+  String get storageOnDevice => 'Занято на этом устройстве';
+
+  @override
+  String get storageModels => 'Модели';
+
+  @override
+  String get storageFiles => 'Медиа и документы';
+
+  @override
+  String get storageChats => 'Чаты';
+
+  @override
+  String get storageCache => 'Кэш';
+
+  @override
+  String get storageClear => 'Очистить кэш';
+
+  @override
+  String get storageClearHint => 'Чаты, вложения и модели сохранятся.';
+
+  @override
+  String storageFreed(String size) {
+    return 'Освобождено: $size';
+  }
+
+  @override
+  String get storageDownloads => 'Управление загрузками';
+
+  @override
+  String get storageDocuments => 'Документы';
+
+  @override
+  String get storageUnused => 'Неиспользуемые файлы';
+
+  @override
+  String get storageNoDownloads => 'Пока ничего не загружено.';
+
+  @override
+  String get storageDeleteTitle => 'Удалить с этого устройства?';
+
+  @override
+  String get storageDeleteModelHint =>
+      'Позже можно загрузить снова. Чаты сохранятся.';
+
+  @override
+  String get storageDeleteDocumentHint =>
+      'Этот документ нельзя восстановить. Чаты сохранятся.';
 
   @override
   String get prefFont => 'Размер текста чата';

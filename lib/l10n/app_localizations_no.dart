@@ -69,7 +69,56 @@ class AppLocalizationsNo extends AppLocalizations {
   String get prefChat => 'Chat og tastatur';
 
   @override
-  String get prefDevice => 'Enhet og lagring';
+  String get prefDevice => 'Data og synkronisering';
+
+  @override
+  String get storageOnDevice => 'Brukt på denne enheten';
+
+  @override
+  String get storageModels => 'Modeller';
+
+  @override
+  String get storageFiles => 'Medier og dokumenter';
+
+  @override
+  String get storageChats => 'Samtaler';
+
+  @override
+  String get storageCache => 'Hurtigbuffer';
+
+  @override
+  String get storageClear => 'Tøm hurtigbuffer';
+
+  @override
+  String get storageClearHint => 'Samtaler, vedlegg og modeller beholdes.';
+
+  @override
+  String storageFreed(String size) {
+    return '$size frigjort';
+  }
+
+  @override
+  String get storageDownloads => 'Administrer nedlastinger';
+
+  @override
+  String get storageDocuments => 'Dokumenter';
+
+  @override
+  String get storageUnused => 'Ubrukte filer';
+
+  @override
+  String get storageNoDownloads => 'Ingenting er lastet ned ennå.';
+
+  @override
+  String get storageDeleteTitle => 'Slette fra denne enheten?';
+
+  @override
+  String get storageDeleteModelHint =>
+      'Du kan laste den ned igjen senere. Samtalene beholdes.';
+
+  @override
+  String get storageDeleteDocumentHint =>
+      'Dette dokumentet kan ikke gjenopprettes. Samtalene beholdes.';
 
   @override
   String get prefFont => 'Tekststørrelse';

@@ -69,7 +69,57 @@ class AppLocalizationsFr extends AppLocalizations {
   String get prefChat => 'Chat & clavier';
 
   @override
-  String get prefDevice => 'Périphérique & stockage';
+  String get prefDevice => 'Données et synchronisation';
+
+  @override
+  String get storageOnDevice => 'Utilisé sur cet appareil';
+
+  @override
+  String get storageModels => 'Modèles';
+
+  @override
+  String get storageFiles => 'Médias et documents';
+
+  @override
+  String get storageChats => 'Discussions';
+
+  @override
+  String get storageCache => 'Cache';
+
+  @override
+  String get storageClear => 'Vider le cache';
+
+  @override
+  String get storageClearHint =>
+      'Vos discussions, pièces jointes et modèles sont conservés.';
+
+  @override
+  String storageFreed(String size) {
+    return '$size libérés';
+  }
+
+  @override
+  String get storageDownloads => 'Gérer les téléchargements';
+
+  @override
+  String get storageDocuments => 'Documents';
+
+  @override
+  String get storageUnused => 'Fichiers inutilisés';
+
+  @override
+  String get storageNoDownloads => 'Aucun téléchargement pour le moment.';
+
+  @override
+  String get storageDeleteTitle => 'Supprimer de cet appareil ?';
+
+  @override
+  String get storageDeleteModelHint =>
+      'Vous pourrez le télécharger à nouveau. Vos discussions sont conservées.';
+
+  @override
+  String get storageDeleteDocumentHint =>
+      'Ce document ne pourra pas être récupéré. Vos discussions sont conservées.';
 
   @override
   String get prefFont => 'Taille du texte de discussion';

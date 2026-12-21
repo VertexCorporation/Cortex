@@ -370,6 +370,7 @@ Use this document to locate code: when you know a symbol but not its file, searc
 - **`lib/settings/sections/language.dart`** — Locale state for the settings/sections area. Declarations: `AppLanguageSection`.
 - **`lib/settings/sections/personalization.dart`** — Feature implementation for the settings/sections area. Declarations: `PersonalizationSection, _PersonalizationSectionState`.
 - **`lib/settings/sections/settings.dart`** — Settings UI for the settings/sections area. Declarations: `SettingsSection, _SettingsSectionState, _PremiumButton, _PremiumButtonState`.
+- **`lib/settings/sections/storage.dart`** — On-device usage, cache clearing and downloads list. Declarations: `formatBytes, StorageSection, _Downloads`.
 - **`lib/settings/sections/theme.dart`** — Theme UI for the settings/sections area. Declarations: `AppThemeSection`.
 - **`lib/settings/sections/user.dart`** — Feature implementation for the settings/sections area. Declarations: `UserSection`.
 - **`lib/settings/sections/user/edit.dart`** — Message editing flow for the settings/sections/user area. Declarations: `_EditProfileDialog, _EditProfileDialogState`.
@@ -379,6 +380,7 @@ Use this document to locate code: when you know a symbol but not its file, searc
 - **`lib/settings/sections/voice.dart`** — Voice interaction for the settings/sections area. Declarations: `VoiceSection, _Entry, _VoiceSelectionDialog, _VoiceSelectionDialogState`.
 - **`lib/settings/services/auth.dart`** — Feature implementation for the settings/services area. Declarations: `AuthException, AuthUnknownException, AuthService`.
 - **`lib/settings/services/profile.dart`** — Feature implementation for the settings/services area. Declarations: `ProfileException, ProfileNotFoundException, ProfileUnknownException, ProfileService`.
+- **`lib/settings/services/storage.dart`** — Measures and frees app-owned files on a background isolate; no network. Declarations: `StorageKind, StorageRoots, StoredFile, StoredModel, StorageReport, DeviceStorage`.
 - **`lib/settings/skeleton.dart`** — Loading skeleton UI for the settings area. Declarations: `SkeletonLoader`.
 - **`lib/settings/widgets/grouped_button.dart`** — Feature implementation for the settings/widgets area. Declarations: `SettingsGroupedRow, SettingsGroupedColumn, SettingsRowPosition, SettingsActionRow`.
 ### `shake.dart/`

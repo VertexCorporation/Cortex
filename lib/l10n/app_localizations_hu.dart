@@ -69,7 +69,57 @@ class AppLocalizationsHu extends AppLocalizations {
   String get prefChat => 'Csevegőbillentyűzet';
 
   @override
-  String get prefDevice => 'Eszköztárolás';
+  String get prefDevice => 'Adatok és szinkronizálás';
+
+  @override
+  String get storageOnDevice => 'Felhasználva ezen az eszközön';
+
+  @override
+  String get storageModels => 'Modellek';
+
+  @override
+  String get storageFiles => 'Média és dokumentumok';
+
+  @override
+  String get storageChats => 'Csevegések';
+
+  @override
+  String get storageCache => 'Gyorsítótár';
+
+  @override
+  String get storageClear => 'Gyorsítótár törlése';
+
+  @override
+  String get storageClearHint =>
+      'A csevegések, mellékletek és modellek megmaradnak.';
+
+  @override
+  String storageFreed(String size) {
+    return '$size felszabadítva';
+  }
+
+  @override
+  String get storageDownloads => 'Letöltések kezelése';
+
+  @override
+  String get storageDocuments => 'Dokumentumok';
+
+  @override
+  String get storageUnused => 'Nem használt fájlok';
+
+  @override
+  String get storageNoDownloads => 'Még nincs letöltés.';
+
+  @override
+  String get storageDeleteTitle => 'Törlöd erről az eszközről?';
+
+  @override
+  String get storageDeleteModelHint =>
+      'Később újra letöltheted. A csevegések megmaradnak.';
+
+  @override
+  String get storageDeleteDocumentHint =>
+      'Ez a dokumentum nem állítható vissza. A csevegések megmaradnak.';
 
   @override
   String get prefFont => 'A beszélgetés szövegének mérete';

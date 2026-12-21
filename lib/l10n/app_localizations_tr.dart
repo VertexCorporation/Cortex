@@ -69,7 +69,56 @@ class AppLocalizationsTr extends AppLocalizations {
   String get prefChat => 'Sohbet ve klavye';
 
   @override
-  String get prefDevice => 'Cihaz ve depolama';
+  String get prefDevice => 'Veriler ve senkronizasyon';
+
+  @override
+  String get storageOnDevice => 'Bu cihazda kullanılan';
+
+  @override
+  String get storageModels => 'Zekâlar';
+
+  @override
+  String get storageFiles => 'Medya ve belgeler';
+
+  @override
+  String get storageChats => 'Sohbetler';
+
+  @override
+  String get storageCache => 'Önbellek';
+
+  @override
+  String get storageClear => 'Önbelleği temizle';
+
+  @override
+  String get storageClearHint => 'Sohbetlerin, eklerin ve zekâların silinmez.';
+
+  @override
+  String storageFreed(String size) {
+    return '$size yer açıldı';
+  }
+
+  @override
+  String get storageDownloads => 'İndirilenleri yönet';
+
+  @override
+  String get storageDocuments => 'Belgeler';
+
+  @override
+  String get storageUnused => 'Kullanılmayan dosyalar';
+
+  @override
+  String get storageNoDownloads => 'Henüz indirilen bir şey yok.';
+
+  @override
+  String get storageDeleteTitle => 'Bu cihazdan silinsin mi?';
+
+  @override
+  String get storageDeleteModelHint =>
+      'Daha sonra yeniden indirebilirsin. Sohbetlerin silinmez.';
+
+  @override
+  String get storageDeleteDocumentHint =>
+      'Bu belge geri getirilemez. Sohbetlerin silinmez.';
 
   @override
   String get prefFont => 'Sohbet yazı boyutu';

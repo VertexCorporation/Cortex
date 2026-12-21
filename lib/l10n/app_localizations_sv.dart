@@ -69,7 +69,56 @@ class AppLocalizationsSv extends AppLocalizations {
   String get prefChat => 'Chat & keyboard';
 
   @override
-  String get prefDevice => 'Enhet och lagring';
+  String get prefDevice => 'Data och synkronisering';
+
+  @override
+  String get storageOnDevice => 'Används på den här enheten';
+
+  @override
+  String get storageModels => 'Modeller';
+
+  @override
+  String get storageFiles => 'Media och dokument';
+
+  @override
+  String get storageChats => 'Chattar';
+
+  @override
+  String get storageCache => 'Cache';
+
+  @override
+  String get storageClear => 'Rensa cache';
+
+  @override
+  String get storageClearHint => 'Dina chattar, bilagor och modeller behålls.';
+
+  @override
+  String storageFreed(String size) {
+    return '$size frigjort';
+  }
+
+  @override
+  String get storageDownloads => 'Hantera nedladdningar';
+
+  @override
+  String get storageDocuments => 'Dokument';
+
+  @override
+  String get storageUnused => 'Oanvända filer';
+
+  @override
+  String get storageNoDownloads => 'Inget har laddats ned än.';
+
+  @override
+  String get storageDeleteTitle => 'Ta bort från den här enheten?';
+
+  @override
+  String get storageDeleteModelHint =>
+      'Du kan ladda ned den igen senare. Dina chattar behålls.';
+
+  @override
+  String get storageDeleteDocumentHint =>
+      'Det här dokumentet kan inte återställas. Dina chattar behålls.';
 
   @override
   String get prefFont => 'Chatta textstorlek';

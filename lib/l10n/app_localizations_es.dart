@@ -69,7 +69,57 @@ class AppLocalizationsEs extends AppLocalizations {
   String get prefChat => 'Chat & teclado';
 
   @override
-  String get prefDevice => 'Almacenamiento del dispositivo';
+  String get prefDevice => 'Datos y sincronización';
+
+  @override
+  String get storageOnDevice => 'Usado en este dispositivo';
+
+  @override
+  String get storageModels => 'Modelos';
+
+  @override
+  String get storageFiles => 'Multimedia y documentos';
+
+  @override
+  String get storageChats => 'Chats';
+
+  @override
+  String get storageCache => 'Caché';
+
+  @override
+  String get storageClear => 'Borrar caché';
+
+  @override
+  String get storageClearHint =>
+      'Tus chats, archivos adjuntos y modelos se conservan.';
+
+  @override
+  String storageFreed(String size) {
+    return '$size liberados';
+  }
+
+  @override
+  String get storageDownloads => 'Gestionar descargas';
+
+  @override
+  String get storageDocuments => 'Documentos';
+
+  @override
+  String get storageUnused => 'Archivos sin usar';
+
+  @override
+  String get storageNoDownloads => 'Aún no hay descargas.';
+
+  @override
+  String get storageDeleteTitle => '¿Eliminar de este dispositivo?';
+
+  @override
+  String get storageDeleteModelHint =>
+      'Puedes volver a descargarlo más tarde. Tus chats se conservan.';
+
+  @override
+  String get storageDeleteDocumentHint =>
+      'Este documento no se puede recuperar. Tus chats se conservan.';
 
   @override
   String get prefFont => 'Tamaño del texto de chat';

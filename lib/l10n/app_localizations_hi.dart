@@ -69,7 +69,56 @@ class AppLocalizationsHi extends AppLocalizations {
   String get prefChat => 'चैट और कीबोर्ड';
 
   @override
-  String get prefDevice => 'उपकरण और भंडारण';
+  String get prefDevice => 'डेटा और सिंक';
+
+  @override
+  String get storageOnDevice => 'इस डिवाइस पर इस्तेमाल';
+
+  @override
+  String get storageModels => 'मॉडल';
+
+  @override
+  String get storageFiles => 'मीडिया और दस्तावेज़';
+
+  @override
+  String get storageChats => 'चैट';
+
+  @override
+  String get storageCache => 'कैश';
+
+  @override
+  String get storageClear => 'कैश साफ़ करें';
+
+  @override
+  String get storageClearHint => 'आपकी चैट, अटैचमेंट और मॉडल बने रहेंगे।';
+
+  @override
+  String storageFreed(String size) {
+    return '$size जगह खाली हुई';
+  }
+
+  @override
+  String get storageDownloads => 'डाउनलोड प्रबंधित करें';
+
+  @override
+  String get storageDocuments => 'दस्तावेज़';
+
+  @override
+  String get storageUnused => 'इस्तेमाल न हुई फ़ाइलें';
+
+  @override
+  String get storageNoDownloads => 'अभी तक कुछ डाउनलोड नहीं हुआ।';
+
+  @override
+  String get storageDeleteTitle => 'इस डिवाइस से हटाएँ?';
+
+  @override
+  String get storageDeleteModelHint =>
+      'आप इसे बाद में फिर डाउनलोड कर सकते हैं। आपकी चैट बनी रहेंगी।';
+
+  @override
+  String get storageDeleteDocumentHint =>
+      'यह दस्तावेज़ वापस नहीं लाया जा सकता। आपकी चैट बनी रहेंगी।';
 
   @override
   String get prefFont => 'पाठ आकार चैट करें';

@@ -68,7 +68,54 @@ class AppLocalizationsKo extends AppLocalizations {
   String get prefChat => '채팅 & 키보드';
 
   @override
-  String get prefDevice => '장치 및 저장';
+  String get prefDevice => '데이터 및 동기화';
+
+  @override
+  String get storageOnDevice => '이 기기에서 사용 중';
+
+  @override
+  String get storageModels => '모델';
+
+  @override
+  String get storageFiles => '미디어 및 문서';
+
+  @override
+  String get storageChats => '채팅';
+
+  @override
+  String get storageCache => '캐시';
+
+  @override
+  String get storageClear => '캐시 지우기';
+
+  @override
+  String get storageClearHint => '채팅, 첨부 파일, 모델은 유지됩니다.';
+
+  @override
+  String storageFreed(String size) {
+    return '$size 확보됨';
+  }
+
+  @override
+  String get storageDownloads => '다운로드 관리';
+
+  @override
+  String get storageDocuments => '문서';
+
+  @override
+  String get storageUnused => '사용하지 않는 파일';
+
+  @override
+  String get storageNoDownloads => '아직 다운로드한 항목이 없습니다.';
+
+  @override
+  String get storageDeleteTitle => '이 기기에서 삭제할까요?';
+
+  @override
+  String get storageDeleteModelHint => '나중에 다시 다운로드할 수 있습니다. 채팅은 유지됩니다.';
+
+  @override
+  String get storageDeleteDocumentHint => '이 문서는 복구할 수 없습니다. 채팅은 유지됩니다.';
 
   @override
   String get prefFont => '채팅 텍스트 크기';

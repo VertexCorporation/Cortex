@@ -69,7 +69,56 @@ class AppLocalizationsAr extends AppLocalizations {
   String get prefChat => 'لوحة مفاتيح طراز Chat';
 
   @override
-  String get prefDevice => 'تخزين الأجهزة';
+  String get prefDevice => 'البيانات والمزامنة';
+
+  @override
+  String get storageOnDevice => 'المستخدم على هذا الجهاز';
+
+  @override
+  String get storageModels => 'النماذج';
+
+  @override
+  String get storageFiles => 'الوسائط والمستندات';
+
+  @override
+  String get storageChats => 'المحادثات';
+
+  @override
+  String get storageCache => 'ذاكرة التخزين المؤقت';
+
+  @override
+  String get storageClear => 'مسح ذاكرة التخزين المؤقت';
+
+  @override
+  String get storageClearHint => 'تبقى محادثاتك ومرفقاتك ونماذجك محفوظة.';
+
+  @override
+  String storageFreed(String size) {
+    return 'تم تحرير $size';
+  }
+
+  @override
+  String get storageDownloads => 'إدارة التنزيلات';
+
+  @override
+  String get storageDocuments => 'المستندات';
+
+  @override
+  String get storageUnused => 'ملفات غير مستخدمة';
+
+  @override
+  String get storageNoDownloads => 'لم يتم تنزيل أي شيء بعد.';
+
+  @override
+  String get storageDeleteTitle => 'هل تريد الحذف من هذا الجهاز؟';
+
+  @override
+  String get storageDeleteModelHint =>
+      'يمكنك تنزيله مرة أخرى لاحقًا. تبقى محادثاتك محفوظة.';
+
+  @override
+  String get storageDeleteDocumentHint =>
+      'لا يمكن استعادة هذا المستند. تبقى محادثاتك محفوظة.';
 
   @override
   String get prefFont => 'حجم النص';

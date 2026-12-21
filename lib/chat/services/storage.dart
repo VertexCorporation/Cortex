@@ -697,6 +697,27 @@ class ChatStorageService {
     }
   }
 
+  /// Every local file any message points to. Errors propagate: a caller that
+  /// deletes files must not mistake a failed read for "nothing referenced".
+  static Future<Set<String>> allMediaPaths() async {
+    final db = await DbHelper().db;
+    final rows = await db.query(
+      'messages',
+      columns: ['photoPath'],
+      where: 'photoPath IS NOT NULL AND length(photoPath) > 0',
+    );
+    final paths = <String>{};
+    for (final row in rows) {
+      final raw = row['photoPath'] as String;
+      try {
+        paths.addAll((jsonDecode(raw) as List).cast<String>());
+      } catch (_) {
+        paths.add(raw); // Legacy rows store one plain path.
+      }
+    }
+    return paths;
+  }
+
   static Future<void> deleteConversation(String id) async {
     try {
       final mediaPaths = await getMediaPathsForConversation(id);
