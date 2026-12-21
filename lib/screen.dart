@@ -950,8 +950,7 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
   }
 
   Widget _buildCurrentScreenWidget() {
-    // Use FadeIndexedStack to keep all screens alive and prevent rebuilds
-    // while providing a smooth 0.3s crossfade transition when switching tabs.
+    // Mount each tab on demand. Keep visited tabs alive across transitions.
     return FadeIndexedStack(
       index: _getCurrentViewIndex(),
       children: [

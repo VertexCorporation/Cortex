@@ -32,7 +32,10 @@ jobs:
       - name: Analyze the application
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
       - name: Account panels, search and Axon regressions
-        run: flutter test test/account_search_test.dart test/welcome_test.dart test/axon_transition_test.dart
+        run: >-
+          flutter test test/account_search_test.dart test/welcome_test.dart
+          test/axon_transition_test.dart test/fade_indexed_stack_test.dart
+          test/category_section_fit_test.dart
       - name: News snapshot regression
         run: flutter test test/news_version_test.dart
       - name: Voice, Flow, offline setup and music regression tests

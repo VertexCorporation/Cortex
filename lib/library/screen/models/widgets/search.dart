@@ -79,9 +79,15 @@ class ModelsSearchController {
 
   Widget buildResultsSliver(double width) {
     final seen = <String>{};
-    final results = _filter(allModels, query.value)
-        .where((model) => seen.add(model.id))
-        .toList(growable: false);
+    final needle = query.value;
+    final results = allModels.where((model) {
+      final series = model.series?.toLowerCase() ?? '';
+      final title = model.displayTitle.toLowerCase();
+      return (series.startsWith(needle) ||
+              title.startsWith(needle) ||
+              title.contains(' $needle')) &&
+          seen.add(model.id);
+    }).toList(growable: false);
     if (results.isEmpty) {
       return SliverToBoxAdapter(
         child: _noResults(width, key: const ValueKey('no-results')),
@@ -109,19 +115,6 @@ class ModelsSearchController {
     );
   }
 
-  List<ModelEntity> _filter(List<ModelEntity> data, String q) {
-    if (q.isEmpty) return [];
-    final String lowerCaseQuery = q.trim().toLowerCase();
-    if (lowerCaseQuery.isEmpty) return [];
-
-    return data.where((model) {
-      final family = (model.series ?? '').toLowerCase();
-      if (family.startsWith(lowerCaseQuery)) return true;
-      final List<String> words = model.displayTitle.toLowerCase().split(' ');
-      return words.any((word) => word.startsWith(lowerCaseQuery));
-    }).toList();
-  }
-
   Widget _noResults(double w, {required Key key}) {
     final loc = AppLocalizations.of(context)!;
     final bool isTablet = w >= 600;
@@ -144,10 +137,23 @@ class ModelsSearchController {
   }
 
   Widget _buildResultTile(ModelEntity model) {
-    final dm = downloadManagers.putIfAbsent(model.id, () => DownloadManager());
-    final compatibilityStatus = getCompatibilityStatus(model.size);
-    final isEffectivelyDownloaded =
-        (downloadedFileStates[model.id] ?? false) || dm.isDownloaded;
+    // The provider owns this read-only map. Online models need no manager.
+    var activeId = model.id;
+    var downloaded = downloadedFileStates[model.id] ?? false;
+    if (!model.isServerSide && model.variants != null) {
+      for (final id in model.variants!.keys) {
+        if (downloadedFileStates[id] == true) downloaded = true;
+        final variant = downloadManagers[id];
+        if (variant != null && (variant.isDownloading || variant.isPaused)) {
+          activeId = id;
+        }
+      }
+    }
+    final dm = model.isServerSide ? null : downloadManagers[activeId];
+    final isEffectivelyDownloaded = downloaded || (dm?.isDownloaded ?? false);
+    final compatibilityStatus = isEffectivelyDownloaded
+        ? CompatibilityStatus.compatible
+        : getCompatibilityStatus(model.size);
 
     return ModelTile(
       key: ValueKey(model.id),
@@ -174,8 +180,8 @@ class ModelsSearchController {
             : model.id;
         startDownload(id: id, url: url ?? '', title: model.displayTitle);
       },
-      onCancelDownload: () => cancelDownload(model.id),
-      onResumeDownload: () => resumeDownload(model.id),
+      onCancelDownload: () => cancelDownload(activeId),
+      onResumeDownload: () => resumeDownload(activeId),
     );
   }
 

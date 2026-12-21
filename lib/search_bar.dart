@@ -71,7 +71,7 @@ class CortexSearchBar extends StatelessWidget {
                           }
                         },
                       ),
-                    if (trailing != null) trailing!,
+                    ?trailing,
                   ],
                 ),
               ),
