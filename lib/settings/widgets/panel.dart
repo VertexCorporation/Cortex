@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 
 import '../../design.dart';
 
-import '../../app.dart';
 import '../../glass.dart';
 import '../../theme.dart';
 import '../../l10n/app_localizations.dart';
@@ -159,7 +158,9 @@ class PanelButton extends StatelessWidget {
         child: FilledButton(
           style: FilledButton.styleFrom(
             backgroundColor: color,
-            foregroundColor: color.inverted,
+            foregroundColor: color.computeLuminance() > .179
+                ? Colors.black
+                : Colors.white,
             minimumSize: const Size(48, 49),
             shape: const StadiumBorder(),
             side: BorderSide.none,

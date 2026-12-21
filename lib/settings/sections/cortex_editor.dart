@@ -1,4 +1,4 @@
-import '../../app.dart';
+import '../../sheet.dart';
 
 import 'package:flutter/material.dart';
 
@@ -14,11 +14,11 @@ class CortexSetting extends StatelessWidget {
   @override
   Widget build(BuildContext context) => SettingRow(
     'Cortex',
-    () => Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        fullscreenDialog: true,
-        builder: (_) => const _Editor(),
-      ),
+    () => showCortexSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => const _Editor(),
     ),
     leading: LookPreview(
       look: const (eyes: 0, frames: 5, hat: 0, color: 0),
@@ -81,55 +81,16 @@ class _EditorState extends State<_Editor> {
       canPop: !saving,
       child: DefaultTabController(
         length: keys.length,
-        child: Scaffold(
-          backgroundColor: AppColors.background,
-          body: SafeArea(
+        child: FractionallySizedBox(
+          heightFactor: .86,
+          child: SafeArea(
+            top: false,
             child: Column(
               children: [
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
-                  ),
-                  child: Row(
-                    children: [
-                      IconButton.filledTonal(
-                        onPressed: saving
-                            ? null
-                            : () => Navigator.maybePop(context),
-                        icon: const BackButtonIcon(),
-                        tooltip: MaterialLocalizations.of(context)
-                            .backButtonTooltip,
-                      ),
-                      const Spacer(),
-                      TextButton(
-                        onPressed: saving
-                            ? null
-                            : () => setState(() {
-                                for (final p in keys) {
-                                  draft[p] = 0;
-                                }
-                              }),
-                        child: Text(
-                          tr ? 'Sıfırla' : 'Reset',
-                          style: TextStyle(color: ink),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      IconButton.filled(
-                        style: IconButton.styleFrom(
-                          backgroundColor: accent,
-                          foregroundColor: accent.inverted,
-                        ),
-                        onPressed: saving ? null : save,
-                        tooltip: AppLocalizations.of(context)!.save,
-                        icon: const Icon(Icons.check_rounded),
-                      ),
-                    ],
-                  ),
-                ),
+                const PanelGrip(),
+                SheetBusy(saving),
                 Expanded(
-                  flex: 4,
+                  flex: 3,
                   child: Center(
                     child: ConstrainedBox(
                       constraints: const BoxConstraints(
@@ -162,10 +123,10 @@ class _EditorState extends State<_Editor> {
                       for (final p in keys)
                         GridView.builder(
                           key: PageStorageKey(p),
-                          padding: const EdgeInsets.all(16),
+                          padding: const EdgeInsets.fromLTRB(24, 12, 24, 12),
                           gridDelegate:
                               const SliverGridDelegateWithMaxCrossAxisExtent(
-                                maxCrossAxisExtent: 145,
+                                maxCrossAxisExtent: 132,
                                 mainAxisSpacing: 10,
                                 crossAxisSpacing: 10,
                               ),
@@ -210,6 +171,13 @@ class _EditorState extends State<_Editor> {
                           },
                         ),
                     ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 0, 18, 14),
+                  child: PanelButton(
+                    AppLocalizations.of(context)!.save,
+                    saving ? null : save,
                   ),
                 ),
               ],

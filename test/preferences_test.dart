@@ -230,7 +230,9 @@ void main() {
       await tester.tap(find.bySemanticsLabel('$tab 2'));
       await tester.pumpAndSettle();
     }
-    await tester.tap(find.byIcon(Icons.check_rounded));
+    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(find.text('Sıfırla'), findsNothing);
+    await tester.tap(find.text('Kaydet'));
     await tester.pumpAndSettle();
     prefs.load(await SharedPreferences.getInstance());
     await tester.pumpAndSettle();
@@ -280,7 +282,10 @@ void main() {
     addTearDown(
       () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
     );
-    final paste = find.byTooltip('Yapıştır');
+    final paste = find.text('Yapıştır');
+    final field = tester.getRect(find.byType(TextField));
+    expect(tester.getCenter(paste).dy, greaterThan(field.center.dy));
+    expect(tester.getCenter(paste).dx, greaterThan(field.center.dx));
     await tester.ensureVisible(paste);
     await tester.pumpAndSettle();
     await tester.tap(paste);

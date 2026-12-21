@@ -5,6 +5,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../brand/icon.dart';
+import '../../theme.dart';
 import '../../chat/providers/memory.dart';
 import '../../chat/services/firewall.dart';
 import '../../l10n/app_localizations.dart';
@@ -86,7 +88,7 @@ class MemoryTools extends StatelessWidget {
           l.importMemory,
           (_) => _Import(memory),
         ),
-        icon: Icons.content_paste_rounded,
+        icon: Icons.download_outlined,
       ),
       if (memory.memoryList.isNotEmpty) ...[
         SettingRow(l.exportMemory, () async {
@@ -258,6 +260,10 @@ class _ImportState extends State<_Import> {
               ),
             ),
             TextButton.icon(
+              style: TextButton.styleFrom(
+                foregroundColor: AppColors.action,
+                iconColor: AppColors.action,
+              ),
               onPressed: budget == 0
                   ? null
                   : () async {
@@ -268,7 +274,10 @@ class _ImportState extends State<_Import> {
                         if (mounted) setState(() => message = l.requestFailed);
                       }
                     },
-              icon: Icon(copied ? Icons.check : Icons.copy_rounded, size: 18),
+              icon: VertexIcon(
+                copied ? Icons.check : Icons.copy_rounded,
+                size: 18,
+              ),
               label: Text(copied ? (tr ? 'Kopyalandı' : 'Copied') : l.copy),
             ),
           ]),
@@ -280,59 +289,72 @@ class _ImportState extends State<_Import> {
             style: const TextStyle(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 12),
-          TextField(
-            controller: input,
-            enabled: !busy,
-            minLines: 5,
-            maxLines: 9,
-
-            decoration: InputDecoration(
-              suffixIcon: IconButton(
-                tooltip: MaterialLocalizations.of(context).pasteButtonLabel,
-                icon: const Icon(Icons.content_paste_rounded),
-                onPressed: busy
-                    ? null
-                    : () async {
-                        try {
-                          final text = (await Clipboard.getData(
-                            Clipboard.kTextPlain,
-                          ))?.text;
-                          if (!mounted ||
-                              busy ||
-                              text == null ||
-                              text.isEmpty) {
-                            return;
-                          }
-                          final selection = input.selection;
-                          final next = selection.isValid
-                              ? input.text.replaceRange(
-                                  selection.start,
-                                  selection.end,
-                                  text,
-                                )
-                              : input.text + text;
-                          input.value = TextEditingValue(
-                            text: next,
-                            selection: TextSelection.collapsed(
-                              offset: selection.isValid
-                                  ? selection.start + text.length
-                                  : next.length,
-                            ),
-                          );
-                          updateRows(next);
-                        } catch (_) {
-                          if (mounted) {
-                            setState(() => message = l.requestFailed);
-                          }
-                        }
-                      },
+          Stack(
+            children: [
+              TextField(
+                controller: input,
+                enabled: !busy,
+                minLines: 4,
+                maxLines: 8,
+                decoration: InputDecoration(
+                  contentPadding: const EdgeInsets.fromLTRB(16, 16, 16, 56),
+                  hintText: tr
+                      ? 'Saklamak istemediğin satırları sil.'
+                      : 'Remove any lines you don’t want to keep.',
+                ),
+                onChanged: updateRows,
               ),
-
-              hintText: tr
-                  ? 'Saklamak istemediğin satırları sil.'
-                  : 'Remove any lines you don’t want to keep.',
-            ),
-            onChanged: updateRows,
+              Positioned(
+                right: 8,
+                bottom: 4,
+                child: TextButton.icon(
+                  style: TextButton.styleFrom(
+                    foregroundColor: AppColors.action,
+                    iconColor: AppColors.action,
+                  ),
+                  icon: const VertexIcon(Icons.download_rounded, size: 17),
+                  label: Text(
+                    MaterialLocalizations.of(context).pasteButtonLabel,
+                  ),
+                  onPressed: busy
+                      ? null
+                      : () async {
+                          try {
+                            final text = (await Clipboard.getData(
+                              Clipboard.kTextPlain,
+                            ))?.text;
+                            if (!mounted ||
+                                busy ||
+                                text == null ||
+                                text.isEmpty) {
+                              return;
+                            }
+                            final selection = input.selection;
+                            final next = selection.isValid
+                                ? input.text.replaceRange(
+                                    selection.start,
+                                    selection.end,
+                                    text,
+                                  )
+                                : input.text + text;
+                            input.value = TextEditingValue(
+                              text: next,
+                              selection: TextSelection.collapsed(
+                                offset: selection.isValid
+                                    ? selection.start + text.length
+                                    : next.length,
+                              ),
+                            );
+                            updateRows(next);
+                          } catch (_) {
+                            if (mounted) {
+                              setState(() => message = l.requestFailed);
+                            }
+                          }
+                        },
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 8),
           Text(

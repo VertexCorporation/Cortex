@@ -30,6 +30,7 @@ class VertexIcon extends Icon {
     Icons.more_horiz_rounded: 'assets/icons/more.svg',
     Icons.more_vert_rounded: 'assets/icons/more.svg',
     Icons.open_in_new: 'assets/icons/expand.svg',
+    Icons.copy_rounded: 'assets/icons/copy.svg',
     Icons.download_outlined: 'assets/icons/download.svg',
     Icons.touch_app: 'assets/icons/select.svg',
     Icons.pause_circle_outline: 'assets/icons/pause.svg',
