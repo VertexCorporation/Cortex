@@ -10,6 +10,12 @@ class AppLocalizationsNo extends AppLocalizations {
   AppLocalizationsNo([String locale = 'no']) : super(locale);
 
   @override
+  String get chatNotificationReply => 'Svar';
+
+  @override
+  String get replaceSystemDraft => 'Erstatt gjeldende utkast og vedlegg?';
+
+  @override
   String get cortexCalls => 'Anrop fra Cortex';
 
   @override

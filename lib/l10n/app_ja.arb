@@ -1,4 +1,6 @@
 {
+  "chatNotificationReply": "返信",
+  "replaceSystemDraft": "現在の下書きと添付ファイルを置き換えますか？",
   "cortexCalls": "Cortex からの通話",
   "cortexCallsHint": "この端末のアプリ内で、10時から20時の間に週1回まで。通知を停止した時間帯を除きます。目標について尋ねることがあります。",
   "callIncoming": "音声通話の着信",

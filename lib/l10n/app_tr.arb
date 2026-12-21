@@ -1,4 +1,6 @@
 {
+  "chatNotificationReply": "Yanıtla",
+  "replaceSystemDraft": "Mevcut taslağın ve eklerin değiştirilsin mi?",
   "cortexCalls": "Cortex aramaları",
   "cortexCallsHint": "Bu cihazda, uygulama açıkken 10.00–20.00 arasında haftada en fazla bir kez arar. Sessiz saatlere uyar. Profilindeki hedeflerini sorabilir.",
   "callIncoming": "Gelen sesli arama",

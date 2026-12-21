@@ -10,6 +10,12 @@ class AppLocalizationsNl extends AppLocalizations {
   AppLocalizationsNl([String locale = 'nl']) : super(locale);
 
   @override
+  String get chatNotificationReply => 'Antwoorden';
+
+  @override
+  String get replaceSystemDraft => 'Huidig concept en bijlagen vervangen?';
+
+  @override
   String get cortexCalls => 'Oproepen van Cortex';
 
   @override

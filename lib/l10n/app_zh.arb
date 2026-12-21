@@ -1,4 +1,6 @@
 {
+  "chatNotificationReply": "回复",
+  "replaceSystemDraft": "替换当前草稿和附件吗？",
   "cortexCalls": "Cortex 来电",
   "cortexCallsHint": "仅在此设备的应用内，每周最多一次，时间为 10:00 至 20:00，避开静音时段。Cortex 可能会询问你的目标。",
   "callIncoming": "语音来电",

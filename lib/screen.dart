@@ -37,6 +37,7 @@ import 'axon/inbox/panel/view.dart'; // [NEW] For global panel close
 import 'initialization.dart';
 import 'language.dart';
 import 'library/backend/data/entity.dart';
+import 'library/backend/data/service.dart';
 import 'library/providers/catalog.dart';
 import 'library/providers/local.dart';
 import 'library/screen/models/controller.dart';
@@ -50,6 +51,13 @@ import 'rag/screens/documents.dart';
 import 'tasks/screen.dart';
 import 'stack.dart';
 import 'boundary.dart';
+import 'chat/services/send.dart';
+import 'l10n/app_localizations.dart';
+import 'server/user.dart';
+import 'system/actions.dart';
+import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuth;
+
+part 'system/dispatch.dart';
 
 enum MainScreenView {
   chat,
@@ -243,6 +251,7 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
 
   @override
   void dispose() {
+    ChatActions.instance.detach(_handleChatAction);
     _axonController.dispose();
     _searchModeController.dispose();
     _elasticController?.dispose();
@@ -255,6 +264,8 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
 
   /// Initial session setup can finish after the user has opened another view.
   void focusInitialChat() {
+    // ChatController has now finished its initial input reset and model load.
+    if (mounted) ChatActions.instance.attach(_handleChatAction);
     if (!mounted ||
         _currentView != MainScreenView.chat ||
         _axonInteraction != 0 ||

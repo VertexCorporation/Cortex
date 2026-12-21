@@ -10,6 +10,12 @@ class AppLocalizationsCs extends AppLocalizations {
   AppLocalizationsCs([String locale = 'cs']) : super(locale);
 
   @override
+  String get chatNotificationReply => 'Odpovědět';
+
+  @override
+  String get replaceSystemDraft => 'Nahradit aktuální koncept a přílohy?';
+
+  @override
   String get cortexCalls => 'Hovory od Cortexu';
 
   @override

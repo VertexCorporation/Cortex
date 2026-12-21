@@ -270,6 +270,7 @@ jobs:
           P12_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASS }}
           BUILD_PROVISION_PROFILE_BASE64: ${{ secrets.APPLE_PROVISIONING_PROFILE_BASE64 }}
           APPLE_QUICK_CHAT_PROFILE_BASE64: ${{ secrets.APPLE_QUICK_CHAT_PROFILE_BASE64 }}
+          APPLE_SHARE_PROFILE_BASE64: ${{ secrets.APPLE_SHARE_PROFILE_BASE64 }}
           APPLE_TASKS_PROFILE_BASE64: ${{ secrets.APPLE_TASKS_PROFILE_BASE64 }}
           KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
         run: bash scripts/ci/check_ios_signing.sh
@@ -282,6 +283,7 @@ jobs:
           P12_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASS }}
           BUILD_PROVISION_PROFILE_BASE64: ${{ secrets.APPLE_PROVISIONING_PROFILE_BASE64 }}
           APPLE_QUICK_CHAT_PROFILE_BASE64: ${{ secrets.APPLE_QUICK_CHAT_PROFILE_BASE64 }}
+          APPLE_SHARE_PROFILE_BASE64: ${{ secrets.APPLE_SHARE_PROFILE_BASE64 }}
           APPLE_TASKS_PROFILE_BASE64: ${{ secrets.APPLE_TASKS_PROFILE_BASE64 }}
           KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
         run: bash scripts/ci/install_ios_signing.sh

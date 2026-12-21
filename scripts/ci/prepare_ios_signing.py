@@ -10,13 +10,16 @@ from uuid import UUID
 
 APP = "com.vertex.cortex"
 BUNDLES = (APP, APP + ".CortexQuickChatSchemaHomeWidget", APP + ".CortexTasksSchemaHomeWidget")
+SHARE = APP + ".CortexShare"
 GROUP = "group.com.vertex.cortex"
 
 
 def main(paths):
-    if len(paths) not in (1, len(BUNDLES)):
+    share = len(paths) in (2, 4)
+    widget_count = len(paths) - 1 - int(share)
+    if widget_count not in (0, 2):
         raise SystemExit("Expected a Runner profile, optionally followed by both widget profiles.")
-    bundles = BUNDLES[:len(paths)]
+    bundles = BUNDLES[:1 + widget_count] + ((SHARE,) if share else ())
 
     teams = set()
     profiles = {}
@@ -42,7 +45,7 @@ def main(paths):
         profiles[bundle] = name
         profile_ids[bundle] = str(UUID(profile["UUID"])).upper()
     if len(teams) != 1:
-        raise SystemExit("All three profiles must belong to the same Apple Developer team.")
+        raise SystemExit("All profiles must belong to the same Apple Developer team.")
     team = teams.pop()
 
     project = Path("ios/Runner.xcodeproj/project.pbxproj")
@@ -68,10 +71,12 @@ def main(paths):
     if not all(counts.values()):
         raise SystemExit(f"Missing Xcode target signing settings: {counts}")
 
-    if len(bundles) == 1:
+    if len(bundles) < 4:
         # Detach the explicit dependencies and embedded products from Runner in
         # this CI checkout. Other targets, configurations and schemes stay intact.
-        for widget_bundle in BUNDLES[1:]:
+        for widget_bundle in BUNDLES[1:] + (SHARE,):
+            if widget_bundle in profiles:
+                continue
             widget = re.escape(widget_bundle.split(".")[-1])
             dep = re.search(
                 rf'([A-F0-9]+) /\* PBXTargetDependency \*/ = \{{[^}}]*'

@@ -10,6 +10,12 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
+  String get chatNotificationReply => 'Antworten';
+
+  @override
+  String get replaceSystemDraft => 'Aktuellen Entwurf und Anhänge ersetzen?';
+
+  @override
   String get cortexCalls => 'Anrufe von Cortex';
 
   @override

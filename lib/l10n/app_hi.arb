@@ -1,4 +1,6 @@
 {
+  "chatNotificationReply": "जवाब दें",
+  "replaceSystemDraft": "मौजूदा ड्राफ़्ट और अटैचमेंट बदलें?",
   "cortexCalls": "Cortex की कॉल",
   "cortexCallsHint": "इस डिवाइस पर ऐप में सुबह 10 से रात 8 के बीच हफ़्ते में अधिकतम एक बार। शांत समय में कॉल नहीं आएगी। Cortex आपके लक्ष्यों के बारे में पूछ सकता है।",
   "callIncoming": "वॉइस कॉल आ रही है",

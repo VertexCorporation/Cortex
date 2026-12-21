@@ -10,6 +10,12 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
+  String get chatNotificationReply => '返信';
+
+  @override
+  String get replaceSystemDraft => '現在の下書きと添付ファイルを置き換えますか？';
+
+  @override
   String get cortexCalls => 'Cortex からの通話';
 
   @override

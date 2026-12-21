@@ -10,6 +10,12 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
+  String get chatNotificationReply => '답장';
+
+  @override
+  String get replaceSystemDraft => '현재 초안과 첨부 파일을 바꿀까요?';
+
+  @override
   String get cortexCalls => 'Cortex 전화';
 
   @override

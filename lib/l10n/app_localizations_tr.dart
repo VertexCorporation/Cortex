@@ -10,6 +10,13 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
+  String get chatNotificationReply => 'Yanıtla';
+
+  @override
+  String get replaceSystemDraft =>
+      'Mevcut taslağın ve eklerin değiştirilsin mi?';
+
+  @override
   String get cortexCalls => 'Cortex aramaları';
 
   @override

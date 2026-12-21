@@ -10,6 +10,12 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get chatNotificationReply => 'رد';
+
+  @override
+  String get replaceSystemDraft => 'هل تريد استبدال المسودة الحالية ومرفقاتها؟';
+
+  @override
   String get cortexCalls => 'مكالمات Cortex';
 
   @override

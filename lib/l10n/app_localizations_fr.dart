@@ -10,6 +10,13 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get chatNotificationReply => 'Répondre';
+
+  @override
+  String get replaceSystemDraft =>
+      'Remplacer le brouillon actuel et les pièces jointes ?';
+
+  @override
   String get cortexCalls => 'Appels de Cortex';
 
   @override

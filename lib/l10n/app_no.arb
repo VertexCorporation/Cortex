@@ -1,4 +1,6 @@
 {
+  "chatNotificationReply": "Svar",
+  "replaceSystemDraft": "Erstatt gjeldende utkast og vedlegg?",
   "cortexCalls": "Anrop fra Cortex",
   "cortexCallsHint": "I appen på denne enheten maks én gang i uken mellom kl. 10 og 20 utenom stilletid. Cortex kan spørre om målene dine.",
   "callIncoming": "Innkommende taleanrop",

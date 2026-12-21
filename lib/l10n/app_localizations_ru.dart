@@ -10,6 +10,12 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get chatNotificationReply => 'Ответить';
+
+  @override
+  String get replaceSystemDraft => 'Заменить текущий черновик и вложения?';
+
+  @override
   String get cortexCalls => 'Звонки от Cortex';
 
   @override
