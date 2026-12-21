@@ -145,7 +145,7 @@ class _ConnectionState extends State<_Connection> with WidgetsBindingObserver {
       _finish(_Phase.connected);
       final completed = generation;
       if (widget.pick && plugin.permission != 'off') {
-        await Future<void>.delayed(const Duration(milliseconds: 750));
+        await Future<void>.delayed(const Duration(milliseconds: 300));
         if (mounted && _live(completed)) Navigator.pop(context, plugin);
       }
     } catch (_) {
@@ -198,6 +198,13 @@ class _ConnectionState extends State<_Connection> with WidgetsBindingObserver {
       if (!mounted || !_live(id)) return;
       if (mode == null) {
         Navigator.pop(context);
+      } else if (widget.pick &&
+          plugin.connected &&
+          plugin.permission == mode &&
+          mode != 'off' &&
+          widget.catalog.installed[plugin.slug]?.account ==
+              widget.plugin.account) {
+        Navigator.pop(context, plugin);
       } else {
         _finish(_Phase.idle);
       }

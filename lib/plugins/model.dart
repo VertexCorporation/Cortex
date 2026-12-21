@@ -59,7 +59,15 @@ class PluginCatalog extends ChangeNotifier {
   final installed = <String, Plugin>{};
   final categories = <String, String>{};
   String search = '', category = '';
+  String displayedQuery = '';
+  String displayedCategory = '';
   String? cursor;
+  void invalidateSearch() {
+    _generation++;
+    loading = false;
+    cursor = null;
+  }
+
   bool loading = false, failed = false;
   int _generation = 0, _accounts = 0;
   bool _closed = false;
@@ -86,7 +94,7 @@ class PluginCatalog extends ChangeNotifier {
     if (query != null) search = query;
     if (filter != null) category = filter;
     if (!more) {
-      items.clear();
+      // Keep the current page until the response has passed the generation check.
       cursor = null;
     }
     loading = true;
@@ -110,13 +118,21 @@ class PluginCatalog extends ChangeNotifier {
       }
       if (_closed || version != _generation || !api.current) return;
       if (accounts == _accounts) _updateInstalled(data);
+      if (!more) items.clear();
+      displayedQuery = search;
+      displayedCategory = category;
       for (final p in page) {
         items[p.slug] = p;
         categories.addAll(p.categories);
       }
       cursor = cursor == data['nextCursor'] ? null : data['nextCursor'];
     } catch (_) {
-      if (version == _generation) failed = true;
+      if (version == _generation) {
+        failed = true;
+        if (!more) items.clear();
+        displayedQuery = search;
+        displayedCategory = category;
+      }
     } finally {
       if (!_closed && version == _generation) {
         loading = false;
@@ -192,6 +208,9 @@ class PluginDraft {
     _selected[plugin.slug] = plugin;
   }
 
+  List<Plugin> active(String uid) =>
+      _uid == uid ? List.unmodifiable(_selected.values) : const [];
+  void remove(String slug) => _selected.remove(slug);
   void retain(String text) {
     if (_selected.isEmpty) return;
     final tokens = RegExp(r'(?:^|[\s(\[{])@([a-z0-9_-]+)(?=$|[\s,.!?;:)\]}])')
