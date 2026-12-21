@@ -1,3 +1,4 @@
+import 'package:cortex/search_bar.dart';
 import 'package:cortex/design.dart';
 // lib/news/view.dart
 
@@ -15,7 +16,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cortex/l10n/app_localizations.dart';
 import 'package:cortex/theme.dart';
 import 'package:cortex/fog.dart';
-import 'package:cortex/news/search.dart';
 import '../../../../../cache.dart';
 import '../../../../../initialization.dart';
 import '../error.dart';
@@ -169,14 +169,13 @@ class _NewsScreenState extends State<NewsScreen>
 
                 // C. Search Bar
                 SliverToBoxAdapter(
-                  child: NewsSearchBar(
-                    controller: _searchController,
-                    onChanged: _onSearchChanged,
-                    onClear: () {
-                      _searchController.clear();
-                      _onSearchChanged('');
-                    },
-                    hintText: l10n!.searchHint,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
+                    child: CortexSearchBar(
+                      controller: _searchController,
+                      onChanged: _onSearchChanged,
+                      hintText: l10n!.searchHint,
+                    ),
                   ),
                 ),
 

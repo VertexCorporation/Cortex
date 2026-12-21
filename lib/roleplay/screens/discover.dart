@@ -1,3 +1,5 @@
+import 'package:cortex/search_bar.dart';
+import 'package:cortex/l10n/app_localizations.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/sheet.dart';
 import 'package:cortex/settings/preferences.dart';
@@ -27,7 +29,6 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     with AutomaticKeepAliveClientMixin, TickerProviderStateMixin {
   late final TabController _tabController;
   final TextEditingController _searchController = TextEditingController();
-  bool _isSearching = false;
 
   final List<CharacterCategory> _categories = CharacterCategory.values;
 
@@ -213,51 +214,10 @@ class _DiscoverScreenState extends State<DiscoverScreen>
         right: CortexDesign.gutter(screenWidth),
         top: 14,
       ),
-      child: Container(
-        height: 44,
-        decoration: BoxDecoration(
-          color: AppColors.secondaryColor,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: _isSearching ? AppColors.senaryColor : AppColors.border,
-            width: _isSearching ? 1.5 : 1,
-          ),
-        ),
-        child: TextField(
-          controller: _searchController,
-          onChanged: (v) {
-            context.read<RoleplayProvider>().setSearchQuery(v);
-            setState(() {});
-          },
-          onTap: () => setState(() => _isSearching = true),
-          onTapOutside: (_) => setState(() => _isSearching = false),
-          style: TextStyle(
-            fontFamily: 'Inter',
-            color: AppColors.primaryColor.inverted,
-            fontSize: 14,
-          ),
-          decoration: InputDecoration(
-            hintText: 'Karakter ara...',
-            hintStyle: TextStyle(color: AppColors.tertiaryColor, fontSize: 14),
-            prefixIcon: VertexIcon(Icons.search_rounded,
-                color: AppColors.tertiaryColor, size: CortexDesign.icon),
-            suffixIcon: _searchController.text.isNotEmpty
-                ? GestureDetector(
-                    onTap: () {
-                      _searchController.clear();
-                      context.read<RoleplayProvider>().setSearchQuery('');
-                      setState(() {});
-                    },
-                    child: VertexIcon(Icons.close_rounded,
-                        color: AppColors.tertiaryColor,
-                        size: CortexDesign.icon),
-                  )
-                : null,
-            border: InputBorder.none,
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          ),
-        ),
+      child: CortexSearchBar(
+        controller: _searchController,
+        hintText: AppLocalizations.of(context)!.searchHint,
+        onChanged: (query) => context.read<RoleplayProvider>().setSearchQuery(query),
       ),
     );
   }

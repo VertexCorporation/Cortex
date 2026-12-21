@@ -1,3 +1,4 @@
+import 'package:cortex/search_bar.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/axon/transition.dart';
 import 'package:cortex/plugins/catalog.dart';
@@ -264,80 +265,44 @@ class AxonContent extends StatelessWidget {
                               ),
                               SizedBox(
                                 width: 48 + (box.maxWidth - 48) * t,
-                                child: glassPill(
-                                  child: Row(
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(24),
+                                  child: Stack(
+                                    alignment: Alignment.centerRight,
                                     children: [
-                                      Expanded(
-                                        child: ClipRect(
-                                          child: OverflowBox(
-                                            alignment: Alignment.centerRight,
-                                            minWidth: box.maxWidth - 48,
-                                            maxWidth: box.maxWidth - 48,
-                                            child: Opacity(
-                                              opacity: t,
-                                              child: IgnorePointer(
-                                                ignoring: !isSearchActive,
-                                                child: TextField(
-                                                  controller: searchController,
-                                                  focusNode: searchFocusNode,
-                                                  onChanged: onSearchChanged,
-                                                  style: TextStyle(color: ink),
-                                                  decoration: InputDecoration(
-                                                    filled: false,
-                                                    border: InputBorder.none,
-                                                    enabledBorder:
-                                                        InputBorder.none,
-                                                    focusedBorder:
-                                                        InputBorder.none,
-                                                    contentPadding:
-                                                        const EdgeInsets.symmetric(
-                                                          horizontal: 18,
-                                                        ),
-                                                    hintText: l.searchHint,
-                                                  ),
-                                                ),
+                                      OverflowBox(
+                                        minWidth: box.maxWidth,
+                                        maxWidth: box.maxWidth,
+                                        alignment: Alignment.centerRight,
+                                        child: IgnorePointer(
+                                          ignoring: !isSearchActive,
+                                          child: Opacity(
+                                            opacity: t,
+                                            child: CortexSearchBar(
+                                              controller: searchController,
+                                              focusNode: searchFocusNode,
+                                              hintText: l.searchHint,
+                                              onChanged: onSearchChanged,
+                                              onClose: onExitSearchTap,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      if (!isSearchActive)
+                                        glassPill(
+                                          child: SizedBox.square(
+                                            dimension: 48,
+                                            child: IconButton(
+                                              tooltip: l.searchHint,
+                                              onPressed: searchFocusNode.requestFocus,
+                                              icon: VertexIcon(
+                                                Icons.search_rounded,
+                                                size: 22,
+                                                color: ink,
                                               ),
                                             ),
                                           ),
                                         ),
-                                      ),
-                                      SizedBox.square(
-                                        dimension: 48,
-                                        child: IconButton(
-                                          tooltip: isSearchActive
-                                              ? MaterialLocalizations.of(
-                                                  context,
-                                                ).closeButtonTooltip
-                                              : l.searchHint,
-                                          onPressed: isSearchActive
-                                              ? onExitSearchTap
-                                              : searchFocusNode.requestFocus,
-                                          icon: AnimatedSwitcher(
-                                            duration: const Duration(
-                                              milliseconds: 200,
-                                            ),
-                                            transitionBuilder: (child, a) =>
-                                                FadeTransition(
-                                                  opacity: a,
-                                                  child: RotationTransition(
-                                                    turns: Tween<double>(
-                                                      begin: -.125,
-                                                      end: 0,
-                                                    ).animate(a),
-                                                    child: child,
-                                                  ),
-                                                ),
-                                            child: VertexIcon(
-                                              isSearchActive
-                                                  ? Icons.close
-                                                  : Icons.search_rounded,
-                                              key: ValueKey(isSearchActive),
-                                              size: 22,
-                                              color: ink,
-                                            ),
-                                          ),
-                                        ),
-                                      ),
                                     ],
                                   ),
                                 ),

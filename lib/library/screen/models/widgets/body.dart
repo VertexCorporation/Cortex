@@ -21,7 +21,6 @@ import '../../../../theme.dart';
 
 // Constants for animations and layout
 const _kDefaultFadeDuration = Duration(milliseconds: 300);
-const _kSearchTransitionDuration = Duration(milliseconds: 260);
 const _kWarningPanelAnimDuration = Duration(milliseconds: 400);
 const _kWarningPanelVisibleBottom = 16.0;
 const _kWarningPanelHiddenBottom = -150.0;
@@ -89,9 +88,9 @@ class ModelsBody extends StatelessWidget {
     final localizations = AppLocalizations.of(context)!;
 
     return AnimatedBuilder(
-      animation: searchController.textController,
+      animation: searchController.query,
       builder: (context, child) {
-        final isSearching = searchController.textController.text.isNotEmpty;
+        final isSearching = searchController.query.value.isNotEmpty;
 
         return Stack(
           children: [
@@ -206,49 +205,23 @@ class ModelsBody extends StatelessWidget {
     final screenWidth = MediaQuery.sizeOf(context).width;
     final screenHeight = MediaQuery.sizeOf(context).height;
     final topPadding = MediaQuery.paddingOf(context).top;
-    final double safeTopPadding = topPadding;
 
     return ScrollFog(
       scrollController: scrollController,
       topFogHeight: screenHeight * 0.02,
-      showTop: true,
       showBottom: false,
-      child: SingleChildScrollView(
+      child: CustomScrollView(
         key: const ValueKey('content'),
         controller: scrollController,
-        clipBehavior: Clip.none,
-
-        padding: EdgeInsets.only(
-          top: safeTopPadding,
-        ),
-        // -------------------------
-
-        child: Column(
-          children: [
-            // Search Bar handles its own internal responsiveness
-            searchController.buildSearchBar(screenWidth),
-
-            AnimatedSize(
-              duration: _kSearchTransitionDuration,
-              curve: Curves.easeInOut,
-              child: AnimatedSwitcher(
-                duration: _kSearchTransitionDuration,
-                transitionBuilder: (child, animation) =>
-                    FadeTransition(opacity: animation, child: child),
-                child: isSearching
-                    ? Container(
-                        key: const ValueKey('search-view'),
-                        // Search Body also handles its own internal responsiveness
-                        child: searchController.buildSearchBody(screenWidth),
-                      )
-                    : Container(
-                        key: const ValueKey('default-view'),
-                        child: _buildDefaultModelList(context),
-                      ),
-              ),
-            ),
-          ],
-        ),
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        slivers: [
+          SliverToBoxAdapter(child: SizedBox(height: topPadding)),
+          SliverToBoxAdapter(child: searchController.buildSearchBar()),
+          if (isSearching)
+            searchController.buildResultsSliver(screenWidth)
+          else
+            SliverToBoxAdapter(child: _buildDefaultModelList(context)),
+        ],
       ),
     );
   }

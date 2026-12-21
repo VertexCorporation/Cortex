@@ -76,8 +76,9 @@ class SettingsGroupedRow extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           borderRadius: radius,
-          splashColor: AppColors.quaternaryColor.withValues(alpha: 0.3),
-          highlightColor: AppColors.quaternaryColor.withValues(alpha: 0.08),
+          splashFactory: InkRipple.splashFactory,
+          splashColor: CortexGlass.ink.withValues(alpha: .24),
+          highlightColor: CortexGlass.ink.withValues(alpha: .10),
           child: Container(
             // Paint the optional stroke without adding to the row's padding.
             foregroundDecoration: BoxDecoration(

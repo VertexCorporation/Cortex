@@ -1,3 +1,4 @@
+import 'package:cortex/search_bar.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
@@ -422,44 +423,9 @@ class _BaseModelSelectionSectionState extends State<BaseModelSelectionSection> {
                     padding: EdgeInsets.only(top: screenWidth * 0.02),
                     child: Column(
                       children: [
-                        // Search bar
-                        SizedBox(
-                          height: screenWidth * 0.115,
-                          child: TextField(
-                            controller: _searchController,
-                            style: TextStyle(
-                              color: AppColors.primaryColor.inverted,
-                              fontSize: screenWidth * 0.038,
-                            ),
-                            decoration: InputDecoration(
-                              hintText:
-                                  AppLocalizations.of(context)!.searchHint,
-                              hintStyle: TextStyle(
-                                  color: AppColors.tertiaryColor,
-                                  fontSize: screenWidth * 0.038),
-                              prefixIcon: VertexIcon(Icons.search_rounded,
-                                  color: AppColors.tertiaryColor,
-                                  size: CortexDesign.icon),
-                              suffixIcon: _searchQuery.isNotEmpty
-                                  ? GestureDetector(
-                                      onTap: () => _searchController.clear(),
-                                      child: VertexIcon(Icons.close_rounded,
-                                          color: AppColors.tertiaryColor,
-                                          size: CortexDesign.icon),
-                                    )
-                                  : null,
-                              filled: true,
-                              fillColor: Theme.of(context).inputDecorationTheme.fillColor,
-                              contentPadding: EdgeInsets.symmetric(
-                                  horizontal: screenWidth * 0.03,
-                                  vertical: screenWidth * 0.02),
-                              border: OutlineInputBorder(
-                                borderRadius:
-                                    BorderRadius.circular(screenWidth * 0.03),
-                                borderSide: BorderSide.none,
-                              ),
-                            ),
-                          ),
+                        CortexSearchBar(
+                          controller: _searchController,
+                          hintText: AppLocalizations.of(context)!.searchHint,
                         ),
                         SizedBox(height: screenWidth * 0.02),
                         _buildBaseModelList(
