@@ -36,6 +36,11 @@ jobs:
           flutter test test/account_search_test.dart test/welcome_test.dart
           test/axon_transition_test.dart test/fade_indexed_stack_test.dart
           test/category_section_fit_test.dart
+      - name: Plugin, search and offline catalog regressions
+        run: >-
+          flutter test test/plugins_test.dart test/search_offline_regression_test.dart
+          test/catalog_sync_rules_test.dart test/catalog_persistence_granularity_test.dart
+          test/offline_catalog_grouping_test.dart
       - name: News snapshot regression
         run: flutter test test/news_version_test.dart
       - name: Voice, Flow, offline setup and music regression tests
