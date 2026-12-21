@@ -2790,8 +2790,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get exportMemory => 'Export memories';
 
   @override
-  String get pasteMemory =>
-      'Paste one fact per line or choose a memory file (TXT, JSON)';
+  String get pasteMemory => 'Remove any lines you don’t want to keep.';
 
   @override
   String get jobLabel => 'Occupation';
@@ -2891,4 +2890,63 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pluginFilterScheduling => 'Scheduling';
+
+  @override
+  String get lookTitle => 'Customize';
+
+  @override
+  String get lookReset => 'Reset';
+
+  @override
+  String get lookEyes => 'Eyes';
+
+  @override
+  String get lookFrames => 'Glasses';
+
+  @override
+  String get lookExtras => 'Extras';
+
+  @override
+  String get lookColor => 'Color';
+
+  @override
+  String get memoryCopied => 'Copied';
+
+  @override
+  String get memoryPaste => 'Paste';
+
+  @override
+  String get memorySendStep => '1. Send this prompt to your other AI';
+
+  @override
+  String get memoryReplyStep => '2. Paste and review the reply';
+
+  @override
+  String memoryCharacters(int used, int budget) {
+    return '$used / $budget characters';
+  }
+
+  @override
+  String memoryExcluded(int count) {
+    return 'Duplicate, oversized or unsafe lines skipped · $count';
+  }
+
+  @override
+  String get memoryPasteLimit => 'Paste up to 12,000 characters.';
+
+  @override
+  String get memoryBatchLimit => 'Import up to 200 facts at a time.';
+
+  @override
+  String get restoreOldMemory => 'Restore previous memory';
+
+  @override
+  String restoreOldWarning(String name) {
+    return 'The owner of the old memories and instructions on this device is unknown. Add them to $name only if they’re yours. They cannot be transferred to another account later.';
+  }
+
+  @override
+  String memoryPrompt(int budget) {
+    return 'Summarize my goals, projects and response preferences in order of importance. Only include facts I shared. Omit guesses, sensitive information and secrets. Write in the first person, one fact per line, without headings, in at most $budget characters.';
+  }
 }

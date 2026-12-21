@@ -1222,7 +1222,7 @@
   "pastMemory": "Reference memories from past chats",
   "importMemory": "Import memories",
   "exportMemory": "Export memories",
-  "pasteMemory": "Paste one fact per line or choose a memory file (TXT, JSON)",
+  "pasteMemory": "Remove any lines you don’t want to keep.",
   "jobLabel": "Occupation",
   "interestLabel": "Interests",
   "goalLabel": "Goals",
@@ -1255,5 +1255,53 @@
   "pluginFilterFinance": "Finance",
   "pluginFilterCustomerSupport": "Customer Support",
   "pluginFilterAutomation": "Automation",
-  "pluginFilterScheduling": "Scheduling"
+  "pluginFilterScheduling": "Scheduling",
+  "lookTitle": "Customize",
+  "lookReset": "Reset",
+  "lookEyes": "Eyes",
+  "lookFrames": "Glasses",
+  "lookExtras": "Extras",
+  "lookColor": "Color",
+  "memoryCopied": "Copied",
+  "memoryPaste": "Paste",
+  "memorySendStep": "1. Send this prompt to your other AI",
+  "memoryReplyStep": "2. Paste and review the reply",
+  "memoryCharacters": "{used} / {budget} characters",
+  "@memoryCharacters": {
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "budget": {
+        "type": "int"
+      }
+    }
+  },
+  "memoryExcluded": "Duplicate, oversized or unsafe lines skipped · {count}",
+  "@memoryExcluded": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "memoryPasteLimit": "Paste up to 12,000 characters.",
+  "memoryBatchLimit": "Import up to 200 facts at a time.",
+  "restoreOldMemory": "Restore previous memory",
+  "restoreOldWarning": "The owner of the old memories and instructions on this device is unknown. Add them to {name} only if they’re yours. They cannot be transferred to another account later.",
+  "@restoreOldWarning": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "memoryPrompt": "Summarize my goals, projects and response preferences in order of importance. Only include facts I shared. Omit guesses, sensitive information and secrets. Write in the first person, one fact per line, without headings, in at most {budget} characters.",
+  "@memoryPrompt": {
+    "placeholders": {
+      "budget": {
+        "type": "int"
+      }
+    }
+  }
 }

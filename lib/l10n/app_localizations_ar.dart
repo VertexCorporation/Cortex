@@ -2784,7 +2784,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get exportMemory => 'تصدير الذاكرة';
 
   @override
-  String get pasteMemory => 'معلومة في كل سطر أو ملف TXT أو JSON';
+  String get pasteMemory => 'احذف الأسطر التي لا تريد حفظها.';
 
   @override
   String get jobLabel => 'المهنة';
@@ -2884,4 +2884,64 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get pluginFilterScheduling => 'الجدولة';
+
+  @override
+  String get lookTitle => 'تخصيص';
+
+  @override
+  String get lookReset => 'إعادة ضبط';
+
+  @override
+  String get lookEyes => 'العيون';
+
+  @override
+  String get lookFrames => 'النظارات';
+
+  @override
+  String get lookExtras => 'الإكسسوارات';
+
+  @override
+  String get lookColor => 'اللون';
+
+  @override
+  String get memoryCopied => 'تم النسخ';
+
+  @override
+  String get memoryPaste => 'لصق';
+
+  @override
+  String get memorySendStep => '1. أرسل هذا الطلب إلى مساعدك الآخر';
+
+  @override
+  String get memoryReplyStep => '2. الصق الرد وراجعه';
+
+  @override
+  String memoryCharacters(int used, int budget) {
+    return '$used / $budget حرفًا';
+  }
+
+  @override
+  String memoryExcluded(int count) {
+    return 'عدد الأسطر المتكررة أو الطويلة جدًا أو غير الآمنة التي تم تخطيها · $count';
+  }
+
+  @override
+  String get memoryPasteLimit => 'الصق ما لا يزيد عن ١٢٬٠٠٠ حرف.';
+
+  @override
+  String get memoryBatchLimit =>
+      'يمكنك استيراد ٢٠٠ معلومة كحد أقصى في المرة الواحدة.';
+
+  @override
+  String get restoreOldMemory => 'استعادة الذاكرة السابقة';
+
+  @override
+  String restoreOldWarning(String name) {
+    return 'مالك الذكريات والتعليمات القديمة على هذا الجهاز غير معروف. أضفها إلى حساب $name فقط إذا كانت تخصك. لا يمكن نقلها لاحقًا إلى حساب آخر.';
+  }
+
+  @override
+  String memoryPrompt(int budget) {
+    return 'لخّص أهدافي ومشاريعي وتفضيلاتي في الردود حسب أهميتها. استخدم فقط ما أخبرتك به واستبعد التخمينات والمعلومات الحساسة والأسرار. اكتب بصيغة المتكلم دون عناوين، معلومة واحدة في كل سطر، بحد أقصى $budget حرفًا.';
+  }
 }

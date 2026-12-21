@@ -2825,8 +2825,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get exportMemory => 'Erinnerungen exportieren';
 
   @override
-  String get pasteMemory =>
-      'Eine Angabe pro Zeile oder Datei auswählen (TXT, JSON)';
+  String get pasteMemory => 'Entferne Zeilen, die du nicht behalten möchtest.';
 
   @override
   String get jobLabel => 'Beruf';
@@ -2926,4 +2925,63 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get pluginFilterScheduling => 'Terminplanung';
+
+  @override
+  String get lookTitle => 'Anpassen';
+
+  @override
+  String get lookReset => 'Zurücksetzen';
+
+  @override
+  String get lookEyes => 'Augen';
+
+  @override
+  String get lookFrames => 'Brillen';
+
+  @override
+  String get lookExtras => 'Extras';
+
+  @override
+  String get lookColor => 'Farbe';
+
+  @override
+  String get memoryCopied => 'Kopiert';
+
+  @override
+  String get memoryPaste => 'Einfügen';
+
+  @override
+  String get memorySendStep => '1. Sende diesen Prompt an deine andere KI';
+
+  @override
+  String get memoryReplyStep => '2. Füge die Antwort ein und prüfe sie';
+
+  @override
+  String memoryCharacters(int used, int budget) {
+    return '$used / $budget Zeichen';
+  }
+
+  @override
+  String memoryExcluded(int count) {
+    return 'Übersprungene doppelte, zu lange oder unsichere Zeilen · $count';
+  }
+
+  @override
+  String get memoryPasteLimit => 'Füge höchstens 12.000 Zeichen ein.';
+
+  @override
+  String get memoryBatchLimit => 'Importiere maximal 200 Angaben auf einmal.';
+
+  @override
+  String get restoreOldMemory => 'Frühere Erinnerungen wiederherstellen';
+
+  @override
+  String restoreOldWarning(String name) {
+    return 'Es ist unklar, wem die alten Erinnerungen und Anweisungen auf diesem Gerät gehören. Füge sie nur zu $name hinzu, wenn sie dir gehören. Ein späterer Kontowechsel ist dafür ausgeschlossen.';
+  }
+
+  @override
+  String memoryPrompt(int budget) {
+    return 'Fasse meine Ziele, Projekte und Antwortpräferenzen nach Wichtigkeit zusammen. Nutze nur meine Angaben. Lass Vermutungen, sensible Daten und Geheimnisse weg. Schreibe in der Ichform ohne Überschriften, eine Angabe pro Zeile, maximal $budget Zeichen.';
+  }
 }

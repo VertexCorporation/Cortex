@@ -5115,7 +5115,7 @@ abstract class AppLocalizations {
   /// No description provided for @pasteMemory.
   ///
   /// In en, this message translates to:
-  /// **'Paste one fact per line or choose a memory file (TXT, JSON)'**
+  /// **'Remove any lines you don’t want to keep.'**
   String get pasteMemory;
 
   /// No description provided for @jobLabel.
@@ -5315,6 +5315,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Scheduling'**
   String get pluginFilterScheduling;
+
+  /// No description provided for @lookTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Customize'**
+  String get lookTitle;
+
+  /// No description provided for @lookReset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get lookReset;
+
+  /// No description provided for @lookEyes.
+  ///
+  /// In en, this message translates to:
+  /// **'Eyes'**
+  String get lookEyes;
+
+  /// No description provided for @lookFrames.
+  ///
+  /// In en, this message translates to:
+  /// **'Glasses'**
+  String get lookFrames;
+
+  /// No description provided for @lookExtras.
+  ///
+  /// In en, this message translates to:
+  /// **'Extras'**
+  String get lookExtras;
+
+  /// No description provided for @lookColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get lookColor;
+
+  /// No description provided for @memoryCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get memoryCopied;
+
+  /// No description provided for @memoryPaste.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste'**
+  String get memoryPaste;
+
+  /// No description provided for @memorySendStep.
+  ///
+  /// In en, this message translates to:
+  /// **'1. Send this prompt to your other AI'**
+  String get memorySendStep;
+
+  /// No description provided for @memoryReplyStep.
+  ///
+  /// In en, this message translates to:
+  /// **'2. Paste and review the reply'**
+  String get memoryReplyStep;
+
+  /// No description provided for @memoryCharacters.
+  ///
+  /// In en, this message translates to:
+  /// **'{used} / {budget} characters'**
+  String memoryCharacters(int used, int budget);
+
+  /// No description provided for @memoryExcluded.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate, oversized or unsafe lines skipped · {count}'**
+  String memoryExcluded(int count);
+
+  /// No description provided for @memoryPasteLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste up to 12,000 characters.'**
+  String get memoryPasteLimit;
+
+  /// No description provided for @memoryBatchLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Import up to 200 facts at a time.'**
+  String get memoryBatchLimit;
+
+  /// No description provided for @restoreOldMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore previous memory'**
+  String get restoreOldMemory;
+
+  /// No description provided for @restoreOldWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'The owner of the old memories and instructions on this device is unknown. Add them to {name} only if they’re yours. They cannot be transferred to another account later.'**
+  String restoreOldWarning(String name);
+
+  /// No description provided for @memoryPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarize my goals, projects and response preferences in order of importance. Only include facts I shared. Omit guesses, sensitive information and secrets. Write in the first person, one fact per line, without headings, in at most {budget} characters.'**
+  String memoryPrompt(int budget);
 }
 
 class _AppLocalizationsDelegate

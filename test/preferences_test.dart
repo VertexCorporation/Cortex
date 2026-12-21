@@ -1,3 +1,7 @@
+import 'package:flutter/services.dart';
+import 'package:cortex/brand/look.dart';
+import 'package:cortex/settings/sections/cortex_editor.dart';
+import 'package:cortex/settings/sections/memory_tools.dart';
 import 'package:cortex/l10n/app_localizations.dart';
 import 'package:cortex/chat/providers/memory.dart';
 import 'package:cortex/settings/sections/personalization.dart';
@@ -19,7 +23,7 @@ void main() {
   });
 
   test('neutral profile changes no prompt and keeps existing behavior', () {
-    expect(Pref.values.length, 26);
+    expect(Pref.values.length, 30);
     expect(prefs.instruction, '');
     expect(
       Pref.keyboard.enabled && Pref.read.enabled && Pref.follow.enabled,
@@ -194,5 +198,145 @@ void main() {
     await tester.pumpAndSettle();
     expect(memory.memoryList, ['İki']);
     expect(tester.takeException(), isNull);
+  });
+
+  test(
+    'all Cortex sections offer nine choices and support every locale',
+    () async {
+      for (final key in [
+        Pref.cortexEyes,
+        Pref.cortexFrames,
+        Pref.cortexHat,
+        Pref.cortexColor,
+      ]) {
+        expect(key.count, 9);
+      }
+      for (final locale in AppLocalizations.supportedLocales) {
+        final l = await AppLocalizations.delegate.load(locale);
+        expect(l.memoryPrompt(456), contains('456'));
+        expect(l.memoryCharacters(125, 512), contains('125 / 512'));
+        expect(l.restoreOldWarning('Sample'), contains('Sample'));
+        expect(l.memoryPaste, isNotEmpty);
+        expect(l.pasteMemory, isNot(contains('JSON')));
+        expect({l.lookEyes, l.lookFrames, l.lookExtras, l.lookColor}.length, 4);
+      }
+    },
+  );
+
+  testWidgets('Cortex previews are drafts until confirmed', (tester) async {
+    tester.view.physicalSize = const Size(360, 740);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      harness(
+        const Column(
+          children: [
+            CortexSetting(),
+            HomeCortex(size: 56, ink: Colors.black),
+          ],
+        ),
+      ),
+    );
+    await tester.tap(find.text('Cortex'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Gözler 2'));
+    await tester.pumpAndSettle();
+    expect(Pref.cortexEyes.value, 0);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(Pref.cortexEyes.value, 0);
+    await tester.tap(find.text('Cortex'));
+    await tester.pumpAndSettle();
+    for (final tab in ['Gözler', 'Gözlük', 'Aksesuar', 'Renk']) {
+      await tester.tap(find.text(tab));
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel('$tab 2'));
+      await tester.pumpAndSettle();
+    }
+    expect(find.byType(BottomSheet), findsOneWidget);
+    expect(find.text('Kişiselleştir'), findsOneWidget);
+    expect(find.text('Sıfırla'), findsOneWidget);
+    await tester.tap(find.text('Kaydet'));
+    await tester.pumpAndSettle();
+    prefs.load(await SharedPreferences.getInstance());
+    await tester.pumpAndSettle();
+    expect(currentLook(), (eyes: 1, frames: 1, hat: 1, color: 1));
+    expect(
+      tester
+          .widget<LookPreview>(
+            find.descendant(
+              of: find.byType(HomeCortex),
+              matching: find.byType(LookPreview),
+            ),
+          )
+          .look,
+      currentLook(),
+    );
+    await tester.tap(find.text('Cortex'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sıfırla'));
+    await tester.pumpAndSettle();
+    expect(currentLook().hat, 1);
+    await tester.tap(find.text('Kaydet'));
+    await tester.pumpAndSettle();
+    expect(currentLook(), (eyes: 0, frames: 0, hat: 0, color: 0));
+  });
+
+  testWidgets('paste imports unique lines and protects remaining capacity', (
+    tester,
+  ) async {
+    final m = UserMemoryProvider();
+    await tester.pumpWidget(harness(MemoryTools(m)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Hafızayı içe aktar'));
+    await tester.pumpAndSettle();
+    expect(find.text('Kopyala'), findsOneWidget);
+    expect(find.textContaining('0 bilgi'), findsNothing);
+    expect(find.textContaining('/ 2048'), findsNothing);
+    expect(find.byIcon(Icons.download_rounded), findsNothing);
+    expect(find.text('Dosya seç'), findsNothing);
+    await tester.enterText(
+      find.byType(TextField),
+      "${'a' * 2040}\n${'b' * 20}",
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester
+          .widget<FilledButton>(find.widgetWithText(FilledButton, 'Kaydet'))
+          .onPressed,
+      isNull,
+    );
+    await tester.enterText(find.byType(TextField), '');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+      if (call.method == 'Clipboard.getData') {
+        return {'text': '- Türkçe konuşuyorum.\n2. Çay severim.\nÇay severim.'};
+      }
+      return null;
+    });
+    addTearDown(
+      () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+    );
+    final paste = find.text('Yapıştır');
+    final field = tester.getRect(find.byType(TextField));
+    expect(
+      tester
+          .getRect(
+            find.ancestor(of: paste, matching: find.bySubtype<TextButton>()),
+          )
+          .top,
+      greaterThanOrEqualTo(field.bottom),
+    );
+    expect(tester.getCenter(paste).dx, greaterThan(field.center.dx));
+    await tester.ensureVisible(paste);
+    await tester.pumpAndSettle();
+    await tester.tap(paste);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Kaydet'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Kaydet'));
+    await tester.pumpAndSettle();
+    expect(m.memoryList, ['Türkçe konuşuyorum.', 'Çay severim.']);
+    expect(m.details('Çay severim.')?['source'], 'import');
   });
 }

@@ -232,6 +232,38 @@ class UserMemoryProvider extends ChangeNotifier {
     await _save();
   }
 
+  /// Persist a reviewed paste in one write without dropping overflow lines.
+  Future<int> importLines(List<String> lines) async {
+    if (!ready) throw StateError('Memory unavailable');
+    final added = lines
+        .where((s) => s.isNotEmpty && !_entries.contains(s))
+        .toSet();
+    if (added.isEmpty) return 0;
+    if (added.length > 200 ||
+        [..._entries, ...added].join('\n').length > memoryCharLimit) {
+      throw StateError('Memory full');
+    }
+    final ticket = generation;
+    final created = DateTime.now().toUtc().toIso8601String();
+    for (final line in added) {
+      _entries.add(line);
+      _details[line] = {'created': created, 'source': 'import'};
+    }
+    try {
+      await _save();
+      return added.length;
+    } catch (_) {
+      if (generation == ticket) {
+        _entries.removeWhere(added.contains);
+        for (final line in added) {
+          _details.remove(line);
+        }
+        notifyListeners();
+      }
+      rethrow;
+    }
+  }
+
   Future<void> addMemory(
     String memory, {
     String source = 'manual',

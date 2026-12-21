@@ -2806,7 +2806,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get exportMemory => 'Emlékek exportálása';
 
   @override
-  String get pasteMemory => 'Soronként egy adat vagy TXT-, JSON-fájl';
+  String get pasteMemory => 'Töröld a menteni nem kívánt sorokat.';
 
   @override
   String get jobLabel => 'Foglalkozás';
@@ -2906,4 +2906,64 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get pluginFilterScheduling => 'Ütemezés';
+
+  @override
+  String get lookTitle => 'Testreszabás';
+
+  @override
+  String get lookReset => 'Visszaállítás';
+
+  @override
+  String get lookEyes => 'Szemek';
+
+  @override
+  String get lookFrames => 'Szemüveg';
+
+  @override
+  String get lookExtras => 'Kiegészítők';
+
+  @override
+  String get lookColor => 'Szín';
+
+  @override
+  String get memoryCopied => 'Másolva';
+
+  @override
+  String get memoryPaste => 'Beillesztés';
+
+  @override
+  String get memorySendStep => '1. Küldd el ezt az utasítást a másik MI-nek';
+
+  @override
+  String get memoryReplyStep => '2. Illeszd be és ellenőrizd a választ';
+
+  @override
+  String memoryCharacters(int used, int budget) {
+    return '$used / $budget karakter';
+  }
+
+  @override
+  String memoryExcluded(int count) {
+    return 'Kihagyott ismétlődő, túl hosszú vagy nem biztonságos sorok · $count';
+  }
+
+  @override
+  String get memoryPasteLimit => 'Legfeljebb 12 000 karaktert illessz be.';
+
+  @override
+  String get memoryBatchLimit =>
+      'Egyszerre legfeljebb 200 adatot importálhatsz.';
+
+  @override
+  String get restoreOldMemory => 'Korábbi emlékek visszaállítása';
+
+  @override
+  String restoreOldWarning(String name) {
+    return 'Nem ismert, kié az eszközön lévő régi memória és utasítások. Csak a saját adataidat add a(z) $name fiókhoz. Később másik fiókba nem vihetők át.';
+  }
+
+  @override
+  String memoryPrompt(int budget) {
+    return 'Foglald össze céljaimat, projektjeimet és válaszadási preferenciáimat fontossági sorrendben. Csak az általam elmondottakat használd. Hagyd ki a feltételezéseket, érzékeny adatokat és titkokat. Írj egyes szám első személyben, címsorok nélkül, soronként egy tényt, legfeljebb $budget karakterben.';
+  }
 }

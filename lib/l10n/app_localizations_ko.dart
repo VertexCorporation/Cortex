@@ -2724,7 +2724,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get exportMemory => '메모리 내보내기';
 
   @override
-  String get pasteMemory => '한 줄에 한 항목을 입력하거나 TXT, JSON 파일 선택';
+  String get pasteMemory => '저장하지 않을 줄은 삭제하세요.';
 
   @override
   String get jobLabel => '직업';
@@ -2824,4 +2824,63 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get pluginFilterScheduling => '일정 관리';
+
+  @override
+  String get lookTitle => '맞춤 설정';
+
+  @override
+  String get lookReset => '초기화';
+
+  @override
+  String get lookEyes => '눈';
+
+  @override
+  String get lookFrames => '안경';
+
+  @override
+  String get lookExtras => '액세서리';
+
+  @override
+  String get lookColor => '색상';
+
+  @override
+  String get memoryCopied => '복사됨';
+
+  @override
+  String get memoryPaste => '붙여넣기';
+
+  @override
+  String get memorySendStep => '1. 다른 AI에 이 요청 보내기';
+
+  @override
+  String get memoryReplyStep => '2. 답변을 붙여넣고 검토하기';
+
+  @override
+  String memoryCharacters(int used, int budget) {
+    return '$used / $budget 자';
+  }
+
+  @override
+  String memoryExcluded(int count) {
+    return '중복, 길이 초과 또는 안전 문제로 제외한 줄 수 · $count';
+  }
+
+  @override
+  String get memoryPasteLimit => '최대 12,000자까지 붙여넣을 수 있어요.';
+
+  @override
+  String get memoryBatchLimit => '한 번에 최대 200개까지 가져올 수 있어요.';
+
+  @override
+  String get restoreOldMemory => '이전 메모리 복원';
+
+  @override
+  String restoreOldWarning(String name) {
+    return '이 기기에 저장된 이전 메모리와 지침의 소유자를 알 수 없습니다. 본인 것만 $name 계정에 추가하세요. 나중에 다른 계정으로 옮길 수 없습니다.';
+  }
+
+  @override
+  String memoryPrompt(int budget) {
+    return '내 목표, 프로젝트, 선호하는 답변 방식을 중요한 순서대로 요약해 줘. 내가 직접 말한 사실만 사용하고 추측, 민감한 정보, 비밀은 제외해 줘. 제목 없이 1인칭으로 한 줄에 한 가지씩 총 $budget자 이내로 작성해 줘.';
+  }
 }

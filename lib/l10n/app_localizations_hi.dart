@@ -2794,7 +2794,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get exportMemory => 'यादें निर्यात करें';
 
   @override
-  String get pasteMemory => 'हर पंक्ति में एक तथ्य या TXT, JSON फ़ाइल';
+  String get pasteMemory => 'जो पंक्तियाँ नहीं रखनी हैं उन्हें हटाएँ।';
 
   @override
   String get jobLabel => 'पेशा';
@@ -2894,4 +2894,63 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get pluginFilterScheduling => 'शेड्यूलिंग';
+
+  @override
+  String get lookTitle => 'मनपसंद रूप';
+
+  @override
+  String get lookReset => 'रीसेट करें';
+
+  @override
+  String get lookEyes => 'आँखें';
+
+  @override
+  String get lookFrames => 'चश्मे';
+
+  @override
+  String get lookExtras => 'एक्सेसरीज़';
+
+  @override
+  String get lookColor => 'रंग';
+
+  @override
+  String get memoryCopied => 'कॉपी हुआ';
+
+  @override
+  String get memoryPaste => 'पेस्ट करें';
+
+  @override
+  String get memorySendStep => '1. यह निर्देश अपने दूसरे AI को भेजें';
+
+  @override
+  String get memoryReplyStep => '2. जवाब पेस्ट करके जाँचें';
+
+  @override
+  String memoryCharacters(int used, int budget) {
+    return '$used / $budget अक्षर';
+  }
+
+  @override
+  String memoryExcluded(int count) {
+    return 'दोहराव, लंबाई या सुरक्षा के कारण छोड़ी गई पंक्तियाँ · $count';
+  }
+
+  @override
+  String get memoryPasteLimit => 'अधिकतम 12,000 अक्षर पेस्ट करें।';
+
+  @override
+  String get memoryBatchLimit => 'एक बार में अधिकतम 200 तथ्य जोड़ें।';
+
+  @override
+  String get restoreOldMemory => 'पुरानी मेमोरी बहाल करें';
+
+  @override
+  String restoreOldWarning(String name) {
+    return 'इस डिवाइस की पुरानी मेमोरी और निर्देश किसके हैं, यह पता नहीं है। इन्हें $name खाते में तभी जोड़ें जब ये आपके हों। बाद में इन्हें दूसरे खाते में नहीं ले जा सकेंगे।';
+  }
+
+  @override
+  String memoryPrompt(int budget) {
+    return 'मेरे लक्ष्य, प्रोजेक्ट और जवाब संबंधी पसंद को महत्व के क्रम में संक्षेप में लिखो। सिर्फ मेरी बताई बातें शामिल करो। अनुमान, संवेदनशील जानकारी और रहस्य छोड़ दो। बिना शीर्षक के मेरी ओर से लिखो, हर पंक्ति में एक तथ्य और कुल अधिकतम $budget अक्षर।';
+  }
 }

@@ -1,3 +1,4 @@
+import 'package:cortex/brand/look.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/glass.dart';
 import '../appbar/premium.dart';
@@ -1136,16 +1137,9 @@ class _ChatEmptyStateState extends State<ChatEmptyState>
                                                         : null,
                                                 iconSize: logoSize,
                                                 padding: EdgeInsets.zero,
-                                                icon: SvgPicture.asset(
-                                                  'assets/cortex.svg',
-                                                  width: logoSize,
-                                                  height: logoSize,
-                                                  fit: BoxFit.fitWidth,
-                                                  colorFilter: ColorFilter.mode(
-                                                    AppColors
-                                                        .primaryColor.inverted,
-                                                    BlendMode.srcIn,
-                                                  ),
+                                                icon: HomeCortex(
+                                                  size: logoSize,
+                                                  ink: AppColors.primaryColor.inverted,
                                                 ),
                                               ),
                                             ),

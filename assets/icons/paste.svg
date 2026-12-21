@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Adapted from the notes glyph in design.vertexishere.com/design/icons.js -->
+  <path d="M8 4H6.5q-2 0-2 2v13.5q0 2 2 2h11q2 0 2-2V6q0-2-2-2H16"/>
+  <rect x="8" y="2" width="8" height="4.5" rx="1.8"/>
+  <path d="M8.5 11h7m-7 4h5"/>
+</svg>

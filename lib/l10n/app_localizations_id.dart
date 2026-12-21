@@ -2805,7 +2805,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get exportMemory => 'Ekspor memori';
 
   @override
-  String get pasteMemory => 'Satu fakta per baris atau berkas TXT, JSON';
+  String get pasteMemory => 'Hapus baris yang tidak ingin disimpan.';
 
   @override
   String get jobLabel => 'Pekerjaan';
@@ -2905,4 +2905,63 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get pluginFilterScheduling => 'Penjadwalan';
+
+  @override
+  String get lookTitle => 'Sesuaikan';
+
+  @override
+  String get lookReset => 'Atur ulang';
+
+  @override
+  String get lookEyes => 'Mata';
+
+  @override
+  String get lookFrames => 'Kacamata';
+
+  @override
+  String get lookExtras => 'Aksesori';
+
+  @override
+  String get lookColor => 'Warna';
+
+  @override
+  String get memoryCopied => 'Disalin';
+
+  @override
+  String get memoryPaste => 'Tempel';
+
+  @override
+  String get memorySendStep => '1. Kirim perintah ini ke AI lain';
+
+  @override
+  String get memoryReplyStep => '2. Tempel dan periksa jawabannya';
+
+  @override
+  String memoryCharacters(int used, int budget) {
+    return '$used / $budget karakter';
+  }
+
+  @override
+  String memoryExcluded(int count) {
+    return 'Baris duplikat, terlalu panjang, atau tidak aman yang dilewati · $count';
+  }
+
+  @override
+  String get memoryPasteLimit => 'Tempel maksimal 12.000 karakter.';
+
+  @override
+  String get memoryBatchLimit => 'Impor maksimal 200 fakta sekaligus.';
+
+  @override
+  String get restoreOldMemory => 'Pulihkan memori lama';
+
+  @override
+  String restoreOldWarning(String name) {
+    return 'Pemilik memori dan instruksi lama di perangkat ini tidak diketahui. Tambahkan ke akun $name hanya jika itu milikmu. Data ini tidak dapat dipindahkan ke akun lain nanti.';
+  }
+
+  @override
+  String memoryPrompt(int budget) {
+    return 'Ringkas tujuan, proyek, dan preferensi jawaban saya berdasarkan prioritas. Gunakan hanya hal yang saya sampaikan. Abaikan dugaan, data sensitif, dan rahasia. Tulis dalam sudut pandang orang pertama tanpa judul, satu fakta per baris, maksimal $budget karakter.';
+  }
 }
