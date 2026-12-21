@@ -151,6 +151,7 @@ class AppLanguageSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context);
     context.watch<ThemeProvider>();
     // Watch the LocaleProvider to rebuild this section when the language changes.
     final localeProvider = context.watch<LocaleProvider>();

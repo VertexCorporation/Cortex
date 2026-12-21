@@ -31,6 +31,13 @@ class _AccountPanelState extends State<AccountPanel> {
   bool busy = false;
   String? status;
   List<String> emails = [];
+  Map<String, dynamic> profiles = {};
+  Future<void> persistAccounts() async {
+    profiles.removeWhere((id, _) => !emails.contains(id));
+    await _store.write(key: '$_key.profiles', value: jsonEncode(profiles));
+    await _store.write(key: _key, value: jsonEncode(emails));
+  }
+
   bool get active =>
       mounted && account.uid == FirebaseAuth.instance.currentUser?.uid;
   @override
@@ -44,10 +51,24 @@ class _AccountPanelState extends State<AccountPanel> {
       final existing = List<String>.from(
         jsonDecode(await _store.read(key: _key) ?? '[]'),
       );
+      profiles = Map<String, dynamic>.from(
+        jsonDecode(await _store.read(key: '$_key.profiles') ?? '{}'),
+      );
       if (!active) return;
-      final email = account.email;
+      final current = FirebaseAuth.instance.currentUser!;
+      final email = current.email;
+      if (email != null) {
+        existing.removeWhere(
+          (e) => e != email && profiles[e]?['uid'] == account.uid,
+        );
+        profiles[email] = {
+          'uid': account.uid,
+          'name': current.displayName,
+          'photo': current.photoURL,
+        };
+      }
       emails = {?email, ...existing}.take(12).toList();
-      await _store.write(key: _key, value: jsonEncode(emails));
+      await persistAccounts();
       if (mounted) setState(() {});
     } catch (_) {
       if (mounted) setState(() => emails = []);
@@ -66,6 +87,8 @@ class _AccountPanelState extends State<AccountPanel> {
       if (active) {
         await account.reload();
         if (mounted && active) {
+          await remember();
+          if (!mounted || !active) return;
           await context.read<UserProvider>().fetchInitialData(
             FirebaseAuth.instance.currentUser!,
           );
@@ -412,7 +435,16 @@ class _AccountPanelState extends State<AccountPanel> {
           Text(l.switchUser),
           for (final email in emails)
             ListTile(
-              title: Text(email),
+              leading: CircleAvatar(
+                foregroundImage: switch (profiles[email]?['photo']) {
+                  final String url when url.startsWith('https://') =>
+                    NetworkImage(url),
+                  _ => null,
+                },
+                child: const Icon(Icons.person_outline),
+              ),
+              title: Text(profiles[email]?['name'] as String? ?? email),
+              subtitle: profiles[email]?['name'] == null ? null : Text(email),
               onTap: email == user.email ? null : () => switchTo(email),
               trailing: email == user.email
                   ? const Icon(Icons.check)
@@ -420,10 +452,7 @@ class _AccountPanelState extends State<AccountPanel> {
                       icon: const Icon(Icons.close),
                       onPressed: () async {
                         setState(() => emails.remove(email));
-                        await _store.write(
-                          key: _key,
-                          value: jsonEncode(emails),
-                        );
+                        await persistAccounts();
                       },
                     ),
             ),

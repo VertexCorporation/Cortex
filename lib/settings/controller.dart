@@ -73,6 +73,7 @@ class _SettingsScreenState extends State<SettingsScreen>
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context);
     context.watch<ThemeProvider>();
 
     return LayoutBuilder(
@@ -108,7 +109,7 @@ class _SettingsScreenState extends State<SettingsScreen>
                   final bool showSkeleton = generalProvider.userData == null;
 
                   return AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 300),
+                    duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : CortexDesign.motion,
                     transitionBuilder: (child, animation) =>
                         FadeTransition(opacity: animation, child: child),
                     child: showSkeleton
@@ -270,6 +271,7 @@ class __UnverifiedAccountPanelState extends State<_UnverifiedAccountPanel> {
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context);
     context.watch<ThemeProvider>();
 
     final appLocalizations = AppLocalizations.of(context)!;

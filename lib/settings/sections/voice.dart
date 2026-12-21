@@ -23,6 +23,7 @@ class VoiceSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context);
     context.watch<ThemeProvider>();
     final catalog = context.watch<VoiceCatalogProvider>();
     final localizations = AppLocalizations.of(context)!;
@@ -160,6 +161,7 @@ class _VoiceSelectionDialogState extends State<_VoiceSelectionDialog> {
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context);
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
     final voices = widget.catalog.voices;

@@ -22,9 +22,11 @@ class PersonalizationSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context);
     final l = AppLocalizations.of(context)!;
     final memory = context.watch<UserMemoryProvider>();
     return SettingGroup([
+      if (memory.canRestore) LegacyRestore(memory),
       SettingRow(
         l.profile,
         () => showPreferencePanel<void>(
@@ -70,6 +72,7 @@ class _Memories extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context);
     final l = AppLocalizations.of(context)!;
     return ListenableBuilder(
       listenable: memory,
@@ -83,7 +86,8 @@ class _Memories extends StatelessWidget {
               style: TextStyle(color: AppColors.quinaryColor, height: 1.45),
             ),
             const SizedBox(height: 16),
-            if (entries.isEmpty)
+            if (memory.canRestore) LegacyRestore(memory),
+            if (entries.isEmpty && !memory.canRestore)
               SettingGroup([
                 Padding(
                   padding: const EdgeInsets.all(18),
@@ -273,6 +277,7 @@ class _TextEditorState extends State<_TextEditor> {
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context);
     final l = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

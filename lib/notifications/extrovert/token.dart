@@ -170,7 +170,8 @@ extension ExtrovertTokenManager on ExtrovertNotificationService {
       final currentSettings = await _fcm.getNotificationSettings();
       final prefs = await SharedPreferences.getInstance();
       if (_hasNotificationPermission(currentSettings)) {
-        if (!prefs.containsKey('fcm_token')) {
+        if (!prefs.containsKey('fcm_token') ||
+            prefs.getString('fcm_owner') != _auth.currentUser?.uid) {
           await syncTokenAfterLogin();
         }
         return;
@@ -235,7 +236,14 @@ extension ExtrovertTokenManager on ExtrovertNotificationService {
     }
 
     try {
+      final uid = _auth.currentUser?.uid;
+      if (Platform.isIOS) {
+        for (var i = 0; i < 6 && await _fcm.getAPNSToken() == null; i++) {
+          await Future<void>.delayed(Duration(milliseconds: 250 * (i + 1)));
+        }
+      }
       final String? token = await _fcm.getToken();
+      if (_revoking || _auth.currentUser?.uid != uid) return;
       if (token == null) {
         debugPrint(
           "[ExtrovertNotificationService] Failed to get FCM token during syncAfterLogin.",
@@ -263,7 +271,7 @@ extension ExtrovertTokenManager on ExtrovertNotificationService {
 
     final user = _auth.currentUser;
     if (user == null) return;
-
+    _revoking = true;
     try {
       final prefs = await SharedPreferences.getInstance();
       final String? localToken = prefs.getString('fcm_token');
@@ -318,23 +326,36 @@ extension ExtrovertTokenManager on ExtrovertNotificationService {
         s,
         reason: "FCM Token Cleanup Failed",
       );
+    } finally {
+      try {
+        await _fcm.deleteToken().timeout(const Duration(seconds: 5));
+      } catch (_) {
+        debugPrint('FCM token rotation unavailable');
+      }
+      _revoking = false;
     }
   }
 
   /// Saves or updates the user's FCM token in their Firestore document with retry logic.
   Future<void> _saveTokenToDatabase(String token) async {
     final user = _auth.currentUser;
-    if (user == null) return;
+    if (user == null || user.isAnonymous || _revoking) return;
     final userRef = _db.collection('users').doc(user.uid);
 
     int attempts = 0;
     const int maxAttempts = 5;
     while (attempts < maxAttempts) {
       try {
-        if (_auth.currentUser?.uid != user.uid) return;
+        if (_revoking || _auth.currentUser?.uid != user.uid) return;
         await userRef.set({
           'fcmTokens': FieldValue.arrayUnion([token]),
         }, SetOptions(merge: true));
+        if (_revoking || _auth.currentUser?.uid != user.uid) {
+          await userRef.update({
+            'fcmTokens': FieldValue.arrayRemove([token]),
+          });
+          return;
+        }
         if (_auth.currentUser?.uid == user.uid) {
           await (await SharedPreferences.getInstance()).setString(
             'fcm_owner',

@@ -1,3 +1,7 @@
+import 'dart:typed_data';
+
+import 'package:archive/archive.dart';
+import 'package:cortex/settings/sections/memory_archive.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import "package:cortex/chat/messages/markup.dart";
 
@@ -10,6 +14,78 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('device memory needs consent, merges once and survives restart', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      'cortex_user_portable_memory': '["old","new","old"]',
+      'cortex_user_custom_instruction': 'old prompt',
+    });
+    final m = UserMemoryProvider();
+    await tester.pumpAndSettle();
+    expect(m.canRestore, isTrue);
+    expect(m.memoryList, isEmpty);
+    await m.addMemory('new');
+    await m.updateCustomInstruction('current');
+    await m.restoreLegacy(m.generation - 1);
+    expect(m.memoryList, ['new']);
+    await m.restoreLegacy(m.generation);
+    expect(m.memoryList, ['new', 'old']);
+    expect(m.customInstruction, 'current\n\nold prompt');
+    expect(m.canRestore, isFalse);
+    await m.clearMemory();
+    m.dispose();
+    final next = UserMemoryProvider();
+    await tester.pumpAndSettle();
+    expect(next.memoryList, isEmpty);
+    expect(next.canRestore, isFalse);
+    expect(
+      (await SharedPreferences.getInstance()).getString(
+        'cortex_user_portable_memory',
+      ),
+      isNotNull,
+    );
+    next.dispose();
+  });
+  testWidgets('claimed device data cannot move to another UID', (tester) async {
+    SharedPreferences.setMockInitialValues({
+      'cortex_legacy_memory_owner': 'another',
+      'cortex_user_portable_memory': 'red\nblue',
+    });
+    final m = UserMemoryProvider();
+    await tester.pumpAndSettle();
+    await m.restoreLegacy(m.generation);
+    expect(m.memoryList, isEmpty);
+    m.dispose();
+  });
+  testWidgets('line based legacy data is preserved beyond current limits', (
+    tester,
+  ) async {
+    final long = 'x' * 2100;
+    SharedPreferences.setMockInitialValues({
+      'cortex_user_portable_memory': 'red\n$long',
+    });
+    final m = UserMemoryProvider();
+    await tester.pumpAndSettle();
+    await m.restoreLegacy(m.generation);
+    expect(m.memoryList, ['red', long]);
+    m.dispose();
+  });
+  test('memory ZIP ignores other data and rejects chat archives', () async {
+    final zip = Archive()
+      ..addFile(ArchiveFile.string('conversations.json', '["private"]'));
+    Future<String> read() =>
+        readMemoryZip(Uint8List.fromList(ZipEncoder().encode(zip)!));
+    await expectLater(read(), throwsStateError);
+    zip.addFile(
+      ArchiveFile.string(
+        'export/memories.json',
+        '{"savedMemories":[{"text":"green"}]}',
+      ),
+    );
+    expect(parseFacts(await read()), ['green']);
+  });
+
   test('exported bullet lists exclude fences and preserve facts', () {
     expect(parseFacts('```text\n- red\n• blue\n1. green\n```'), [
       'red',

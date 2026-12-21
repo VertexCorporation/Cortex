@@ -14,32 +14,45 @@ class SettingGroup extends StatelessWidget {
   const SettingGroup(this.children, {super.key});
   final List<Widget> children;
   @override
-  Widget build(BuildContext context) => Material(
-    color: CortexGlass.fill,
-    borderRadius: BorderRadius.circular(23),
-    clipBehavior: Clip.antiAlias,
-    child: Column(mainAxisSize: MainAxisSize.min, children: children),
-  );
+  Widget build(BuildContext context) {
+    Theme.of(context);
+    return Material(
+      color: CortexGlass.fill,
+      borderRadius: BorderRadius.circular(23),
+      clipBehavior: Clip.antiAlias,
+      child: AnimatedSize(
+        duration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : CortexDesign.motion,
+        curve: Curves.easeOutCubic,
+        alignment: Alignment.topCenter,
+        child: Column(mainAxisSize: MainAxisSize.min, children: children),
+      ),
+    );
+  }
 }
 
 class SettingLabel extends StatelessWidget {
   const SettingLabel(this.text, {super.key});
   final String text;
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsetsDirectional.fromSTEB(14, 23, 12, 8),
-    child: Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: Text(
-        text,
-        style: TextStyle(
-          fontWeight: FontWeight.w500,
-          color: AppColors.quinaryColor,
-          fontSize: 14,
+  Widget build(BuildContext context) {
+    Theme.of(context);
+    return Padding(
+      padding: const EdgeInsetsDirectional.fromSTEB(14, 23, 12, 8),
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: Text(
+          text,
+          style: TextStyle(
+            fontWeight: FontWeight.w500,
+            color: AppColors.quinaryColor,
+            fontSize: 14,
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class SettingRow extends StatelessWidget {

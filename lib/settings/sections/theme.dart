@@ -167,6 +167,7 @@ class AppThemeSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context);
     final appLocalizations = AppLocalizations.of(context)!;
     final themeProvider = context.watch<ThemeProvider>();
     final currentThemeName = _getLocalizedThemeName(

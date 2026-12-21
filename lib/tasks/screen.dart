@@ -213,15 +213,15 @@ class _TasksScreenState extends State<TasksScreen> {
     if (reminder != null && reminder!.isAfter(DateTime.now())) {
       final notifications = context.read<ExtrovertNotificationService>();
       final allowed = await notifications.requestTaskReminderPermission();
+      notificationId = DateTime.now().microsecondsSinceEpoch & 0x7fffffff;
       if (allowed) {
-        notificationId = DateTime.now().microsecondsSinceEpoch & 0x7fffffff;
         try {
-          await notifications.scheduleTaskReminder(
+          reminderScheduled = await notifications.scheduleTaskReminder(
             notificationId: notificationId,
             title: cleanTitle,
             scheduledAt: reminder!,
           );
-          reminderScheduled = true;
+
           reminderMayBeDelayed = !await notifications
               .canScheduleTaskReminderExactly();
         } catch (_) {

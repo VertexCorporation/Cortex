@@ -67,6 +67,7 @@ class SettingsGroupedRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context);
     final radius = _radius;
     return ClipRRect(
       borderRadius: radius,
@@ -111,6 +112,7 @@ class SettingsGroupedColumn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context);
     final radius = BorderRadius.circular(22 * scale);
     return ClipRRect(borderRadius:radius,
       child:Column(mainAxisSize:MainAxisSize.min,children:children));
@@ -134,6 +136,7 @@ class SettingsActionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context);
     final width = MediaQuery.sizeOf(context).width;
     return Opacity(
       opacity: enabled ? 1 : 0.5,

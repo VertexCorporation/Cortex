@@ -54,6 +54,7 @@ class _MyPlanButtonState extends State<_MyPlanButton>
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context);
     context.watch<ThemeProvider>();
     final screenWidth = MediaQuery.sizeOf(context).width;
     final appLocalizations = AppLocalizations.of(context)!;

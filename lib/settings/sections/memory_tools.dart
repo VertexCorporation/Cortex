@@ -1,6 +1,9 @@
+import 'memory_archive.dart';
+
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
@@ -10,6 +13,57 @@ import '../../chat/services/firewall.dart';
 import '../../l10n/app_localizations.dart';
 import '../../sheet.dart';
 import '../widgets/panel.dart';
+
+class LegacyRestore extends StatelessWidget {
+  const LegacyRestore(this.memory, {super.key});
+  final UserMemoryProvider memory;
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    final tr = Localizations.localeOf(context).languageCode == 'tr';
+    final label = tr ? 'Eski hafızayı geri yükle' : 'Restore previous memory';
+    return SettingRow(label, () async {
+      final ticket = memory.generation;
+      final user = FirebaseAuth.instance.currentUser;
+      if (user == null || user.isAnonymous) return;
+      final name = user.email ?? user.displayName ?? user.uid;
+      final ok = await showPreferencePanel<bool>(
+        context,
+        label,
+        (ctx) => Column(
+          children: [
+            Text(
+              tr
+                  ? 'Bu cihazdaki eski hafıza ve özel talimatların sahibi bilinmiyor. Yalnızca sana aitse $name hesabına ekle. Başka bir hesaba aktarılamaz.'
+                  : 'Previous memory and instructions on this device have no account label. Add them to $name only if they belong to you. Other accounts cannot restore them afterwards.',
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: Text(l.confirm),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: Text(l.cancel),
+            ),
+          ],
+        ),
+      );
+      if (ok != true ||
+          !context.mounted ||
+          user.uid != FirebaseAuth.instance.currentUser?.uid) {
+        return;
+      }
+      try {
+        await memory.restoreLegacy(ticket);
+      } catch (_) {
+        if (context.mounted) {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(SnackBar(content: Text(l.requestFailed)));
+        }
+      }
+    }, icon: Icons.restore);
+  }
+}
 
 class MemoryTools extends StatelessWidget {
   const MemoryTools(this.memory, {super.key});
@@ -149,6 +203,11 @@ class _ImportState extends State<_Import> {
                 ),
             ],
           ),
+          Text(
+            Localizations.localeOf(context).languageCode == 'tr'
+                ? 'TXT, Markdown, hafıza JSON dosyası veya memories.json içeren ZIP (32 MB). Yalnızca sohbet içeren arşivler desteklenmez.'
+                : 'TXT, Markdown, memory JSON or a ZIP containing memories.json (32 MB). Chat-only archives are unsupported.',
+          ),
           TextField(
             controller: input,
             minLines: 3,
@@ -160,11 +219,17 @@ class _ImportState extends State<_Import> {
               try {
                 final file = (await FilePicker.pickFiles(
                   type: FileType.custom,
-                  allowedExtensions: ['json', 'txt', 'md'],
+                  allowedExtensions: ['json', 'txt', 'md', 'zip'],
                 ))?.files.single;
                 if (file == null) return;
-                if (file.size > 1000000) throw const FormatException();
-                final text = await File(file.path!).readAsString();
+                final zip = file.name.toLowerCase().endsWith('.zip');
+                if (file.size > (zip ? 32000000 : 1000000)) {
+                  throw const FormatException();
+                }
+                final source = File(file.path!);
+                final text = zip
+                    ? await readMemoryZip(await source.readAsBytes())
+                    : await source.readAsString();
                 if (mounted) preview(text);
               } catch (_) {
                 if (mounted) setState(() => message = l.requestFailed);

@@ -62,7 +62,11 @@ class _NoticePanelState extends State<NoticePanel> {
               .doc(uid)
               .get();
           final remote = doc.data()?['notificationPreferences'];
-          if (remote is Map) local.addAll(Map<String, dynamic>.from(remote));
+          if (remote is Map && FirebaseAuth.instance.currentUser?.uid == uid) {
+            local.addAll(Map<String, dynamic>.from(remote));
+            final prefs = await SharedPreferences.getInstance();
+            await prefs.setString('notice.v1.$uid', jsonEncode(local));
+          }
         } catch (_) {
           if (local.isEmpty) rethrow;
         }
@@ -89,8 +93,12 @@ class _NoticePanelState extends State<NoticePanel> {
       };
       if (key == 'push' && value == true) {
         await widget.service.requestPermission();
+        if (!await widget.service.pushAuthorized) {
+          throw StateError('Permission denied');
+        }
       }
       final prefs = await SharedPreferences.getInstance();
+      if (FirebaseAuth.instance.currentUser?.uid != uid) return;
       await FirebaseFirestore.instance.collection('users').doc(uid).set({
         'notificationPreferences': next,
       }, SetOptions(merge: true));
@@ -101,9 +109,14 @@ class _NoticePanelState extends State<NoticePanel> {
       final tasks = await service.load();
       if (uid != FirebaseAuth.instance.currentUser?.uid) return;
       if (key == 'email' || next['email'] == true) {
-        await service.syncMail(tasks, clear: next['email'] != true);
+        try {
+          await service.syncMail(tasks, clear: next['email'] != true);
+        } catch (_) {
+          failed = true;
+        }
       }
       for (final task in tasks) {
+        if (uid != FirebaseAuth.instance.currentUser?.uid) return;
         final id = task.notificationId, due = task.dueAt;
         if (id == null ||
             due == null ||
@@ -112,6 +125,7 @@ class _NoticePanelState extends State<NoticePanel> {
           continue;
         }
         await widget.service.cancelTaskReminder(id);
+        if (uid != FirebaseAuth.instance.currentUser?.uid) return;
         if (NoticePolicy(next).permits(due, task: true)) {
           await widget.service.scheduleTaskReminder(
             notificationId: id,
@@ -161,6 +175,9 @@ class _NoticePanelState extends State<NoticePanel> {
                 value: v[key] ?? (key == 'push' || key == 'tasks'),
                 onChanged: (x) => change(key, x),
               ),
+            if (v['email'] == true &&
+                FirebaseAuth.instance.currentUser?.emailVerified != true)
+              Text(l.verifyYourEmail),
             if (v['quiet'] == true) ...[
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,

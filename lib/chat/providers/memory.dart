@@ -25,7 +25,15 @@ List<String> parseFacts(String raw) {
   if (data is Map && data['version'] != null && data['version'] != 1) {
     throw const FormatException();
   }
-  final list = data is Map ? data['memories'] ?? data['saved_memories'] : data;
+  final list = data is Map
+      ? data['memories'] ?? data['saved_memories'] ?? data['savedMemories']
+      : data;
+  if (list is String && list.trim().isNotEmpty) {
+    return const LineSplitter()
+        .convert(list)
+        .map((s) => s.replaceFirst(RegExp(r'^\s*[-*•]\s+'), ''))
+        .toList();
+  }
   if (list is! List || list.length > 2000) throw const FormatException();
   return list.map<String>((entry) {
     final value = entry is Map
@@ -41,7 +49,7 @@ class UserMemoryProvider extends ChangeNotifier {
   final _entries = <String>[];
   final _details = <String, Map<String, dynamic>>{};
   List<String> get memoryList => ready ? List.unmodifiable(_entries) : const [];
-  String get memory => _entries.join('\n');
+  String get memory => !ready ? '' : _entries.join('\n');
   bool get isMemoryLimitReached => memory.length >= memoryCharLimit;
   String _instruction = '';
   String get customInstruction => ready ? _instruction : '';
@@ -58,7 +66,7 @@ class UserMemoryProvider extends ChangeNotifier {
     }
   }
 
-  Map<String, dynamic>? details(String text) => _details[text];
+  Map<String, dynamic>? details(String text) => ready ? _details[text] : null;
   String? _uid;
   int generation = 0;
   StreamSubscription<User?>? _listener;
@@ -85,9 +93,82 @@ class UserMemoryProvider extends ChangeNotifier {
     super.dispose();
   }
 
+  static const _oldFacts = 'cortex_user_portable_memory';
+  static const _oldPrompt = 'cortex_user_custom_instruction';
+  static const _claim = 'cortex_legacy_memory_owner';
+  bool _restored = false;
+  bool _restoring = false;
+
+  bool get canRestore {
+    if (!ready || _restored || _restoring) return false;
+    if (Firebase.apps.isNotEmpty &&
+        FirebaseAuth.instance.currentUser?.isAnonymous != false) {
+      return false;
+    }
+    final owner = _prefs!.getString(_claim);
+    if (owner != null && owner != _uid) return false;
+    final raw = _prefs!.getString(_oldFacts)?.trim() ?? '';
+    return (raw.isNotEmpty && raw != '[]') ||
+        (_prefs!.getString(_oldPrompt)?.trim().isNotEmpty ?? false);
+  }
+
+  // Legacy records were device-wide. Never show them or send them to a model
+  // before the user confirms ownership. Keep the source intact for recovery.
+  Future<void> restoreLegacy(int ticket) async {
+    if (ticket != generation || !canRestore) return;
+    final prefs = _prefs!;
+    final uid = _uid!;
+    final input = prefs.getString(_oldFacts)?.trim() ?? '';
+    final instruction = prefs.getString(_oldPrompt) ?? '';
+    final facts = <String>[];
+    if (input.startsWith('[')) {
+      final decoded = jsonDecode(input);
+      if (decoded is! List || decoded.any((x) => x is! String)) {
+        throw const FormatException();
+      }
+      facts.addAll(decoded.cast<String>());
+    } else {
+      facts.addAll(const LineSplitter().convert(input));
+    }
+    _restoring = true;
+    try {
+      // Claim first, so even a crash between writes is retryable only by this UID.
+      if (!await prefs.setString(_claim, uid)) throw StateError('Claim failed');
+      if (ticket != generation || !ready || prefs.getString(_claim) != uid) {
+        return;
+      }
+      final seen = _entries.map((s) => s.trim()).toSet();
+      for (final value in facts) {
+        final text = value.trim();
+        if (text.isNotEmpty && seen.add(text)) _entries.add(text);
+      }
+      if (instruction.trim().isNotEmpty &&
+          !_instruction.split('\n\n').contains(instruction) &&
+          _instruction != instruction) {
+        _instruction = _instruction.isEmpty
+            ? instruction
+            : '$_instruction\n\n$instruction';
+      }
+      _restored = true;
+      await _save();
+    } catch (_) {
+      if (ticket == generation) {
+        await prefs.reload();
+        if (ticket == generation) await _load(uid);
+      }
+      rethrow;
+    } finally {
+      if (ticket == generation) {
+        _restoring = false;
+        notifyListeners();
+      }
+    }
+  }
+
   Future<void> _load(String? uid) async {
     final ticket = ++generation;
     _prefs = null;
+    _restored = _restoring = false;
     _uid = uid;
     _entries.clear();
     _details.clear();
@@ -104,6 +185,7 @@ class UserMemoryProvider extends ChangeNotifier {
     if (raw != null) {
       try {
         final d = jsonDecode(raw) as Map;
+        _restored = d['legacyRestored'] == true;
         _entries.addAll((d['entries'] as List).whereType<String>());
         _instruction = d['instruction'] as String;
         _automatic = d['automatic'] as bool;
@@ -125,6 +207,7 @@ class UserMemoryProvider extends ChangeNotifier {
     final write = _prefs!.setString(
       _key,
       jsonEncode({
+        'legacyRestored': _restored,
         'entries': _entries,
         'instruction': _instruction,
         'automatic': automatic,

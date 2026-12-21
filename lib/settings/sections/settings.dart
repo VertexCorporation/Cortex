@@ -178,6 +178,7 @@ class _SettingsSectionState extends State<SettingsSection>
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context);
     context.watch<ThemeProvider>();
     final appLocalizations = AppLocalizations.of(context)!;
     final screenWidth = MediaQuery.of(context).size.width;
@@ -402,6 +403,7 @@ class _PremiumButtonState extends State<_PremiumButton>
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context);
     // If not animating for some reason (and not completed waiting), force start
     if (!_shineController.isAnimating &&
         _shineController.status != AnimationStatus.completed) {

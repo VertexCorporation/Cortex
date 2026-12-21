@@ -17,6 +17,7 @@ class DeleteSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context);
     final general = context.watch<SettingsGeneralProvider>();
     final l = AppLocalizations.of(context)!;
     if (isFromActiveChat) {
@@ -99,6 +100,7 @@ class _ConfirmState extends State<_Confirm> {
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context);
     final l = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
