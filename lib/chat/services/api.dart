@@ -55,7 +55,11 @@ class ApiService {
     receiveTimeout: const Duration(seconds: 15),
   ));
 
+  int _cancelEpoch = 0;
+  int get cancelEpoch => _cancelEpoch;
+
   void cancelRequests() {
+    _cancelEpoch++;
     debugPrint("[ApiService] Cancellation requested.");
     _cancelToken?.cancel("Request was cancelled by the user.");
   }
@@ -1241,6 +1245,7 @@ class ApiService {
     required AppLocalizations localizations,
     required String langCode,
     bool useTools = true,
+    List<Map<String, dynamic>> pluginTools = const [],
     bool enableWebSearch = false,
     String? generationTarget,
     bool isRetry = false,
@@ -1277,7 +1282,7 @@ class ApiService {
 
     // Attach Tools Definition
     final toolsJson = useTools
-        ? ToolRegistry.getLocalizedToolsJson(langCode, localizations)
+        ? [...ToolRegistry.getLocalizedToolsJson(langCode, localizations), ...pluginTools]
         : <Map<String, dynamic>>[];
 
     return _getResponse(

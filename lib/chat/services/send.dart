@@ -1,3 +1,7 @@
+import 'package:cortex/plugins/catalog.dart';
+import 'package:cortex/plugins/client.dart';
+import 'package:cortex/plugins/model.dart' show Plugin;
+import 'package:cortex/plugins/turn.dart';
 import 'package:cortex/settings/preferences.dart';
 // lib/chat/services/send.dart
 
@@ -282,6 +286,7 @@ class SendService {
     required BuildContext context,
     required AppLocalizations localizations,
     required String messageText,
+    List<Plugin> selectedPlugins = const [],
     bool isRegenerate = false,
     int? regenerateAiIndex,
     String? overrideModelId,
@@ -296,6 +301,8 @@ class SendService {
     bool isContinue = false,
   }) async {
     final sessionProvider = context.read<ChatSessionProvider>();
+    final pluginOwner = selectedPlugins.isEmpty ? null : PluginClient.signedIn;
+    final cancelEpoch = _apiService.cancelEpoch;
 
     // [VoiceLoop] boundary evidence (debug-only): the committed voice turn
     // reached SendService. Gated on the live voice/flow flags so ordinary
@@ -882,6 +889,18 @@ class SendService {
       } else {
         // Server Flow (with Tool Loop & featureReasoning)
         final String convId = targetConvId!;
+        final pluginTurn = pluginOwner == null || isRegenerate || isContinue ||
+                flowMode || isHidden || _inputProvider.isVoiceModeActive
+            ? null
+            : PluginTurn(PluginClient(pluginOwner), selectedPlugins,
+                () => context.mounted && !_isAppInBackground() &&
+                    _apiService.cancelEpoch == cancelEpoch &&
+                    _isConversationActive(convId) &&
+                    _conversationProvider.isWaitingForResponse &&
+                    !_conversationProvider.wasResponseStopped &&
+                    !_inputProvider.isVoiceModeActive && !_voiceService.isFlowActive,
+                (plugin, tool, args, active) => confirmPluginAction(
+                    context, plugin, tool, args, active));
         final String preFallbackModelId = apiModelIdForSend;
         int attempt = 0;
         bool success = false;
@@ -970,6 +989,8 @@ class SendService {
                 : "$dynamicFallbackNotice\n\n$textForApi";
             await _sendServerSideMessageWithLoop(
               initialText: requestText,
+              pluginTurn: pluginTurn,
+              pluginCancelEpoch: cancelEpoch,
               modelId: apiModelIdForSend!,
               attachments: currentAttachmentPaths,
               localizations: localizations,
@@ -990,6 +1011,10 @@ class SendService {
             );
             success = true;
           } catch (e) {
+            // Never replay a prompt after preview, rejection or a possible write.
+            if (pluginTurn?.started == true || e is UserCancelledException) {
+              rethrow;
+            }
             if (e is ApiException && e.code == 'EMPTY_RESPONSE') {
               if (attempt >= 3) {
                 if (!hasTriedDynamicServerFallback &&
@@ -1358,6 +1383,8 @@ class SendService {
   /// 5. Loops back to step 1 if tools were used.
   Future<void> _sendServerSideMessageWithLoop({
     required String initialText,
+    PluginTurn? pluginTurn,
+    required int pluginCancelEpoch,
     required String modelId,
     required List<String> attachments,
     required AppLocalizations localizations,
@@ -1526,6 +1553,7 @@ class SendService {
     // context or the persisted assistant text.
     final toolSteps = <String>[];
     void setToolActivity(String toolName, {bool completed = false}) {
+      toolName = pluginTurn?.activity(toolName) ?? toolName;
       // Durable step recording happens BEFORE the active guard: completed
       // steps are facts about the turn and must survive the chat being
       // backgrounded and the in-memory message being replaced on re-entry.
@@ -1587,12 +1615,19 @@ class SendService {
       }
     }
 
+
     // --- THE LOOP ---
     while (shouldContinue && loopCount < maxLoops) {
       shouldContinue = false; // Stop unless tools are called
       loopCount++;
 
       List<dynamic> turnToolCalls = [];
+      var interrupted = false;
+      var offeredPlugins = <Map<String, dynamic>>[];
+      if (pluginTurn != null && (!pluginTurn.api.current ||
+          _apiService.cancelEpoch != pluginCancelEpoch)) {
+        throw UserCancelledException();
+      }
 
       // Handler Functions (defined here to capture scope)
 
@@ -1938,7 +1973,11 @@ class SendService {
                 .where((value) => value.trim().isNotEmpty)
                 .join('\n\n');
 
+        if (pluginTurn != null && !isMediaModel && loopCount < maxLoops) {
+          offeredPlugins = pluginTurn.definitions;
+        }
         await _apiService.getOnlineModelResponse(
+          pluginTools: offeredPlugins,
           modelId: modelId,
           isPremium: isPremium,
           userInput: "",
@@ -1985,6 +2024,7 @@ class SendService {
           // verdict for this conversation so finalization can mark the
           // message instead of persisting a cut-short response as complete.
           onStreamDone: (truncated) {
+            interrupted = truncated;
             _backgroundTaskService.setTruncated(targetConvId, truncated);
           },
           onCitations: (citations) {
@@ -2048,7 +2088,18 @@ class SendService {
           Map<String, dynamic>? widgetData;
           String summaryForContext = "";
 
-          if (tool != null) {
+          if (name.startsWith('cortex_plugin_')) {
+            // A partial SSE frame, unsolicited name or a guessed action from
+            // the same batch as discovery must never reach the provider.
+            final offered = offeredPlugins.any((t) => t['function']['name'] == name);
+            result = !offered || interrupted || pluginTurn == null || callId.isEmpty
+                ? PluginTurn.stopped
+                : await pluginTurn.call(name, argsStr);
+            if (pluginTurn != null && (!pluginTurn.api.current ||
+                _apiService.cancelEpoch != pluginCancelEpoch)) {
+              throw UserCancelledException();
+            }
+          } else if (tool != null) {
             try {
               final args = jsonDecode(argsStr);
               // Execute tool

@@ -1,3 +1,4 @@
+import 'package:cortex/plugins/model.dart';
 // lib/chat/providers/input.dart
 
 import 'dart:async';
@@ -86,6 +87,7 @@ class InputAttachment {
 
 /// A dedicated provider responsible for managing the transient state of the user input area.
 class InputProvider with ChangeNotifier {
+  final pluginDraft = PluginDraft();
   // ===========================================================================
   // SECTION 1: PRIVATE STATE VARIABLES
   // ===========================================================================
@@ -336,6 +338,7 @@ class InputProvider with ChangeNotifier {
   /// Activates message editing mode.
   /// Populates the input field and attachment list from the existing message.
   void startEditing(int index, Message messageToEdit) {
+    pluginDraft.clear();
     _isEditingMode = true;
     _editingMessageIndex = index;
     _originalMessageText = messageToEdit.text;
@@ -389,6 +392,7 @@ class InputProvider with ChangeNotifier {
   // -------------------- Global Draft Management --------------------
 
   void updateGlobalDraft(String text) {
+    pluginDraft.retain(text);
     if (_globalDraft != text) {
       _globalDraft = text;
     }
@@ -398,6 +402,7 @@ class InputProvider with ChangeNotifier {
   /// study template. Unlike keystroke updates this notifies the composer so
   /// an already-mounted input field reflects the change immediately.
   void setGlobalDraftFromAction(String text) {
+    pluginDraft.clear();
     if (_globalDraft == text) return;
     _globalDraft = text;
     notifyListeners();
@@ -406,6 +411,7 @@ class InputProvider with ChangeNotifier {
   // -------------------- Global Reset --------------------
 
   void resetInputState() {
+    pluginDraft.clear();
     _isEditingMode = false;
     _editingMessageIndex = null;
     _originalMessageText = null;
@@ -437,6 +443,7 @@ class InputProvider with ChangeNotifier {
   /// Clears text, draft, and attachments after a send, but PERSISTS feature toggles
   /// (e.g. Web Search, Reasoning) so the user doesn't have to re-enable them per message.
   void clearAfterSend() {
+    pluginDraft.clear();
     _globalDraft = '';
     _isEditingMode = false;
     _editingMessageIndex = null;

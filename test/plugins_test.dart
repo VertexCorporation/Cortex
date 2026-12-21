@@ -1,0 +1,484 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:cortex/l10n/app_localizations.dart';
+import 'package:cortex/l10n/app_localizations_en.dart';
+import 'package:cortex/chat/services/api.dart';
+import 'package:dio/dio.dart';
+
+import 'api_auth_test.dart' show TestAuth, TestUser;
+
+import 'package:cortex/plugins/catalog.dart';
+import 'package:cortex/plugins/model.dart';
+import 'package:cortex/plugins/turn.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+const gmail = Plugin('gmail', 'Gmail', account: 'acct1');
+const action = 'cortex_plugin_action_1';
+
+class FakeApi implements PluginApi {
+  @override
+  bool current = true;
+  @override
+  String uid = 'u';
+  @override
+  Stream<bool> session = const Stream.empty();
+  int executions = 0;
+  bool linked = true, opened = false, fail = false;
+  String account = 'acct1', permission = 'ask';
+  Json? sent;
+  final calls = <String>[];
+  final waits = <String, Completer<Json>>{};
+
+  @override
+  Future<void> open(Uri link) async {
+    opened = true;
+  }
+
+  @override
+  Future<Json> request(
+    String endpoint, {
+    Json? query,
+    Json? body,
+    bool Function()? active,
+  }) async {
+    calls.add(endpoint);
+    if (active?.call() == false) throw StateError('inactive');
+    final item = {
+      'name': 'Gmail',
+      'slug': 'gmail',
+      'connected': linked,
+      'connectedAccountId': account,
+      'permission': permission,
+      'description': 'Read and send email',
+      'toolsCount': 7,
+    };
+    final tool = {
+      'name': 'Send email',
+      'slug': 'GMAIL_SEND_EMAIL',
+      'toolkitSlug': 'gmail',
+      'connectedAccountId': account,
+      'permission': permission,
+      'version': '1',
+      'readOnly': false,
+      'inputParameters': {
+        'type': 'object',
+        'properties': {
+          'to': {'type': 'string'},
+          'body': {'type': 'string'},
+        },
+        'required': ['to'],
+        'additionalProperties': false,
+      },
+    };
+    switch (endpoint) {
+      case 'getIntegrations':
+        final wait = waits[query?['search']];
+        if (wait != null) return wait.future;
+        return {
+          'installed': [if (linked) item],
+          'items': [item],
+        };
+      case 'startIntegrationConnection':
+        return {
+          'connectedAccountId': 'acct1',
+          'redirectUrl': 'https://example.com/auth',
+        };
+      case 'setIntegrationPermission':
+        permission = body!['permission'];
+        return {};
+      case 'disconnectIntegration':
+        linked = false;
+        return {};
+      case 'discoverIntegrationTools':
+        return {
+          'tools': [
+            {...tool, 'toolkitSlug': 'other'},
+            tool,
+          ],
+        };
+      case 'getIntegrationTool':
+        return linked
+            ? {'tool': tool}
+            : {'code': 'integration_connection_required'};
+      case 'executeIntegrationTool':
+        executions++;
+        sent = body;
+        if (fail) throw TimeoutException('timeout');
+        return {
+          'success': true,
+          'data': {'id': 42},
+        };
+      default:
+        throw UnsupportedError(endpoint);
+    }
+  }
+}
+
+TextEditingValue value(String text, [int? cursor]) => TextEditingValue(
+  text: text,
+  selection: TextSelection.collapsed(offset: cursor ?? text.length),
+);
+
+Future<PluginTurn> discover(
+  FakeApi api, {
+  PluginApproval? approve,
+  Plugin plugin = gmail,
+}) async {
+  final turn = PluginTurn(
+    api,
+    [plugin],
+    () => api.current,
+    approve ?? (_, _, _, _) async => true,
+  );
+  expect(turn.definitions.length, 1);
+  await turn.call(PluginTurn.discover, '{"query":"send","app":"gmail"}');
+  return turn;
+}
+
+Widget host(Widget child) => MaterialApp(
+  locale: const Locale('en'),
+  localizationsDelegates: AppLocalizations.localizationsDelegates,
+  supportedLocales: AppLocalizations.supportedLocales,
+  home: child,
+);
+
+void main() {
+  test('mentions preserve suffixes, caret and non-ASCII text, skip addresses and selections', () {
+    expect(PluginMention.at(value('test@gmail')), isNull);
+    expect(PluginMention.at(value('ayşe@')), isNull);
+    expect(PluginMention.at(value('@@x')), isNull);
+    expect(PluginMention.at(value('@')), isNotNull);
+    final text = '💬 @gma eski';
+    final mention = PluginMention.at(value(text, 5))!;
+    expect(mention.query, 'g');
+    expect(mention.insert(text, 'gmail'), value('💬 @gmail eski', 10));
+    expect(
+      PluginMention.at(
+        value('@gm').copyWith(
+          selection: const TextSelection(baseOffset: 0, extentOffset: 2),
+        ),
+      ),
+      isNull,
+    );
+  });
+  test(
+    'only explicit selections survive until the mention or account changes',
+    () {
+      final draft = PluginDraft();
+      expect(draft.snapshot('u', '@gmail '), isEmpty);
+      draft.select('u', gmail);
+      expect(draft.snapshot('u', '@gmail hello'), [gmail]);
+      expect(draft.snapshot('another', '@gmail'), isEmpty);
+      draft.retain('@gmailx');
+      expect(draft.snapshot('u', '@gmail'), isEmpty);
+    },
+  );
+  test('stale search never overwrites a newer page', () async {
+    final api = FakeApi();
+    api.waits['old'] = Completer<Json>();
+    final catalog = PluginCatalog(api, 'tr');
+    final old = catalog.load(query: 'old');
+    await catalog.load(query: 'new');
+    api.waits['old']!.complete({'installed': [], 'items': []});
+    await old;
+    expect(catalog.installed.keys, ['gmail']);
+    expect(catalog.items.keys, ['gmail']);
+    catalog.dispose();
+  });
+  test('one app, validated arguments, approval and a single write across reordered retries', () async {
+    final api = FakeApi();
+    var prompts = 0;
+    final turn = await discover(
+      api,
+      approve: (_, _, _, _) async {
+        prompts++;
+        return true;
+      },
+    );
+    expect(turn.definitions.length, 2);
+    await turn.call(PluginTurn.discover, '{"query":"read","app":"other"}');
+    expect(api.calls.length, 1);
+    for (final raw in ['{}', '{"to":3}', '{"to":"x","confirmed":true}', '{']) {
+      await turn.call(action, raw);
+    }
+    expect(prompts, 0);
+    final results = await Future.wait([
+      turn.call(action, '{"to":"x","body":"b"}'),
+      turn.call(action, '{"body":"b","to":"x"}'),
+    ]);
+    expect(jsonDecode(results.first)['data']['id'], 42);
+    expect(results.first, results.last);
+    expect(prompts, 1);
+    expect(api.executions, 1);
+    expect(api.sent!['confirmed'], true);
+    expect(api.sent!['turnId'], turn.id);
+    expect(api.sent!['connectedAccountId'], 'acct1');
+  });
+  for (final reason in [
+    'decline',
+    'sign-out',
+    'switch',
+    'disconnect',
+    'permission',
+    'stop',
+  ]) {
+    test('no execution after $reason', () async {
+      final api = FakeApi();
+      final turn = await discover(
+        api,
+        approve: (_, _, _, _) async {
+          if (reason == 'stop') api.current = false;
+          return reason != 'decline';
+        },
+      );
+      if (reason == 'sign-out') api.current = false;
+      if (reason == 'switch') api.account = 'acct2';
+      if (reason == 'disconnect') api.linked = false;
+      if (reason == 'permission') api.permission = 'allow';
+      await turn.call(action, '{"to":"x"}');
+      expect(api.executions, 0);
+    });
+  }
+  test('timeout blocks repeat calls even with changed arguments', () async {
+    final api = FakeApi()..fail = true;
+    final turn = await discover(api);
+    await turn.call(action, '{"to":"x"}');
+    await turn.call(action, '{"to":"y"}');
+    expect(api.executions, 1);
+  });
+  test('read-only and off never expose a write', () async {
+    final api = FakeApi()..permission = 'read_only';
+    final turn = await discover(
+      api,
+      plugin: const Plugin(
+        'gmail',
+        'Gmail',
+        account: 'acct1',
+        permission: 'read_only',
+      ),
+    );
+    expect(turn.definitions.length, 1);
+    expect(
+      PluginTurn(
+        api,
+        [const Plugin('gmail', 'Gmail', account: 'acct1', permission: 'off')],
+        () => true,
+        (_, _, _, _) async => true,
+      ).definitions,
+      isEmpty,
+    );
+  });
+  testWidgets('picker expands above the composer and inserts a bound mention', (
+    tester,
+  ) async {
+    final api = FakeApi();
+    final controller = TextEditingController();
+    final focus = FocusNode();
+    final draft = PluginDraft();
+    await tester.pumpWidget(
+      host(
+        Scaffold(
+          body: Column(
+            children: [
+              PluginPicker(
+                controller: controller,
+                focus: focus,
+                draft: draft,
+                enabled: true,
+                api: api,
+              ),
+              TextField(controller: controller, focusNode: focus),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.enterText(find.byType(TextField), 'hi x@foo');
+    await tester.pumpAndSettle();
+    expect(api.calls, isEmpty);
+    await tester.enterText(find.byType(TextField), 'hi @gm');
+    await tester.pumpAndSettle();
+    expect(find.text('Gmail'), findsOneWidget);
+    await tester.tap(find.text('Gmail'));
+    await tester.pumpAndSettle();
+    expect(controller.text, 'hi @gmail ');
+    expect(draft.snapshot('u', controller.text).single.account, 'acct1');
+    await tester.pumpWidget(const SizedBox());
+    controller.dispose();
+    focus.dispose();
+  });
+  testWidgets(
+    'connection must match the expected account before showing success',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final api = FakeApi()..linked = false;
+      await tester.pumpWidget(host(PluginPage(api: api)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Gmail'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Connect'));
+      await tester.pump();
+      expect(api.opened, true);
+      api
+        ..linked = true
+        ..account = 'other';
+      await tester.pump(const Duration(seconds: 5));
+      expect(find.text('Connected'), findsNothing);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      api.account = 'acct1';
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('Connected'),
+        findsOneWidget,
+        reason:
+            '${api.calls} ${tester.widgetList<Text>(find.byType(Text)).map((t) => t.data)}',
+      );
+      await tester.tap(find.text('Read only'));
+      await tester.pumpAndSettle();
+      expect(api.permission, 'read_only');
+      await tester.tap(find.text('Disconnect'));
+      await tester.pumpAndSettle();
+      expect(api.linked, true);
+      await tester.tap(find.text('Disconnect').last);
+      await tester.pumpAndSettle();
+      expect(api.linked, false);
+    },
+  );
+  testWidgets('a dismissed preview does not grant permission', (tester) async {
+    late BuildContext parent;
+    await tester.pumpWidget(
+      host(
+        Builder(
+          builder: (ctx) {
+            parent = ctx;
+            return const Scaffold();
+          },
+        ),
+      ),
+    );
+    final approval = confirmPluginAction(
+      parent,
+      gmail,
+      {'name': 'Send email', 'slug': 'GMAIL_SEND_EMAIL'},
+      {'to': 'person@example.com'},
+      () => true,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Send email'), findsOneWidget);
+    expect(find.textContaining('person@example.com'), findsOneWidget);
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(await approval, false);
+  });
+
+  testWidgets(
+    'cancel stops polling, retry starts a fresh connection and times out',
+    (tester) async {
+      final api = FakeApi()..linked = false;
+      await tester.pumpWidget(host(PluginPage(api: api)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Gmail'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Connect'));
+      await tester.pump();
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      final count = api.calls.length;
+      await tester.pump(const Duration(seconds: 8));
+      expect(api.calls.length, count);
+      await tester.tap(find.text('Connect'));
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 181));
+      await tester.pumpAndSettle();
+      expect(find.text('Connection timed out.'), findsOneWidget);
+      expect(
+        api.calls.where((name) => name == 'startIntegrationConnection').length,
+        2,
+      );
+    },
+  );
+  test('real SSE parser carries turn-only discovery, schemas and split calls', () async {
+    final client = FakeApi();
+    final turn = PluginTurn(
+      client,
+      [gmail],
+      () => true,
+      (_, _, _, _) async => true,
+    );
+    final auth = TestAuth()..user = TestUser('u', (_) async => 'token');
+    final dio = Dio();
+    addTearDown(() => dio.close(force: true));
+    final bodies = <Json>[];
+    dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) {
+          bodies.add(jsonDecode(options.data));
+          final name = bodies.length == 1 ? PluginTurn.discover : action;
+          final raw = bodies.length == 1
+              ? '{"app":"gmail","query":"send"}'
+              : '{"to":"test@example.org"}';
+          final events = StringBuffer();
+          for (final (index, piece) in [
+            raw.substring(0, 5),
+            raw.substring(5),
+          ].indexed) {
+            events.writeln('event: tool_calls');
+            events.writeln(
+              'data: ${jsonEncode([
+                {
+                  'index': 0,
+                  if (index == 0) 'id': 'call_1',
+                  'function': {if (index == 0) 'name': name, 'arguments': piece},
+                },
+              ])}',
+            );
+            events.writeln();
+          }
+          events.write('event: done\ndata: {"truncated":false}\n\n');
+          handler.resolve(
+            Response(
+              requestOptions: options,
+              data: ResponseBody.fromString(events.toString(), 200),
+            ),
+          );
+        },
+      ),
+    );
+    final api = ApiService(auth: auth, dio: dio);
+    for (var i = 0; i < 3; i++) {
+      List<dynamic>? calls;
+      var interrupted = true;
+      await api.getOnlineModelResponse(
+        modelId: 'cortex/auto',
+        userInput: '@gmail send',
+        context: [],
+        localizations: AppLocalizationsEn(),
+        langCode: 'en',
+        pluginTools: i == 2 ? [] : turn.definitions,
+        onToolCall: (items) {
+          calls = items;
+        },
+        onStreamDone: (value) {
+          interrupted = value;
+        },
+      );
+      expect(interrupted, false);
+      final offered = (bodies.last['tools'] as List).map(
+        (t) => t['function']['name'],
+      );
+      expect(offered.contains(PluginTurn.discover), i != 2);
+      expect(offered.contains(action), i == 1);
+      if (i < 2) {
+        final fn = calls!.single['function'];
+        await turn.call(fn['name'], fn['arguments']);
+      }
+    }
+    expect(client.executions, 1);
+  });
+}

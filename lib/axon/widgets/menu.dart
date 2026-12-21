@@ -1,3 +1,4 @@
+import 'package:cortex/plugins/catalog.dart';
 // lib/axon/widgets/menu.dart
 
 import 'package:flutter/material.dart';
@@ -73,6 +74,17 @@ class AxonMenu extends StatelessWidget {
             referenceWidth: referenceWidth,
             reduceIconSize: true,
             isActive: activeTab == 7,
+          ),
+          SizedBox(height: verticalSpacing),
+
+          AxonItem(
+            label: localizations.pluginsTitle,
+            iconPath: 'assets/icons/off/plugins.svg',
+            onTap: () => PluginPage.open(context),
+            screenHeight: screenHeight,
+            referenceWidth: referenceWidth,
+            reduceIconSize: true,
+            isActive: false,
           ),
           SizedBox(height: verticalSpacing),
 

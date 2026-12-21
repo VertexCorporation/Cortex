@@ -1,5 +1,6 @@
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/axon/transition.dart';
+import 'package:cortex/plugins/catalog.dart';
 import 'package:cortex/sheet.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/glass.dart';
@@ -93,30 +94,6 @@ class AxonContent extends StatelessWidget {
         ? null
         : FirebaseAuth.instance.currentUser?.photoURL;
 
-    void showComingSoon() {
-      showCortexDialog<void>(
-        context: context,
-        builder: (dialogContext) => AlertDialog(
-          shape: CortexGlass.shape,
-          backgroundColor: CortexGlass.dialog,
-          surfaceTintColor: Colors.transparent,
-          title: Text(
-            l.axonComingSoon,
-            style: TextStyle(color: ink, fontSize: 18),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(dialogContext).pop(),
-              child: Text(
-                MaterialLocalizations.of(dialogContext).okButtonLabel,
-                style: TextStyle(color: ink),
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
     String shortcutAsset(String name, int? tab) {
       final state = tab != null && activeTab == tab ? 'on' : 'off';
       return 'assets/icons/$state/$name.svg';
@@ -125,12 +102,8 @@ class AxonContent extends StatelessWidget {
     final actions = <(String, String, VoidCallback)>[
       (l.library, shortcutAsset('library', 1), onLibraryTap),
       (l.tasksTitle, shortcutAsset('tasks', 7), onTasksTap),
-      (l.axonPlugins, shortcutAsset('plugins', null), showComingSoon),
-      (
-        l.spaceTitle,
-        shortcutAsset('space', null),
-        () => SpacePage.open(context),
-      ),
+      (l.pluginsTitle, shortcutAsset('plugins', null), () => PluginPage.open(context)),
+      (l.spaceTitle, shortcutAsset('space', null), () => SpacePage.open(context)),
       (l.create, shortcutAsset('create', 3), onCreateAITap),
       (l.news, shortcutAsset('news', 2), onNewsTap),
     ];
