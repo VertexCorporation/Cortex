@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 
 import 'main.dart';
+import 'routes.dart';
 import 'sheet_motion.dart';
 import 'login/welcome_account.dart';
 import 'login/upgrade.dart';
@@ -11,10 +12,7 @@ Future<void> openLoginSheet(BuildContext context, {String? email}) =>
     Navigator.of(context)
         .push(WelcomeRoute((_) => WelcomeAccount(email: email), compact: true));
 
-/// Navigates to a new screen using a premium, "Shared Axis" style transition.
-///
-/// This transition combines a slide, scale, and fade effect to create a sense
-/// of depth and fluidity, providing a polished and professional user experience.
+/// Horizontal pages slide and fade. Vertical pages keep their scale effect.
 ///
 /// [screen]: The widget for the screen to navigate to.
 /// [direction]: The starting offset for the slide animation.
@@ -34,13 +32,15 @@ Future<T?> navigateToScreen<T extends Object?>(
   if (screen is UpgradeAccountScreen && screen.showLoginFirst && !isReplace) {
     return openLoginSheet(context).then<T?>((_) => null);
   }
-  // Detect if the app is currently in Right-to-Left mode (e.g., Arabic).
-  final bool isRtl = Directionality.of(context) == TextDirection.rtl;
+  if (direction.dx != 0 && direction.dy == 0) {
+    final route = SlideRightRoute<T>(page: screen, fromStart: direction.dx < 0);
+    return isReplace
+        ? Navigator.pushReplacement<T, Object?>(context, route)
+        : Navigator.push<T>(context, route);
+  }
 
-  // If RTL, flip the horizontal direction (X-axis).
-  // Example: If direction is (1.0, 0.0) [From Right],
-  // in RTL it becomes (-1.0, 0.0) [From Left].
-  final Offset effectiveDirection = isRtl
+  final isRtl = Directionality.of(context) == TextDirection.rtl;
+  final effectiveDirection = isRtl
       ? Offset(-direction.dx, direction.dy)
       : direction;
 
@@ -89,3 +89,4 @@ Future<T?> navigateToScreen<T extends Object?>(
     return Navigator.push<T>(context, route);
   }
 }
+
