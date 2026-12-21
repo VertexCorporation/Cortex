@@ -1,3 +1,5 @@
+import '../preferences.dart';
+
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -44,6 +46,7 @@ class ExtrovertNotificationService {
   late AndroidNotificationChannel _engagementChannel;
   late AndroidNotificationChannel _greetingsChannel;
 
+  bool _listening = false;
   bool _isInitialized = false;
   Future<void>? _initFuture;
   bool _isRequestingPermission = false;
@@ -231,6 +234,10 @@ class ExtrovertNotificationService {
     required DateTime scheduledAt,
   }) async {
     if (!_isInitialized) await initialize();
+    if (!(await NoticePolicy.read(_auth.currentUser?.uid))
+        .permits(scheduledAt, task: true)) {
+      return;
+    }
     final scheduled = timezone.TZDateTime.from(scheduledAt, timezone.local);
     await _localNotifications.zonedSchedule(
       notificationId,

@@ -8,6 +8,8 @@ import '../widgets/panel.dart';
 
 import 'dart:math';
 
+import 'package:firebase_auth/firebase_auth.dart';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -204,8 +206,14 @@ class _ProfileHeaderSectionState extends State<ProfileHeaderSection>
       displayName = l10n.guest;
       email = l10n.prefGuest;
     } else {
-      displayName = userData?['username'] as String? ?? l10n.user;
-      email = userData?['email'] as String? ?? '...';
+      displayName =
+          FirebaseAuth.instance.currentUser?.displayName ??
+          userData?['username'] as String? ??
+          l10n.user;
+      email =
+          FirebaseAuth.instance.currentUser?.email ??
+          userData?['email'] as String? ??
+          '...';
     }
 
     final isAlphaUser = userData?['alphaUser'] as bool? ?? false;
@@ -218,6 +226,10 @@ class _ProfileHeaderSectionState extends State<ProfileHeaderSection>
       padding: const EdgeInsets.all(3.0),
       child: CircleAvatar(
         radius: avatarSize / 2.2,
+        foregroundImage:
+            isAnonymous || FirebaseAuth.instance.currentUser?.photoURL == null
+            ? null
+            : NetworkImage(FirebaseAuth.instance.currentUser!.photoURL!),
         backgroundColor: AppColors.background,
         child: Text(
           isAnonymous
@@ -306,7 +318,9 @@ class _ProfileHeaderSectionState extends State<ProfileHeaderSection>
             if (isAnonymous) ...[
               const SizedBox(width: 8),
               ConstrainedBox(
-                constraints:BoxConstraints(maxWidth:MediaQuery.sizeOf(context).width*.34),
+                constraints: BoxConstraints(
+                  maxWidth: MediaQuery.sizeOf(context).width * .34,
+                ),
                 child: FilledButton(
                   style: FilledButton.styleFrom(
                     backgroundColor: AppColors.action,

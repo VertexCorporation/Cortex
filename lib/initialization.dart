@@ -8,6 +8,7 @@
 import 'dart:async';
 import 'dart:developer' as dev;
 import 'dart:io';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cortex/funds/backend.dart';
 import 'package:cortex/library/backend/data/service.dart';
@@ -24,6 +25,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:upgrader/upgrader.dart';
+
 import 'cache.dart';
 import 'chat/services/moderator.dart';
 import 'crash_report.dart';
@@ -33,6 +35,8 @@ import 'library/backend/download/download.dart';
 import 'login/anonymous.dart';
 import 'maintenance.dart';
 import 'notifications/extrovert.dart';
+import 'tasks/service.dart';
+import 'arts/video_preview.dart';
 import 'notifications/introvert.dart';
 
 /// Defines the possible high-level states of the application.
@@ -101,9 +105,7 @@ class AppInitializer with ChangeNotifier {
   Upgrader? _upgrader;
 
   Upgrader get upgrader {
-    _upgrader ??= Upgrader(
-      debugLogging: kDebugMode,
-    );
+    _upgrader ??= Upgrader(debugLogging: kDebugMode);
     return _upgrader!;
   }
 
@@ -173,7 +175,8 @@ class AppInitializer with ChangeNotifier {
         !_isPostStartupTasksRunning &&
         !_coreServicesReadyCompleter.isCompleted) {
       debugPrint(
-          "[AppInitializer] Status became READY. Triggering post-startup tasks.");
+        "[AppInitializer] Status became READY. Triggering post-startup tasks.",
+      );
       _runInBackground(_performPostStartupTasks);
     }
 
@@ -186,7 +189,8 @@ class AppInitializer with ChangeNotifier {
   /// This allows users to bypass the maintenance screen.
   Future<void> bypassMaintenanceMode() async {
     debugPrint(
-        "[AppInitializer] Bypassing maintenance mode (forcing offline)...");
+      "[AppInitializer] Bypassing maintenance mode (forcing offline)...",
+    );
     _internetProvider.setForceOffline(true);
     // Give a small delay to ensure the provider notifies listeners (though likely synchronous)
     // and for the UI to potentially react if needed, but mainly to ensure state consistency.
@@ -221,18 +225,26 @@ class AppInitializer with ChangeNotifier {
     // when the catalog arrives via refreshModelAfterCatalogLoad().
     // This saves 1-3s on cold start (network latency for Firestore fetch).
     final sysLocale = _systemLanguageCode;
-    unawaited(_modelService.getModels(langCode: sysLocale).then((_) {
-      dev.log("[AppInitializer] Model catalog loaded successfully");
-    }).catchError((e) {
-      dev.log("[AppInitializer] Model fetch failed (will retry later): $e");
-    }));
+    unawaited(
+      _modelService
+          .getModels(langCode: sysLocale)
+          .then((_) {
+            dev.log("[AppInitializer] Model catalog loaded successfully");
+          })
+          .catchError((e) {
+            dev.log(
+              "[AppInitializer] Model fetch failed (will retry later): $e",
+            );
+          }),
+    );
 
     // [STARTUP PERF] Removed blocking Future.wait for Update & Maintenance.
     // They are now correctly scheduled in _performPostStartupTasks() to unblock the UI instantly.
 
     if (_status == AppStatus.ready) {
       dev.log(
-          "[AppInitializer] User exists locally. UI will render. Scheduling background tasks.");
+        "[AppInitializer] User exists locally. UI will render. Scheduling background tasks.",
+      );
       _listenToAuthStateChanges();
     } else {
       _listenToAuthStateChanges();
@@ -257,33 +269,39 @@ class AppInitializer with ChangeNotifier {
       }
     } catch (e) {
       dev.log(
-          "[AppInitializer] Upgrader check failed: $e. Proceeding to Remote Config fallback.");
+        "[AppInitializer] Upgrader check failed: $e. Proceeding to Remote Config fallback.",
+      );
     }
 
     // --- STRATEGY 2: REMOTE CONFIG FALLBACK ---
     try {
       final remoteConfig = FirebaseRemoteConfig.instance;
 
-      await remoteConfig.setConfigSettings(RemoteConfigSettings(
-        fetchTimeout: const Duration(seconds: 10),
-        minimumFetchInterval: Duration.zero,
-      ));
+      await remoteConfig.setConfigSettings(
+        RemoteConfigSettings(
+          fetchTimeout: const Duration(seconds: 10),
+          minimumFetchInterval: Duration.zero,
+        ),
+      );
 
       await remoteConfig.fetchAndActivate();
 
-      final String minRequiredVersion =
-          remoteConfig.getString('min_required_version');
+      final String minRequiredVersion = remoteConfig.getString(
+        'min_required_version',
+      );
 
       if (minRequiredVersion.isNotEmpty) {
         final packageInfo = await PackageInfo.fromPlatform();
         final String currentVersion = packageInfo.version;
 
         dev.log(
-            "[AppInitializer] Remote Config Check: Current ($currentVersion) vs Required ($minRequiredVersion)");
+          "[AppInitializer] Remote Config Check: Current ($currentVersion) vs Required ($minRequiredVersion)",
+        );
 
         if (_isCurrentVersionLower(currentVersion, minRequiredVersion)) {
           dev.log(
-              "[AppInitializer] Remote Config enforcement: Update required.");
+            "[AppInitializer] Remote Config enforcement: Update required.",
+          );
           _updateStatus(AppStatus.updateRequired);
           return true;
         }
@@ -303,8 +321,10 @@ class AppInitializer with ChangeNotifier {
       List<int> reqParts = required.split('.').map(int.parse).toList();
 
       // Normalize lengths (e.g. 2.9 vs 2.9.1)
-      final length =
-          [currParts.length, reqParts.length].reduce((a, b) => a > b ? a : b);
+      final length = [
+        currParts.length,
+        reqParts.length,
+      ].reduce((a, b) => a > b ? a : b);
       for (int i = 0; i < length; i++) {
         final int c = i < currParts.length ? currParts[i] : 0;
         final int r = i < reqParts.length ? reqParts[i] : 0;
@@ -327,7 +347,8 @@ class AppInitializer with ChangeNotifier {
     _isPostStartupTasksRunning = true;
     try {
       dev.log(
-          "[AppInitializer] Phase 2: Starting Background Verification & Heavy Init...");
+        "[AppInitializer] Phase 2: Starting Background Verification & Heavy Init...",
+      );
 
       // PERF: Kick off Premium Screen preload in parallel with heavy library init.
       // Do NOT await here — let it race against the rest of startup so that by the
@@ -335,15 +356,19 @@ class AppInitializer with ChangeNotifier {
       Future<void>? premiumPreloadFuture;
       if (_currentUser != null && _internetProvider.isConnected) {
         dev.log(
-            '[AppInitializer] Starting Premium Screen preload (parallel)...');
-        premiumPreloadFuture = FundsBackend.preloadInBackground().then((ok) {
-          dev.log('[AppInitializer] Premium Screen preload result: $ok');
-        }).catchError((e) {
-          dev.log('[AppInitializer] Premium preload error (non-fatal): $e');
-        });
+          '[AppInitializer] Starting Premium Screen preload (parallel)...',
+        );
+        premiumPreloadFuture = FundsBackend.preloadInBackground()
+            .then((ok) {
+              dev.log('[AppInitializer] Premium Screen preload result: $ok');
+            })
+            .catchError((e) {
+              dev.log('[AppInitializer] Premium preload error (non-fatal): $e');
+            });
       } else {
         dev.log(
-            '[AppInitializer] Skipping Premium preload - user: ${_currentUser != null}, internet: ${_internetProvider.isConnected}');
+          '[AppInitializer] Skipping Premium preload - user: ${_currentUser != null}, internet: ${_internetProvider.isConnected}',
+        );
       }
 
       // Brief yield to let the UI render smoothly before heavy background work.
@@ -360,7 +385,8 @@ class AppInitializer with ChangeNotifier {
         ]);
         if (results[0] || results[1]) {
           dev.log(
-              "[AppInitializer] Update or maintenance required. Halting background tasks.");
+            "[AppInitializer] Update or maintenance required. Halting background tasks.",
+          );
           return;
         }
       }
@@ -404,13 +430,15 @@ class AppInitializer with ChangeNotifier {
       'assets/icons/storage.svg',
     ];
     try {
-      await Future.wait(coreSvgs.map((asset) async {
-        final loader = SvgAssetLoader(asset);
-        await svg.cache.putIfAbsent(
-          loader.cacheKey(null),
-          () => loader.loadBytes(null),
-        );
-      }));
+      await Future.wait(
+        coreSvgs.map((asset) async {
+          final loader = SvgAssetLoader(asset);
+          await svg.cache.putIfAbsent(
+            loader.cacheKey(null),
+            () => loader.loadBytes(null),
+          );
+        }),
+      );
       dev.log("[AppInitializer] Core SVGs precached.");
     } catch (e) {
       dev.log("Error precaching SVGs: $e");
@@ -466,7 +494,8 @@ class AppInitializer with ChangeNotifier {
       }
     } on FirebaseAuthException catch (e) {
       // Handle token expiration or corruption here (as discussed before)
-      final bool isCorruptSessionError = e.code == 'unknown' &&
+      final bool isCorruptSessionError =
+          e.code == 'unknown' &&
           (e.message?.contains('Json conversion failed') == true ||
               e.message?.contains('403') == true);
 
@@ -474,7 +503,8 @@ class AppInitializer with ChangeNotifier {
           e.code == 'user-token-expired' ||
           e.code == 'user-disabled') {
         dev.log(
-            "[AppInitializer] Remote verification failed (${e.code}). Logging out.");
+          "[AppInitializer] Remote verification failed (${e.code}). Logging out.",
+        );
         await signOut();
       }
     } catch (e) {
@@ -498,7 +528,8 @@ class AppInitializer with ChangeNotifier {
     if (isMaintenance) {
       if (kDebugMode) {
         debugPrint(
-            "[AppInitializer] Server is in maintenance, but bypassing due to kDebugMode.");
+          "[AppInitializer] Server is in maintenance, but bypassing due to kDebugMode.",
+        );
       } else {
         _updateStatus(AppStatus.maintenance);
         return true;
@@ -521,8 +552,9 @@ class AppInitializer with ChangeNotifier {
       return;
     }
 
-    _authSubscription =
-        FirebaseAuth.instance.authStateChanges().listen((User? user) async {
+    _authSubscription = FirebaseAuth.instance.authStateChanges().listen((
+      User? user,
+    ) async {
       if (_isRegistering) {
         dev.log(
           "Auth State Listener: Ignoring auth change because a registration is in progress.",
@@ -566,7 +598,8 @@ class AppInitializer with ChangeNotifier {
         );
         if (FirebaseAuth.instance.currentUser?.uid != user.uid) {
           debugPrint(
-              'Auth State Listener: Ignoring stale signed-in event for ${user.uid}.');
+            'Auth State Listener: Ignoring stale signed-in event for ${user.uid}.',
+          );
           return;
         }
         _startFalStatusListener();
@@ -590,24 +623,29 @@ class AppInitializer with ChangeNotifier {
         .collection('server')
         .doc('main')
         .snapshots()
-        .listen((snapshot) {
-      if (!snapshot.exists) return;
+        .listen(
+          (snapshot) {
+            if (!snapshot.exists) return;
 
-      final isOffline = snapshot.data()?['isFalOffline'] ?? false;
-      if (_isFalOffline != isOffline) {
-        _isFalOffline = isOffline;
-        notifyListeners();
-      }
-    }, onError: (Object error, StackTrace stackTrace) {
-      debugPrint('[AppInitializer] Fal status listener paused: $error');
+            final isOffline = snapshot.data()?['isFalOffline'] ?? false;
+            if (_isFalOffline != isOffline) {
+              _isFalOffline = isOffline;
+              notifyListeners();
+            }
+          },
+          onError: (Object error, StackTrace stackTrace) {
+            debugPrint('[AppInitializer] Fal status listener paused: $error');
 
-      final isPermissionDenied = error.toString().contains('permission-denied');
-      if (!isPermissionDenied) {
-        reportError(error, stackTrace, reason: 'FalStatusListener');
-      }
-      _falStatusSubscription?.cancel();
-      _falStatusSubscription = null;
-    });
+            final isPermissionDenied = error.toString().contains(
+              'permission-denied',
+            );
+            if (!isPermissionDenied) {
+              reportError(error, stackTrace, reason: 'FalStatusListener');
+            }
+            _falStatusSubscription?.cancel();
+            _falStatusSubscription = null;
+          },
+        );
   }
 
   Future<void> _registerAnonymousEntitlement(User user) async {
@@ -617,7 +655,8 @@ class AppInitializer with ChangeNotifier {
       await AnonymousDeviceEntitlement.instance.registerIfAnonymous(user);
     } catch (e, s) {
       debugPrint(
-          "AppInitializer: Anonymous entitlement registration failed: $e");
+        "AppInitializer: Anonymous entitlement registration failed: $e",
+      );
       reportError(e, s, reason: "AnonymousDeviceEntitlement");
     }
   }
@@ -637,6 +676,7 @@ class AppInitializer with ChangeNotifier {
       // STEP 1: Application-level data cleanup.
       _modelService.clearAllCache();
       CacheService.clearAll();
+      ArtVideoPreview.clearCache();
 
       // Only delete auth-related keys, not the entire secure storage
       const secureStorage = FlutterSecureStorage();
@@ -645,6 +685,17 @@ class AppInitializer with ChangeNotifier {
         secureStorage.delete(key: 'password'),
         secureStorage.delete(key: 'remember_me'),
       ]);
+      try {
+        for (final task in await TaskService().load()) {
+          if (task.notificationId != null) {
+            await _extrovertNotificationService.cancelTaskReminder(
+              task.notificationId!,
+            );
+          }
+        }
+      } catch (_) {
+        debugPrint('Local reminder cleanup failed');
+      }
       await _extrovertNotificationService.clearUserTokenOnSignOut();
       await FileDownloadHelper().cancelAllPendingDownloads();
 
@@ -659,7 +710,8 @@ class AppInitializer with ChangeNotifier {
       _currentUser = null;
 
       debugPrint(
-          "AppInitializer: Sign-out complete. Restarting in anonymous mode.");
+        "AppInitializer: Sign-out complete. Restarting in anonymous mode.",
+      );
 
       // STEP 4: Re-evaluate user flow to trigger anonymous login
       await _determineUserFlow();
@@ -721,7 +773,8 @@ class AppInitializer with ChangeNotifier {
   /// This must be used instead of direct navigator pushes to keep the routing lifecycle alive.
   void completeVerificationState() {
     debugPrint(
-        "AppInitializer: Verification completed. Setting status to ready.");
+      "AppInitializer: Verification completed. Setting status to ready.",
+    );
     _updateStatus(AppStatus.ready);
   }
 
@@ -756,10 +809,11 @@ class AppInitializer with ChangeNotifier {
 
       if (user == null) {
         debugPrint(
-            'AppInitializer: No user found. Signing in anonymously for lazy registration.');
+          'AppInitializer: No user found. Signing in anonymously for lazy registration.',
+        );
         try {
-          final userCredential =
-              await FirebaseAuth.instance.signInAnonymously();
+          final userCredential = await FirebaseAuth.instance
+              .signInAnonymously();
           user = userCredential.user;
           if (user != null) {
             await _registerAnonymousEntitlement(user);
@@ -825,10 +879,11 @@ class AppInitializer with ChangeNotifier {
               final sysLocale = _systemLanguageCode;
               // Don't wait for it completely here to not block ready.
               unawaited(
-                  _modelService.getModels(langCode: sysLocale).catchError((e) {
-                debugPrint("[_determineUserFlow] Failed to getModels: $e");
-                return null;
-              }));
+                _modelService.getModels(langCode: sysLocale).catchError((e) {
+                  debugPrint("[_determineUserFlow] Failed to getModels: $e");
+                  return null;
+                }),
+              );
             } catch (e) {
               debugPrint("[_determineUserFlow] Setup models try-catch: $e");
             }
@@ -848,7 +903,8 @@ class AppInitializer with ChangeNotifier {
           // 5. Handle Unverified User
           // We need to fetch data to show the email address on the Verify Screen.
           debugPrint(
-              "[_determineUserFlow] User email not verified. Loading verification data.");
+            "[_determineUserFlow] User email not verified. Loading verification data.",
+          );
 
           Map<String, dynamic>? data;
           try {
@@ -878,13 +934,15 @@ class AppInitializer with ChangeNotifier {
           final String msg = e.message?.toLowerCase() ?? '';
           final String code = e.code;
 
-          final bool isConnectionFailure = msg.contains('failed to connect') ||
+          final bool isConnectionFailure =
+              msg.contains('failed to connect') ||
               msg.contains('connection refused') ||
               msg.contains('network is unreachable');
 
           // A. TRANSIENT NETWORK ERRORS (DO NOT LOG OUT)
           // Includes: "unexpected end of stream", "network-request-failed", timeouts.
-          final bool isNetworkGlitch = code == 'network-request-failed' ||
+          final bool isNetworkGlitch =
+              code == 'network-request-failed' ||
               isConnectionFailure ||
               msg.contains('end of stream') ||
               msg.contains('connection closed') ||
@@ -894,7 +952,8 @@ class AppInitializer with ChangeNotifier {
 
           if (isNetworkGlitch) {
             debugPrint(
-                "[_determineUserFlow] Network error during reload ($code). Assuming Offline-Ready.");
+              "[_determineUserFlow] Network error during reload ($code). Assuming Offline-Ready.",
+            );
             // Even though reload failed, the local session is likely valid.
             // Let the user in. The UserProvider will handle missing data.
             _updateStatus(AppStatus.ready);
@@ -903,7 +962,8 @@ class AppInitializer with ChangeNotifier {
 
           // B. CORRUPT SESSION ERRORS (MUST LOG OUT)
           // Usually caused by captive portals (public wifi) returning HTML instead of JSON.
-          final bool isCorruptSession = code == 'unknown' &&
+          final bool isCorruptSession =
+              code == 'unknown' &&
               (msg.contains('json conversion failed') ||
                   msg.contains('403') ||
                   msg.contains('forbidden') ||
@@ -911,7 +971,8 @@ class AppInitializer with ChangeNotifier {
 
           if (isCorruptSession) {
             debugPrint(
-                "[_determineUserFlow] Corrupt session (HTML/403). Logging out safely.");
+              "[_determineUserFlow] Corrupt session (HTML/403). Logging out safely.",
+            );
             await signOut();
             return;
           }
@@ -924,7 +985,8 @@ class AppInitializer with ChangeNotifier {
             case 'invalid-credential':
             case 'session-cookie-expired':
               debugPrint(
-                  "[_determineUserFlow] Fatal auth error ($code). Signing out.");
+                "[_determineUserFlow] Fatal auth error ($code). Signing out.",
+              );
               await signOut();
               break;
 
@@ -933,7 +995,8 @@ class AppInitializer with ChangeNotifier {
               // If we don't know what it is, but it's NOT a network glitch,
               // it's safer to log it and sign out to prevent stuck states.
               debugPrint(
-                  "[_determineUserFlow] Unhandled Firebase Error: $code. Signing out.");
+                "[_determineUserFlow] Unhandled Firebase Error: $code. Signing out.",
+              );
               reportError(e, s, reason: "AuthFlow_UnhandledFirebase");
               await signOut();
               break;
@@ -945,14 +1008,16 @@ class AppInitializer with ChangeNotifier {
               e.toString().toLowerCase().contains('handshake') ||
               e.toString().toLowerCase().contains('certpathvalidator')) {
             debugPrint(
-                "[_determineUserFlow] Socket/Handshake/Cert error. Assuming Offline-Ready.");
+              "[_determineUserFlow] Socket/Handshake/Cert error. Assuming Offline-Ready.",
+            );
             _updateStatus(AppStatus.ready);
             return;
           }
 
           // Otherwise, it's a crash-worthy logic error.
           debugPrint(
-              "[_determineUserFlow] Critical system error: $e. Signing out.");
+            "[_determineUserFlow] Critical system error: $e. Signing out.",
+          );
           reportError(e, s, reason: "AuthFlow_SystemError");
           await signOut();
         } // end else
@@ -973,7 +1038,8 @@ class AppInitializer with ChangeNotifier {
   Future<bool> _waitForUserDocument(String uid) async {
     try {
       debugPrint(
-          "[_waitForUserDocument] Starting real-time stream for UID: $uid");
+        "[_waitForUserDocument] Starting real-time stream for UID: $uid",
+      );
       final docStream = FirebaseFirestore.instance
           .collection('users')
           .doc(uid)
@@ -981,17 +1047,17 @@ class AppInitializer with ChangeNotifier {
 
       // Wait for the first snapshot that actually exists
       final firstValidDoc = await docStream
-          .firstWhere(
-            (snapshot) => snapshot.exists,
-          )
+          .firstWhere((snapshot) => snapshot.exists)
           .timeout(const Duration(seconds: 15));
 
       debugPrint(
-          "[_waitForUserDocument] Success. Profile document streamed successfully!");
+        "[_waitForUserDocument] Success. Profile document streamed successfully!",
+      );
       return firstValidDoc.exists;
     } on TimeoutException {
       debugPrint(
-          "[_waitForUserDocument] Stream timed out after 15 seconds. Checking cache fallback.");
+        "[_waitForUserDocument] Stream timed out after 15 seconds. Checking cache fallback.",
+      );
 
       try {
         final cached = await FirebaseFirestore.instance
@@ -1025,8 +1091,10 @@ class AppInitializer with ChangeNotifier {
         final password = await secureStorage.read(key: 'password');
 
         if (email != null && password != null) {
-          final cred = await FirebaseAuth.instance
-              .signInWithEmailAndPassword(email: email, password: password);
+          final cred = await FirebaseAuth.instance.signInWithEmailAndPassword(
+            email: email,
+            password: password,
+          );
           debugPrint(
             'Startup: Auto-login successful for UID: ${cred.user!.uid}',
           );

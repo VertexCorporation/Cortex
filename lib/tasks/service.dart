@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:cloud_functions/cloud_functions.dart';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/foundation.dart';
@@ -33,13 +35,43 @@ class TaskService {
     }
   }
 
+  Future<void> syncMail(List<CortexTask> tasks, {bool clear = false}) async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null || user.isAnonymous) return;
+    final prefs = await SharedPreferences.getInstance();
+    if (user.uid != FirebaseAuth.instance.currentUser?.uid) return;
+    final policy = jsonDecode(prefs.getString('notice.v1.${user.uid}') ?? '{}');
+    if (!clear && policy['email'] != true) return;
+    final times =
+        tasks
+            .where((t) => !t.isDone && t.dueAt?.isAfter(DateTime.now()) == true)
+            .map((t) => t.dueAt!.millisecondsSinceEpoch)
+            .toList()
+          ..sort();
+    await FirebaseFunctions.instanceFor(region: 'europe-west1')
+        .httpsCallable('syncCortexReminders')
+        .call({
+          'uid': user.uid,
+          'times': clear ? [] : times.take(100).toList(),
+          'language': prefs.getString('language_code') ?? 'en',
+        });
+  }
+
   Future<void> save(List<CortexTask> tasks) async {
+    final key = _storageKey;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(
-      _storageKey,
+      key,
       jsonEncode(tasks.map((task) => task.toJson()).toList()),
     );
+    if (key != _storageKey) return;
     await _syncWidget(tasks);
+    if (key != _storageKey) return;
+    try {
+      await syncMail(tasks);
+    } catch (_) {
+      debugPrint('Reminder sync pending');
+    }
   }
 
   Future<void> _syncWidget(List<CortexTask> tasks) async {

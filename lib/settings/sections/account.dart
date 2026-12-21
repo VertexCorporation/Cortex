@@ -1,0 +1,321 @@
+import 'dart:convert';
+import 'dart:math' as math;
+import 'dart:ui' as ui;
+
+import 'package:cloud_functions/cloud_functions.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:provider/provider.dart';
+
+import '../../initialization.dart';
+import '../../l10n/app_localizations.dart';
+import '../../main.dart' show navigatorKey;
+import '../../navigation.dart';
+import '../../server/user.dart';
+import '../../sheet.dart';
+
+/// Only remember identifiers. Authentication is always handled by Firebase.
+const _store = FlutterSecureStorage();
+const _key = 'cortex.account.identifiers.v1';
+
+class AccountPanel extends StatefulWidget {
+  const AccountPanel({super.key});
+  @override
+  State<AccountPanel> createState() => _AccountPanelState();
+}
+
+class _AccountPanelState extends State<AccountPanel> {
+  final account = FirebaseAuth.instance.currentUser!;
+  bool busy = false;
+  String? status;
+  List<String> emails = [];
+  bool get active =>
+      mounted && account.uid == FirebaseAuth.instance.currentUser?.uid;
+  @override
+  void initState() {
+    super.initState();
+    remember();
+  }
+
+  Future<void> remember() async {
+    try {
+      final existing = List<String>.from(
+        jsonDecode(await _store.read(key: _key) ?? '[]'),
+      );
+      if (!active) return;
+      final email = account.email;
+      emails = {?email, ...existing}.take(12).toList();
+      await _store.write(key: _key, value: jsonEncode(emails));
+      if (mounted) setState(() {});
+    } catch (_) {
+      if (mounted) setState(() => emails = []);
+    }
+  }
+
+  Future<void> run(Future<void> Function() work) async {
+    if (busy || !active) return;
+    final l = AppLocalizations.of(context)!;
+    setState(() {
+      busy = true;
+      status = null;
+    });
+    try {
+      await work();
+      if (active) {
+        await account.reload();
+        if (mounted && active) {
+          await context.read<UserProvider>().fetchInitialData(
+            FirebaseAuth.instance.currentUser!,
+          );
+        }
+      }
+    } on FirebaseAuthException catch (e) {
+      status = e.code == 'requires-recent-login'
+          ? l.verifyAgain
+          : e.code == 'invalid-email'
+          ? l.invalidEmail
+          : l.requestFailed;
+    } catch (_) {
+      status = l.requestFailed;
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Future<void> edit(bool email) async {
+    final l = AppLocalizations.of(context)!;
+    String value = (email ? account.email : account.displayName) ?? '';
+    final result = await showPreferencePanel<String>(
+      context,
+      email ? l.email : l.displayName,
+      (ctx) => Column(
+        children: [
+          TextFormField(
+            initialValue: value,
+            autofocus: true,
+            keyboardType: email
+                ? TextInputType.emailAddress
+                : TextInputType.name,
+            maxLength: email ? 254 : 60,
+            onChanged: (v) => value = v.trim(),
+          ),
+          FilledButton(
+            onPressed: () {
+              if (value.isNotEmpty) Navigator.pop(ctx, value);
+            },
+            child: Text(l.save),
+          ),
+        ],
+      ),
+    );
+    if (result == null || !active) return;
+    if (email) {
+      await account.verifyBeforeUpdateEmail(result);
+      status = l.pleaseCheckYourEmail;
+    } else {
+      await account.updateDisplayName(result);
+    }
+  }
+
+  Future<void> picture(ImageSource? source) async {
+    String? encoded;
+    if (source != null) {
+      final file = await ImagePicker().pickImage(
+        source: source,
+        maxWidth: 1024,
+        maxHeight: 1024,
+      );
+      if (file == null || !active) return;
+      final codec = await ui.instantiateImageCodec(await file.readAsBytes());
+      try {
+        final image = (await codec.getNextFrame()).image;
+        try {
+          final recorder = ui.PictureRecorder();
+          final side = math.min(image.width, image.height).toDouble();
+          Canvas(recorder).drawImageRect(
+            image,
+            Rect.fromCenter(
+              center: Offset(image.width / 2, image.height / 2),
+              width: side,
+              height: side,
+            ),
+            const Rect.fromLTWH(0, 0, 256, 256),
+            Paint()..filterQuality = FilterQuality.high,
+          );
+          final pic = recorder.endRecording();
+          final scaled = await pic.toImage(256, 256);
+          pic.dispose();
+          try {
+            encoded = base64Encode(
+              (await scaled.toByteData(format: ui.ImageByteFormat.png))!.buffer
+                  .asUint8List(),
+            );
+          } finally {
+            scaled.dispose();
+          }
+        } finally {
+          image.dispose();
+        }
+      } finally {
+        codec.dispose();
+      }
+    }
+    if (!active) return;
+    await FirebaseFunctions.instanceFor(region: 'europe-west1')
+        .httpsCallable('updateCortexAvatar')
+        .call({'png': encoded, 'uid': account.uid});
+  }
+
+  Future<void> switchTo(String? email) async {
+    final l = AppLocalizations.of(context)!;
+    final yes = await showPreferencePanel<bool>(
+      context,
+      l.switchUser,
+      (ctx) => Column(
+        children: [
+          Text(l.logoutConfirmationTitle),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: Text(l.confirm),
+          ),
+        ],
+      ),
+    );
+    if (yes != true || !mounted || !active) return;
+    final init = context.read<AppInitializer>();
+    Navigator.of(context).popUntil((r) => r.isFirst);
+    await init.signOut();
+    final ctx = navigatorKey.currentContext;
+    if (ctx != null &&
+        ctx.mounted &&
+        FirebaseAuth.instance.currentUser?.isAnonymous != false) {
+      await openLoginSheet(ctx, email: email);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null || !active) return const SizedBox.shrink();
+    final methods = user.providerData.map((p) => p.providerId).toSet();
+    final created = user.metadata.creationTime?.toLocal();
+    return AbsorbPointer(
+      absorbing: busy,
+      child: Column(
+        children: [
+          if (busy) const LinearProgressIndicator(),
+          if (status != null) Text(status!),
+          CircleAvatar(
+            radius: 36,
+            foregroundImage: user.photoURL == null
+                ? null
+                : NetworkImage(user.photoURL!),
+            child: const Icon(Icons.person_outline),
+          ),
+          Wrap(
+            children: [
+              IconButton(
+                tooltip: l.actionGallery,
+                onPressed: () => run(() => picture(ImageSource.gallery)),
+                icon: const Icon(Icons.photo_library_outlined),
+              ),
+              IconButton(
+                tooltip: l.actionCamera,
+                onPressed: () => run(() => picture(ImageSource.camera)),
+                icon: const Icon(Icons.camera_alt_outlined),
+              ),
+              if (user.photoURL != null)
+                IconButton(
+                  tooltip: l.remove,
+                  onPressed: () => run(() => picture(null)),
+                  icon: const Icon(Icons.delete_outline),
+                ),
+            ],
+          ),
+          ListTile(
+            title: Text(l.displayName),
+            subtitle: Text(user.displayName ?? '—'),
+            onTap: () => run(() => edit(false)),
+          ),
+          ListTile(
+            title: Text(l.email),
+            subtitle: Text(user.email ?? '—'),
+            onTap: () => run(() => edit(true)),
+          ),
+          if (created != null)
+            ListTile(
+              title: Text(l.createdOn),
+              subtitle: Text(
+                MaterialLocalizations.of(context).formatFullDate(created),
+              ),
+            ),
+          const Divider(),
+          Text(l.loginMethods),
+          for (final id in {...methods, 'google.com', 'apple.com'})
+            ListTile(
+              title: Text(id == 'password' ? l.password : id),
+              trailing: IconButton(
+                icon: Icon(methods.contains(id) ? Icons.link_off : Icons.link),
+                onPressed: methods.contains(id) && methods.length < 2
+                    ? null
+                    : () => run(() async {
+                        if (methods.contains(id)) {
+                          final ok = await showPreferencePanel<bool>(
+                            context,
+                            id,
+                            (ctx) => FilledButton(
+                              onPressed: () => Navigator.pop(ctx, true),
+                              child: Text(l.remove),
+                            ),
+                          );
+                          if (ok == true && active) {
+                            await user.reload();
+                            final current = FirebaseAuth.instance.currentUser;
+                            if (active &&
+                                current != null &&
+                                current.providerData.length > 1) {
+                              await current.unlink(id);
+                            }
+                          }
+                        } else {
+                          await user.linkWithProvider(
+                            id == 'google.com'
+                                ? GoogleAuthProvider()
+                                : AppleAuthProvider(),
+                          );
+                        }
+                      }),
+              ),
+            ),
+          const Divider(),
+          Text(l.switchUser),
+          for (final email in emails)
+            ListTile(
+              title: Text(email),
+              onTap: email == user.email ? null : () => switchTo(email),
+              trailing: email == user.email
+                  ? const Icon(Icons.check)
+                  : IconButton(
+                      icon: const Icon(Icons.close),
+                      onPressed: () async {
+                        setState(() => emails.remove(email));
+                        await _store.write(
+                          key: _key,
+                          value: jsonEncode(emails),
+                        );
+                      },
+                    ),
+            ),
+          ListTile(
+            leading: const Icon(Icons.person_add_outlined),
+            title: Text(l.add),
+            onTap: () => switchTo(null),
+          ),
+        ],
+      ),
+    );
+  }
+}

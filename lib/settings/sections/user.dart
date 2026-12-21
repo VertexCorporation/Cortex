@@ -6,6 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../sheet.dart';
+import 'account.dart';
+import '../../notifications/preferences.dart';
+import '../../notifications/extrovert/service.dart';
 import '../widgets/panel.dart';
 import '../../l10n/app_localizations.dart';
 import '../../shake.dart';
@@ -41,7 +44,16 @@ class UserSection extends StatelessWidget {
         const SizedBox(height: 14),
         SettingGroup([
           SettingRow(
-            l.editProfile,
+            l.profile,
+            () => showPreferencePanel<void>(
+              context,
+              l.profile,
+              (_) => const AccountPanel(),
+            ),
+            icon: Icons.person_outline_rounded,
+          ),
+          SettingRow(
+            l.username,
             () => showPreferencePanel<void>(
               context,
               l.editProfile,
@@ -49,6 +61,14 @@ class UserSection extends StatelessWidget {
             ),
             icon: Icons.person_outline_rounded,
           ),
+          SettingRow(l.noticePrefs, () {
+            final service = context.read<ExtrovertNotificationService>();
+            showPreferencePanel<void>(
+              context,
+              l.noticePrefs,
+              (_) => NoticePanel(service),
+            );
+          }, icon: Icons.notifications_outlined),
           if (password)
             SettingRow(
               l.changePassword,
