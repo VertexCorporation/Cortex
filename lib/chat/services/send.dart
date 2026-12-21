@@ -981,7 +981,7 @@ class SendService {
                     !_inputProvider.isVoiceModeActive &&
                     !_voiceService.isFlowActive,
                 (plugin, tool, args, active) =>
-                    confirmPluginAction(context, plugin, tool, args, active),
+                    confirmPluginAction(context, plugin, tool, args, active, uid: pluginOwner),
               );
         final String preFallbackModelId = apiModelIdForSend;
         int attempt = 0;

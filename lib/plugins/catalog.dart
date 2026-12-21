@@ -24,6 +24,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import 'client.dart';
+import 'grants.dart';
 import 'model.dart';
 
 part 'connection.dart';
@@ -135,6 +136,10 @@ class _Logo {
   }
 
   static Future<void> prepare(Iterable<Plugin> plugins) async {
+    for (final plugin in plugins) {
+      if (_activityIcons.length >= 160) _activityIcons.remove(_activityIcons.keys.first);
+      _activityIcons[plugin.name] = Plugin(plugin.slug, plugin.name, logo: plugin.logo);
+    }
     final urls = plugins
         .map((p) => p.logo)
         .whereType<String>()
@@ -146,6 +151,13 @@ class _Logo {
     }
     await Future.wait(urls.map(load));
   }
+}
+
+// Public branding only. Never retain credentials or connected account IDs.
+final _activityIcons = <String, Plugin>{};
+Widget pluginActivityIcon(String step) {
+  final name = step.substring(7).split(' · ').first;
+  return PluginIcon(_activityIcons[name] ?? Plugin('', name), size: 24);
 }
 
 class PluginIcon extends StatelessWidget {

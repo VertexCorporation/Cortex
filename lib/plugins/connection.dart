@@ -183,6 +183,8 @@ class _ConnectionState extends State<_Connection> with WidgetsBindingObserver {
     final id = ++generation;
     setState(() => phase = _Phase.busy);
     try {
+      await PluginGrants(api.uid, plugin, () => _live(id)).clear();
+      if (!_live(id)) return;
       await api.request(
         mode == null ? 'disconnectIntegration' : 'setIntegrationPermission',
         body: mode == null
@@ -273,6 +275,8 @@ class _ConnectionState extends State<_Connection> with WidgetsBindingObserver {
           ),
         ),
         const SizedBox(height: 12),
+        if (plugin.permission == 'ask')
+          TextButton(onPressed: () => _change('ask'), child: Text(l.prefReset)),
         if (widget.pick && plugin.permission != 'off')
           _button(l.pluginsUse, () => Navigator.pop(context, plugin)),
         TextButton(
@@ -337,10 +341,15 @@ Future<bool> confirmPluginAction(
   Plugin plugin,
   Json tool,
   Json args,
-  bool Function() active,
-) async {
+  bool Function() active, {
+  String? uid,
+}) async {
   if (!context.mounted || !active()) return false;
   final l = _l(context);
+  final grants = uid == null ? null : PluginGrants(uid, plugin, active);
+  if (grants != null && await grants.allows(tool)) return active();
+  if (!context.mounted || !active()) return false;
+  var remember = false;
   final answer = await showCortexSheet<bool>(
     context: context,
     isScrollControlled: true,
@@ -391,6 +400,13 @@ Future<bool> confirmPluginAction(
           ),
         ),
       const SizedBox(height: 16),
+      if (grants != null && tool['version'] != null)
+        StatefulBuilder(builder: (_, update) => CheckboxListTile(
+          value: remember,
+          title: Text(l.pluginsAllow),
+          subtitle: Text('${plugin.name} · ${tool['slug']}'),
+          onChanged: (value) => update(() => remember = value == true),
+        )),
       _button(l.pluginsRun, () => Navigator.pop(ctx, active())),
       TextButton(
         onPressed: () => Navigator.pop(ctx, false),
@@ -398,5 +414,7 @@ Future<bool> confirmPluginAction(
       ),
     ]),
   );
-  return answer == true && active();
+  if (answer != true || !active()) return false;
+  if (remember) await grants?.remember(tool);
+  return active();
 }

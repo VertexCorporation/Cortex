@@ -108,7 +108,7 @@ Future<void> _pumpTile(
   await tester.pumpWidget(MultiProvider(
     providers: [
       ChangeNotifierProvider<ConversationProvider>(
-          create: (_) => ConversationProvider()),
+          create: (_) => ConversationProvider()..loadMessages([message])),
       ChangeNotifierProvider<ModelService>(create: (_) => _Models()),
       ChangeNotifierProvider<ChatSessionProvider>(create: (_) => _Session()),
       Provider<CreditsManager>(create: (_) => _Credits()),

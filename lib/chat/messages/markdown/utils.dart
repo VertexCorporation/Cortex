@@ -1,3 +1,7 @@
+import 'dart:typed_data';
+import 'package:dio/dio.dart';
+import 'package:file_picker/file_picker.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cortex/sheet.dart';
 import 'package:cortex/design.dart';
 import 'package:cortex/app.dart';
@@ -25,6 +29,111 @@ final RegExp _multlinePair =
 // row once converted (models often emit one, and it is very common while the
 // equation is still streaming). \s* tolerates the trailing newline too.
 final RegExp _trailingRowBreak = RegExp(r'(?:\s*\\\\)+\s*$');
+
+const _generatedFileOrigin = 'https://executetool-o5h7dmtija-ew.a.run.app';
+const _maxGeneratedFileBytes = 64 * 1024 * 1024;
+
+Uri? _resolveGeneratedFileUri(String rawUrl) {
+  final raw = Uri.tryParse(rawUrl.trim());
+  if (raw == null || raw.userInfo.isNotEmpty || raw.hasFragment ||
+      (raw.hasAuthority && !raw.hasScheme)) return null;
+  final uri = Uri.parse(_generatedFileOrigin).resolveUri(raw);
+  if (uri.scheme != 'https' || uri.origin != _generatedFileOrigin ||
+      uri.pathSegments.length < 2 ||
+      !const {'file', 'files'}.contains(uri.pathSegments.first) ||
+      uri.pathSegments.any((part) => part.isEmpty || part == '..' ||
+          part == '.' || part.contains('/') || part.contains('\\'))) return null;
+  return uri;
+}
+
+bool isGeneratedFileLink(String url) => _resolveGeneratedFileUri(url) != null;
+
+String _generatedFileName(Uri uri) =>
+    uri.pathSegments.last.replaceAll(RegExp(r'[^A-Za-z0-9._()\- ]'), '_');
+
+Future<void> downloadGeneratedFile(
+  BuildContext context,
+  String rawUrl,
+) async {
+  final uri = _resolveGeneratedFileUri(rawUrl);
+  if (uri == null) return;
+
+  final client = Dio(BaseOptions(
+    connectTimeout: const Duration(seconds: 20),
+    receiveTimeout: const Duration(minutes: 2),
+    followRedirects: false,
+  ));
+  try {
+    final user = FirebaseAuth.instance.currentUser;
+    final token = await user?.getIdToken();
+    if (user == null || token == null || token.isEmpty ||
+        FirebaseAuth.instance.currentUser?.uid != user.uid) {
+      throw StateError('Session changed');
+    }
+    final headers = {'Authorization': 'Bearer $token'};
+    final response = await client.get<ResponseBody>(
+      uri.toString(),
+      options: Options(
+        responseType: ResponseType.stream,
+        headers: headers,
+        validateStatus: (status) =>
+            status != null && status >= 200 && status < 300,
+      ),
+    );
+
+    if (response.headers.value(Headers.contentDispositionHeader) == null &&
+        response.headers.value(Headers.contentTypeHeader)?.contains('application/json') == true) {
+      throw StateError('File unavailable');
+    }
+    final declared =
+        int.tryParse(response.headers.value(Headers.contentLengthHeader) ?? '');
+    if (declared != null && declared > _maxGeneratedFileBytes) {
+      throw StateError('Generated file is too large.');
+    }
+
+    final body = response.data;
+    if (body == null) throw StateError('Empty generated file response.');
+
+    final builder = BytesBuilder(copy: false);
+    var total = 0;
+    await for (final chunk in body.stream) {
+      total += chunk.length;
+      if (total > _maxGeneratedFileBytes) {
+        throw StateError('Generated file is too large.');
+      }
+      builder.add(chunk);
+    }
+
+    final bytes = builder.takeBytes();
+    if (bytes.isEmpty) throw StateError('Generated file is empty.');
+
+    if (!context.mounted || FirebaseAuth.instance.currentUser?.uid != user.uid) return;
+    final savedPath = await FilePicker.saveFile(
+      dialogTitle: AppLocalizations.of(context)!.download,
+      fileName: _generatedFileName(uri),
+      bytes: bytes,
+    );
+
+    if (savedPath != null && context.mounted) {
+      Provider.of<IntrovertNotificationService>(context, listen: false)
+          .showNotification(
+        message: AppLocalizations.of(context)!.downloadSuccess,
+        type: NotificationType.success,
+        bottomOffset: 0.22,
+      );
+    }
+  } catch (_) {
+    if (!context.mounted) return;
+    Provider.of<IntrovertNotificationService>(context, listen: false)
+        .showNotification(
+      message: AppLocalizations.of(context)!.anErrorOccurred,
+      type: NotificationType.error,
+      bottomOffset: 0.22,
+    );
+  } finally {
+    client.close(force: true);
+  }
+}
 
 /// Normalizes the amsmath `multline` environment (and its starred form) to
 /// something flutter_math_fork 0.7.4 can actually render.
@@ -147,6 +256,10 @@ class MatchRange {
 }
 
 void openLink(BuildContext context, String urlString) async {
+  if (isGeneratedFileLink(urlString)) {
+    await downloadGeneratedFile(context, urlString);
+    return;
+  }
   final uri = Uri.tryParse(urlString);
   if (uri == null) return;
   final l10n = AppLocalizations.of(context)!;
