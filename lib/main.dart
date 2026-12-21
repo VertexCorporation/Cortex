@@ -1,4 +1,4 @@
-﻿// main.dart
+// main.dart
 //
 // Entry point and global bootstrapping for Cortex.
 // - Initializes Firebase, Crashlytics, messaging, time zones, and orientation.
@@ -90,6 +90,7 @@ import 'news/service.dart';
 import 'notifications/extrovert.dart';
 import 'notifications/introvert.dart';
 import 'theme.dart';
+import 'sync/controller.dart';
 import 'chat/services/tools.dart';
 
 /// Global keys used across the app.
@@ -908,6 +909,13 @@ List<SingleChildWidget> _buildChatAndLibraryProviders(String initialModelId,
         }
         return session;
       },
+    ),
+
+    // Cloud sync: binds the per-account chat database on every auth change
+    // and runs delta syncs. Created eagerly so the binding happens at startup.
+    ChangeNotifierProvider<SyncController>(
+      create: (_) => SyncController()..start(),
+      lazy: false,
     ),
 
     // Conversation + input.

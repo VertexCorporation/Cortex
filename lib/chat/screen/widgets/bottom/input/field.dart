@@ -110,6 +110,8 @@ class _TextFieldSection extends StatelessWidget {
               canRequestFocus: !isVoiceLocked,
               decoration: InputDecoration(
                 isDense: true,
+                filled: true,
+                fillColor: AppColors.background,
                 contentPadding: const EdgeInsets.symmetric(
                   vertical: verticalPadding,
                   horizontal: horizontalPadding,

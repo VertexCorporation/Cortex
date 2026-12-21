@@ -33,6 +33,7 @@ dependencies:
   firebase_analytics: ^12.0.2
   firebase_remote_config: ^6.0.2
   cloud_functions: ^6.0.2
+  firebase_storage: ^13.0.0
   firebase_crashlytics: ^5.0.2
   google_sign_in: ^7.2.0
   firebase_messaging: ^16.0.2
@@ -56,6 +57,7 @@ dependencies:
   dio: ^5.9.0
   dio_smart_retry: ^7.0.1
   internet_connection_checker_plus: ^2.9.1
+  connectivity_plus: ^7.1.1
   upgrader: ^12.3.0
   package_info_plus: ^9.0.0
   version: ^3.0.2

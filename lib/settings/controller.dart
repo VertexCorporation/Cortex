@@ -14,6 +14,7 @@ import '../cache.dart';
 import '../fog.dart';
 import '../l10n/app_localizations.dart';
 import '../theme.dart';
+import 'sections/data_sync.dart';
 import 'sections/delete.dart';
 import 'sections/header.dart';
 import 'sections/language.dart';
@@ -143,6 +144,10 @@ class _SettingsScreenState extends State<SettingsScreen>
       if (!isAnonymous && generalProvider.hasInternet) const UserSection(),
       if (!isAnonymous && generalProvider.hasInternet)
         SizedBox(height: isTablet ? 24.0 : screenWidth * 0.04),
+      if (!isAnonymous && generalProvider.hasInternet)
+        const SecuritySection(),
+      if (!isAnonymous && generalProvider.hasInternet)
+        SizedBox(height: isTablet ? 24.0 : screenWidth * 0.04),
       const AppLanguageSection(),
       SizedBox(height: isTablet ? 24.0 : screenWidth * 0.04),
       const AppThemeSection(),
@@ -150,6 +155,8 @@ class _SettingsScreenState extends State<SettingsScreen>
       const VoiceSection(),
       SizedBox(height: isTablet ? 24.0 : screenWidth * 0.04),
       const PersonalizationSection(),
+      SizedBox(height: isTablet ? 24.0 : screenWidth * 0.04),
+      const DataSyncSection(),
       SizedBox(height: isTablet ? 24.0 : screenWidth * 0.04),
       const SettingsSection(),
       SizedBox(height: isTablet ? 24.0 : screenWidth * 0.04),

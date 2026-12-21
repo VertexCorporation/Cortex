@@ -9,6 +9,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:cortex/chat/messages/messages.dart';
 
 import '../../cache.dart';
+import '../../sync/open_conversation.dart';
 
 /// A dedicated provider responsible for managing the state of an active conversation.
 ///
@@ -22,7 +23,14 @@ class ConversationProvider with ChangeNotifier {
   // ===========================================================================
 
   List<Message> _messages = [];
-  String? _conversationID;
+  // Every assignment also tells cloud sync which chat is on screen, so remote
+  // changes to it are parked until it closes (see sync/open_conversation.dart).
+  String? _conversationIDValue;
+  String? get _conversationID => _conversationIDValue;
+  set _conversationID(String? value) {
+    _conversationIDValue = value;
+    OpenConversationTracker.set(value);
+  }
   String? _conversationTitle;
   bool _isWaitingForResponse = false;
   bool _responseStopped = false;

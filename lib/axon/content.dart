@@ -1,6 +1,8 @@
 import 'package:cortex/design.dart';
 // lib/axon/content.dart
 
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -31,6 +33,7 @@ class AxonContent extends StatelessWidget {
   final TextEditingController searchController;
   final FocusNode searchFocusNode;
   final Animation<double> searchModeAnimation;
+  final Animation<double> entranceAnimation;
   final bool isSearchActive;
   final VoidCallback onNewChatTap;
   final VoidCallback onLibraryTap;
@@ -53,6 +56,7 @@ class AxonContent extends StatelessWidget {
     required this.searchController,
     required this.searchFocusNode,
     required this.searchModeAnimation,
+    required this.entranceAnimation,
     required this.isSearchActive,
     required this.onNewChatTap,
     required this.onLibraryTap,
@@ -68,6 +72,43 @@ class AxonContent extends StatelessWidget {
     required this.onSearchChanged,
     required this.activeTab,
   });
+
+  Widget _revealBottomButton(
+    BuildContext context,
+    Widget child, {
+    required double start,
+    required double end,
+  }) {
+    return AnimatedBuilder(
+      animation: entranceAnimation,
+      child: child,
+      builder: (context, child) {
+        final double progress = Curves.easeOutCubic.transform(
+          ((entranceAnimation.value - start) / (end - start)).clamp(0.0, 1.0),
+        );
+        final double direction =
+            Directionality.of(context) == TextDirection.rtl ? 1.0 : -1.0;
+        final double remaining = 1.0 - progress;
+
+        return IgnorePointer(
+          ignoring: progress < 1.0,
+          child: Opacity(
+            opacity: progress,
+            child: Transform.translate(
+              offset: Offset(direction * 18.0 * remaining, 0),
+              child: ImageFiltered(
+                imageFilter: ImageFilter.blur(
+                  sigmaX: 7.0 * remaining,
+                  sigmaY: 7.0 * remaining,
+                ),
+                child: child,
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -388,7 +429,9 @@ class AxonContent extends StatelessWidget {
           Positioned(
             right: horizontalPadding,
             bottom: screenHeight * 0.03,
-            child: Material(
+            child: _revealBottomButton(
+              context,
+              Material(
               color: AppColors.primaryColor.inverted,
               shape: StadiumBorder(
                   side: BorderSide(color: AppColors.primaryColor.inverted)),
@@ -436,6 +479,9 @@ class AxonContent extends StatelessWidget {
                 ),
               ),
             ),
+              start: 0.34,
+              end: 0.78,
+            ),
           ),
 
         // Login Button — bottom-left, shown only for anonymous users
@@ -443,7 +489,9 @@ class AxonContent extends StatelessWidget {
           Positioned(
             left: horizontalPadding,
             bottom: screenHeight * 0.03,
-            child: Material(
+            child: _revealBottomButton(
+              context,
+              Material(
               color: AppColors.primaryColor.inverted,
               shape: StadiumBorder(
                   side: BorderSide(color: AppColors.primaryColor.inverted)),
@@ -489,6 +537,9 @@ class AxonContent extends StatelessWidget {
                 ),
               ),
             ),
+              start: 0.48,
+              end: 0.9,
+            ),
           ),
 
         // Special Offer Button — bottom-left
@@ -506,56 +557,61 @@ class AxonContent extends StatelessWidget {
                 final Color borderColor = AppColors.border;
                 final Color contentColor = AppColors.primaryColor.inverted;
 
-                return Material(
-                  color: glassBackground,
-                  shape: StadiumBorder(
-                    side: BorderSide(
-                      color: borderColor,
-                      width: 0.8,
-                    ),
-                  ),
-                  elevation: 0.0,
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    onTap: () {
-                      HapticFeedback.lightImpact();
-                      navigateToScreen(
-                        const FundsScreen(),
-                        direction: const Offset(1.0, 0.0),
-                      );
-                    },
-                    customBorder: const StadiumBorder(),
-                    splashColor: contentColor.withValues(alpha: 0.2),
-                    highlightColor: contentColor.withValues(alpha: 0.1),
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: referenceWidth * 0.05,
-                        vertical: referenceWidth * 0.035,
+                return _revealBottomButton(
+                  context,
+                  Material(
+                    color: glassBackground,
+                    shape: StadiumBorder(
+                      side: BorderSide(
+                        color: borderColor,
+                        width: 0.8,
                       ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.card_giftcard_rounded,
-                            color: contentColor,
-                            size: CortexDesign.icon,
-                          ),
-                          SizedBox(width: referenceWidth * 0.02),
-                          Text(
-                            shouldShowSpecialOfferEntryPoint
-                                ? AppLocalizations.of(context)!.claimOffer
-                                : AppLocalizations.of(context)!.freeOffer,
-                            style: TextStyle(
+                    ),
+                    elevation: 0.0,
+                    clipBehavior: Clip.antiAlias,
+                    child: InkWell(
+                      onTap: () {
+                        HapticFeedback.lightImpact();
+                        navigateToScreen(
+                          const FundsScreen(),
+                          direction: const Offset(1.0, 0.0),
+                        );
+                      },
+                      customBorder: const StadiumBorder(),
+                      splashColor: contentColor.withValues(alpha: 0.2),
+                      highlightColor: contentColor.withValues(alpha: 0.1),
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: referenceWidth * 0.05,
+                          vertical: referenceWidth * 0.035,
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.card_giftcard_rounded,
                               color: contentColor,
-                              fontSize: referenceWidth * 0.04,
-                              fontWeight: FontWeight.w600,
-                              fontFamily: 'Inter',
+                              size: CortexDesign.icon,
                             ),
-                          ),
-                        ],
+                            SizedBox(width: referenceWidth * 0.02),
+                            Text(
+                              shouldShowSpecialOfferEntryPoint
+                                  ? AppLocalizations.of(context)!.claimOffer
+                                  : AppLocalizations.of(context)!.freeOffer,
+                              style: TextStyle(
+                                color: contentColor,
+                                fontSize: referenceWidth * 0.04,
+                                fontWeight: FontWeight.w600,
+                                fontFamily: 'Inter',
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
+                  start: 0.62,
+                  end: 1.0,
                 );
               },
             ),

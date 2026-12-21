@@ -512,6 +512,12 @@ abstract class AppLocalizations {
   /// **'Email'**
   String get email;
 
+  /// No description provided for @emailVerified.
+  ///
+  /// In en, this message translates to:
+  /// **'Email verified'**
+  String get emailVerified;
+
   /// No description provided for @password.
   ///
   /// In en, this message translates to:
@@ -773,7 +779,7 @@ abstract class AppLocalizations {
   /// No description provided for @manageProfileDescription.
   ///
   /// In en, this message translates to:
-  /// **'Manage your profile, update your password, or log out from Cortex.'**
+  /// **'Manage your profile and Cortex account.'**
   String get manageProfileDescription;
 
   /// No description provided for @accessSettingsDescription.
@@ -1465,6 +1471,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Settings'**
   String get settings;
+
+  /// No description provided for @security.
+  ///
+  /// In en, this message translates to:
+  /// **'Security'**
+  String get security;
+
+  /// No description provided for @securityDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Review your account verification and sign-in options.'**
+  String get securityDescription;
 
   /// No description provided for @language.
   ///
@@ -4235,6 +4253,384 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Time to follow up'**
   String get examReminderNotification;
+
+  /// No description provided for @dataSyncTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Data & Sync'**
+  String get dataSyncTitle;
+
+  /// No description provided for @dataSyncDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Back up your chats and continue them on your other devices.'**
+  String get dataSyncDescription;
+
+  /// No description provided for @dataSyncSectionSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync'**
+  String get dataSyncSectionSync;
+
+  /// No description provided for @dataSyncCloudSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud sync'**
+  String get dataSyncCloudSync;
+
+  /// No description provided for @dataSyncCloudSyncSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Off by default. Your chats stay only on this device unless you turn this on.'**
+  String get dataSyncCloudSyncSubtitle;
+
+  /// No description provided for @dataSyncAnonymousNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud sync needs a registered account so you can sign in on your other devices.'**
+  String get dataSyncAnonymousNote;
+
+  /// No description provided for @dataSyncWifiOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync over Wi-Fi only'**
+  String get dataSyncWifiOnly;
+
+  /// No description provided for @dataSyncChats.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync chat history'**
+  String get dataSyncChats;
+
+  /// No description provided for @dataSyncMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync images, documents and media'**
+  String get dataSyncMedia;
+
+  /// No description provided for @dataSyncMediaSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Uses more storage and data. Files are uploaded once and downloaded on your other devices.'**
+  String get dataSyncMediaSubtitle;
+
+  /// No description provided for @dataSyncStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get dataSyncStatus;
+
+  /// No description provided for @dataSyncLastSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Last successful sync'**
+  String get dataSyncLastSuccess;
+
+  /// No description provided for @dataSyncNever.
+  ///
+  /// In en, this message translates to:
+  /// **'Never'**
+  String get dataSyncNever;
+
+  /// No description provided for @dataSyncNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get dataSyncNow;
+
+  /// No description provided for @dataSyncStateDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get dataSyncStateDisabled;
+
+  /// No description provided for @dataSyncStateIdle.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to date'**
+  String get dataSyncStateIdle;
+
+  /// No description provided for @dataSyncStateSyncing.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing…'**
+  String get dataSyncStateSyncing;
+
+  /// No description provided for @dataSyncStateWaitingWifi.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for Wi-Fi'**
+  String get dataSyncStateWaitingWifi;
+
+  /// No description provided for @dataSyncStateOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline. Changes will sync when you\'re back online.'**
+  String get dataSyncStateOffline;
+
+  /// No description provided for @dataSyncStateError.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync failed. It will be retried automatically.'**
+  String get dataSyncStateError;
+
+  /// No description provided for @dataSyncStateSignedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to use cloud sync'**
+  String get dataSyncStateSignedOut;
+
+  /// No description provided for @dataSyncPending.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 change waiting to sync} other{{count} changes waiting to sync}}'**
+  String dataSyncPending(int count);
+
+  /// No description provided for @dataSyncSectionStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage'**
+  String get dataSyncSectionStorage;
+
+  /// No description provided for @dataSyncDeviceStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'On this device'**
+  String get dataSyncDeviceStorage;
+
+  /// No description provided for @dataSyncCloudStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'In the cloud'**
+  String get dataSyncCloudStorage;
+
+  /// No description provided for @dataSyncCloudStorageOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on cloud sync to see cloud usage.'**
+  String get dataSyncCloudStorageOff;
+
+  /// No description provided for @dataSyncTotalUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} used'**
+  String dataSyncTotalUsed(String size);
+
+  /// No description provided for @dataSyncCatChats.
+  ///
+  /// In en, this message translates to:
+  /// **'Chats'**
+  String get dataSyncCatChats;
+
+  /// No description provided for @dataSyncCatImages.
+  ///
+  /// In en, this message translates to:
+  /// **'Images'**
+  String get dataSyncCatImages;
+
+  /// No description provided for @dataSyncCatDocuments.
+  ///
+  /// In en, this message translates to:
+  /// **'Documents'**
+  String get dataSyncCatDocuments;
+
+  /// No description provided for @dataSyncCatAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice recordings'**
+  String get dataSyncCatAudio;
+
+  /// No description provided for @dataSyncCatOtherMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Other media'**
+  String get dataSyncCatOtherMedia;
+
+  /// No description provided for @dataSyncCatModels.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloaded models'**
+  String get dataSyncCatModels;
+
+  /// No description provided for @dataSyncCatCache.
+  ///
+  /// In en, this message translates to:
+  /// **'Cache'**
+  String get dataSyncCatCache;
+
+  /// No description provided for @dataSyncCatCloudChats.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat history'**
+  String get dataSyncCatCloudChats;
+
+  /// No description provided for @dataSyncCatCloudMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Media files'**
+  String get dataSyncCatCloudMedia;
+
+  /// No description provided for @dataSyncClearCache.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear cache'**
+  String get dataSyncClearCache;
+
+  /// No description provided for @dataSyncCacheCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'{size} freed'**
+  String dataSyncCacheCleared(String size);
+
+  /// No description provided for @dataSyncManageDownloads.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage downloaded files'**
+  String get dataSyncManageDownloads;
+
+  /// No description provided for @dataSyncDownloadsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Files downloaded from your cloud copy. Deleting them frees space; they can be downloaded again.'**
+  String get dataSyncDownloadsDescription;
+
+  /// No description provided for @dataSyncNoDownloads.
+  ///
+  /// In en, this message translates to:
+  /// **'No downloaded files'**
+  String get dataSyncNoDownloads;
+
+  /// No description provided for @dataSyncDeleteAllDownloads.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all'**
+  String get dataSyncDeleteAllDownloads;
+
+  /// No description provided for @dataSyncSectionData.
+  ///
+  /// In en, this message translates to:
+  /// **'Your data'**
+  String get dataSyncSectionData;
+
+  /// No description provided for @dataSyncExport.
+  ///
+  /// In en, this message translates to:
+  /// **'Export data'**
+  String get dataSyncExport;
+
+  /// No description provided for @dataSyncExportPreparing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing your export…'**
+  String get dataSyncExportPreparing;
+
+  /// No description provided for @dataSyncDeleteLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete data on this device only'**
+  String get dataSyncDeleteLocal;
+
+  /// No description provided for @dataSyncDeleteLocalBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Chats and the files Cortex saved with them will be deleted from this device. Your cloud copy is not affected; if cloud sync is on, your chats will download again.'**
+  String get dataSyncDeleteLocalBody;
+
+  /// No description provided for @dataSyncDeleteCloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete cloud data only'**
+  String get dataSyncDeleteCloud;
+
+  /// No description provided for @dataSyncDeleteCloudBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your synced chats and media will be removed from Cortex servers and cloud sync will be turned off. Chats on this device are kept.'**
+  String get dataSyncDeleteCloudBody;
+
+  /// No description provided for @dataSyncDeleteEverywhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete all chat history on all devices'**
+  String get dataSyncDeleteEverywhere;
+
+  /// No description provided for @dataSyncDeleteEverywhereBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your chat history will be deleted from the cloud, from this device, and from every other device signed in to your account the next time it syncs. This cannot be undone.'**
+  String get dataSyncDeleteEverywhereBody;
+
+  /// No description provided for @dataSyncNeedsConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'This needs an internet connection.'**
+  String get dataSyncNeedsConnection;
+
+  /// No description provided for @dataSyncEnableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on cloud sync?'**
+  String get dataSyncEnableTitle;
+
+  /// No description provided for @dataSyncEnableStored.
+  ///
+  /// In en, this message translates to:
+  /// **'Stored on Cortex servers'**
+  String get dataSyncEnableStored;
+
+  /// No description provided for @dataSyncEnableStoredItems.
+  ///
+  /// In en, this message translates to:
+  /// **'• Your chats: titles, messages and the model used\n• Images, documents and voice recordings, only if you also turn on media sync'**
+  String get dataSyncEnableStoredItems;
+
+  /// No description provided for @dataSyncEnableNotStored.
+  ///
+  /// In en, this message translates to:
+  /// **'Not stored'**
+  String get dataSyncEnableNotStored;
+
+  /// No description provided for @dataSyncEnableNotStoredItems.
+  ///
+  /// In en, this message translates to:
+  /// **'• Downloaded models, cache and app settings'**
+  String get dataSyncEnableNotStoredItems;
+
+  /// No description provided for @dataSyncEnableProtection.
+  ///
+  /// In en, this message translates to:
+  /// **'Your cloud copy is linked to your account and protected by access rules so other users cannot read it. You can turn sync off or delete the cloud copy at any time from this screen.'**
+  String get dataSyncEnableProtection;
+
+  /// No description provided for @dataSyncEnableConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get dataSyncEnableConfirm;
+
+  /// No description provided for @dataSyncDisableTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off cloud sync?'**
+  String get dataSyncDisableTitle;
+
+  /// No description provided for @dataSyncDisableBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What should happen to the chats already stored in the cloud?'**
+  String get dataSyncDisableBody;
+
+  /// No description provided for @dataSyncDisableKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the cloud copy'**
+  String get dataSyncDisableKeep;
+
+  /// No description provided for @dataSyncDisableDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the cloud copy'**
+  String get dataSyncDisableDelete;
 }
 
 class _AppLocalizationsDelegate

@@ -14,6 +14,7 @@ import 'package:cortex/l10n/app_localizations.dart';
 import 'package:cortex/server/credits.dart';
 import 'package:cortex/library/backend/data/entity.dart';
 import 'package:cortex/server/subscription.dart';
+import 'package:cortex/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -461,6 +462,12 @@ void main() {
       addTearDown(focus.dispose);
       await _pumpComposer(tester, input: input, text: text, focus: focus);
       await tester.pumpAndSettle();
+
+      final field = tester.widget<TextField>(
+        find.byKey(const ValueKey('chat_input_field')),
+      );
+      expect(field.decoration?.filled, isTrue);
+      expect(field.decoration?.fillColor, AppColors.background);
 
       void expectEqualPadding(String hintLabel) {
         final fieldRect = tester.getRect(find.byType(TextField));
