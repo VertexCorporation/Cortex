@@ -1,4 +1,6 @@
 {
+  "chatNotificationReply": "Balas",
+  "replaceSystemDraft": "Ganti draf dan lampiran saat ini?",
   "cortexCalls": "Panggilan dari Cortex",
   "cortexCallsHint": "Di aplikasi pada perangkat ini, maksimal seminggu sekali pukul 10.00–20.00 di luar jam tenang. Cortex bisa menanyakan targetmu.",
   "callIncoming": "Panggilan suara masuk",
@@ -184,6 +186,10 @@
   "pauseSpeech": "Jeda",
   "axonPlugins": "Pengaya",
   "axonComingSoon": "Segera datang.",
+  "chatImageEditFailed": "Gambar tidak dapat diedit.",
+  "chatMediaFailed": "Media tidak dapat dibuat.",
+  "chatServiceBusy": "Layanan sedang sibuk. Coba lagi sebentar lagi.",
+  "chatAttachmentsTooLarge": "Lampiran terlalu besar. Pilih file yang lebih kecil.",
   "benefitMoreVoiceChat": "Lebih banyak obrolan suara",
   "@@locale": "id",
   "accessSettingsDescription": "Akses bantuan, tukarkan kode, bagikan Cortex, dan lihat kebijakan kami.",

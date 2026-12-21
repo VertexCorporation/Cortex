@@ -1,4 +1,6 @@
 {
+  "chatNotificationReply": "Válasz",
+  "replaceSystemDraft": "Lecseréled a jelenlegi piszkozatot és a mellékleteket?",
   "cortexCalls": "Cortex-hívások",
   "cortexCallsHint": "Az alkalmazásban ezen az eszközön legfeljebb hetente egyszer 10 és 20 óra között, a csendes időszakon kívül. A céljaidról is kérdezhet.",
   "callIncoming": "Bejövő hanghívás",
@@ -184,6 +186,10 @@
   "pauseSpeech": "Szünet",
   "axonPlugins": "Bővítőmodulok",
   "axonComingSoon": "Hamarosan.",
+  "chatImageEditFailed": "A képet nem sikerült szerkeszteni.",
+  "chatMediaFailed": "A médiatartalom nem hozható létre.",
+  "chatServiceBusy": "A szolgáltatás foglalt. Próbáld újra később.",
+  "chatAttachmentsTooLarge": "A mellékletek túl nagyok. Válassz kisebb fájlokat.",
   "benefitMoreVoiceChat": "Több hangalapú csevegés",
   "@@locale": "hu",
   "systemTimeInfo": "Jelenlegi dátum és idő: {formattedTime}.",

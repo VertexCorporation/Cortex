@@ -125,7 +125,7 @@ class Device {
             modelTitle TEXT DEFAULT '', modelImagePath TEXT DEFAULT '',
             isStarred INTEGER DEFAULT 0, starredDate INTEGER DEFAULT 0,
             lastMessageDate INTEGER DEFAULT 0, isArchived INTEGER DEFAULT 0,
-            ${SyncSchema.conversationColumnsV14})''');
+            ownerUid TEXT, ${SyncSchema.conversationColumnsV14})''');
           await d.execute('''CREATE TABLE messages (
             id INTEGER PRIMARY KEY AUTOINCREMENT, uuid TEXT, conversationId TEXT,
             idx INTEGER, text TEXT, isUser INTEGER, photoPath TEXT,
@@ -155,14 +155,18 @@ class Device {
     await engine.enable();
   }
 
-  /// Mimics ChatStorageService.saveCurrentMessages: delete + re-insert.
+  /// Mimics ChatStorageService.saveCurrentMessages: delete + re-insert. The
+  /// chat belongs to this device's account unless [unowned] or [ownerUid].
   Future<void> saveChat(String convId, List<(String uuid, String text)> msgs,
-      {String title = 'Chat'}) async {
+      {String title = 'Chat', String? ownerUid,
+      bool unowned = false,
+      String? attachment}) async {
     await db.insert(
         'conversations',
         {
           'id': convId,
           'title': title,
+          'ownerUid': unowned ? null : ownerUid ?? 'u1-$name',
           'lastMessageDate': DateTime.now().millisecondsSinceEpoch,
         },
         conflictAlgorithm: ConflictAlgorithm.ignore);
@@ -174,6 +178,7 @@ class Device {
         'conversationId': convId,
         'idx': i,
         'text': msgs[i].$2,
+        'photoPath': attachment,
         'isUser': i.isEven ? 1 : 0,
         'ts': DateTime.now().millisecondsSinceEpoch,
       });
@@ -312,6 +317,235 @@ void main() {
     await b.engine.run();
     expect(await a.db.query('conversations'), isEmpty);
     expect(await b.db.query('conversations'), isEmpty);
+  });
+
+  test('chats received from the cloud belong to the syncing account', () async {
+    final remote = FakeRemote();
+    final a = Device('a', remote);
+    final b = Device('b', remote);
+    await a.open();
+    await b.open();
+    Future<Object?> ownerOnB(String id) async => (await b.db.query(
+          'conversations',
+          where: 'id = ?',
+          whereArgs: [id],
+        )).single['ownerUid'];
+
+    await a.saveChat('c1', [('m1', 'hello')]);
+    await a.engine.run();
+    expect(
+      remote.cols[SyncRemote.conversations]!['c1'],
+      isNot(contains('ownerUid')),
+    );
+    final writes = remote.writes;
+    await b.engine.run();
+    expect(await ownerOnB('c1'), 'u1-b');
+
+    // A message can arrive before its chat: the placeholder is owned too, and
+    // stays owned once the chat document fills it.
+    final chat = remote.cols[SyncRemote.conversations]!.remove('c1')!;
+    await b.db.delete('sync_state');
+    await b.db.delete('messages');
+    await b.db.delete('conversations');
+    await b.db.delete('sync_outbox');
+    b.prefs.cursors.clear();
+    await b.engine.run();
+    expect(await ownerOnB('c1'), 'u1-b');
+    remote.cols[SyncRemote.conversations]!['c1'] = chat;
+    b.prefs.cursors.clear();
+    await b.engine.run();
+    expect(await ownerOnB('c1'), 'u1-b');
+    expect((await b.db.query('conversations')).single['title'], 'Chat');
+    expect(remote.writes, writes);
+  });
+
+  test('a remote update does not change the owner of a local chat', () async {
+    final remote = FakeRemote();
+    final a = Device('a', remote);
+    final b = Device('b', remote);
+    await a.open();
+    await b.open();
+    await a.saveChat('unowned', [('m1', 'x')]);
+    await a.saveChat('other', [('m2', 'y')]);
+    await a.engine.run();
+    await b.engine.run();
+    await b.db.update('conversations', {'ownerUid': null},
+        where: "id = 'unowned'");
+    await b.db.update('conversations', {'ownerUid': 'someone-else'},
+        where: "id = 'other'");
+    await b.engine.run();
+
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+    await a.db.update('conversations', {'title': 'Renamed'});
+    await a.engine.run();
+    // FakeRemote's clock is far behind the wall clock, so a queued local edit
+    // would win; the queue must be empty for the remote title to apply.
+    expect(await b.engine.pendingCount(), 0);
+    await b.engine.run();
+
+    final rows = await b.db.query('conversations', orderBy: 'id');
+    expect(rows.map((r) => r['title']), ['Renamed', 'Renamed']);
+    expect(rows.map((r) => r['ownerUid']), ['someone-else', null]);
+  });
+
+  group('chats owned by another account', () {
+    late FakeRemote remote;
+    late Device a;
+    late String ownFile;
+    late String foreignFile;
+
+    setUp(() async {
+      remote = FakeRemote();
+      a = Device('a', remote);
+      await a.open();
+      a.prefs.syncMedia = true;
+      final dir = await Directory.systemTemp.createTemp('sync_owner_');
+      addTearDown(() => dir.delete(recursive: true));
+      ownFile = '${dir.path}/own.png';
+      foreignFile = '${dir.path}/foreign.png';
+      await File(ownFile).writeAsString('own');
+      await File(foreignFile).writeAsString('foreign');
+    });
+
+    Future<void> saveBoth({String text = 'x'}) async {
+      await a.saveChat('own', [('m-own', text)],
+          ownerUid: 'u1-a', attachment: ownFile);
+      await a.saveChat('foreign', [('m-foreign', text)],
+          ownerUid: 'someone-else', attachment: foreignFile);
+    }
+
+    Future<void> expectOnlyOwnUploaded() async {
+      expect(remote.cols[SyncRemote.conversations]!.keys, ['own']);
+      expect(remote.cols[SyncRemote.messages]!.keys, ['m-own']);
+      expect(remote.media, hasLength(1));
+      expect(await a.engine.pendingCount(), 0);
+      expect(await a.texts('foreign'), hasLength(1));
+      expect(File(foreignFile).existsSync(), isTrue);
+    }
+
+    test('are not uploaded when sync is turned on', () async {
+      a.prefs.enabled = false;
+      await a.engine.disable();
+      await saveBoth();
+      a.prefs.enabled = true;
+      await a.engine.enable();
+      expect(await a.engine.pendingCount(), 2); // own chat + own message
+      await a.engine.run();
+      await expectOnlyOwnUploaded();
+    });
+
+    test('are not uploaded when edited while sync is on', () async {
+      await saveBoth();
+      await a.engine.run();
+      await expectOnlyOwnUploaded();
+
+      await saveBoth(text: 'edited');
+      await a.db.update('conversations', {'title': 'Renamed'});
+      await a.engine.run();
+      await expectOnlyOwnUploaded();
+      expect(await a.texts('foreign'), ['edited']);
+    });
+
+    test('are not uploaded when media sync is turned on', () async {
+      a.prefs.syncMedia = false;
+      await saveBoth();
+      await a.engine.run();
+      a.prefs.syncMedia = true;
+      await a.engine.enqueueMessagesWithMedia();
+      expect(await a.engine.pendingCount(), 1);
+      await a.engine.run();
+      await expectOnlyOwnUploaded();
+    });
+
+    test('that are already in the cloud are not deleted there', () async {
+      // Uploaded by a version that did not look at the owner.
+      await a.saveChat('c1', [('m1', 'x')]);
+      await a.engine.run();
+      await a.db.update('conversations', {'ownerUid': 'someone-else'});
+      final cloud = {
+        for (final e in remote.cols.entries) e.key: {...e.value},
+      };
+      final writes = remote.writes;
+
+      await a.saveChat('c1', [('m1', 'edited')]);
+      await a.engine.run();
+      await a.engine.enable();
+      await a.engine.run();
+
+      expect(remote.writes, writes);
+      expect(remote.cols, cloud);
+      expect(await a.texts('c1'), ['edited']);
+
+      // Deleting the chat by hand still removes the uploaded copy.
+      await a.db.delete('messages');
+      await a.db.delete('conversations');
+      await a.engine.run();
+      expect(remote.cols[SyncRemote.conversations]!['c1']!['deleted'], true);
+      expect(remote.cols[SyncRemote.messages], isEmpty);
+    });
+  });
+
+  group('chats with an unknown owner', () {
+    late FakeRemote remote;
+    late Device a;
+
+    setUp(() async {
+      remote = FakeRemote();
+      a = Device('a', remote);
+      await a.open();
+      await a.saveChat('own', [('m-own', 'x')]);
+      await a.saveChat('old', [('m-old', 'x')], unowned: true);
+    });
+
+    test('stay on the device until the user includes them', () async {
+      expect(await a.engine.unownedChatCount(), 1);
+      await a.engine.run();
+      await a.engine.enable();
+      expect(await a.engine.pendingCount(), 2); // own chat + own message
+      await a.engine.run();
+      expect(remote.cols[SyncRemote.conversations]!.keys, ['own']);
+      expect(remote.cols[SyncRemote.messages]!.keys, ['m-own']);
+      expect(await a.texts('old'), ['x']);
+
+      a.prefs.syncUnowned = true;
+      await a.engine.enable();
+      await a.engine.run();
+      expect(remote.cols[SyncRemote.conversations]!.keys, {'own', 'old'});
+      expect(remote.cols[SyncRemote.messages]!.keys, {'m-own', 'm-old'});
+      // Including them does not claim them for this account.
+      expect(await a.engine.unownedChatCount(), 1);
+    });
+
+    test('leaving them out later does not delete their cloud copy', () async {
+      a.prefs.syncUnowned = true;
+      await a.engine.run();
+      final writes = remote.writes;
+      a.prefs.syncUnowned = false;
+      await a.saveChat('old', [('m-old', 'edited')], unowned: true);
+      await a.engine.enable();
+      await a.engine.run();
+      expect(remote.writes, writes);
+      expect(remote.cols[SyncRemote.messages]!.keys, {'m-own', 'm-old'});
+    });
+
+    test('the choice is saved; sync enabled before it existed includes them',
+        () async {
+      expect(SyncPreferences.defaults().syncUnowned, isFalse);
+      await (SyncPreferences.defaults()
+            ..enabled = true
+            ..syncUnowned = true)
+          .save('p');
+      expect((await SyncPreferences.load('p')).syncUnowned, isTrue);
+      await (SyncPreferences.defaults()..enabled = true).save('p');
+      expect((await SyncPreferences.load('p')).syncUnowned, isFalse);
+
+      SharedPreferences.setMockInitialValues({
+        'cloud_sync_prefs_v1_on': '{"enabled":true}',
+        'cloud_sync_prefs_v1_off': '{"enabled":false}',
+      });
+      expect((await SyncPreferences.load('on')).syncUnowned, isTrue);
+      expect((await SyncPreferences.load('off')).syncUnowned, isFalse);
+    });
   });
 
   test('payload hash ignores key order', () {

@@ -1,4 +1,6 @@
 {
+  "chatNotificationReply": "Responder",
+  "replaceSystemDraft": "Substituir o rascunho atual e os anexos?",
   "cortexCalls": "Chamadas do Cortex",
   "cortexCallsHint": "No app neste dispositivo, no máximo uma vez por semana entre 10h e 20h, fora do horário de silêncio. O Cortex pode perguntar sobre suas metas.",
   "callIncoming": "Chamada de voz recebida",
@@ -184,6 +186,10 @@
   "pauseSpeech": "Pausa",
   "axonPlugins": "Plug-ins",
   "axonComingSoon": "Em breve.",
+  "chatImageEditFailed": "Não foi possível editar a imagem.",
+  "chatMediaFailed": "Não foi possível gerar a mídia.",
+  "chatServiceBusy": "O serviço está ocupado. Tente de novo em instantes.",
+  "chatAttachmentsTooLarge": "Os anexos são muito grandes. Escolha arquivos menores.",
   "benefitMoreVoiceChat": "Mais conversas por voz",
   "@@locale": "pt",
   "accessSettingsDescription": "Aceda à ajuda, resgate códigos, partilhe o Cortex e veja as nossas políticas.",

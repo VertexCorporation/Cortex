@@ -103,6 +103,7 @@ Future<void> _pumpTile(
   WidgetTester tester, {
   required Message message,
   String language = 'en',
+  VoidCallback? retry,
 }) async {
   await tester.pumpWidget(MultiProvider(
     providers: [
@@ -126,7 +127,7 @@ Future<void> _pumpTile(
             child: AIMessageTile(
               message: message,
               avatarPath: 'assets/icons/self.svg',
-              onRegenerate: ({String? newModelId}) {},
+              onRegenerate: ({String? newModelId}) => retry?.call(),
               onReport: () {},
               onStop: () {},
             ),
@@ -156,6 +157,24 @@ Future<void> _streamFrames(WidgetTester tester, {int frames = 24}) async {
 }
 
 void main() {
+  testWidgets('shows the failure inline with an accessible Turkish retry action',
+      (tester) async {
+    var retries = 0;
+    final failure = Message(text: 'Görsel düzenlenemedi.', isUserMessage: false,
+        isError: true, errorCode: 'IMAGE_EDIT_FAILED');
+    await _pumpTile(tester, message: failure, language: 'tr',
+        retry: () => retries++);
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Görsel düzenlenemedi.'), findsOneWidget);
+    expect(find.text('Detayları görmek için dokunun.'), findsNothing);
+    await tester.tap(find.text('Tekrar Dene'));
+    expect(retries, 1);
+    await _pumpTile(tester, language: 'tr',
+        message: failure.copyWith(errorCode: 'CONTENT_FLAGGED'));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('Tekrar Dene'), findsNothing);
+  });
+
   testWidgets(
       'streamed reasoning animates through the same RevealText pipeline and shimmers Thinking',
       (tester) async {

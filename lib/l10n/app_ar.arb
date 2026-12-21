@@ -1,4 +1,6 @@
 {
+  "chatNotificationReply": "رد",
+  "replaceSystemDraft": "هل تريد استبدال المسودة الحالية ومرفقاتها؟",
   "cortexCalls": "مكالمات Cortex",
   "cortexCallsHint": "داخل التطبيق على هذا الجهاز مرة واحدة أسبوعيًا كحد أقصى بين 10 صباحًا و8 مساءً مع مراعاة ساعات الهدوء. قد يسأل عن أهدافك.",
   "callIncoming": "مكالمة صوتية واردة",
@@ -184,6 +186,10 @@
   "pauseSpeech": "وقف",
   "axonPlugins": "Plugins",
   "axonComingSoon": "قريباً",
+  "chatImageEditFailed": "تعذّر تعديل الصورة.",
+  "chatMediaFailed": "تعذّر إنشاء الوسائط.",
+  "chatServiceBusy": "الخدمة مشغولة. حاول مجددًا بعد قليل.",
+  "chatAttachmentsTooLarge": "المرفقات كبيرة جدًا. اختر ملفات أصغر.",
   "benefitMoreVoiceChat": "المزيد من الدردشة الصوتية",
   "@@locale": "ar",
   "accessSettingsDescription": "احصل على المساعدة، واسترداد الرموز، ومشاركة Cortex، واطلع على سياساتنا.",

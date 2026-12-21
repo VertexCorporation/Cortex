@@ -1,4 +1,6 @@
 {
+  "chatNotificationReply": "Répondre",
+  "replaceSystemDraft": "Remplacer le brouillon actuel et les pièces jointes ?",
   "cortexCalls": "Appels de Cortex",
   "cortexCallsHint": "Dans l’application sur cet appareil, une fois par semaine au maximum entre 10 h et 20 h, hors heures silencieuses. Cortex peut évoquer tes objectifs.",
   "callIncoming": "Appel vocal entrant",
@@ -184,6 +186,10 @@
   "pauseSpeech": "Pause",
   "axonPlugins": "Greffons",
   "axonComingSoon": "Bientôt",
+  "chatImageEditFailed": "Impossible de modifier l’image.",
+  "chatMediaFailed": "Impossible de générer le contenu multimédia.",
+  "chatServiceBusy": "Le service est occupé. Réessayez dans un instant.",
+  "chatAttachmentsTooLarge": "Les pièces jointes sont trop volumineuses. Choisissez des fichiers plus petits.",
   "benefitMoreVoiceChat": "Plus de conversations vocales",
   "@@locale": "fr",
   "accessSettingsDescription": "Accédez à l'aide, utilisez des codes, partagez Cortex et consultez nos politiques.",

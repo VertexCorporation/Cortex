@@ -10,6 +10,13 @@ class AppLocalizationsIt extends AppLocalizations {
   AppLocalizationsIt([String locale = 'it']) : super(locale);
 
   @override
+  String get chatNotificationReply => 'Rispondi';
+
+  @override
+  String get replaceSystemDraft =>
+      'Sostituire la bozza attuale e gli allegati?';
+
+  @override
   String get cortexCalls => 'Chiamate da Cortex';
 
   @override
@@ -3139,6 +3146,20 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dataSyncDeleteAllDownloads => 'Delete all';
 
   @override
+  String get dataSyncUnusedFiles => 'Unused files';
+
+  @override
+  String get dataSyncDeleteFileTitle => 'Delete from this device?';
+
+  @override
+  String get dataSyncDeleteModelBody =>
+      'You can download it again later. Your chats are kept.';
+
+  @override
+  String get dataSyncDeleteDocumentBody =>
+      'This document can\'t be recovered. Your chats are kept.';
+
+  @override
   String get dataSyncSectionData => 'Your data';
 
   @override
@@ -3195,6 +3216,27 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get dataSyncEnableConfirm => 'Turn on';
+
+  @override
+  String get dataSyncUnownedTitle => 'Include older chats?';
+
+  @override
+  String dataSyncUnownedBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Cortex cannot tell which account wrote $count chats on this device.',
+      one: 'Cortex cannot tell which account wrote 1 chat on this device.',
+    );
+    return '$_temp0 If someone else has used Cortex here, some may be theirs.\n\nChats you leave out stay on this device, and new messages in them are not synced either.';
+  }
+
+  @override
+  String get dataSyncUnownedInclude => 'Include them';
+
+  @override
+  String get dataSyncUnownedExclude => 'Leave them out';
 
   @override
   String get dataSyncDisableTitle => 'Turn off cloud sync?';

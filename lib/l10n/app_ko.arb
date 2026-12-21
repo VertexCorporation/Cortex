@@ -1,4 +1,6 @@
 {
+  "chatNotificationReply": "답장",
+  "replaceSystemDraft": "현재 초안과 첨부 파일을 바꿀까요?",
   "cortexCalls": "Cortex 전화",
   "cortexCallsHint": "이 기기의 앱에서 오전 10시부터 오후 8시까지 주 1회 이내로 전화합니다. 방해 금지 시간은 제외하며 목표에 관해 물어볼 수 있어요.",
   "callIncoming": "음성 전화 수신",
@@ -184,6 +186,10 @@
   "pauseSpeech": "팟캐스트",
   "axonPlugins": "팟캐스트",
   "axonComingSoon": "곧 출시",
+  "chatImageEditFailed": "이미지를 편집하지 못했어요.",
+  "chatMediaFailed": "미디어를 생성하지 못했어요.",
+  "chatServiceBusy": "서비스가 혼잡합니다. 잠시 후 다시 시도하세요.",
+  "chatAttachmentsTooLarge": "첨부 파일이 너무 큽니다. 더 작은 파일을 선택하세요.",
   "benefitMoreVoiceChat": "더 많은 음성 채팅",
   "@@locale": "ko",
   "accessSettingsDescription": "도움말에 액세스하고, 코드를 사용하고, Cortex를 공유하고, 정책을 확인하세요.",

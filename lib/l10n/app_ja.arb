@@ -1,4 +1,6 @@
 {
+  "chatNotificationReply": "返信",
+  "replaceSystemDraft": "現在の下書きと添付ファイルを置き換えますか？",
   "cortexCalls": "Cortex からの通話",
   "cortexCallsHint": "この端末のアプリ内で、10時から20時の間に週1回まで。通知を停止した時間帯を除きます。目標について尋ねることがあります。",
   "callIncoming": "音声通話の着信",
@@ -184,6 +186,10 @@
   "pauseSpeech": "パデュース",
   "axonPlugins": "プラグイン",
   "axonComingSoon": "近日公開予定",
+  "chatImageEditFailed": "画像を編集できませんでした。",
+  "chatMediaFailed": "メディアを生成できませんでした。",
+  "chatServiceBusy": "サービスが混み合っています。しばらくしてからもう一度お試しください。",
+  "chatAttachmentsTooLarge": "添付ファイルが大きすぎます。小さいファイルを選んでください。",
   "benefitMoreVoiceChat": "音声チャットの利用枠を拡大",
   "@@locale": "ja",
   "accessSettingsDescription": "ヘルプへのアクセス、コードの引き換え、Cortexの共有、および当社のポリシーの表示。",

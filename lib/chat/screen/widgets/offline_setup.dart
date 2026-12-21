@@ -6,7 +6,7 @@ import 'package:cortex/sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
-import 'package:cortex/chat/providers/conversation.dart';
+import 'package:cortex/library/providers/catalog.dart';
 import 'package:cortex/chat/providers/input.dart';
 import 'package:cortex/chat/providers/session.dart';
 import 'package:cortex/chat/services/offline_setup.dart';
@@ -22,7 +22,8 @@ import 'package:cortex/main.dart';
 import '../appbar/premium.dart';
 
 Future<void> showOfflineSetup(BuildContext context) async {
-  if (context.read<ConversationProvider>().messages.isNotEmpty) {
+  if (hasInstalledOfflineModel(context.read<ModelCatalogProvider>().allModels,
+      context.read<ModelLocalStateProvider>())) {
     handleUseOfflineAction(context);
     return;
   }
@@ -44,6 +45,7 @@ class OfflineSetupSheet extends StatefulWidget {
 }
 
 class _OfflineSetupSheetState extends State<OfflineSetupSheet> {
+  bool _forward = true;
   int _page = 0;
   int _generation = 0;
   bool _loading = false;
@@ -57,6 +59,7 @@ class _OfflineSetupSheetState extends State<OfflineSetupSheet> {
     final local = context.read<ModelLocalStateProvider>();
     final language = Localizations.localeOf(context).languageCode;
     setState(() {
+      _forward = true;
       _page = 2;
       _downloadFailed = false;
       _loading = true;
@@ -220,6 +223,7 @@ class _OfflineSetupSheetState extends State<OfflineSetupSheet> {
                             : () {
                                 _generation++;
                                 setState(() {
+                                  _forward = false;
                                   _page--;
                                   _loading = false;
                                   _model = null;
@@ -241,7 +245,7 @@ class _OfflineSetupSheetState extends State<OfflineSetupSheet> {
                       opacity: a,
                       child: SlideTransition(
                         position: Tween(
-                          begin: const Offset(.05, 0),
+                          begin: Offset(_forward ? .08 : -.08, 0),
                           end: Offset.zero,
                         ).animate(a),
                         child: child,
@@ -337,6 +341,7 @@ class _OfflineSetupSheetState extends State<OfflineSetupSheet> {
                     width: double.infinity,
                     child: FilledButton(
                       onPressed: () => setState(() {
+                        _forward = true;
                         _page = 1;
                       }),
                       child: Text(l10n.offlineSetupContinue),

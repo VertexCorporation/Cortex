@@ -1,6 +1,6 @@
 // lib/sync/schema.dart
 //
-// SQLite schema used by cloud sync (database version 14).
+// SQLite schema used by cloud sync (part of database version 15).
 //
 // Change capture is done with SQLite triggers instead of editing every write
 // path in ChatStorageService: any INSERT/UPDATE/DELETE on `conversations` or
@@ -27,7 +27,7 @@ class SyncSchema {
       '(SELECT enabled = 1 AND applying = 0 FROM sync_control WHERE id = 0)';
 
   /// Statements creating the sync tables, indexes and triggers. Safe to run on
-  /// a fresh database (after the v13 tables exist) and as the v14 migration.
+  /// a fresh database (after the v13 tables exist) and on one that already has them.
   static List<String> createStatements() => [
         // ---- control row read by every trigger ----
         '''
@@ -201,21 +201,31 @@ class SyncSchema {
         ''',
       ];
 
-  /// v13 -> v14 data migration. Runs before [createStatements] so the
-  /// back-filled rows do not fire triggers into the outbox (sync is off for
-  /// every existing user anyway: `sync_control.enabled` starts at 0).
-  static List<String> migrateTo14Statements() => [
-        'ALTER TABLE conversations ADD COLUMN createdAt INTEGER DEFAULT 0;',
-        'ALTER TABLE conversations ADD COLUMN updatedAt INTEGER DEFAULT 0;',
-        'UPDATE conversations SET createdAt = COALESCE(lastMessageDate, 0) WHERE createdAt IS NULL OR createdAt = 0;',
-        'UPDATE conversations SET updatedAt = COALESCE(lastMessageDate, 0) WHERE updatedAt IS NULL OR updatedAt = 0;',
-        // Legacy rows written before v4 have no uuid; give them one so they can
-        // be addressed across devices.
-        "UPDATE messages SET uuid = lower(hex(randomblob(16))) WHERE uuid IS NULL OR uuid = '';",
+  /// Adds whatever part of the sync schema a v13/v14 database lacks.
+  ///
+  /// Rows are only back-filled when the matching part is new. A database that
+  /// already has the sync tables may have capture on, and touching its rows
+  /// would queue every chat for upload again. Without them the back-fill runs
+  /// before [createStatements], so there are no triggers to fire.
+  static List<String> migrationStatements({
+    required Set<String> conversationColumns,
+    required bool hasSyncTables,
+  }) => [
+        for (final column in const ['createdAt', 'updatedAt'])
+          if (!conversationColumns.contains(column)) ...[
+            'ALTER TABLE conversations ADD COLUMN $column INTEGER DEFAULT 0;',
+            if (!hasSyncTables)
+              'UPDATE conversations SET $column = COALESCE(lastMessageDate, 0);',
+          ],
+        if (!hasSyncTables)
+          // Legacy rows written before v4 have no uuid; give them one so they
+          // can be addressed across devices.
+          "UPDATE messages SET uuid = lower(hex(randomblob(16))) WHERE uuid IS NULL OR uuid = '';",
         ...createStatements(),
         // Seed ordering keys from the current local order: the earliest `ts`
         // of the chat plus the message position keeps the visible order.
-        '''
+        if (!hasSyncTables)
+          '''
         INSERT OR IGNORE INTO message_meta (uuid, conversationId, createdAt)
         SELECT m.uuid, m.conversationId,
                COALESCE((SELECT MIN(m2.ts) FROM messages m2
@@ -225,7 +235,7 @@ class SyncSchema {
         ''',
       ];
 
-  /// Columns added to `conversations` by v14, for the fresh-install schema.
+  /// Columns sync added to `conversations`, for the fresh-install schema.
   static const String conversationColumnsV14 =
       'createdAt INTEGER DEFAULT 0, updatedAt INTEGER DEFAULT 0';
 }

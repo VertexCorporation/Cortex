@@ -1,4 +1,6 @@
 {
+  "chatNotificationReply": "Antwoorden",
+  "replaceSystemDraft": "Huidig concept en bijlagen vervangen?",
   "cortexCalls": "Oproepen van Cortex",
   "cortexCallsHint": "In de app op dit apparaat maximaal één keer per week tussen 10 en 20 uur, buiten stille uren. Cortex kan naar je doelen vragen.",
   "callIncoming": "Inkomende spraakoproep",
@@ -184,6 +186,10 @@
   "pauseSpeech": "Pauze",
   "axonPlugins": "Plugins",
   "axonComingSoon": "Binnenkort.",
+  "chatImageEditFailed": "De afbeelding kon niet worden bewerkt.",
+  "chatMediaFailed": "De media konden niet worden gemaakt.",
+  "chatServiceBusy": "De dienst is druk. Probeer het straks opnieuw.",
+  "chatAttachmentsTooLarge": "De bijlagen zijn te groot. Kies kleinere bestanden.",
   "benefitMoreVoiceChat": "Meer spraakchats",
   "@@locale": "nl",
   "accessSettingsDescription": "Krijg toegang tot help, wissel codes in, deel Cortex, en bekijk ons beleid.",

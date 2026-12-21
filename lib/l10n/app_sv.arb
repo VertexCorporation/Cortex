@@ -1,4 +1,6 @@
 {
+  "chatNotificationReply": "Svara",
+  "replaceSystemDraft": "Ersätt aktuellt utkast och bilagor?",
   "cortexCalls": "Samtal från Cortex",
   "cortexCallsHint": "I appen på den här enheten högst en gång i veckan kl. 10–20 utanför tysta timmar. Cortex kan fråga om dina mål.",
   "callIncoming": "Inkommande röstsamtal",
@@ -184,6 +186,10 @@
   "pauseSpeech": "Paus",
   "axonPlugins": "Plugins",
   "axonComingSoon": "Kommer snart",
+  "chatImageEditFailed": "Det gick inte att redigera bilden.",
+  "chatMediaFailed": "Det gick inte att skapa medieinnehållet.",
+  "chatServiceBusy": "Tjänsten är upptagen. Försök igen om en stund.",
+  "chatAttachmentsTooLarge": "Bilagorna är för stora. Välj mindre filer.",
   "benefitMoreVoiceChat": "Mer röstchatt",
   "@@locale": "sv",
   "systemTimeInfo": "Aktuellt datum och tid: {formattedTime}.",

@@ -1,4 +1,6 @@
 {
+  "chatNotificationReply": "Odpovědět",
+  "replaceSystemDraft": "Nahradit aktuální koncept a přílohy?",
   "cortexCalls": "Hovory od Cortexu",
   "cortexCallsHint": "V aplikaci na tomto zařízení nejvýše jednou týdně mezi 10 a 20 h mimo dobu klidu. Může se zeptat na tvé cíle.",
   "callIncoming": "Příchozí hovor",
@@ -184,6 +186,10 @@
   "pauseSpeech": "Pauza",
   "axonPlugins": "Moduly",
   "axonComingSoon": "Už brzy.",
+  "chatImageEditFailed": "Obrázek se nepodařilo upravit.",
+  "chatMediaFailed": "Média se nepodařilo vytvořit.",
+  "chatServiceBusy": "Služba je vytížená. Zkuste to za chvíli.",
+  "chatAttachmentsTooLarge": "Přílohy jsou příliš velké. Vyberte menší soubory.",
   "benefitMoreVoiceChat": "Více hlasového chatu",
   "@@locale": "cs",
   "systemTimeInfo": "Aktuální datum a čas: {formattedTime}.",

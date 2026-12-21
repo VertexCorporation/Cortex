@@ -481,6 +481,10 @@ class ChatStorageService {
           'ts': m.sentAt ?? DateTime.now().millisecondsSinceEpoch,
           'toolSteps': m.toolSteps.isNotEmpty ? jsonEncode(m.toolSteps) : null,
           'isIncomplete': m.isIncomplete ? 1 : 0,
+          'isError': m.isError ? 1 : 0,
+          'errorCode': m.errorCode,
+          'inputMode': m.inputMode,
+          'retryPlugins': m.retryPlugins,
           'flowParticipant': m.flowParticipant,
         },
         where: 'conversationId = ? AND idx = ?',
@@ -534,6 +538,10 @@ class ChatStorageService {
           'ts': m.sentAt ?? DateTime.now().millisecondsSinceEpoch,
           'toolSteps': m.toolSteps.isNotEmpty ? jsonEncode(m.toolSteps) : null,
           'isIncomplete': m.isIncomplete ? 1 : 0,
+          'isError': m.isError ? 1 : 0,
+          'errorCode': m.errorCode,
+          'inputMode': m.inputMode,
+          'retryPlugins': m.retryPlugins,
           'flowParticipant': m.flowParticipant,
         });
       }
@@ -646,6 +654,10 @@ class ChatStorageService {
         'ts': m.sentAt ?? DateTime.now().millisecondsSinceEpoch,
         'toolSteps': m.toolSteps.isNotEmpty ? jsonEncode(m.toolSteps) : null,
         'isIncomplete': m.isIncomplete ? 1 : 0,
+        'isError': m.isError ? 1 : 0,
+        'errorCode': m.errorCode,
+        'inputMode': m.inputMode,
+          'retryPlugins': m.retryPlugins,
         'flowParticipant': m.flowParticipant,
       };
 

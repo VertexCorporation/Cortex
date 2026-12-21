@@ -1,4 +1,6 @@
 {
+  "chatNotificationReply": "Ответить",
+  "replaceSystemDraft": "Заменить текущий черновик и вложения?",
   "cortexCalls": "Звонки от Cortex",
   "cortexCallsHint": "В приложении на этом устройстве не чаще раза в неделю с 10 до 20 часов, кроме тихих часов. Cortex может спросить о ваших целях.",
   "callIncoming": "Входящий голосовой вызов",
@@ -184,6 +186,10 @@
   "pauseSpeech": "Пауза",
   "axonPlugins": "Плагины",
   "axonComingSoon": "Скоро будет",
+  "chatImageEditFailed": "Не удалось изменить изображение.",
+  "chatMediaFailed": "Не удалось создать медиафайл.",
+  "chatServiceBusy": "Сервис занят. Повторите попытку чуть позже.",
+  "chatAttachmentsTooLarge": "Вложения слишком большие. Выберите файлы поменьше.",
   "benefitMoreVoiceChat": "Больше голосового общения",
   "@@locale": "ru",
   "accessSettingsDescription": "Получите доступ к справке, активируйте коды, поделитесь Cortex и ознакомьтесь с нашими политиками.",

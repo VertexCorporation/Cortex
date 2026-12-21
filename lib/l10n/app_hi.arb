@@ -1,4 +1,6 @@
 {
+  "chatNotificationReply": "जवाब दें",
+  "replaceSystemDraft": "मौजूदा ड्राफ़्ट और अटैचमेंट बदलें?",
   "cortexCalls": "Cortex की कॉल",
   "cortexCallsHint": "इस डिवाइस पर ऐप में सुबह 10 से रात 8 के बीच हफ़्ते में अधिकतम एक बार। शांत समय में कॉल नहीं आएगी। Cortex आपके लक्ष्यों के बारे में पूछ सकता है।",
   "callIncoming": "वॉइस कॉल आ रही है",
@@ -184,6 +186,10 @@
   "pauseSpeech": "पौलुस",
   "axonPlugins": "प्लगइन",
   "axonComingSoon": "जल्द आ रहा है",
+  "chatImageEditFailed": "इमेज एडिट नहीं हो सकी।",
+  "chatMediaFailed": "मीडिया नहीं बन सका।",
+  "chatServiceBusy": "सेवा व्यस्त है। थोड़ी देर में फिर कोशिश करें।",
+  "chatAttachmentsTooLarge": "अटैचमेंट बहुत बड़े हैं। छोटी फ़ाइलें चुनें।",
   "benefitMoreVoiceChat": "ज़्यादा वॉइस चैट",
   "@@locale": "hi",
   "accessSettingsDescription": "सहायता तक पहुंचें, कोड रिडीम करें, Cortex साझा करें, और हमारी नीतियां देखें।",

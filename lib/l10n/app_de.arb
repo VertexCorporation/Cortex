@@ -1,4 +1,6 @@
 {
+  "chatNotificationReply": "Antworten",
+  "replaceSystemDraft": "Aktuellen Entwurf und Anhänge ersetzen?",
   "cortexCalls": "Anrufe von Cortex",
   "cortexCallsHint": "In der App auf diesem Gerät höchstens einmal pro Woche von 10 bis 20 Uhr. Ruhezeiten gelten. Cortex kann nach deinen Zielen fragen.",
   "callIncoming": "Eingehender Sprachanruf",
@@ -84,6 +86,10 @@
   "pauseSpeech": "Pause",
   "axonPlugins": "Plugins",
   "axonComingSoon": "Kommt bald",
+  "chatImageEditFailed": "Das Bild konnte nicht bearbeitet werden.",
+  "chatMediaFailed": "Medien konnten nicht erstellt werden.",
+  "chatServiceBusy": "Der Dienst ist ausgelastet. Versuche es gleich noch einmal.",
+  "chatAttachmentsTooLarge": "Anhänge sind zu groß. Wähle kleinere Dateien.",
   "prefGeneral": "Allgemein",
   "prefOther": "Weitere",
   "prefGuest": "Nicht angemeldet",

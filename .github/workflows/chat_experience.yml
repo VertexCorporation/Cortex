@@ -41,6 +41,9 @@ jobs:
       - name: Voice, Flow, offline setup and music regression tests
         run: >-
           flutter test test/offline_setup_test.dart test/offline_setup_sheet_test.dart
+          test/offline_prompt_and_tokens_test.dart
+          test/chat_retry_test.dart test/chat_failure_row_test.dart test/api_auth_test.dart
+          test/visual_attachment_evidence_test.dart test/chat_db_schema_v15_test.dart
           test/music_generation_test.dart test/generation_test.dart
           test/flow_mode_test.dart test/voice_test.dart
           test/voice_turn_test.dart test/voice_barge_in_test.dart
