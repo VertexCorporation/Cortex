@@ -491,8 +491,10 @@ class SendService {
           isUserSubscribed: sessionProvider.isUserSubscribed,
         );
         if (musicModel == null) {
-          throw ApiException(localizations.musicGenerationUnavailable,
-              code: 'MUSIC_MODEL_UNAVAILABLE');
+          throw ApiException(
+            localizations.musicGenerationUnavailable,
+            code: 'MUSIC_MODEL_UNAVAILABLE',
+          );
         }
         apiModelIdForSend = musicModel.id;
       }
@@ -510,7 +512,8 @@ class SendService {
 
       // Smart Selection Logic
       if (activeMode != ChatInputMode.musicGeneration &&
-          apiModelIdForSend != null && apiModelIdForSend != 'cortex/auto') {
+          apiModelIdForSend != null &&
+          apiModelIdForSend != 'cortex/auto') {
         final ModelEntity entity = _modelService.getPreciseModelData(
           apiModelIdForSend,
           langCode: langCode,
@@ -579,7 +582,8 @@ class SendService {
       // INTERCEPT MEDIA EDITING BOTS WITH MISSING MEDIA
       // =======================================================================
       if (activeMode != ChatInputMode.musicGeneration &&
-          apiModelIdForSend != null && apiModelIdForSend != 'cortex/auto') {
+          apiModelIdForSend != null &&
+          apiModelIdForSend != 'cortex/auto') {
         final ModelEntity entity = _modelService.getPreciseModelData(
           apiModelIdForSend,
           langCode: langCode,
@@ -612,8 +616,10 @@ class SendService {
       if (apiModelIdForSend != 'cortex/auto' &&
           _circuitBreaker.isFailed(apiModelIdForSend)) {
         if (activeMode == ChatInputMode.musicGeneration) {
-          throw ApiException(localizations.musicGenerationUnavailable,
-              code: 'MUSIC_MODEL_UNAVAILABLE');
+          throw ApiException(
+            localizations.musicGenerationUnavailable,
+            code: 'MUSIC_MODEL_UNAVAILABLE',
+          );
         }
         debugPrint(
           "SendService: Circuit breaker triggered for '$apiModelIdForSend'. Skipping to cortex/auto.",
@@ -719,19 +725,21 @@ class SendService {
                 )) {
               // A connected on-device chat shares only a bounded first
               // message for its title. Never wait for it to send the chat.
-              unawaited(_apiService
-                  .generateChatTitle(
-                    text.characters.take(2000).toString(),
-                    'You are a chat title generator. Use up to six words in the language of the user message.',
-                    'Return the plain title only. No markdown, quotes or explanation.',
-                    langCode: langCode,
-                  )
-                  .then((title) async {
-                    if (title != null) await applyTitle(title);
-                  })
-                  .catchError((Object error) {
-                    debugPrint('[TitleGen] Keeping the initial title.');
-                  }));
+              unawaited(
+                _apiService
+                    .generateChatTitle(
+                      text.characters.take(2000).toString(),
+                      'You are a chat title generator. Use up to six words in the language of the user message.',
+                      'Return the plain title only. No markdown, quotes or explanation.',
+                      langCode: langCode,
+                    )
+                    .then((title) async {
+                      if (title != null) await applyTitle(title);
+                    })
+                    .catchError((Object error) {
+                      debugPrint('[TitleGen] Keeping the initial title.');
+                    }),
+              );
             }
           }
         } else {
@@ -780,8 +788,12 @@ class SendService {
 
       _inputProvider.clearAttachments();
 
+      final ownerGeneration = _userMemoryProvider.generation;
+      final originChat = targetConvId;
       // 🚀 ASYNC AI MEMORY EXTRACTION
       if (isServerSide &&
+          _userMemoryProvider.ready &&
+          _userMemoryProvider.automatic &&
           text.isNotEmpty &&
           !isHidden &&
           _isMemoryWorthy(text) &&
@@ -800,7 +812,15 @@ class SendService {
                     continue;
                   }
                   if (!_userMemoryProvider.memoryList.contains(fact)) {
-                    await _userMemoryProvider.addMemory(fact);
+                    if (ownerGeneration != _userMemoryProvider.generation ||
+                        !_userMemoryProvider.automatic) {
+                      return;
+                    }
+                    await _userMemoryProvider.addMemory(
+                      fact,
+                      source: 'chat',
+                      chat: originChat,
+                    );
                     memoryAdded = true;
                   }
                 }
@@ -866,8 +886,10 @@ class SendService {
         debugPrint('[PromptFirewall] $firewallVerdict');
       }
       if (firewallVerdict.isBlocked) {
-        throw ApiException(localizations.errorPromptFlagged,
-            code: 'PROMPT_FIREWALL_BLOCKED');
+        throw ApiException(
+          localizations.errorPromptFlagged,
+          code: 'PROMPT_FIREWALL_BLOCKED',
+        );
       }
 
       if (!isServerSide) {
@@ -889,18 +911,29 @@ class SendService {
       } else {
         // Server Flow (with Tool Loop & featureReasoning)
         final String convId = targetConvId!;
-        final pluginTurn = pluginOwner == null || isRegenerate || isContinue ||
-                flowMode || isHidden || _inputProvider.isVoiceModeActive
+        final pluginTurn =
+            pluginOwner == null ||
+                isRegenerate ||
+                isContinue ||
+                flowMode ||
+                isHidden ||
+                _inputProvider.isVoiceModeActive
             ? null
-            : PluginTurn(PluginClient(pluginOwner), selectedPlugins,
-                () => context.mounted && !_isAppInBackground() &&
+            : PluginTurn(
+                PluginClient(pluginOwner),
+                selectedPlugins,
+                () =>
+                    context.mounted &&
+                    !_isAppInBackground() &&
                     _apiService.cancelEpoch == cancelEpoch &&
                     _isConversationActive(convId) &&
                     _conversationProvider.isWaitingForResponse &&
                     !_conversationProvider.wasResponseStopped &&
-                    !_inputProvider.isVoiceModeActive && !_voiceService.isFlowActive,
-                (plugin, tool, args, active) => confirmPluginAction(
-                    context, plugin, tool, args, active));
+                    !_inputProvider.isVoiceModeActive &&
+                    !_voiceService.isFlowActive,
+                (plugin, tool, args, active) =>
+                    confirmPluginAction(context, plugin, tool, args, active),
+              );
         final String preFallbackModelId = apiModelIdForSend;
         int attempt = 0;
         bool success = false;
@@ -931,17 +964,21 @@ class SendService {
           // look like the model was refusing to create the image. Keep the
           // provider error visible so the failed generation can be diagnosed.
           if (generationTarget != null) {
-            throw reason ?? ApiException(
-              localizations.requestFailed,
-              code: 'MEDIA_GENERATION_FAILED',
-            );
+            throw reason ??
+                ApiException(
+                  localizations.requestFailed,
+                  code: 'MEDIA_GENERATION_FAILED',
+                );
           }
 
           // An audio fallback may be TTS or sound effects. Preserve the
           // music contract and show the provider error rather than substitute.
           if (activeMode == ChatInputMode.musicGeneration) {
-            throw reason ?? ApiException(localizations.musicGenerationUnavailable,
-                code: 'MUSIC_MODEL_UNAVAILABLE');
+            throw reason ??
+                ApiException(
+                  localizations.musicGenerationUnavailable,
+                  code: 'MUSIC_MODEL_UNAVAILABLE',
+                );
           }
           debugPrint(
             "SendService: Server fallback triggered. Model '${apiModelIdForSend ?? 'unknown'}' failed${reason == null ? '' : ' ($reason)'}. Retrying with dynamic chat...",
@@ -1259,8 +1296,11 @@ class SendService {
         ).ignore();
       }
 
-      if (!isRegenerate && !isContinue && !isHidden &&
-          !flowParticipantTurn && currentAttachmentPaths.isEmpty &&
+      if (!isRegenerate &&
+          !isContinue &&
+          !isHidden &&
+          !flowParticipantTurn &&
+          currentAttachmentPaths.isEmpty &&
           context.mounted) {
         ExamReminderSuggestion.offer(context, text);
       }
@@ -1401,6 +1441,10 @@ class SendService {
     String? flowParticipant,
     bool hardenUserTurn = false,
   }) async {
+    final memorySession = _userMemoryProvider.generation;
+    final priorFacts = isContinue || flowMode || attachments.isNotEmpty
+        ? <String>[]
+        : await _userMemoryProvider.references(initialText, targetConvId);
     // [VoiceLoop] boundary evidence (debug-only): the chat request left the
     // client for the model.
     if (kDebugMode &&
@@ -1436,8 +1480,9 @@ class SendService {
 
     // FIREWALL: a jailbreak that slipped into an earlier turn (or a reply
     // that accepted one) must not keep steering the model.
-    final bool historyHardening =
-        PromptFirewall.historyNeedsHardening(contextMessages);
+    final bool historyHardening = PromptFirewall.historyNeedsHardening(
+      contextMessages,
+    );
     contextMessages = PromptFirewall.sanitizeHistory(contextMessages);
 
     // 2. Add Current User Message to Context (Manual Construction)
@@ -1615,7 +1660,6 @@ class SendService {
       }
     }
 
-
     // --- THE LOOP ---
     while (shouldContinue && loopCount < maxLoops) {
       shouldContinue = false; // Stop unless tools are called
@@ -1624,8 +1668,9 @@ class SendService {
       List<dynamic> turnToolCalls = [];
       var interrupted = false;
       var offeredPlugins = <Map<String, dynamic>>[];
-      if (pluginTurn != null && (!pluginTurn.api.current ||
-          _apiService.cancelEpoch != pluginCancelEpoch)) {
+      if (pluginTurn != null &&
+          (!pluginTurn.api.current ||
+              _apiService.cancelEpoch != pluginCancelEpoch)) {
         throw UserCancelledException();
       }
 
@@ -1951,6 +1996,9 @@ class SendService {
         // FIREWALL: custom instructions and memory are user-editable but
         // land in the backend's system prompt, so they must pass the
         // stricter system-slot bar; unsafe entries are not sent.
+        if (memorySession != _userMemoryProvider.generation) {
+          throw StateError('Session changed');
+        }
         final String? safeCustomInstruction =
             PromptFirewall.sanitizeCustomInstruction(
               _userMemoryProvider.customInstruction,
@@ -1958,20 +2006,24 @@ class SendService {
         if (safeCustomInstruction != _userMemoryProvider.customInstruction) {
           debugPrint('[PromptFirewall] custom instruction withheld.');
         }
-        final List<String> safeMemoryItems =
-            PromptFirewall.sanitizeMemoryItems(_userMemoryProvider.memoryList);
-        if (safeMemoryItems.length != _userMemoryProvider.memoryList.length) {
-          debugPrint('[PromptFirewall] '
-              '${_userMemoryProvider.memoryList.length - safeMemoryItems.length}'
-              ' memory item(s) withheld.');
-        }
-        final delegatedInstruction =
-            [safeCustomInstruction,
-              PromptFirewall.sanitizeCustomInstruction(Preferences.instance.instruction),
-              flowInstruction]
-                .whereType<String>()
-                .where((value) => value.trim().isNotEmpty)
-                .join('\n\n');
+        final List<String> safeMemoryItems = PromptFirewall.sanitizeMemoryItems(
+          [
+            ..._userMemoryProvider.memoryList,
+            if (_userMemoryProvider.past) ...priorFacts,
+          ],
+        );
+        final delegatedInstruction = [
+          safeCustomInstruction,
+          for (final (i, field) in _userMemoryProvider.profile.indexed)
+            if (field.isNotEmpty)
+              PromptFirewall.sanitizeCustomInstruction(
+                '${const ["Preferred name", "Occupation", "Interests", "Goals"][i]}: $field',
+              ),
+          PromptFirewall.sanitizeCustomInstruction(
+            Preferences.instance.instruction,
+          ),
+          flowInstruction,
+        ].whereType<String>().where((value) => value.trim().isNotEmpty).join('\n\n');
 
         if (pluginTurn != null && !isMediaModel && loopCount < maxLoops) {
           offeredPlugins = pluginTurn.definitions;
@@ -2091,12 +2143,16 @@ class SendService {
           if (name.startsWith('cortex_plugin_')) {
             // A partial SSE frame, unsolicited name or a guessed action from
             // the same batch as discovery must never reach the provider.
-            final offered = offeredPlugins.any((t) => t['function']['name'] == name);
-            result = !offered || interrupted || pluginTurn == null || callId.isEmpty
+            final offered = offeredPlugins.any(
+              (t) => t['function']['name'] == name,
+            );
+            result =
+                !offered || interrupted || pluginTurn == null || callId.isEmpty
                 ? PluginTurn.stopped
                 : await pluginTurn.call(name, argsStr);
-            if (pluginTurn != null && (!pluginTurn.api.current ||
-                _apiService.cancelEpoch != pluginCancelEpoch)) {
+            if (pluginTurn != null &&
+                (!pluginTurn.api.current ||
+                    _apiService.cancelEpoch != pluginCancelEpoch)) {
               throw UserCancelledException();
             }
           } else if (tool != null) {

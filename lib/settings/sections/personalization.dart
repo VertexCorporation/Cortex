@@ -4,6 +4,14 @@ import 'package:provider/provider.dart';
 
 import '../../chat/providers/memory.dart';
 import '../../glass.dart';
+import '../../main.dart' show mainScreenKey;
+import '../../axon/inbox/logic/manager.dart';
+import '../../library/backend/data/service.dart';
+import '../../chat/services/database.dart';
+
+import 'package:firebase_auth/firebase_auth.dart';
+
+import 'memory_tools.dart';
 import '../../l10n/app_localizations.dart';
 import '../../sheet.dart';
 import '../../theme.dart';
@@ -17,6 +25,15 @@ class PersonalizationSection extends StatelessWidget {
     final l = AppLocalizations.of(context)!;
     final memory = context.watch<UserMemoryProvider>();
     return SettingGroup([
+      SettingRow(
+        l.profile,
+        () => showPreferencePanel<void>(
+          context,
+          l.profile,
+          (_) => PersonalProfile(memory),
+        ),
+        icon: Icons.badge_outlined,
+      ),
       SettingRow(
         l.memoryTitle,
         () => showPreferencePanel<void>(
@@ -91,6 +108,21 @@ class _Memories extends StatelessWidget {
                 for (final entry in entries)
                   SettingRow(
                     entry,
+                    value: switch (memory.details(entry)) {
+                      final d? => [
+                        switch (d['source']) {
+                          'chat' => l.memoryChatSource,
+                          'import' => l.memoryImportSource,
+                          _ => l.memoryManual,
+                        },
+                        if (d['updated'] != null || d['created'] != null)
+                          (d['updated'] ?? d['created'])
+                              .toString()
+                              .split('T')
+                              .first,
+                      ].join(' · '),
+                      _ => null,
+                    },
                     () => showPreferencePanel<void>(
                       context,
                       l.prefEditMemory,
@@ -123,6 +155,8 @@ class _Memories extends StatelessWidget {
                   (_) => _TextEditor(memory),
                 ),
               ),
+            const SizedBox(height: 14),
+            MemoryTools(memory),
           ],
         );
       },
@@ -150,6 +184,36 @@ class _TextEditorState extends State<_TextEditor> {
   void dispose() {
     controller.dispose();
     super.dispose();
+  }
+
+  Future<void> openOrigin(String id) async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
+    final language = Localizations.localeOf(context).languageCode;
+    final service = context.read<ModelService>();
+    final label = AppLocalizations.of(context)!.requestFailed;
+    try {
+      final db = await DbHelper().db;
+      final rows = await db.query(
+        'conversations',
+        columns: ['id'],
+        where: 'id = ? AND ownerUid = ?',
+        whereArgs: [id, uid],
+        limit: 1,
+      );
+      if (rows.isEmpty) throw StateError('Unavailable');
+      final manager = await ConversationManager.fromId(
+        id,
+        langCode: language,
+        modelService: service,
+      );
+      if (manager == null) throw StateError('Unavailable');
+      if (!mounted || FirebaseAuth.instance.currentUser?.uid != uid) return;
+      Navigator.popUntil(context, (route) => route.isFirst);
+      await mainScreenKey.currentState?.openConversation(manager);
+    } catch (_) {
+      if (mounted) setState(() => error = label);
+    }
   }
 
   Future<void> submit({bool remove = false}) async {
@@ -217,6 +281,14 @@ class _TextEditorState extends State<_TextEditor> {
           style: TextStyle(color: AppColors.quinaryColor),
         ),
         const SizedBox(height: 12),
+        if (widget.original != null &&
+            widget.memory.details(widget.original!)?['chat'] is String)
+          TextButton.icon(
+            onPressed: () =>
+                openOrigin(widget.memory.details(widget.original!)!['chat']),
+            label: Text(l.memoryChatSource),
+            icon: const Icon(Icons.open_in_new),
+          ),
         TextField(
           controller: controller,
           minLines: 4,
