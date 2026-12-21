@@ -249,7 +249,7 @@ class AppBootstrap {
 
       if (isNetworkNoise) {
         debugPrint(
-            "Ignored Network/Image Error in FlutterError: $exceptionAsString");
+            "Ignored Network/Image Error in FlutterError");
         return;
       }
 

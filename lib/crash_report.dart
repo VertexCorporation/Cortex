@@ -13,49 +13,50 @@
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
 
-/// Non-fatal error report (mirrors `FirebaseCrashlytics.recordError`).
+// Exception messages, UI diagnostics and breadcrumbs can contain actual chats,
+// credentials or API responses. Retain the error class and stack only.
+String diagnosticType(Object error) => error.runtimeType.toString();
+
 Future<void> reportError(
   Object error,
   StackTrace? stack, {
   String? reason,
 }) async {
+  final type = diagnosticType(error);
   if (kIsWeb) {
-    debugPrint('[CrashReport] ${reason ?? 'error'}: $error');
+    debugPrint('[CrashReport] $type');
     return;
   }
   try {
-    await FirebaseCrashlytics.instance.recordError(error, stack, reason: reason);
-  } catch (e) {
-    debugPrint('[CrashReport] recordError failed: $e');
+    const safeReasons = {
+      'FalStatusListener',
+      'AnonymousDeviceEntitlement',
+      'AuthFlow_UnhandledFirebase',
+      'AuthFlow_SystemError',
+      'backgroundTask',
+      'FlutterError',
+    };
+    await FirebaseCrashlytics.instance.recordError(
+      type,
+      stack,
+      reason: safeReasons.contains(reason) ? reason : null,
+    );
+  } catch (_) {
+    debugPrint('[CrashReport] recordError failed');
   }
 }
 
-/// Crashlytics breadcrumb log (mirrors `FirebaseCrashlytics.log`).
 void reportLog(String message) {
-  if (kIsWeb) {
-    debugPrint('[CrashReport] log: $message');
-    return;
-  }
+  if (kIsWeb) return;
   try {
-    FirebaseCrashlytics.instance.log(message);
-  } catch (e) {
-    debugPrint('[CrashReport] log failed: $e');
+    final event = message.startsWith('ModelCatalogSync failed:')
+        ? 'ModelCatalogSync failed'
+        : 'Cortex diagnostic event';
+    FirebaseCrashlytics.instance.log(event).catchError((Object _) {});
+  } catch (_) {
+    debugPrint('[CrashReport] log failed');
   }
 }
 
-/// Flutter framework error report (mirrors
-/// `FirebaseCrashlytics.recordFlutterError`).
-Future<void> reportFlutterError(FlutterErrorDetails details) async {
-  if (kIsWeb) {
-    // Web has no Crashlytics backend; print the full details (including the
-    // stack) so web debugging has the same information Android gets.
-    debugPrint('[CrashReport] Flutter error: ${details.exceptionAsString()}');
-    debugPrint('${details.stack}');
-    return;
-  }
-  try {
-    await FirebaseCrashlytics.instance.recordFlutterError(details);
-  } catch (e) {
-    debugPrint('[CrashReport] recordFlutterError failed: $e');
-  }
-}
+Future<void> reportFlutterError(FlutterErrorDetails details) =>
+    reportError(details.exception, details.stack, reason: 'FlutterError');

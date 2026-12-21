@@ -52,3 +52,9 @@ Yerel arama cihazda yapılabilir. Bulut modellerine gönderilecek bağlam cihazd
 ## Hesap değişimi
 
 İlk açılışta oturum belirlenir. Hesap değişirken devam eden veritabanı açılışları eski bağlantıyı yeni kullanıcıya döndürmez. Tarayıcıda sahibi belirlenemeyen eski ortak geçmiş korunur ve otomatik olarak gösterilmez. Özel karakter içeren kimliklerin eski dosyaları için sahiplik kontrolüyle ayrı geçiş gerekir. Mobilde mevcut ilk hesap geçişini ve çıkış sonrasında çevrim dışı verileri iki hesapla sınayın. SQLite dosyalarına ayrıca uygulama düzeyinde şifreleme eklenmedi.
+
+## Birleştirme öncesi kontrol
+
+Yukarıdaki alan adı aracının JSON çıktısını UTF-8 olarak kaydedin. Eşleştirme belgeleri yayımlandığında Fulcrum kökünde salt okunur Firebase proje erişimiyle `node functions/scripts/security-check.cjs PROJE_ID DOSYA.json` çalıştırın. Denetim TOTP sağlayıcısını, Android oturum açma ilişkisini ve iOS webcredentials kaydını karşılaştırır. UNVERIFIED sonucu izin eksikliğini veya ayar uyuşmazlığını gösterebilir. Canlı kayıt, oturum iptali ve e-posta teslimi ayrıca test gerektirir.
+
+Mobil FCM belirteci ilk okumada güvenli depoya taşınır. Cihazda hesap değişimini ve çıkış sonrası bildirim almamayı deneyin. Güvenlik e-postası ile mobil bildirim bağımsız gönderilir. Genel Flutter hata köprüsü hata sınıfını ve çağrı yığınını korur, ham hata metnini atar. Doğrudan Crashlytics çağrıları ayrı incelenmelidir.

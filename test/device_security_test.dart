@@ -1,3 +1,6 @@
+import 'package:cortex/crash_report.dart';
+import 'package:cortex/security/notification_token.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cortex/chat/services/database.dart';
 import 'package:cortex/security/devices.dart';
 import 'package:cortex/security/lock.dart';
@@ -7,6 +10,31 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('diagnostics never serialize exception content', () {
+    expect(diagnosticType(StateError('private message')), 'StateError');
+    expect(diagnosticType('private credential'), 'String');
+  });
+
+  test(
+    'notification cache migrates once, rotates and clears on sign out',
+    () async {
+      FlutterSecureStorage.setMockInitialValues({});
+      SharedPreferences.setMockInitialValues({
+        'fcm_token': 'old',
+        'fcm_owner': 'a',
+      });
+      final prefs = await SharedPreferences.getInstance();
+      expect(await NotificationToken.read(prefs), 'old');
+      expect(prefs.containsKey('fcm_token'), isFalse);
+      await NotificationToken.save(prefs, 'changed', 'b');
+      expect(prefs.getString('fcm_owner'), 'b');
+      expect(prefs.containsKey('fcm_token'), isFalse);
+      expect(await NotificationToken.clear(prefs), 'changed');
+      expect(await NotificationToken.read(prefs), isNull);
+      expect(prefs.containsKey('fcm_owner'), isFalse);
+    },
+  );
 
   test('account databases isolate signed-out and custom user IDs', () {
     expect(DbHelper.fileNameFor('existing_123'), 'chat_existing_123.sqlite');
