@@ -351,8 +351,7 @@ class _EditorState extends State<_Editor> {
           : p == Pref.wifi
           ? l.prefDownloadHint
           : null;
-      return SwitchListTile.adaptive(
-        activeThumbColor: AppColors.action,
+      return SwitchListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 12),
         title: Text(
           label,

@@ -1,3 +1,4 @@
+import 'view/fields.dart';
 import 'package:cortex/glass.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
@@ -78,92 +79,104 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
           child: Center(
             child: ConstrainedBox(
               constraints: BoxConstraints(maxWidth: containerMaxWidth),
-              child: SingleChildScrollView(
-                padding: EdgeInsets.symmetric(
-                    horizontal: 30 * fontScale, vertical: 16 * fontScale),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    // 1. FORMS (Login / Register CrossFade)
-                    AnimatedCrossFade(
-                      duration: const Duration(milliseconds: 210),
-                      firstCurve: Curves.easeInOut,
-                      secondCurve: Curves.easeInOut,
-                      sizeCurve: Curves.easeInOut,
-                      alignment: Alignment.topCenter,
-                      crossFadeState: _controller.authMode == AuthMode.login
-                          ? CrossFadeState.showFirst
-                          : CrossFadeState.showSecond,
-                      firstChild: LoginForm(
-                        key: const ValueKey('login_form'),
-                        isLoading: _controller.isLoading,
-                        emailError: _controller.loginEmailError,
-                        passwordError: _controller.loginPasswordError,
-                        emailShakeController:
-                            _controller.loginEmailShakeController,
-                        passwordShakeController:
-                            _controller.loginPasswordShakeController,
-                        fontScale: fontScale,
-                        onSubmit: (email, password, rememberMe) => _controller
-                            .submitLogin(context, email, password, rememberMe),
-                        onForgotPassword: () =>
-                            _controller.launchResetPasswordURL(context),
-                        onInputChanged: _controller.clearErrorsOnInput,
-                      ),
-                      secondChild: RegisterForm(
-                        key: const ValueKey('register_form'),
-                        isLoading: _controller.isLoading,
-                        agreeToTerms: _controller.agreeToTerms,
-                        usernameError: _controller.registerUsernameError,
-                        emailError: _controller.registerEmailError,
-                        passwordError: _controller.registerPasswordError,
-                        usernameShakeController:
-                            _controller.registerUsernameShakeController,
-                        emailShakeController:
-                            _controller.registerEmailShakeController,
-                        passwordShakeController:
-                            _controller.registerPasswordShakeController,
-                        fontScale: fontScale,
-                        onSubmit: (username, email, password) => _controller
-                            .submitRegister(context, username, email, password),
-                        onInputChanged: _controller.clearErrorsOnInput,
-                      ),
+              child: AnimatedSlide(
+                offset: _controller.authMode == AuthMode.login
+                    ? Offset.zero : const Offset(0, -.025),
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero : const Duration(milliseconds: 300),
+                curve: Curves.easeOutCubic,
+                child: FixedAuthLayout(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(
+                        horizontal: 30 * fontScale, vertical: 16 * fontScale),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        // 1. FORMS (Login / Register CrossFade)
+                        AnimatedCrossFade(
+                          duration: MediaQuery.disableAnimationsOf(context)
+                              ? Duration.zero
+                              : const Duration(milliseconds: 210),
+                          firstCurve: Curves.easeInOut,
+                          secondCurve: Curves.easeInOut,
+                          sizeCurve: Curves.easeInOut,
+                          alignment: Alignment.topCenter,
+                          crossFadeState: _controller.authMode == AuthMode.login
+                              ? CrossFadeState.showFirst
+                              : CrossFadeState.showSecond,
+                          firstChild: LoginForm(
+                            key: const ValueKey('login_form'),
+                            isLoading: _controller.isLoading,
+                            emailError: _controller.loginEmailError,
+                            passwordError: _controller.loginPasswordError,
+                            emailShakeController:
+                                _controller.loginEmailShakeController,
+                            passwordShakeController:
+                                _controller.loginPasswordShakeController,
+                            onSubmit: (email, password, rememberMe) => _controller
+                                .submitLogin(context, email, password, rememberMe),
+                            onForgotPassword: () =>
+                                _controller.launchResetPasswordURL(context),
+                            onInputChanged: _controller.clearErrorsOnInput,
+                          ),
+                          secondChild: RegisterForm(
+                            key: const ValueKey('register_form'),
+                            isLoading: _controller.isLoading,
+                            agreeToTerms: _controller.agreeToTerms,
+                            usernameError: _controller.registerUsernameError,
+                            emailError: _controller.registerEmailError,
+                            passwordError: _controller.registerPasswordError,
+                            usernameShakeController:
+                                _controller.registerUsernameShakeController,
+                            emailShakeController:
+                                _controller.registerEmailShakeController,
+                            passwordShakeController:
+                                _controller.registerPasswordShakeController,
+                            onSubmit: (username, email, password) => _controller
+                                .submitRegister(context, username, email, password),
+                            onInputChanged: _controller.clearErrorsOnInput,
+                          ),
+                        ),
+
+                        SizedBox(height: 8 * fontScale),
+
+                        // 2. OR DIVIDER
+                        if (bottomInset == 0)
+                          _buildOrDivider(l10n, fontScale),
+
+                        SizedBox(height: 8 * fontScale),
+
+                        // 3. SOCIAL BUTTONS
+                        if (bottomInset == 0)
+                          _buildSocialButtons(l10n, screenHeight, fontScale),
+
+                        // 4. TERMS AND CONDITIONS (Register Only - Animated)
+                        AnimatedSize(
+                          duration: const Duration(milliseconds: 210),
+                          curve: Curves.easeInOut,
+                          alignment: Alignment.topCenter,
+                          child: _controller.authMode == AuthMode.register
+                              ? Column(
+                                  children: [
+                                    SizedBox(height: 12 * fontScale),
+                                    _buildTermsAndConditions(
+                                        l10n, fontScale, screenHeight),
+                                  ],
+                                )
+                              : const SizedBox.shrink(),
+                        ),
+
+                        SizedBox(height: 12 * fontScale),
+
+                        // 5. SWITCH ACCOUNT
+                        _buildSwitchAuthModeButton(l10n, fontScale),
+
+                        // 6. GUEST LOGIN
+                        if (bottomInset == 0)
+                          _buildGuestLoginButton(l10n, fontScale, screenHeight),
+                      ],
                     ),
-
-                    SizedBox(height: 8 * fontScale),
-
-                    // 2. OR DIVIDER
-                    _buildOrDivider(l10n, fontScale),
-
-                    SizedBox(height: 8 * fontScale),
-
-                    // 3. SOCIAL BUTTONS
-                    _buildSocialButtons(l10n, screenHeight, fontScale),
-
-                    // 4. TERMS AND CONDITIONS (Register Only - Animated)
-                    AnimatedSize(
-                      duration: const Duration(milliseconds: 210),
-                      curve: Curves.easeInOut,
-                      alignment: Alignment.topCenter,
-                      child: _controller.authMode == AuthMode.register
-                          ? Column(
-                              children: [
-                                SizedBox(height: 12 * fontScale),
-                                _buildTermsAndConditions(
-                                    l10n, fontScale, screenHeight),
-                              ],
-                            )
-                          : const SizedBox.shrink(),
-                    ),
-
-                    SizedBox(height: 12 * fontScale),
-
-                    // 5. SWITCH ACCOUNT
-                    _buildSwitchAuthModeButton(l10n, fontScale),
-
-                    // 6. GUEST LOGIN (Bottom - Always Visible)
-                    _buildGuestLoginButton(l10n, fontScale, screenHeight),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -177,8 +190,6 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
 
   Widget _buildGuestLoginButton(
       AppLocalizations l10n, double fontScale, double screenHeight) {
-    // No "isRegisterMode" check. It is now always visible.
-    // No "checkbox" requirement. It is frictionless.
 
     return Column(
       children: [
@@ -330,11 +341,13 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                         height: CortexDesign.icon,
                       ),
                       SizedBox(width: 12 * fontScale),
-                      Text(
-                        l10n.continueWithGoogle,
-                        style: TextStyle(
-                            fontSize: 16 * fontScale,
-                            fontWeight: FontWeight.w600),
+                      Flexible(
+                        child: Text(
+                          l10n.continueWithGoogle,
+                          style: TextStyle(
+                              fontSize: 16 * fontScale,
+                              fontWeight: FontWeight.w600),
+                        ),
                       ),
                     ],
                   ),
@@ -391,8 +404,9 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
   }
 
   Widget _buildSwitchAuthModeButton(AppLocalizations l10n, double fontScale) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+    return Wrap(
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         Text(
           _controller.authMode == AuthMode.login
@@ -403,15 +417,16 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
               color: Theme.of(context).textTheme.bodyLarge?.color),
         ),
         TextButton(
-          onPressed: () {
+          onPressed: _controller.isLoading ? null : () {
             CortexHaptics.lightImpact();
+            FocusScope.of(context).unfocus();
             _controller.switchAuthMode();
           },
           child: Text(
             _controller.authMode == AuthMode.login ? l10n.signUp : l10n.logIn,
             style: TextStyle(
                 fontSize: 16 * fontScale,
-                color: Colors.blue,
+                color: AppColors.action,
                 fontWeight: FontWeight.bold),
           ),
         ),

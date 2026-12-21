@@ -10,6 +10,28 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
+  String get cortexCalls => 'Llamadas de Cortex';
+
+  @override
+  String get cortexCallsHint =>
+      'En la app en este dispositivo, como máximo una vez por semana de 10 a 20 h. Respeta el horario de silencio. Puede preguntar por tus metas.';
+
+  @override
+  String get callIncoming => 'Llamada entrante';
+
+  @override
+  String get callDecline => 'Rechazar';
+
+  @override
+  String get callAnswer => 'Responder';
+
+  @override
+  String get callHello => '¡Hola! ¿Cómo estás hoy?';
+
+  @override
+  String get callGoals => '¡Hola! ¿Cómo vas con tus metas?';
+
+  @override
   String get socialAccountMissing =>
       'No se encontró ninguna cuenta de Vertex. Inscríbete para continuar.';
 
@@ -2798,7 +2820,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get exportMemory => 'Exportar recuerdos';
 
   @override
-  String get pasteMemory => 'Un dato por línea o archivo TXT, JSON';
+  String get pasteMemory => 'Elimina las líneas que no quieras guardar.';
 
   @override
   String get jobLabel => 'Profesión';
@@ -2898,4 +2920,63 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get pluginFilterScheduling => 'Planificación';
+
+  @override
+  String get lookTitle => 'Personalizar';
+
+  @override
+  String get lookReset => 'Restablecer';
+
+  @override
+  String get lookEyes => 'Ojos';
+
+  @override
+  String get lookFrames => 'Gafas';
+
+  @override
+  String get lookExtras => 'Accesorios';
+
+  @override
+  String get lookColor => 'Color';
+
+  @override
+  String get memoryCopied => 'Copiado';
+
+  @override
+  String get memoryPaste => 'Pegar';
+
+  @override
+  String get memorySendStep => '1. Envía esta instrucción a tu otra IA';
+
+  @override
+  String get memoryReplyStep => '2. Pega y revisa la respuesta';
+
+  @override
+  String memoryCharacters(int used, int budget) {
+    return '$used / $budget caracteres';
+  }
+
+  @override
+  String memoryExcluded(int count) {
+    return 'Líneas omitidas por repetición, longitud o seguridad · $count';
+  }
+
+  @override
+  String get memoryPasteLimit => 'Pega hasta 12.000 caracteres.';
+
+  @override
+  String get memoryBatchLimit => 'Importa hasta 200 datos a la vez.';
+
+  @override
+  String get restoreOldMemory => 'Restaurar recuerdos anteriores';
+
+  @override
+  String restoreOldWarning(String name) {
+    return 'Se desconoce a quién pertenecen los recuerdos e instrucciones de este dispositivo. Añádelos a $name solo si son tuyos. Después no podrás pasarlos a otra cuenta.';
+  }
+
+  @override
+  String memoryPrompt(int budget) {
+    return 'Resume mis objetivos, proyectos y preferencias de respuesta por orden de importancia. Usa solo lo que te he contado. Omite suposiciones, datos sensibles y secretos. Escribe en primera persona, sin títulos, un dato por línea y hasta $budget caracteres.';
+  }
 }

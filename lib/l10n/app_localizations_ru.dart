@@ -10,6 +10,28 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get cortexCalls => 'Звонки от Cortex';
+
+  @override
+  String get cortexCallsHint =>
+      'В приложении на этом устройстве не чаще раза в неделю с 10 до 20 часов, кроме тихих часов. Cortex может спросить о ваших целях.';
+
+  @override
+  String get callIncoming => 'Входящий голосовой вызов';
+
+  @override
+  String get callDecline => 'Отклонить';
+
+  @override
+  String get callAnswer => 'Ответить';
+
+  @override
+  String get callHello => 'Привет! Как сегодня дела?';
+
+  @override
+  String get callGoals => 'Привет! Как продвигается работа над вашими целями?';
+
+  @override
   String get socialAccountMissing =>
       'Аккаунт Vertex не найден. Подпишитесь, чтобы продолжить.';
 
@@ -2789,7 +2811,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get exportMemory => 'Экспорт памяти';
 
   @override
-  String get pasteMemory => 'Один факт на строку или файл TXT, JSON';
+  String get pasteMemory => 'Удали строки, которые не хочешь сохранять.';
 
   @override
   String get jobLabel => 'Профессия';
@@ -2889,4 +2911,63 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get pluginFilterScheduling => 'Планирование';
+
+  @override
+  String get lookTitle => 'Настроить';
+
+  @override
+  String get lookReset => 'Сбросить';
+
+  @override
+  String get lookEyes => 'Глаза';
+
+  @override
+  String get lookFrames => 'Очки';
+
+  @override
+  String get lookExtras => 'Аксессуары';
+
+  @override
+  String get lookColor => 'Цвет';
+
+  @override
+  String get memoryCopied => 'Скопировано';
+
+  @override
+  String get memoryPaste => 'Вставить';
+
+  @override
+  String get memorySendStep => '1. Отправь этот запрос другому ИИ';
+
+  @override
+  String get memoryReplyStep => '2. Вставь и проверь ответ';
+
+  @override
+  String memoryCharacters(int used, int budget) {
+    return '$used / $budget символов';
+  }
+
+  @override
+  String memoryExcluded(int count) {
+    return 'Пропущено повторяющихся, слишком длинных или небезопасных строк · $count';
+  }
+
+  @override
+  String get memoryPasteLimit => 'Вставь не более 12 000 символов.';
+
+  @override
+  String get memoryBatchLimit => 'За раз можно добавить до 200 фактов.';
+
+  @override
+  String get restoreOldMemory => 'Восстановить прежнюю память';
+
+  @override
+  String restoreOldWarning(String name) {
+    return 'Неизвестно, кому принадлежат прежние данные памяти и инструкции на устройстве. Добавь их в аккаунт $name, только если они твои. Позже перенести их в другой аккаунт нельзя.';
+  }
+
+  @override
+  String memoryPrompt(int budget) {
+    return 'Кратко опиши мои цели, проекты и предпочтения по ответам в порядке важности. Используй только мои слова. Исключи догадки, конфиденциальные сведения и секреты. Пиши от первого лица без заголовков, по одному факту на строку, не более $budget символов.';
+  }
 }

@@ -1,4 +1,5 @@
 import 'package:cortex/sheet.dart';
+
 import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -9,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../l10n/app_localizations.dart';
 import '../tasks/service.dart';
 import 'extrovert/service.dart';
+import 'call_policy.dart';
 
 bool inQuietHours(int now, int start, int end) => start < end
     ? now >= start && now < end
@@ -45,6 +47,7 @@ class NoticePanel extends StatefulWidget {
 
 class _NoticePanelState extends State<NoticePanel> {
   final uid = FirebaseAuth.instance.currentUser?.uid;
+  CallPolicy? calls;
   Map<String, dynamic>? values;
   bool busy = false, failed = false;
   @override
@@ -57,6 +60,7 @@ class _NoticePanelState extends State<NoticePanel> {
     try {
       final local = (await NoticePolicy.read(uid)).data;
       if (uid != null) {
+        calls = CallPolicy(await SharedPreferences.getInstance(), uid!);
         try {
           final doc = await FirebaseFirestore.instance
               .collection('users')
@@ -75,6 +79,21 @@ class _NoticePanelState extends State<NoticePanel> {
       if (mounted) setState(() => values = local);
     } catch (_) {
       if (mounted) setState(() => failed = true);
+    }
+  }
+
+  Future<void> configureCalls(bool enabled) async {
+    if (busy || FirebaseAuth.instance.currentUser?.uid != uid) return;
+    setState(() {
+      busy = true;
+      failed = false;
+    });
+    try {
+      failed = !await calls!.configure(enabled, DateTime.now());
+    } catch (_) {
+      failed = true;
+    } finally {
+      if (mounted) setState(() => busy = false);
     }
   }
 
@@ -175,6 +194,13 @@ class _NoticePanelState extends State<NoticePanel> {
                 title: Text(label),
                 value: v[key] ?? (key == 'push' || key == 'tasks'),
                 onChanged: (x) => change(key, x),
+              ),
+            if (calls != null)
+              SwitchListTile(
+                title: Text(l.cortexCalls),
+                subtitle: Text(l.cortexCallsHint),
+                value: calls!.enabled,
+                onChanged: configureCalls,
               ),
             if (v['email'] == true &&
                 FirebaseAuth.instance.currentUser?.emailVerified != true)

@@ -1,3 +1,5 @@
+import 'package:cortex/search_bar.dart';
+import 'package:cortex/fog.dart';
 import 'package:cortex/loading.dart';
 import 'package:cortex/screen.dart';
 import 'package:cortex/brand/icon.dart';
@@ -352,7 +354,9 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
     final labels = [l.spaceSuggested, l.spaceFavorites, l.categoryAll];
     return Scaffold(
       backgroundColor: AppColors.background,
+      extendBodyBehindAppBar: true,
       appBar: CortexAppBar(
+        scrollController: _scroll,
         leadingMode: CortexLeadingMode.axon,
 
         titleText: l.spaceTitle,
@@ -365,11 +369,12 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
         ),
       ),
       body: SafeArea(
+        top: false,
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 940),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(18, 10, 18, 10),
+              padding: const EdgeInsets.fromLTRB(18, 0, 18, 10),
               child: Column(
                 children: [
                   Expanded(
@@ -420,109 +425,93 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
                             ),
                           )
                         : LayoutBuilder(
-                            builder: (context, size) => RefreshIndicator(
-                              onRefresh: _reload,
-                              child: GridView.builder(
-                                controller: _scroll,
-                                keyboardDismissBehavior:
-                                    ScrollViewKeyboardDismissBehavior.onDrag,
-                                physics: const AlwaysScrollableScrollPhysics(),
-                                padding: const EdgeInsets.only(bottom: 16),
-                                gridDelegate:
-                                    SliverGridDelegateWithFixedCrossAxisCount(
-                                      crossAxisCount: size.maxWidth > 700
-                                          ? 4
-                                          : size.maxWidth > 490
-                                          ? 3
-                                          : 2,
-                                      crossAxisSpacing: 14,
-                                      mainAxisSpacing: 14,
-                                    ),
-                                itemCount: files.length,
-                                itemBuilder: (_, i) {
-                                  final file = files[i];
-                                  return _Tile(
-                                    file: file,
-                                    starred: _stars.contains(file.key),
-                                    open: () => _open(file),
-                                    options: () => _options(file),
-                                  );
-                                },
+                            builder: (context, size) => ScrollFog(
+                              scrollController: _scroll,
+                              topFogHeight: MediaQuery.sizeOf(context).height * .02,
+                              showBottom: false,
+                              child: RefreshIndicator(
+                                onRefresh: _reload,
+                                child: GridView.builder(
+                                  controller: _scroll,
+                                  keyboardDismissBehavior:
+                                      ScrollViewKeyboardDismissBehavior.onDrag,
+                                  physics: const AlwaysScrollableScrollPhysics(),
+                                  padding: EdgeInsets.only(
+                                    top: MediaQuery.paddingOf(context).top + 10,
+                                    bottom: 16,
+                                  ),
+                                  gridDelegate:
+                                      SliverGridDelegateWithFixedCrossAxisCount(
+                                        crossAxisCount: size.maxWidth > 700
+                                            ? 4
+                                            : size.maxWidth > 490
+                                            ? 3
+                                            : 2,
+                                        crossAxisSpacing: 14,
+                                        mainAxisSpacing: 14,
+                                      ),
+                                  itemCount: files.length,
+                                  itemBuilder: (_, i) {
+                                    final file = files[i];
+                                    return _Tile(
+                                      file: file,
+                                      starred: _stars.contains(file.key),
+                                      open: () => _open(file),
+                                      options: () => _options(file),
+                                    );
+                                  },
+                                ),
                               ),
                             ),
                           ),
                   ),
                   const SizedBox(height: 8),
-                  GlassSearchSurface(
-                    child: TextField(
-                      controller: _search,
-                      onChanged: (_) => _select(_tab),
-                      style: TextStyle(color: ink),
-                      decoration: InputDecoration(
-                        border: InputBorder.none,
-                        enabledBorder: InputBorder.none,
-                        focusedBorder: InputBorder.none,
-                        filled: false,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 16,
+                  CortexSearchBar(
+                    controller: _search,
+                    hintText: l.spaceSearch,
+                    onChanged: (_) => _select(_tab),
+                    trailing: PopupMenuButton<int>(
+                      tooltip: l.spaceMore,
+                      icon: VertexIcon(Icons.tune_rounded, color: ink),
+                      position: PopupMenuPosition.over,
+                      offset: const Offset(0, -12),
+                      color: CortexGlass.dialog,
+                      shape: CortexGlass.shape,
+                      onSelected: (i) {
+                        if (i == 5) {
+                          _reload();
+                          return;
+                        }
+                        if (i < 3) {
+                          _select(i);
+                          return;
+                        }
+                        _byName = i == 4;
+                        _select(_tab);
+                      },
+                      itemBuilder: (_) => [
+                        for (var i = 0; i < labels.length; i++)
+                          CheckedPopupMenuItem(
+                            value: i,
+                            checked: i == _tab,
+                            child: Text(labels[i]),
+                          ),
+                        const PopupMenuDivider(),
+                        CheckedPopupMenuItem(
+                          value: 3,
+                          checked: !_byName,
+                          child: Text(l.spaceRecent),
                         ),
-                        prefixIcon: _search.text.isEmpty
-                            ? VertexIcon(Icons.search, color: ink)
-                            : IconButton(
-                                icon: const VertexIcon(Icons.close),
-                                tooltip: MaterialLocalizations.of(context)
-                                    .deleteButtonTooltip,
-                                onPressed: () {
-                                  _search.clear();
-                                  _select(_tab);
-                                },
-                              ),
-                        suffixIcon: PopupMenuButton<int>(
-                          tooltip: l.spaceMore,
-                          icon: VertexIcon(Icons.tune_rounded, color: ink),
-                          position: PopupMenuPosition.over,
-                          offset: const Offset(0, -12),
-                          color: CortexGlass.dialog,
-                          shape: CortexGlass.shape,
-                          onSelected: (i) {
-                            if (i == 5) {
-                              _reload();
-                              return;
-                            }
-                            if (i < 3) {
-                              _select(i);
-                              return;
-                            }
-                            _byName = i == 4;
-                            _select(_tab);
-                          },
-                          itemBuilder: (_) => [
-                            for (var i = 0; i < labels.length; i++)
-                              CheckedPopupMenuItem(
-                                value: i,
-                                checked: i == _tab,
-                                child: Text(labels[i]),
-                              ),
-                            const PopupMenuDivider(),
-                            CheckedPopupMenuItem(
-                              value: 3,
-                              checked: !_byName,
-                              child: Text(l.spaceRecent),
-                            ),
-                            CheckedPopupMenuItem(
-                              value: 4,
-                              checked: _byName,
-                              child: Text(l.spaceName),
-                            ),
-                            PopupMenuItem(
-                              value: 5,
-                              child: Text(l.spaceRefresh),
-                            ),
-                          ],
+                        CheckedPopupMenuItem(
+                          value: 4,
+                          checked: _byName,
+                          child: Text(l.spaceName),
                         ),
-                        hintText: l.spaceSearch,
-                      ),
+                        PopupMenuItem(
+                          value: 5,
+                          child: Text(l.spaceRefresh),
+                        ),
+                      ],
                     ),
                   ),
                 ],

@@ -154,6 +154,7 @@ class LoginController extends ChangeNotifier {
   /// starts typing in a field again after a failed submission.
   void clearErrorsOnInput() {
     if (_loginEmailError != null ||
+        _loginPasswordError != null ||
         _registerUsernameError != null ||
         _registerEmailError != null ||
         _registerPasswordError != null) {
@@ -192,7 +193,6 @@ class LoginController extends ChangeNotifier {
 
     final result = await _backendService.loginWithEmail(
       context: context,
-      notificationService: _notificationService,
       email: email,
       password: password,
       rememberMe: rememberMe,
@@ -209,8 +209,6 @@ class LoginController extends ChangeNotifier {
       case LoginInvalidCredentials():
         onRejected?.call();
         _loginEmailError = l10n.invalidCredentials;
-        _loginPasswordError =
-            ' '; // Prevents default validator but shows field as invalid.
         loginEmailShakeController.forward(from: 0);
         loginPasswordShakeController.forward(from: 0);
         _setLoading(false);
@@ -223,10 +221,12 @@ class LoginController extends ChangeNotifier {
         _setLoading(false);
         break;
       case LoginNetworkError():
+        _loginPasswordError = l10n.noInternetConnection;
         onRejected?.call();
         _setLoading(false);
         break;
       case LoginUnknownError():
+        _loginPasswordError = l10n.authError;
         onRejected?.call();
         AnalyticsService().logLoginFailure('email', 'unknown_error');
         _setLoading(false);
@@ -250,7 +250,6 @@ class LoginController extends ChangeNotifier {
 
     final result = await _backendService.registerWithEmail(
       context: context,
-      notificationService: _notificationService,
       username: username,
       email: email,
       password: password,
@@ -289,10 +288,12 @@ class LoginController extends ChangeNotifier {
         _setLoading(false);
         break;
       case RegistrationNetworkError():
+        _registerPasswordError = l10n.noInternetConnection;
         onRejected?.call();
         _setLoading(false);
         break;
       case RegistrationUnknownError():
+        _registerPasswordError = l10n.authError;
         onRejected?.call();
         AnalyticsService().logRegisterFailure('email', 'unknown_error');
         _setLoading(false);
@@ -425,7 +426,6 @@ class LoginController extends ChangeNotifier {
 
     final result = await _backendService.linkAnonymousWithEmail(
       context: context,
-      notificationService: _notificationService,
       username: username,
       email: email,
       password: password,
@@ -476,7 +476,12 @@ class LoginController extends ChangeNotifier {
         _setLoading(false);
         break;
       case RegistrationNetworkError():
+        _registerPasswordError = l10n.noInternetConnection;
+        onRejected?.call();
+        _setLoading(false);
+        break;
       case RegistrationUnknownError():
+        _registerPasswordError = l10n.authError;
         onRejected?.call();
         _setLoading(false);
         break;

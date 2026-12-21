@@ -10,6 +10,28 @@ class AppLocalizationsNl extends AppLocalizations {
   AppLocalizationsNl([String locale = 'nl']) : super(locale);
 
   @override
+  String get cortexCalls => 'Oproepen van Cortex';
+
+  @override
+  String get cortexCallsHint =>
+      'In de app op dit apparaat maximaal één keer per week tussen 10 en 20 uur, buiten stille uren. Cortex kan naar je doelen vragen.';
+
+  @override
+  String get callIncoming => 'Inkomende spraakoproep';
+
+  @override
+  String get callDecline => 'Weigeren';
+
+  @override
+  String get callAnswer => 'Opnemen';
+
+  @override
+  String get callHello => 'Hoi! Hoe gaat het vandaag?';
+
+  @override
+  String get callGoals => 'Hoi! Hoe gaat het met je doelen?';
+
+  @override
   String get socialAccountMissing =>
       'Er is geen Vertex-account gevonden. Meld je aan om verder te gaan.';
 
@@ -2787,7 +2809,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get exportMemory => 'Herinneringen exporteren';
 
   @override
-  String get pasteMemory => 'Eén feit per regel of een TXT- of JSON-bestand';
+  String get pasteMemory => 'Verwijder regels die je niet wilt bewaren.';
 
   @override
   String get jobLabel => 'Beroep';
@@ -2887,4 +2909,63 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get pluginFilterScheduling => 'Planning';
+
+  @override
+  String get lookTitle => 'Aanpassen';
+
+  @override
+  String get lookReset => 'Herstellen';
+
+  @override
+  String get lookEyes => 'Ogen';
+
+  @override
+  String get lookFrames => 'Brillen';
+
+  @override
+  String get lookExtras => 'Extra’s';
+
+  @override
+  String get lookColor => 'Kleur';
+
+  @override
+  String get memoryCopied => 'Gekopieerd';
+
+  @override
+  String get memoryPaste => 'Plakken';
+
+  @override
+  String get memorySendStep => '1. Stuur deze opdracht naar je andere AI';
+
+  @override
+  String get memoryReplyStep => '2. Plak en controleer het antwoord';
+
+  @override
+  String memoryCharacters(int used, int budget) {
+    return '$used / $budget tekens';
+  }
+
+  @override
+  String memoryExcluded(int count) {
+    return 'Dubbele, te lange of onveilige regels overgeslagen · $count';
+  }
+
+  @override
+  String get memoryPasteLimit => 'Plak maximaal 12.000 tekens.';
+
+  @override
+  String get memoryBatchLimit => 'Importeer maximaal 200 feiten tegelijk.';
+
+  @override
+  String get restoreOldMemory => 'Eerder geheugen herstellen';
+
+  @override
+  String restoreOldWarning(String name) {
+    return 'De eigenaar van de oude herinneringen en instructies op dit apparaat is onbekend. Voeg ze alleen toe aan $name als ze van jou zijn. Later overzetten naar een ander account kan niet.';
+  }
+
+  @override
+  String memoryPrompt(int budget) {
+    return 'Vat mijn doelen, projecten en antwoordvoorkeuren samen in volgorde van belang. Gebruik alleen wat ik je heb verteld. Laat aannames, gevoelige gegevens en geheimen weg. Schrijf in de ik-vorm zonder kopjes, één feit per regel, maximaal $budget tekens.';
+  }
 }

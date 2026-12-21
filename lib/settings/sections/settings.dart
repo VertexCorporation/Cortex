@@ -415,6 +415,9 @@ class _PremiumButtonState extends State<_PremiumButton>
     return Material(
       color: Colors.transparent,
       child: InkWell(
+        splashFactory: InkRipple.splashFactory,
+        splashColor: AppColors.primaryColor.inverted.withValues(alpha: .24),
+        highlightColor: AppColors.primaryColor.inverted.withValues(alpha: .10),
         onTap: () {
           CortexHaptics.lightImpact();
           widget.onPressed();
@@ -422,8 +425,8 @@ class _PremiumButtonState extends State<_PremiumButton>
         borderRadius: BorderRadius.circular(widget.borderRadius),
         child: Stack(
           children: [
-            // 1. BASE CONTAINER
-            Container(
+            // Paint on the material so the ripple stays above the tint.
+            Ink(
               padding: EdgeInsets.symmetric(
                 horizontal: widget.horizontalPadding ?? screenWidth * 0.04,
                 vertical: screenWidth * 0.03,

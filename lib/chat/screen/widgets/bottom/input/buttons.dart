@@ -17,6 +17,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 
 import '../../voice_orb.dart';
+import '../../call_invitation.dart';
 import '../../voice.dart' show voiceAllowanceExhausted, openVoiceUpgrade;
 
 import 'package:cortex/server/subscription.dart';
@@ -460,140 +461,150 @@ class ActionButtonWidget extends StatelessWidget {
     double size,
     bool isEnabled,
   ) {
-    return GestureDetector(
-      onTap: !isEnabled
-          ? () {
-              CortexHaptics.heavyImpact();
-            }
-          : () async {
-              CortexHaptics.lightImpact();
+    Future<void> openVoice([String? greeting]) async {
+      CortexHaptics.lightImpact();
 
-              // Voice Mode takes the screen — kill the keyboard
-              // SYNCHRONOUSLY, before any async session work runs: the
-              // overlay must never start under an open keyboard. Pending
-              // focus chains are aborted by the voice-mode guards in
-              // screen.dart/view.dart/EditService (a state check, not a
-              // timing hack), so nothing re-opens it after this either.
-              context.read<InputProvider>().setVoiceModeActive(true);
-              FocusScope.of(context).unfocus();
-              SystemChannels.textInput.invokeMethod('TextInput.hide');
+      // Voice Mode takes the screen — kill the keyboard
+      // SYNCHRONOUSLY, before any async session work runs: the
+      // overlay must never start under an open keyboard. Pending
+      // focus chains are aborted by the voice-mode guards in
+      // screen.dart/view.dart/EditService (a state check, not a
+      // timing hack), so nothing re-opens it after this either.
+      context.read<InputProvider>().setVoiceModeActive(true);
+      FocusScope.of(context).unfocus();
+      SystemChannels.textInput.invokeMethod('TextInput.hide');
 
-              // Prewarm the orb's fragment shader NOW, before the first
-              // visible transition: the program compiles once per process,
-              // off the entry animation's critical path.
-              unawaited(VoiceOrbController.prewarm());
+      // Prewarm the orb's fragment shader NOW, before the first
+      // visible transition: the program compiles once per process,
+      // off the entry animation's critical path.
+      unawaited(VoiceOrbController.prewarm());
 
-              final voiceService = context.read<VoiceService>();
+      final voiceService = context.read<VoiceService>();
 
-              // [FIX] Ensure we always start in Standard Voice Mode, not Flow Mode
-              voiceService.setFlowMode(false);
+      // [FIX] Ensure we always start in Standard Voice Mode, not Flow Mode
+      voiceService.setFlowMode(false);
 
-              final session = context.read<ChatSessionProvider>();
-              final inputProvider = context.read<InputProvider>();
-              inputProvider.setVoiceModeActive(true);
-              if (voiceAllowanceExhausted(
-                voiceService,
-                context.read<UserProvider?>(),
-              )) {
-                return;
-              }
-              VoiceInteractionSounds.enteringVoice();
-              final sendService = context.read<SendService>();
-              final localizations = AppLocalizations.of(context)!;
-              final localeCode = session.getLocale().languageCode;
-              // Voice is an input mode inside the current chat. Do not reset
-              // the conversation here: SendService owns the normal lazy chat
-              // creation path when the first spoken turn is committed.
-              final conversationProvider = context.read<ConversationProvider>();
+      final session = context.read<ChatSessionProvider>();
+      final inputProvider = context.read<InputProvider>();
+      inputProvider.setVoiceModeActive(true);
+      if (voiceAllowanceExhausted(
+        voiceService,
+        context.read<UserProvider?>(),
+      )) {
+        return;
+      }
+      VoiceInteractionSounds.enteringVoice();
+      final sendService = context.read<SendService>();
+      final localizations = AppLocalizations.of(context)!;
+      final localeCode = session.getLocale().languageCode;
+      // Voice is an input mode inside the current chat. Do not reset
+      // the conversation here: SendService owns the normal lazy chat
+      // creation path when the first spoken turn is committed.
+      final conversationProvider = context.read<ConversationProvider>();
 
-              // [INTERRUPTION] Stop any active text generation
-              if (conversationProvider.isWaitingForResponse) {
-                conversationProvider.stopGenerating();
-              }
+      // [INTERRUPTION] Stop any active text generation
+      if (conversationProvider.isWaitingForResponse) {
+        conversationProvider.stopGenerating();
+      }
 
-              // Only tear down an existing session. Avoid paying the full
-              // recorder/player cleanup cost on the common first entry.
-              if (voiceService.isSessionActive ||
-                  voiceService.state != VoiceState.idle) {
-                await voiceService.stopSession(resetState: true);
-              }
+      // Only tear down an existing session. Avoid paying the full
+      // recorder/player cleanup cost on the common first entry.
+      if (voiceService.isSessionActive ||
+          voiceService.state != VoiceState.idle) {
+        await voiceService.stopSession(resetState: true);
+      }
 
-              if (!context.mounted) return;
+      if (!context.mounted) return;
 
-              // X may have been pressed while audio teardown was pending.
-              if (!inputProvider.isVoiceModeActive) return;
+      // X may have been pressed while audio teardown was pending.
+      if (!inputProvider.isVoiceModeActive) return;
 
-              voiceService.configureFlow(
-                modelIds: List.filled(
-                  FlowParticipant.values.length,
-                  session.modelId ?? 'cortex/auto',
-                ),
-                voiceIds: context.read<VoiceCatalogProvider?>()?.flowVoiceIds,
-                onFlowTurn: (participant, modelId) async {
-                  if (!context.mounted) return;
-                  final sent = await sendService.sendMessage(
-                    context: context,
-                    localizations: localizations,
-                    messageText: '',
-                    overrideModelId: modelId,
-                    flowMode: true,
-                    flowParticipant: participant.key,
-                    flowParticipantTurn: true,
-                  );
-                  if (!sent) {
-                    throw StateError('Flow participant generation failed');
-                  }
-                },
-                onAssistantInterrupted: () {
-                  // Barge-in must cancel the active model request as well as
-                  // TTS; otherwise the old SendService lane can hold the
-                  // conversation guard when the new user turn commits.
-                  unawaited(context.read<StopService>().stopResponse());
-                },
-              );
-
-              // Start Voice Session
-              await voiceService.startSession(
-                context: context,
-                locale: localeCode,
-                onFinalSentence: (String text) {
-                  if (!context.mounted) return;
-                  if (text.trim().isNotEmpty) {
-                    sendService.sendMessage(
-                      context: context,
-                      localizations: localizations,
-                      messageText: text,
-                      overrideModelId: voiceService.isFlowActive
-                          ? voiceService.flowModelIds[voiceService
-                                .currentFlowParticipant
-                                .index]
-                          : 'cortex/auto',
-                      flowMode: voiceService.isFlowActive,
-                      flowParticipant: voiceService.isFlowActive
-                          ? voiceService.currentFlowParticipant.key
-                          : null,
-                    );
-                  }
-                },
-              );
-            },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          color: AppColors.primaryColor.inverted,
-          border: Border.all(color: AppColors.primaryColor.inverted),
-          shape: BoxShape.circle,
+      voiceService.configureFlow(
+        modelIds: List.filled(
+          FlowParticipant.values.length,
+          session.modelId ?? 'cortex/auto',
         ),
-        child: Center(
-          child: SvgPicture.asset(
-            'assets/icons/voice.svg',
-            width: CortexDesign.icon,
-            height: CortexDesign.icon,
-            colorFilter: ColorFilter.mode(
-              AppColors.primaryColor.withValues(alpha: isEnabled ? 1.0 : 0.3),
-              BlendMode.srcIn,
+        voiceIds: context.read<VoiceCatalogProvider?>()?.flowVoiceIds,
+        onFlowTurn: (participant, modelId) async {
+          if (!context.mounted) return;
+          final sent = await sendService.sendMessage(
+            context: context,
+            localizations: localizations,
+            messageText: '',
+            overrideModelId: modelId,
+            flowMode: true,
+            flowParticipant: participant.key,
+            flowParticipantTurn: true,
+          );
+          if (!sent) {
+            throw StateError('Flow participant generation failed');
+          }
+        },
+        onAssistantInterrupted: () {
+          // Barge-in must cancel the active model request as well as
+          // TTS; otherwise the old SendService lane can hold the
+          // conversation guard when the new user turn commits.
+          unawaited(context.read<StopService>().stopResponse());
+        },
+      );
+
+      // Start Voice Session
+      await voiceService.startSession(
+        context: context,
+        locale: localeCode,
+        greeting: greeting,
+        onFinalSentence: (String text) {
+          if (!context.mounted) return;
+          if (text.trim().isNotEmpty) {
+            sendService.sendMessage(
+              context: context,
+              localizations: localizations,
+              messageText: text,
+              overrideModelId: voiceService.isFlowActive
+                  ? voiceService.flowModelIds[voiceService
+                        .currentFlowParticipant
+                        .index]
+                  : 'cortex/auto',
+              flowMode: voiceService.isFlowActive,
+              flowParticipant: voiceService.isFlowActive
+                  ? voiceService.currentFlowParticipant.key
+                  : null,
+            );
+          }
+        },
+      );
+    }
+
+    return CallInvitation(
+      available:
+          isEnabled &&
+          controller.text.isEmpty &&
+          context.watch<InternetProvider>().isConnected,
+      answer: openVoice,
+      child: GestureDetector(
+        onTap: !isEnabled
+            ? () {
+                CortexHaptics.heavyImpact();
+              }
+            : () => openVoice(),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            color: AppColors.primaryColor.inverted,
+            border: Border.all(color: AppColors.primaryColor.inverted),
+            shape: BoxShape.circle,
+          ),
+          child: Center(
+            child: SvgPicture.asset(
+              'assets/icons/voice.svg',
+              width: CortexDesign.icon,
+              height: CortexDesign.icon,
+              colorFilter: ColorFilter.mode(
+                AppColors.primaryColor.withValues(alpha: isEnabled ? 1.0 : 0.3),
+                BlendMode.srcIn,
+              ),
             ),
           ),
         ),

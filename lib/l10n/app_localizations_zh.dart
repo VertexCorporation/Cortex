@@ -10,6 +10,28 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get cortexCalls => 'Cortex 来电';
+
+  @override
+  String get cortexCallsHint =>
+      '仅在此设备的应用内，每周最多一次，时间为 10:00 至 20:00，避开静音时段。Cortex 可能会询问你的目标。';
+
+  @override
+  String get callIncoming => '语音来电';
+
+  @override
+  String get callDecline => '拒绝';
+
+  @override
+  String get callAnswer => '接听';
+
+  @override
+  String get callHello => '你好！今天过得怎么样？';
+
+  @override
+  String get callGoals => '你好！你的目标进展如何？';
+
+  @override
   String get socialAccountMissing => '找不到 Vertex 账户 。 签字继续。';
 
   @override
@@ -2636,7 +2658,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get exportMemory => '导出记忆';
 
   @override
-  String get pasteMemory => '每行粘贴一条信息，或选择 TXT、JSON 文件';
+  String get pasteMemory => '删除不想保存的内容。';
 
   @override
   String get jobLabel => '职业';
@@ -2736,4 +2758,63 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pluginFilterScheduling => '日程安排';
+
+  @override
+  String get lookTitle => '个性化设置';
+
+  @override
+  String get lookReset => '重置';
+
+  @override
+  String get lookEyes => '眼睛';
+
+  @override
+  String get lookFrames => '眼镜';
+
+  @override
+  String get lookExtras => '配饰';
+
+  @override
+  String get lookColor => '颜色';
+
+  @override
+  String get memoryCopied => '已复制';
+
+  @override
+  String get memoryPaste => '粘贴';
+
+  @override
+  String get memorySendStep => '1. 将这段提示词发送给其他 AI';
+
+  @override
+  String get memoryReplyStep => '2. 粘贴并检查回复';
+
+  @override
+  String memoryCharacters(int used, int budget) {
+    return '$used / $budget 个字符';
+  }
+
+  @override
+  String memoryExcluded(int count) {
+    return '因重复、过长或安全问题跳过的行数：$count';
+  }
+
+  @override
+  String get memoryPasteLimit => '最多可粘贴 12,000 个字符。';
+
+  @override
+  String get memoryBatchLimit => '每次最多导入 200 条信息。';
+
+  @override
+  String get restoreOldMemory => '恢复旧记忆';
+
+  @override
+  String restoreOldWarning(String name) {
+    return '无法确认此设备上旧记忆和指令的所有者。仅在确认属于你时才将其添加到账号 $name。之后无法转移到其他账号。';
+  }
+
+  @override
+  String memoryPrompt(int budget) {
+    return '请按重要程度概括我的目标、项目和回复偏好。仅使用我亲口告诉你的事实，排除猜测、敏感信息和秘密。用第一人称写作，不要标题，每行一条，总计不超过 $budget 个字符。';
+  }
 }

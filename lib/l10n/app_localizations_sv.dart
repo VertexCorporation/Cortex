@@ -10,6 +10,28 @@ class AppLocalizationsSv extends AppLocalizations {
   AppLocalizationsSv([String locale = 'sv']) : super(locale);
 
   @override
+  String get cortexCalls => 'Samtal från Cortex';
+
+  @override
+  String get cortexCallsHint =>
+      'I appen på den här enheten högst en gång i veckan kl. 10–20 utanför tysta timmar. Cortex kan fråga om dina mål.';
+
+  @override
+  String get callIncoming => 'Inkommande röstsamtal';
+
+  @override
+  String get callDecline => 'Avvisa';
+
+  @override
+  String get callAnswer => 'Svara';
+
+  @override
+  String get callHello => 'Hej! Hur mår du i dag?';
+
+  @override
+  String get callGoals => 'Hej! Hur går det med dina mål?';
+
+  @override
   String get socialAccountMissing =>
       'Inget Vertex konto hittades. Registrera dig för att fortsätta.';
 
@@ -2772,7 +2794,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get exportMemory => 'Exportera minnen';
 
   @override
-  String get pasteMemory => 'En uppgift per rad eller TXT- eller JSON-fil';
+  String get pasteMemory => 'Ta bort rader du inte vill spara.';
 
   @override
   String get jobLabel => 'Yrke';
@@ -2872,4 +2894,64 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get pluginFilterScheduling => 'Schemaläggning';
+
+  @override
+  String get lookTitle => 'Anpassa';
+
+  @override
+  String get lookReset => 'Återställ';
+
+  @override
+  String get lookEyes => 'Ögon';
+
+  @override
+  String get lookFrames => 'Glasögon';
+
+  @override
+  String get lookExtras => 'Tillbehör';
+
+  @override
+  String get lookColor => 'Färg';
+
+  @override
+  String get memoryCopied => 'Kopierat';
+
+  @override
+  String get memoryPaste => 'Klistra in';
+
+  @override
+  String get memorySendStep =>
+      '1. Skicka den här instruktionen till din andra AI';
+
+  @override
+  String get memoryReplyStep => '2. Klistra in och granska svaret';
+
+  @override
+  String memoryCharacters(int used, int budget) {
+    return '$used / $budget tecken';
+  }
+
+  @override
+  String memoryExcluded(int count) {
+    return 'Överhoppade dubbletter, för långa eller osäkra rader · $count';
+  }
+
+  @override
+  String get memoryPasteLimit => 'Klistra in högst 12 000 tecken.';
+
+  @override
+  String get memoryBatchLimit => 'Importera högst 200 uppgifter åt gången.';
+
+  @override
+  String get restoreOldMemory => 'Återställ tidigare minnen';
+
+  @override
+  String restoreOldWarning(String name) {
+    return 'Det är oklart vem som äger gamla minnen och instruktioner på enheten. Lägg bara till dem i $name om de är dina. De kan inte flyttas till ett annat konto senare.';
+  }
+
+  @override
+  String memoryPrompt(int budget) {
+    return 'Sammanfatta mina mål, projekt och svarspreferenser i prioritetsordning. Använd bara det jag har berättat. Utelämna gissningar, känsliga uppgifter och hemligheter. Skriv i jagform utan rubriker, en uppgift per rad, högst $budget tecken.';
+  }
 }

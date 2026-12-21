@@ -71,10 +71,8 @@ class _EditorState extends State<_Editor> {
 
   @override
   Widget build(BuildContext context) {
-    final tr = Localizations.localeOf(context).languageCode == 'tr';
-    final tabs = tr
-        ? ['Gözler', 'Gözlük', 'Aksesuar', 'Renk']
-        : ['Eyes', 'Glasses', 'Extras', 'Color'];
+    final l = AppLocalizations.of(context)!;
+    final tabs = [l.lookEyes, l.lookFrames, l.lookExtras, l.lookColor];
     final ink = CortexGlass.ink;
     final accent = AppColors.action;
     return PopScope(
@@ -82,13 +80,49 @@ class _EditorState extends State<_Editor> {
       child: DefaultTabController(
         length: keys.length,
         child: FractionallySizedBox(
-          heightFactor: .86,
+          heightFactor: .89,
           child: SafeArea(
             top: false,
             child: Column(
               children: [
                 const PanelGrip(),
                 SheetBusy(saving),
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 20, end: 10),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l.lookTitle,
+                          style: TextStyle(
+                            fontSize: 21,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -.55,
+                            color: ink,
+                          ),
+                        ),
+                      ),
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          foregroundColor: accent,
+                          textStyle: const TextStyle(
+                            fontFamily: "Inter",
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        onPressed: saving
+                            ? null
+                            : () => setState(() {
+                                for (final key in keys) {
+                                  draft[key] = key.initial;
+                                }
+                              }),
+                        child: Text(l.lookReset),
+                      ),
+                    ],
+                  ),
+                ),
                 Expanded(
                   flex: 3,
                   child: Center(
@@ -123,10 +157,10 @@ class _EditorState extends State<_Editor> {
                       for (final p in keys)
                         GridView.builder(
                           key: PageStorageKey(p),
-                          padding: const EdgeInsets.fromLTRB(24, 12, 24, 12),
+                          padding: const EdgeInsets.fromLTRB(27, 10, 27, 10),
                           gridDelegate:
-                              const SliverGridDelegateWithMaxCrossAxisExtent(
-                                maxCrossAxisExtent: 132,
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 3,
                                 mainAxisSpacing: 10,
                                 crossAxisSpacing: 10,
                               ),

@@ -10,6 +10,28 @@ class AppLocalizationsPt extends AppLocalizations {
   AppLocalizationsPt([String locale = 'pt']) : super(locale);
 
   @override
+  String get cortexCalls => 'Chamadas do Cortex';
+
+  @override
+  String get cortexCallsHint =>
+      'No app neste dispositivo, no máximo uma vez por semana entre 10h e 20h, fora do horário de silêncio. O Cortex pode perguntar sobre suas metas.';
+
+  @override
+  String get callIncoming => 'Chamada de voz recebida';
+
+  @override
+  String get callDecline => 'Recusar';
+
+  @override
+  String get callAnswer => 'Atender';
+
+  @override
+  String get callHello => 'Oi! Como você está hoje?';
+
+  @override
+  String get callGoals => 'Oi! Como vão as suas metas?';
+
+  @override
   String get socialAccountMissing =>
       'Nenhuma conta do Vertex foi encontrada. Inscreva-se para continuar.';
 
@@ -2788,7 +2810,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get exportMemory => 'Exportar memórias';
 
   @override
-  String get pasteMemory => 'Um dado por linha ou arquivo TXT, JSON';
+  String get pasteMemory => 'Remova as linhas que não quer guardar.';
 
   @override
   String get jobLabel => 'Profissão';
@@ -2888,4 +2910,63 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get pluginFilterScheduling => 'Agendamento';
+
+  @override
+  String get lookTitle => 'Personalizar';
+
+  @override
+  String get lookReset => 'Redefinir';
+
+  @override
+  String get lookEyes => 'Olhos';
+
+  @override
+  String get lookFrames => 'Óculos';
+
+  @override
+  String get lookExtras => 'Acessórios';
+
+  @override
+  String get lookColor => 'Cor';
+
+  @override
+  String get memoryCopied => 'Copiado';
+
+  @override
+  String get memoryPaste => 'Colar';
+
+  @override
+  String get memorySendStep => '1. Envie este pedido à outra IA';
+
+  @override
+  String get memoryReplyStep => '2. Cole e revise a resposta';
+
+  @override
+  String memoryCharacters(int used, int budget) {
+    return '$used / $budget caracteres';
+  }
+
+  @override
+  String memoryExcluded(int count) {
+    return 'Linhas ignoradas por repetição, tamanho ou segurança · $count';
+  }
+
+  @override
+  String get memoryPasteLimit => 'Cole até 12.000 caracteres.';
+
+  @override
+  String get memoryBatchLimit => 'Importe até 200 informações por vez.';
+
+  @override
+  String get restoreOldMemory => 'Restaurar memórias anteriores';
+
+  @override
+  String restoreOldWarning(String name) {
+    return 'Não se sabe a quem pertencem as memórias e instruções deste dispositivo. Adicione-as a $name apenas se forem suas. Depois não será possível transferi-las para outra conta.';
+  }
+
+  @override
+  String memoryPrompt(int budget) {
+    return 'Resuma meus objetivos, projetos e preferências de resposta por ordem de importância. Use apenas o que eu disse. Omita suposições, dados sensíveis e segredos. Escreva na primeira pessoa, sem títulos, um fato por linha, com até $budget caracteres.';
+  }
 }

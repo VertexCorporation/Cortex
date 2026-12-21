@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../settings/preferences.dart';
+import '../theme.dart';
 import 'geometry.dart';
 import 'mascot.dart';
 
@@ -43,7 +44,7 @@ class LookPreview extends StatelessWidget {
     final art = CustomPaint(
       key: ValueKey(look),
       size: Size.square(size),
-      painter: _Face(look, ink, smile),
+      painter: _Face(look, ink, smile, AppColors.action),
     );
     if (!animate ||
         MediaQuery.disableAnimationsOf(context) ||
@@ -59,7 +60,8 @@ class LookPreview extends StatelessWidget {
 }
 
 class _Face extends CustomPainter {
-  _Face(this.look, this.ink, this.smile);
+  _Face(this.look, this.ink, this.smile, this.accent);
+  final Color accent;
   final CortexLook look;
   final Color ink;
   final bool smile;
@@ -73,9 +75,6 @@ class _Face extends CustomPainter {
     0xff42c9ad,
     0xff49c8ee,
     0xff628fff,
-    0xffa58afa,
-    0xffed8acb,
-    0xffbc927c,
   ];
   @override
   void paint(Canvas c, Size size) {
@@ -187,7 +186,30 @@ class _Face extends CustomPainter {
         c.scale(side.toDouble(), 1);
         final f = look.frames;
         final lens = Path();
-        if (f == 4) {
+        if (f == 6) {
+          lens
+            ..moveTo(3, -5)
+            ..lineTo(14, -12)
+            ..lineTo(26, -5)
+            ..lineTo(26, 6)
+            ..lineTo(14, 12)
+            ..lineTo(3, 6)
+            ..close();
+        } else if (f == 7) {
+          lens
+            ..moveTo(14.5, 12)
+            ..cubicTo(-9, -3, 6, -18, 14.5, -8)
+            ..cubicTo(23, -18, 38, -3, 14.5, 12)
+            ..close();
+        } else if (f == 8) {
+          lens
+            ..moveTo(3, -7)
+            ..quadraticBezierTo(3, -12, 14, -12)
+            ..quadraticBezierTo(27, -12, 27, -6)
+            ..cubicTo(26, 14, 7, 21, 3, -1)
+            ..close();
+          c.drawLine(const Offset(0, -11), const Offset(10, -11), pen);
+        } else if (f == 4) {
           lens.moveTo(3, -8);
           lens.lineTo(30, -12);
           lens.quadraticBezierTo(26, 13, 14, 11);
@@ -228,101 +250,134 @@ class _Face extends CustomPainter {
       }
     }
     if (look.hat == 0) return;
-    final fabric = Paint()
-      ..color = const [
-        Colors.transparent,
-        Color(0xff597ffc),
-        Color(0xffff9962),
-        Color(0xffffd355),
-        Color(0xff383648),
-        Color(0xffdc6c9b),
-      ][look.hat];
-    void draw(Path p) {
-      c.drawPath(p, fabric);
-      c.drawPath(p, pen..strokeWidth = 1.8);
+    // Solid silhouettes in the same 120-unit coordinate system as the shell.
+    final glyph = Paint()..color = accent;
+    void pill(double left, double top, double right, double bottom, double r) {
+      c.drawRRect(
+        RRect.fromLTRBR(left, top, right, bottom, Radius.circular(r)),
+        glyph,
+      );
     }
 
     switch (look.hat) {
       case 1:
-        draw(
+        c.drawPath(
           Path()
-            ..moveTo(34, 26)
-            ..cubicTo(36, -16, 84, -12, 85, 26)
+            ..moveTo(32, 25)
+            ..cubicTo(32, -10, 82, -10, 82, 21)
+            ..lineTo(96, 21)
+            ..quadraticBezierTo(104, 21, 104, 26)
+            ..quadraticBezierTo(104, 30, 98, 30)
+            ..lineTo(37, 30)
+            ..quadraticBezierTo(32, 30, 32, 25)
             ..close(),
-        );
-        draw(
-          Path()..addRRect(
-            RRect.fromLTRBR(52, 23, 99, 30, const Radius.circular(4)),
-          ),
+          glyph,
         );
       case 2:
-        draw(
+        c.drawCircle(const Offset(60, -3), 6, glyph);
+        c.drawPath(
           Path()
-            ..moveTo(33, 28)
-            ..quadraticBezierTo(60, -30, 87, 28)
+            ..moveTo(35, 19)
+            ..cubicTo(36, -8, 84, -8, 85, 19)
             ..close(),
+          glyph,
         );
-        draw(
-          Path()
-            ..addOval(Rect.fromCircle(center: const Offset(60, -3), radius: 6)),
-        );
-        draw(
-          Path()..addRRect(
-            RRect.fromLTRBR(30, 19, 90, 32, const Radius.circular(5)),
-          ),
-        );
+        pill(30, 21, 90, 32, 5);
       case 3:
-        draw(
+        // Rounded crown tips adapted from cortexite's Taç profile.
+        c.drawPath(
           Path()
-            ..moveTo(38, 26)
-            ..lineTo(32, -2)
-            ..lineTo(49, 11)
-            ..lineTo(60, -8)
-            ..lineTo(71, 11)
-            ..lineTo(88, -2)
-            ..lineTo(82, 26)
+            ..moveTo(35, 23)
+            ..lineTo(30, 3)
+            ..quadraticBezierTo(29, -3, 35, 0)
+            ..lineTo(46, 7)
+            ..quadraticBezierTo(49, 9, 51, 5)
+            ..lineTo(57, -5)
+            ..quadraticBezierTo(60, -11, 63, -5)
+            ..lineTo(69, 5)
+            ..quadraticBezierTo(71, 9, 74, 7)
+            ..lineTo(85, 0)
+            ..quadraticBezierTo(91, -3, 90, 3)
+            ..lineTo(85, 23)
+            ..quadraticBezierTo(84, 28, 79, 28)
+            ..lineTo(41, 28)
+            ..quadraticBezierTo(36, 28, 35, 23)
             ..close(),
-        );
-        c.drawCircle(
-          const Offset(60, 17),
-          4,
-          Paint()..color = Colors.redAccent,
+          glyph,
         );
       case 4:
-        draw(
-          Path()
-            ..moveTo(40, 25)
-            ..lineTo(37, -7)
-            ..lineTo(83, -7)
-            ..lineTo(80, 25)
-            ..close(),
-        );
-        c.drawRect(
-          const Rect.fromLTWH(40, 13, 40, 9),
-          Paint()..color = Colors.deepPurpleAccent,
-        );
-        draw(
-          Path()..addRRect(
-            RRect.fromLTRBR(27, 21, 93, 28, const Radius.circular(4)),
-          ),
-        );
+        pill(38, -6, 82, 24, 5);
+        pill(26, 21, 94, 29, 4);
       case 5:
-        c.translate(87, 24);
-        c.rotate(.48);
-        for (final d in [-1, 1]) {
-          draw(
+        c.save();
+        c.translate(85, 24);
+        c.rotate(.55);
+        for (final d in [-1.0, 1.0]) {
+          c.drawPath(
             Path()
-              ..moveTo(0, 0)
-              ..quadraticBezierTo(d * 26.0, -25, d * 20.0, 1)
-              ..quadraticBezierTo(d * 22.0, 24, 0, 0)
+              ..moveTo(d * 3, -4)
+              ..lineTo(d * 17, -13)
+              ..quadraticBezierTo(d * 23, -16, d * 23, -8)
+              ..lineTo(d * 23, 8)
+              ..quadraticBezierTo(d * 23, 16, d * 17, 13)
+              ..lineTo(d * 3, 4)
               ..close(),
+            glyph,
           );
         }
-        draw(Path()..addOval(Rect.fromCircle(center: Offset.zero, radius: 6)));
+        c.drawCircle(Offset.zero, 6, glyph);
+        c.restore();
+      case 6:
+        // Cat ears
+        for (final d in [-1.0, 1.0]) {
+          c.save();
+          c.translate(60, 0);
+          c.scale(d, 1);
+          c.drawPath(
+            Path()
+              ..moveTo(12, 15)
+              ..lineTo(35, -1)
+              ..quadraticBezierTo(40, -4, 40, 3)
+              ..lineTo(40, 39)
+              ..close(),
+            glyph,
+          );
+          c.restore();
+        }
+      case 7:
+        // Mortarboard
+        pill(37, 14, 83, 30, 5);
+        c.drawPath(
+          Path()
+            ..moveTo(17, 9)
+            ..lineTo(60, -7)
+            ..lineTo(103, 9)
+            ..lineTo(60, 24)
+            ..close(),
+          glyph,
+        );
+        pill(96, 9, 100, 32, 2);
+        pill(94, 27, 102, 39, 3);
+      case 8:
+        // Headphones
+        c.drawPath(
+          Path()
+            ..moveTo(10, 58)
+            ..cubicTo(10, -10, 110, -10, 110, 58)
+            ..lineTo(104, 58)
+            ..cubicTo(104, -1, 16, -1, 16, 58)
+            ..close(),
+          glyph,
+        );
+        pill(5, 44, 22, 75, 7);
+        pill(98, 44, 115, 75, 7);
     }
   }
 
   @override
   bool shouldRepaint(_Face old) =>
-      look != old.look || ink != old.ink || smile != old.smile;
+      accent != old.accent ||
+      look != old.look ||
+      ink != old.ink ||
+      smile != old.smile;
 }

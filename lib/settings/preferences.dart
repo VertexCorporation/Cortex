@@ -33,9 +33,9 @@ enum Pref {
   space(3),
   privacy,
   cortexEyes(9),
-  cortexFrames(6),
-  cortexHat(6),
-  cortexColor(12);
+  cortexFrames(9),
+  cortexHat(9),
+  cortexColor(9);
 
   const Pref([this.count = 2, this.initial = 0]);
   final int count;
@@ -123,7 +123,15 @@ class Preferences extends ChangeNotifier {
       final data = jsonDecode(prefs.getString(key) ?? '{}');
       if (data is Map) {
         for (final p in Pref.values) {
-          final v = data[p.name];
+          final stored = data[p.name];
+          // Map the old lavender, pink and brown slots to nearby colors.
+          final v =
+              p == Pref.cortexColor &&
+                  stored is int &&
+                  stored >= 9 &&
+                  stored <= 11
+              ? const [8, 2, 3][stored - 9]
+              : stored;
           if (v is int && v >= 0 && v < p.count) _values[p] = v;
         }
       }

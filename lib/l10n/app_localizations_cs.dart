@@ -10,6 +10,28 @@ class AppLocalizationsCs extends AppLocalizations {
   AppLocalizationsCs([String locale = 'cs']) : super(locale);
 
   @override
+  String get cortexCalls => 'Hovory od Cortexu';
+
+  @override
+  String get cortexCallsHint =>
+      'V aplikaci na tomto zařízení nejvýše jednou týdně mezi 10 a 20 h mimo dobu klidu. Může se zeptat na tvé cíle.';
+
+  @override
+  String get callIncoming => 'Příchozí hovor';
+
+  @override
+  String get callDecline => 'Odmítnout';
+
+  @override
+  String get callAnswer => 'Přijmout';
+
+  @override
+  String get callHello => 'Ahoj! Jak se dnes máš?';
+
+  @override
+  String get callGoals => 'Ahoj! Jak se ti daří plnit cíle?';
+
+  @override
   String get socialAccountMissing =>
       'Nebyl nalezen žádný Vertex účet. Zaregistrujte se a pokračujte.';
 
@@ -2771,7 +2793,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get exportMemory => 'Exportovat vzpomínky';
 
   @override
-  String get pasteMemory => 'Jeden údaj na řádek nebo soubor TXT, JSON';
+  String get pasteMemory => 'Odstraň řádky, které nechceš uložit.';
 
   @override
   String get jobLabel => 'Povolání';
@@ -2871,4 +2893,63 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get pluginFilterScheduling => 'Plánování';
+
+  @override
+  String get lookTitle => 'Přizpůsobit';
+
+  @override
+  String get lookReset => 'Obnovit';
+
+  @override
+  String get lookEyes => 'Oči';
+
+  @override
+  String get lookFrames => 'Brýle';
+
+  @override
+  String get lookExtras => 'Doplňky';
+
+  @override
+  String get lookColor => 'Barva';
+
+  @override
+  String get memoryCopied => 'Zkopírováno';
+
+  @override
+  String get memoryPaste => 'Vložit';
+
+  @override
+  String get memorySendStep => '1. Pošli tento pokyn druhé AI';
+
+  @override
+  String get memoryReplyStep => '2. Vlož odpověď a zkontroluj ji';
+
+  @override
+  String memoryCharacters(int used, int budget) {
+    return '$used / $budget znaků';
+  }
+
+  @override
+  String memoryExcluded(int count) {
+    return 'Vynechané duplicitní, příliš dlouhé nebo nebezpečné řádky · $count';
+  }
+
+  @override
+  String get memoryPasteLimit => 'Vlož nejvýše 12 000 znaků.';
+
+  @override
+  String get memoryBatchLimit => 'Najednou lze importovat nejvýše 200 údajů.';
+
+  @override
+  String get restoreOldMemory => 'Obnovit předchozí paměť';
+
+  @override
+  String restoreOldWarning(String name) {
+    return 'Vlastník starých vzpomínek a pokynů v zařízení není znám. Přidej je k účtu $name, jen pokud jsou tvoje. Později je nelze přesunout na jiný účet.';
+  }
+
+  @override
+  String memoryPrompt(int budget) {
+    return 'Shrň mé cíle, projekty a preference odpovědí podle důležitosti. Použij jen informace ode mě. Vynech domněnky, citlivé údaje a tajemství. Piš v první osobě bez nadpisů, jeden údaj na řádek, nejvýše $budget znaků.';
+  }
 }

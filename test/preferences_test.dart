@@ -200,6 +200,29 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  test(
+    'all Cortex sections offer nine choices and support every locale',
+    () async {
+      for (final key in [
+        Pref.cortexEyes,
+        Pref.cortexFrames,
+        Pref.cortexHat,
+        Pref.cortexColor,
+      ]) {
+        expect(key.count, 9);
+      }
+      for (final locale in AppLocalizations.supportedLocales) {
+        final l = await AppLocalizations.delegate.load(locale);
+        expect(l.memoryPrompt(456), contains('456'));
+        expect(l.memoryCharacters(125, 512), contains('125 / 512'));
+        expect(l.restoreOldWarning('Sample'), contains('Sample'));
+        expect(l.memoryPaste, isNotEmpty);
+        expect(l.pasteMemory, isNot(contains('JSON')));
+        expect({l.lookEyes, l.lookFrames, l.lookExtras, l.lookColor}.length, 4);
+      }
+    },
+  );
+
   testWidgets('Cortex previews are drafts until confirmed', (tester) async {
     tester.view.physicalSize = const Size(360, 740);
     tester.view.devicePixelRatio = 1;
@@ -231,7 +254,8 @@ void main() {
       await tester.pumpAndSettle();
     }
     expect(find.byType(BottomSheet), findsOneWidget);
-    expect(find.text('Sıfırla'), findsNothing);
+    expect(find.text('Kişiselleştir'), findsOneWidget);
+    expect(find.text('Sıfırla'), findsOneWidget);
     await tester.tap(find.text('Kaydet'));
     await tester.pumpAndSettle();
     prefs.load(await SharedPreferences.getInstance());
@@ -248,6 +272,14 @@ void main() {
           .look,
       currentLook(),
     );
+    await tester.tap(find.text('Cortex'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sıfırla'));
+    await tester.pumpAndSettle();
+    expect(currentLook().hat, 1);
+    await tester.tap(find.text('Kaydet'));
+    await tester.pumpAndSettle();
+    expect(currentLook(), (eyes: 0, frames: 0, hat: 0, color: 0));
   });
 
   testWidgets('paste imports unique lines and protects remaining capacity', (
@@ -259,6 +291,9 @@ void main() {
     await tester.tap(find.text('Hafızayı içe aktar'));
     await tester.pumpAndSettle();
     expect(find.text('Kopyala'), findsOneWidget);
+    expect(find.textContaining('0 bilgi'), findsNothing);
+    expect(find.textContaining('/ 2048'), findsNothing);
+    expect(find.byIcon(Icons.download_rounded), findsNothing);
     expect(find.text('Dosya seç'), findsNothing);
     await tester.enterText(
       find.byType(TextField),
@@ -284,7 +319,14 @@ void main() {
     );
     final paste = find.text('Yapıştır');
     final field = tester.getRect(find.byType(TextField));
-    expect(tester.getCenter(paste).dy, greaterThan(field.center.dy));
+    expect(
+      tester
+          .getRect(
+            find.ancestor(of: paste, matching: find.bySubtype<TextButton>()),
+          )
+          .top,
+      greaterThanOrEqualTo(field.bottom),
+    );
     expect(tester.getCenter(paste).dx, greaterThan(field.center.dx));
     await tester.ensureVisible(paste);
     await tester.pumpAndSettle();

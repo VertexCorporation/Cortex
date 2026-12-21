@@ -1,3 +1,4 @@
+import 'package:cortex/search_bar.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
@@ -48,8 +49,8 @@ class _BaseModelSelectorState extends State<BaseModelSelector> {
   void initState() {
     super.initState();
     _searchController.addListener(() {
-      setState(
-          () => _searchQuery = _searchController.text.toLowerCase().trim());
+      final next = _searchController.text.toLowerCase().trim();
+      if (_searchQuery != next) setState(() => _searchQuery = next);
     });
   }
 
@@ -218,7 +219,6 @@ class _BaseModelSelectorState extends State<BaseModelSelector> {
     final double avatarSize = isTablet ? 56.0 : screenWidth * 0.11;
     final double itemVerticalPadding = isTablet ? 16.0 : screenWidth * 0.03;
     final double itemHorizontalPadding = isTablet ? 24.0 : screenWidth * 0.04;
-    final double searchHeight = isTablet ? 52.0 : screenWidth * 0.115;
     final double sp12 = isTablet ? 12.0 : screenWidth * 0.03;
     final double sp8 = isTablet ? 8.0 : screenWidth * 0.02;
 
@@ -331,45 +331,9 @@ class _BaseModelSelectorState extends State<BaseModelSelector> {
             // Search bar inside the panel
             Padding(
               padding: EdgeInsets.symmetric(horizontal: sp12, vertical: sp8),
-              child: SizedBox(
-                height: searchHeight,
-                child: TextField(
-                  controller: _searchController,
-                  style: TextStyle(
-                    color: AppColors.primaryColor.inverted,
-                    fontSize: textSize * 0.9,
-                  ),
-                  decoration: InputDecoration(
-                    hintText: localizations.searchHint,
-                    hintStyle: TextStyle(
-                      color: AppColors.tertiaryColor,
-                      fontSize: textSize * 0.9,
-                    ),
-                    prefixIcon: VertexIcon(
-                      Icons.search_rounded,
-                      color: AppColors.tertiaryColor,
-                      size: CortexDesign.icon,
-                    ),
-                    suffixIcon: _searchQuery.isNotEmpty
-                        ? GestureDetector(
-                            onTap: () => _searchController.clear(),
-                            child: VertexIcon(
-                              Icons.close_rounded,
-                              color: AppColors.tertiaryColor,
-                              size: CortexDesign.icon,
-                            ),
-                          )
-                        : null,
-                    filled: true,
-                    fillColor: Theme.of(context).inputDecorationTheme.fillColor,
-                    contentPadding:
-                        EdgeInsets.symmetric(horizontal: sp12, vertical: sp8),
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(radius * 0.75),
-                      borderSide: BorderSide.none,
-                    ),
-                  ),
-                ),
+              child: CortexSearchBar(
+                controller: _searchController,
+                hintText: localizations.searchHint,
               ),
             ),
             // Results list

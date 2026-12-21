@@ -10,6 +10,28 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
+  String get cortexCalls => 'Cortex からの通話';
+
+  @override
+  String get cortexCallsHint =>
+      'この端末のアプリ内で、10時から20時の間に週1回まで。通知を停止した時間帯を除きます。目標について尋ねることがあります。';
+
+  @override
+  String get callIncoming => '音声通話の着信';
+
+  @override
+  String get callDecline => '拒否';
+
+  @override
+  String get callAnswer => '応答';
+
+  @override
+  String get callHello => 'こんにちは！今日の調子はどうですか？';
+
+  @override
+  String get callGoals => 'こんにちは！目標に向けての進み具合はどうですか？';
+
+  @override
   String get socialAccountMissing =>
       'Vertexアカウントが見つかりませんでした。 続行するには、サインアップしてください。';
 
@@ -2697,7 +2719,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get exportMemory => 'メモリを書き出す';
 
   @override
-  String get pasteMemory => '1行に1件貼り付けるか TXT、JSON ファイルを選択';
+  String get pasteMemory => '保存したくない行は削除してください。';
 
   @override
   String get jobLabel => '職業';
@@ -2797,4 +2819,63 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get pluginFilterScheduling => 'スケジュール管理';
+
+  @override
+  String get lookTitle => 'カスタマイズ';
+
+  @override
+  String get lookReset => 'リセット';
+
+  @override
+  String get lookEyes => '目';
+
+  @override
+  String get lookFrames => 'メガネ';
+
+  @override
+  String get lookExtras => 'アクセサリー';
+
+  @override
+  String get lookColor => '色';
+
+  @override
+  String get memoryCopied => 'コピー済み';
+
+  @override
+  String get memoryPaste => '貼り付け';
+
+  @override
+  String get memorySendStep => '1. この指示を別のAIに送信';
+
+  @override
+  String get memoryReplyStep => '2. 回答を貼り付けて確認';
+
+  @override
+  String memoryCharacters(int used, int budget) {
+    return '$used / $budget 文字';
+  }
+
+  @override
+  String memoryExcluded(int count) {
+    return '重複、長すぎる内容、安全上の理由で除外した行数：$count';
+  }
+
+  @override
+  String get memoryPasteLimit => '12,000文字以内で貼り付けてください。';
+
+  @override
+  String get memoryBatchLimit => '一度に取り込めるのは200件までです。';
+
+  @override
+  String get restoreOldMemory => '以前のメモリを復元';
+
+  @override
+  String restoreOldWarning(String name) {
+    return 'この端末にある以前のメモリと指示の所有者は不明です。自分のものだけをアカウント $name に追加してください。後から別のアカウントには移せません。';
+  }
+
+  @override
+  String memoryPrompt(int budget) {
+    return '私の目標、プロジェクト、回答の好みを重要な順にまとめてください。私が伝えた事実のみを使い、推測、機密情報、秘密は除いてください。一人称で見出しを付けず、1行に1件、合計$budget文字以内で書いてください。';
+  }
 }

@@ -190,7 +190,7 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
     }
     _axonController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 250),
+      duration: axonOpenDuration,
       value: 0.0,
     );
 
@@ -421,18 +421,14 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
       _beginAxonInteraction();
     }
     final mobile = MediaQuery.sizeOf(context).width < 800;
-    final distance = (target - _axonController.value).abs();
-    final millis = MediaQuery.disableAnimationsOf(context)
-        ? 0
-        : target > 0
-        ? 220
-        : 200;
     _axonController.animateTo(
       target,
-      duration: mobile
-          ? Duration(milliseconds: (millis * distance).round())
-          : const Duration(milliseconds: 200),
-      curve: mobile ? Curves.easeOutCubic : Curves.easeOutCubic,
+      duration: axonSettleDuration(
+        from: _axonController.value,
+        target: target,
+        reduced: MediaQuery.disableAnimationsOf(context),
+      ),
+      curve: mobile ? Curves.easeOut : Curves.easeOutCubic,
     );
   }
 
@@ -952,8 +948,7 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
   }
 
   Widget _buildCurrentScreenWidget() {
-    // Use FadeIndexedStack to keep all screens alive and prevent rebuilds
-    // while providing a smooth 0.3s crossfade transition when switching tabs.
+    // Mount each tab on demand. Keep visited tabs alive across transitions.
     return FadeIndexedStack(
       index: _getCurrentViewIndex(),
       children: [
@@ -1146,30 +1141,28 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
                     return Stack(
                       fit: StackFit.expand,
                       children: [
-                        ExcludeSemantics(
-                          excluding: rawValue > 0,
-                          child: IgnorePointer(
-                            ignoring: rawValue > 0,
-                            child: Column(
-                              children: [
-                                Expanded(child: mainContent),
-                                _buildBottomNavigationBar(context),
-                              ],
+                        AxonBackdrop(
+                          progress: rawValue,
+                          child: ExcludeSemantics(
+                            excluding: rawValue > 0,
+                            child: IgnorePointer(
+                              ignoring: rawValue > 0,
+                              child: Column(
+                                children: [
+                                  Expanded(child: mainContent),
+                                  _buildBottomNavigationBar(context),
+                                ],
+                              ),
                             ),
                           ),
                         ),
-                        Offstage(
-                          offstage: rawValue == 0,
-                          child: TickerMode(
-                            enabled: rawValue > 0,
-                            child: AxonTransition(
-                              progress: rawValue,
-                              child: _getAxonWidget(
-                                rawValue > 0,
-                                _getCurrentViewIndex(),
-                                screenWidth,
-                              ),
-                            ),
+                        AxonTransition(
+                          progress: rawValue,
+                          surface: AppColors.background,
+                          child: _getAxonWidget(
+                            rawValue > 0,
+                            _getCurrentViewIndex(),
+                            screenWidth,
                           ),
                         ),
                       ],

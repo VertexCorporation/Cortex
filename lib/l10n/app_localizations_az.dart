@@ -10,6 +10,28 @@ class AppLocalizationsAz extends AppLocalizations {
   AppLocalizationsAz([String locale = 'az']) : super(locale);
 
   @override
+  String get cortexCalls => 'Cortex zəngləri';
+
+  @override
+  String get cortexCallsHint =>
+      'Bu cihazda tətbiq açıq olanda 10:00–20:00 arası həftədə ən çox bir dəfə. Sakit saatlara riayət edir. Hədəflərini soruşa bilər.';
+
+  @override
+  String get callIncoming => 'Gələn səsli zəng';
+
+  @override
+  String get callDecline => 'Rədd et';
+
+  @override
+  String get callAnswer => 'Cavab ver';
+
+  @override
+  String get callHello => 'Salam! Bu gün necəsən?';
+
+  @override
+  String get callGoals => 'Salam! Hədəflərinlə bağlı işlər necə gedir?';
+
+  @override
   String get socialAccountMissing =>
       'Vertex hesabı tapılmadı. Davam etmək üçün qeydiyyatdan keçin.';
 
@@ -2775,7 +2797,7 @@ class AppLocalizationsAz extends AppLocalizations {
   String get exportMemory => 'Yaddaşı ixrac et';
 
   @override
-  String get pasteMemory => 'Hər sətirdə bir fakt və ya TXT, JSON faylı';
+  String get pasteMemory => 'Saxlamaq istəmədiyin sətirləri sil.';
 
   @override
   String get jobLabel => 'Peşə';
@@ -2875,4 +2897,63 @@ class AppLocalizationsAz extends AppLocalizations {
 
   @override
   String get pluginFilterScheduling => 'Planlaşdırma';
+
+  @override
+  String get lookTitle => 'Fərdiləşdir';
+
+  @override
+  String get lookReset => 'Sıfırla';
+
+  @override
+  String get lookEyes => 'Gözlər';
+
+  @override
+  String get lookFrames => 'Eynək';
+
+  @override
+  String get lookExtras => 'Aksesuar';
+
+  @override
+  String get lookColor => 'Rəng';
+
+  @override
+  String get memoryCopied => 'Kopyalandı';
+
+  @override
+  String get memoryPaste => 'Yapışdır';
+
+  @override
+  String get memorySendStep => '1. Bu sorğunu digər süni intellektə göndər';
+
+  @override
+  String get memoryReplyStep => '2. Cavabı yapışdır və yoxla';
+
+  @override
+  String memoryCharacters(int used, int budget) {
+    return '$used / $budget simvol';
+  }
+
+  @override
+  String memoryExcluded(int count) {
+    return 'Təkrar, çox uzun və ya təhlükəli olduğu üçün buraxılan sətirlər · $count';
+  }
+
+  @override
+  String get memoryPasteLimit => 'Ən çox 12 000 simvol yapışdır.';
+
+  @override
+  String get memoryBatchLimit => 'Bir dəfəyə ən çox 200 məlumat əlavə et.';
+
+  @override
+  String get restoreOldMemory => 'Əvvəlki yaddaşı bərpa et';
+
+  @override
+  String restoreOldWarning(String name) {
+    return 'Bu cihazdakı köhnə yaddaşın və təlimatların sahibi məlum deyil. Yalnız sənə aiddirsə, $name hesabına əlavə et. Sonra başqa hesaba köçürmək mümkün olmayacaq.';
+  }
+
+  @override
+  String memoryPrompt(int budget) {
+    return 'Məqsədlərimi, layihələrimi və cavab seçimlərimi vaciblik sırası ilə ümumiləşdir. Yalnız dediklərimdən istifadə et. Ehtimalları, həssas məlumatları və sirləri çıxar. Birinci şəxsin təkində, başlıqsız, hər sətirdə bir məlumat olmaqla ən çox $budget simvol yaz.';
+  }
 }

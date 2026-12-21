@@ -10,6 +10,28 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
+  String get cortexCalls => 'Cortex aramaları';
+
+  @override
+  String get cortexCallsHint =>
+      'Bu cihazda, uygulama açıkken 10.00–20.00 arasında haftada en fazla bir kez arar. Sessiz saatlere uyar. Profilindeki hedeflerini sorabilir.';
+
+  @override
+  String get callIncoming => 'Gelen sesli arama';
+
+  @override
+  String get callDecline => 'Reddet';
+
+  @override
+  String get callAnswer => 'Yanıtla';
+
+  @override
+  String get callHello => 'Selam! Bugün nasılsın?';
+
+  @override
+  String get callGoals => 'Selam! Hedeflerinle ilgili işler nasıl gidiyor?';
+
+  @override
   String get socialAccountMissing =>
       'Bu hesapla eşleşen bir Vertex hesabı bulunamadı. Devam etmek için kayıt ol.';
 
@@ -2769,8 +2791,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get exportMemory => 'Hafızayı dışa aktar';
 
   @override
-  String get pasteMemory =>
-      'Her satıra bir bilgi yapıştır veya hafıza dosyası seç (TXT, JSON)';
+  String get pasteMemory => 'Saklamak istemediğin satırları sil.';
 
   @override
   String get jobLabel => 'Meslek';
@@ -2870,4 +2891,64 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get pluginFilterScheduling => 'Planlama';
+
+  @override
+  String get lookTitle => 'Kişiselleştir';
+
+  @override
+  String get lookReset => 'Sıfırla';
+
+  @override
+  String get lookEyes => 'Gözler';
+
+  @override
+  String get lookFrames => 'Gözlük';
+
+  @override
+  String get lookExtras => 'Aksesuar';
+
+  @override
+  String get lookColor => 'Renk';
+
+  @override
+  String get memoryCopied => 'Kopyalandı';
+
+  @override
+  String get memoryPaste => 'Yapıştır';
+
+  @override
+  String get memorySendStep => '1. Bu istemi diğer yapay zekâya gönder';
+
+  @override
+  String get memoryReplyStep => '2. Yanıtı yapıştır ve gözden geçir';
+
+  @override
+  String memoryCharacters(int used, int budget) {
+    return '$used / $budget karakter';
+  }
+
+  @override
+  String memoryExcluded(int count) {
+    return 'Tekrarlanan, çok uzun veya güvenlik filtresine takılan satırlar · $count';
+  }
+
+  @override
+  String get memoryPasteLimit => 'En fazla 12.000 karakter yapıştırabilirsin.';
+
+  @override
+  String get memoryBatchLimit =>
+      'Tek seferde en fazla 200 bilgi ekleyebilirsin.';
+
+  @override
+  String get restoreOldMemory => 'Eski hafızayı geri yükle';
+
+  @override
+  String restoreOldWarning(String name) {
+    return 'Bu cihazdaki eski hafızanın ve talimatların sahibi bilinmiyor. Yalnızca sana aitse $name hesabına ekle. Daha sonra başka bir hesaba aktarılamaz.';
+  }
+
+  @override
+  String memoryPrompt(int budget) {
+    return 'Bana dair hatırladığın hedefleri, projeleri ve yanıt tercihlerini önem sırasına göre özetle. Yalnızca sana söylediklerimi kullan. Tahminleri, hassas bilgileri ve sırları çıkar. Birinci tekil şahısla, başlıksız, her satırda tek bilgi olacak şekilde en fazla $budget karakter yaz.';
+  }
 }

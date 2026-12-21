@@ -19,8 +19,7 @@ class LegacyRestore extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    final tr = Localizations.localeOf(context).languageCode == 'tr';
-    final label = tr ? 'Eski hafızayı geri yükle' : 'Restore previous memory';
+    final label = l.restoreOldMemory;
     return SettingRow(label, () async {
       final ticket = memory.generation;
       final user = FirebaseAuth.instance.currentUser;
@@ -31,11 +30,7 @@ class LegacyRestore extends StatelessWidget {
         label,
         (ctx) => Column(
           children: [
-            Text(
-              tr
-                  ? 'Bu cihazdaki eski hafıza ve özel talimatların sahibi bilinmiyor. Yalnızca sana aitse $name hesabına ekle. Başka bir hesaba aktarılamaz.'
-                  : 'Previous memory and instructions on this device have no account label. Add them to $name only if they belong to you. Other accounts cannot restore them afterwards.',
-            ),
+            Text(l.restoreOldWarning(name)),
             FilledButton(
               onPressed: () => Navigator.pop(ctx, true),
               child: Text(l.confirm),
@@ -155,20 +150,13 @@ class _ImportState extends State<_Import> {
   }
 
   void updateRows(String raw) => setState(() {
-    final tr = Localizations.localeOf(context).languageCode == 'tr';
     message = null;
     try {
       inspect(raw);
     } on FormatException {
       rows = [];
       skipped = 0;
-      message = raw.length > 12000
-          ? (tr
-                ? 'Lütfen metni 12.000 karakterin altına indir.'
-                : 'Shorten the text to 12,000 characters.')
-          : tr
-          ? 'Her satıra bir bilgi yapıştır.'
-          : 'Paste one fact per line.';
+      message = AppLocalizations.of(context)!.memoryPasteLimit;
     }
   });
 
@@ -225,7 +213,6 @@ class _ImportState extends State<_Import> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    final tr = Localizations.localeOf(context).languageCode == 'tr';
     final m = widget.memory;
     final budget =
         (UserMemoryProvider.memoryCharLimit -
@@ -233,9 +220,7 @@ class _ImportState extends State<_Import> {
                 (m.memory.isEmpty ? 0 : 1))
             .clamp(0, UserMemoryProvider.memoryCharLimit);
     final used = rows.join('\n').length;
-    final prompt = tr
-        ? 'Benimle ilgili hatırladığın kalıcı bilgileri, hedeflerimi, projelerimi ve yanıt tercihlerini önem sırasına göre özetle. Yalnızca sana söylediğim bilgileri kullan. Tahminleri, hassas verileri ve gizli anahtarları çıkar. Birinci tekil şahısla, başlıksız, her satırda tek bilgi olacak şekilde en fazla $budget karakter düz metin yaz. Hiçbir şey hatırlamıyorsan bunu belirt.'
-        : 'Summarize what you remember about my long-term goals, projects, background and response preferences, most important first. Only include facts I shared. Omit guesses, sensitive data and secrets. Write in the first person, one fact per line, plain text without headings, up to $budget characters. Say if you remember nothing.';
+    final prompt = l.memoryPrompt(budget);
     return ConstrainedBox(
       constraints: BoxConstraints(
         minHeight: MediaQuery.sizeOf(context).height * .65,
@@ -245,9 +230,7 @@ class _ImportState extends State<_Import> {
         children: [
           SheetBusy(busy),
           Text(
-            tr
-                ? '1. Bu istemi diğer yapay zekâya gönder'
-                : '1. Send this prompt to your other AI',
+            l.memorySendStep,
             style: const TextStyle(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 12),
@@ -278,96 +261,81 @@ class _ImportState extends State<_Import> {
                 copied ? Icons.check : Icons.copy_rounded,
                 size: 18,
               ),
-              label: Text(copied ? (tr ? 'Kopyalandı' : 'Copied') : l.copy),
+              label: Text(copied ? l.memoryCopied : l.copy),
             ),
           ]),
           const SizedBox(height: 22),
           Text(
-            tr
-                ? '2. Yanıtı yapıştır ve gözden geçir'
-                : '2. Paste and review the reply',
+            l.memoryReplyStep,
             style: const TextStyle(fontWeight: FontWeight.w600),
           ),
           const SizedBox(height: 12),
-          Stack(
+          TextField(
+            controller: input,
+            enabled: !busy,
+            minLines: 4,
+            maxLines: 8,
+            decoration: InputDecoration(
+              contentPadding: const EdgeInsets.all(16),
+              hintText: l.pasteMemory,
+            ),
+            onChanged: updateRows,
+          ),
+
+          Row(
             children: [
-              TextField(
-                controller: input,
-                enabled: !busy,
-                minLines: 4,
-                maxLines: 8,
-                decoration: InputDecoration(
-                  contentPadding: const EdgeInsets.fromLTRB(16, 16, 16, 56),
-                  hintText: tr
-                      ? 'Saklamak istemediğin satırları sil.'
-                      : 'Remove any lines you don’t want to keep.',
-                ),
-                onChanged: updateRows,
+              Expanded(
+                child: used == 0
+                    ? const SizedBox.shrink()
+                    : Text(l.memoryCharacters(used, budget)),
               ),
-              Positioned(
-                right: 8,
-                bottom: 4,
-                child: TextButton.icon(
-                  style: TextButton.styleFrom(
-                    foregroundColor: AppColors.action,
-                    iconColor: AppColors.action,
-                  ),
-                  icon: const VertexIcon(Icons.download_rounded, size: 17),
-                  label: Text(
-                    MaterialLocalizations.of(context).pasteButtonLabel,
-                  ),
-                  onPressed: busy
-                      ? null
-                      : () async {
-                          try {
-                            final text = (await Clipboard.getData(
-                              Clipboard.kTextPlain,
-                            ))?.text;
-                            if (!mounted ||
-                                busy ||
-                                text == null ||
-                                text.isEmpty) {
-                              return;
-                            }
-                            final selection = input.selection;
-                            final next = selection.isValid
-                                ? input.text.replaceRange(
-                                    selection.start,
-                                    selection.end,
-                                    text,
-                                  )
-                                : input.text + text;
-                            input.value = TextEditingValue(
-                              text: next,
-                              selection: TextSelection.collapsed(
-                                offset: selection.isValid
-                                    ? selection.start + text.length
-                                    : next.length,
-                              ),
-                            );
-                            updateRows(next);
-                          } catch (_) {
-                            if (mounted) {
-                              setState(() => message = l.requestFailed);
-                            }
-                          }
-                        },
+              TextButton.icon(
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.action,
+                  iconColor: AppColors.action,
                 ),
+                icon: const VertexIcon(Icons.content_paste_rounded, size: 17),
+                label: Text(l.memoryPaste),
+                onPressed: busy
+                    ? null
+                    : () async {
+                        try {
+                          final text = (await Clipboard.getData(
+                            Clipboard.kTextPlain,
+                          ))?.text;
+                          if (!mounted ||
+                              busy ||
+                              text == null ||
+                              text.isEmpty) {
+                            return;
+                          }
+                          final selection = input.selection;
+                          final next = selection.isValid
+                              ? input.text.replaceRange(
+                                  selection.start,
+                                  selection.end,
+                                  text,
+                                )
+                              : input.text + text;
+                          input.value = TextEditingValue(
+                            text: next,
+                            selection: TextSelection.collapsed(
+                              offset: selection.isValid
+                                  ? selection.start + text.length
+                                  : next.length,
+                            ),
+                          );
+                          updateRows(next);
+                        } catch (_) {
+                          if (mounted) {
+                            setState(() => message = l.requestFailed);
+                          }
+                        }
+                      },
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          Text(
-            tr
-                ? '${rows.length} bilgi · $used / $budget karakter'
-                : '${rows.length} facts · $used / $budget characters',
-          ),
-          if (skipped > 0)
-            Text(
-              tr
-                  ? '$skipped satır tekrarlı, çok uzun veya güvenlik filtresine takıldı.'
-                  : '$skipped duplicate, oversized or unsafe lines excluded.',
-            ),
+          if (skipped > 0) Text(l.memoryExcluded(skipped)),
           if (used > budget || budget == 0) Text(l.memoryLimitReached),
           if (message != null)
             Semantics(liveRegion: true, child: Text(message!)),
@@ -377,12 +345,7 @@ class _ImportState extends State<_Import> {
                 ? null
                 : save,
           ),
-          if (rows.length > 200)
-            Text(
-              tr
-                  ? 'Tek seferde en fazla 200 bilgi ekleyebilirsin.'
-                  : 'Import up to 200 facts at a time.',
-            ),
+          if (rows.length > 200) Text(l.memoryBatchLimit),
         ],
       ),
     );
