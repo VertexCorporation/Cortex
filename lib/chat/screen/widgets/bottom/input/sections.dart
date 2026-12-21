@@ -1,5 +1,4 @@
 import 'package:cortex/brand/icon.dart';
-import 'package:cortex/glass.dart';
 import 'package:cortex/design.dart';
 // lib/chat/screen/widgets/bottom/input/sections.dart
 //
@@ -27,8 +26,8 @@ class WaveformSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.sizeOf(context).width;
-    final bool isDesktop = screenWidth >= 800;
-    final bool isTablet = screenWidth >= 600;
+    final bool isDesktop = screenWidth >= CortexDesign.expanded;
+    final bool isTablet = screenWidth >= CortexDesign.medium;
 
     final double buttonSize = isDesktop ? 40.0 : (isTablet ? 40.0 : 36.0);
     final double buttonPadding =
@@ -57,7 +56,7 @@ class AttachmentPreviewSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final inputProvider = context.watch<InputProvider>();
     final attachments = inputProvider.attachments;
-    final bool isDesktop = screenWidth >= 800;
+    final bool isDesktop = screenWidth >= CortexDesign.expanded;
 
     final double itemSize =
         isDesktop ? 80.0 : (isTablet ? screenWidth * 0.15 : screenWidth * 0.20);
@@ -228,7 +227,7 @@ class _AttachmentListWithFogState extends State<AttachmentListWithFog>
   @override
   Widget build(BuildContext context) {
     return AnimatedSize(
-      duration: const Duration(milliseconds: 300),
+      duration: CortexMotion.of(context, CortexMotion.expansion),
       curve: Curves.easeOutCubic,
       alignment: Alignment.bottomCenter,
       child: SizedBox(
@@ -237,7 +236,7 @@ class _AttachmentListWithFogState extends State<AttachmentListWithFog>
             : 0,
         width: double.infinity,
         child: widget.attachments.isNotEmpty
-            ? ScrollFogHorizontal(color:CortexGlass.panel,
+            ? ScrollFogHorizontal(
                 scrollController: _scrollController,
                 child: AnimatedList(
                   key: _listKey,
@@ -377,7 +376,7 @@ class TextFieldSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool isDesktop = screenWidth >= 800;
+    final bool isDesktop = screenWidth >= CortexDesign.expanded;
 
     final double fontSize = isDesktop
         ? 16.0
@@ -483,7 +482,7 @@ class SendButtonSection extends StatelessWidget {
       effectiveOnStop = widget.onStop;
     }
 
-    final bool isDesktop = screenWidth >= 800;
+    final bool isDesktop = screenWidth >= CortexDesign.expanded;
     return Padding(
       padding: EdgeInsetsDirectional.only(
         end: isDesktop ? 16.0 : (screenWidth * (isTablet ? 0.02 : 0.04)),

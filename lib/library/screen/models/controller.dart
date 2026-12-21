@@ -1,3 +1,4 @@
+import 'package:cortex/design.dart';
 import 'package:cortex/settings/preferences.dart';
 // lib/library/screen/models/controller.dart
 
@@ -291,11 +292,7 @@ class LibraryScreenState extends State<LibraryScreen>
                 () => _catalogProvider!.openCreateScreen(context)),
           ),
           body: Builder(builder: (context) {
-            final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
-            return AnimatedPadding(
-              padding: EdgeInsets.only(bottom: bottomInset),
-              duration: const Duration(milliseconds: 250),
-              curve: Curves.easeOutCubic,
+            return KeyboardInset(
               child: ModelsBody(
                 scrollController: _scrollController,
                 isLoading: state.isLoading,

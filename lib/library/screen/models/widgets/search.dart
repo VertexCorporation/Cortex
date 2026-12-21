@@ -1,3 +1,4 @@
+import 'package:cortex/design.dart';
 import 'package:cortex/search_bar.dart';
 import 'dart:async';
 import 'package:cortex/library/backend/utils.dart';
@@ -105,7 +106,7 @@ class ModelsSearchController {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 700),
               child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: width < 600 ? width * .04 : 0),
+                padding: EdgeInsets.symmetric(horizontal: width < CortexDesign.medium ? width * .04 : 0),
                 child: _buildResultTile(model),
               ),
             ),
@@ -117,7 +118,7 @@ class ModelsSearchController {
 
   Widget _noResults(double w, {required Key key}) {
     final loc = AppLocalizations.of(context)!;
-    final bool isTablet = w >= 600;
+    final bool isTablet = w >= CortexDesign.medium;
 
     return Container(
       key: key,

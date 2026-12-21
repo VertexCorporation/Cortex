@@ -89,7 +89,7 @@ class _BaseModelSelectorState extends State<BaseModelSelector> {
     final screenWidth = MediaQuery.of(context).size.width;
     final localizations = AppLocalizations.of(context)!;
     final modelService = context.read<ModelService>();
-    final bool isTablet = screenWidth >= 600;
+    final bool isTablet = screenWidth >= CortexDesign.medium;
 
     // --- DYNAMIC DIMENSIONS ---
     final double titleSize = isTablet ? 26.0 : screenWidth * 0.05;
