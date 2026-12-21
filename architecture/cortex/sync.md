@@ -45,6 +45,10 @@ Every write sets `updatedAt = serverTimestamp()` and `deviceId`; tombstones also
 - Entities deleted before they ever reached the server produce no request.
 - Remote changes for the open chat go to `sync_inbox` and are applied by `SyncController` when it closes; a message still settling in the open chat is pushed ≥8 s later.
 - `wipeEpoch` increases on "delete everywhere"; devices with a lower known epoch wipe their local chats on their next sync. Enabling sync adopts the current epoch first.
+- **Chats of another account are never uploaded.** A database can hold them: the legacy `chat.sqlite` was shared by all accounts, and web still shares one file. If `ownerUid` is set and is not the syncing uid, the chat, its messages and its media stay on the device. `SyncEngine._prepare` drops the queued change without a request; the triggers still queue it, because SQLite does not know who is signed in. `_enqueueAllLocal` and `enqueueMessagesWithMedia` do not queue such chats at all.
+- Skipping never deletes: a copy uploaded before this rule existed stays in the cloud until the user deletes the chat. Only `upsert` is blocked; deleting such a chat still removes the uploaded copy.
+- What the signed-in user writes in another account's chat is not uploaded either: ownership is per chat.
+- Chats with an unknown owner (`ownerUid` NULL) are uploaded.
 
 ## When sync runs (`SyncController`)
 
@@ -52,6 +56,8 @@ App start / resume (≥5 min since last success), 10 s after a local chat write,
 
 ## Known follow-ups
 
+- The inbox, search, Arts and the data export do not filter by `ownerUid`, so chats of another account in the same database are visible there.
+- Web: `sync_outbox` and `sync_state` are shared by all accounts in the browser as well. A change that one account had not uploaded yet is dropped from the queue when another account syncs; it is queued again when the owner turns sync on again or edits the chat.
 - Media blobs orphaned by message deletes are not garbage-collected yet (needs a server-side refcount or periodic sweep).
 - Background completions (`SendService._persistBackgroundCompletion`) for a chat that is not open could, in a narrow race with another device writing to the same chat, overwrite messages merged meanwhile. Pinning such chats in `OpenConversationTracker` closes the gap.
 - Titles are not re-deduplicated after merge (two devices may each have a "New Chat").

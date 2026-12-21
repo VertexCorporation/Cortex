@@ -157,12 +157,13 @@ class Device {
 
   /// Mimics ChatStorageService.saveCurrentMessages: delete + re-insert.
   Future<void> saveChat(String convId, List<(String uuid, String text)> msgs,
-      {String title = 'Chat'}) async {
+      {String title = 'Chat', String? ownerUid, String? attachment}) async {
     await db.insert(
         'conversations',
         {
           'id': convId,
           'title': title,
+          'ownerUid': ownerUid,
           'lastMessageDate': DateTime.now().millisecondsSinceEpoch,
         },
         conflictAlgorithm: ConflictAlgorithm.ignore);
@@ -174,6 +175,7 @@ class Device {
         'conversationId': convId,
         'idx': i,
         'text': msgs[i].$2,
+        'photoPath': attachment,
         'isUser': i.isEven ? 1 : 0,
         'ts': DateTime.now().millisecondsSinceEpoch,
       });
@@ -381,6 +383,103 @@ void main() {
     final rows = await b.db.query('conversations', orderBy: 'id');
     expect(rows.map((r) => r['title']), ['Renamed', 'Renamed']);
     expect(rows.map((r) => r['ownerUid']), ['someone-else', null]);
+  });
+
+  group('chats owned by another account', () {
+    late FakeRemote remote;
+    late Device a;
+    late String ownFile;
+    late String foreignFile;
+
+    setUp(() async {
+      remote = FakeRemote();
+      a = Device('a', remote);
+      await a.open();
+      a.prefs.syncMedia = true;
+      final dir = await Directory.systemTemp.createTemp('sync_owner_');
+      addTearDown(() => dir.delete(recursive: true));
+      ownFile = '${dir.path}/own.png';
+      foreignFile = '${dir.path}/foreign.png';
+      await File(ownFile).writeAsString('own');
+      await File(foreignFile).writeAsString('foreign');
+    });
+
+    Future<void> saveBoth({String text = 'x'}) async {
+      await a.saveChat('own', [('m-own', text)],
+          ownerUid: 'u1-a', attachment: ownFile);
+      await a.saveChat('foreign', [('m-foreign', text)],
+          ownerUid: 'someone-else', attachment: foreignFile);
+    }
+
+    Future<void> expectOnlyOwnUploaded() async {
+      expect(remote.cols[SyncRemote.conversations]!.keys, ['own']);
+      expect(remote.cols[SyncRemote.messages]!.keys, ['m-own']);
+      expect(remote.media, hasLength(1));
+      expect(await a.engine.pendingCount(), 0);
+      expect(await a.texts('foreign'), hasLength(1));
+      expect(File(foreignFile).existsSync(), isTrue);
+    }
+
+    test('are not uploaded when sync is turned on', () async {
+      a.prefs.enabled = false;
+      await a.engine.disable();
+      await saveBoth();
+      a.prefs.enabled = true;
+      await a.engine.enable();
+      expect(await a.engine.pendingCount(), 2); // own chat + own message
+      await a.engine.run();
+      await expectOnlyOwnUploaded();
+    });
+
+    test('are not uploaded when edited while sync is on', () async {
+      await saveBoth();
+      await a.engine.run();
+      await expectOnlyOwnUploaded();
+
+      await saveBoth(text: 'edited');
+      await a.db.update('conversations', {'title': 'Renamed'});
+      await a.engine.run();
+      await expectOnlyOwnUploaded();
+      expect(await a.texts('foreign'), ['edited']);
+    });
+
+    test('are not uploaded when media sync is turned on', () async {
+      a.prefs.syncMedia = false;
+      await saveBoth();
+      await a.engine.run();
+      a.prefs.syncMedia = true;
+      await a.engine.enqueueMessagesWithMedia();
+      expect(await a.engine.pendingCount(), 1);
+      await a.engine.run();
+      await expectOnlyOwnUploaded();
+    });
+
+    test('that are already in the cloud are not deleted there', () async {
+      // Uploaded by a version that did not look at the owner.
+      await a.saveChat('c1', [('m1', 'x')]);
+      await a.engine.run();
+      await a.db.update('conversations', {'ownerUid': 'someone-else'});
+      final cloud = {
+        for (final e in remote.cols.entries) e.key: {...e.value},
+      };
+      final writes = remote.writes;
+
+      await a.saveChat('c1', [('m1', 'edited')]);
+      await a.engine.run();
+      await a.engine.enable();
+      await a.engine.run();
+
+      expect(remote.writes, writes);
+      expect(remote.cols, cloud);
+      expect(await a.texts('c1'), ['edited']);
+
+      // Deleting the chat by hand still removes the uploaded copy.
+      await a.db.delete('messages');
+      await a.db.delete('conversations');
+      await a.engine.run();
+      expect(remote.cols[SyncRemote.conversations]!['c1']!['deleted'], true);
+      expect(remote.cols[SyncRemote.messages], isEmpty);
+    });
   });
 
   test('payload hash ignores key order', () {

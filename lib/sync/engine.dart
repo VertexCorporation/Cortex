@@ -21,6 +21,12 @@
 //     duplication.
 //   * Remote changes to the chat that is open on screen are parked in
 //     `sync_inbox` and applied after it closes.
+//
+// Ownership
+//   * A database can hold chats of several accounts (see DbHelper). Chats whose
+//     `ownerUid` is another account are never uploaded. `_prepare` enforces
+//     this for every queued change, because the triggers do not know who is
+//     signed in.
 
 import 'dart:async';
 import 'dart:convert';
@@ -137,7 +143,10 @@ class SyncEngine {
           FROM messages
           WHERE uuid IS NOT NULL AND uuid != ''
             AND photoPath IS NOT NULL AND length(photoPath) > 0
-        ''', [_nowMs()]);
+            AND NOT EXISTS (SELECT 1 FROM conversations c
+                            WHERE c.id = messages.conversationId
+                              AND c.ownerUid != ?)
+        ''', [_nowMs(), uid]);
       });
 
   Future<void> _enqueueAllLocal() async {
@@ -147,12 +156,16 @@ class SyncEngine {
       await txn.rawInsert('''
         INSERT OR IGNORE INTO sync_outbox (kind, entityId, op, conversationId, enqueuedAt)
         SELECT '${SyncSchema.kindConversation}', id, 'upsert', id, ? FROM conversations
-      ''', [now]);
+        WHERE ownerUid IS NULL OR ownerUid = ?
+      ''', [now, uid]);
       await txn.rawInsert('''
         INSERT OR IGNORE INTO sync_outbox (kind, entityId, op, conversationId, enqueuedAt)
         SELECT '${SyncSchema.kindMessage}', uuid, 'upsert', conversationId, ?
         FROM messages WHERE uuid IS NOT NULL AND uuid != ''
-      ''', [now]);
+          AND NOT EXISTS (SELECT 1 FROM conversations c
+                          WHERE c.id = messages.conversationId
+                            AND c.ownerUid != ?)
+      ''', [now, uid]);
       // Deletions that happened while capture was off.
       await txn.rawInsert('''
         INSERT OR IGNORE INTO sync_outbox (kind, entityId, op, conversationId, enqueuedAt)
@@ -649,6 +662,7 @@ class SyncEngine {
           deleted: true,
         );
       }
+      if (_isForeign(rows.first)) return _Prepared.drop(entry);
       final payload = SyncCodec.conversationPayload(rows.first);
       final hash = SyncCodec.hashOf(payload);
       if (state != null && !state.deleted && state.hash == hash) {
@@ -702,6 +716,11 @@ class SyncEngine {
 
     final row = rows.first;
     final convId = row['conversationId'] as String?;
+    // Before the attachments: _ensureUploaded sends files right away.
+    final chat = await db.query('conversations',
+        columns: ['ownerUid'], where: 'id = ?', whereArgs: [convId], limit: 1);
+    if (chat.isNotEmpty && _isForeign(chat.first)) return _Prepared.drop(entry);
+
     // Do not upload a response that is still streaming into the open chat;
     // try again once it settles. This also debounces rapid re-saves.
     if (OpenConversationTracker.isOpen(convId) &&
@@ -751,6 +770,13 @@ class SyncEngine {
       deleted: false,
       mediaBytesAdded: mediaAdded,
     );
+  }
+
+  /// Whether [conversation] is known to belong to another account. An unknown
+  /// (NULL) owner is not foreign.
+  bool _isForeign(Map<String, Object?> conversation) {
+    final owner = conversation['ownerUid'];
+    return owner != null && owner != uid;
   }
 
   Future<void> _backoff(
