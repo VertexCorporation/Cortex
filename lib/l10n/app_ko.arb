@@ -1114,5 +1114,20 @@
   "customColor": "사용자 지정 색상",
   "photoSource": "프로필 사진",
   "memoryAccepted": "추가 / 건너뜀",
-  "quietHint": "이 시간에는 알림이 울리지 않습니다."
+  "quietHint": "이 시간에는 알림이 울리지 않습니다.",
+  "surfaceLoading": "로딩 중",
+  "pluginFilterAIAgents": "AI 에이전트",
+  "pluginFilterDeveloperTools": "개발 도구",
+  "pluginFilterProductivity": "생산성",
+  "pluginFilterCommunication": "커뮤니케이션",
+  "pluginFilterSocialMedia": "소셜 미디어",
+  "pluginFilterMarketing": "마케팅",
+  "pluginFilterSales": "영업",
+  "pluginFilterAnalytics": "분석",
+  "pluginFilterCollaboration": "협업",
+  "pluginFilterProjectManagement": "프로젝트 관리",
+  "pluginFilterFinance": "금융",
+  "pluginFilterCustomerSupport": "고객 지원",
+  "pluginFilterAutomation": "자동화",
+  "pluginFilterScheduling": "일정 관리"
 }

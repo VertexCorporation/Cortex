@@ -1114,5 +1114,20 @@
   "customColor": "لون مخصص",
   "photoSource": "صورة الحساب",
   "memoryAccepted": "مضاف / متخطى",
-  "quietHint": "تُكتم التذكيرات في ساعات الهدوء."
+  "quietHint": "تُكتم التذكيرات في ساعات الهدوء.",
+  "surfaceLoading": "جار التحميل",
+  "pluginFilterAIAgents": "وكلاء الذكاء الاصطناعي",
+  "pluginFilterDeveloperTools": "أدوات المطورين",
+  "pluginFilterProductivity": "الإنتاجية",
+  "pluginFilterCommunication": "التواصل",
+  "pluginFilterSocialMedia": "التواصل الاجتماعي",
+  "pluginFilterMarketing": "التسويق",
+  "pluginFilterSales": "المبيعات",
+  "pluginFilterAnalytics": "التحليلات",
+  "pluginFilterCollaboration": "التعاون",
+  "pluginFilterProjectManagement": "إدارة المشاريع",
+  "pluginFilterFinance": "المالية",
+  "pluginFilterCustomerSupport": "دعم العملاء",
+  "pluginFilterAutomation": "الأتمتة",
+  "pluginFilterScheduling": "الجدولة"
 }

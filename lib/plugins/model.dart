@@ -51,7 +51,8 @@ abstract interface class PluginApi {
 }
 
 class PluginCatalog extends ChangeNotifier {
-  PluginCatalog(this.api, this.language);
+  PluginCatalog(this.api, this.language, {this.prepare});
+  final Future<void> Function(Iterable<Plugin>)? prepare;
   final PluginApi api;
   final String language;
   final items = <String, Plugin>{};
@@ -103,8 +104,13 @@ class PluginCatalog extends ChangeNotifier {
         },
       );
       if (_closed || version != _generation || !api.current) return;
+      final page = _read(data['items']).toList();
+      if (prepare != null) {
+        await prepare!([...page, ..._read(data['installed'])]);
+      }
+      if (_closed || version != _generation || !api.current) return;
       if (accounts == _accounts) _updateInstalled(data);
-      for (final p in _read(data['items'])) {
+      for (final p in page) {
         items[p.slug] = p;
         categories.addAll(p.categories);
       }
@@ -126,6 +132,8 @@ class PluginCatalog extends ChangeNotifier {
       'getIntegrations',
       query: {'lang': language, 'installedOnly': 1},
     );
+    if (_closed || version != _accounts || !api.current) return;
+    if (prepare != null) await prepare!(_read(data['installed']));
     if (_closed || version != _accounts || !api.current) return;
     _updateInstalled(data);
     notifyListeners();

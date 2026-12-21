@@ -1,3 +1,4 @@
+import 'package:cortex/loading.dart';
 import 'package:cortex/design.dart';
 // lib/axon/widgets/list.dart
 
@@ -16,9 +17,11 @@ import 'package:cortex/axon/inbox/empty.dart';
 import 'package:cortex/axon/inbox/tile/view.dart';
 import 'package:cortex/axon/widgets/search.dart';
 import 'package:cortex/axon/inbox/logic/search_hit.dart';
+
 import '../../main.dart';
 
 import 'package:shimmer/shimmer.dart';
+
 import '../../app.dart';
 import '../../fog.dart';
 import '../../notifications/introvert.dart';
@@ -145,7 +148,8 @@ class _AxonConversationListState extends State<AxonConversationList> {
 
     // Keep shortcuts accessible even with an empty or loading inbox.
     final header = widget.header;
-    if (header != null && !(widget.isSearchActive && widget.searchController.text.isNotEmpty)) {
+    if (header != null &&
+        !(widget.isSearchActive && widget.searchController.text.isNotEmpty)) {
       final vm = context.watch<InboxViewModel>();
       return ScrollFog(
         scrollController: widget.scrollController,
@@ -155,9 +159,19 @@ class _AxonConversationListState extends State<AxonConversationList> {
         child: ListView.builder(
           controller: widget.scrollController,
           padding: const EdgeInsets.only(bottom: 88),
-          itemCount: _displayedIds.length + 1,
+          itemCount: _displayedIds.isEmpty ? 2 : _displayedIds.length + 1,
           itemBuilder: (context, index) => index == 0
               ? header
+              : _displayedIds.isEmpty
+              ? showSkeletons
+                    ? const SizedBox(
+                        height: 240,
+                        child: CortexSkeleton(LoadingLayout.rows),
+                      )
+                    : const Padding(
+                        padding: EdgeInsets.only(top: 48),
+                        child: EmptyStateView(isForStarred: false),
+                      )
               : _conversation(context, index - 1, vm, localizations),
         ),
       );
@@ -168,18 +182,12 @@ class _AxonConversationListState extends State<AxonConversationList> {
       switchInCurve: Curves.easeOutCubic,
       switchOutCurve: Curves.easeInCubic,
       transitionBuilder: (Widget child, Animation<double> animation) {
-        return FadeTransition(
-          opacity: animation,
-          child: child,
-        );
+        return FadeTransition(opacity: animation, child: child);
       },
       layoutBuilder: (Widget? currentChild, List<Widget> previousChildren) {
         return Stack(
           alignment: Alignment.topCenter,
-          children: <Widget>[
-            ...previousChildren,
-            ?currentChild,
-          ],
+          children: <Widget>[...previousChildren, ?currentChild],
         );
       },
       child: showSkeletons
@@ -213,10 +221,14 @@ class _AxonConversationListState extends State<AxonConversationList> {
     );
   }
 
-  Widget _buildListContent(AppLocalizations localizations,
-      InboxViewModel inboxViewModel, double horizontalPadding) {
+  Widget _buildListContent(
+    AppLocalizations localizations,
+    InboxViewModel inboxViewModel,
+    double horizontalPadding,
+  ) {
     final bool hasSearchText = widget.searchController.text.trim().isNotEmpty;
-    final bool isDeepSearch = widget.isSearchActive &&
+    final bool isDeepSearch =
+        widget.isSearchActive &&
         hasSearchText &&
         widget.searchController.text.trim().length >= 2;
 
@@ -258,7 +270,11 @@ class _AxonConversationListState extends State<AxonConversationList> {
                 ? ListView.builder(
                     controller: widget.scrollController,
                     padding: EdgeInsets.fromLTRB(
-                        horizontalPadding * 0.5, 0, horizontalPadding * 0.5, 0),
+                      horizontalPadding * 0.5,
+                      0,
+                      horizontalPadding * 0.5,
+                      0,
+                    ),
                     itemCount: searchHits.length,
                     itemBuilder: (context, index) {
                       final hit = searchHits[index];
@@ -269,8 +285,9 @@ class _AxonConversationListState extends State<AxonConversationList> {
                           final manager = inboxViewModel
                               .conversationManagers[hit.conversationId];
                           if (manager != null) {
-                            mainScreenKey.currentState
-                                ?.openConversation(manager);
+                            mainScreenKey.currentState?.openConversation(
+                              manager,
+                            );
                           }
                         },
                       );
@@ -289,7 +306,10 @@ class _AxonConversationListState extends State<AxonConversationList> {
                     itemCount: _displayedIds.length,
                     itemBuilder: (context, index) {
                       return _conversation(
-                        context, index, inboxViewModel, localizations,
+                        context,
+                        index,
+                        inboxViewModel,
+                        localizations,
                       );
                     },
                   ),
@@ -318,25 +338,25 @@ class _AxonConversationListState extends State<AxonConversationList> {
       manager: manager,
       onDelete: () {
         inboxViewModel.deleteConversation(id);
-        Provider.of<IntrovertNotificationService>(context,
-                listen: false)
-            .showNotification(
+        Provider.of<IntrovertNotificationService>(
+          context,
+          listen: false,
+        ).showNotification(
           message: localizations.conversationDeleted,
           type: NotificationType.success,
           isAxonMode: true,
           axonWidth: widget.referenceWidth,
         );
       },
-      onEdit: (newTitle) =>
-          inboxViewModel.editConversation(id, newTitle),
+      onEdit: (newTitle) => inboxViewModel.editConversation(id, newTitle),
       onTogglePin: () async {
-        bool success =
-            await inboxViewModel.togglePinStatus(id);
+        bool success = await inboxViewModel.togglePinStatus(id);
         if (!success) {
           if (!context.mounted) return;
-          Provider.of<IntrovertNotificationService>(context,
-                  listen: false)
-              .showNotification(
+          Provider.of<IntrovertNotificationService>(
+            context,
+            listen: false,
+          ).showNotification(
             message: localizations.pinLimitReached,
             type: NotificationType.error,
             isAxonMode: true,
@@ -348,7 +368,9 @@ class _AxonConversationListState extends State<AxonConversationList> {
   }
 
   Widget _buildNoResultsFound(
-      BuildContext context, AppLocalizations localizations) {
+    BuildContext context,
+    AppLocalizations localizations,
+  ) {
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
 
     return AnimatedPadding(

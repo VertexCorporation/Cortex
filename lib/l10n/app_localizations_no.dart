@@ -2812,4 +2812,49 @@ class AppLocalizationsNo extends AppLocalizations {
 
   @override
   String get quietHint => 'Påminnelser dempes i disse timene.';
+
+  @override
+  String get surfaceLoading => 'Laster';
+
+  @override
+  String get pluginFilterAIAgents => 'KI-agenter';
+
+  @override
+  String get pluginFilterDeveloperTools => 'Utviklerverktøy';
+
+  @override
+  String get pluginFilterProductivity => 'Produktivitet';
+
+  @override
+  String get pluginFilterCommunication => 'Kommunikasjon';
+
+  @override
+  String get pluginFilterSocialMedia => 'Sosiale medier';
+
+  @override
+  String get pluginFilterMarketing => 'Markedsføring';
+
+  @override
+  String get pluginFilterSales => 'Salg';
+
+  @override
+  String get pluginFilterAnalytics => 'Analyse';
+
+  @override
+  String get pluginFilterCollaboration => 'Samarbeid';
+
+  @override
+  String get pluginFilterProjectManagement => 'Prosjektstyring';
+
+  @override
+  String get pluginFilterFinance => 'Finans';
+
+  @override
+  String get pluginFilterCustomerSupport => 'Kundestøtte';
+
+  @override
+  String get pluginFilterAutomation => 'Automatisering';
+
+  @override
+  String get pluginFilterScheduling => 'Planlegging';
 }

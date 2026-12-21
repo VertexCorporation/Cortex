@@ -2752,4 +2752,49 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get quietHint => 'この時間帯のリマインダーはオフになります。';
+
+  @override
+  String get surfaceLoading => '読み込み中';
+
+  @override
+  String get pluginFilterAIAgents => 'AIエージェント';
+
+  @override
+  String get pluginFilterDeveloperTools => '開発ツール';
+
+  @override
+  String get pluginFilterProductivity => '生産性';
+
+  @override
+  String get pluginFilterCommunication => 'コミュニケーション';
+
+  @override
+  String get pluginFilterSocialMedia => 'ソーシャルメディア';
+
+  @override
+  String get pluginFilterMarketing => 'マーケティング';
+
+  @override
+  String get pluginFilterSales => '営業';
+
+  @override
+  String get pluginFilterAnalytics => '分析';
+
+  @override
+  String get pluginFilterCollaboration => 'コラボレーション';
+
+  @override
+  String get pluginFilterProjectManagement => 'プロジェクト管理';
+
+  @override
+  String get pluginFilterFinance => '金融';
+
+  @override
+  String get pluginFilterCustomerSupport => 'カスタマーサポート';
+
+  @override
+  String get pluginFilterAutomation => '自動化';
+
+  @override
+  String get pluginFilterScheduling => 'スケジュール管理';
 }

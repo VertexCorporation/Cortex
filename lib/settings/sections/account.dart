@@ -1,3 +1,6 @@
+import 'package:cortex/brand/icon.dart';
+import 'package:cortex/settings/widgets/panel.dart';
+
 import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
@@ -124,12 +127,9 @@ class _AccountPanelState extends State<AccountPanel> {
             maxLength: email ? 254 : 60,
             onChanged: (v) => value = v.trim(),
           ),
-          FilledButton(
-            onPressed: () {
-              if (value.isNotEmpty) Navigator.pop(ctx, value);
-            },
-            child: Text(l.save),
-          ),
+          PanelButton(l.save, () {
+            if (value.isNotEmpty) Navigator.pop(ctx, value);
+          }),
         ],
       ),
     );
@@ -156,10 +156,7 @@ class _AccountPanelState extends State<AccountPanel> {
                   decoration: InputDecoration(labelText: l.password),
                   onChanged: (text) => secret = text,
                 ),
-                FilledButton(
-                  onPressed: () => Navigator.pop(ctx, true),
-                  child: Text(l.confirm),
-                ),
+                PanelButton(l.confirm, () => Navigator.pop(ctx, true)),
               ],
             ),
           );
@@ -245,10 +242,7 @@ class _AccountPanelState extends State<AccountPanel> {
                 max: 3,
                 onChanged: (v) => refresh(() => zoom = v),
               ),
-              FilledButton(
-                onPressed: () => Navigator.pop(ctx, true),
-                child: Text(l.save),
-              ),
+              PanelButton(l.save, () => Navigator.pop(ctx, true)),
             ],
           ),
         ),
@@ -297,10 +291,7 @@ class _AccountPanelState extends State<AccountPanel> {
       final yes = await showPreferencePanel<bool>(
         context,
         l.removePhotoTitle,
-        (ctx) => FilledButton(
-          onPressed: () => Navigator.pop(ctx, true),
-          child: Text(l.remove),
-        ),
+        (ctx) => PanelButton(l.remove, () => Navigator.pop(ctx, true)),
       );
       if (yes != true || !active) return;
     }
@@ -317,10 +308,7 @@ class _AccountPanelState extends State<AccountPanel> {
       (ctx) => Column(
         children: [
           Text(l.logoutConfirmationTitle),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l.confirm),
-          ),
+          PanelButton(l.confirm, () => Navigator.pop(ctx, true)),
         ],
       ),
     );
@@ -341,75 +329,94 @@ class _AccountPanelState extends State<AccountPanel> {
     final l = AppLocalizations.of(context)!;
     final user = FirebaseAuth.instance.currentUser;
     if (user == null || !active) return const SizedBox.shrink();
+    String methodName(String id) => switch (id) {
+      'google.com' => 'Google',
+      'apple.com' => 'Apple',
+      'password' => l.password,
+      _ => id,
+    };
     final methods = user.providerData.map((p) => p.providerId).toSet();
     final created = user.metadata.creationTime?.toLocal();
     return AbsorbPointer(
       absorbing: busy,
       child: Column(
         children: [
-          if (busy) const LinearProgressIndicator(),
+          SheetBusy(busy),
           if (status != null) Text(status!),
           CircleAvatar(
             radius: 36,
             foregroundImage: user.photoURL == null
                 ? null
                 : NetworkImage(user.photoURL!),
-            child: const Icon(Icons.person_outline),
+            child: const VertexIcon(Icons.person_outline),
           ),
           Wrap(
             children: [
               IconButton(
                 tooltip: l.actionGallery,
                 onPressed: () => run(() => picture(ImageSource.gallery)),
-                icon: const Icon(Icons.photo_library_outlined),
+                icon: const VertexIcon(Icons.photo_library_outlined),
               ),
               IconButton(
                 tooltip: l.actionCamera,
                 onPressed: () => run(() => picture(ImageSource.camera)),
-                icon: const Icon(Icons.camera_alt_outlined),
+                icon: const VertexIcon(Icons.camera_alt_outlined),
               ),
               if (user.photoURL != null)
                 IconButton(
                   tooltip: l.remove,
                   onPressed: () => run(() => picture(null)),
-                  icon: const Icon(Icons.delete_outline),
+                  icon: const VertexIcon(Icons.delete_outline),
                 ),
             ],
           ),
           ListTile(
+            leading: const VertexIcon(Icons.person_outline, size: 20),
             title: Text(l.displayName),
             subtitle: Text(user.displayName ?? '—'),
             onTap: () => run(() => edit(false)),
           ),
           ListTile(
+            leading: const VertexIcon(Icons.mail_outline, size: 20),
             title: Text(l.email),
             subtitle: Text(user.email ?? '—'),
             onTap: () => run(() => edit(true)),
           ),
           if (created != null)
             ListTile(
+              leading: const VertexIcon(
+                Icons.calendar_today_outlined,
+                size: 20,
+              ),
               title: Text(l.createdOn),
               subtitle: Text(
                 MaterialLocalizations.of(context).formatFullDate(created),
               ),
             ),
-          const Divider(),
+          const SizedBox(height: 20),
           Text(l.loginMethods),
-          for (final id in {...methods, 'google.com', 'apple.com'})
+          for (final id in {
+            'google.com',
+            'apple.com',
+            ...methods.where((id) => id != 'password'),
+            if (methods.contains('password')) 'password',
+          })
             ListTile(
-              title: Text(id == 'password' ? l.password : id),
+              title: Text(methodName(id)),
               trailing: IconButton(
-                icon: Icon(methods.contains(id) ? Icons.link_off : Icons.link),
+                icon: VertexIcon(
+                  methods.contains(id) ? Icons.link_off : Icons.link,
+                ),
                 onPressed: methods.contains(id) && methods.length < 2
                     ? null
                     : () => run(() async {
                         if (methods.contains(id)) {
                           final ok = await showPreferencePanel<bool>(
                             context,
-                            id,
-                            (ctx) => FilledButton(
-                              onPressed: () => Navigator.pop(ctx, true),
-                              child: Text(l.remove),
+                            methodName(id),
+                            (ctx) => PanelButton(
+                              l.remove,
+                              () => Navigator.pop(ctx, true),
                             ),
                           );
                           if (ok == true && active) {
@@ -431,7 +438,7 @@ class _AccountPanelState extends State<AccountPanel> {
                       }),
               ),
             ),
-          const Divider(),
+          const SizedBox(height: 20),
           Text(l.switchUser),
           for (final email in emails)
             ListTile(
@@ -441,15 +448,15 @@ class _AccountPanelState extends State<AccountPanel> {
                     NetworkImage(url),
                   _ => null,
                 },
-                child: const Icon(Icons.person_outline),
+                child: const VertexIcon(Icons.person_outline),
               ),
               title: Text(profiles[email]?['name'] as String? ?? email),
               subtitle: profiles[email]?['name'] == null ? null : Text(email),
               onTap: email == user.email ? null : () => switchTo(email),
               trailing: email == user.email
-                  ? const Icon(Icons.check)
+                  ? const VertexIcon(Icons.check)
                   : IconButton(
-                      icon: const Icon(Icons.close),
+                      icon: const VertexIcon(Icons.close),
                       onPressed: () async {
                         setState(() => emails.remove(email));
                         await persistAccounts();
@@ -457,7 +464,7 @@ class _AccountPanelState extends State<AccountPanel> {
                     ),
             ),
           ListTile(
-            leading: const Icon(Icons.person_add_outlined),
+            leading: const VertexIcon(Icons.person_add_outlined),
             title: Text(l.add),
             onTap: () => switchTo(null),
           ),

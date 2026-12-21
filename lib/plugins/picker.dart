@@ -89,6 +89,7 @@ class _PluginPickerState extends State<PluginPicker>
           : PluginCatalog(
               widget.api ?? PluginClient(uid),
               Localizations.localeOf(context).languageCode,
+              prepare: _Logo.prepare,
             );
       session = catalog?.api.session.listen((current) {
         if (!current && mounted) {
@@ -201,6 +202,11 @@ class _PluginPickerState extends State<PluginPicker>
                                         model.items.containsKey(p.slug)),
                               )
                               .toList();
+                          if (debounce?.isActive == true ||
+                              model.loading ||
+                              model.search != query) {
+                            return const CortexSkeleton(LoadingLayout.picker);
+                          }
                           return ListView(
                             shrinkWrap: true,
                             padding: const EdgeInsets.symmetric(vertical: 4),
@@ -216,9 +222,12 @@ class _PluginPickerState extends State<PluginPicker>
                                     style: TextStyle(color: _ink),
                                   ),
                                   trailing: !model.installed.containsKey(p.slug)
-                                      ? Icon(Icons.add_rounded, color: _muted)
+                                      ? VertexIcon(
+                                          Icons.add_rounded,
+                                          color: _muted,
+                                        )
                                       : p.permission == 'off'
-                                      ? Icon(
+                                      ? VertexIcon(
                                           Icons.pause_circle_outline,
                                           color: _muted,
                                         )
@@ -226,14 +235,7 @@ class _PluginPickerState extends State<PluginPicker>
                                   onTap: () =>
                                       _select(model.installed[p.slug] ?? p),
                                 ),
-                              if (model.loading || model.search != query)
-                                const Padding(
-                                  padding: EdgeInsets.all(14),
-                                  child: Center(
-                                    child: CircularProgressIndicator.adaptive(),
-                                  ),
-                                )
-                              else if (model.failed)
+                              if (model.failed)
                                 TextButton(
                                   onPressed: () => model.load(query: query),
                                   child: Text(l.retry),

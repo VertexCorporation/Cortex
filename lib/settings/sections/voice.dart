@@ -1,3 +1,4 @@
+import 'package:cortex/loading.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
@@ -251,10 +252,7 @@ class _VoiceSelectionDialogState extends State<_VoiceSelectionDialog> {
                         ? SizedBox(
                             width: screenWidth * 0.045,
                             height: screenWidth * 0.045,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: AppColors.primaryColor.inverted,
-                            ),
+                            child: ActionShimmer(color: AppColors.primaryColor.inverted),
                           )
                         : VertexIcon(
                             Icons.play_circle_outline,

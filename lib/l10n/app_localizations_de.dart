@@ -2859,4 +2859,49 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get quietHint => 'In Ruhezeiten sind Erinnerungen stumm.';
+
+  @override
+  String get surfaceLoading => 'Wird geladen';
+
+  @override
+  String get pluginFilterAIAgents => 'KI-Agenten';
+
+  @override
+  String get pluginFilterDeveloperTools => 'Entwicklertools';
+
+  @override
+  String get pluginFilterProductivity => 'Produktivität';
+
+  @override
+  String get pluginFilterCommunication => 'Kommunikation';
+
+  @override
+  String get pluginFilterSocialMedia => 'Soziale Medien';
+
+  @override
+  String get pluginFilterMarketing => 'Marketing';
+
+  @override
+  String get pluginFilterSales => 'Vertrieb';
+
+  @override
+  String get pluginFilterAnalytics => 'Analysen';
+
+  @override
+  String get pluginFilterCollaboration => 'Zusammenarbeit';
+
+  @override
+  String get pluginFilterProjectManagement => 'Projektmanagement';
+
+  @override
+  String get pluginFilterFinance => 'Finanzen';
+
+  @override
+  String get pluginFilterCustomerSupport => 'Kundensupport';
+
+  @override
+  String get pluginFilterAutomation => 'Automatisierung';
+
+  @override
+  String get pluginFilterScheduling => 'Terminplanung';
 }

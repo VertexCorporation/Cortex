@@ -60,8 +60,8 @@ class EmptyStateView extends StatelessWidget {
                     )
                   : SvgPicture.asset(
                       'assets/icons/inbox.svg',
-                      width: 72,
-                      height: 72,
+                      width: 54,
+                      height: 54,
                       colorFilter: ColorFilter.mode(
                         AppColors.tertiaryColor.withValues(alpha: 0.4),
                         BlendMode.srcIn,

@@ -1,3 +1,4 @@
+import 'package:cortex/loading.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/glass.dart';
 import 'package:cortex/sheet.dart';
@@ -282,13 +283,7 @@ class _DocumentLibraryScreenViewState
         children: [
           Expanded(
             child: ragProvider.isLoading && documents.isEmpty
-                ? const Center(
-                    child: SizedBox(
-                      width: 28,
-                      height: 28,
-                      child: CircularProgressIndicator(strokeWidth: 2.5),
-                    ),
-                  )
+                ? const CortexSkeleton(LoadingLayout.files)
                 : documents.isEmpty
                 ? _EmptyState(
                     icon: SvgPicture.asset(
@@ -645,7 +640,7 @@ class _DocumentTile extends StatelessWidget {
                   const SizedBox(
                     width: 20,
                     height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
+                    child: ActionShimmer(),
                   )
                 else if (document.status == RagDocumentStatus.failed)
                   IconButton(

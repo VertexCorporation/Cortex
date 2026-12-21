@@ -105,6 +105,7 @@ class _ConfirmState extends State<_Confirm> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        SheetBusy(busy),
         Text(
           widget.account
               ? l.confirmDeleteAccount

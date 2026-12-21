@@ -104,12 +104,12 @@ class AxonContent extends StatelessWidget {
       (l.tasksTitle, shortcutAsset('tasks', 7), onTasksTap),
       (
         l.pluginsTitle,
-        shortcutAsset('plugins', null),
+        shortcutAsset('plugins', 8),
         () => PluginPage.open(context),
       ),
       (
         l.spaceTitle,
-        shortcutAsset('space', null),
+        shortcutAsset('space', 9),
         () => SpacePage.open(context),
       ),
       (l.create, shortcutAsset('create', 3), onCreateAITap),

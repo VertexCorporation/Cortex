@@ -1,3 +1,4 @@
+import 'package:cortex/loading.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/sheet.dart';
 import 'package:cortex/settings/preferences.dart';
@@ -88,7 +89,7 @@ class _RoleplayChatScreenState extends State<RoleplayChatScreen>
           _buildAppBar(char),
           Expanded(
             child: _isInitializing
-                ? const Center(child: CircularProgressIndicator())
+                ? const CortexSkeleton(LoadingLayout.rows)
                 : _buildMessageArea(char),
           ),
           _buildInputBar(char),
@@ -510,10 +511,7 @@ class _RoleplayChatScreenState extends State<RoleplayChatScreen>
                           height: 20,
                           child: Padding(
                             padding: const EdgeInsets.all(10),
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: AppColors.tertiaryColor,
-                            ),
+                            child: ActionShimmer(color: AppColors.tertiaryColor),
                           ),
                         )
                       : VertexIcon(

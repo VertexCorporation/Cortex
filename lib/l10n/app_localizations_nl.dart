@@ -2842,4 +2842,49 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get quietHint => 'Herinneringen zijn stil tijdens deze uren.';
+
+  @override
+  String get surfaceLoading => 'Laden';
+
+  @override
+  String get pluginFilterAIAgents => 'AI-agenten';
+
+  @override
+  String get pluginFilterDeveloperTools => 'Ontwikkeltools';
+
+  @override
+  String get pluginFilterProductivity => 'Productiviteit';
+
+  @override
+  String get pluginFilterCommunication => 'Communicatie';
+
+  @override
+  String get pluginFilterSocialMedia => 'Sociale media';
+
+  @override
+  String get pluginFilterMarketing => 'Marketing';
+
+  @override
+  String get pluginFilterSales => 'Verkoop';
+
+  @override
+  String get pluginFilterAnalytics => 'Analyse';
+
+  @override
+  String get pluginFilterCollaboration => 'Samenwerking';
+
+  @override
+  String get pluginFilterProjectManagement => 'Projectbeheer';
+
+  @override
+  String get pluginFilterFinance => 'Financiën';
+
+  @override
+  String get pluginFilterCustomerSupport => 'Klantenservice';
+
+  @override
+  String get pluginFilterAutomation => 'Automatisering';
+
+  @override
+  String get pluginFilterScheduling => 'Planning';
 }

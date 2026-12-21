@@ -1114,5 +1114,20 @@
   "customColor": "Warna khusus",
   "photoSource": "Foto profil",
   "memoryAccepted": "Ditambahkan / dilewati",
-  "quietHint": "Pengingat dibisukan selama jam senyap."
+  "quietHint": "Pengingat dibisukan selama jam senyap.",
+  "surfaceLoading": "Memuat",
+  "pluginFilterAIAgents": "Agen AI",
+  "pluginFilterDeveloperTools": "Alat Pengembang",
+  "pluginFilterProductivity": "Produktivitas",
+  "pluginFilterCommunication": "Komunikasi",
+  "pluginFilterSocialMedia": "Media Sosial",
+  "pluginFilterMarketing": "Pemasaran",
+  "pluginFilterSales": "Penjualan",
+  "pluginFilterAnalytics": "Analitik",
+  "pluginFilterCollaboration": "Kolaborasi",
+  "pluginFilterProjectManagement": "Manajemen Proyek",
+  "pluginFilterFinance": "Keuangan",
+  "pluginFilterCustomerSupport": "Dukungan Pelanggan",
+  "pluginFilterAutomation": "Otomatisasi",
+  "pluginFilterScheduling": "Penjadwalan"
 }

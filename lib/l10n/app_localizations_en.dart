@@ -2824,4 +2824,49 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quietHint => 'Reminders during quiet hours are muted.';
+
+  @override
+  String get surfaceLoading => 'Loading';
+
+  @override
+  String get pluginFilterAIAgents => 'AI Agents';
+
+  @override
+  String get pluginFilterDeveloperTools => 'Developer Tools';
+
+  @override
+  String get pluginFilterProductivity => 'Productivity';
+
+  @override
+  String get pluginFilterCommunication => 'Communication';
+
+  @override
+  String get pluginFilterSocialMedia => 'Social Media';
+
+  @override
+  String get pluginFilterMarketing => 'Marketing';
+
+  @override
+  String get pluginFilterSales => 'Sales';
+
+  @override
+  String get pluginFilterAnalytics => 'Analytics';
+
+  @override
+  String get pluginFilterCollaboration => 'Collaboration';
+
+  @override
+  String get pluginFilterProjectManagement => 'Project Management';
+
+  @override
+  String get pluginFilterFinance => 'Finance';
+
+  @override
+  String get pluginFilterCustomerSupport => 'Customer Support';
+
+  @override
+  String get pluginFilterAutomation => 'Automation';
+
+  @override
+  String get pluginFilterScheduling => 'Scheduling';
 }

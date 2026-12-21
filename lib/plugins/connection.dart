@@ -223,7 +223,7 @@ class _ConnectionState extends State<_Connection> with WidgetsBindingObserver {
           child: FadeTransition(opacity: animation, child: child),
         ),
         child: success
-            ? Icon(Icons.check_circle_rounded, size: 72, color: _ink)
+            ? VertexIcon(Icons.check_circle_rounded, size: 72, color: _ink)
             : PluginIcon(plugin, size: CortexDesign.iconLarge),
       ),
       const SizedBox(height: 14),
@@ -239,7 +239,6 @@ class _ConnectionState extends State<_Connection> with WidgetsBindingObserver {
       if (failed)
         _hint(phase == _Phase.timeout ? l.pluginsTimeout : l.pluginsFailed),
       if (busy || waiting) ...[
-        const CircularProgressIndicator.adaptive(),
         if (waiting) ...[
           _hint(l.pluginsWait),
           TextButton(
@@ -266,7 +265,7 @@ class _ConnectionState extends State<_Connection> with WidgetsBindingObserver {
                 ListTile(
                   title: Text(entry.value, style: TextStyle(color: _ink)),
                   trailing: plugin.permission == entry.key
-                      ? Icon(Icons.check_rounded, color: _ink)
+                      ? VertexIcon(Icons.check_rounded, color: _ink)
                       : null,
                   onTap: () => _change(entry.key),
                 ),
@@ -281,7 +280,7 @@ class _ConnectionState extends State<_Connection> with WidgetsBindingObserver {
           child: Text(l.pluginsDisconnect, style: TextStyle(color: _ink)),
         ),
       ],
-    ]);
+    ], busy: busy || waiting);
   }
 }
 
@@ -308,7 +307,8 @@ Widget _button(String title, VoidCallback tap) => SizedBox(
 );
 
 class _Panel extends StatelessWidget {
-  const _Panel(this.children);
+  const _Panel(this.children, {this.busy = false});
+  final bool busy;
   final List<Widget> children;
   @override
   Widget build(BuildContext context) => SafeArea(
@@ -322,7 +322,11 @@ class _Panel extends StatelessWidget {
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
-        children: [const PanelGrip(), const SizedBox(height: 8), ...children],
+        children: [
+          PanelGrip(busy: busy),
+          const SizedBox(height: 8),
+          ...children,
+        ],
       ),
     ),
   );

@@ -1,3 +1,5 @@
+import 'package:cortex/loading.dart';
+import 'package:cortex/screen.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/appbar.dart';
 import 'package:cortex/sheet.dart';
@@ -32,8 +34,7 @@ class SpacePage extends StatefulWidget {
 
   static void open(BuildContext context) {
     FocusManager.instance.primaryFocus?.unfocus();
-    Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (_) => const SpacePage()));
+    context.findAncestorStateOfType<MainScreenState>()?.openSpace();
   }
 
   @override
@@ -353,7 +354,7 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
       backgroundColor: AppColors.background,
       appBar: CortexAppBar(
         leadingMode: CortexLeadingMode.axon,
-        onLeadingPressed: () => Navigator.pop(context),
+
         titleText: l.spaceTitle,
         actionButton: _Surface(
           child: IconButton(
@@ -380,7 +381,7 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
                             ),
                           )
                         : _store == null
-                        ? const Center(child: CircularProgressIndicator())
+                        ? const CortexSkeleton(LoadingLayout.files)
                         : files.isEmpty
                         ? Center(
                             child: SingleChildScrollView(
@@ -452,11 +453,10 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
                           ),
                   ),
                   const SizedBox(height: 8),
-                  _Surface(
+                  GlassSearchSurface(
                     child: TextField(
                       controller: _search,
                       onChanged: (_) => _select(_tab),
-                      textAlign: TextAlign.center,
                       style: TextStyle(color: ink),
                       decoration: InputDecoration(
                         border: InputBorder.none,
@@ -740,7 +740,7 @@ class _DocumentState extends State<_Document> {
               future: _text,
               builder: (_, snapshot) {
                 if (snapshot.connectionState != ConnectionState.done) {
-                  return const Center(child: CircularProgressIndicator());
+                  return const CortexSkeleton(LoadingLayout.files);
                 }
                 if (snapshot.data?.trim().isNotEmpty != true) {
                   return Center(

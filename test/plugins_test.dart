@@ -1,3 +1,7 @@
+import 'package:cortex/theme.dart';
+import 'package:provider/provider.dart';
+import 'package:cortex/fog.dart';
+
 import 'dart:async';
 import 'dart:convert';
 
@@ -137,11 +141,15 @@ Future<PluginTurn> discover(
   return turn;
 }
 
-Widget host(Widget child) => MaterialApp(
-  locale: const Locale('en'),
-  localizationsDelegates: AppLocalizations.localizationsDelegates,
-  supportedLocales: AppLocalizations.supportedLocales,
-  home: child,
+Widget host(Widget child) => ChangeNotifierProvider(
+  create: (_) => ThemeProvider('dark'),
+  child: MaterialApp(
+    scrollBehavior: const CortexScrollBehavior(),
+    locale: const Locale('en'),
+    localizationsDelegates: AppLocalizations.localizationsDelegates,
+    supportedLocales: AppLocalizations.supportedLocales,
+    home: child,
+  ),
 );
 
 void main() {

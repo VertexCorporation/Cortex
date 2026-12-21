@@ -867,5 +867,20 @@
   "customColor": "Vlastní barva",
   "photoSource": "Profilový obrázek",
   "memoryAccepted": "Přidáno / přeskočeno",
-  "quietHint": "Připomínky jsou v době klidu ztlumeny."
+  "quietHint": "Připomínky jsou v době klidu ztlumeny.",
+  "surfaceLoading": "Načítání",
+  "pluginFilterAIAgents": "AI agenti",
+  "pluginFilterDeveloperTools": "Vývojářské nástroje",
+  "pluginFilterProductivity": "Produktivita",
+  "pluginFilterCommunication": "Komunikace",
+  "pluginFilterSocialMedia": "Sociální sítě",
+  "pluginFilterMarketing": "Marketing",
+  "pluginFilterSales": "Prodej",
+  "pluginFilterAnalytics": "Analýzy",
+  "pluginFilterCollaboration": "Spolupráce",
+  "pluginFilterProjectManagement": "Řízení projektů",
+  "pluginFilterFinance": "Finance",
+  "pluginFilterCustomerSupport": "Zákaznická podpora",
+  "pluginFilterAutomation": "Automatizace",
+  "pluginFilterScheduling": "Plánování"
 }

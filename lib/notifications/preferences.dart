@@ -1,3 +1,4 @@
+import 'package:cortex/sheet.dart';
 import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -161,7 +162,7 @@ class _NoticePanelState extends State<NoticePanel> {
       absorbing: busy,
       child: Column(
         children: [
-          if (busy || v == null && !failed) const LinearProgressIndicator(),
+          SheetBusy(busy || v == null && !failed),
           if (failed) Text(l.requestFailed),
           if (v != null) ...[
             for (final (key, label) in [

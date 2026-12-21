@@ -1,3 +1,4 @@
+import 'package:cortex/dialog.dart';
 import 'package:cortex/glass.dart';
 import 'package:cortex/sheet.dart';
 // lib/library/providers/catalog.dart
@@ -415,9 +416,8 @@ class ModelCatalogProvider extends ChangeNotifier {
                         ],
                       ),
                     ),
-                    Divider(color: AppColors.border, thickness: 0.5, height: 1),
                     IntrinsicHeight(
-                      child: Row(
+                      child: CortexDialogActions(
                         children: [
                           Expanded(
                             child: Material(
@@ -439,10 +439,7 @@ class ModelCatalogProvider extends ChangeNotifier {
                               ),
                             ),
                           ),
-                          VerticalDivider(
-                              width: 1,
-                              thickness: 0.5,
-                              color: AppColors.border),
+
                           Expanded(
                             child: Material(
                               color: Colors.transparent,

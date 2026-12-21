@@ -274,11 +274,11 @@ class _OfflineSetupSheetState extends State<OfflineSetupSheet> {
                             description,
                             style: Theme.of(context).textTheme.bodyLarge,
                           ),
-                          if (_page == 2 && _loading)
-                            const Padding(
-                              padding: EdgeInsets.symmetric(vertical: 24),
-                              child: LinearProgressIndicator(),
-                            ),
+                          SheetBusy(
+                            (_page == 2 && _loading) ||
+                                downloading ||
+                                _startingDownload,
+                          ),
                           if (_page == 2 && model != null) ...[
                             const SizedBox(height: 24),
                             ListTile(
@@ -292,10 +292,7 @@ class _OfflineSetupSheetState extends State<OfflineSetupSheet> {
                               ),
                             ),
                             if (downloading) ...[
-                              LinearProgressIndicator(
-                                value: (manager!.progress / 100).clamp(0, 1),
-                              ),
-                              Text(l10n.downloaded(manager.progress.round())),
+                              Text(l10n.downloaded(manager!.progress.round())),
                             ],
                             if (paused) Text(l10n.downloadPaused),
                             if (_downloadFailed &&

@@ -1,3 +1,4 @@
+import 'package:cortex/loading.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/sheet.dart';
 import 'package:cortex/design.dart';
@@ -933,10 +934,7 @@ class _CreateCharacterScreenState extends State<CreateCharacterScreen>
                     ? SizedBox(
                         width: 22,
                         height: 22,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.5,
-                          color: AppColors.primaryColor.inverted,
-                        ),
+                        child: ActionShimmer(color: AppColors.primaryColor.inverted),
                       )
                     : Text(
                         widget.editingCharacter != null
@@ -1290,7 +1288,7 @@ KARAKTERİ KOR.''';
                   color: AppColors.tertiaryColor.withValues(alpha: 0.5),
                   fontSize: 13),
               filled: true,
-              fillColor: AppColors.secondaryColor,
+              fillColor: Theme.of(context).inputDecorationTheme.fillColor,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
                 borderSide: BorderSide(color: AppColors.border),
@@ -1318,7 +1316,7 @@ KARAKTERİ KOR.''';
                   color: AppColors.tertiaryColor.withValues(alpha: 0.5),
                   fontSize: 13),
               filled: true,
-              fillColor: AppColors.secondaryColor,
+              fillColor: Theme.of(context).inputDecorationTheme.fillColor,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
                 borderSide: BorderSide(color: AppColors.border),
@@ -1646,7 +1644,7 @@ class _TraitAddSheetState extends State<_TraitAddSheet> {
               hintText: 'Özellik adı (ör: Cesur, Bilge, Gizemli)',
               hintStyle: TextStyle(color: AppColors.tertiaryColor),
               filled: true,
-              fillColor: AppColors.secondaryColor,
+              fillColor: Theme.of(context).inputDecorationTheme.fillColor,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(14),
                 borderSide: BorderSide(color: AppColors.border),

@@ -867,5 +867,20 @@
   "customColor": "Egen färg",
   "photoSource": "Profilbild",
   "memoryAccepted": "Tillagda / överhoppade",
-  "quietHint": "Påminnelser tystas under dessa timmar."
+  "quietHint": "Påminnelser tystas under dessa timmar.",
+  "surfaceLoading": "Läser in",
+  "pluginFilterAIAgents": "AI-agenter",
+  "pluginFilterDeveloperTools": "Utvecklarverktyg",
+  "pluginFilterProductivity": "Produktivitet",
+  "pluginFilterCommunication": "Kommunikation",
+  "pluginFilterSocialMedia": "Sociala medier",
+  "pluginFilterMarketing": "Marknadsföring",
+  "pluginFilterSales": "Försäljning",
+  "pluginFilterAnalytics": "Analys",
+  "pluginFilterCollaboration": "Samarbete",
+  "pluginFilterProjectManagement": "Projektledning",
+  "pluginFilterFinance": "Ekonomi",
+  "pluginFilterCustomerSupport": "Kundsupport",
+  "pluginFilterAutomation": "Automatisering",
+  "pluginFilterScheduling": "Schemaläggning"
 }

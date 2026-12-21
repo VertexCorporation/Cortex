@@ -160,6 +160,7 @@ class PanelButton extends StatelessWidget {
             foregroundColor: color.inverted,
             minimumSize: const Size(48, 49),
             shape: const StadiumBorder(),
+            side: BorderSide.none,
           ),
           onPressed: tap,
           child: Text(
@@ -545,6 +546,7 @@ class _EditorState extends State<_Editor> {
               field(p, labels[p]!, l),
           ]),
         ],
+        SheetBusy(busy),
         PanelButton(l.save, busy ? null : save),
         TextButton(
           onPressed: busy

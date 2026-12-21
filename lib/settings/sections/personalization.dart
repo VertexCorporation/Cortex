@@ -293,7 +293,7 @@ class _TextEditorState extends State<_TextEditor> {
             onPressed: () =>
                 openOrigin(widget.memory.details(widget.original!)!['chat']),
             label: Text(l.memoryChatSource),
-            icon: const Icon(Icons.open_in_new),
+            icon: const VertexIcon(Icons.open_in_new),
           ),
         TextField(
           controller: controller,
@@ -303,7 +303,7 @@ class _TextEditorState extends State<_TextEditor> {
           onChanged: (_) => setState(() => error = null),
           decoration: InputDecoration(
             filled: true,
-            fillColor: CortexGlass.fill,
+            fillColor: Theme.of(context).inputDecorationTheme.fillColor,
             errorText: error,
             hintText: widget.custom ? l.prefExampleCustom : l.prefExampleMemory,
             hintMaxLines: 4,

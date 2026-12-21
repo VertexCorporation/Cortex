@@ -2843,4 +2843,49 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get quietHint => 'Os lembretes são silenciados nesse horário.';
+
+  @override
+  String get surfaceLoading => 'Carregando';
+
+  @override
+  String get pluginFilterAIAgents => 'Agentes de IA';
+
+  @override
+  String get pluginFilterDeveloperTools => 'Ferramentas de desenvolvimento';
+
+  @override
+  String get pluginFilterProductivity => 'Produtividade';
+
+  @override
+  String get pluginFilterCommunication => 'Comunicação';
+
+  @override
+  String get pluginFilterSocialMedia => 'Redes sociais';
+
+  @override
+  String get pluginFilterMarketing => 'Marketing';
+
+  @override
+  String get pluginFilterSales => 'Vendas';
+
+  @override
+  String get pluginFilterAnalytics => 'Análise';
+
+  @override
+  String get pluginFilterCollaboration => 'Colaboração';
+
+  @override
+  String get pluginFilterProjectManagement => 'Gestão de projetos';
+
+  @override
+  String get pluginFilterFinance => 'Finanças';
+
+  @override
+  String get pluginFilterCustomerSupport => 'Atendimento ao cliente';
+
+  @override
+  String get pluginFilterAutomation => 'Automação';
+
+  @override
+  String get pluginFilterScheduling => 'Agendamento';
 }

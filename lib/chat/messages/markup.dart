@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -258,7 +259,7 @@ class _MarkupCanvasState extends State<MarkupCanvas> {
                                 ? Colors.white24
                                 : Colors.transparent,
                           ),
-                          icon: Icon(
+                          icon: VertexIcon(
                             [
                               Icons.gesture,
                               Icons.crop_square,
@@ -378,7 +379,7 @@ class _MarkupCanvasState extends State<MarkupCanvas> {
                           children: [
                             IconButton(
                               onPressed: pick,
-                              icon: const Icon(Icons.color_lens_outlined),
+                              icon: const VertexIcon(Icons.color_lens_outlined),
                             ),
                             for (final c in [
                               Colors.white,
@@ -420,7 +421,7 @@ class _MarkupCanvasState extends State<MarkupCanvas> {
                     onPressed: strokes.isEmpty
                         ? null
                         : () => setState(() => strokes.removeLast()),
-                    icon: const Icon(Icons.undo),
+                    icon: const VertexIcon(Icons.undo),
                   ),
                 ],
               ),

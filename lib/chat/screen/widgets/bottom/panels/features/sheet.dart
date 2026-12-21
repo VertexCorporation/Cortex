@@ -106,7 +106,7 @@ class _FeaturesSheetContentState extends State<_FeaturesSheetContent> {
             subscription.mode == SubscriptionMode.lifetime);
     final currentMode = inputProvider.featureMode;
     final currentModel = sessionProvider.selectedModel;
-    final bool isOfflineModelSelected = currentModel?.type == 'offline';
+    final bool isOfflineModelSelected = currentModel?.isServerSide == false;
     return Container(
       constraints: BoxConstraints(
         maxHeight: screenHeight * 0.82,
@@ -417,7 +417,7 @@ void _prepareForTextFeature(BuildContext context) {
   final sessionProvider = context.read<ChatSessionProvider>();
   final currentModel = sessionProvider.selectedModel;
 
-  final bool isOfflineModel = currentModel?.type == 'offline';
+  final bool isOfflineModel = currentModel?.isServerSide == false;
   final bool isGenerationFocused = currentModel?.outputs['image'] == true ||
       currentModel?.outputs['audio'] == true ||
       currentModel?.outputs['video'] == true ||

@@ -13,6 +13,55 @@ class VertexIcon extends Icon {
     super.textDirection,
   });
   static final assets = <IconData, String>{
+    Icons.alternate_email: 'assets/icons/mention.svg',
+    Icons.calendar_today_outlined: 'assets/icons/off/calendar.svg',
+    Icons.person_outline: 'assets/icons/off/self.svg',
+    Icons.person_add_outlined: 'assets/icons/addperson.svg',
+    Icons.person_remove_outlined: 'assets/icons/removeperson.svg',
+    Icons.badge_outlined: 'assets/icons/off/self.svg',
+    Icons.photo_library_outlined: 'assets/icons/gallery.svg',
+    Icons.camera_alt_outlined: 'assets/icons/camera.svg',
+    Icons.delete_outline: 'assets/icons/delete.svg',
+    Icons.link: 'assets/icons/link.svg',
+    Icons.link_off: 'assets/icons/unlink.svg',
+    Icons.extension_outlined: 'assets/icons/off/plugins.svg',
+    Icons.more_horiz: 'assets/icons/more.svg',
+    Icons.more_vert: 'assets/icons/more.svg',
+    Icons.more_horiz_rounded: 'assets/icons/more.svg',
+    Icons.more_vert_rounded: 'assets/icons/more.svg',
+    Icons.open_in_new: 'assets/icons/expand.svg',
+    Icons.download_outlined: 'assets/icons/download.svg',
+    Icons.touch_app: 'assets/icons/select.svg',
+    Icons.pause_circle_outline: 'assets/icons/pause.svg',
+    Icons.pause: 'assets/icons/pause.svg',
+    Icons.pause_rounded: 'assets/icons/pause.svg',
+    Icons.auto_fix_normal: 'assets/icons/sparkle.svg',
+    Icons.undo: 'assets/icons/undo.svg',
+    Icons.replay_10: 'assets/icons/replayten.svg',
+    Icons.forward_10: 'assets/icons/forwardten.svg',
+    Icons.color_lens_outlined: 'assets/icons/theme.svg',
+    Icons.gesture: 'assets/icons/edit.svg',
+    Icons.restore: 'assets/icons/regenerate.svg',
+    Icons.file_open_outlined: 'assets/icons/folder.svg',
+    Icons.slideshow_rounded: 'assets/icons/video.svg',
+    Icons.wifi_off_rounded: 'assets/icons/offline.svg',
+    Icons.theater_comedy_rounded: 'assets/icons/off/ghost.svg',
+    Icons.table_chart_rounded: 'assets/icons/chart.svg',
+    Icons.build_rounded: 'assets/icons/settings.svg',
+    Icons.bolt: 'assets/icons/bolt.svg',
+    Icons.aspect_ratio: 'assets/icons/expand.svg',
+    Icons.token: 'assets/icons/variant.svg',
+    Icons.help: 'assets/icons/help.svg',
+    Icons.help_outline_rounded: 'assets/icons/help.svg',
+    Icons.info_outline: 'assets/icons/info.svg',
+    Icons.logout_rounded: 'assets/icons/logout.svg',
+    Icons.chat_bubble_outline_rounded: 'assets/icons/chat.svg',
+    Icons.forum_rounded: 'assets/icons/chat.svg',
+    Icons.circle_rounded: 'assets/icons/dot.svg',
+    Icons.remove_circle_outline: 'assets/icons/remove.svg',
+    Icons.crop_square: 'assets/icons/square.svg',
+    Icons.text_fields_rounded: 'assets/icons/text.svg',
+    Icons.content_cut: 'assets/icons/cut.svg',
     Icons.add: 'assets/icons/plus.svg',
     Icons.add_rounded: 'assets/icons/plus.svg',
     Icons.arrow_back: 'assets/icons/arrov.svg',
@@ -62,8 +111,8 @@ class VertexIcon extends Icon {
     Icons.deselect_rounded: 'assets/icons/select.svg',
     Icons.download_rounded: 'assets/icons/download.svg',
     Icons.edit_outlined: 'assets/icons/edit.svg',
-    Icons.email: 'assets/icons/mail.svg',
-    Icons.mail_outline: 'assets/icons/mail.svg',
+    Icons.email: 'assets/icons/off/mail.svg',
+    Icons.mail_outline: 'assets/icons/off/mail.svg',
     Icons.explore: 'assets/icons/compass.svg',
     Icons.graphic_eq_rounded: 'assets/icons/voice.svg',
     Icons.headphones_rounded: 'assets/icons/headphones.svg',
@@ -74,8 +123,8 @@ class VertexIcon extends Icon {
     Icons.ios_share_rounded: 'assets/icons/share.svg',
     Icons.share_rounded: 'assets/icons/share.svg',
     Icons.language: 'assets/icons/world.svg',
-    Icons.lock: 'assets/icons/lock.svg',
-    Icons.lock_outline: 'assets/icons/lock.svg',
+    Icons.lock: 'assets/icons/off/lock.svg',
+    Icons.lock_outline: 'assets/icons/off/lock.svg',
     Icons.lock_outline_rounded: 'assets/icons/lockreset.svg',
     Icons.memory: 'assets/icons/intelligence.svg',
     Icons.smart_toy_outlined: 'assets/icons/intelligence.svg',
@@ -87,7 +136,7 @@ class VertexIcon extends Icon {
     Icons.music_note_outlined: 'assets/icons/music.svg',
     Icons.notifications_outlined: 'assets/icons/bell.svg',
     Icons.person: 'assets/icons/self.svg',
-    Icons.person_outline_rounded: 'assets/icons/self.svg',
+    Icons.person_outline_rounded: 'assets/icons/off/self.svg',
     Icons.person_rounded: 'assets/icons/self.svg',
     Icons.play_arrow: 'assets/icons/play.svg',
     Icons.play_arrow_rounded: 'assets/icons/play.svg',
@@ -135,17 +184,35 @@ class VertexIcon extends Icon {
       Icons.keyboard_arrow_up_rounded => 2,
       _ => 0,
     };
-    return RotatedBox(
-      quarterTurns: turns,
-      child: SvgPicture.asset(
-        path,
-        width: side,
-        height: side,
-        semanticsLabel: semanticLabel,
-        excludeFromSemantics: semanticLabel == null,
-        colorFilter: ColorFilter.mode(
-          tint.withValues(alpha: tint.a * (theme.opacity ?? 1)),
-          BlendMode.srcIn,
+    final optical =
+        path.endsWith('/search.svg') ||
+            path.endsWith('/mail.svg') ||
+            path.endsWith('/lock.svg')
+        ? side * .90
+        : side;
+    return Center(
+      widthFactor: 1,
+      heightFactor: 1,
+      child: SizedBox.square(
+        dimension: side,
+        child: Center(
+          child: RotatedBox(
+            quarterTurns:
+                icon == Icons.more_vert || icon == Icons.more_vert_rounded
+                ? 1
+                : turns,
+            child: SvgPicture.asset(
+              path,
+              width: optical,
+              height: optical,
+              semanticsLabel: semanticLabel,
+              excludeFromSemantics: semanticLabel == null,
+              colorFilter: ColorFilter.mode(
+                tint.withValues(alpha: tint.a * (theme.opacity ?? 1)),
+                BlendMode.srcIn,
+              ),
+            ),
+          ),
         ),
       ),
     );

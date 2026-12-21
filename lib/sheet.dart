@@ -1,3 +1,7 @@
+import 'package:cortex/app.dart' show InvertedColor;
+import 'package:cortex/theme.dart';
+import 'package:shimmer/shimmer.dart';
+import 'package:cortex/l10n/app_localizations.dart';
 import 'package:cortex/fog.dart';
 
 import 'dart:ui' show ImageFilter;
@@ -52,20 +56,123 @@ Future<T?> showCortexSheet<T>({
   );
 }
 
-class PanelGrip extends StatelessWidget {
-  const PanelGrip({super.key});
+/// State shared by one sheet only. Multiple pending operations cannot
+/// accidentally clear another operation's progress.
+class _SheetProgress extends StatefulWidget {
+  const _SheetProgress({required this.child});
+  final Widget child;
   @override
-  Widget build(BuildContext context) => Center(
-    child: Container(
-      margin: const EdgeInsets.symmetric(vertical: 12),
-      width: 38,
-      height: 4,
-      decoration: BoxDecoration(
-        color: CortexGlass.ink.withValues(alpha: .32),
-        borderRadius: BorderRadius.circular(8),
+  State<_SheetProgress> createState() => _SheetProgressState();
+}
+
+class _SheetProgressState extends State<_SheetProgress> {
+  final sources = Set<Object>.identity();
+  final active = ValueNotifier(false);
+  void report(Object key, bool busy) {
+    if (busy) {
+      sources.add(key);
+    } else {
+      sources.remove(key);
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) active.value = sources.isNotEmpty;
+    });
+  }
+
+  @override
+  void dispose() {
+    active.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
+class SheetBusy extends StatefulWidget {
+  const SheetBusy(this.busy, {super.key});
+  final bool busy;
+  @override
+  State<SheetBusy> createState() => _SheetBusyState();
+}
+
+class _SheetBusyState extends State<SheetBusy> {
+  _SheetProgressState? scope;
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    scope = context.findAncestorStateOfType<_SheetProgressState>();
+    scope?.report(this, widget.busy);
+  }
+
+  @override
+  void didUpdateWidget(SheetBusy oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.busy != widget.busy) scope?.report(this, widget.busy);
+  }
+
+  @override
+  void dispose() {
+    scope?.report(this, false);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => const SizedBox.shrink();
+}
+
+class PanelGrip extends StatelessWidget {
+  const PanelGrip({super.key, this.busy = false, this.ink});
+  final bool busy;
+  final Color? ink;
+  @override
+  Widget build(BuildContext context) {
+    final state = context.findAncestorStateOfType<_SheetProgressState>();
+    if (state == null) return _GripTrack(busy, ink);
+    return ValueListenableBuilder<bool>(
+      valueListenable: state.active,
+      builder: (_, active, _) => _GripTrack(busy || active, ink),
+    );
+  }
+}
+
+class _GripTrack extends StatelessWidget {
+  const _GripTrack(this.active, this.ink);
+  final bool active;
+  final Color? ink;
+  @override
+  Widget build(BuildContext context) {
+    final reduced = MediaQuery.disableAnimationsOf(context);
+    final color = ink ?? CortexGlass.ink;
+    return Center(
+      child: AnimatedContainer(
+        duration: reduced ? Duration.zero : const Duration(milliseconds: 200),
+        curve: Curves.easeOutCubic,
+        margin: const EdgeInsets.symmetric(vertical: 12),
+        width: active ? 76 : 38,
+        height: 4,
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: .30),
+          borderRadius: BorderRadius.circular(8),
+        ),
+        child: active
+            ? Semantics(
+                label: AppLocalizations.of(context)?.surfaceLoading,
+                liveRegion: true,
+                child: reduced
+                    ? ColoredBox(color: color)
+                    : Shimmer.fromColors(
+                        baseColor: color.withValues(alpha: 0),
+                        highlightColor: color,
+                        period: const Duration(milliseconds: 950),
+                        child: const ColoredBox(color: Colors.white),
+                      ),
+              )
+            : null,
       ),
-    ),
-  );
+    );
+  }
 }
 
 class LiquidGlassPanel extends StatelessWidget {
@@ -109,7 +216,7 @@ class ScaledBottomSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final animation = ModalRoute.of(context)?.animation;
-    final panel = LiquidGlassPanel(child: child);
+    final panel = _SheetProgress(child: LiquidGlassPanel(child: child));
     if (animation == null || MediaQuery.disableAnimationsOf(context)) {
       return panel;
     }
@@ -173,7 +280,18 @@ Future<T?> showPreferencePanel<T>(
                 padding: const EdgeInsets.fromLTRB(18, 0, 18, 22),
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
-                child: Builder(builder: builder),
+                child: FilledButtonTheme(
+                  data: FilledButtonThemeData(
+                    style: FilledButton.styleFrom(
+                      foregroundColor: AppColors.action.inverted,
+                      backgroundColor: AppColors.action,
+                      minimumSize: const Size(48, 49),
+                      shape: const StadiumBorder(),
+                      side: BorderSide.none,
+                    ),
+                  ),
+                  child: Builder(builder: builder),
+                ),
               ),
             ),
           ],

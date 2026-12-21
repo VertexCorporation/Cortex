@@ -59,7 +59,7 @@ class UserSection extends StatelessWidget {
               l.editProfile,
               (_) => const _EditProfileDialog(),
             ),
-            icon: Icons.person_outline_rounded,
+            icon: Icons.alternate_email,
           ),
           SettingRow(l.noticePrefs, () {
             final service = context.read<ExtrovertNotificationService>();

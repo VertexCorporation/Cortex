@@ -31,19 +31,39 @@ class FeaturesSheetButton extends StatelessWidget {
     final action = layout == FeatureLayout.action;
     final generation = layout == FeatureLayout.generation;
     final ink = CortexGlass.ink;
-    final radius = BorderRadius.circular(generation ? 21 : action ? 16 : 40);
+    final radius = BorderRadius.circular(
+      generation
+          ? 21
+          : action
+          ? 16
+          : 40,
+    );
     final size = generation ? 26.0 : 21.0;
     final icon = iconPath == null
         ? VertexIcon(iconData, color: ink, size: size)
-        : SvgPicture.asset(iconPath!, width: size, height: size,
-            colorFilter: ColorFilter.mode(ink, BlendMode.srcIn));
-    final label = Text(title, maxLines: action ? 2 : 1,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(fontFamily: 'Inter', color: ink,
-            fontWeight: FontWeight.w600, fontSize: action ? 16 : 14));
+        : SvgPicture.asset(
+            iconPath!,
+            width: size,
+            height: size,
+            colorFilter: ColorFilter.mode(ink, BlendMode.srcIn),
+          );
+    final label = Text(
+      title,
+      maxLines: action ? 2 : 1,
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        fontFamily: 'Inter',
+        color: ink,
+        fontWeight: FontWeight.w600,
+        fontSize: action ? 16 : 14,
+      ),
+    );
     return Semantics(
-      button: true, selected: isSelected, enabled: !isDisabled,
-      label: title, hint: description,
+      button: true,
+      selected: isSelected,
+      enabled: !isDisabled,
+      label: title,
+      hint: description,
       excludeSemantics: true,
       onTap: isDisabled ? null : onTap,
       child: Opacity(
@@ -52,41 +72,81 @@ class FeaturesSheetButton extends StatelessWidget {
           duration: const Duration(milliseconds: 180),
           decoration: BoxDecoration(
             borderRadius: radius,
-            color: action ? Colors.transparent
-                : isSelected ? Color.alphaBlend(ink.withValues(alpha: .10), CortexGlass.fill)
+            color: action && !isSelected
+                ? Colors.transparent
+                : isSelected
+                ? Color.alphaBlend(ink.withValues(alpha: .10), CortexGlass.fill)
                 : CortexGlass.fill,
-            border: action ? null : Border.all(
-              color: isSelected ? ink.withValues(alpha: .45) : CortexGlass.line),
+            boxShadow: isSelected
+                ? [BoxShadow(color: ink.withValues(alpha: .09), blurRadius: 14)]
+                : null,
+            border: action && !isSelected
+                ? null
+                : Border.all(
+                    color: isSelected
+                        ? ink.withValues(alpha: .45)
+                        : CortexGlass.line,
+                  ),
           ),
           child: Material(
             type: MaterialType.transparency,
             child: InkWell(
               borderRadius: radius,
-              onTap: isDisabled ? null : () {
-                CortexHaptics.selectionClick();
-                onTap?.call();
-              },
+              onTap: isDisabled
+                  ? null
+                  : () {
+                      CortexHaptics.selectionClick();
+                      onTap?.call();
+                    },
               child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: generation ? 82 : action ? 50 : 46),
+                constraints: BoxConstraints(
+                  minHeight: generation
+                      ? 82
+                      : action
+                      ? 50
+                      : 46,
+                ),
                 child: generation
-                    ? Stack(alignment: Alignment.center, children: [
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 11),
-                          child: Column(mainAxisSize: MainAxisSize.min, children: [
-                            icon,
-                            const SizedBox(height: 7),
-                            FittedBox(fit: BoxFit.scaleDown, child: label),
-                          ]),
-                        ),
-                      ])
+                    ? Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 5,
+                              vertical: 11,
+                            ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                icon,
+                                const SizedBox(height: 7),
+                                FittedBox(fit: BoxFit.scaleDown, child: label),
+                              ],
+                            ),
+                          ),
+                        ],
+                      )
                     : Padding(
-                        padding: EdgeInsets.symmetric(horizontal: action ? 8 : 7, vertical: 8),
-                        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                          icon,
-                          SizedBox(width: action ? 15 : 6),
-                          if (action) Expanded(child: label)
-                          else Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: label)),
-                        ]),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: action ? 8 : 7,
+                          vertical: 8,
+                        ),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            icon,
+                            SizedBox(width: action ? 15 : 6),
+                            if (action)
+                              Expanded(child: label)
+                            else
+                              Flexible(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  child: label,
+                                ),
+                              ),
+                          ],
+                        ),
                       ),
               ),
             ),

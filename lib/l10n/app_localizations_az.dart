@@ -2830,4 +2830,49 @@ class AppLocalizationsAz extends AppLocalizations {
 
   @override
   String get quietHint => 'Bu saatlarda xatırlatmalar səssizdir.';
+
+  @override
+  String get surfaceLoading => 'Yüklənir';
+
+  @override
+  String get pluginFilterAIAgents => 'Süni intellekt agentləri';
+
+  @override
+  String get pluginFilterDeveloperTools => 'Tərtibatçı alətləri';
+
+  @override
+  String get pluginFilterProductivity => 'Məhsuldarlıq';
+
+  @override
+  String get pluginFilterCommunication => 'Ünsiyyət';
+
+  @override
+  String get pluginFilterSocialMedia => 'Sosial media';
+
+  @override
+  String get pluginFilterMarketing => 'Marketinq';
+
+  @override
+  String get pluginFilterSales => 'Satış';
+
+  @override
+  String get pluginFilterAnalytics => 'Analitika';
+
+  @override
+  String get pluginFilterCollaboration => 'Əməkdaşlıq';
+
+  @override
+  String get pluginFilterProjectManagement => 'Layihə idarəetməsi';
+
+  @override
+  String get pluginFilterFinance => 'Maliyyə';
+
+  @override
+  String get pluginFilterCustomerSupport => 'Müştəri dəstəyi';
+
+  @override
+  String get pluginFilterAutomation => 'Avtomatlaşdırma';
+
+  @override
+  String get pluginFilterScheduling => 'Planlaşdırma';
 }

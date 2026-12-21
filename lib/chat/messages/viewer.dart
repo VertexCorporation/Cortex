@@ -1,3 +1,4 @@
+import 'package:cortex/loading.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
@@ -299,7 +300,7 @@ class PhotoViewerState extends State<PhotoViewer>
                                 ),
                                 const Spacer(),
                                 PopupMenuButton<int>(
-                                  icon: const Icon(Icons.more_vert),
+                                  icon: const VertexIcon(Icons.more_vert),
                                   onSelected: (i) {
                                     if (i == 0) {
                                       perform(resize);
@@ -320,7 +321,7 @@ class PhotoViewerState extends State<PhotoViewer>
                                 ),
                                 IconButton.filledTonal(
                                   onPressed: () => perform(download),
-                                  icon: const Icon(Icons.download_outlined),
+                                  icon: const VertexIcon(Icons.download_outlined),
                                 ),
                                 const SizedBox(width: 6),
                                 Flexible(
@@ -372,7 +373,7 @@ class PhotoViewerState extends State<PhotoViewer>
                             ),
                           ),
                           if (busy)
-                            const Center(child: CircularProgressIndicator()),
+                            const Center(child: ActionShimmer(preview: true, color: Colors.white)),
                         ],
                       ),
               ),
@@ -633,7 +634,7 @@ class _VideoViewerState extends State<VideoViewer>
                 maxScale: _maxScale,
                 child: Center(
                   child: _isLoading
-                      ? const CircularProgressIndicator()
+                      ? const ActionShimmer(preview: true, color: Colors.white)
                       : _errorText != null || c == null
                       ? Text(
                           l.requestFailed,
@@ -732,7 +733,7 @@ class _VideoViewerState extends State<VideoViewer>
                                         _seekBy(const Duration(seconds: -10));
                                         reveal();
                                       },
-                                      icon: const Icon(Icons.replay_10),
+                                      icon: const VertexIcon(Icons.replay_10),
                                     ),
                                     IconButton.filled(
                                       onPressed: () async {
@@ -755,7 +756,7 @@ class _VideoViewerState extends State<VideoViewer>
                                         _seekBy(const Duration(seconds: 10));
                                         reveal();
                                       },
-                                      icon: const Icon(Icons.forward_10),
+                                      icon: const VertexIcon(Icons.forward_10),
                                     ),
                                     Text(
                                       _formatDuration(v.duration),

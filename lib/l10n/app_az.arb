@@ -1114,5 +1114,20 @@
   "customColor": "Xüsusi rəng",
   "photoSource": "Profil şəkli",
   "memoryAccepted": "Əlavə edildi / ötürüldü",
-  "quietHint": "Bu saatlarda xatırlatmalar səssizdir."
+  "quietHint": "Bu saatlarda xatırlatmalar səssizdir.",
+  "surfaceLoading": "Yüklənir",
+  "pluginFilterAIAgents": "Süni intellekt agentləri",
+  "pluginFilterDeveloperTools": "Tərtibatçı alətləri",
+  "pluginFilterProductivity": "Məhsuldarlıq",
+  "pluginFilterCommunication": "Ünsiyyət",
+  "pluginFilterSocialMedia": "Sosial media",
+  "pluginFilterMarketing": "Marketinq",
+  "pluginFilterSales": "Satış",
+  "pluginFilterAnalytics": "Analitika",
+  "pluginFilterCollaboration": "Əməkdaşlıq",
+  "pluginFilterProjectManagement": "Layihə idarəetməsi",
+  "pluginFilterFinance": "Maliyyə",
+  "pluginFilterCustomerSupport": "Müştəri dəstəyi",
+  "pluginFilterAutomation": "Avtomatlaşdırma",
+  "pluginFilterScheduling": "Planlaşdırma"
 }

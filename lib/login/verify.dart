@@ -1,3 +1,4 @@
+import 'package:cortex/loading.dart';
 // verify.dart
 
 import 'dart:async';
@@ -438,9 +439,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                                     ? SizedBox(
                                         height: availableHeight * 0.02,
                                         width: availableHeight * 0.02,
-                                        child: CircularProgressIndicator(
-                                            strokeWidth: 2,
-                                            color: AppColors.primaryColor),
+                                        child: ActionShimmer(color: AppColors.primaryColor),
                                       )
                                     : Text(
                                         appLocalizations.resendCode,
@@ -465,10 +464,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                                       // Show a small loader
                                       height: availableHeight * 0.02,
                                       width: availableHeight * 0.02,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: AppColors.primaryColor.inverted,
-                                      ),
+                                      child: ActionShimmer(color: AppColors.primaryColor.inverted),
                                     )
                                   : Text(
                                       appLocalizations

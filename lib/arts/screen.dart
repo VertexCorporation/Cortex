@@ -1,3 +1,4 @@
+import 'package:cortex/loading.dart';
 import 'package:cortex/brand/icon.dart';
 
 import 'video_preview.dart';
@@ -93,13 +94,7 @@ class _ArtsScreenState extends State<ArtsScreen>
 
           // Content
           artsProvider.isLoading
-              ? const Center(
-                  child: SizedBox(
-                    width: 24,
-                    height: 24,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  ),
-                )
+              ? const CortexSkeleton(LoadingLayout.grid)
               : artsProvider.isEmpty
               ? _buildEmptyState(context, l10n, screenHeight)
               : _buildGalleryGrid(context, artsProvider, topSafeArea),
