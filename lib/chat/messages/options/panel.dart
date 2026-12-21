@@ -1,13 +1,13 @@
+import 'package:cortex/settings/preferences.dart';
+import 'package:cortex/glass.dart';
 // lib/chat/widgets/options/panel.dart
 
-import 'dart:ui' as ui;
 import 'package:cortex/chat/messages/messages.dart';
 import 'package:cortex/chat/messages/options/select.dart';
 import 'package:cortex/chat/providers/conversation.dart';
 import 'package:cortex/chat/providers/session.dart';
 import 'package:cortex/internet.dart';
 import 'package:cortex/l10n/app_localizations.dart';
-import 'package:cortex/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -279,7 +279,7 @@ class _AnimatedMessageOptionsPanelState
       return;
     }
 
-    Clipboard.setData(ClipboardData(text: message.displayableText));
+    Clipboard.setData(ClipboardData(text: Preferences.copyText(message.displayableText)));
     Provider.of<IntrovertNotificationService>(context, listen: false)
         .showNotification(
             message: localizations.messageCopied,
@@ -390,7 +390,7 @@ class _AnimatedMessageOptionsPanelState
     final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
     final panelWidth = screenSize.width * _UIFactors.panelWidthFactor;
     final optionHeight = screenSize.height * _UIFactors.optionHeightFactor;
-    final borderRadius = screenSize.width * _UIFactors.borderRadiusFactor;
+    final borderRadius = (screenSize.width * _UIFactors.borderRadiusFactor).clamp(20.0, 26.0).toDouble();
     final margin = screenSize.width * _UIFactors.marginFactor;
 
     final double estimatedPanelHeight = visibleOptions.fold(0.0, (sum, opt) {
@@ -438,16 +438,14 @@ class _AnimatedMessageOptionsPanelState
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(borderRadius),
                 child: BackdropFilter(
-                  filter: ui.ImageFilter.blur(sigmaX: 6.0, sigmaY: 6.0),
+                  filter: CortexGlass.blur,
                   child: Container(
                     width: panelWidth,
                     decoration: BoxDecoration(
-                      color: widget.message.isUserMessage
-                          ? AppColors.quaternaryColor
-                          : AppColors.background,
+                      color: CortexGlass.fill,
                       borderRadius: BorderRadius.circular(borderRadius),
                       border: Border.all(
-                        color: AppColors.border,
+                        color: CortexGlass.line,
                         width: 0.8,
                       ),
                       boxShadow: const [

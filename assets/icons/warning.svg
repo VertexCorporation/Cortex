@@ -1,10 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="none">
-    <defs>
-        <mask id="warn-mask">
-            <rect x="0" y="-960" width="960" height="960" fill="white" />
-            <rect x="440" y="-640" width="80" height="240" rx="10" fill="black" />
-            <circle cx="480" cy="-360" r="40" fill="black" />
-        </mask>
-    </defs>
-    <path d="M480-79q-16 0-30.5-6T423-102L102-423q-11-12-17-26.5T79-480q0-16 6-31t17-26l321-321q12-12 26.5-17.5T480-881q16 0 31 5.5t26 17.5l321 321q12 11 17.5 26t5.5 31q0 16-5.5 30.5T858-423L537-102q-11 11-26 17t-31 6Z" fill="#000000" mask="url(#warn-mask)"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-0.41 -0.41 24.82 24.82" fill="#000" stroke="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill-rule="evenodd"><path d="M9.2 2.8Q12 0 14.8 2.8L21.2 9.2Q24 12 21.2 14.8L14.8 21.2Q12 24 9.2 21.2L2.8 14.8Q0 12 2.8 9.2ZM12 6.5h0a1 1 0 0 1 1 1v5a1 1 0 0 1 -1 1h-0a1 1 0 0 1 -1 -1v-5a1 1 0 0 1 1 -1ZM10.84 16.5a1.16 1.16 0 1 0 2.32 0a1.16 1.16 0 1 0 -2.32 0Z"/></svg>

@@ -1,3 +1,5 @@
+import 'package:cortex/glass.dart';
+import 'package:cortex/sheet.dart';
 import 'package:cortex/chat/services/utils.dart';
 import 'package:cortex/design.dart';
 // lib/chat/widgets/options/change.dart
@@ -22,7 +24,6 @@ import '../../../server/credits.dart';
 
 // --- UI Metrics (Constants) ---
 class _UIFactors {
-  static const double borderRadiusFactor = 0.03;
   static const double titleFontSizeFactor = 0.04;
   static const double itemFontSizeFactor = 0.035;
   static const double maxContentHeightFactor = 0.3;
@@ -121,7 +122,7 @@ Future<void> showModelSelectionDialog({
   final modalBarrierLabel =
       MaterialLocalizations.of(context).modalBarrierDismissLabel;
 
-  final confirmed = await showGeneralDialog<bool>(
+  final confirmed = await showCortexDialog<bool>(
     context: context,
     barrierDismissible: true,
     barrierLabel: modalBarrierLabel,
@@ -377,14 +378,10 @@ class _ModelSelectionDialogContentState
 
     return Center(
       child: Material(
-        color: AppColors.secondaryColor,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(
-              screenWidth * _UIFactors.borderRadiusFactor),
-        ),
+        color: CortexGlass.dialog,
+        shape: CortexGlass.shape,
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(
-              screenWidth * _UIFactors.borderRadiusFactor),
+          borderRadius: BorderRadius.circular(26),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [

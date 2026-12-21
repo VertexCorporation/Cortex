@@ -1,3 +1,6 @@
+import 'package:cortex/loading.dart';
+import 'package:cortex/brand/icon.dart';
+import 'package:cortex/settings/preferences.dart';
 // lib/chat/screen/widgets/voice.dart
 //
 // VOICE MODE V2 — the orb experience.
@@ -41,7 +44,6 @@ import 'package:cortex/server/user.dart';
 import 'package:cortex/theme.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 /// Palette per Flow participant. The product's four model identities —
@@ -65,9 +67,12 @@ const Color voicePastelLavender = Color(0xFFC9B6F2);
 const Color voicePastelPowderBlue = Color(0xFFAEC8F5);
 const Color voicePastelBlushPink = Color(0xFFF3C3D9);
 
-/// Only a server refusal marks the daily pool exhausted. Cached user data can
-/// lag behind a newly deployed tier limit, so it must not block a fresh mint.
-bool voiceAllowanceExhausted(VoiceService voice) => voice.voiceLimitReached;
+/// Only the server's explicit limit response ends daily voice access. The
+/// profile's usage snapshot can be stale after an entitlement refresh, so it
+/// must not block a paid user before a new server lease is requested.
+bool voiceAllowanceExhausted(VoiceService voice, UserProvider? user) {
+  return voice.voiceLimitReached;
+}
 
 /// The plan the exhausted-allowance sheet pre-selects for this tier —
 /// always the NEXT one up: Free → Plus, Plus → Pro, Pro → Ultra. Ultra has
@@ -235,10 +240,10 @@ class _VoiceSessionOverlayState extends State<VoiceSessionOverlay>
   }
 
   void _toggleFullscreen() {
-    HapticFeedback.lightImpact();
+    CortexHaptics.lightImpact();
     final voice = context.read<VoiceService>();
     final user = context.read<UserProvider?>();
-    if (voiceAllowanceExhausted(voice)) {
+    if (voiceAllowanceExhausted(voice, user)) {
       // Tier-correct routing: Free → Plus, Plus → Pro, Pro → Ultra. An
       // Ultra user is already at the top — openVoiceUpgrade no-ops and the
       // tap stays on the exhausted orb instead of re-selling their own
@@ -363,7 +368,7 @@ class _VoiceSessionOverlayState extends State<VoiceSessionOverlay>
       );
     }
 
-    if (voiceAllowanceExhausted(voiceService)) {
+    if (voiceAllowanceExhausted(voiceService, context.read<UserProvider?>())) {
       _orb.setPalette(
         primary: const Color(0xFFAB7BE3),
         secondary: const Color(0xFFC3A0ED),
@@ -587,22 +592,19 @@ class _VoiceStatusIndicator extends StatelessWidget {
             builder: (context, constraints) {
               final maxLabelWidth = math.max(48.0, constraints.maxWidth - 90);
               final icon = state == VoiceState.listening
-                  ? Icon(Icons.mic_rounded, size: 17, color: foreground)
+                  ? VertexIcon(Icons.mic_rounded, size: 17, color: foreground)
                   : state == VoiceState.speaking
-                  ? Icon(Icons.volume_up_rounded, size: 17, color: foreground)
+                  ? VertexIcon(Icons.volume_up_rounded, size: 17, color: foreground)
                   : SizedBox(
                       width: 17,
                       height: 17,
                       child: state == VoiceState.failed
-                          ? Icon(
+                          ? VertexIcon(
                               Icons.mic_off_rounded,
                               size: 17,
                               color: foreground,
                             )
-                          : CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: foreground,
-                            ),
+                          : ActionShimmer(color: foreground),
                     );
               return Wrap(
                 alignment: WrapAlignment.center,

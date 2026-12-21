@@ -1,15 +1,16 @@
+import 'package:cortex/brand/mascot.dart';
 import 'package:cortex/design.dart';
 // lib/meet.dart
 
 import 'dart:async';
 import 'dart:math' as math;
+
 import 'package:cortex/app.dart';
 import 'package:cortex/initialization.dart';
 import 'package:cortex/l10n/app_localizations.dart';
 import 'package:cortex/server/user.dart';
 import 'package:cortex/theme.dart';
 import 'package:flutter/material.dart';
-import 'package:cortex/appbar.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -18,8 +19,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 class NoGoBackScrollPhysics extends BouncingScrollPhysics {
   final TextDirection textDirection;
 
-  const NoGoBackScrollPhysics(
-      {super.parent, this.textDirection = TextDirection.ltr});
+  const NoGoBackScrollPhysics({
+    super.parent,
+    this.textDirection = TextDirection.ltr,
+  });
 
   @override
   NoGoBackScrollPhysics applyTo(ScrollPhysics? ancestor) {
@@ -33,8 +36,9 @@ class NoGoBackScrollPhysics extends BouncingScrollPhysics {
   double applyPhysicsToUserOffset(ScrollMetrics position, double offset) {
     // In LTR, a positive offset means swiping back (right-to-left in PageView).
     // In RTL, the direction is reversed: negative offset means swiping back.
-    final isBackSwipe =
-        textDirection == TextDirection.ltr ? offset > 0 : offset < 0;
+    final isBackSwipe = textDirection == TextDirection.ltr
+        ? offset > 0
+        : offset < 0;
     if (isBackSwipe) {
       return 0.0;
     }
@@ -44,7 +48,7 @@ class NoGoBackScrollPhysics extends BouncingScrollPhysics {
 
 /// A data class to hold the content for a single onboarding page.
 class _OnboardingPageData {
-  final String imageAsset;
+  final CortexPose imageAsset;
   final String title;
   final String description;
 
@@ -97,15 +101,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       _isAnimatingAutomatically = true;
       _pageController
           .animateToPage(
-        _currentPage + 1,
-        duration: const Duration(milliseconds: 350),
-        curve: Curves.easeOutCubic,
-      )
+            _currentPage + 1,
+            duration: const Duration(milliseconds: 350),
+            curve: Curves.easeOutCubic,
+          )
           .whenComplete(() {
-        if (mounted) {
-          _isAnimatingAutomatically = false;
-        }
-      });
+            if (mounted) {
+              _isAnimatingAutomatically = false;
+            }
+          });
     }
   }
 
@@ -134,7 +138,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final double screenHeight = MediaQuery.sizeOf(context).height;
     final l10n = AppLocalizations.of(context)!;
     final userProvider = context.watch<UserProvider>();
 
@@ -150,29 +153,31 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
     final List<_OnboardingPageData> pages = [
       _OnboardingPageData(
-        imageAsset: 'assets/neuro/greeting.webp',
+        imageAsset: CortexPose.welcome,
         title: l10n.onboardingTitle1,
         description: formattedDesc1,
       ),
       _OnboardingPageData(
-        imageAsset: 'assets/neuro/angry.webp',
+        imageAsset: CortexPose.surprised,
         title: l10n.onboardingTitle2,
         description: l10n.onboardingDesc2,
       ),
       _OnboardingPageData(
-        imageAsset: 'assets/neuro/smiley.webp',
+        imageAsset: CortexPose.happy,
         title: l10n.onboardingTitle3,
         description: l10n.onboardingDesc3,
       ),
       _OnboardingPageData(
-        imageAsset: 'assets/neuro/powerful.webp',
+        imageAsset: CortexPose.smile,
         title: l10n.onboardingTitle4,
         description: l10n.onboardingDesc4,
       ),
     ];
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: widget.isStoryMode
+          ? Colors.transparent
+          : AppColors.background,
       body: SafeArea(
         bottom: false,
         child: Stack(
@@ -182,7 +187,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               controller: _pageController,
               physics: _isPageReady
                   ? NoGoBackScrollPhysics(
-                      textDirection: Directionality.of(context))
+                      textDirection: Directionality.of(context),
+                    )
                   : const NeverScrollableScrollPhysics(),
               onPageChanged: (int page) {
                 setState(() {
@@ -209,25 +215,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 }
               },
             ),
-
-            // X close button — only in story mode (Our Story from Settings)
-            if (widget.isStoryMode)
-              Positioned(
-                top: screenHeight * 0.015,
-                left: 0,
-                right: 0,
-                child: Center(
-                  child: AppBarButton(
-                    size: 40.0,
-                    onTap: () => Navigator.of(context).pop(),
-                    child: Icon(
-                      Icons.close_rounded,
-                      size: CortexDesign.icon,
-                      color: AppColors.primaryColor.inverted,
-                    ),
-                  ),
-                ),
-              ),
           ],
         ),
       ),
@@ -277,27 +264,31 @@ class _OnboardingContentPageState extends State<_OnboardingContentPage>
 
     // Staggered animations for a more fluid feel
     _textSlideAnimation =
-        Tween<Offset>(begin: const Offset(0, 0.2), end: Offset.zero)
-            .animate(CurvedAnimation(
-      parent: _mainController,
-      curve: const Interval(0.2, 0.7, curve: Curves.easeOutCubic),
-    ));
-    _textFadeAnimation =
-        Tween<double>(begin: 0.0, end: 1.0).animate(CurvedAnimation(
-      parent: _mainController,
-      curve: const Interval(0.2, 0.7, curve: Curves.easeOut),
-    ));
+        Tween<Offset>(begin: const Offset(0, 0.2), end: Offset.zero).animate(
+          CurvedAnimation(
+            parent: _mainController,
+            curve: const Interval(0.2, 0.7, curve: Curves.easeOutCubic),
+          ),
+        );
+    _textFadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _mainController,
+        curve: const Interval(0.2, 0.7, curve: Curves.easeOut),
+      ),
+    );
     _imageSlideAnimation =
-        Tween<Offset>(begin: const Offset(0, 0.5), end: Offset.zero)
-            .animate(CurvedAnimation(
-      parent: _mainController,
-      curve: const Interval(0.0, 0.6, curve: Curves.easeOutCubic),
-    ));
-    _imageFadeAnimation =
-        Tween<double>(begin: 0.0, end: 1.0).animate(CurvedAnimation(
-      parent: _mainController,
-      curve: const Interval(0.0, 0.5, curve: Curves.easeOut),
-    ));
+        Tween<Offset>(begin: const Offset(0, 0.5), end: Offset.zero).animate(
+          CurvedAnimation(
+            parent: _mainController,
+            curve: const Interval(0.0, 0.6, curve: Curves.easeOutCubic),
+          ),
+        );
+    _imageFadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _mainController,
+        curve: const Interval(0.0, 0.5, curve: Curves.easeOut),
+      ),
+    );
 
     _mainController.addStatusListener((status) {
       if (status == AnimationStatus.completed) {
@@ -346,15 +337,17 @@ class _OnboardingContentPageState extends State<_OnboardingContentPage>
 
         // We want only 60% of the image to be visible inside imageVisibleHeight.
         // So: imageVisibleHeight = imageHeight * 0.60  ->  imageHeight = imageVisibleHeight / 0.60
-        final double imageHeight = imageVisibleHeight / 0.6;
+        final double imageHeight = imageVisibleHeight * .75;
         final double imageOverflow = imageHeight - imageVisibleHeight;
 
         // Base font sizes derived from text container height, then clamped.
         double titleFontSize = (textContainerHeight * 0.12).clamp(22.0, 38.0);
         double descFontSize = (textContainerHeight * 0.055).clamp(14.0, 19.0);
         final double promptIconSize = (descFontSize * 1.1).clamp(16.0, 20.0);
-        final double swipeFontSize =
-            (textContainerHeight * 0.035).clamp(12.0, 16.0);
+        final double swipeFontSize = (textContainerHeight * 0.035).clamp(
+          12.0,
+          16.0,
+        );
 
         return GestureDetector(
           onTap: _nextPage,
@@ -362,17 +355,19 @@ class _OnboardingContentPageState extends State<_OnboardingContentPage>
             children: [
               // IMAGE at the bottom, with only its top 60% visible (bottom clipped).
               Positioned(
-                bottom: -imageOverflow,
+                bottom: -imageOverflow / 2,
                 left: 0,
                 right: 0,
                 child: FadeTransition(
                   opacity: _imageFadeAnimation,
                   child: SlideTransition(
                     position: _imageSlideAnimation,
-                    child: Image.asset(
-                      widget.data.imageAsset,
-                      height: imageHeight,
-                      fit: BoxFit.contain,
+                    child: Center(
+                      child: CortexMascot(
+                        size: imageHeight,
+                        pose: widget.data.imageAsset,
+                        color: AppColors.primaryColor.inverted,
+                      ),
                     ),
                   ),
                 ),
@@ -494,7 +489,7 @@ class _OnboardingContentPageState extends State<_OnboardingContentPage>
                 if (leftPosition + (iconSize / 2) > fadeStartPoint) {
                   final double fadeProgress =
                       (leftPosition + (iconSize / 2) - fadeStartPoint) /
-                          (fadeEndPoint - fadeStartPoint);
+                      (fadeEndPoint - fadeStartPoint);
                   opacity = (1.0 - fadeProgress).clamp(0.0, 1.0);
                 }
 
@@ -509,7 +504,7 @@ class _OnboardingContentPageState extends State<_OnboardingContentPage>
                         width: CortexDesign.icon,
                         height: CortexDesign.icon,
                         colorFilter: ColorFilter.mode(
-                          AppColors.senaryColor,
+                          AppColors.action,
                           BlendMode.srcIn,
                         ),
                       ),
@@ -546,26 +541,33 @@ class _FinalOnboardingPageState extends State<_FinalOnboardingPage>
   void initState() {
     super.initState();
     _controller = AnimationController(
-        duration: const Duration(milliseconds: 1500), vsync: this);
+      duration: const Duration(milliseconds: 1500),
+      vsync: this,
+    );
 
     _buttonPulseController = AnimationController(
-        duration: const Duration(milliseconds: 800), vsync: this)
-      ..repeat(reverse: true);
+      duration: const Duration(milliseconds: 800),
+      vsync: this,
+    )..repeat(reverse: true);
 
     _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
-        CurvedAnimation(
-            parent: _controller,
-            curve: const Interval(0.0, 0.6, curve: Curves.easeOut)));
+      CurvedAnimation(
+        parent: _controller,
+        curve: const Interval(0.0, 0.6, curve: Curves.easeOut),
+      ),
+    );
 
     _contentSlideAnimation =
         Tween<Offset>(begin: const Offset(0, 0.1), end: Offset.zero).animate(
-            CurvedAnimation(
-                parent: _controller,
-                curve: const Interval(0.2, 1.0, curve: Curves.easeOutCubic)));
+          CurvedAnimation(
+            parent: _controller,
+            curve: const Interval(0.2, 1.0, curve: Curves.easeOutCubic),
+          ),
+        );
 
     _buttonPulseAnimation = Tween<double>(begin: 0.6, end: 1.0).animate(
-        CurvedAnimation(
-            parent: _buttonPulseController, curve: Curves.easeInOut));
+      CurvedAnimation(parent: _buttonPulseController, curve: Curves.easeInOut),
+    );
 
     _controller.forward();
   }
@@ -593,32 +595,42 @@ class _FinalOnboardingPageState extends State<_FinalOnboardingPage>
         final double imageVisibleHeight = availableHeight * 0.35;
 
         // Only the top 60% of the image is visible.
-        final double imageHeight = imageVisibleHeight / 0.6;
+        final double imageHeight = imageVisibleHeight * .75;
         final double imageOverflow = imageHeight - imageVisibleHeight;
 
         // Dynamic font sizes based on text container height.
-        final double titleFontSize =
-            (textContainerHeight * 0.08).clamp(22.0, 32.0);
-        final double readyFontSize =
-            (textContainerHeight * 0.12).clamp(28.0, 42.0);
-        final double descFontSize =
-            (textContainerHeight * 0.05).clamp(15.0, 19.0);
-        final double buttonFontSize =
-            (textContainerHeight * 0.15).clamp(36.0, 52.0);
+        final double titleFontSize = (textContainerHeight * 0.08).clamp(
+          22.0,
+          32.0,
+        );
+        final double readyFontSize = (textContainerHeight * 0.12).clamp(
+          28.0,
+          42.0,
+        );
+        final double descFontSize = (textContainerHeight * 0.05).clamp(
+          15.0,
+          19.0,
+        );
+        final double buttonFontSize = (textContainerHeight * 0.15).clamp(
+          36.0,
+          52.0,
+        );
 
         return Stack(
           children: [
             // IMAGE at the bottom with bottom part cropped out.
             Positioned(
-              bottom: -imageOverflow,
+              bottom: -imageOverflow / 2,
               left: 0,
               right: 0,
               child: FadeTransition(
                 opacity: _fadeAnimation,
-                child: Image.asset(
-                  'assets/neuro/call.webp',
-                  height: imageHeight,
-                  fit: BoxFit.contain,
+                child: Center(
+                  child: CortexMascot(
+                    size: imageHeight,
+                    pose: CortexPose.welcome,
+                    color: AppColors.primaryColor.inverted,
+                  ),
                 ),
               ),
             ),
@@ -659,9 +671,7 @@ class _FinalOnboardingPageState extends State<_FinalOnboardingPage>
                                   color: AppColors.primaryColor.inverted,
                                 ),
                               ),
-                              SizedBox(
-                                height: textContainerHeight * 0.03,
-                              ),
+                              SizedBox(height: textContainerHeight * 0.03),
 
                               // Description paragraph
                               Text(
@@ -673,9 +683,7 @@ class _FinalOnboardingPageState extends State<_FinalOnboardingPage>
                                   height: 1.5,
                                 ),
                               ),
-                              SizedBox(
-                                height: textContainerHeight * 0.05,
-                              ),
+                              SizedBox(height: textContainerHeight * 0.05),
 
                               // "ARE YOU READY?" text
                               Text(
@@ -688,9 +696,7 @@ class _FinalOnboardingPageState extends State<_FinalOnboardingPage>
                                   letterSpacing: 1.5,
                                 ),
                               ),
-                              SizedBox(
-                                height: textContainerHeight * 0.04,
-                              ),
+                              SizedBox(height: textContainerHeight * 0.04),
 
                               // Pulsing "YES" (or equivalent) button text
                               GestureDetector(
@@ -707,7 +713,7 @@ class _FinalOnboardingPageState extends State<_FinalOnboardingPage>
                                       style: TextStyle(
                                         fontSize: buttonFontSize,
                                         fontWeight: FontWeight.bold,
-                                        color: AppColors.senaryColor,
+                                        color: AppColors.action,
                                       ),
                                     ),
                                   ),

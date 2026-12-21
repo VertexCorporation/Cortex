@@ -3,7 +3,7 @@ description: "Core of Artificial Intelligence"
 
 publish_to: 'none'
 
-version: 8.8.11+892
+version: 8.9.7+916
 
 environment:
   sdk: '>=3.13.0 <4.0.0'
@@ -73,7 +73,7 @@ dependencies:
   excel: ^4.0.6
   archive: ^3.6.1
   xml: ^6.5.0
-  file_picker: ^10.3.3
+  file_picker: 11.0.3
   image_picker: ^1.1.2
   gallery_saver_plus: ^3.2.1
   mime: ^2.0.0
@@ -118,7 +118,7 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   argos_translator_offline: ^1.2.0
-  flutter_launcher_icons: ^0.14.3
+  flutter_launcher_icons: ^0.14.4
   flutter_lints: ^6.0.0
   mockito: ^5.6.3
   sqflite_common_ffi: ^2.3.3
@@ -135,25 +135,21 @@ flutter_launcher_icons:
   android: true
   ios: true
   remove_alpha_ios: true
-  adaptive_icon_background: "#FFFFFF"
-  adaptive_icon_foreground: "assets/cortexlogo.png"
+  adaptive_icon_background: "#0A0A0A"
+  adaptive_icon_foreground: "assets/cortex_foreground.png"
+  adaptive_icon_foreground_inset: 25
   image_path: "assets/cortexlogo.png"
 
+# Keep the custom Android vector drawables and iOS storyboard centered.
 flutter_native_splash:
-  # —─────────── Global light-mode splash (required) ───────────—
-  color: "#FFFFFF"              # Light-mode background
-  image: assets/startup/black.png
-
-  # —────────────── Dark-mode splash overrides ───────────────—
-  color_dark: "#000000"         # Dark-mode background
+  color: "#0A0A0A"
+  image: assets/startup/white.png
+  color_dark: "#0A0A0A"
   image_dark: assets/startup/white.png
-
-  # —────────── Android 12+ specific settings ─────────—
   android_12:
-    # Light-mode icon & window color
-    image: assets/startup/android12-black.png
-
-    # Dark-mode overrides for Android 12+
+    color: "#0A0A0A"
+    color_dark: "#0A0A0A"
+    image: assets/startup/android12-white.png
     image_dark: assets/startup/android12-white.png
 
 flutter:
@@ -180,7 +176,6 @@ flutter:
     - assets/cortex/
     - assets/models/
     - assets/producers/
-    - assets/neuro/
     - assets/
 
 # wow

@@ -3,6 +3,7 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:cortex/chat/providers/input.dart';
+import 'package:cortex/space/source.dart';
 import 'package:cortex/chat/providers/session.dart';
 import 'package:cortex/library/backend/data/entity.dart';
 import 'package:cortex/l10n/app_localizations.dart';
@@ -166,7 +167,7 @@ class InputService {
 
     try {
       // 2. Open Native File Picker
-      final FilePickerResult? result = await FilePicker.platform.pickFiles(
+      final FilePickerResult? result = await FilePicker.pickFiles(
         type: FileType.custom,
         allowedExtensions: dynamicExtensions,
         allowMultiple: true,
@@ -184,7 +185,8 @@ class InputService {
         final bool isImage = ['.png', '.jpg', '.jpeg', '.webp', '.gif',
             '.bmp', '.heic', '.heif']
             .any((ext) => pathLower.endsWith(ext));
-        await _validateAndAddAttachment(inputProvider, file, isImage: isImage);
+        await _validateAndAddAttachment(inputProvider, file,
+            isImage: isImage, identifier: platformFile.identifier);
       }
     } catch (e) {
       debugPrint("Error picking file: $e");
@@ -234,7 +236,7 @@ class InputService {
 
   /// Validates file size and adds it to the provider if safe.
   Future<void> _validateAndAddAttachment(InputProvider inputProvider, File file,
-      {required bool isImage}) async {
+      {required bool isImage, String? identifier}) async {
     try {
       final int sizeInBytes = await file.length();
 
@@ -249,6 +251,7 @@ class InputService {
       // app restarts, so the file is copied into app Documents before it
       // becomes an attachment.
       final durableFile = await _copyToDurableStorage(file);
+      await SpaceSource.remember(durableFile.path, identifier);
 
       // Add to provider
       debugPrint(

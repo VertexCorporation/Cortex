@@ -1,3 +1,7 @@
+import 'package:cortex/loading.dart';
+import 'package:cortex/brand/icon.dart';
+import 'package:cortex/sheet.dart';
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/roleplay/screens/roleplay_chat_screen.dart
 //
@@ -85,7 +89,7 @@ class _RoleplayChatScreenState extends State<RoleplayChatScreen>
           _buildAppBar(char),
           Expanded(
             child: _isInitializing
-                ? const Center(child: CircularProgressIndicator())
+                ? const CortexSkeleton(LoadingLayout.rows)
                 : _buildMessageArea(char),
           ),
           _buildInputBar(char),
@@ -107,7 +111,7 @@ class _RoleplayChatScreenState extends State<RoleplayChatScreen>
           // Back button
           GestureDetector(
             onTap: () {
-              HapticFeedback.lightImpact();
+              CortexHaptics.lightImpact();
               Navigator.pop(context);
             },
             child: Container(
@@ -118,7 +122,7 @@ class _RoleplayChatScreenState extends State<RoleplayChatScreen>
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(color: AppColors.border),
               ),
-              child: Icon(Icons.arrow_back_ios_new_rounded,
+              child: VertexIcon(Icons.arrow_back_ios_new_rounded,
                   color: AppColors.primaryColor.inverted,
                   size: CortexDesign.icon),
             ),
@@ -189,7 +193,7 @@ class _RoleplayChatScreenState extends State<RoleplayChatScreen>
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(color: AppColors.border),
               ),
-              child: Icon(Icons.more_vert_rounded,
+              child: VertexIcon(Icons.more_vert_rounded,
                   color: AppColors.primaryColor.inverted,
                   size: CortexDesign.icon),
             ),
@@ -332,7 +336,7 @@ class _RoleplayChatScreenState extends State<RoleplayChatScreen>
                               ),
                             ),
                           ),
-                          Icon(Icons.send_rounded,
+                          VertexIcon(Icons.send_rounded,
                               color: AppColors.senaryColor,
                               size: CortexDesign.icon),
                         ],
@@ -507,13 +511,10 @@ class _RoleplayChatScreenState extends State<RoleplayChatScreen>
                           height: 20,
                           child: Padding(
                             padding: const EdgeInsets.all(10),
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: AppColors.tertiaryColor,
-                            ),
+                            child: ActionShimmer(color: AppColors.tertiaryColor),
                           ),
                         )
-                      : Icon(
+                      : VertexIcon(
                           Icons.send_rounded,
                           color:
                               canSend ? Colors.white : AppColors.tertiaryColor,
@@ -535,7 +536,7 @@ class _RoleplayChatScreenState extends State<RoleplayChatScreen>
     if (text.isEmpty) return;
     _inputController.clear();
     setState(() => _showOpeners = false);
-    HapticFeedback.lightImpact();
+    CortexHaptics.lightImpact();
 
     final sessionProvider = context.read<ChatSessionProvider>();
     final selectedModel = sessionProvider.selectedModel;
@@ -579,8 +580,8 @@ class _RoleplayChatScreenState extends State<RoleplayChatScreen>
   }
 
   void _copyMessage(String text) {
-    Clipboard.setData(ClipboardData(text: text));
-    HapticFeedback.mediumImpact();
+    Clipboard.setData(ClipboardData(text: Preferences.copyText(text)));
+    CortexHaptics.mediumImpact();
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: const Text('Kopyalandı'),
@@ -601,9 +602,8 @@ class _RoleplayChatScreenState extends State<RoleplayChatScreen>
   }
 
   void _showOptions() {
-    showModalBottomSheet(
+    showCortexSheet(
       context: context,
-      backgroundColor: Colors.transparent,
       builder: (_) => _OptionsSheet(
         character: widget.character,
         onClearChat: () {
@@ -630,9 +630,8 @@ class _RoleplayChatScreenState extends State<RoleplayChatScreen>
   }
 
   void _showMoodSelector() {
-    showModalBottomSheet(
+    showCortexSheet(
       context: context,
-      backgroundColor: Colors.transparent,
       builder: (_) => _MoodSelector(
         onMoodSelected: (mood) {
           Navigator.pop(context);
@@ -713,7 +712,7 @@ class _OptionsSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: Colors.transparent,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: Column(
@@ -799,7 +798,7 @@ class _OptionTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = color ?? AppColors.primaryColor.inverted;
     return ListTile(
-      leading: Icon(size: CortexDesign.icon, icon, color: c),
+      leading: VertexIcon(size: CortexDesign.icon, icon, color: c),
       title:
           Text(label, style: TextStyle(color: c, fontWeight: FontWeight.w600)),
       onTap: onTap,
@@ -835,7 +834,7 @@ class _MoodSelector extends StatelessWidget {
       padding: EdgeInsets.fromLTRB(
           20, 16, 20, MediaQuery.paddingOf(context).bottom + 16),
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: Colors.transparent,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: Column(

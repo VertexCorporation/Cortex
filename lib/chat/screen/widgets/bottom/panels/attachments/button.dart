@@ -1,8 +1,8 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 import 'package:cortex/app.dart';
 import 'package:cortex/theme.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 class AttachmentSheetButton extends StatelessWidget {
@@ -37,7 +37,7 @@ class AttachmentSheetButton extends StatelessWidget {
       borderRadius: BorderRadius.circular(borderRadius),
       child: InkWell(
         onTap: () {
-          HapticFeedback.lightImpact();
+          CortexHaptics.lightImpact();
           onTap();
         },
         borderRadius: BorderRadius.circular(borderRadius),

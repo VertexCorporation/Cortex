@@ -10,6 +10,358 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
+  String get cortexCalls => 'Cortex からの通話';
+
+  @override
+  String get cortexCallsHint =>
+      'この端末のアプリ内で、10時から20時の間に週1回まで。通知を停止した時間帯を除きます。目標について尋ねることがあります。';
+
+  @override
+  String get callIncoming => '音声通話の着信';
+
+  @override
+  String get callDecline => '拒否';
+
+  @override
+  String get callAnswer => '応答';
+
+  @override
+  String get callHello => 'こんにちは！今日の調子はどうですか？';
+
+  @override
+  String get callGoals => 'こんにちは！目標に向けての進み具合はどうですか？';
+
+  @override
+  String get socialAccountMissing =>
+      'Vertexアカウントが見つかりませんでした。 続行するには、サインアップしてください。';
+
+  @override
+  String get pauseSpeech => 'パデュース';
+
+  @override
+  String get axonPlugins => 'プラグイン';
+
+  @override
+  String get axonComingSoon => '近日公開予定';
+
+  @override
+  String get prefGeneral => '総合案内';
+
+  @override
+  String get prefOther => 'その他:';
+
+  @override
+  String get prefGuest => 'サインインされていない';
+
+  @override
+  String get prefAppearance => '出演作品';
+
+  @override
+  String get prefSupport => 'サポートとサポート';
+
+  @override
+  String get prefStyle => '応答スタイル';
+
+  @override
+  String get prefCustom => 'カスタムの指示';
+
+  @override
+  String get prefChat => 'チャット&キーボード';
+
+  @override
+  String get prefDevice => 'デバイスとストレージ';
+
+  @override
+  String get prefFont => 'テキストサイズをチャット';
+
+  @override
+  String get prefLeading => 'ライン・スペーシング';
+
+  @override
+  String get prefWrap => 'ラップコードライン';
+
+  @override
+  String get prefAccent => 'アクセントカラー';
+
+  @override
+  String get prefMotion => '動きを減らす';
+
+  @override
+  String get prefContrast => 'コントラストを増加させる';
+
+  @override
+  String get prefKeyboard => '起動時にキーボードを表示する';
+
+  @override
+  String get prefEnter => '送信する';
+
+  @override
+  String get prefTimes => 'メッセージの時刻を表示する';
+
+  @override
+  String get prefPlain => 'プレーンテキストとしてコピーする';
+
+  @override
+  String get prefFollow => '返信を自動的にフォローする';
+
+  @override
+  String get prefHaptics => 'ハプティックフィードバック';
+
+  @override
+  String get prefTone => 'トーン';
+
+  @override
+  String get prefLength => '回答の長さ';
+
+  @override
+  String get prefEmoji => 'Emoji';
+
+  @override
+  String get prefStructure => '見出しとリスト';
+
+  @override
+  String get prefEnergy => 'エヌサシム';
+
+  @override
+  String get prefAddress => 'アドレスのフォーム';
+
+  @override
+  String get prefReplyLanguage => '応答言語';
+
+  @override
+  String get prefRate => 'デバイス音声速度';
+
+  @override
+  String get prefDictation => '辞書言語';
+
+  @override
+  String get prefRead => '音声チャットで返信を話す';
+
+  @override
+  String get prefWifi => 'Wi-Fiでモデルをダウンロード';
+
+  @override
+  String get prefConfirm => '100MBを超えるダウンロードの前に尋ねる';
+
+  @override
+  String get prefSpace => 'デフォルトスペースタブ';
+
+  @override
+  String get prefPrivacy => '最近のアプリでアプリのプレビューを非表示';
+
+  @override
+  String get prefWifiNeeded => 'このモデルをダウンロードするために、Wi-Fiに接続します。';
+
+  @override
+  String get prefUnknownSize => '不明なサイズ';
+
+  @override
+  String get prefAuto => 'オートマチック';
+
+  @override
+  String get prefNormal => 'ノーマル';
+
+  @override
+  String get prefSmall => '小さじ';
+
+  @override
+  String get prefLarge => '大きいです。';
+
+  @override
+  String get prefCompact => 'タイト';
+
+  @override
+  String get prefWide => 'ワイド';
+
+  @override
+  String get prefFormal => 'フォーマル';
+
+  @override
+  String get prefNatural => 'ナチュラル';
+
+  @override
+  String get prefFriendly => 'よくある質問';
+
+  @override
+  String get prefBrief => 'ショートショート';
+
+  @override
+  String get prefBalanced => 'バランスの取れた';
+
+  @override
+  String get prefDetailed => '詳細情報';
+
+  @override
+  String get prefNever => 'ふりがな';
+
+  @override
+  String get prefLess => '最小限';
+
+  @override
+  String get prefMore => 'もっと詳しく';
+
+  @override
+  String get prefOften => 'テンプル';
+
+  @override
+  String get prefInformal => 'インフォーマル';
+
+  @override
+  String get prefPolite => 'ポリイト';
+
+  @override
+  String get prefAll => '全て すべて';
+
+  @override
+  String get prefPreview => 'プレビュー';
+
+  @override
+  String get prefSampleShort => '25分勉強。';
+
+  @override
+  String get prefSample => 'トピックを選択します。 25分間勉強し、その後、短い休憩を取ります。';
+
+  @override
+  String get prefSampleLong =>
+      'トピックとサイレンス通知を1つ選びます。 25分間勉強し、短い休憩を取って、自分の言葉で学んだことを説明してください。';
+
+  @override
+  String get prefFriendlyIntro => '一緒にスタートしましょう。';
+
+  @override
+  String get prefFormalIntro => '提案されたアプローチ';
+
+  @override
+  String get prefEnterHint => '物理的なキーボードでは、Shift + 新規行に入力してください。';
+
+  @override
+  String get prefMemoryHint => 'コルテックスがあなたについて思い出すべきことは何ですか?';
+
+  @override
+  String get prefInstructionsHint => 'どのようにCortexが反応するべきか?';
+
+  @override
+  String get prefExampleMemory => '英語を勉強しています。 日常生活の一例です。';
+
+  @override
+  String get prefExampleCustom => '要約から始めて、例をあげます。';
+
+  @override
+  String get prefNewMemory => 'メモリを追加する';
+
+  @override
+  String get prefEditMemory => 'メモリの編集';
+
+  @override
+  String get prefVoice => 'ボイス';
+
+  @override
+  String get prefAutoVoiceHint => '1対1のボイスチャットに適用されます。 フローは、自分の声を保ちます。';
+
+  @override
+  String get prefNeutral => 'ニュートラル';
+
+  @override
+  String get prefBlue => 'ブルージュ';
+
+  @override
+  String get prefGreen => 'グリーングリーン';
+
+  @override
+  String get prefPurple => 'パープル';
+
+  @override
+  String get prefOrange => 'オレンジ';
+
+  @override
+  String get prefReset => 'デフォルトへのリセット';
+
+  @override
+  String get prefDownloadHint => '新規ダウンロードの申し込み お使いのデバイスは、まだ確認が必要な場合があります。';
+
+  @override
+  String get welcomeIntro =>
+      'こんにちは、私はCortexです! ドクター・ドゥーム、ハハのようなAIモデルを一緒に持ち、パワーを使おう!';
+
+  @override
+  String get welcomeInvite => 'しかし、まず、お互いに知ってもらいましょう。';
+
+  @override
+  String get welcomeHeading => 'コルテックスへようこそ!';
+
+  @override
+  String get welcomeAccount => 'Vertexアカウントにサインインします。';
+
+  @override
+  String get welcomeLegal => '続行することにより、お客様は利用規約およびプライバシーポリシーに同意するものとします。';
+
+  @override
+  String get featureImageShort => 'プロフィール';
+
+  @override
+  String get featureVideoShort => 'ビデオビデオ';
+
+  @override
+  String get featureMusicShort => 'ミュージック';
+
+  @override
+  String get featureVoiceShort => 'ボイス';
+
+  @override
+  String get spaceTitle => 'スペース';
+
+  @override
+  String get spaceSuggested => 'おすすめ商品';
+
+  @override
+  String get spaceFavorites => 'お気に入り';
+
+  @override
+  String get spaceSearch => 'スペース検索';
+
+  @override
+  String get spaceEmpty => 'スペースは空です。 最初のファイルを追加します。';
+
+  @override
+  String get spaceNoFavorites => 'お気に入りに追加するファイルを押したままにします。';
+
+  @override
+  String get spaceNoMatches => '一致するファイルはありません';
+
+  @override
+  String get spaceHide => 'スペースから削除';
+
+  @override
+  String get spaceHidden => 'スペースから削除。 ファイルがデバイスに残っています。';
+
+  @override
+  String get spaceUndo => 'アンドー';
+
+  @override
+  String get spaceFavorite => 'お気に入りに追加';
+
+  @override
+  String get spaceUnfavorite => 'お気に入りから削除する';
+
+  @override
+  String get spaceRefresh => 'リフレッシュ';
+
+  @override
+  String get spaceRecent => '最新記事';
+
+  @override
+  String get spaceName => 'お名前 (必須)';
+
+  @override
+  String get spaceUnavailable => 'このファイルは使用できません。';
+
+  @override
+  String get spaceMore => 'その他のオプション';
+
+  @override
+  String get spaceOpen => 'プレビュー';
+
+  @override
   String get benefitMoreVoiceChat => '音声チャットの利用枠を拡大';
 
   @override
@@ -51,10 +403,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get theme => 'テーマ';
 
   @override
-  String get lightTheme => 'Light theme';
+  String get lightTheme => '軽い主題';
 
   @override
-  String get darkTheme => 'Dark theme';
+  String get darkTheme => 'ダークテーマ';
 
   @override
   String get no => 'いいえ';
@@ -180,23 +532,23 @@ class AppLocalizationsJa extends AppLocalizations {
   String get unstarConversation => 'スターを外す';
 
   @override
-  String get renameConversation => 'Rename Conversation';
+  String get renameConversation => '名前 会話';
 
   @override
-  String get conversationName => 'Conversation name';
+  String get conversationName => '会話名';
 
   @override
-  String get deleteConversation => 'Delete Conversation';
+  String get deleteConversation => '会話の削除';
 
   @override
   String get deleteConversationConfirm =>
-      'Are you sure you want to delete this conversation? This action cannot be undone.';
+      'この会話を削除したいですか? このアクションは元に戻すことができません。';
 
   @override
-  String get archive => 'Archive';
+  String get archive => 'アーカイブ';
 
   @override
-  String get multiSelect => 'Select Multiple';
+  String get multiSelect => '複数選択';
 
   @override
   String get loginToYourAccount => 'ログイン';
@@ -206,9 +558,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get email => 'メールアドレス';
-
-  @override
-  String get emailVerified => 'メールアドレスを確認済み';
 
   @override
   String get password => 'パスワード';
@@ -710,12 +1059,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings => '設定';
 
   @override
-  String get security => 'セキュリティ';
-
-  @override
-  String get securityDescription => 'アカウントの確認状況とログイン方法を確認できます。';
-
-  @override
   String get language => 'アプリ言語';
 
   @override
@@ -889,11 +1232,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get errorNetwork => 'ネットワークエラーが発生しました。接続を確認してもう一度お試しください。';
 
   @override
-  String get responseTruncatedNotice =>
-      'This response was cut short by the model and may be incomplete.';
+  String get responseTruncatedNotice => 'この応答はモデルによって短くカットされ、不完全になる可能性があります。';
 
   @override
-  String get continueGenerating => 'Continue generating';
+  String get continueGenerating => '継続生成';
 
   @override
   String get baseModelForCharacterDescription =>
@@ -1534,17 +1876,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get restorePurchases => '購入を復元する';
 
   @override
-  String get restoringPurchases => 'Checking purchases…';
-
-  @override
-  String get restorePurchasesSignInRequired =>
-      'Sign in to Cortex before restoring purchases.';
-
-  @override
-  String get restorePurchasesNoResults =>
-      'No previous purchases were found for this store account.';
-
-  @override
   String annualTotalDescription(Object price) {
     return '$price/年、年払い';
   }
@@ -1660,13 +1991,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get listening => '聞き取り中';
 
   @override
-  String get voiceConnecting => 'Connecting to microphone';
+  String get voiceConnecting => 'マイクに接続する';
 
   @override
-  String get voiceSpeaking => 'Speaking';
+  String get voiceSpeaking => 'スピーキング';
 
   @override
-  String get voiceUnavailable => 'Microphone unavailable';
+  String get voiceUnavailable => 'マイク使用不可';
 
   @override
   String get defaultViewTitle => '元気？';
@@ -1709,10 +2040,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get agentBlue => 'Blue';
 
   @override
-  String get agentGreen => 'Green';
+  String get agentGreen => 'グリーングリーン';
 
   @override
-  String get agentYellow => 'Yellow';
+  String get agentYellow => 'イエロー';
 
   @override
   String get agentPurple => 'Purple';
@@ -1816,63 +2147,63 @@ class AppLocalizationsJa extends AppLocalizations {
   String get featureWebSearchDescription => 'ウェブでリアルタイム情報を検索する';
 
   @override
-  String get ragFeatureTitle => 'Documents';
+  String get ragFeatureTitle => 'ドキュメント';
 
   @override
-  String get ragFeatureDescription => 'Chat about your own documents privately';
+  String get ragFeatureDescription => 'あなた自身の文書をプライベートにチャット';
 
   @override
-  String get ragScreenTitle => 'Document Chat';
+  String get ragScreenTitle => 'ドキュメントチャット';
 
   @override
-  String get ragAddDocuments => 'Add documents';
+  String get ragAddDocuments => 'ドキュメントの追加';
 
   @override
-  String get ragEmptyTitle => 'No documents yet';
+  String get ragEmptyTitle => 'ドキュメントはまだありません';
 
   @override
   String get ragEmptyDescription =>
-      'Add PDF, Word, Excel, PowerPoint or text files to chat about them.';
+      'PDF、Word、Excel、PowerPoint、テキストファイルを追加して、チャットできます。';
 
   @override
-  String get ragStatusReady => 'Ready';
+  String get ragStatusReady => 'レディー';
 
   @override
-  String get ragStatusIndexing => 'Indexing…';
+  String get ragStatusIndexing => 'インデックス化...';
 
   @override
-  String get ragStatusFailed => 'Failed';
+  String get ragStatusFailed => '失敗した';
 
   @override
   String ragSelected(int count) {
-    return '$count selected';
+    return '$count 選択';
   }
 
   @override
-  String get ragEnableChat => 'Enable document chat';
+  String get ragEnableChat => 'ドキュメントチャットを有効にする';
 
   @override
-  String get ragDisableChat => 'Disable document chat';
+  String get ragDisableChat => '文書のチャットを無効にする';
 
   @override
   String ragActiveDocs(int count) {
-    return '$count documents';
+    return '$count ドキュメント';
   }
 
   @override
-  String get ragNoSelectionHint => 'Select documents to chat about';
+  String get ragNoSelectionHint => 'チャットするドキュメントを選択';
 
   @override
-  String get ragDeleteConfirm => 'Delete this document from the library?';
+  String get ragDeleteConfirm => 'ライブラリからこのドキュメントを削除しますか?';
 
   @override
-  String get ragFileTooBig => 'This file is larger than 10 MB.';
+  String get ragFileTooBig => 'このファイルは10MB以上です。';
 
   @override
-  String get ragUnsupportedType => 'This file type is not supported.';
+  String get ragUnsupportedType => 'このファイルタイプはサポートされていません。';
 
   @override
-  String get ragAddedToChat => 'Added to document chat';
+  String get ragAddedToChat => 'ドキュメントチャットに追加';
 
   @override
   String get clearMemory => 'メモリをクリアする';
@@ -2055,31 +2386,28 @@ class AppLocalizationsJa extends AppLocalizations {
   String get categoryInanimate => 'Inanimate';
 
   @override
-  String get voiceSelection => 'AI Voice';
+  String get voiceSelection => 'AIボイス';
 
   @override
-  String get voiceSelectionDescription =>
-      'Choose the voice Cortex speaks with in voice mode.';
+  String get voiceSelectionDescription => '音声のCortexは音声モードで話します。';
 
   @override
-  String get voiceDefaultOption => 'Default';
+  String get voiceDefaultOption => 'デフォルト';
 
   @override
-  String get voicePreview => 'Play sample';
+  String get voicePreview => 'サンプルを演劇して下さい';
 
   @override
-  String get voicePreviewText =>
-      'Hello, I am Cortex. How can I help you today?';
+  String get voicePreviewText => 'こんにちは、Cortexです。 今日はどのように助けられますか?';
 
   @override
-  String get voicePreviewFailed =>
-      'Could not play the sample. Check your connection or balance.';
+  String get voicePreviewFailed => 'サンプルを再生できません。 接続または残高を確認してください。';
 
   @override
-  String get voiceMale => 'Male voices';
+  String get voiceMale => '男性の声';
 
   @override
-  String get voiceFemale => 'Female voices';
+  String get voiceFemale => '女性の声';
 
   @override
   String get premiumChatGateTitle => 'もっと多くの機能を利用';
@@ -2195,103 +2523,380 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String voiceTimeRemaining(String time) {
-    return 'Voice time left: $time';
+    return '左のボイスタイム:$time';
   }
 
   @override
-  String get voiceDailyLimitReached =>
-      'You\'ve used today\'s voice time. It renews after midnight.';
+  String get voiceDailyLimitReached => '本日のボイスタイムを使いました。 深夜以降は更新されます。';
 
   @override
-  String get offlineSetupWelcome => 'Would you like to use Cortex offline?';
+  String get offlineSetupWelcome => 'オフラインでCortexを使うのが好きですか?';
 
   @override
   String get offlineSetupWelcomeBody =>
-      'Download a model once, then chat on your device without an internet connection. Your messages stay on your device. Online search and cloud media generation still need internet.';
+      '一度モデルをダウンロードし、インターネット接続なしでデバイスにチャットします。 あなたのメッセージは、デバイスにとどまります。 オンライン検索とクラウドメディアの生成は、インターネットを必要としています。';
 
   @override
-  String get offlineSetupChoiceTitle => 'Your own local Cortex';
+  String get offlineSetupChoiceTitle => '独自のローカルCortex';
 
   @override
   String get offlineSetupChoiceBody =>
-      'Cortex offers a broad catalogue of offline models. Continue to let us recommend a suitable free model for your device. With Plus, you can choose a specific intelligence from the catalogue.';
+      'Cortexはオフラインモデルの幅広いカタログを提供しています。 お使いのデバイスに適した無料モデルをおすすめします。 プラスでは、カタログから特定のインテリジェンスを選択することができます。';
 
   @override
-  String get offlineSetupChooseSpecific => 'Choose an intelligence';
+  String get offlineSetupChooseSpecific => '知性の選択';
 
   @override
-  String get offlineSetupContinue => 'Continue';
+  String get offlineSetupContinue => '続行';
 
   @override
-  String get offlineSetupChecking => 'Checking your device';
+  String get offlineSetupChecking => 'デバイスをチェックする';
 
   @override
   String get offlineSetupCheckingBody =>
-      'We are checking available memory and storage and comparing the catalogue requirements. No model is downloaded until you confirm.';
+      '利用可能なメモリとストレージを確認し、カタログの要件を比較します。 確認するまでは、モデルのダウンロードは行いません。';
 
   @override
-  String get offlineSetupReadyTitle => 'Ready for offline chat';
+  String get offlineSetupReadyTitle => 'オフラインチャットレディ';
 
   @override
   String get offlineSetupReadyBody =>
-      'This recommendation leaves room for your device to keep running smoothly. Download it now, then tap Use Offline when it is ready. You can close this panel while the download continues.';
+      'この推奨事項は、デバイスがスムーズに実行できるようにルームを離れます。 今すぐダウンロードして、準備ができたらオフラインで使用してください。 ダウンロードが続行している間、このパネルを閉じることができます。';
 
   @override
   String get offlineSetupNoMatch =>
-      'We could not safely recommend a model with the available device and catalogue information. Open Offline Models to review the options manually.';
+      '利用可能なデバイスとカタログ情報でモデルを安全にお勧めできませんでした。 Offline モデルを開き、オプションを手動で見直します。';
 
   @override
-  String get featureCreateMusicTitle => 'Create Music';
+  String get featureCreateMusicTitle => '音楽制作';
 
   @override
   String get featureCreateMusicDescription =>
-      'Describe the style, mood, duration and lyrics you want. Generate music with a compatible music model, then listen and share it. Uses your media credits.';
+      'あなたが望むスタイル、気分、時間、歌詞を記述します。 互換の音楽モデルで音楽を生成し、それを聞いて共有します。 メディアクレジットの使用';
 
   @override
   String get musicGenerationUnavailable =>
-      'No compatible music generator is available in the current catalogue. Please try again later. No music request was sent.';
+      '現行のカタログでは、互換性のある音楽ジェネレータは使用できません。 あとは是非お試しください。 リクエストは受け付けていません。';
 
   @override
-  String get tasksTitle => 'Tasks';
+  String get tasksTitle => 'タスク';
 
   @override
-  String get tasksIntro => 'Keep the things on your mind in one place.';
+  String get tasksIntro => 'ひとつの場所に、物事を心に留めておきましょう。';
 
   @override
-  String get tasksEmptyTitle => 'Nothing on your list yet';
+  String get tasksEmptyTitle => 'リストにはまだありません';
 
   @override
-  String get tasksEmptyBody => 'Add a task and get it off your mind.';
+  String get tasksEmptyBody => 'タスクを追加し、それをあなたの心から離します。';
 
   @override
-  String get taskNewTitle => 'New task';
+  String get taskNewTitle => '新規タスク';
 
   @override
-  String get taskInputHint => 'What needs doing?';
+  String get taskInputHint => 'どんなニーズがありますか?';
 
   @override
-  String get taskReminderAdd => 'Add reminder';
+  String get taskReminderAdd => 'リマインダーを追加';
 
   @override
-  String get taskReminderPermissionNeeded =>
-      'Task saved; notification permission is needed for its reminder.';
+  String get taskReminderPermissionNeeded => 'タスクは保存され、通知権限はリマインダーに必要です。';
 
   @override
   String get taskReminderMayBeDelayed =>
       'リマインダーを保存しました。正確なアラームの権限が無効なため、Androidで通知が遅れる場合があります。';
 
   @override
-  String get examReminderSuggestion =>
-      'Would you like a reminder to follow up on this?';
+  String get examReminderSuggestion => 'フォローアップしてもらえるのはリマインダーですか?';
 
   @override
-  String get examReminderAction => 'Set reminder';
+  String get examReminderAction => 'セットリマインダー';
 
   @override
-  String get examReminderTaskTitle => 'Follow up on this';
+  String get examReminderTaskTitle => 'フォローアップ';
 
   @override
-  String get examReminderNotification => 'Time to follow up';
+  String get examReminderNotification => 'フォローアップする時間';
+
+  @override
+  String get pluginsTitle => 'プラグイン';
+
+  @override
+  String get pluginsInstalled => 'インストール済み';
+
+  @override
+  String get pluginsPopular => '人気';
+
+  @override
+  String get pluginsAll => 'すべて';
+
+  @override
+  String get pluginsSearch => 'プラグインを検索';
+
+  @override
+  String get pluginsMore => 'さらに表示';
+
+  @override
+  String get pluginsEmpty => '見つかりません';
+
+  @override
+  String get pluginsError => '接続を確認してください。';
+
+  @override
+  String get pluginsConnect => '接続';
+
+  @override
+  String get pluginsWait => 'ブラウザで完了し、Cortex に戻ってください。';
+
+  @override
+  String get pluginsFailed => '確認できません。再試行してください。';
+
+  @override
+  String get pluginsTimeout => 'タイムアウトしました。';
+
+  @override
+  String get pluginsConnected => '接続済み';
+
+  @override
+  String get pluginsPermission => 'チャットでのアクセス';
+
+  @override
+  String get pluginsAsk => '毎回確認';
+
+  @override
+  String get pluginsAllow => '確認なしで許可';
+
+  @override
+  String get pluginsRead => '読み取り専用';
+
+  @override
+  String get pluginsOff => 'オフ';
+
+  @override
+  String get pluginsDisconnect => '接続解除';
+
+  @override
+  String get pluginsDisconnectHint => 'Cortex はこのアカウントにアクセスできなくなります。';
+
+  @override
+  String get pluginsActions => '利用可能な操作';
+
+  @override
+  String get pluginsReview => '操作を確認';
+
+  @override
+  String get pluginsRun => '一度だけ実行';
+
+  @override
+  String get pluginsNotice => '接続済みのアカウントを使用し、結果をモデルと共有します。';
+
+  @override
+  String get pluginsUse => 'チャットで使用';
+
+  @override
+  String get pluginsAccess => 'Composio で接続します。操作の詳細と結果をモデルと共有します。';
+
+  @override
+  String get markupTool => '描画';
+
+  @override
+  String get resizeTool => 'サイズ変更';
+
+  @override
+  String get removeTool => '削除';
+
+  @override
+  String get autoMemory => 'メモリを自動保存';
+
+  @override
+  String get pastMemory => '過去のチャットのメモリを参照';
+
+  @override
+  String get importMemory => 'メモリを読み込む';
+
+  @override
+  String get exportMemory => 'メモリを書き出す';
+
+  @override
+  String get pasteMemory => '保存したくない行は削除してください。';
+
+  @override
+  String get jobLabel => '職業';
+
+  @override
+  String get interestLabel => '興味';
+
+  @override
+  String get goalLabel => '目標';
+
+  @override
+  String get noticePrefs => '通知';
+
+  @override
+  String get quietTime => '通知オフの時間帯';
+
+  @override
+  String get loginMethods => 'ログイン方法';
+
+  @override
+  String get createdOn => 'アカウント作成日';
+
+  @override
+  String get switchUser => 'アカウントを切り替える';
+
+  @override
+  String get verifyAgain => '再度ログインしてください。';
+
+  @override
+  String get mailNotice => 'メール通知';
+
+  @override
+  String get memoryManual => '手動追加';
+
+  @override
+  String get memoryImportSource => '読み込み済み';
+
+  @override
+  String get memoryChatSource => 'チャットから';
+
+  @override
+  String get pickFile => 'ファイルを選択';
+
+  @override
+  String get customColor => 'カスタムカラー';
+
+  @override
+  String get photoSource => 'プロフィール写真';
+
+  @override
+  String get memoryAccepted => '追加 / スキップ';
+
+  @override
+  String get quietHint => 'この時間帯のリマインダーはオフになります。';
+
+  @override
+  String get surfaceLoading => '読み込み中';
+
+  @override
+  String get pluginFilterAIAgents => 'AIエージェント';
+
+  @override
+  String get pluginFilterDeveloperTools => '開発ツール';
+
+  @override
+  String get pluginFilterProductivity => '生産性';
+
+  @override
+  String get pluginFilterCommunication => 'コミュニケーション';
+
+  @override
+  String get pluginFilterSocialMedia => 'ソーシャルメディア';
+
+  @override
+  String get pluginFilterMarketing => 'マーケティング';
+
+  @override
+  String get pluginFilterSales => '営業';
+
+  @override
+  String get pluginFilterAnalytics => '分析';
+
+  @override
+  String get pluginFilterCollaboration => 'コラボレーション';
+
+  @override
+  String get pluginFilterProjectManagement => 'プロジェクト管理';
+
+  @override
+  String get pluginFilterFinance => '金融';
+
+  @override
+  String get pluginFilterCustomerSupport => 'カスタマーサポート';
+
+  @override
+  String get pluginFilterAutomation => '自動化';
+
+  @override
+  String get pluginFilterScheduling => 'スケジュール管理';
+
+  @override
+  String get lookTitle => 'カスタマイズ';
+
+  @override
+  String get lookReset => 'リセット';
+
+  @override
+  String get lookEyes => '目';
+
+  @override
+  String get lookFrames => 'メガネ';
+
+  @override
+  String get lookExtras => 'アクセサリー';
+
+  @override
+  String get lookColor => '色';
+
+  @override
+  String get memoryCopied => 'コピー済み';
+
+  @override
+  String get memoryPaste => '貼り付け';
+
+  @override
+  String get memorySendStep => '1. この指示を別のAIに送信';
+
+  @override
+  String get memoryReplyStep => '2. 回答を貼り付けて確認';
+
+  @override
+  String memoryCharacters(int used, int budget) {
+    return '$used / $budget 文字';
+  }
+
+  @override
+  String memoryExcluded(int count) {
+    return '重複、長すぎる内容、安全上の理由で除外した行数：$count';
+  }
+
+  @override
+  String get memoryPasteLimit => '12,000文字以内で貼り付けてください。';
+
+  @override
+  String get memoryBatchLimit => '一度に取り込めるのは200件までです。';
+
+  @override
+  String get restoreOldMemory => '以前のメモリを復元';
+
+  @override
+  String restoreOldWarning(String name) {
+    return 'この端末にある以前のメモリと指示の所有者は不明です。自分のものだけをアカウント $name に追加してください。後から別のアカウントには移せません。';
+  }
+
+  @override
+  String memoryPrompt(int budget) {
+    return '私の目標、プロジェクト、回答の好みを重要な順にまとめてください。私が伝えた事実のみを使い、推測、機密情報、秘密は除いてください。一人称で見出しを付けず、1行に1件、合計$budget文字以内で書いてください。';
+  }
+
+  @override
+  String get emailVerified => 'メールアドレスを確認済み';
+
+  @override
+  String get security => 'セキュリティ';
+
+  @override
+  String get securityDescription => 'アカウントの確認状況とログイン方法を確認できます。';
+
+  @override
+  String get restoringPurchases => 'Checking purchases…';
+
+  @override
+  String get restorePurchasesSignInRequired =>
+      'Sign in to Cortex before restoring purchases.';
+
+  @override
+  String get restorePurchasesNoResults =>
+      'No previous purchases were found for this store account.';
 
   @override
   String get dataSyncTitle => 'Data & Sync';

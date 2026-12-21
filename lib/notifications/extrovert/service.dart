@@ -1,3 +1,5 @@
+import '../preferences.dart';
+
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
@@ -44,6 +46,10 @@ class ExtrovertNotificationService {
   late AndroidNotificationChannel _engagementChannel;
   late AndroidNotificationChannel _greetingsChannel;
 
+  bool _revoking = false;
+  bool _listening = false;
+  Future<bool> get pushAuthorized async =>
+      _hasNotificationPermission(await _fcm.getNotificationSettings());
   bool _isInitialized = false;
   Future<void>? _initFuture;
   bool _isRequestingPermission = false;
@@ -225,12 +231,18 @@ class ExtrovertNotificationService {
     return allowed;
   }
 
-  Future<void> scheduleTaskReminder({
+  Future<bool> scheduleTaskReminder({
     required int notificationId,
     required String title,
     required DateTime scheduledAt,
   }) async {
     if (!_isInitialized) await initialize();
+    final uid = _auth.currentUser?.uid;
+    if (!(await NoticePolicy.read(uid)).permits(scheduledAt, task: true) ||
+        _auth.currentUser?.uid != uid ||
+        !scheduledAt.isAfter(DateTime.now())) {
+      return false;
+    }
     final scheduled = timezone.TZDateTime.from(scheduledAt, timezone.local);
     await _localNotifications.zonedSchedule(
       notificationId,
@@ -263,6 +275,11 @@ class ExtrovertNotificationService {
           ? AndroidScheduleMode.exactAllowWhileIdle
           : AndroidScheduleMode.inexactAllowWhileIdle,
     );
+    if (_auth.currentUser?.uid != uid) {
+      await cancelTaskReminder(notificationId);
+      return false;
+    }
+    return true;
   }
 
   Future<void> cancelTaskReminder(int notificationId) =>

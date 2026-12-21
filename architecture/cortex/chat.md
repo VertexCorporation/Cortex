@@ -97,3 +97,39 @@ Recording entry and exit share the composer’s 600 ms controller. `RecordingLay
 - The complete file list for every chat subdirectory is in `file-map.md`.
 
 Generation placeholders share one bordered background card with a centered localized icon/label and distributed pulsing dots; image, video, audio and document statuses use the same presentation. Reduced-motion mode freezes the dots. Document placeholders respond to the `generating_document` stream event. Status labels use bundled Inter Regular.
+
+## Composio plugins
+
+Axon's phone and desktop entries open `PluginPage`. The catalog and composer
+share `PluginCatalog`, an authenticated `PluginClient` and a connection sheet.
+The sheet opens the provider externally. Resuming the app triggers verification
+of the expected connected account ID against Fulcrum's installed list.
+Cancelling the wait stops local polling. A grant completed later in the browser
+can still appear after refresh and can be revoked from the catalog.
+
+`InputProvider.pluginDraft` binds a picker selection to a user and a connected
+account. Only the ordinary send path captures a snapshot. Pasted text,
+regeneration, continuation, editing an old message and voice input cannot
+implicitly authorize another tool call. One `PluginTurn` survives automatic
+retries. It exposes discovery first, then a bounded set of selected-toolkit
+schemas. The loop checks the names offered for that request and rejects
+interrupted responses. Plugin results enter the existing tool-output firewall.
+Discovery and execution stay out of the process-wide registry. The fifth
+iteration is reserved for synthesis on the plugin path.
+
+### Integration checks
+
+1. Regenerate localization with `flutter gen-l10n` after dependency resolution.
+   Run `flutter test test/plugins_test.dart` and the composer regression suites.
+2. Use the matching Fulcrum integration functions and sendMessage gateway.
+   Configure the Composio secret on the backend. Configure Firestore TTL on
+   integrationOperations.expiresAt for cleanup of seven-day replay markers.
+3. In a test workspace connect one disposable account. Verify the browser
+   return, cancel and timeout paths, then select it from the @ menu. Confirm
+   an innocuous read and compare its result with the provider.
+4. Decline a write and verify that the provider received nothing. Repeat with
+   read-only and off. Check a permitted test write exactly once across a
+   transport interruption. Stop prevents future dispatch. An action already
+   accepted by the provider may finish.
+5. Revoke access and switch users. A stale draft must never reach the old
+   account. Confirm the installed list independently of the search page.

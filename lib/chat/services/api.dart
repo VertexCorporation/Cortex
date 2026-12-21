@@ -55,7 +55,11 @@ class ApiService {
     receiveTimeout: const Duration(seconds: 15),
   ));
 
+  int _cancelEpoch = 0;
+  int get cancelEpoch => _cancelEpoch;
+
   void cancelRequests() {
+    _cancelEpoch++;
     debugPrint("[ApiService] Cancellation requested.");
     _cancelToken?.cancel("Request was cancelled by the user.");
   }
@@ -422,6 +426,7 @@ class ApiService {
           _proxyBaseUrl,
           data: jsonEncode({
             "generationId": generationId,
+            "generateTitle": onTitleReceived != null,
             "model": targetModel,
             "messages": messages,
             "stream": true,
@@ -992,10 +997,8 @@ class ApiService {
 
   Future<String?> generateChatTitle(
       String userInput, String systemPrompt, String criticalInstruction,
-      {bool isRetry = false}) async {
+      {String? langCode, bool isRetry = false}) async {
     try {
-      debugPrint(
-          '[TitleGen] Starting title generation for: "${userInput.length > 20 ? userInput.substring(0, 20) : userInput}..."');
       final user = _auth.currentUser;
       if (user == null) {
         debugPrint('[TitleGen] Error: User is null');
@@ -1014,6 +1017,8 @@ class ApiService {
       );
 
       final payload = {
+        "purpose": "chat_title",
+        "langCode": ?langCode,
         "messages": [
           {
             "role": "system",
@@ -1039,7 +1044,6 @@ class ApiService {
       final data = response.data;
       if (data != null && data['title'] != null) {
         final result = data['title'].toString().trim();
-        debugPrint('[TitleGen] Title successfully generated: $result');
         return result.isNotEmpty ? result : null;
       } else {
         debugPrint('[TitleGen] Warning: Generated title data was missing/empty!');
@@ -1049,7 +1053,7 @@ class ApiService {
         debugPrint(
             '[TitleGen] Warning: 401 Unauthorized detected! Refreshing token silently and retrying...');
         return generateChatTitle(userInput, systemPrompt, criticalInstruction,
-            isRetry: true);
+            langCode: langCode, isRetry: true);
       } else {
         debugPrint('[TitleGen] DioException generating title: $e');
       }
@@ -1241,6 +1245,7 @@ class ApiService {
     required AppLocalizations localizations,
     required String langCode,
     bool useTools = true,
+    List<Map<String, dynamic>> pluginTools = const [],
     bool enableWebSearch = false,
     String? generationTarget,
     bool isRetry = false,
@@ -1277,7 +1282,7 @@ class ApiService {
 
     // Attach Tools Definition
     final toolsJson = useTools
-        ? ToolRegistry.getLocalizedToolsJson(langCode, localizations)
+        ? [...ToolRegistry.getLocalizedToolsJson(langCode, localizations), ...pluginTools]
         : <Map<String, dynamic>>[];
 
     return _getResponse(

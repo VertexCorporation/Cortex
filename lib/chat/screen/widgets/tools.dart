@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import 'package:cortex/design.dart';
 // tools.dart
 
@@ -666,7 +667,7 @@ class _WorkInProgressWidgetState extends State<WorkInProgressWidget>
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.hourglass_full_rounded,
+                VertexIcon(Icons.hourglass_full_rounded,
                     size: CortexDesign.icon, color: AppColors.tertiaryColor),
                 const SizedBox(width: 8),
                 Text(

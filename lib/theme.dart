@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -37,11 +38,12 @@ class ThemeProvider extends ChangeNotifier {
             themeColors.navigationBarIconBrightness,
         statusBarIconBrightness:
             ThemeData.estimateBrightnessForColor(themeColors.background) ==
-                    Brightness.dark
-                ? Brightness.light
-                : Brightness.dark,
-        statusBarBrightness:
-            ThemeData.estimateBrightnessForColor(themeColors.background),
+                Brightness.dark
+            ? Brightness.light
+            : Brightness.dark,
+        statusBarBrightness: ThemeData.estimateBrightnessForColor(
+          themeColors.background,
+        ),
       ),
     );
   }
@@ -93,36 +95,36 @@ class AppColors {
 
   static final Map<String, ThemeColors> _themeDefinitions = {
     'light': ThemeColors(
-      primaryColor: Colors.white,
-      secondaryColor: const Color(0xFFF4F4F4),
+      primaryColor: const Color(0xFFFFFFFF),
+      secondaryColor: const Color(0xFFF0F2F6),
       tertiaryColor: const Color(0xFF535353),
-      quaternaryColor: const Color(0xFFEAEAEA),
+      quaternaryColor: const Color(0xFFE5E8EF),
       quinaryColor: const Color(0xA8000000),
       senaryColor: const Color(0xFF0D62FE),
       septenaryColor: const Color(0xFFFF322B),
       // Soft Red (was 0xFFFA2626)
       background: const Color(0xFFFFFFFF),
-      border: const Color(0xFFDADADA),
+      border: const Color(0x1F0A0A0A),
       premium: const Color(0xFF9900FF),
-      navigationBarColor: Colors.white,
+      navigationBarColor: const Color(0xFFFFFFFF),
       statusBarColor: Colors.transparent,
       navigationBarIconBrightness: Brightness.dark,
       statusBarIconBrightness: Brightness.dark,
     ),
     'dark': ThemeColors(
-      primaryColor: Colors.black,
-      secondaryColor: const Color(0xFF181818),
+      primaryColor: const Color(0xFF0A0A0A),
+      secondaryColor: const Color(0xFF141414),
       tertiaryColor: const Color(0xFF8F8F8F),
       quaternaryColor: const Color(0xFF141414),
       quinaryColor: Colors.white70,
       senaryColor: const Color(0xFF7C9CFF),
-      septenaryColor: const Color(0xFF6E1E1E),
+      septenaryColor: const Color(0xFFFF625B),
       // Soft Red (was 0xFFD32F2F)
-      background: const Color(0xFF090909),
-      border: const Color(0xFF2C2C2C),
+      background: const Color(0xFF0A0A0A),
+      border: const Color(0x21F9F9F9),
       premium: const Color(0xFFBB86FC),
-      navigationBarColor: const Color(0xFF090909),
-      statusBarColor: const Color(0xFF090909),
+      navigationBarColor: const Color(0xFF0A0A0A),
+      statusBarColor: const Color(0xFF0A0A0A),
       navigationBarIconBrightness: Brightness.light,
       statusBarIconBrightness: Brightness.light,
     ),
@@ -145,7 +147,7 @@ class AppColors {
     'nature': ThemeColors(
       primaryColor: Colors.black,
       secondaryColor: const Color(0xff225a41),
-      tertiaryColor: const Color(0xff79b191),
+      tertiaryColor: const Color(0xFF9ED2B3),
       quaternaryColor: const Color(0xff204c3a),
       quinaryColor: Colors.white70,
       senaryColor: const Color(0xFF23852C),
@@ -161,7 +163,7 @@ class AppColors {
     'behindTheSlaughter': ThemeColors(
       primaryColor: Colors.black,
       secondaryColor: const Color(0xFF5A189A),
-      tertiaryColor: const Color(0xFFC77DFF),
+      tertiaryColor: const Color(0xFFD99FFF),
       quaternaryColor: const Color(0xFF3C096C),
       quinaryColor: Colors.white70,
       senaryColor: const Color(0xFF9D4EDD),
@@ -177,7 +179,7 @@ class AppColors {
     'grayscale': ThemeColors(
       primaryColor: Colors.black,
       secondaryColor: const Color(0xFF4D5359),
-      tertiaryColor: const Color(0xFF9DA3A9),
+      tertiaryColor: const Color(0xFFC1C7CD),
       quaternaryColor: const Color(0xFF36393D),
       quinaryColor: Colors.white70,
       senaryColor: const Color(0xFF707478),
@@ -192,7 +194,7 @@ class AppColors {
     ),
     'ocean': ThemeColors(
       primaryColor: Colors.black,
-      secondaryColor: const Color(0xff0259a1),
+      secondaryColor: const Color(0xFF025398),
       tertiaryColor: const Color(0xFFB0DFFF),
       quaternaryColor: const Color(0xff025395),
       quinaryColor: Colors.white70,
@@ -240,9 +242,9 @@ class AppColors {
     ),
     'sunset': ThemeColors(
       primaryColor: Colors.black,
-      secondaryColor: const Color(0xFFD64933),
+      secondaryColor: const Color(0xFF902B20),
       tertiaryColor: const Color(0xFFFFB347),
-      quaternaryColor: const Color(0xFF9E2A2B),
+      quaternaryColor: const Color(0xFF812228),
       quinaryColor: Colors.white70,
       senaryColor: const Color(0xFFE36414),
       septenaryColor: const Color(0xFF0F4C5C),
@@ -257,7 +259,7 @@ class AppColors {
     'coffee': ThemeColors(
       primaryColor: Colors.black,
       secondaryColor: const Color(0xFF6F4E37),
-      tertiaryColor: const Color(0xFFD4A373),
+      tertiaryColor: const Color(0xFFF1C493),
       quaternaryColor: const Color(0xFF5E3A21),
       quinaryColor: Colors.white70,
       senaryColor: const Color(0xFFA67C52),
@@ -273,7 +275,7 @@ class AppColors {
     'deepSpace': ThemeColors(
       primaryColor: Colors.black,
       secondaryColor: const Color(0xFF14142B),
-      tertiaryColor: const Color(0xFF5A5A8C),
+      tertiaryColor: const Color(0xFF9999CC),
       quaternaryColor: const Color(0xFF0C0C1C),
       quinaryColor: Colors.white70,
       senaryColor: const Color(0xFF333366),
@@ -314,7 +316,9 @@ class AppColors {
 
   static Color get quaternaryColor => _cachedColors.quaternaryColor;
 
-  static Color get quinaryColor => _cachedColors.quinaryColor;
+  static Color get quinaryColor => Pref.contrast.enabled
+      ? _contrastInk.withValues(alpha: .91)
+      : _cachedColors.quinaryColor;
 
   static Color get senaryColor => _cachedColors.senaryColor;
 
@@ -322,33 +326,43 @@ class AppColors {
 
   static Color get background => _cachedColors.background;
 
-  static Color get border => _cachedColors.border;
+  static Color get border => Pref.contrast.enabled
+      ? Color.alphaBlend(_contrastInk.withValues(alpha: .42), background)
+      : _cachedColors.border;
+  static Color get _contrastInk =>
+      background.computeLuminance() < .45 ? Colors.white : Colors.black;
+  static Color get action => Preferences.accent(
+    background.computeLuminance() < .45
+        ? const Color(0xfff9f9f9)
+        : const Color(0xff0a0a0a),
+    Pref.accent.value,
+    background.computeLuminance() < .45,
+  );
 
   // Accent color reserved for premium/subscription highlights.
   static Color get premium => _cachedColors.premium;
 
   static Map<String, Map<String, dynamic>> get overlayStyles {
-    return _themeDefinitions.map((key, value) => MapEntry(
-          key,
-          {
-            'navigationBarColor': value.navigationBarColor,
-            'statusBarColor': value.statusBarColor,
-            'navigationBarIconBrightness': value.navigationBarIconBrightness,
-            'statusBarIconBrightness': value.statusBarIconBrightness,
-          },
-        ));
+    return _themeDefinitions.map(
+      (key, value) => MapEntry(key, {
+        'navigationBarColor': value.navigationBarColor,
+        'statusBarColor': value.statusBarColor,
+        'navigationBarIconBrightness': value.navigationBarIconBrightness,
+        'statusBarIconBrightness': value.statusBarIconBrightness,
+      }),
+    );
   }
 
   static List<Color> get animatedBorderGradientColors => [
-        Colors.red,
-        Colors.orange,
-        Colors.yellow,
-        Colors.green,
-        Colors.blue,
-        Colors.indigo,
-        Colors.purple,
-        Colors.red,
-      ];
+    Colors.red,
+    Colors.orange,
+    Colors.yellow,
+    Colors.green,
+    Colors.blue,
+    Colors.indigo,
+    Colors.purple,
+    Colors.red,
+  ];
 
   static Color darken(Color color, double amount) {
     final luminance = color.computeLuminance();

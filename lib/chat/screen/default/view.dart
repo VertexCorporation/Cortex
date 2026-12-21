@@ -1,3 +1,6 @@
+import 'package:cortex/brand/look.dart';
+import 'package:cortex/settings/preferences.dart';
+import 'package:cortex/glass.dart';
 import '../appbar/premium.dart';
 import 'package:cortex/design.dart';
 // lib/chat/screen/default/view.dart
@@ -5,7 +8,6 @@ import 'package:cortex/design.dart';
 import 'dart:async';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 import 'package:cortex/l10n/app_localizations.dart';
@@ -210,7 +212,7 @@ class _ChatEmptyStateState extends State<ChatEmptyState>
   }
 
   void _handleIconTap() {
-    HapticFeedback.lightImpact();
+    CortexHaptics.lightImpact();
 
     // 1. Play bounce animation
     _bounceController.forward(from: 0.0);
@@ -460,9 +462,9 @@ class _ChatEmptyStateState extends State<ChatEmptyState>
       height: height,
       padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
       decoration: BoxDecoration(
-        color: AppColors.background.withValues(alpha: 0.4),
+        color: CortexGlass.fill,
         border: Border.all(
-          color: AppColors.border,
+          color: CortexGlass.line,
           width: 0.5,
         ),
         borderRadius: border,
@@ -472,15 +474,18 @@ class _ChatEmptyStateState extends State<ChatEmptyState>
 
     return Opacity(
       opacity: isDisabled ? 0.4 : 1.0,
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: border,
-        child: InkWell(
+      child: GlassClip(
+        radius: border,
+        child: Material(
+          color: Colors.transparent,
           borderRadius: border,
-          onTap: isDisabled ? null : onTap,
-          splashColor: iconColor.withValues(alpha: 0.14),
-          highlightColor: iconColor.withValues(alpha: 0.06),
-          child: innerContainer,
+          child: InkWell(
+            borderRadius: border,
+            onTap: isDisabled ? null : onTap,
+            splashColor: iconColor.withValues(alpha: 0.14),
+            highlightColor: iconColor.withValues(alpha: 0.06),
+            child: innerContainer,
+          ),
         ),
       ),
     );
@@ -1132,16 +1137,9 @@ class _ChatEmptyStateState extends State<ChatEmptyState>
                                                         : null,
                                                 iconSize: logoSize,
                                                 padding: EdgeInsets.zero,
-                                                icon: SvgPicture.asset(
-                                                  'assets/cortex.svg',
-                                                  width: logoSize,
-                                                  height: logoSize,
-                                                  fit: BoxFit.fitWidth,
-                                                  colorFilter: ColorFilter.mode(
-                                                    AppColors
-                                                        .primaryColor.inverted,
-                                                    BlendMode.srcIn,
-                                                  ),
+                                                icon: HomeCortex(
+                                                  size: logoSize,
+                                                  ink: AppColors.primaryColor.inverted,
                                                 ),
                                               ),
                                             ),

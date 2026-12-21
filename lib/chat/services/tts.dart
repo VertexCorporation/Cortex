@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 // lib/chat/services/tts.dart
 //
 // Text-to-Speech service for reading messages aloud.
@@ -43,6 +44,8 @@ class TtsService with ChangeNotifier {
   /// pieces. Sentence boundaries are preferred; the limit is what decides.
   static const int _remoteChunkLimit = 700;
 
+  int _generation = 0;
+  int _playingPiece = -1;
   AudioPlayer? _remotePlayer;
   StreamSubscription<void>? _remoteComplete;
   StreamSubscription<Duration>? _remotePosition;
@@ -96,7 +99,10 @@ class TtsService with ChangeNotifier {
       });
 
       _flutterTts.setCompletionHandler(() {
-        if (_isInterrupted) return; // Don't reset if we are seeking or pausing
+        if (_engine != _TtsEngine.device || _originalText.isEmpty) return;
+        if (_isInterrupted || _state == TtsState.paused) {
+          return; // Don't reset if we are seeking or pausing
+        }
 
         _state = TtsState.idle;
         _progress = 1.0;
@@ -113,7 +119,7 @@ class TtsService with ChangeNotifier {
       });
 
       _flutterTts.setCancelHandler(() {
-        if (_isInterrupted) return;
+        if (_isInterrupted || _state == TtsState.paused) return;
 
         _state = TtsState.idle;
         _progress = 0.0;
@@ -153,6 +159,7 @@ class TtsService with ChangeNotifier {
   Future<void> speak(String text, {String? languageCode}) async {
     // Web: TTS is degraded to a no-op (see initialize).
     if (kIsWeb) return;
+    final generation = ++_generation;
     if (!_isInitialized) {
       await initialize();
     }
@@ -161,6 +168,9 @@ class TtsService with ChangeNotifier {
       await setLanguage(languageCode);
     }
 
+    if (generation != _generation) return;
+    await _stopRemote();
+    if (generation != _generation) return;
     // Stop and Reset
     _isInterrupted =
         true; // prevent completion handler from nuking state immediately
@@ -168,7 +178,8 @@ class TtsService with ChangeNotifier {
       await _flutterTts.stop();
       // [FIX] Error -8 often happens if we speak too fast after stop
       _ttsTimer?.cancel();
-      await _ttsTimerAndWait(const Duration(milliseconds: 50));
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+      if (generation != _generation) return;
     }
     _isInterrupted = false;
 
@@ -246,7 +257,10 @@ class TtsService with ChangeNotifier {
     // Cleanup extra whitespace
     cleanText = cleanText.replaceAll(RegExp(r'\s+'), ' ').trim();
 
-    if (cleanText.isEmpty) return;
+    if (cleanText.isEmpty) {
+      await stop();
+      return;
+    }
 
     _originalText = cleanText;
     _currentOffset = 0;
@@ -255,24 +269,21 @@ class TtsService with ChangeNotifier {
     await _speakInternal(cleanText);
   }
 
-  Future<void> _ttsTimerAndWait(Duration duration) {
-    _ttsTimer?.cancel();
-    final completer = Completer<void>();
-    _ttsTimer = Timer(duration, () => completer.complete());
-    return completer.future;
-  }
-
   Future<void> _speakInternal(String textChunk) async {
+    final generation = _generation;
     _currentText = textChunk; // This is the chunk currently being spoken
     _state = TtsState.playing;
     notifyListeners();
 
     // The picked voice first. It falls back rather than failing, so a device
     // that cannot reach it still reads the message aloud.
-    if (await _speakRemote(textChunk)) return;
+    if (await _speakRemote(textChunk) || generation != _generation) return;
 
     _engine = _TtsEngine.device;
-    await _flutterTts.speak(textChunk);
+    await _flutterTts.setSpeechRate(.5 * Preferences.instance.rate);
+    if (generation == _generation && _state == TtsState.playing) {
+      await _flutterTts.speak(textChunk);
+    }
   }
 
   // ─────────────────────────────────────────────────────────────────────────
@@ -296,9 +307,15 @@ class TtsService with ChangeNotifier {
     for (final sentence in sentences) {
       if (sentence.length > _remoteChunkLimit) {
         flush();
-        for (var i = 0; i < sentence.length; i += _remoteChunkLimit) {
-          final end = (i + _remoteChunkLimit).clamp(0, sentence.length);
+        for (var i = 0; i < sentence.length;) {
+          var end = (i + _remoteChunkLimit).clamp(0, sentence.length);
+          if (end < sentence.length) {
+            final boundary = sentence.lastIndexOf(' ', end);
+            if (boundary > i + _remoteChunkLimit ~/ 2) end = boundary;
+            if ((sentence.codeUnitAt(end) & 0xfc00) == 0xdc00) end--;
+          }
           pieces.add(sentence.substring(i, end).trim());
+          i = end;
         }
         continue;
       }
@@ -313,25 +330,28 @@ class TtsService with ChangeNotifier {
   /// Starts the remote voice. Returns false when it could not speak at all,
   /// leaving nothing playing so the caller can use the device engine.
   Future<bool> _speakRemote(String text) async {
+    final generation = _generation;
     await _stopRemote();
-
+    if (generation != _generation) return true;
     final pieces = _splitForRemote(text);
     if (pieces.isEmpty) return false;
 
     // Offsets are measured against the text actually spoken, so the progress
     // bar tracks the whole message rather than restarting at each piece.
     final starts = <int>[];
-    var offset = 0;
+    var offset = _currentOffset;
     for (final piece in pieces) {
+      offset = _originalText.indexOf(piece, offset);
+      if (offset < 0) return false;
       starts.add(offset);
-      offset += piece.length + 1;
+      offset += piece.length;
     }
 
     _chunks = pieces;
     _chunkStarts = starts;
     _engine = _TtsEngine.remote;
 
-    if (await _playChunk(0)) return true;
+    if (await _playChunk(0) || generation != _generation) return true;
 
     // Nothing was produced; leave no trace for the device engine to trip over.
     _engine = _TtsEngine.device;
@@ -343,12 +363,15 @@ class TtsService with ChangeNotifier {
   Future<bool> _playChunk(int index) async {
     if (index < 0 || index >= _chunks.length) return false;
 
+    final generation = _generation;
     final bytes = await RemoteTtsService.instance.synthesize(_chunks[index]);
+    if (generation != _generation) return true;
     if (bytes == null) return false;
 
     try {
       final player = _remotePlayer ??= AudioPlayer();
       await player.stop();
+      if (generation != _generation) return true;
 
       await _remoteComplete?.cancel();
       await _remotePosition?.cancel();
@@ -370,9 +393,22 @@ class TtsService with ChangeNotifier {
         unawaited(_advanceRemote(index));
       });
 
+      if (generation != _generation) return true;
+      _playingPiece = index;
       await player.play(
         BytesSource(bytes, mimeType: RemoteTtsService.mimeTypeForBytes(bytes)),
       );
+      if (generation != _generation) return true;
+      try {
+        await player.setPlaybackRate(Preferences.instance.rate);
+      } catch (_) {
+        // Some audio backends only support the original playback speed.
+      }
+      if (generation != _generation) return true;
+      if (_state == TtsState.paused) {
+        await player.pause();
+        return true;
+      }
       _state = TtsState.playing;
       notifyListeners();
       return true;
@@ -403,10 +439,19 @@ class TtsService with ChangeNotifier {
   /// Moves to the next piece, or settles as finished.
   Future<void> _advanceRemote(int finished) async {
     if (_engine != _TtsEngine.remote) return;
-    if (_isInterrupted) return;
+    if (_isInterrupted || _state == TtsState.paused) return;
 
     final next = finished + 1;
-    if (next < _chunks.length && await _playChunk(next)) return;
+    if (next < _chunks.length) {
+      if (await _playChunk(next)) return;
+      _currentOffset = _chunkStarts[next];
+      _engine = _TtsEngine.device;
+      await _flutterTts.setSpeechRate(.5 * Preferences.instance.rate);
+      if (_state == TtsState.playing && _currentOffset < _originalText.length) {
+        await _flutterTts.speak(_originalText.substring(_currentOffset));
+      }
+      return;
+    }
 
     _state = TtsState.idle;
     _progress = 1.0;
@@ -422,6 +467,7 @@ class TtsService with ChangeNotifier {
   }
 
   Future<void> _stopRemote() async {
+    _playingPiece = -1;
     await _remoteComplete?.cancel();
     await _remotePosition?.cancel();
     await _remoteDurationSub?.cancel();
@@ -435,6 +481,7 @@ class TtsService with ChangeNotifier {
   }
 
   Future<void> stop() async {
+    final generation = ++_generation;
     // Web: TTS is a no-op; still reset the visible state.
     _ttsTimer?.cancel();
     _state = TtsState.idle;
@@ -446,10 +493,12 @@ class TtsService with ChangeNotifier {
     if (kIsWeb) return;
     _isInterrupted = false; // Allow completion handler to clean up
     await _stopRemote();
+    if (generation != _generation) return;
     _engine = _TtsEngine.device;
     _chunks = const [];
     _chunkStarts = const [];
     await _flutterTts.stop();
+    if (generation != _generation) return;
     _state = TtsState.idle;
     _progress = 0.0;
     _currentText = '';
@@ -511,33 +560,45 @@ class TtsService with ChangeNotifier {
     if (kIsWeb) return;
     if (_originalText.isEmpty) return;
 
-    _isInterrupted = true;
-
-    if (_engine == _TtsEngine.remote && _chunks.isNotEmpty) {
-      // Seeking lands on the piece containing that point and starts it from
-      // the beginning. Sub-piece accuracy would mean mapping characters onto
-      // milliseconds, which the audio gives no way to do honestly.
-      final target = (newProgress * _originalText.length).toInt();
-      var piece = 0;
-      for (var i = 0; i < _chunkStarts.length; i++) {
-        if (_chunkStarts[i] <= target) piece = i;
+    newProgress = newProgress.clamp(0.0, 1.0);
+    _ttsTimer?.cancel();
+    if (_engine == _TtsEngine.remote &&
+        _playingPiece >= 0 &&
+        _remoteDurationCache != null &&
+        _state != TtsState.idle) {
+      final pos =
+          newProgress * _originalText.length - _chunkStarts[_playingPiece];
+      final length = _chunks[_playingPiece].length;
+      if (pos >= 0 && pos <= length) {
+        await _remotePlayer?.seek(_remoteDurationCache! * (pos / length));
+        _progress = newProgress;
+        notifyListeners();
+        return;
       }
-      _isInterrupted = false;
-      _progress = newProgress;
-      notifyListeners();
-      if (await _playChunk(piece)) return;
-      // Falling through means the remote voice gave out mid-message; the
-      // device engine picks up from the requested point.
-      _engine = _TtsEngine.device;
     }
-
+    final generation = ++_generation;
+    _isInterrupted = true;
+    _currentOffset = 0;
+    if (_engine == _TtsEngine.remote && _chunks.isNotEmpty) {
+      await _stopRemote();
+      if (generation != _generation) return;
+    }
     await _flutterTts.stop();
+    if (generation != _generation) return;
     _isInterrupted = false;
-
     int newIndex = (newProgress * _originalText.length).toInt();
     if (newIndex >= _originalText.length) newIndex = _originalText.length - 1;
     if (newIndex < 0) newIndex = 0;
 
+    while (newIndex > 0 &&
+        !RegExp(r'\s').hasMatch(_originalText[newIndex - 1]) &&
+        (newProgress * _originalText.length - newIndex) < 24) {
+      newIndex--;
+    }
+    if (newIndex > 0 &&
+        (_originalText.codeUnitAt(newIndex) & 0xfc00) == 0xdc00) {
+      newIndex--;
+    }
     _currentOffset = newIndex;
     _progress = newProgress; // Optimistic update
 
@@ -607,6 +668,7 @@ class TtsService with ChangeNotifier {
     }
     _flutterTts.stop();
     unawaited(_stopRemote());
+    _generation++;
     _remotePlayer?.dispose();
     _remotePlayer = null;
     super.dispose();

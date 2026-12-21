@@ -1,7 +1,15 @@
+import 'package:cortex/brand/icon.dart';
 import 'package:cortex/design.dart';
+
+import '../../login/upgrade.dart';
+import '../../navigation.dart';
+import '../widgets/panel.dart';
 // lib/settings/sections/header.dart
 
 import 'dart:math';
+
+import 'package:firebase_auth/firebase_auth.dart';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -55,9 +63,9 @@ class ProfileHeaderSection extends StatefulWidget {
 }
 
 class _ProfileHeaderSectionState extends State<ProfileHeaderSection>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _animationController;
-  late final Animation<double> _animation;
+    with TickerProviderStateMixin {
+  late AnimationController _animationController;
+  late Animation<double> _animation;
   bool _isAnimationInitialized = false;
 
   /// Stores the last known subscribed state to detect when the animation
@@ -79,7 +87,9 @@ class _ProfileHeaderSectionState extends State<ProfileHeaderSection>
     final generalProvider = Provider.of<SettingsGeneralProvider>(context);
 
     // Read the definitive subscription state directly from the provider's getter.
-    final bool newSubscribed = generalProvider.subscription.isPaid;
+    final bool newSubscribed =
+        generalProvider.subscription.isPaid &&
+        !MediaQuery.disableAnimationsOf(context);
 
     // Compare with the last known state to decide if the animation needs to change.
     if (newSubscribed != _lastKnownSubscribed) {
@@ -99,8 +109,10 @@ class _ProfileHeaderSectionState extends State<ProfileHeaderSection>
       vsync: this,
       duration: const Duration(seconds: 4),
     )..repeat();
-    _animation =
-        Tween<double>(begin: 0, end: 2 * pi).animate(_animationController);
+    _animation = Tween<double>(
+      begin: 0,
+      end: 2 * pi,
+    ).animate(_animationController);
     // Use `setState` only to rebuild and show the animation.
     if (mounted) setState(() => _isAnimationInitialized = true);
   }
@@ -149,14 +161,20 @@ class _ProfileHeaderSectionState extends State<ProfileHeaderSection>
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon,
-              color: AppColors.primaryColor.inverted, size: CortexDesign.icon),
+          VertexIcon(
+            icon,
+            color: AppColors.primaryColor.inverted,
+            size: CortexDesign.icon,
+          ),
           SizedBox(width: screenWidth * 0.015),
-          Text(label,
-              style: TextStyle(
-                  color: AppColors.primaryColor.inverted,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w500)),
+          Text(
+            label,
+            style: TextStyle(
+              color: AppColors.primaryColor.inverted,
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
         ],
       ),
     );
@@ -164,6 +182,7 @@ class _ProfileHeaderSectionState extends State<ProfileHeaderSection>
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context);
     // Needed for theme & localization updates
     context.watch<ThemeProvider>();
     final l10n = AppLocalizations.of(context)!; // Add localization access
@@ -186,16 +205,21 @@ class _ProfileHeaderSectionState extends State<ProfileHeaderSection>
 
     if (isAnonymous) {
       displayName = l10n.guest;
-      email = l10n.betterWithAnAccount;
+      email = l10n.prefGuest;
     } else {
-      displayName = userData?['username'] as String? ?? l10n.user;
-      email = userData?['email'] as String? ?? '...';
+      displayName =
+          FirebaseAuth.instance.currentUser?.displayName ??
+          userData?['username'] as String? ??
+          l10n.user;
+      email =
+          FirebaseAuth.instance.currentUser?.email ??
+          userData?['email'] as String? ??
+          '...';
     }
 
     final isAlphaUser = userData?['alphaUser'] as bool? ?? false;
 
-    final screenWidth = MediaQuery.of(context).size.width;
-    final double avatarSize = 88;
+    const avatarSize = 50.0;
 
     Widget avatar = Container(
       width: avatarSize,
@@ -203,23 +227,32 @@ class _ProfileHeaderSectionState extends State<ProfileHeaderSection>
       padding: const EdgeInsets.all(3.0),
       child: CircleAvatar(
         radius: avatarSize / 2.2,
+        foregroundImage:
+            isAnonymous || FirebaseAuth.instance.currentUser?.photoURL == null
+            ? null
+            : NetworkImage(FirebaseAuth.instance.currentUser!.photoURL!),
         backgroundColor: AppColors.background,
         child: Text(
           isAnonymous
               ? (displayName.isNotEmpty
-                  ? displayName.characters.first.toUpperCase()
-                  : '?')
-              : (displayName.isNotEmpty ? displayName[0].toUpperCase() : 'U'),
+                    ? displayName.characters.first.toUpperCase()
+                    : '?')
+              : (displayName.isNotEmpty
+                    ? displayName.characters.first.toUpperCase()
+                    : 'U'),
           style: TextStyle(
-              fontSize: avatarSize / 2.5,
-              color: AppColors.primaryColor.inverted,
-              fontWeight: FontWeight.bold),
+            fontSize: avatarSize / 2.5,
+            color: AppColors.primaryColor.inverted,
+            fontWeight: FontWeight.bold,
+          ),
         ),
       ),
     );
 
     // Conditionally wrap the avatar with the animation if the subscription is active.
-    if (isSubscribed && _isAnimationInitialized) {
+    if (isSubscribed &&
+        _isAnimationInitialized &&
+        !MediaQuery.disableAnimationsOf(context)) {
       avatar = AnimatedBuilder(
         animation: _animationController,
         builder: (context, child) {
@@ -232,65 +265,81 @@ class _ProfileHeaderSectionState extends State<ProfileHeaderSection>
       );
     }
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+    return SettingGroup([
+      Padding(
+        padding: const EdgeInsets.all(14),
+        child: Row(
           children: [
             avatar,
-            SizedBox(width: screenWidth * 0.04),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  SizedBox(height: avatarSize * 0.05),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Text(displayName,
-                        style: TextStyle(
-                            color: AppColors.primaryColor.inverted,
-                            fontSize: 24,
-                            fontWeight: FontWeight.w600),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis),
+                  Text(
+                    displayName,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: AppColors.primaryColor.inverted,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -.4,
+                    ),
                   ),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Text(email,
-                        style: TextStyle(
-                            color: AppColors.quinaryColor,
-                            fontSize: 14,
-                            // Slightly smaller for guest warning
-                            fontWeight: FontWeight.w400),
-                        maxLines: 2, // Allow 2 lines for the guest warning
-                        overflow: TextOverflow.ellipsis),
+                  Text(
+                    email,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: AppColors.quinaryColor,
+                      fontSize: 13,
+                    ),
                   ),
-                  SizedBox(height: MediaQuery.of(context).size.height * 0.01),
-                  Row(
-                    children: [
-                      if (isSubscribed)
-                        _buildBadge(context, Icons.star_rounded,
-                            _getSubscriptionLabel(subscriptionTier)),
-                      if (isSubscribed && isAlphaUser)
-                        SizedBox(width: screenWidth * 0.02),
-                      if (isAlphaUser)
-                        _buildBadge(context, Icons.explore, "Alpha"),
-
-                      // Optional: Add a badge for Guest
-                      if (isAnonymous && !isSubscribed)
-                        _buildBadge(context, Icons.person, l10n.guest),
-                    ],
-                  ),
+                  if (isSubscribed || isAlphaUser)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 6),
+                      child: Wrap(
+                        spacing: 6,
+                        children: [
+                          if (isSubscribed)
+                            _buildBadge(
+                              context,
+                              Icons.star_rounded,
+                              _getSubscriptionLabel(subscriptionTier),
+                            ),
+                          if (isAlphaUser)
+                            _buildBadge(context, Icons.explore, 'Alpha'),
+                        ],
+                      ),
+                    ),
                 ],
               ),
             ),
+            if (isAnonymous) ...[
+              const SizedBox(width: 8),
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: MediaQuery.sizeOf(context).width * .34,
+                ),
+                child: FilledButton(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.action,
+                    foregroundColor: AppColors.action.inverted,
+                    shape: const StadiumBorder(),
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                  ),
+                  onPressed: () => navigateToScreen(
+                    const UpgradeAccountScreen(showLoginFirst: true),
+                    direction: const Offset(0, 1),
+                  ),
+                  child: Text(l10n.logIn, textAlign: TextAlign.center),
+                ),
+              ),
+            ],
           ],
         ),
-      ],
-    );
+      ),
+    ]);
   }
 }

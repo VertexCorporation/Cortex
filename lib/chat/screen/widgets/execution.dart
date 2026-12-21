@@ -1,3 +1,5 @@
+import 'package:cortex/loading.dart';
+import 'package:cortex/brand/icon.dart';
 import 'package:cortex/chat/services/document_artifacts.dart';
 
 import 'package:cortex/design.dart';
@@ -57,7 +59,7 @@ class _CodeExecutionWidgetState extends State<CodeExecutionWidget> {
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
               child: Row(
                 children: [
-                  Icon(
+                  VertexIcon(
                     Icons.terminal_rounded,
                     size: CortexDesign.icon,
                     color: hasError
@@ -76,7 +78,7 @@ class _CodeExecutionWidgetState extends State<CodeExecutionWidget> {
                     ),
                   ),
                   const Spacer(),
-                  Icon(
+                  VertexIcon(
                     _isExpanded
                         ? Icons.keyboard_arrow_up_rounded
                         : Icons.keyboard_arrow_down_rounded,
@@ -243,7 +245,7 @@ class _DocumentArtifactCardState extends State<_DocumentArtifactCard> {
                   ),
                 ),
                 alignment: Alignment.center,
-                child: Icon(
+                child: VertexIcon(
                   _iconFor(format),
                   color: AppColors.primaryColor.inverted,
                   size: 22,
@@ -284,9 +286,9 @@ class _DocumentArtifactCardState extends State<_DocumentArtifactCard> {
                     ? const SizedBox(
                         width: 18,
                         height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+                        child: ActionShimmer(),
                       )
-                    : const Icon(Icons.ios_share_rounded),
+                    : const VertexIcon(Icons.ios_share_rounded),
               ),
             ],
           ),

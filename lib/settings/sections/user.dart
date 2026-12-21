@@ -1,12 +1,17 @@
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/funds/backend.dart';
 import 'package:cortex/funds/funds.dart';
 import 'package:cortex/navigation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+
 import '../../app.dart';
 import '../../design.dart';
-import '../../darkener.dart';
+import '../../sheet.dart';
+import 'account.dart';
+import '../../notifications/preferences.dart';
+import '../../notifications/extrovert/service.dart';
+import '../widgets/panel.dart';
 import '../../l10n/app_localizations.dart';
 import '../../shake.dart';
 import '../../theme.dart';
@@ -23,92 +28,76 @@ part 'user/logout.dart';
 
 part 'user/plan.dart';
 
-void _showUserActionDialog(BuildContext context, {required Widget child}) {
-  final RestoreCallback restoreNavBar = Darkener.darken();
-  showGeneralDialog(
-    context: context,
-    barrierDismissible: true,
-    barrierLabel: 'UserActionDialog',
-    pageBuilder: (ctx, _, _) {
-      final keyboardPadding = MediaQuery.of(ctx).viewInsets.bottom;
-      return AnimatedPadding(
-        padding: EdgeInsets.only(bottom: keyboardPadding),
-        duration: const Duration(milliseconds: 50),
-        curve: Curves.easeInOut,
-        child: child,
-      );
-    },
-  ).whenComplete(restoreNavBar);
-}
-
 /// A stateless widget that displays user management options and launches the corresponding dialogs.
 class UserSection extends StatelessWidget {
   const UserSection({super.key});
 
-  Widget _buildCenteredButton(BuildContext context,
-      {required String text,
-      required VoidCallback onPressed,
-      bool enabled = true}) {
-    return SettingsActionRow(
-      label: text,
-      enabled: enabled,
-      onTap: () {
-        HapticFeedback.lightImpact();
-        onPressed();
-      },
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     context.watch<ThemeProvider>();
-    final appLocalizations = AppLocalizations.of(context)!;
-    final hasInternet = context.watch<SettingsGeneralProvider>().hasInternet;
-
-    final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
-
+    final l = AppLocalizations.of(context)!;
+    final password = context.select(
+      (AuthService auth) => auth.hasPasswordProvider(),
+    );
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(appLocalizations.user,
-            style: TextStyle(
-                color: AppColors.primaryColor.inverted,
-                fontSize: screenWidth * 0.05,
-                fontWeight: FontWeight.w600)),
-        SizedBox(height: screenHeight * 0.01),
-        Text(appLocalizations.manageProfileDescription,
-            style: TextStyle(
-                color: AppColors.quinaryColor, fontSize: screenWidth * 0.035)),
-        SizedBox(height: screenHeight * 0.02),
-        // Premium / My Plan Button
         const _MyPlanButton(),
-        SizedBox(height: screenHeight * 0.015),
-        _buildCenteredButton(
-          context,
-          text: appLocalizations.editProfile,
-          enabled: hasInternet,
-          onPressed: () => _showUserActionDialog(
-            context,
-            child: const _EditProfileDialog(),
+        const SizedBox(height: 14),
+        SettingGroup([
+          SettingRow(
+            l.profile,
+            () => showPreferencePanel<void>(
+              context,
+              l.profile,
+              (_) => const AccountPanel(),
+            ),
+            icon: Icons.person_outline_rounded,
           ),
-        ),
-        SizedBox(height: screenHeight * 0.015),
-        _buildCenteredButton(
-          context,
-          text: appLocalizations.logout,
-          enabled: hasInternet,
-          onPressed: () => _showUserActionDialog(
-            context,
-            child: const _LogoutDialog(),
+          SettingRow(
+            l.username,
+            () => showPreferencePanel<void>(
+              context,
+              l.editProfile,
+              (_) => const _EditProfileDialog(),
+            ),
+            icon: Icons.alternate_email,
           ),
-        ),
-        SizedBox(height: screenWidth * 0.04),
+          SettingRow(l.noticePrefs, () {
+            final service = context.read<ExtrovertNotificationService>();
+            showPreferencePanel<void>(
+              context,
+              l.noticePrefs,
+              (_) => NoticePanel(service),
+            );
+          }, icon: Icons.notifications_outlined),
+          if (password)
+            SettingRow(
+              l.changePassword,
+              () => showPreferencePanel<void>(
+                context,
+                l.changePassword,
+                (_) => const _ChangePasswordDialog(),
+              ),
+              icon: Icons.lock_outline_rounded,
+            ),
+          SettingRow(
+            l.logout,
+            () => showPreferencePanel<void>(
+              context,
+              l.logout,
+              (_) => const _LogoutDialog(),
+            ),
+            icon: Icons.logout_rounded,
+          ),
+        ]),
       ],
     );
   }
 }
 
+
+/// Account security summary: e-mail verification state and password change.
 class SecuritySection extends StatelessWidget {
   const SecuritySection({super.key});
 
@@ -220,9 +209,10 @@ class SecuritySection extends StatelessWidget {
               position: SettingsRowPosition.last,
               scale: (screenWidth / 375).clamp(0.85, 1.25),
               onTap: canChangePassword
-                  ? () => _showUserActionDialog(
+                  ? () => showPreferencePanel<void>(
                         context,
-                        child: const _ChangePasswordDialog(),
+                        l10n.changePassword,
+                        (_) => const _ChangePasswordDialog(),
                       )
                   : null,
               child: Opacity(

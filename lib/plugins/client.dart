@@ -1,0 +1,108 @@
+import 'package:cortex/network/fulcrum_http.dart';
+import 'package:dio/dio.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import 'model.dart';
+
+class PluginFailure implements Exception {
+  const PluginFailure(this.code);
+  final String code;
+}
+
+class PluginClient implements PluginApi {
+  PluginClient(this.uid);
+  @override
+  final String uid;
+
+  static String? get signedIn {
+    final user = FirebaseAuth.instance.currentUser;
+    return user == null || user.isAnonymous ? null : user.uid;
+  }
+
+  @override
+  bool get current => signedIn == uid;
+  @override
+  Stream<bool> get session => FirebaseAuth.instance
+      .userChanges()
+      .map((user) => user?.uid == uid && user?.isAnonymous == false)
+      .distinct();
+
+  // Never install automatic retries on a potentially mutating request.
+  static final _http =
+      createFulcrumHttp(
+          BaseOptions(
+            baseUrl: 'https://europe-west1-vertex-ai-1618.cloudfunctions.net/',
+            connectTimeout: const Duration(seconds: 12),
+            receiveTimeout: const Duration(seconds: 95),
+            followRedirects: false,
+          ),
+        )
+        ..interceptors.add(
+          InterceptorsWrapper(
+            onRequest: (options, handler) {
+              // App Check may have awaited token refresh since the initial session check.
+              final valid = options.extra.remove('valid') as bool Function();
+              if (!valid()) {
+                handler.reject(
+                  DioException(
+                    requestOptions: options,
+                    type: DioExceptionType.cancel,
+                  ),
+                );
+                return;
+              }
+              handler.next(options);
+            },
+          ),
+        );
+
+  @override
+  Future<Json> request(
+    String endpoint, {
+    Json? query,
+    Json? body,
+    bool Function()? active,
+  }) async {
+    void check() {
+      if (!current || active?.call() == false) {
+        throw const PluginFailure('cancelled');
+      }
+    }
+
+    check();
+    final token = await FirebaseAuth.instance.currentUser!.getIdToken();
+    check();
+    if (token == null) throw const PluginFailure('auth');
+    try {
+      final response = await _http.request<Json>(
+        endpoint,
+        queryParameters: query,
+        data: body,
+        options: Options(
+          method: body == null ? 'GET' : 'POST',
+          headers: {'Authorization': 'Bearer $token'},
+          extra: {'valid': () => current && active?.call() != false},
+        ),
+      );
+      check();
+      return response.data!;
+    } on DioException catch (e) {
+      final data = e.response?.data;
+      throw PluginFailure(
+        data is Map && data['code'] is String ? data['code'] : 'unavailable',
+      );
+    }
+  }
+
+  @override
+  Future<void> open(Uri link) async {
+    if (!current ||
+        link.scheme != 'https' ||
+        link.host.isEmpty ||
+        link.userInfo.isNotEmpty ||
+        !await launchUrl(link, mode: LaunchMode.externalApplication)) {
+      throw const PluginFailure('connection');
+    }
+  }
+}

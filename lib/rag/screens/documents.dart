@@ -1,3 +1,7 @@
+import 'package:cortex/loading.dart';
+import 'package:cortex/brand/icon.dart';
+import 'package:cortex/glass.dart';
+import 'package:cortex/sheet.dart';
 import 'package:cortex/design.dart';
 // lib/rag/screens/document_library_screen.dart
 //
@@ -79,7 +83,7 @@ class _DocumentLibraryScreenViewState
 
     FilePickerResult? result;
     try {
-      result = await FilePicker.platform.pickFiles(
+      result = await FilePicker.pickFiles(
         type: FileType.custom,
         allowedExtensions: kRagDocumentExtensions.toList(),
         allowMultiple: true,
@@ -131,10 +135,10 @@ class _DocumentLibraryScreenViewState
 
   Future<void> _confirmDelete(RagDocument doc) async {
     final l10n = AppLocalizations.of(context)!;
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showCortexDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        backgroundColor: AppColors.secondaryColor,
+          shape: CortexGlass.shape, backgroundColor: CortexGlass.dialog,
         title: Text(
           l10n.ragDeleteConfirm,
           style: TextStyle(color: AppColors.primaryColor.inverted),
@@ -264,7 +268,7 @@ class _DocumentLibraryScreenViewState
             onPressed: _addDocuments,
             tooltip: l10n.ragAddDocuments,
             icon: SvgPicture.asset(
-              'assets/icons/add.svg',
+              'assets/icons/plus.svg',
               width: CortexDesign.icon,
               height: CortexDesign.icon,
               colorFilter: ColorFilter.mode(
@@ -279,13 +283,7 @@ class _DocumentLibraryScreenViewState
         children: [
           Expanded(
             child: ragProvider.isLoading && documents.isEmpty
-                ? const Center(
-                    child: SizedBox(
-                      width: 28,
-                      height: 28,
-                      child: CircularProgressIndicator(strokeWidth: 2.5),
-                    ),
-                  )
+                ? const CortexSkeleton(LoadingLayout.files)
                 : documents.isEmpty
                 ? _EmptyState(
                     icon: SvgPicture.asset(
@@ -406,7 +404,7 @@ class _LearningStudioCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(Icons.auto_awesome_rounded, color: accent, size: 21),
+              VertexIcon(Icons.auto_awesome_rounded, color: accent, size: 21),
               const SizedBox(width: 9),
               Expanded(
                 child: Text(
@@ -520,7 +518,7 @@ class _StudioAction extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
+              VertexIcon(
                 icon,
                 size: 16,
                 color: color.withValues(alpha: enabled ? 1 : 0.4),
@@ -603,7 +601,7 @@ class _DocumentTile extends StatelessWidget {
                     color: color.withValues(alpha: 0.16),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(icon, color: color, size: CortexDesign.icon),
+                  child: VertexIcon(icon, color: color, size: CortexDesign.icon),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -642,7 +640,7 @@ class _DocumentTile extends StatelessWidget {
                   const SizedBox(
                     width: 20,
                     height: 20,
-                    child: CircularProgressIndicator(strokeWidth: 2),
+                    child: ActionShimmer(),
                   )
                 else if (document.status == RagDocumentStatus.failed)
                   IconButton(

@@ -12,7 +12,7 @@ for name in "${names[@]}"; do
   fi
 done
 
-if [[ $present -eq 0 ]]; then
+if [[ $present -eq 0 && -z "${APPLE_QUICK_CHAT_PROFILE_BASE64:-}${APPLE_TASKS_PROFILE_BASE64:-}" ]]; then
   echo 'release_ready=false' >> "$GITHUB_OUTPUT"
   echo 'NOTICE: Apple signing secrets absent. Building unsigned .app (NOT an IPA).'
   exit 0

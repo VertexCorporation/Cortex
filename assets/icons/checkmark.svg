@@ -1,9 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 -960 960 960" width="24px" fill="none">
-    <defs>
-        <mask id="check-mask">
-            <rect x="0" y="-960" width="960" height="960" fill="white" />
-            <path d="M421-298L714-591Q728-605 728-623Q728-641 714-655Q700-669 682-669Q664-669 650-655L396-401L278-519Q264-533 246-533Q228-533 214-519Q200-505 200-487Q200-469 214-455L371-298Q385-284 396-284Q410-284 421-298Z" fill="black" />
-        </mask>
-    </defs>
-    <circle cx="480" cy="-480" r="400" fill="black" mask="url(#check-mask)" />
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#000" stroke="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill-rule="evenodd"><path d="M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0ZM7 12.7Q6.5 11 8.3 11.3L10.7 13.7 15.8 8.5Q17.6 8 17.2 9.9L11.4 15.8Q10.7 16.5 10 15.8Z"/></svg>

@@ -1,3 +1,6 @@
+import 'package:cortex/brand/icon.dart';
+import 'package:cortex/settings/preferences.dart';
+import 'mobile_title.dart';
 import '../panel/actions/edit.dart';
 import 'package:cortex/design.dart';
 // lib/axon/inbox/widgets/tiles/view.dart
@@ -9,7 +12,6 @@ import 'package:cortex/axon/inbox/panel/buttons.dart';
 import 'package:cortex/l10n/app_localizations.dart';
 import 'package:cortex/notifications/introvert.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 
 import 'package:provider/provider.dart';
 import '../../../../main.dart';
@@ -49,6 +51,23 @@ class _AxonConversationTileState extends State<AxonConversationTile>
 
   // Custom Timer for faster "Long Press" detection
   Timer? _holdTimer;
+  Timer? _releaseTimer;
+  bool _pressed = false;
+
+  void _setPressed(bool value) {
+    _releaseTimer?.cancel();
+    if (mounted && _pressed != value) setState(() => _pressed = value);
+  }
+
+  void _releaseAfterTap() {
+    // A quick tap can start and end in one frame. Keep its feedback
+    // visible during the drawer's exit, without delaying navigation.
+    _releaseTimer?.cancel();
+    _releaseTimer = Timer(
+      const Duration(milliseconds: 120),
+      () => _setPressed(false),
+    );
+  }
 
   // Animation controller for the delete slide effect
   late AnimationController _deleteController;
@@ -95,6 +114,7 @@ class _AxonConversationTileState extends State<AxonConversationTile>
   void dispose() {
     widget.manager.removeListener(_onManagerChange);
     _holdTimer?.cancel();
+    _releaseTimer?.cancel();
     _deleteController.dispose();
     super.dispose();
   }
@@ -109,9 +129,10 @@ class _AxonConversationTileState extends State<AxonConversationTile>
       return;
     }
 
+    _setPressed(true);
     // 350ms threshold for "Long Press" -> Show Context Menu
     _holdTimer = Timer(const Duration(milliseconds: 350), () {
-      HapticFeedback.lightImpact();
+      CortexHaptics.lightImpact();
       _showContextMenu(details.globalPosition);
     });
   }
@@ -119,20 +140,22 @@ class _AxonConversationTileState extends State<AxonConversationTile>
   void _onTapUp(TapUpDetails details) {
     final inboxViewModel = context.read<InboxViewModel>();
     if (inboxViewModel.isSelectionMode) {
-      HapticFeedback.lightImpact();
+      CortexHaptics.lightImpact();
       inboxViewModel.toggleSelectConversation(widget.manager.conversationID);
       return;
     }
 
     if (_holdTimer?.isActive ?? false) {
       _holdTimer?.cancel();
-      HapticFeedback.lightImpact();
+      _releaseAfterTap();
+      CortexHaptics.lightImpact();
       _openChat();
     }
   }
 
   void _onTapCancel() {
     _holdTimer?.cancel();
+    if (_panelController == null) _setPressed(false);
   }
 
   void _openChat() {
@@ -162,10 +185,11 @@ class _AxonConversationTileState extends State<AxonConversationTile>
       touchPosition: touchPosition,
       onClosed: () {
         _panelController = null;
+        _setPressed(false);
       },
       buttons: [
         ActionPanelButton(
-          customIcon: Icon(
+          customIcon: VertexIcon(
               manager.isStarred
                   ? Icons.star_rounded
                   : Icons.star_outline_rounded,
@@ -324,8 +348,56 @@ class _AxonConversationTileState extends State<AxonConversationTile>
         (currentConversationId == widget.manager.conversationID);
     final Color textColor = AppColors.primaryColor.inverted;
 
+    if (screenWidth < 800) {
+      final highlighted = _pressed || (isSelectionMode ? isSelected : isActive);
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTapDown: (_) => _setPressed(true),
+        onTapCancel: () {
+          if (_panelController == null) _setPressed(false);
+        },
+        onTap: () {
+          _setPressed(true);
+          _releaseAfterTap();
+          CortexHaptics.selectionClick();
+          if (isSelectionMode) {
+            inboxViewModel.toggleSelectConversation(widget.manager.conversationID);
+          } else {
+            _openChat();
+          }
+        },
+        onLongPressStart: isSelectionMode ? null : (details) {
+          CortexHaptics.lightImpact();
+          _setPressed(true);
+          _showContextMenu(details.globalPosition);
+        },
+        child: AnimatedContainer(
+          duration: Duration(milliseconds: highlighted ? 95 : 170),
+          curve: Curves.easeOut,
+          margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            color: textColor.withValues(
+              alpha: highlighted ? (_pressed ? 0.11 : 0.065) : 0,
+            ),
+          ),
+          constraints: const BoxConstraints(minHeight: 44),
+          alignment: AlignmentDirectional.centerStart,
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+          child: AxonMobileTitle(
+            title: widget.manager.conversationTitle,
+            starred: widget.manager.isStarred,
+            active: isActive,
+            color: textColor,
+          ),
+        ),
+      );
+    }
+
     // In selection mode, we highlight selected tiles
-    final Color targetBackgroundColor = isSelectionMode
+    final Color targetBackgroundColor = _pressed
+        ? textColor.withValues(alpha: 0.11)
+        : isSelectionMode
         ? (isSelected
             ? AppColors.primaryColor.inverted.withValues(alpha: 0.08)
             : Colors.transparent)
@@ -388,7 +460,7 @@ class _AxonConversationTileState extends State<AxonConversationTile>
                         ),
                       ),
                       child: isSelected
-                          ? Icon(
+                          ? VertexIcon(
                               Icons.check_rounded,
                               color: AppColors.primaryColor,
                               size: 15,
@@ -538,7 +610,7 @@ class _AxonConversationTileState extends State<AxonConversationTile>
                       return ScaleTransition(scale: animation, child: child);
                     },
                     child: widget.manager.isStarred
-                        ? Icon(
+                        ? VertexIcon(
                             Icons.star_rounded,
                             key: const ValueKey('star'),
                             size: CortexDesign.icon,

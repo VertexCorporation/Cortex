@@ -1,79 +1,114 @@
 #!/usr/bin/env python3
-"""Prepare manual-signing settings for CI from the installed iOS profile."""
-from __future__ import annotations
-
-import os
+"""Install target-specific profiles and use the same mapping for archive and export."""
 from pathlib import Path
 import plistlib
 import re
 import shutil
 import sys
+from uuid import UUID
 
 
-def main() -> None:
-    if len(sys.argv) != 3:
-        raise SystemExit("Usage: prepare_ios_signing.py PROFILE.plist PROFILE.mobileprovision")
+APP = "com.vertex.cortex"
+BUNDLES = (APP, APP + ".CortexQuickChatSchemaHomeWidget", APP + ".CortexTasksSchemaHomeWidget")
+GROUP = "group.com.vertex.cortex"
 
-    with open(sys.argv[1], "rb") as fh:
-        profile = plistlib.load(fh)
-    team = profile["TeamIdentifier"][0]
-    name = profile["Name"]
-    uuid = profile["UUID"]
-    app_identifier = profile.get("Entitlements", {}).get("application-identifier", "")
-    expected_identifier = f"{team}.com.vertex.cortex"
-    if app_identifier != expected_identifier:
-        raise SystemExit(
-            "ERROR: The Apple provisioning profile is not for com.vertex.cortex "
-            f"(expected {expected_identifier}, received {app_identifier!r})."
-        )
-    if not re.fullmatch(r"[A-Z0-9]{10}", team):
-        raise SystemExit("ERROR: Invalid Apple Team ID in provisioning profile")
-    if not re.fullmatch(r"[A-Fa-f0-9-]{36}", uuid):
-        raise SystemExit("ERROR: Invalid UUID in provisioning profile")
-    if any(c in name for c in ['"', "\n", "\r", "\\"]):
-        raise SystemExit("ERROR: Unexpected characters in provisioning profile name")
 
-    destination = (
-        Path.home() / "Library" / "MobileDevice" / "Provisioning Profiles" / f"{uuid}.mobileprovision"
-    )
-    destination.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copy2(sys.argv[2], destination)
+def main(paths):
+    if len(paths) not in (1, len(BUNDLES)):
+        raise SystemExit("Expected a Runner profile, optionally followed by both widget profiles.")
+    bundles = BUNDLES[:len(paths)]
 
-    # The committed Xcode project has a fixed team/profile name. Set the exact
-    # values from the supplied signing profile in the runner's checkout only.
+    teams = set()
+    profiles = {}
+    profile_ids = {}
+    for bundle, path in zip(bundles, paths):
+        profile = plistlib.loads(path.with_suffix(".plist").read_bytes())
+        team = profile["TeamIdentifier"][0]
+        teams.add(team)
+        if not re.fullmatch(r"[A-Z0-9]{10}", team):
+            raise SystemExit(f"{bundle}: invalid TeamIdentifier")
+        entitlements = profile["Entitlements"]
+        identifiers = [prefix + "." + bundle for prefix in profile["ApplicationIdentifierPrefix"]]
+        if entitlements.get("application-identifier") not in identifiers:
+            raise SystemExit(f"{bundle}: supplied profile is for another bundle ID")
+        groups = entitlements.get("com.apple.security.application-groups", [])
+        if bundle == APP:
+            app_has_group = GROUP in groups
+        if len(bundles) > 1 and GROUP not in groups:
+            raise SystemExit(f"{bundle}: regenerate the distribution profile with App Group {GROUP}")
+        name = profile["Name"]
+        if not name or any(c in name for c in ('"', "\\", "\n", "\r")):
+            raise SystemExit(f"{bundle}: invalid profile name")
+        profiles[bundle] = name
+        profile_ids[bundle] = str(UUID(profile["UUID"])).upper()
+    if len(teams) != 1:
+        raise SystemExit("All three profiles must belong to the same Apple Developer team.")
+    team = teams.pop()
+
     project = Path("ios/Runner.xcodeproj/project.pbxproj")
-    original = project.read_text(encoding="utf-8")
-    edited, profile_matches = re.subn(
-        r'("PROVISIONING_PROFILE_SPECIFIER\[sdk=iphoneos\*\]" = )"[^"]*";',
-        lambda match: f'{match.group(1)}"{name}";',
-        original,
-    )
-    edited, team_matches = re.subn(
-        r'("DEVELOPMENT_TEAM\[sdk=iphoneos\*\]" = )[A-Za-z0-9]*;',
-        lambda match: f"{match.group(1)}{team};",
-        edited,
-    )
-    edited = edited.replace(
-        '"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";',
-        '"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "Apple Distribution";',
-    )
-    if profile_matches < 1 or team_matches < 1:
-        raise SystemExit("ERROR: Expected manual signing settings not found in Xcode project")
-    project.write_text(edited, encoding="utf-8")
+    counts = dict.fromkeys(bundles, 0)
 
+    def configure(match):
+        settings = match.group()
+        bundle = re.search(r"PRODUCT_BUNDLE_IDENTIFIER = ([^;]+);", settings)
+        if not bundle or bundle[1] not in profiles:
+            return settings
+        bundle = bundle[1]
+        for key, value in (("PROVISIONING_PROFILE_SPECIFIER", profiles[bundle]),
+                           ("DEVELOPMENT_TEAM", team), ("CODE_SIGN_IDENTITY", "Apple Distribution")):
+            pattern = rf'("{key}\[sdk=iphoneos\*\]" = )[^;]*;'
+            settings, hits = re.subn(pattern, lambda m: f'{m[1]}"{value}";', settings)
+            if hits != 1:
+                raise SystemExit(f"{bundle}: expected one device setting for {key}")
+        counts[bundle] += 1
+        return settings
+
+    edited = re.sub(r"buildSettings = \{.*?^\s*\};", configure,
+                    project.read_text(encoding="utf-8"), flags=re.S | re.M)
+    if not all(counts.values()):
+        raise SystemExit(f"Missing Xcode target signing settings: {counts}")
+
+    if len(bundles) == 1:
+        # Detach the explicit dependencies and embedded products from Runner in
+        # this CI checkout. Other targets, configurations and schemes stay intact.
+        for widget_bundle in BUNDLES[1:]:
+            widget = re.escape(widget_bundle.split(".")[-1])
+            dep = re.search(
+                rf'([A-F0-9]+) /\* PBXTargetDependency \*/ = \{{[^}}]*'
+                rf'target = [A-F0-9]+ /\* {widget} \*/;', edited)
+            if not dep:
+                raise SystemExit(f"Cannot locate dependency for {widget_bundle}")
+            for reference in (rf'{dep[1]} /\* PBXTargetDependency \*/',
+                              rf'[A-F0-9]+ /\* {widget}\.appex in Embed Foundation Extensions \*/'):
+                edited, hits = re.subn(rf'^[ \t]+{reference},\n', '', edited, flags=re.M)
+                if hits != 1:
+                    raise SystemExit(f"Cannot detach {widget_bundle} from Runner")
+
+        if not app_has_group:
+            entitlements_path = Path("ios/Runner/Runner.entitlements")
+            runner = plistlib.loads(entitlements_path.read_bytes())
+            groups = runner.get("com.apple.security.application-groups", [])
+            if GROUP in groups:
+                groups.remove(GROUP)
+                if not groups:
+                    del runner["com.apple.security.application-groups"]
+                entitlements_path.write_bytes(plistlib.dumps(runner))
+
+    directory = Path.home() / "Library/Developer/Xcode/UserData/Provisioning Profiles"
+    directory.mkdir(parents=True, exist_ok=True)
+    for bundle, path in zip(bundles, paths):
+        shutil.copy2(path, directory / (profile_ids[bundle] + ".mobileprovision"))
+    project.write_text(edited, encoding="utf-8")
     options = {
         "method": "app-store-connect",
         "signingStyle": "manual",
         "teamID": team,
         "destination": "export",
         "uploadSymbols": True,
-        "provisioningProfiles": {"com.vertex.cortex": name},
+        "provisioningProfiles": profiles,
     }
-    with open("ios/ExportOptions.plist", "wb") as fh:
-        plistlib.dump(options, fh, sort_keys=False)
-    print(f"Apple profile installed: {name!r}; team {team}; bundle com.vertex.cortex")
-    print("Xcode signing settings and ios/ExportOptions.plist prepared.")
+    Path("ios/ExportOptions.plist").write_bytes(plistlib.dumps(options))
 
 
 if __name__ == "__main__":
-    main()
+    main([Path(arg) for arg in sys.argv[1:]])

@@ -10,6 +10,367 @@ class AppLocalizationsNl extends AppLocalizations {
   AppLocalizationsNl([String locale = 'nl']) : super(locale);
 
   @override
+  String get cortexCalls => 'Oproepen van Cortex';
+
+  @override
+  String get cortexCallsHint =>
+      'In de app op dit apparaat maximaal één keer per week tussen 10 en 20 uur, buiten stille uren. Cortex kan naar je doelen vragen.';
+
+  @override
+  String get callIncoming => 'Inkomende spraakoproep';
+
+  @override
+  String get callDecline => 'Weigeren';
+
+  @override
+  String get callAnswer => 'Opnemen';
+
+  @override
+  String get callHello => 'Hoi! Hoe gaat het vandaag?';
+
+  @override
+  String get callGoals => 'Hoi! Hoe gaat het met je doelen?';
+
+  @override
+  String get socialAccountMissing =>
+      'Er is geen Vertex-account gevonden. Meld je aan om verder te gaan.';
+
+  @override
+  String get pauseSpeech => 'Pauze';
+
+  @override
+  String get axonPlugins => 'Plugins';
+
+  @override
+  String get axonComingSoon => 'Binnenkort.';
+
+  @override
+  String get prefGeneral => 'Algemeen';
+
+  @override
+  String get prefOther => 'Overige gevallen';
+
+  @override
+  String get prefGuest => 'Niet aangemeld';
+
+  @override
+  String get prefAppearance => 'Uiterlijk';
+
+  @override
+  String get prefSupport => 'Ondersteuning & over';
+
+  @override
+  String get prefStyle => 'Responsstijl';
+
+  @override
+  String get prefCustom => 'Aangepaste instructies';
+
+  @override
+  String get prefChat => 'Chattoetsenbord';
+
+  @override
+  String get prefDevice => 'Apparaatopslag';
+
+  @override
+  String get prefFont => 'Chatten-tekstgrootte';
+
+  @override
+  String get prefLeading => 'Lijnafstand';
+
+  @override
+  String get prefWrap => 'Coderegels omdraaien';
+
+  @override
+  String get prefAccent => 'Accentkleur';
+
+  @override
+  String get prefMotion => 'Beweging verminderen';
+
+  @override
+  String get prefContrast => 'Contrast verhogen';
+
+  @override
+  String get prefKeyboard => 'Toetsenbord tonen bij opstarten';
+
+  @override
+  String get prefEnter => 'Verzenden met Enter';
+
+  @override
+  String get prefTimes => 'Berichttijden tonen';
+
+  @override
+  String get prefPlain => 'Kopiëren als platte tekst';
+
+  @override
+  String get prefFollow => 'Antwoorden automatisch volgen';
+
+  @override
+  String get prefHaptics => 'Haptische feedback';
+
+  @override
+  String get prefTone => 'Toon';
+
+  @override
+  String get prefLength => 'Antwoordlengte';
+
+  @override
+  String get prefEmoji => 'Emoji';
+
+  @override
+  String get prefStructure => 'Rubrieken en lijsten';
+
+  @override
+  String get prefEnergy => 'Enthousiasme';
+
+  @override
+  String get prefAddress => 'Adres';
+
+  @override
+  String get prefReplyLanguage => 'Responstaal';
+
+  @override
+  String get prefRate => 'Spraaksnelheid apparaat';
+
+  @override
+  String get prefDictation => 'Dictation language';
+
+  @override
+  String get prefRead => 'Antwoorden in voice chats uitspreken';
+
+  @override
+  String get prefWifi => 'Download modellen alleen op Wi-Fi';
+
+  @override
+  String get prefConfirm => 'Vraag voor downloads van meer dan 100 MB';
+
+  @override
+  String get prefSpace => 'Standaard spatietabblad';
+
+  @override
+  String get prefPrivacy => 'Appvoorbeeld verbergen in recente apps';
+
+  @override
+  String get prefWifiNeeded => 'Verbind met Wi-Fi om dit model te downloaden.';
+
+  @override
+  String get prefUnknownSize => 'Onbekende grootte';
+
+  @override
+  String get prefAuto => 'Automatisch';
+
+  @override
+  String get prefNormal => 'Normaal';
+
+  @override
+  String get prefSmall => 'Klein';
+
+  @override
+  String get prefLarge => 'Groot';
+
+  @override
+  String get prefCompact => 'Strak';
+
+  @override
+  String get prefWide => 'Breed';
+
+  @override
+  String get prefFormal => 'Formele';
+
+  @override
+  String get prefNatural => 'Natuurlijk';
+
+  @override
+  String get prefFriendly => 'Vriendelijk';
+
+  @override
+  String get prefBrief => 'Kort';
+
+  @override
+  String get prefBalanced => 'Gebalanceerd';
+
+  @override
+  String get prefDetailed => 'Gedetailleerde informatie';
+
+  @override
+  String get prefNever => 'Geen';
+
+  @override
+  String get prefLess => 'Minder';
+
+  @override
+  String get prefMore => 'Meer';
+
+  @override
+  String get prefOften => 'Vaak';
+
+  @override
+  String get prefInformal => 'Informeel';
+
+  @override
+  String get prefPolite => 'Beleefd';
+
+  @override
+  String get prefAll => 'Alles';
+
+  @override
+  String get prefPreview => 'Voorbeeld';
+
+  @override
+  String get prefSampleShort => 'Ik studeer 25 minuten.';
+
+  @override
+  String get prefSample =>
+      'Kies een onderwerp. Studie gedurende 25 minuten, neem dan een korte pauze.';
+
+  @override
+  String get prefSampleLong =>
+      'Kies een onderwerp en stilte meldingen. Studeer 25 minuten, neem een korte pauze en leg uit wat je geleerd hebt in je eigen woorden.';
+
+  @override
+  String get prefFriendlyIntro => 'Laten we samen beginnen.';
+
+  @override
+  String get prefFormalIntro => 'Voorgestelde aanpak';
+
+  @override
+  String get prefEnterHint =>
+      'Gebruik Shift + Enter op een fysiek toetsenbord voor een nieuwe regel.';
+
+  @override
+  String get prefMemoryHint => 'Wat moet Cortex zich van je herinneren?';
+
+  @override
+  String get prefInstructionsHint => 'Hoe moet Cortex reageren?';
+
+  @override
+  String get prefExampleMemory =>
+      'Ik leer Engels. Ik hou van voorbeelden uit het dagelijks leven.';
+
+  @override
+  String get prefExampleCustom =>
+      'Begin met een korte samenvatting, geef dan een voorbeeld.';
+
+  @override
+  String get prefNewMemory => 'Een geheugen toevoegen';
+
+  @override
+  String get prefEditMemory => 'Herinnering bewerken';
+
+  @override
+  String get prefVoice => 'Stem';
+
+  @override
+  String get prefAutoVoiceHint =>
+      'Geldt voor een-op-één spraakgesprekken. Flow houdt zijn eigen stemmen.';
+
+  @override
+  String get prefNeutral => 'Neutraal';
+
+  @override
+  String get prefBlue => 'Blauw';
+
+  @override
+  String get prefGreen => 'Groen';
+
+  @override
+  String get prefPurple => 'Paars';
+
+  @override
+  String get prefOrange => 'sinaasappel';
+
+  @override
+  String get prefReset => 'Terugzetten naar standaardinstellingen';
+
+  @override
+  String get prefDownloadHint =>
+      'Geldt voor nieuwe downloads. Uw apparaat moet mogelijk nog worden bevestigd.';
+
+  @override
+  String get welcomeIntro =>
+      'Hoi, ik ben Cortex. Ik breng AI modellen samen en gebruik hun krachten, net als Doctor Doom, haha!';
+
+  @override
+  String get welcomeInvite => 'Maar eerst, laten we elkaar leren kennen.';
+
+  @override
+  String get welcomeHeading => 'Welkom in Cortex.';
+
+  @override
+  String get welcomeAccount => 'Meld je aan bij je Vertex-account.';
+
+  @override
+  String get welcomeLegal =>
+      'Door verder te gaan, gaat u akkoord met de Algemene Voorwaarden en Privacybeleid.';
+
+  @override
+  String get featureImageShort => 'Afbeelding';
+
+  @override
+  String get featureVideoShort => 'Video';
+
+  @override
+  String get featureMusicShort => 'Muziek';
+
+  @override
+  String get featureVoiceShort => 'Stem';
+
+  @override
+  String get spaceTitle => 'Ruimte';
+
+  @override
+  String get spaceSuggested => 'Voorgesteld';
+
+  @override
+  String get spaceFavorites => 'Favorieten';
+
+  @override
+  String get spaceSearch => 'Zoekruimte';
+
+  @override
+  String get spaceEmpty => 'Je ruimte is leeg. Voeg je eerste bestand toe.';
+
+  @override
+  String get spaceNoFavorites =>
+      'Druk en houd een bestand om het toe te voegen aan favorieten.';
+
+  @override
+  String get spaceNoMatches => 'Geen overeenkomende bestanden';
+
+  @override
+  String get spaceHide => 'Verwijderen uit spatie';
+
+  @override
+  String get spaceHidden =>
+      'Verwijderd uit de ruimte. Het bestand staat nog steeds op je apparaat.';
+
+  @override
+  String get spaceUndo => 'Ongedaan maken';
+
+  @override
+  String get spaceFavorite => 'Aan favorieten toevoegen';
+
+  @override
+  String get spaceUnfavorite => 'Uit favorieten verwijderen';
+
+  @override
+  String get spaceRefresh => 'Verversen';
+
+  @override
+  String get spaceRecent => 'Eerste nieuwste';
+
+  @override
+  String get spaceName => 'Op naam';
+
+  @override
+  String get spaceUnavailable => 'Dit bestand is niet meer beschikbaar.';
+
+  @override
+  String get spaceMore => 'Meer opties';
+
+  @override
+  String get spaceOpen => 'Voorbeeld';
+
+  @override
   String get benefitMoreVoiceChat => 'Meer spraakchats';
 
   @override
@@ -51,10 +412,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get theme => 'Thema';
 
   @override
-  String get lightTheme => 'Light theme';
+  String get lightTheme => 'Lichtthema';
 
   @override
-  String get darkTheme => 'Dark theme';
+  String get darkTheme => 'Donker thema';
 
   @override
   String get no => 'Nee';
@@ -181,23 +542,23 @@ class AppLocalizationsNl extends AppLocalizations {
   String get unstarConversation => 'Unstar';
 
   @override
-  String get renameConversation => 'Rename Conversation';
+  String get renameConversation => 'Gesprek hernoemen';
 
   @override
-  String get conversationName => 'Conversation name';
+  String get conversationName => 'Gespreksnaam';
 
   @override
-  String get deleteConversation => 'Delete Conversation';
+  String get deleteConversation => 'Gesprek verwijderen';
 
   @override
   String get deleteConversationConfirm =>
-      'Are you sure you want to delete this conversation? This action cannot be undone.';
+      'Weet u zeker dat u dit gesprek wilt verwijderen? Deze actie kan niet ongedaan worden gemaakt.';
 
   @override
-  String get archive => 'Archive';
+  String get archive => 'Archief';
 
   @override
-  String get multiSelect => 'Select Multiple';
+  String get multiSelect => 'Meerdere selecteren';
 
   @override
   String get loginToYourAccount => 'Inloggen';
@@ -207,9 +568,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get email => 'E-mail';
-
-  @override
-  String get emailVerified => 'E-mailadres geverifieerd';
 
   @override
   String get password => 'Wachtwoord';
@@ -721,13 +1079,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settings => 'Instellingen';
 
   @override
-  String get security => 'Beveiliging';
-
-  @override
-  String get securityDescription =>
-      'Bekijk de verificatiestatus van je account en je aanmeldopties.';
-
-  @override
   String get language => 'App Taal';
 
   @override
@@ -912,10 +1263,10 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get responseTruncatedNotice =>
-      'This response was cut short by the model and may be incomplete.';
+      'Deze reactie werd ingekort door het model en kan onvolledig zijn.';
 
   @override
-  String get continueGenerating => 'Continue generating';
+  String get continueGenerating => 'Aanmaken';
 
   @override
   String get baseModelForCharacterDescription =>
@@ -1585,17 +1936,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get restorePurchases => 'Aankopen herstellen';
 
   @override
-  String get restoringPurchases => 'Checking purchases…';
-
-  @override
-  String get restorePurchasesSignInRequired =>
-      'Sign in to Cortex before restoring purchases.';
-
-  @override
-  String get restorePurchasesNoResults =>
-      'No previous purchases were found for this store account.';
-
-  @override
   String annualTotalDescription(Object price) {
     return '$price/jaar, jaarlijks gefactureerd';
   }
@@ -1715,13 +2055,13 @@ class AppLocalizationsNl extends AppLocalizations {
   String get listening => 'Luistert';
 
   @override
-  String get voiceConnecting => 'Connecting to microphone';
+  String get voiceConnecting => 'Verbinden met microfoon';
 
   @override
-  String get voiceSpeaking => 'Speaking';
+  String get voiceSpeaking => 'Spreken';
 
   @override
-  String get voiceUnavailable => 'Microphone unavailable';
+  String get voiceUnavailable => 'Microfoon niet beschikbaar';
 
   @override
   String get defaultViewTitle => 'Alles goed?';
@@ -1764,10 +2104,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get agentBlue => 'Blue';
 
   @override
-  String get agentGreen => 'Green';
+  String get agentGreen => 'Groen';
 
   @override
-  String get agentYellow => 'Yellow';
+  String get agentYellow => 'Geel';
 
   @override
   String get agentPurple => 'Purple';
@@ -1880,63 +2220,63 @@ class AppLocalizationsNl extends AppLocalizations {
       'Zoek op internet naar actuele informatie.';
 
   @override
-  String get ragFeatureTitle => 'Documents';
+  String get ragFeatureTitle => 'Documenten';
 
   @override
-  String get ragFeatureDescription => 'Chat about your own documents privately';
+  String get ragFeatureDescription => 'Chat over uw eigen documenten privé';
 
   @override
-  String get ragScreenTitle => 'Document Chat';
+  String get ragScreenTitle => 'Documentchat';
 
   @override
-  String get ragAddDocuments => 'Add documents';
+  String get ragAddDocuments => 'Documenten toevoegen';
 
   @override
-  String get ragEmptyTitle => 'No documents yet';
+  String get ragEmptyTitle => 'Nog geen documenten';
 
   @override
   String get ragEmptyDescription =>
-      'Add PDF, Word, Excel, PowerPoint or text files to chat about them.';
+      'Voeg PDF, Word, Excel, PowerPoint of tekstbestanden toe om erover te chatten.';
 
   @override
-  String get ragStatusReady => 'Ready';
+  String get ragStatusReady => 'Klaar';
 
   @override
-  String get ragStatusIndexing => 'Indexing…';
+  String get ragStatusIndexing => 'Indexeren...';
 
   @override
-  String get ragStatusFailed => 'Failed';
+  String get ragStatusFailed => 'Mislukt';
 
   @override
   String ragSelected(int count) {
-    return '$count selected';
+    return '$count geselecteerd';
   }
 
   @override
-  String get ragEnableChat => 'Enable document chat';
+  String get ragEnableChat => 'Documentchat inschakelen';
 
   @override
-  String get ragDisableChat => 'Disable document chat';
+  String get ragDisableChat => 'Documentchat uitschakelen';
 
   @override
   String ragActiveDocs(int count) {
-    return '$count documents';
+    return '$count documenten';
   }
 
   @override
-  String get ragNoSelectionHint => 'Select documents to chat about';
+  String get ragNoSelectionHint => 'Selecteer documenten om over te chatten';
 
   @override
-  String get ragDeleteConfirm => 'Delete this document from the library?';
+  String get ragDeleteConfirm => 'Dit document uit de bibliotheek verwijderen?';
 
   @override
-  String get ragFileTooBig => 'This file is larger than 10 MB.';
+  String get ragFileTooBig => 'Dit bestand is groter dan 10 MB.';
 
   @override
-  String get ragUnsupportedType => 'This file type is not supported.';
+  String get ragUnsupportedType => 'Dit bestandstype wordt niet ondersteund.';
 
   @override
-  String get ragAddedToChat => 'Added to document chat';
+  String get ragAddedToChat => 'Toevoegen aan documentchat';
 
   @override
   String get clearMemory => 'Geheugen wissen';
@@ -2124,31 +2464,31 @@ class AppLocalizationsNl extends AppLocalizations {
   String get categoryInanimate => 'Inanimate';
 
   @override
-  String get voiceSelection => 'AI Voice';
+  String get voiceSelection => 'Al Voice';
 
   @override
   String get voiceSelectionDescription =>
-      'Choose the voice Cortex speaks with in voice mode.';
+      'Kies de stem waarmee Cortex in spraakmodus spreekt.';
 
   @override
-  String get voiceDefaultOption => 'Default';
+  String get voiceDefaultOption => 'Standaard';
 
   @override
-  String get voicePreview => 'Play sample';
+  String get voicePreview => 'Sample afspelen';
 
   @override
   String get voicePreviewText =>
-      'Hello, I am Cortex. How can I help you today?';
+      'Hallo, ik ben Cortex. Hoe kan ik u vandaag helpen?';
 
   @override
   String get voicePreviewFailed =>
-      'Could not play the sample. Check your connection or balance.';
+      'Kon de sample niet afspelen. Controleer uw verbinding of balans.';
 
   @override
-  String get voiceMale => 'Male voices';
+  String get voiceMale => 'Mannelijke stemmen';
 
   @override
-  String get voiceFemale => 'Female voices';
+  String get voiceFemale => 'Vrouwelijke stemmen';
 
   @override
   String get premiumChatGateTitle => 'Ontgrendel meer mogelijkheden';
@@ -2266,86 +2606,87 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String voiceTimeRemaining(String time) {
-    return 'Voice time left: $time';
+    return 'Stemtijd links: $time';
   }
 
   @override
   String get voiceDailyLimitReached =>
-      'You\'ve used today\'s voice time. It renews after midnight.';
+      'Je hebt de stemtijd van vandaag gebruikt. Het vernieuwt na middernacht.';
 
   @override
-  String get offlineSetupWelcome => 'Would you like to use Cortex offline?';
+  String get offlineSetupWelcome => 'Wilt u Cortex offline gebruiken?';
 
   @override
   String get offlineSetupWelcomeBody =>
-      'Download a model once, then chat on your device without an internet connection. Your messages stay on your device. Online search and cloud media generation still need internet.';
+      'Download een model één keer, dan chatten op uw apparaat zonder een internetverbinding. Je berichten blijven op je apparaat. Online zoeken en cloud media generatie hebben nog steeds internet nodig.';
 
   @override
-  String get offlineSetupChoiceTitle => 'Your own local Cortex';
+  String get offlineSetupChoiceTitle => 'Uw eigen lokale Cortex';
 
   @override
   String get offlineSetupChoiceBody =>
-      'Cortex offers a broad catalogue of offline models. Continue to let us recommend a suitable free model for your device. With Plus, you can choose a specific intelligence from the catalogue.';
+      'Cortex biedt een brede catalogus van offline modellen. Blijf ons een geschikt gratis model voor uw apparaat aan te bevelen. Met Plus kunt u een specifieke intelligentie kiezen uit de catalogus.';
 
   @override
-  String get offlineSetupChooseSpecific => 'Choose an intelligence';
+  String get offlineSetupChooseSpecific => 'Kies een intelligentie';
 
   @override
-  String get offlineSetupContinue => 'Continue';
+  String get offlineSetupContinue => 'Doorgaan';
 
   @override
-  String get offlineSetupChecking => 'Checking your device';
+  String get offlineSetupChecking => 'Uw apparaat controleren';
 
   @override
   String get offlineSetupCheckingBody =>
-      'We are checking available memory and storage and comparing the catalogue requirements. No model is downloaded until you confirm.';
+      'We controleren het beschikbare geheugen en opslag en vergelijken de catalogusvereisten. Er wordt geen model gedownload totdat u het bevestigt.';
 
   @override
-  String get offlineSetupReadyTitle => 'Ready for offline chat';
+  String get offlineSetupReadyTitle => 'Klaar voor offline chat';
 
   @override
   String get offlineSetupReadyBody =>
-      'This recommendation leaves room for your device to keep running smoothly. Download it now, then tap Use Offline when it is ready. You can close this panel while the download continues.';
+      'Deze aanbeveling laat ruimte voor uw apparaat om soepel te blijven lopen. Download het nu en tik vervolgens op Offline gebruiken als het klaar is. U kunt dit paneel sluiten terwijl de download doorgaat.';
 
   @override
   String get offlineSetupNoMatch =>
-      'We could not safely recommend a model with the available device and catalogue information. Open Offline Models to review the options manually.';
+      'We konden niet veilig een model aanbevelen met het beschikbare apparaat en catalogus informatie. Open Offline Modellen om de opties handmatig te bekijken.';
 
   @override
-  String get featureCreateMusicTitle => 'Create Music';
+  String get featureCreateMusicTitle => 'Muziek aanmaken';
 
   @override
   String get featureCreateMusicDescription =>
-      'Describe the style, mood, duration and lyrics you want. Generate music with a compatible music model, then listen and share it. Uses your media credits.';
+      'Beschrijf de stijl, stemming, duur en teksten die je wilt. Genereer muziek met een compatibel muziekmodel, luister dan en deel het. Gebruikt je media credits.';
 
   @override
   String get musicGenerationUnavailable =>
-      'No compatible music generator is available in the current catalogue. Please try again later. No music request was sent.';
+      'Er is geen compatibele muziekgenerator beschikbaar in de huidige catalogus. Probeer het later nog eens. Er werd geen muziekverzoek verzonden.';
 
   @override
-  String get tasksTitle => 'Tasks';
+  String get tasksTitle => 'Taken';
 
   @override
-  String get tasksIntro => 'Keep the things on your mind in one place.';
+  String get tasksIntro => 'Hou de dingen in je hoofd op één plek.';
 
   @override
-  String get tasksEmptyTitle => 'Nothing on your list yet';
+  String get tasksEmptyTitle => 'Nog niets op je lijst.';
 
   @override
-  String get tasksEmptyBody => 'Add a task and get it off your mind.';
+  String get tasksEmptyBody =>
+      'Voeg een taak toe en zorg dat je er niet aan denkt.';
 
   @override
-  String get taskNewTitle => 'New task';
+  String get taskNewTitle => 'Nieuwe taak';
 
   @override
-  String get taskInputHint => 'What needs doing?';
+  String get taskInputHint => 'Wat moet ik doen?';
 
   @override
-  String get taskReminderAdd => 'Add reminder';
+  String get taskReminderAdd => 'Herinnering toevoegen';
 
   @override
   String get taskReminderPermissionNeeded =>
-      'Task saved; notification permission is needed for its reminder.';
+      'Taak opgeslagen; notificatie toestemming is nodig voor de herinnering.';
 
   @override
   String get taskReminderMayBeDelayed =>
@@ -2353,16 +2694,300 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get examReminderSuggestion =>
-      'Would you like a reminder to follow up on this?';
+      'Wilt u een herinnering om dit na te gaan?';
 
   @override
-  String get examReminderAction => 'Set reminder';
+  String get examReminderAction => 'Herinnering instellen';
 
   @override
-  String get examReminderTaskTitle => 'Follow up on this';
+  String get examReminderTaskTitle => 'Zoek dit uit.';
 
   @override
-  String get examReminderNotification => 'Time to follow up';
+  String get examReminderNotification => 'Tijd voor een vervolgonderzoek';
+
+  @override
+  String get pluginsTitle => 'Plug-ins';
+
+  @override
+  String get pluginsInstalled => 'Geïnstalleerd';
+
+  @override
+  String get pluginsPopular => 'Populair';
+
+  @override
+  String get pluginsAll => 'Alle';
+
+  @override
+  String get pluginsSearch => 'Plug-ins zoeken';
+
+  @override
+  String get pluginsMore => 'Meer tonen';
+
+  @override
+  String get pluginsEmpty => 'Geen plug-ins';
+
+  @override
+  String get pluginsError => 'Controleer je verbinding.';
+
+  @override
+  String get pluginsConnect => 'Verbinden';
+
+  @override
+  String get pluginsWait => 'Rond af in de browser en ga terug naar Cortex.';
+
+  @override
+  String get pluginsFailed => 'Verificatie mislukt. Probeer opnieuw.';
+
+  @override
+  String get pluginsTimeout => 'Time-out.';
+
+  @override
+  String get pluginsConnected => 'Verbonden';
+
+  @override
+  String get pluginsPermission => 'Chattoegang';
+
+  @override
+  String get pluginsAsk => 'Altijd vragen';
+
+  @override
+  String get pluginsAllow => 'Toestaan zonder vragen';
+
+  @override
+  String get pluginsRead => 'Alleen lezen';
+
+  @override
+  String get pluginsOff => 'Uit';
+
+  @override
+  String get pluginsDisconnect => 'Verbinding verbreken';
+
+  @override
+  String get pluginsDisconnectHint =>
+      'Cortex verliest toegang tot dit account.';
+
+  @override
+  String get pluginsActions => 'Beschikbare acties';
+
+  @override
+  String get pluginsReview => 'Actie controleren';
+
+  @override
+  String get pluginsRun => 'Eenmaal uitvoeren';
+
+  @override
+  String get pluginsNotice =>
+      'Je gekoppelde account wordt gebruikt en het resultaat wordt gedeeld met het model.';
+
+  @override
+  String get pluginsUse => 'In chat gebruiken';
+
+  @override
+  String get pluginsAccess =>
+      'Via Composio. Details en resultaten van acties worden met het model gedeeld.';
+
+  @override
+  String get markupTool => 'Tekenen';
+
+  @override
+  String get resizeTool => 'Formaat';
+
+  @override
+  String get removeTool => 'Verwijderen';
+
+  @override
+  String get autoMemory => 'Automatisch onthouden';
+
+  @override
+  String get pastMemory => 'Herinneringen uit eerdere chats gebruiken';
+
+  @override
+  String get importMemory => 'Herinneringen importeren';
+
+  @override
+  String get exportMemory => 'Herinneringen exporteren';
+
+  @override
+  String get pasteMemory => 'Verwijder regels die je niet wilt bewaren.';
+
+  @override
+  String get jobLabel => 'Beroep';
+
+  @override
+  String get interestLabel => 'Interesses';
+
+  @override
+  String get goalLabel => 'Doelen';
+
+  @override
+  String get noticePrefs => 'Meldingen';
+
+  @override
+  String get quietTime => 'Stille uren';
+
+  @override
+  String get loginMethods => 'Aanmeldmethoden';
+
+  @override
+  String get createdOn => 'Account gemaakt';
+
+  @override
+  String get switchUser => 'Account wisselen';
+
+  @override
+  String get verifyAgain => 'Meld je opnieuw aan.';
+
+  @override
+  String get mailNotice => 'E-mailmeldingen';
+
+  @override
+  String get memoryManual => 'Handmatig';
+
+  @override
+  String get memoryImportSource => 'Geïmporteerd';
+
+  @override
+  String get memoryChatSource => 'Uit chat';
+
+  @override
+  String get pickFile => 'Bestand kiezen';
+
+  @override
+  String get customColor => 'Eigen kleur';
+
+  @override
+  String get photoSource => 'Profielfoto';
+
+  @override
+  String get memoryAccepted => 'Toegevoegd / overgeslagen';
+
+  @override
+  String get quietHint => 'Herinneringen zijn stil tijdens deze uren.';
+
+  @override
+  String get surfaceLoading => 'Laden';
+
+  @override
+  String get pluginFilterAIAgents => 'AI-agenten';
+
+  @override
+  String get pluginFilterDeveloperTools => 'Ontwikkeltools';
+
+  @override
+  String get pluginFilterProductivity => 'Productiviteit';
+
+  @override
+  String get pluginFilterCommunication => 'Communicatie';
+
+  @override
+  String get pluginFilterSocialMedia => 'Sociale media';
+
+  @override
+  String get pluginFilterMarketing => 'Marketing';
+
+  @override
+  String get pluginFilterSales => 'Verkoop';
+
+  @override
+  String get pluginFilterAnalytics => 'Analyse';
+
+  @override
+  String get pluginFilterCollaboration => 'Samenwerking';
+
+  @override
+  String get pluginFilterProjectManagement => 'Projectbeheer';
+
+  @override
+  String get pluginFilterFinance => 'Financiën';
+
+  @override
+  String get pluginFilterCustomerSupport => 'Klantenservice';
+
+  @override
+  String get pluginFilterAutomation => 'Automatisering';
+
+  @override
+  String get pluginFilterScheduling => 'Planning';
+
+  @override
+  String get lookTitle => 'Aanpassen';
+
+  @override
+  String get lookReset => 'Herstellen';
+
+  @override
+  String get lookEyes => 'Ogen';
+
+  @override
+  String get lookFrames => 'Brillen';
+
+  @override
+  String get lookExtras => 'Extra’s';
+
+  @override
+  String get lookColor => 'Kleur';
+
+  @override
+  String get memoryCopied => 'Gekopieerd';
+
+  @override
+  String get memoryPaste => 'Plakken';
+
+  @override
+  String get memorySendStep => '1. Stuur deze opdracht naar je andere AI';
+
+  @override
+  String get memoryReplyStep => '2. Plak en controleer het antwoord';
+
+  @override
+  String memoryCharacters(int used, int budget) {
+    return '$used / $budget tekens';
+  }
+
+  @override
+  String memoryExcluded(int count) {
+    return 'Dubbele, te lange of onveilige regels overgeslagen · $count';
+  }
+
+  @override
+  String get memoryPasteLimit => 'Plak maximaal 12.000 tekens.';
+
+  @override
+  String get memoryBatchLimit => 'Importeer maximaal 200 feiten tegelijk.';
+
+  @override
+  String get restoreOldMemory => 'Eerder geheugen herstellen';
+
+  @override
+  String restoreOldWarning(String name) {
+    return 'De eigenaar van de oude herinneringen en instructies op dit apparaat is onbekend. Voeg ze alleen toe aan $name als ze van jou zijn. Later overzetten naar een ander account kan niet.';
+  }
+
+  @override
+  String memoryPrompt(int budget) {
+    return 'Vat mijn doelen, projecten en antwoordvoorkeuren samen in volgorde van belang. Gebruik alleen wat ik je heb verteld. Laat aannames, gevoelige gegevens en geheimen weg. Schrijf in de ik-vorm zonder kopjes, één feit per regel, maximaal $budget tekens.';
+  }
+
+  @override
+  String get emailVerified => 'E-mailadres geverifieerd';
+
+  @override
+  String get security => 'Beveiliging';
+
+  @override
+  String get securityDescription =>
+      'Bekijk de verificatiestatus van je account en je aanmeldopties.';
+
+  @override
+  String get restoringPurchases => 'Checking purchases…';
+
+  @override
+  String get restorePurchasesSignInRequired =>
+      'Sign in to Cortex before restoring purchases.';
+
+  @override
+  String get restorePurchasesNoResults =>
+      'No previous purchases were found for this store account.';
 
   @override
   String get dataSyncTitle => 'Data & Sync';

@@ -1,3 +1,8 @@
+import 'package:cortex/plugins/catalog.dart';
+import 'package:cortex/plugins/client.dart';
+import 'package:cortex/plugins/model.dart' show Plugin;
+import 'package:cortex/plugins/turn.dart';
+import 'package:cortex/settings/preferences.dart';
 // lib/chat/services/send.dart
 
 import 'dart:async';
@@ -19,6 +24,7 @@ import 'package:cortex/chat/services/offline.dart';
 import 'package:cortex/chat/services/scroll.dart';
 import 'package:cortex/chat/services/storage.dart';
 import 'package:cortex/chat/services/utils.dart';
+import 'package:cortex/chat/services/title.dart';
 import 'package:cortex/chat/services/voice.dart';
 import 'package:cortex/chat/services/voice_health.dart';
 import 'package:cortex/l10n/app_localizations.dart';
@@ -280,6 +286,7 @@ class SendService {
     required BuildContext context,
     required AppLocalizations localizations,
     required String messageText,
+    List<Plugin> selectedPlugins = const [],
     bool isRegenerate = false,
     int? regenerateAiIndex,
     String? overrideModelId,
@@ -294,6 +301,8 @@ class SendService {
     bool isContinue = false,
   }) async {
     final sessionProvider = context.read<ChatSessionProvider>();
+    final pluginOwner = selectedPlugins.isEmpty ? null : PluginClient.signedIn;
+    final cancelEpoch = _apiService.cancelEpoch;
 
     // [VoiceLoop] boundary evidence (debug-only): the committed voice turn
     // reached SendService. Gated on the live voice/flow flags so ordinary
@@ -380,46 +389,10 @@ class SendService {
     String? generationTarget;
     String? langCode;
 
-    // Server-side title sync
-    String? newConvIdForTitle;
-    String? defaultTitleForServer;
-    bool serverTitleReceived = false;
-    Future<void> handleServerTitle(String title) async {
-      if (serverTitleReceived || title.isEmpty || newConvIdForTitle == null) {
-        return;
-      }
-      serverTitleReceived = true;
-
-      final rawTitle = title.length > 40 ? title.substring(0, 40) : title;
-
-      final cleanTitle = rawTitle
-          .split(' ')
-          .map(
-            (word) => word.isEmpty
-                ? word
-                : '${word[0].toUpperCase()}${word.substring(1)}',
-          )
-          .join(' ');
-
-      final persistedTitle = await ChatStorageService.renameConversation(
-        newConvIdForTitle,
-        cleanTitle,
-        source: 'titlegen_sse',
-        expectedCurrentTitle: defaultTitleForServer,
-      );
-
-      if (persistedTitle == null) {
-        debugPrint(
-          "[TitleGen] Skipped applying server-side title for $newConvIdForTitle because the title changed before completion.",
-        );
-        return;
-      }
-
-      if (_conversationProvider.conversationID == newConvIdForTitle) {
-        _conversationProvider.updateConversationTitle(persistedTitle);
-      }
-    }
-
+    // Only a new, persisted, attachment-only conversation needs an SSE
+    // title. Text titles use the separate endpoint so short streams cannot
+    // close before the title arrives.
+    Future<void> Function(String)? receiveMediaTitle;
     try {
       // -----------------------------------------------------------------------
       // 2. FEATURE MODES (Study, Quiz, etc.)
@@ -518,8 +491,10 @@ class SendService {
           isUserSubscribed: sessionProvider.isUserSubscribed,
         );
         if (musicModel == null) {
-          throw ApiException(localizations.musicGenerationUnavailable,
-              code: 'MUSIC_MODEL_UNAVAILABLE');
+          throw ApiException(
+            localizations.musicGenerationUnavailable,
+            code: 'MUSIC_MODEL_UNAVAILABLE',
+          );
         }
         apiModelIdForSend = musicModel.id;
       }
@@ -537,7 +512,8 @@ class SendService {
 
       // Smart Selection Logic
       if (activeMode != ChatInputMode.musicGeneration &&
-          apiModelIdForSend != null && apiModelIdForSend != 'cortex/auto') {
+          apiModelIdForSend != null &&
+          apiModelIdForSend != 'cortex/auto') {
         final ModelEntity entity = _modelService.getPreciseModelData(
           apiModelIdForSend,
           langCode: langCode,
@@ -606,7 +582,8 @@ class SendService {
       // INTERCEPT MEDIA EDITING BOTS WITH MISSING MEDIA
       // =======================================================================
       if (activeMode != ChatInputMode.musicGeneration &&
-          apiModelIdForSend != null && apiModelIdForSend != 'cortex/auto') {
+          apiModelIdForSend != null &&
+          apiModelIdForSend != 'cortex/auto') {
         final ModelEntity entity = _modelService.getPreciseModelData(
           apiModelIdForSend,
           langCode: langCode,
@@ -639,8 +616,10 @@ class SendService {
       if (apiModelIdForSend != 'cortex/auto' &&
           _circuitBreaker.isFailed(apiModelIdForSend)) {
         if (activeMode == ChatInputMode.musicGeneration) {
-          throw ApiException(localizations.musicGenerationUnavailable,
-              code: 'MUSIC_MODEL_UNAVAILABLE');
+          throw ApiException(
+            localizations.musicGenerationUnavailable,
+            code: 'MUSIC_MODEL_UNAVAILABLE',
+          );
         }
         debugPrint(
           "SendService: Circuit breaker triggered for '$apiModelIdForSend'. Skipping to cortex/auto.",
@@ -702,18 +681,8 @@ class SendService {
         if (targetConvId == null) {
           final newConvId = _uuid.v4();
           targetConvId = newConvId;
-          final defaultTitle =
-              (displayText.isEmpty && currentAttachmentPaths.isNotEmpty)
-              ? "📁"
-              : (displayText.length > 32
-                    ? displayText.substring(0, 32)
-                    : displayText);
-
+          final defaultTitle = initialChatTitle(displayText);
           final modelForStorage = originalUiModelId;
-
-          // Capture for late server-side title events
-          newConvIdForTitle = newConvId;
-          defaultTitleForServer = defaultTitle;
 
           if (isHidden && !flowParticipantTurn) {
             _conversationProvider.startEphemeralSession(
@@ -732,85 +701,45 @@ class SendService {
               modelImagePathForStorage: modelImagePathForStorage,
             );
 
-            // ASYNC AI CHAT TITLE GENERATION
-            //
-            // TitleGen is the one product-defined exception to offline
-            // locality: for offline chats the message itself never leaves
-            // the device (only the offline branch can run below), but the
-            // tiny one-shot title prompt — built from the first user
-            // message only — goes through the same remote TitleGen flow
-            // online chats use, provided the device actually has internet.
-            // Offline chats with no connectivity keep the local fallback
-            // title instead of firing a request that cannot succeed, and
-            // any TitleGen failure (offline chats included) is non-fatal:
-            // catchError below keeps the conversation running with the
-            // fallback title.
-            if (text.isNotEmpty &&
+            Future<void> applyTitle(String title) async {
+              final cleanTitle = generatedChatTitle(title);
+              if (cleanTitle.isEmpty) return;
+              final persisted = await ChatStorageService.renameConversation(
+                newConvId,
+                cleanTitle,
+                source: text.isEmpty ? 'titlegen_sse' : 'titlegen',
+                expectedCurrentTitle: defaultTitle,
+              );
+              if (persisted != null &&
+                  _conversationProvider.conversationID == newConvId) {
+                _conversationProvider.updateConversationTitle(persisted);
+              }
+            }
+
+            if (text.isEmpty && currentAttachmentPaths.isNotEmpty) {
+              receiveMediaTitle = applyTitle;
+            } else if (text.isNotEmpty &&
                 shouldGenerateTitleRemotely(
                   isServerSide: isServerSide,
                   hasInternet: hasInternet,
                 )) {
-              debugPrint(
-                "[SendService] Triggering TitleGen for new chat (${isServerSide ? 'online' : 'offline chat, remote title only'})...",
+              // A connected on-device chat shares only a bounded first
+              // message for its title. Never wait for it to send the chat.
+              unawaited(
+                _apiService
+                    .generateChatTitle(
+                      text.characters.take(2000).toString(),
+                      'You are a chat title generator. Use up to six words in the language of the user message.',
+                      'Return the plain title only. No markdown, quotes or explanation.',
+                      langCode: langCode,
+                    )
+                    .then((title) async {
+                      if (title != null) await applyTitle(title);
+                    })
+                    .catchError((Object error) {
+                      debugPrint('[TitleGen] Keeping the initial title.');
+                    }),
               );
-              _apiService
-                  .generateChatTitle(
-                    text,
-                    'You are a chat title generator. Generate a very short, concise, and relevant title (max 6 words) for the following user message. Respond ONLY with the title text. No quotes, no punctuation, no explanation.',
-                    'CRITICAL: Output must be ONLY the title. No markdown, no quotes, no emojis, no extra text. Just the plain title.',
-                  )
-                  .then((aiTitle) async {
-                    if (serverTitleReceived) {
-                      debugPrint(
-                        "[TitleGen] Server-side title already received, skipping client-side title.",
-                      );
-                      return;
-                    }
-                    if (aiTitle != null && aiTitle.trim().isNotEmpty) {
-                      final rawTitle = aiTitle.length > 40
-                          ? aiTitle.substring(0, 40)
-                          : aiTitle;
-
-                      // Title Case: capitalize the first letter of every word
-                      final cleanTitle = rawTitle
-                          .split(' ')
-                          .map(
-                            (word) => word.isEmpty
-                                ? word
-                                : '${word[0].toUpperCase()}${word.substring(1)}',
-                          )
-                          .join(' ');
-
-                      // Update current UI if we are still on this chat
-                      // Only replace the temporary first-message title. If the
-                      // user manually renamed the chat while TitleGen was running,
-                      // the WHERE guard below prevents the generated title from
-                      // silently overwriting their choice.
-                      final persistedTitle =
-                          await ChatStorageService.renameConversation(
-                            newConvId,
-                            cleanTitle,
-                            source: 'titlegen',
-                            expectedCurrentTitle: defaultTitle,
-                          );
-
-                      if (persistedTitle == null) {
-                        debugPrint(
-                          "[TitleGen] Skipped applying generated title for $newConvId because the title changed before completion.",
-                        );
-                        return;
-                      }
-
-                      if (_conversationProvider.conversationID == newConvId) {
-                        _conversationProvider.updateConversationTitle(
-                          persistedTitle,
-                        );
-                      }
-                    }
-                  })
-                  .catchError((e) {
-                    debugPrint("TitleGen error: $e");
-                  });
             }
           }
         } else {
@@ -859,8 +788,12 @@ class SendService {
 
       _inputProvider.clearAttachments();
 
+      final ownerGeneration = _userMemoryProvider.generation;
+      final originChat = targetConvId;
       // 🚀 ASYNC AI MEMORY EXTRACTION
       if (isServerSide &&
+          _userMemoryProvider.ready &&
+          _userMemoryProvider.automatic &&
           text.isNotEmpty &&
           !isHidden &&
           _isMemoryWorthy(text) &&
@@ -879,7 +812,15 @@ class SendService {
                     continue;
                   }
                   if (!_userMemoryProvider.memoryList.contains(fact)) {
-                    await _userMemoryProvider.addMemory(fact);
+                    if (ownerGeneration != _userMemoryProvider.generation ||
+                        !_userMemoryProvider.automatic) {
+                      return;
+                    }
+                    await _userMemoryProvider.addMemory(
+                      fact,
+                      source: 'chat',
+                      chat: originChat,
+                    );
                     memoryAdded = true;
                   }
                 }
@@ -945,8 +886,10 @@ class SendService {
         debugPrint('[PromptFirewall] $firewallVerdict');
       }
       if (firewallVerdict.isBlocked) {
-        throw ApiException(localizations.errorPromptFlagged,
-            code: 'PROMPT_FIREWALL_BLOCKED');
+        throw ApiException(
+          localizations.errorPromptFlagged,
+          code: 'PROMPT_FIREWALL_BLOCKED',
+        );
       }
 
       if (!isServerSide) {
@@ -968,6 +911,29 @@ class SendService {
       } else {
         // Server Flow (with Tool Loop & featureReasoning)
         final String convId = targetConvId!;
+        final pluginTurn =
+            pluginOwner == null ||
+                isRegenerate ||
+                isContinue ||
+                flowMode ||
+                isHidden ||
+                _inputProvider.isVoiceModeActive
+            ? null
+            : PluginTurn(
+                PluginClient(pluginOwner),
+                selectedPlugins,
+                () =>
+                    context.mounted &&
+                    !_isAppInBackground() &&
+                    _apiService.cancelEpoch == cancelEpoch &&
+                    _isConversationActive(convId) &&
+                    _conversationProvider.isWaitingForResponse &&
+                    !_conversationProvider.wasResponseStopped &&
+                    !_inputProvider.isVoiceModeActive &&
+                    !_voiceService.isFlowActive,
+                (plugin, tool, args, active) =>
+                    confirmPluginAction(context, plugin, tool, args, active),
+              );
         final String preFallbackModelId = apiModelIdForSend;
         int attempt = 0;
         bool success = false;
@@ -993,11 +959,26 @@ class SendService {
           String? notice,
           Object? reason,
         }) async {
+          // A generation request must never silently become a text chat. Apart
+          // from confusing users, that fallback made failed image requests
+          // look like the model was refusing to create the image. Keep the
+          // provider error visible so the failed generation can be diagnosed.
+          if (generationTarget != null) {
+            throw reason ??
+                ApiException(
+                  localizations.requestFailed,
+                  code: 'MEDIA_GENERATION_FAILED',
+                );
+          }
+
           // An audio fallback may be TTS or sound effects. Preserve the
           // music contract and show the provider error rather than substitute.
           if (activeMode == ChatInputMode.musicGeneration) {
-            throw reason ?? ApiException(localizations.musicGenerationUnavailable,
-                code: 'MUSIC_MODEL_UNAVAILABLE');
+            throw reason ??
+                ApiException(
+                  localizations.musicGenerationUnavailable,
+                  code: 'MUSIC_MODEL_UNAVAILABLE',
+                );
           }
           debugPrint(
             "SendService: Server fallback triggered. Model '${apiModelIdForSend ?? 'unknown'}' failed${reason == null ? '' : ' ($reason)'}. Retrying with dynamic chat...",
@@ -1045,6 +1026,8 @@ class SendService {
                 : "$dynamicFallbackNotice\n\n$textForApi";
             await _sendServerSideMessageWithLoop(
               initialText: requestText,
+              pluginTurn: pluginTurn,
+              pluginCancelEpoch: cancelEpoch,
               modelId: apiModelIdForSend!,
               attachments: currentAttachmentPaths,
               localizations: localizations,
@@ -1054,7 +1037,7 @@ class SendService {
               targetConvId: convId,
               generationTarget: generationTarget,
               flowParticipant: flowParticipant,
-              onTitleReceived: handleServerTitle,
+              onTitleReceived: attempt == 1 ? receiveMediaTitle : null,
               activeMode: activeMode,
               flowMode: flowMode,
               isContinue: isContinue,
@@ -1065,6 +1048,10 @@ class SendService {
             );
             success = true;
           } catch (e) {
+            // Never replay a prompt after preview, rejection or a possible write.
+            if (pluginTurn?.started == true || e is UserCancelledException) {
+              rethrow;
+            }
             if (e is ApiException && e.code == 'EMPTY_RESPONSE') {
               if (attempt >= 3) {
                 if (!hasTriedDynamicServerFallback &&
@@ -1309,8 +1296,11 @@ class SendService {
         ).ignore();
       }
 
-      if (!isRegenerate && !isContinue && !isHidden &&
-          !flowParticipantTurn && currentAttachmentPaths.isEmpty &&
+      if (!isRegenerate &&
+          !isContinue &&
+          !isHidden &&
+          !flowParticipantTurn &&
+          currentAttachmentPaths.isEmpty &&
           context.mounted) {
         ExamReminderSuggestion.offer(context, text);
       }
@@ -1433,6 +1423,8 @@ class SendService {
   /// 5. Loops back to step 1 if tools were used.
   Future<void> _sendServerSideMessageWithLoop({
     required String initialText,
+    PluginTurn? pluginTurn,
+    required int pluginCancelEpoch,
     required String modelId,
     required List<String> attachments,
     required AppLocalizations localizations,
@@ -1449,6 +1441,7 @@ class SendService {
     String? flowParticipant,
     bool hardenUserTurn = false,
   }) async {
+    final memorySession = _userMemoryProvider.generation;
     // [VoiceLoop] boundary evidence (debug-only): the chat request left the
     // client for the model.
     if (kDebugMode &&
@@ -1484,8 +1477,9 @@ class SendService {
 
     // FIREWALL: a jailbreak that slipped into an earlier turn (or a reply
     // that accepted one) must not keep steering the model.
-    final bool historyHardening =
-        PromptFirewall.historyNeedsHardening(contextMessages);
+    final bool historyHardening = PromptFirewall.historyNeedsHardening(
+      contextMessages,
+    );
     contextMessages = PromptFirewall.sanitizeHistory(contextMessages);
 
     // 2. Add Current User Message to Context (Manual Construction)
@@ -1601,6 +1595,7 @@ class SendService {
     // context or the persisted assistant text.
     final toolSteps = <String>[];
     void setToolActivity(String toolName, {bool completed = false}) {
+      toolName = pluginTurn?.activity(toolName) ?? toolName;
       // Durable step recording happens BEFORE the active guard: completed
       // steps are facts about the turn and must survive the chat being
       // backgrounded and the in-memory message being replaced on re-entry.
@@ -1668,6 +1663,13 @@ class SendService {
       loopCount++;
 
       List<dynamic> turnToolCalls = [];
+      var interrupted = false;
+      var offeredPlugins = <Map<String, dynamic>>[];
+      if (pluginTurn != null &&
+          (!pluginTurn.api.current ||
+              _apiService.cancelEpoch != pluginCancelEpoch)) {
+        throw UserCancelledException();
+      }
 
       // Handler Functions (defined here to capture scope)
 
@@ -1927,7 +1929,7 @@ class SendService {
           onVideoReceived: onVideoReceived,
           onAudioReceived: onAudioReceived,
           onMediaGenerating: onMediaGenerating,
-          onTitleReceived: onTitleReceived,
+          onTitleReceived: loopCount == 1 ? onTitleReceived : null,
           flowMode: flowMode,
         );
         // Characters exit loop immediately
@@ -1991,6 +1993,9 @@ class SendService {
         // FIREWALL: custom instructions and memory are user-editable but
         // land in the backend's system prompt, so they must pass the
         // stricter system-slot bar; unsafe entries are not sent.
+        if (memorySession != _userMemoryProvider.generation) {
+          throw StateError('Session changed');
+        }
         final String? safeCustomInstruction =
             PromptFirewall.sanitizeCustomInstruction(
               _userMemoryProvider.customInstruction,
@@ -1998,20 +2003,28 @@ class SendService {
         if (safeCustomInstruction != _userMemoryProvider.customInstruction) {
           debugPrint('[PromptFirewall] custom instruction withheld.');
         }
-        final List<String> safeMemoryItems =
-            PromptFirewall.sanitizeMemoryItems(_userMemoryProvider.memoryList);
-        if (safeMemoryItems.length != _userMemoryProvider.memoryList.length) {
-          debugPrint('[PromptFirewall] '
-              '${_userMemoryProvider.memoryList.length - safeMemoryItems.length}'
-              ' memory item(s) withheld.');
-        }
+        final safeMemoryItems = PromptFirewall.sanitizeMemoryItems(
+          _userMemoryProvider.memoryList,
+        );
         final delegatedInstruction =
-            [safeCustomInstruction, flowInstruction]
+            [
+                  safeCustomInstruction,
+                  for (final hint in _userMemoryProvider.profileHints)
+                    PromptFirewall.sanitizeCustomInstruction(hint),
+                  PromptFirewall.sanitizeCustomInstruction(
+                    Preferences.instance.instruction,
+                  ),
+                  flowInstruction,
+                ]
                 .whereType<String>()
                 .where((value) => value.trim().isNotEmpty)
                 .join('\n\n');
 
+        if (pluginTurn != null && !isMediaModel && loopCount < maxLoops) {
+          offeredPlugins = pluginTurn.definitions;
+        }
         await _apiService.getOnlineModelResponse(
+          pluginTools: offeredPlugins,
           modelId: modelId,
           isPremium: isPremium,
           userInput: "",
@@ -2044,7 +2057,7 @@ class SendService {
           onVideoReceived: onVideoReceived,
           onAudioReceived: onAudioReceived,
           onMediaGenerating: onMediaGenerating,
-          onTitleReceived: onTitleReceived,
+          onTitleReceived: loopCount == 1 ? onTitleReceived : null,
           // Capture Tools
           onToolCall: (tools) {
             turnToolCalls = tools;
@@ -2058,6 +2071,7 @@ class SendService {
           // verdict for this conversation so finalization can mark the
           // message instead of persisting a cut-short response as complete.
           onStreamDone: (truncated) {
+            interrupted = truncated;
             _backgroundTaskService.setTruncated(targetConvId, truncated);
           },
           onCitations: (citations) {
@@ -2121,7 +2135,22 @@ class SendService {
           Map<String, dynamic>? widgetData;
           String summaryForContext = "";
 
-          if (tool != null) {
+          if (name.startsWith('cortex_plugin_')) {
+            // A partial SSE frame, unsolicited name or a guessed action from
+            // the same batch as discovery must never reach the provider.
+            final offered = offeredPlugins.any(
+              (t) => t['function']['name'] == name,
+            );
+            result =
+                !offered || interrupted || pluginTurn == null || callId.isEmpty
+                ? PluginTurn.stopped
+                : await pluginTurn.call(name, argsStr);
+            if (pluginTurn != null &&
+                (!pluginTurn.api.current ||
+                    _apiService.cancelEpoch != pluginCancelEpoch)) {
+              throw UserCancelledException();
+            }
+          } else if (tool != null) {
             try {
               final args = jsonDecode(argsStr);
               // Execute tool
@@ -2209,12 +2238,21 @@ class SendService {
       caseSensitive: false,
     );
     final memoryMatch = memoryExp.firstMatch(finalResponseText);
-    if (memoryMatch != null) {
+    if (memoryMatch != null &&
+        _userMemoryProvider.automatic &&
+        memorySession == _userMemoryProvider.generation) {
       final newMemory = memoryMatch.group(1)?.trim();
       if (newMemory != null && newMemory.isNotEmpty) {
         final lines = newMemory.split('\n').where((s) => s.trim().isNotEmpty);
         for (final line in lines) {
-          await _userMemoryProvider.addMemory(line);
+          if (memorySession != _userMemoryProvider.generation) break;
+          if (PromptFirewall.inspect(line).action == FirewallAction.allow) {
+            await _userMemoryProvider.addMemory(
+              line,
+              source: 'chat',
+              chat: targetConvId,
+            );
+          }
         }
         // MEMORY LIFECYCLE LOG: UserMemoryProvider (SharedPreferences) is the
         // single authoritative memory store. It is persisted, rendered and
@@ -2888,7 +2926,7 @@ bool lowCreditsForcesDynamicChat({
 /// Whether a new chat should ask the remote TitleGen flow for a title.
 ///
 /// Online chats always try — their message path already required
-/// connectivity, and the server response may deliver a title of its own.
+/// connectivity, using a dedicated request for text and the stream for media-only turns.
 /// OFFLINE chats also try whenever the device has internet: TitleGen is the
 /// single product-defined exception to offline locality, sharing only the
 /// first user message as a short title prompt while the conversation itself

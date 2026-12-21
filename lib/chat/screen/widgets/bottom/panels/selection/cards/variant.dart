@@ -1,3 +1,4 @@
+import 'package:cortex/glass.dart';
 import 'package:cortex/design.dart';
 // lib/chat/screen/widgets/bottom/selection/cards/variant.dart
 
@@ -32,7 +33,7 @@ class ModelVariantCard extends StatelessWidget {
 
     // Colors
     final Color bgColor =
-        isSelected ? AppColors.primaryColor.inverted : AppColors.background;
+        isSelected ? AppColors.primaryColor.inverted : CortexGlass.raised;
     final Color textColor =
         isSelected ? AppColors.primaryColor : AppColors.primaryColor.inverted;
     final Color borderColor =

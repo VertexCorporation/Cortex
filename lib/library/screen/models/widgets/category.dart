@@ -1,3 +1,5 @@
+import 'package:cortex/brand/icon.dart';
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 import 'package:cortex/l10n/app_localizations.dart';
 // lib/library/screen/models/widgets/category.dart
@@ -7,7 +9,6 @@ import 'package:cortex/app.dart';
 import 'package:cortex/fog.dart';
 import 'package:cortex/theme.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import '../../../backend/data/entity.dart';
 import '../../../backend/download/download.dart';
 import '../../../backend/utils.dart';
@@ -89,7 +90,7 @@ class _ModelCategorySectionState extends State<ModelCategorySection> {
 
   void _triggerEdgeAction(VoidCallback action) {
     if (_canTriggerEdgeAction) {
-      HapticFeedback.lightImpact();
+      CortexHaptics.lightImpact();
 
       // Navigasyon hatasını önlemek için post frame callback
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -104,44 +105,32 @@ class _ModelCategorySectionState extends State<ModelCategorySection> {
     }
   }
 
-  double _calculateHeight(double screenWidth) {
-    final modelMaps = widget.models.map((e) => e.toMap()).toList();
-    return ModelsBackendUtils.calculateCategoryHeight(modelMaps, screenWidth);
-  }
+  static const _perColumn = 3;
 
-  List<Widget> _buildModelColumns(BuildContext context, double screenWidth,
-      List<ModelEntity> filteredModels) {
-    final List<Widget> columns = [];
-    const int modelsPerColumn = 3;
-    final int totalModels = filteredModels.length;
-    final int totalColumns = (totalModels / modelsPerColumn).ceil();
-
-    for (int i = 0; i < totalColumns; i++) {
-      final int startIndex = i * modelsPerColumn;
-      final int endIndex = (startIndex + modelsPerColumn > totalModels)
-          ? totalModels
-          : startIndex + modelsPerColumn;
-
-      final List<ModelEntity> columnModels =
-          filteredModels.sublist(startIndex, endIndex);
-
-      columns.add(
-        Padding(
-          padding: EdgeInsetsDirectional.only(end: screenWidth * 0.001),
-          child: ClipRect(
-            child: OverflowBox(
-              alignment: AlignmentDirectional.topStart,
-              // Safety net: the page box height comes from
-              // ModelsBackendUtils.calculateCategoryHeight, an estimate.
-              // If tile content ever outgrows it (exotic OEM fonts, future
-              // tile edits), clip the bleed instead of throwing a RenderFlex
-              // overflow; when content fits this is a no-op.
-              minHeight: 0,
-              maxHeight: double.infinity,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: columnModels.map((model) {
+  Widget _buildModelColumn(
+    List<ModelEntity> models,
+    double screenWidth,
+    int index,
+  ) {
+    final start = index * _perColumn;
+    final end = (start + _perColumn).clamp(0, models.length);
+    final columnModels = models.sublist(start, end);
+    return Padding(
+      padding: EdgeInsetsDirectional.only(end: screenWidth * 0.001),
+      child: ClipRect(
+        child: OverflowBox(
+          alignment: AlignmentDirectional.topStart,
+          // Safety net: the page box height comes from
+          // ModelsBackendUtils.calculateCategoryHeight, an estimate.
+          // If tile content ever outgrows it (exotic OEM fonts, future
+          // tile edits), clip the bleed instead of throwing a RenderFlex
+          // overflow; when content fits this is a no-op.
+          minHeight: 0,
+          maxHeight: double.infinity,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: columnModels.map((model) {
               bool isDownloaded = widget.downloadedStates[model.id] ?? false;
               DownloadManager? manager =
                   model.isServerSide ? null : widget.downloadManagers[model.id];
@@ -183,7 +172,7 @@ class _ModelCategorySectionState extends State<ModelCategorySection> {
                 compatibilityStatus: compatibilityStatus,
                 onTileTap: () => widget.onModelTapped(model),
                 onRemoveRequested: () async {
-                  HapticFeedback.mediumImpact();
+                  CortexHaptics.mediumImpact();
                   await widget.onRemovePressed(model.id, model.displayTitle);
                 },
                 onChatPressed: () => widget.onChatPressed(
@@ -234,13 +223,10 @@ class _ModelCategorySectionState extends State<ModelCategorySection> {
                 },
               );
             }).toList(),
-              ),
-            ),
           ),
         ),
-      );
-    }
-    return columns;
+      ),
+    );
   }
 
   String _getLocalizedCategory(String cat, AppLocalizations loc) {
@@ -304,7 +290,7 @@ class _ModelCategorySectionState extends State<ModelCategorySection> {
       }).toList();
     }
 
-    final double screenWidth = MediaQuery.of(context).size.width;
+    final double screenWidth = MediaQuery.sizeOf(context).width;
     const double horizontalPaddingRatio = 0.04;
     final double sectionHPad = screenWidth * horizontalPaddingRatio;
 
@@ -313,6 +299,10 @@ class _ModelCategorySectionState extends State<ModelCategorySection> {
     final double sideInset = (availableWidth - pageWidth) / 2;
     final double trackShift = sideInset * 2;
 
+    final height = ModelsBackendUtils.calculateCategoryHeight(
+      widget.models,
+      screenWidth,
+    );
     Widget content = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
@@ -328,7 +318,7 @@ class _ModelCategorySectionState extends State<ModelCategorySection> {
           children: [
             // Ana içerik
             SizedBox(
-              height: _calculateHeight(screenWidth),
+              height: height,
               child: NotificationListener<ScrollNotification>(
                 onNotification: (notification) {
                   if (notification is OverscrollNotification) {
@@ -356,13 +346,17 @@ class _ModelCategorySectionState extends State<ModelCategorySection> {
                       textDirection: TextDirection.ltr,
                       child: Transform.translate(
                         offset: Offset(-trackShift, 0),
-                        child: PageView(
+                        child: PageView.builder(
                           clipBehavior: Clip.none,
                           controller: _pageController,
                           padEnds: true,
                           physics: const ClampingScrollPhysics(),
-                          children: _buildModelColumns(
-                              context, screenWidth, filteredModels),
+                          itemCount: (filteredModels.length / _perColumn).ceil(),
+                          itemBuilder: (_, index) => _buildModelColumn(
+                            filteredModels,
+                            screenWidth,
+                            index,
+                          ),
                         ),
                       ),
                     ),
@@ -395,7 +389,7 @@ class _ModelCategorySectionState extends State<ModelCategorySection> {
               1.0 + (animationProgress * (maxTargetScale - 1.0));
           final double headerApproxHeight = screenWidth * 0.08;
           final double contentOriginalHeight =
-              _calculateHeight(screenWidth) + headerApproxHeight;
+              height + headerApproxHeight;
           final double extraHeight =
               (contentOriginalHeight * finalAppliedScale) -
                   contentOriginalHeight;
@@ -463,7 +457,7 @@ class _ModelCategorySectionState extends State<ModelCategorySection> {
                         _selectedCategory = cat;
                         _isMenuOpen = false;
                       });
-                      HapticFeedback.lightImpact();
+                      CortexHaptics.lightImpact();
                     },
                   );
                 }).toList();
@@ -493,7 +487,7 @@ class _ModelCategorySectionState extends State<ModelCategorySection> {
                       ),
                     ),
                     const SizedBox(width: 4),
-                    Icon(
+                    VertexIcon(
                       _isMenuOpen
                           ? Icons.keyboard_arrow_up_rounded
                           : Icons.keyboard_arrow_down_rounded,

@@ -54,6 +54,7 @@ class _MyPlanButtonState extends State<_MyPlanButton>
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context);
     context.watch<ThemeProvider>();
     final screenWidth = MediaQuery.sizeOf(context).width;
     final appLocalizations = AppLocalizations.of(context)!;
@@ -82,13 +83,13 @@ class _MyPlanButtonState extends State<_MyPlanButton>
               backgroundColor: AppColors.premium.withValues(alpha: 0.15),
               borderColor: AppColors.premium,
               onTap: () {
-                HapticFeedback.lightImpact();
+                CortexHaptics.lightImpact();
                 navigateToScreen(const FundsScreen(),
                     direction: const Offset(1.0, 0.0));
               },
             ),
             // 2. SHINE OVERLAY (Visible ONLY to Free users)
-            if (isFreeUser)
+            if (isFreeUser && !MediaQuery.disableAnimationsOf(context))
               Positioned.fill(
                 child: IgnorePointer(
                     child: ClipRRect(

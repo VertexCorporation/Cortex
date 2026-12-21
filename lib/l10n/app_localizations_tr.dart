@@ -10,6 +10,366 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
+  String get cortexCalls => 'Cortex aramaları';
+
+  @override
+  String get cortexCallsHint =>
+      'Bu cihazda, uygulama açıkken 10.00–20.00 arasında haftada en fazla bir kez arar. Sessiz saatlere uyar. Profilindeki hedeflerini sorabilir.';
+
+  @override
+  String get callIncoming => 'Gelen sesli arama';
+
+  @override
+  String get callDecline => 'Reddet';
+
+  @override
+  String get callAnswer => 'Yanıtla';
+
+  @override
+  String get callHello => 'Selam! Bugün nasılsın?';
+
+  @override
+  String get callGoals => 'Selam! Hedeflerinle ilgili işler nasıl gidiyor?';
+
+  @override
+  String get socialAccountMissing =>
+      'Bu hesapla eşleşen bir Vertex hesabı bulunamadı. Devam etmek için kayıt ol.';
+
+  @override
+  String get pauseSpeech => 'Duraklat';
+
+  @override
+  String get axonPlugins => 'Eklentiler';
+
+  @override
+  String get axonComingSoon => 'Yakında';
+
+  @override
+  String get prefGeneral => 'Genel';
+
+  @override
+  String get prefOther => 'Diğer';
+
+  @override
+  String get prefGuest => 'Oturum açılmadı';
+
+  @override
+  String get prefAppearance => 'Görünüm';
+
+  @override
+  String get prefSupport => 'Destek ve hakkında';
+
+  @override
+  String get prefStyle => 'Yanıt tarzı';
+
+  @override
+  String get prefCustom => 'Özel talimatlar';
+
+  @override
+  String get prefChat => 'Sohbet ve klavye';
+
+  @override
+  String get prefDevice => 'Cihaz ve depolama';
+
+  @override
+  String get prefFont => 'Sohbet yazı boyutu';
+
+  @override
+  String get prefLeading => 'Satır aralığı';
+
+  @override
+  String get prefWrap => 'Kod satırlarını kaydır';
+
+  @override
+  String get prefAccent => 'Vurgu rengi';
+
+  @override
+  String get prefMotion => 'Hareketi azalt';
+
+  @override
+  String get prefContrast => 'Kontrastı artır';
+
+  @override
+  String get prefKeyboard => 'Açılışta klavyeyi göster';
+
+  @override
+  String get prefEnter => 'Enter ile gönder';
+
+  @override
+  String get prefTimes => 'Mesaj saatlerini göster';
+
+  @override
+  String get prefPlain => 'Düz metin olarak kopyala';
+
+  @override
+  String get prefFollow => 'Yanıtı otomatik takip et';
+
+  @override
+  String get prefHaptics => 'Dokunsal geri bildirim';
+
+  @override
+  String get prefTone => 'Üslup';
+
+  @override
+  String get prefLength => 'Yanıt uzunluğu';
+
+  @override
+  String get prefEmoji => 'Emoji kullanımı';
+
+  @override
+  String get prefStructure => 'Başlıklar ve listeler';
+
+  @override
+  String get prefEnergy => 'Coşku';
+
+  @override
+  String get prefAddress => 'Hitap biçimi';
+
+  @override
+  String get prefReplyLanguage => 'Yanıt dili';
+
+  @override
+  String get prefRate => 'Cihazda okuma hızı';
+
+  @override
+  String get prefDictation => 'Dikte dili';
+
+  @override
+  String get prefRead => 'Sesli sohbette yanıtları oku';
+
+  @override
+  String get prefWifi => 'Zekâları yalnızca Wi-Fi ile indir';
+
+  @override
+  String get prefConfirm => '100 MB ve üzeri indirmelerde sor';
+
+  @override
+  String get prefSpace => 'Alan açılış sekmesi';
+
+  @override
+  String get prefPrivacy => 'Son uygulamalarda içeriği gizle';
+
+  @override
+  String get prefWifiNeeded => 'Zekâyı indirmek için Wi-Fi ağına bağlan.';
+
+  @override
+  String get prefUnknownSize => 'Boyut bilinmiyor';
+
+  @override
+  String get prefAuto => 'Otomatik';
+
+  @override
+  String get prefNormal => 'Normal';
+
+  @override
+  String get prefSmall => 'Küçük';
+
+  @override
+  String get prefLarge => 'Büyük';
+
+  @override
+  String get prefCompact => 'Sıkı';
+
+  @override
+  String get prefWide => 'Geniş';
+
+  @override
+  String get prefFormal => 'Resmî';
+
+  @override
+  String get prefNatural => 'Doğal';
+
+  @override
+  String get prefFriendly => 'Samimi';
+
+  @override
+  String get prefBrief => 'Kısa';
+
+  @override
+  String get prefBalanced => 'Dengeli';
+
+  @override
+  String get prefDetailed => 'Detaylı';
+
+  @override
+  String get prefNever => 'Yok';
+
+  @override
+  String get prefLess => 'Az';
+
+  @override
+  String get prefMore => 'Fazla';
+
+  @override
+  String get prefOften => 'Sık';
+
+  @override
+  String get prefInformal => 'Sen';
+
+  @override
+  String get prefPolite => 'Siz';
+
+  @override
+  String get prefAll => 'Tümü';
+
+  @override
+  String get prefPreview => 'Önizleme';
+
+  @override
+  String get prefSampleShort => '25 dakika çalış.';
+
+  @override
+  String get prefSample =>
+      'Bir konu seç. 25 dakika çalış, ardından kısa bir ara ver.';
+
+  @override
+  String get prefSampleLong =>
+      'Tek bir konu seç ve bildirimleri kapat. 25 dakika çalış, kısa bir ara ver ve öğrendiklerini kendi cümlelerinle anlat.';
+
+  @override
+  String get prefFriendlyIntro => 'Birlikte başlayalım.';
+
+  @override
+  String get prefFormalIntro => 'Önerilen yöntem';
+
+  @override
+  String get prefEnterHint =>
+      'Fiziksel klavyede yeni satır için Shift + Enter kullan.';
+
+  @override
+  String get prefMemoryHint => 'Cortex seninle ilgili neleri hatırlasın?';
+
+  @override
+  String get prefInstructionsHint => 'Cortex sana nasıl yanıt versin?';
+
+  @override
+  String get prefExampleMemory =>
+      'İngilizce öğreniyorum. Günlük hayattan örnekleri seviyorum.';
+
+  @override
+  String get prefExampleCustom =>
+      'Önce kısa bir özet ver, ardından örnekle açıkla.';
+
+  @override
+  String get prefNewMemory => 'Bilgi ekle';
+
+  @override
+  String get prefEditMemory => 'Bilgiyi düzenle';
+
+  @override
+  String get prefVoice => 'Ses';
+
+  @override
+  String get prefAutoVoiceHint =>
+      'Bire bir sesli sohbetler için geçerli. Flow kendi seslerini kullanır.';
+
+  @override
+  String get prefNeutral => 'Nötr';
+
+  @override
+  String get prefBlue => 'Mavi';
+
+  @override
+  String get prefGreen => 'Yeşil';
+
+  @override
+  String get prefPurple => 'Mor';
+
+  @override
+  String get prefOrange => 'Turuncu';
+
+  @override
+  String get prefReset => 'Varsayılana dön';
+
+  @override
+  String get prefDownloadHint =>
+      'Yeni indirmelerde geçerli. Cihazın ayrıca onay isteyebilir.';
+
+  @override
+  String get welcomeIntro =>
+      'Esenlikler, ben Cortex; tüm yapay zekâları içimde barındırırım ve hepsinin gücünü kullanırım; tıpkı Doktor Doom gibi, haha!';
+
+  @override
+  String get welcomeInvite => 'ama önce tanışmamız gerek.';
+
+  @override
+  String get welcomeHeading => 'Cortex’e hoş geldin!';
+
+  @override
+  String get welcomeAccount => 'Vertex hesabınla giriş yap.';
+
+  @override
+  String get welcomeLegal =>
+      'Devam ederek Hizmet Şartları ve Gizlilik Politikası’nı kabul etmiş olursun.';
+
+  @override
+  String get featureImageShort => 'Görüntü';
+
+  @override
+  String get featureVideoShort => 'Video';
+
+  @override
+  String get featureMusicShort => 'Müzik';
+
+  @override
+  String get featureVoiceShort => 'Ses';
+
+  @override
+  String get spaceTitle => 'Alan';
+
+  @override
+  String get spaceSuggested => 'Önerilenler';
+
+  @override
+  String get spaceFavorites => 'Favoriler';
+
+  @override
+  String get spaceSearch => 'Alanda ara';
+
+  @override
+  String get spaceEmpty => 'Alan henüz boş. İlk dosyanı ekle!';
+
+  @override
+  String get spaceNoFavorites =>
+      'Favorilere eklemek için bir dosyaya basılı tut.';
+
+  @override
+  String get spaceNoMatches => 'Eşleşen dosya yok';
+
+  @override
+  String get spaceHide => 'Alandan kaldır';
+
+  @override
+  String get spaceHidden => 'Alandan kaldırıldı. Dosya cihazında duruyor.';
+
+  @override
+  String get spaceUndo => 'Geri al';
+
+  @override
+  String get spaceFavorite => 'Favorilere ekle';
+
+  @override
+  String get spaceUnfavorite => 'Favorilerden çıkar';
+
+  @override
+  String get spaceRefresh => 'Yenile';
+
+  @override
+  String get spaceRecent => 'En yeni';
+
+  @override
+  String get spaceName => 'Ada göre';
+
+  @override
+  String get spaceUnavailable => 'Dosyaya artık erişilemiyor.';
+
+  @override
+  String get spaceMore => 'Diğer seçenekler';
+
+  @override
+  String get spaceOpen => 'Önizle';
+
+  @override
   String get benefitMoreVoiceChat => 'Daha fazla sesli sohbet';
 
   @override
@@ -42,7 +402,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get locked => 'Kilitli';
 
   @override
-  String get languageModels => 'Dil Modelleri';
+  String get languageModels => 'Dil Zekâları';
 
   @override
   String get light => 'Aydınlık';
@@ -122,7 +482,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get modelsTitle => 'Kütüphane';
 
   @override
-  String get localModels => 'Yerel Modeller';
+  String get localModels => 'Çevrim Dışı Zekâlar';
 
   @override
   String get selectGGUFFile => 'GGUF Dosyası Seç';
@@ -131,7 +491,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get errorGGUF => 'Lütfen sadece GGUF formatında bir dosya seçin.';
 
   @override
-  String get myModels => 'Modellerim';
+  String get myModels => 'Zekâlarım';
 
   @override
   String get create => 'Oluştur';
@@ -147,7 +507,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get modelLabel => 'Model';
+  String get modelLabel => 'Zekâ';
 
   @override
   String get editConversationTitle => 'Yeniden Adlandır';
@@ -186,7 +546,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get conversationName => 'Sohbet Adı';
 
   @override
-  String get deleteConversation => 'Sohbeti Sil';
+  String get deleteConversation => 'Sohbeti sil';
 
   @override
   String get deleteConversationConfirm =>
@@ -196,7 +556,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get archive => 'Arşivle';
 
   @override
-  String get multiSelect => 'Çoklu Seçim';
+  String get multiSelect => 'Çoklu seçim';
 
   @override
   String get loginToYourAccount => 'Giriş Yap';
@@ -206,9 +566,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get email => 'E-posta';
-
-  @override
-  String get emailVerified => 'E-posta doğrulandı';
 
   @override
   String get password => 'Şifre';
@@ -350,7 +707,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get manageProfileDescription =>
-      'Profilinizi ve Cortex hesabınızı yönetin.';
+      'Profilinizi yönetin, şifrenizi güncelleyin veya Cortex\'ten çıkış yapın.';
 
   @override
   String get accessSettingsDescription =>
@@ -484,24 +841,24 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get featurePhotoDescription =>
-      'Bu model, kamera veya resim dosyaları aracılığıyla fotoğraf tarama yeteneğine sahiptir.';
+      'Bu zekâ, kamera veya resim dosyaları aracılığıyla fotoğraf tarama yeteneğine sahiptir.';
 
   @override
-  String get featureOfflineTitle => 'Lokal Çalışma';
+  String get featureOfflineTitle => 'Çevrim dışı Çalışma';
 
   @override
   String get featureOfflineDescription =>
-      'Verilerinizi güvende tutmak için modeli internet bağlantısı olmadan çalıştırın.';
+      'Verilerinizi güvende tutmak için zekâyı internet bağlantısı olmadan çalıştırın.';
 
   @override
   String get featureRoleplayTitle => 'Rol Yapma';
 
   @override
   String get featureRoleplayDescription =>
-      'Rol yapma modelleri, çeşitli sohbetler ve senaryolar oluşturmanıza olanak tanır.';
+      'Rol yapma zekâları, çeşitli sohbetler ve senaryolar oluşturmanıza olanak tanır.';
 
   @override
-  String get roleModels => 'Rol Yapma Modelleri';
+  String get roleModels => 'Rol Yapma Zekâları';
 
   @override
   String get parameters => 'Parametreler';
@@ -657,7 +1014,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get text => 'Metin';
 
   @override
-  String get removeModel => 'Modeli Kaldır';
+  String get removeModel => 'Zekâyı Kaldır';
 
   @override
   String get insufficientRAM => 'Yetersiz Bellek';
@@ -667,11 +1024,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String confirmRemoveModel(Object model) {
-    return 'Cihazınızdan $model modelini kaldırmak istediğinizden emin misiniz? Bunu yaptığınızda, o modelle yapılan önceki tüm konuşmalar da silinecektir.';
+    return 'Cihazınızdan $model adlı zekâyı kaldırmak istediğinizden emin misiniz? Bunu yaptığınızda, o zekâyla yapılan önceki tüm konuşmalar da silinecektir.';
   }
 
   @override
-  String get noMatchingModels => 'Eşleşen model bulunamadı.';
+  String get noMatchingModels => 'Eşleşen zekâ bulunamadı.';
 
   @override
   String get benefit1 => 'Daha Yüksek Sohbet Limitleri';
@@ -683,13 +1040,13 @@ class AppLocalizationsTr extends AppLocalizations {
   String get benefit4 => 'Üyelik rozeti';
 
   @override
-  String get benefit5 => 'Daha fazla çevrimiçi yapay zekâ oluşturun';
+  String get benefit5 => 'Daha fazla çevrim içi yapay zekâ oluşturun';
 
   @override
   String get benefit7 => 'Daha fazla kullanım sınırı';
 
   @override
-  String get benefit8 => 'Model ekle';
+  String get benefit8 => 'Zekâ ekle';
 
   @override
   String get benefit9 => 'Yeni temalar';
@@ -715,13 +1072,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get settings => 'Ayarlar';
-
-  @override
-  String get security => 'Güvenlik';
-
-  @override
-  String get securityDescription =>
-      'Hesap doğrulamanızı ve oturum açma seçeneklerinizi gözden geçirin.';
 
   @override
   String get language => 'Uygulama Dili';
@@ -798,7 +1148,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get featurePluralDescription =>
-      'Bu model, ek uzantıları otomatik olarak entegre edebilir, böylece işlevsel yeteneklerini genişleterek çeşitli işlemleri gelişmiş performansla destekler.';
+      'Bu zekâ, ek uzantıları otomatik olarak entegre edebilir, böylece işlevsel yeteneklerini genişleterek çeşitli işlemleri gelişmiş performansla destekler.';
 
   @override
   String get nameLabel => 'YZ adı';
@@ -814,21 +1164,21 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get aiExplanationDescription =>
-      'Lütfen yapay zekâ modelinizin mimarisi, eğitim süreci, performans metrikleri, uygulama alanları ve diğer önemli özellikleri hakkında ayrıntılı bir açıklama yapın.';
+      'Lütfen zekânızın mimarisi, eğitim süreci, performans metrikleri, uygulama alanları ve diğer önemli özellikleri hakkında ayrıntılı bir açıklama yapın.';
 
   @override
   String get preInputTitle => 'Yapay Zekâ Ön Girişi';
 
   @override
   String get preInputDescription =>
-      'Lütfen modelinizi karakter oluşturma sürecinde yönlendirecek bir ön giriş ayarlayın. Bu bölümde, karakterle ilgili bilgiler, ek bağlam ve karakterle ilgili içerik oluşturmada yardımcı olabilecek ekstra ayrıntıları ekleyebilirsiniz.';
+      'Lütfen zekânızı karakter oluşturma sürecinde yönlendirecek bir ön giriş ayarlayın. Bu bölümde, karakterle ilgili bilgiler, ek bağlam ve karakterle ilgili içerik oluşturmada yardımcı olabilecek ekstra ayrıntıları ekleyebilirsiniz.';
 
   @override
-  String get baseModelTitle => 'Temel Model';
+  String get baseModelTitle => 'Temel Zekâ';
 
   @override
   String get baseModelDescription =>
-      'Bu, yaratımınız için temel olarak kullanılacak modeldir. Şu anda seçili olan temel modeli gösterir.';
+      'Bu, yaratımınız için temel olarak kullanılacak zekâdır. Şu anda seçili olan temel zekâyı gösterir.';
 
   @override
   String get summary => 'Özet';
@@ -838,7 +1188,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get modelUploadDescription =>
-      'Yerel GGUF dosyalarınızı doğrudan cihazınızdan seçip yükleyin. Bu, modelinizi internet bağlantısı gerektirmeden lokal çalıştırmanızı sağlar. Dosyanın geçerli GGUF formatında ve düzgün yapılandırılmış olduğundan emin olun. Dosya yanlış veya bozuksa, Cortex beklendiği gibi çalışmayabilir ve hatalarla karşılaşabilirsiniz.';
+      'Çevrim dışı GGUF dosyalarınızı doğrudan cihazınızdan seçip yükleyin. Bu, zekânızı internet bağlantısı gerektirmeden çevrim dışı çalıştırmanızı sağlar. Dosyanın geçerli GGUF formatında ve düzgün yapılandırılmış olduğundan emin olun. Dosya yanlış veya bozuksa, Cortex beklendiği gibi çalışmayabilir ve hatalarla karşılaşabilirsiniz.';
 
   @override
   String get modelUploadShortDescription =>
@@ -863,7 +1213,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get offlineModelNotInstalled =>
-      'Bu lokal model cihazınızda yüklü değil.';
+      'Bu çevrim dışı zekâ cihazınızda yüklü değil.';
 
   @override
   String get reachedLimit =>
@@ -907,17 +1257,17 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get responseTruncatedNotice =>
-      'Bu yanıt model tarafından kısa kesildi ve eksik olabilir.';
+      'Bu yanıt zekâ tarafından kısa kesildi ve eksik olabilir.';
 
   @override
   String get continueGenerating => 'Üretmeye devam et';
 
   @override
   String get baseModelForCharacterDescription =>
-      'Seçilen temel model, karakterin akıl yürütme ve yanıt verme yeteneklerini belirleyecektir.';
+      'Seçilen temel zekâ, karakterin akıl yürütme ve yanıt verme yeteneklerini belirleyecektir.';
 
   @override
-  String get selectBaseModel => 'Bir Temel Model Seçin';
+  String get selectBaseModel => 'Bir Temel Zekâ Seçin';
 
   @override
   String get falErrorImageRequired =>
@@ -925,11 +1275,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get falErrorAudioRequired =>
-      'Bu model referans ses dosyası gerektiriyor, lütfen ses dosyasını ekleyip tekrar deneyin.';
+      'Bu zekâ referans ses dosyası gerektiriyor, lütfen ses dosyasını ekleyip tekrar deneyin.';
 
   @override
   String get falErrorVideoRequired =>
-      'Bu model için referans videosu gerekmektedir, lütfen bir video ekleyip tekrar deneyin.';
+      'Bu zekâ için referans videosu gerekmektedir, lütfen bir video ekleyip tekrar deneyin.';
 
   @override
   String get falErrorImageCorrupted =>
@@ -937,7 +1287,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get falErrorSchemaRejected =>
-      'Model, girilen veriyi reddetti, lütfen farklı bir model deneyin.';
+      'Zekâ, girilen veriyi reddetti, lütfen farklı bir zekâ deneyin.';
 
   @override
   String get falErrorSchemaInvalid =>
@@ -963,7 +1313,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get aiTranslationWarning =>
-      'Model bilgileri, diğer yapay zekâ modelleri tarafından çeşitli dillere çevrilmektedir. Bu nedenle, İngilizce dışındaki dillerde küçük tutarsızlıklar meydana gelebilir.';
+      'Zekâ açıklamalarını farklı dillere yapay zekâ çevirir. İngilizce dışındaki dillerde küçük tutarsızlıklar olabilir.';
 
   @override
   String get errorLoadingTitle => 'Veri Yüklenemedi';
@@ -980,7 +1330,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Arama terimlerinizi değiştirmeyi veya filtreyi temizlemeyi deneyin.';
 
   @override
-  String get modelCreatedSuccess => 'Model başarıyla oluşturuldu!';
+  String get modelCreatedSuccess => 'Zekâ başarıyla oluşturuldu!';
 
   @override
   String modelRemovedSuccess(Object modelName) {
@@ -989,11 +1339,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get errorCreatingModel =>
-      'Model oluşturulurken beklenmeyen bir hata oluştu.';
+      'Zekâ oluşturulurken beklenmeyen bir hata oluştu.';
 
   @override
   String get errorDeletingModel =>
-      'Model silinirken beklenmeyen bir hata oluştu.';
+      'Zekâ silinirken beklenmeyen bir hata oluştu.';
 
   @override
   String get ultraFeatureOnly =>
@@ -1001,7 +1351,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get experimentalOfflineWarning =>
-      'Lokal mod hâlâ deneyseldir ve indirdiğiniz model optimum verimlilikle çalışmayabilir.';
+      'Çevrim dışı mod hâlâ deneyseldir ve indirdiğiniz zekâ optimum verimlilikle çalışmayabilir.';
 
   @override
   String get noConversationsToDelete => 'You have no conversations to delete.';
@@ -1018,7 +1368,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get maintenanceMessage =>
-      'Önemli güncellemeler yaparken Cortex geçici olarak lokal. Uygulamaya erişim kısa süre içinde yeniden sağlanacaktır.\n\nDeneyiminizi iyileştirirken gösterdiğiniz sabır için teşekkür ederiz.';
+      'Önemli güncellemeler yaparken Cortex geçici olarak çevrim dışı. Uygulamaya erişim kısa süre içinde yeniden sağlanacaktır.\n\nDeneyiminizi iyileştirirken gösterdiğiniz sabır için teşekkür ederiz.';
 
   @override
   String get errorPromptFlagged =>
@@ -1030,11 +1380,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get errorRateLimit =>
-      'Son zamanlarda çok fazla model oluşturdunuz, lütfen tekrar denemeden önce bir süre bekleyin.';
+      'Son zamanlarda çok fazla zekâ oluşturdunuz, lütfen tekrar denemeden önce bir süre bekleyin.';
 
   @override
   String get errorContentFlagged =>
-      'İçeriği uygunsuz olarak işaretlendiği için model kaydedilemedi.';
+      'İçeriği uygunsuz olarak işaretlendiği için zekâ kaydedilemedi.';
 
   @override
   String get deleteAllConversationsDisabledInfo =>
@@ -1056,7 +1406,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get storagePermissionRequired =>
-      'İndirilen modelleri kaydetmek için depolama izni gereklidir. Devam etmek için lütfen izin verin.';
+      'İndirilen zekâları kaydetmek için depolama izni gereklidir. Devam etmek için lütfen izin verin.';
 
   @override
   String get inviteShareSubject => 'Cortex\'e Katıl!';
@@ -1101,31 +1451,31 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get featureDocumentDescription =>
-      'Bu model, PDF ve metin dosyaları gibi yüklenen belgelerle ilgili soruları analiz edebilir ve yanıtlayabilir.';
+      'Bu zekâ, PDF ve metin dosyaları gibi yüklenen belgelerle ilgili soruları analiz edebilir ve yanıtlayabilir.';
 
   @override
   String get featureImageGenerationTitle => 'Fotoğraf Oluşturma';
 
   @override
   String get featureImageGenerationDescription =>
-      'Bu model metinlerden yeni görseller oluşturabilir.';
+      'Bu zekâ metinlerden yeni görseller oluşturabilir.';
 
   @override
   String get featureAudioGenerationTitle => 'Ses Oluşturma';
 
   @override
   String get featureAudioGenerationDescription =>
-      'Bu model yeni ses parçaları veya konuşmalar oluşturabilir.';
+      'Bu zekâ yeni ses parçaları veya konuşmalar oluşturabilir.';
 
   @override
   String get featureVideoGenerationTitle => 'Video Oluşturma';
 
   @override
   String get featureVideoGenerationDescription =>
-      'Bu model metin veya görsellerden yeni videolar oluşturabilir.';
+      'Bu zekâ metin veya görsellerden yeni videolar oluşturabilir.';
 
   @override
-  String get premiumModelNoticeTitle => 'Premium Model';
+  String get premiumModelNoticeTitle => 'Premium Zekâ';
 
   @override
   String get premiumModelNoticeDescription =>
@@ -1136,7 +1486,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get premiumTrialExhaustedMessage =>
-      'Premium modeller için tüm ücretsiz günlük mesajlarınızı kullandınız. Şimdi yükseltin ve **kaldığınız yerden devam edin!**';
+      'Premium zekâlar için tüm ücretsiz günlük mesajlarınızı kullandınız. Şimdi yükseltin ve **kaldığınız yerden devam edin!**';
 
   @override
   String get useOffline => 'İnternetsiz Kullan';
@@ -1154,26 +1504,26 @@ class AppLocalizationsTr extends AppLocalizations {
   String get shortcuts => 'Kısayollar';
 
   @override
-  String get allModels => 'Tüm Modeller';
+  String get allModels => 'Tüm Zekâlar';
 
   @override
-  String get onlineModels => 'Online Modeller';
+  String get onlineModels => 'Çevrim İçi Zekâlar';
 
   @override
-  String get offlineModels => 'Lokal Modeller';
+  String get offlineModels => 'Çevrim Dışı Zekâlar';
 
   @override
   String get characterModels => 'Karakterler';
 
   @override
-  String get customModels => 'Özel Modeller';
+  String get customModels => 'Özel Zekâlar';
 
   @override
   String get dynamicChatTitle => 'Dinamik Sohbet';
 
   @override
   String get errorNoModelsAvailable =>
-      'Şu anda hiçbir model mevcut değil. Lütfen internet bağlantınızı kontrol edip tekrar deneyin.';
+      'Şu anda hiçbir zekâ mevcut değil. Lütfen internet bağlantınızı kontrol edip tekrar deneyin.';
 
   @override
   String get notificationComebackTitle => 'Özledik!';
@@ -1256,7 +1606,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String notificationNewModelAddedBody(Object modelName) {
-    return '$modelName modeli şimdi Cortex\'te, sınırlarını zorlamak için hemen sohbete başla.';
+    return '$modelName şimdi Cortex\'te, sınırlarını zorlamak için hemen sohbete başla.';
   }
 
   @override
@@ -1310,11 +1660,11 @@ class AppLocalizationsTr extends AppLocalizations {
       'Cortex uyurken de yanında, korkma dokunmaz.';
 
   @override
-  String get notificationOfflineReadyTitle => 'Lokal Mod Hazır';
+  String get notificationOfflineReadyTitle => 'Çevrim dışı Mod Hazır';
 
   @override
   String get notificationOfflineReadyBody =>
-      'İndirdiğin modeller sayesinde artık dağa çıksan bile sohbetlerin aksamaz.';
+      'İndirdiğin zekâlar sayesinde artık dağa çıksan bile sohbetlerin aksamaz.';
 
   @override
   String get notificationRateAppTitle => 'Aramız İyi Mi?';
@@ -1349,7 +1699,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get notificationCustomModelBody =>
-      'Model oluşturma bölümünü keşfettin mi, kendi karakterini yapıp onunla sohbet etmenin tam zamanı!';
+      'Zekâ oluşturma bölümünü keşfettin mi, kendi karakterini yapıp onunla sohbet etmenin tam zamanı!';
 
   @override
   String get notificationDynamicChatTitle =>
@@ -1357,14 +1707,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get notificationDynamicChatBody =>
-      'Dinamik sohbet özelliğiyle her mesajın için en iyi model rastgele seçilir, hemen dene.';
+      'Dinamik sohbet özelliğiyle her mesajın için en iyi zekâ rastgele seçilir, hemen dene.';
 
   @override
   String get notificationPirateTitle => 'Hey Kaptan!';
 
   @override
   String get notificationPirateBody =>
-      'Denizler sakin, rüzgar arkanda. Cortex\'in okyanusunda keşfedilecek yeni adalar (modeller 😉) var. Tayfanı topla ve yelken aç!';
+      'Denizler sakin, rüzgar arkanda. Cortex\'in okyanusunda keşfedilecek yeni adalar (zekâlar 😉) var. Tayfanı topla ve yelken aç!';
 
   @override
   String get notificationFortuneCookieTitle => 'Günün Şans Kurabiyesi';
@@ -1431,11 +1781,11 @@ class AppLocalizationsTr extends AppLocalizations {
       'Cortex yayınlanana kadar Google Play\'den 20\'den fazla ret yedi ve 2 kez askıya alındı. Ama biz inandık ve başardık, hayallerinden asla vazgeçme!';
 
   @override
-  String get notificationGGUFSupportTitle => 'Kendi Modelini Getir!';
+  String get notificationGGUFSupportTitle => 'Kendi Zekâyı Getir!';
 
   @override
   String get notificationGGUFSupportBody =>
-      'Unutma, GGUF formatındaki kendi yapay zekâ modellerini Cortex\'e ekleyip internetsiz kullanabilirsin. Güç senin elinde.';
+      'Unutma, GGUF formatındaki kendi zekâlarını Cortex\'e ekleyip internetsiz kullanabilirsin. Güç senin elinde.';
 
   @override
   String get notificationThemeCustomizationTitle => 'Ruh Haline Göre Bir Tema';
@@ -1449,7 +1799,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get notificationShowerThoughtBody =>
-      'Eğer karpuz bir meyveyse, karpuz suyu teknik olarak bir smoothie sayılır mı? Bu derin konuyu (baya derin cidden) bir modelle tartışmak isteyebilirsin.';
+      'Eğer karpuz bir meyveyse, karpuz suyu teknik olarak bir smoothie sayılır mı? Bu derin konuyu (baya derin cidden) bir zekâyla tartışmak isteyebilirsin.';
 
   @override
   String get notificationLowBatteryTitle => 'Pilin Bitiyor... Ama Benim Değil!';
@@ -1505,7 +1855,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get onboardingDesc3 =>
-      'Bu eşiği aşmak için güçlü, estetik, özelleştirilebilir, kullanımı kolay, tamamen şeffaf, hem çevrimiçi hem de lokal çalışan ve verilerinizi yalnızca cihazınızda tutan bir platform yaptık. Gücü, ait olduğu yere, yani size geri verdik.';
+      'Bu eşiği aşmak için güçlü, estetik, özelleştirilebilir, kullanımı kolay, tamamen şeffaf, hem çevrim içi hem de çevrim dışı çalışan ve verilerinizi yalnızca cihazınızda tutan bir platform yaptık. Gücü, ait olduğu yere, yani size geri verdik.';
 
   @override
   String get onboardingTitle4 => 'Bu İş Hiç Kolay Değildi.';
@@ -1573,17 +1923,6 @@ class AppLocalizationsTr extends AppLocalizations {
   String get restorePurchases => 'Satın Alımları Geri Yükle';
 
   @override
-  String get restoringPurchases => 'Satın alımlar kontrol ediliyor…';
-
-  @override
-  String get restorePurchasesSignInRequired =>
-      'Satın alımları geri yüklemek için önce Cortex hesabınıza giriş yapın.';
-
-  @override
-  String get restorePurchasesNoResults =>
-      'Bu mağaza hesabında geri yüklenecek bir satın alım bulunamadı.';
-
-  @override
   String annualTotalDescription(Object price) {
     return '$price/yıl, yıllık faturalandırılır';
   }
@@ -1598,7 +1937,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String downloadSizeDisclosure(Object size) {
-    return 'Bu model yaklaşık olarak $size büyüklüğünde yer kaplayacaktır.';
+    return 'Bu zekâ yaklaşık olarak $size büyüklüğünde yer kaplayacaktır.';
   }
 
   @override
@@ -1672,7 +2011,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get featureQuizzesDescription => 'Bilginizi test edin.';
 
   @override
-  String get featureExploreDescription => 'Mevcut tüm modelleri keşfedin.';
+  String get featureExploreDescription => 'Mevcut tüm zekâları keşfedin.';
 
   @override
   String get myPlan => 'Planım';
@@ -1732,7 +2071,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get claimOffer => 'Teklifi Kullan';
 
   @override
-  String get continueInOfflineMode => 'Lokal Modda Devam Et';
+  String get continueInOfflineMode => 'Çevrim dışı Modda Devam Et';
 
   @override
   String get voiceModeInformation =>
@@ -1973,37 +2312,37 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get featureAudioRecognitionDescription =>
-      'Bu model ses girdilerini anlayabilir ve işleyebilir.';
+      'Bu zekâ ses girdilerini anlayabilir ve işleyebilir.';
 
   @override
   String get featureVideoRecognitionTitle => 'Video Tanıma';
 
   @override
   String get featureVideoRecognitionDescription =>
-      'Bu model video girdilerini anlayabilir ve işleyebilir.';
+      'Bu zekâ video girdilerini anlayabilir ve işleyebilir.';
 
   @override
   String get featureImageRecognitionTitle => 'Görsel Tanıma';
 
   @override
   String get featureImageRecognitionDescription =>
-      'Bu model görsel girdileri anlayabilir ve işleyebilir.';
+      'Bu zekâ görsel girdileri anlayabilir ve işleyebilir.';
 
   @override
   String get featureToolUseTitle => 'Araç Kullanımı';
 
   @override
   String get featureToolUseDescription =>
-      'Bu model harici araçlara ve API\'lere erişebilir.';
+      'Bu zekâ harici araçlara ve API\'lere erişebilir.';
 
   @override
-  String get videoModels => 'Video Modelleri';
+  String get videoModels => 'Video Zekâları';
 
   @override
-  String get imageModels => 'Görsel Modelleri';
+  String get imageModels => 'Görsel Zekâları';
 
   @override
-  String get audioModels => 'Ses Modelleri';
+  String get audioModels => 'Ses Zekâları';
 
   @override
   String get mediaTypeImage => 'görsel';
@@ -2021,7 +2360,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String defaultModelDescription(String modelName) {
-    return '$modelName, Cortex ekosisteminde yer alan yüksek performanslı bir yapay zekâdır. Çok çeşitli karmaşık görevlerin üstesinden gelmek üzere tasarlanmış olup, güvenilir ve verimli işlem yetenekleri sunar. Hızlı yanıt süreleri ve gelişmiş analitik kapasitesi sayesinde üretkenliğinizi artırır. Cortex\'in sunduğu güvenli altyapı üzerinde tam entegre çalışan bu model, yaratıcı fikir üretiminden karmaşık teknik analizlere kadar geniş bir yelpazede asistanınız olabilir.';
+    return '$modelName, Cortex ekosisteminde yer alan yüksek performanslı bir yapay zekâdır. Çok çeşitli karmaşık görevlerin üstesinden gelmek üzere tasarlanmış olup, güvenilir ve verimli işlem yetenekleri sunar. Hızlı yanıt süreleri ve gelişmiş analitik kapasitesi sayesinde üretkenliğinizi artırır. Cortex\'in sunduğu güvenli altyapı üzerinde tam entegre çalışan bu zekâ, yaratıcı fikir üretiminden karmaşık teknik analizlere kadar geniş bir yelpazede asistanınız olabilir.';
   }
 
   @override
@@ -2051,11 +2390,11 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get falOfflineMessage =>
-      'Sunucu tarafımızda yaptığımız bazı iyileştirmeler nedeniyle, bu zekâ hizmeti şu anda çevrimdışı durumdadır. İşlem tamamlanana kadar anlayışınız için teşekkür ederiz!';
+      'Sunucu tarafımızda yaptığımız bazı iyileştirmeler nedeniyle, bu zekâ hizmeti şu anda çevrim dışı durumdadır. İşlem tamamlanana kadar anlayışınız için teşekkür ederiz!';
 
   @override
   String get errorInsufficientStorage =>
-      'Bu modeli indirmek için cihazınızda yeterli depolama alanı yok.';
+      'Bu zekâyı indirmek için cihazınızda yeterli depolama alanı yok.';
 
   @override
   String get backgroundChatNotificationTitle => 'Sohbete Devam!';
@@ -2140,7 +2479,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get premiumChatGateDescription =>
-      'Bu güçlü yapay zeka modeline ve daha fazlasına erişmek için Cortex Premium’a geçin.';
+      'Bu güçlü zekâya ve daha fazlasına erişmek için Cortex Premium’a geçin.';
 
   @override
   String get premiumChatGateCta => 'Premium’a katıl';
@@ -2264,14 +2603,14 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get offlineSetupWelcomeBody =>
-      'Bir modeli bir kez indir, sonra internet olmadan cihazında sohbet et. Mesajların cihazında kalır. Web araması ve bulutta medya üretimi için internet gerekir.';
+      'Bir zekâyı bir kez indir, sonra internet olmadan cihazında sohbet et. Mesajların cihazında kalır. Web araması ve bulutta medya üretimi için internet gerekir.';
 
   @override
-  String get offlineSetupChoiceTitle => 'Sana özel lokal Cortex';
+  String get offlineSetupChoiceTitle => 'Sana özel çevrim dışı Cortex';
 
   @override
   String get offlineSetupChoiceBody =>
-      'Cortex’te geniş bir internetsiz model kataloğu var. Devam ederek cihazına uygun ücretsiz bir model önerisi alabilirsin. Plus ile katalogdan belirli bir zekâyı kendin seçebilirsin.';
+      'Cortex’te geniş bir internetsiz zekâ kataloğu var. Devam ederek cihazına uygun ücretsiz bir zekâ önerisi alabilirsin. Plus ile katalogdan belirli bir zekâyı kendin seçebilirsin.';
 
   @override
   String get offlineSetupChooseSpecific => 'Spesifik zekâ seç';
@@ -2284,25 +2623,25 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get offlineSetupCheckingBody =>
-      'Kullanılabilir bellek ve depolama alanını katalogdaki gereksinimlerle karşılaştırıyoruz. Onay vermeden hiçbir model indirilmez.';
+      'Kullanılabilir bellek ve depolama alanını katalogdaki gereksinimlerle karşılaştırıyoruz. Onay vermeden hiçbir zekâ indirilmez.';
 
   @override
   String get offlineSetupReadyTitle => 'İnternetsiz sohbete hazır';
 
   @override
   String get offlineSetupReadyBody =>
-      'Bu öneri, cihazının rahat çalışması için güvenlik payı bırakır. Modeli indir; hazır olduğunda İnternetsiz Kullan’a bas. İndirme sürerken bu paneli kapatabilirsin.';
+      'Bu öneri, cihazının rahat çalışması için güvenlik payı bırakır. Zekâyı indir; hazır olduğunda İnternetsiz Kullan’a bas. İndirme sürerken bu paneli kapatabilirsin.';
 
   @override
   String get offlineSetupNoMatch =>
-      'Cihaz ve katalog bilgileriyle güvenli bir model öneremedik. Seçenekleri elle incelemek için İnternetsiz Modeller’i aç.';
+      'Cihaz ve katalog bilgileriyle güvenli bir zekâ öneremedik. Seçenekleri elle incelemek için İnternetsiz Zekâlar’i aç.';
 
   @override
   String get featureCreateMusicTitle => 'Müzik oluştur';
 
   @override
   String get featureCreateMusicDescription =>
-      'İstediğin tarzı, duyguyu, süreyi ve sözleri anlat. Uyumlu bir müzik modeliyle üret, dinle ve paylaş. Medya kredilerini kullanır.';
+      'İstediğin tarzı, duyguyu, süreyi ve sözleri anlat. Uyumlu bir müzik zekânızla üret, dinle ve paylaş. Medya kredilerini kullanır.';
 
   @override
   String get musicGenerationUnavailable =>
@@ -2349,6 +2688,290 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get examReminderNotification => 'Takip etme zamanı';
+
+  @override
+  String get pluginsTitle => 'Eklentiler';
+
+  @override
+  String get pluginsInstalled => 'Kurulu';
+
+  @override
+  String get pluginsPopular => 'Popüler';
+
+  @override
+  String get pluginsAll => 'Tümü';
+
+  @override
+  String get pluginsSearch => 'Eklenti ara';
+
+  @override
+  String get pluginsMore => 'Daha fazla göster';
+
+  @override
+  String get pluginsEmpty => 'Eklenti bulunamadı';
+
+  @override
+  String get pluginsError => 'Eklentiler yenilenemedi. Bağlantını kontrol et.';
+
+  @override
+  String get pluginsConnect => 'Bağlan';
+
+  @override
+  String get pluginsWait => 'Tarayıcıda bağlantıyı tamamlayıp Cortex’e dön.';
+
+  @override
+  String get pluginsFailed => 'Bağlantı doğrulanamadı. Tekrar dene.';
+
+  @override
+  String get pluginsTimeout => 'Bağlantı süresi doldu.';
+
+  @override
+  String get pluginsConnected => 'Bağlandı';
+
+  @override
+  String get pluginsPermission => 'Sohbet erişimi';
+
+  @override
+  String get pluginsAsk => 'Her seferinde sor';
+
+  @override
+  String get pluginsAllow => 'Sormadan izin ver';
+
+  @override
+  String get pluginsRead => 'Yalnızca oku';
+
+  @override
+  String get pluginsOff => 'Kapalı';
+
+  @override
+  String get pluginsDisconnect => 'Bağlantıyı kaldır';
+
+  @override
+  String get pluginsDisconnectHint => 'Cortex bu hesaba erişimini kaybedecek.';
+
+  @override
+  String get pluginsActions => 'Kullanılabilir işlemler';
+
+  @override
+  String get pluginsReview => 'İşlemi incele';
+
+  @override
+  String get pluginsRun => 'Bir kez çalıştır';
+
+  @override
+  String get pluginsNotice =>
+      'Bu işlem bağlı hesabını kullanır. Sonuç sohbet modeliyle paylaşılır.';
+
+  @override
+  String get pluginsUse => 'Sohbette kullan';
+
+  @override
+  String get pluginsAccess =>
+      'Composio üzerinden bağlan. Eklentiyi kullandığında işlem ayrıntıları ve sonuçlar sohbet modeliyle paylaşılır.';
+
+  @override
+  String get markupTool => 'Çiz';
+
+  @override
+  String get resizeTool => 'Boyutlandır';
+
+  @override
+  String get removeTool => 'Kaldır';
+
+  @override
+  String get autoMemory => 'Hafızayı otomatik güncelle';
+
+  @override
+  String get pastMemory => 'Geçmiş sohbetlerden kaydedilen bilgileri kullan';
+
+  @override
+  String get importMemory => 'Hafızayı içe aktar';
+
+  @override
+  String get exportMemory => 'Hafızayı dışa aktar';
+
+  @override
+  String get pasteMemory => 'Saklamak istemediğin satırları sil.';
+
+  @override
+  String get jobLabel => 'Meslek';
+
+  @override
+  String get interestLabel => 'İlgi alanları';
+
+  @override
+  String get goalLabel => 'Hedefler';
+
+  @override
+  String get noticePrefs => 'Bildirimler';
+
+  @override
+  String get quietTime => 'Sessiz saatler';
+
+  @override
+  String get loginMethods => 'Oturum açma yöntemleri';
+
+  @override
+  String get createdOn => 'Hesap oluşturulma tarihi';
+
+  @override
+  String get switchUser => 'Hesap değiştir';
+
+  @override
+  String get verifyAgain => 'Devam etmek için tekrar giriş yap.';
+
+  @override
+  String get mailNotice => 'E-posta bildirimleri';
+
+  @override
+  String get memoryManual => 'Elle eklendi';
+
+  @override
+  String get memoryImportSource => 'İçe aktarıldı';
+
+  @override
+  String get memoryChatSource => 'Sohbetten';
+
+  @override
+  String get pickFile => 'Dosya seç';
+
+  @override
+  String get customColor => 'Özel renk';
+
+  @override
+  String get photoSource => 'Profil fotoğrafı';
+
+  @override
+  String get memoryAccepted => 'Eklenen / atlanan';
+
+  @override
+  String get quietHint => 'Sessiz saatlerde hatırlatmalar gösterilmez.';
+
+  @override
+  String get surfaceLoading => 'Yükleniyor';
+
+  @override
+  String get pluginFilterAIAgents => 'Yapay Zekâ Ajanları';
+
+  @override
+  String get pluginFilterDeveloperTools => 'Geliştirici Araçları';
+
+  @override
+  String get pluginFilterProductivity => 'Üretkenlik';
+
+  @override
+  String get pluginFilterCommunication => 'İletişim';
+
+  @override
+  String get pluginFilterSocialMedia => 'Sosyal Medya';
+
+  @override
+  String get pluginFilterMarketing => 'Pazarlama';
+
+  @override
+  String get pluginFilterSales => 'Satış';
+
+  @override
+  String get pluginFilterAnalytics => 'Analiz';
+
+  @override
+  String get pluginFilterCollaboration => 'İş Birliği';
+
+  @override
+  String get pluginFilterProjectManagement => 'Proje Yönetimi';
+
+  @override
+  String get pluginFilterFinance => 'Finans';
+
+  @override
+  String get pluginFilterCustomerSupport => 'Müşteri Desteği';
+
+  @override
+  String get pluginFilterAutomation => 'Otomasyon';
+
+  @override
+  String get pluginFilterScheduling => 'Planlama';
+
+  @override
+  String get lookTitle => 'Kişiselleştir';
+
+  @override
+  String get lookReset => 'Sıfırla';
+
+  @override
+  String get lookEyes => 'Gözler';
+
+  @override
+  String get lookFrames => 'Gözlük';
+
+  @override
+  String get lookExtras => 'Aksesuar';
+
+  @override
+  String get lookColor => 'Renk';
+
+  @override
+  String get memoryCopied => 'Kopyalandı';
+
+  @override
+  String get memoryPaste => 'Yapıştır';
+
+  @override
+  String get memorySendStep => '1. Bu istemi diğer yapay zekâya gönder';
+
+  @override
+  String get memoryReplyStep => '2. Yanıtı yapıştır ve gözden geçir';
+
+  @override
+  String memoryCharacters(int used, int budget) {
+    return '$used / $budget karakter';
+  }
+
+  @override
+  String memoryExcluded(int count) {
+    return 'Tekrarlanan, çok uzun veya güvenlik filtresine takılan satırlar · $count';
+  }
+
+  @override
+  String get memoryPasteLimit => 'En fazla 12.000 karakter yapıştırabilirsin.';
+
+  @override
+  String get memoryBatchLimit =>
+      'Tek seferde en fazla 200 bilgi ekleyebilirsin.';
+
+  @override
+  String get restoreOldMemory => 'Eski hafızayı geri yükle';
+
+  @override
+  String restoreOldWarning(String name) {
+    return 'Bu cihazdaki eski hafızanın ve talimatların sahibi bilinmiyor. Yalnızca sana aitse $name hesabına ekle. Daha sonra başka bir hesaba aktarılamaz.';
+  }
+
+  @override
+  String memoryPrompt(int budget) {
+    return 'Bana dair hatırladığın hedefleri, projeleri ve yanıt tercihlerini önem sırasına göre özetle. Yalnızca sana söylediklerimi kullan. Tahminleri, hassas bilgileri ve sırları çıkar. Birinci tekil şahısla, başlıksız, her satırda tek bilgi olacak şekilde en fazla $budget karakter yaz.';
+  }
+
+  @override
+  String get emailVerified => 'E-posta doğrulandı';
+
+  @override
+  String get security => 'Güvenlik';
+
+  @override
+  String get securityDescription =>
+      'Hesap doğrulamanızı ve oturum açma seçeneklerinizi gözden geçirin.';
+
+  @override
+  String get restoringPurchases => 'Satın alımlar kontrol ediliyor…';
+
+  @override
+  String get restorePurchasesSignInRequired =>
+      'Satın alımları geri yüklemek için önce Cortex hesabınıza giriş yapın.';
+
+  @override
+  String get restorePurchasesNoResults =>
+      'Bu mağaza hesabında geri yüklenecek bir satın alım bulunamadı.';
 
   @override
   String get dataSyncTitle => 'Veriler ve Senkronizasyon';

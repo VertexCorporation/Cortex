@@ -1,16 +1,11 @@
-import 'package:cortex/design.dart';
-// search.dart
-
+import 'package:cortex/search_bar.dart';
 import 'dart:async';
-import 'package:cortex/app.dart';
 import 'package:cortex/library/backend/utils.dart';
 import 'package:cortex/library/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:cortex/l10n/app_localizations.dart';
 import '../../../../error.dart';
-import '../../../../theme.dart';
 import 'cards.dart';
-import 'results.dart';
 import '../../../backend/data/entity.dart';
 import '../../../backend/download/download.dart';
 
@@ -29,7 +24,7 @@ class ModelsSearchController {
     required this.resumeDownload,
     required this.focusNode,
   }) {
-    _controller.addListener(() => _onChanged(_controller.text));
+    _controller.addListener(_onChanged);
   }
 
   final BuildContext context;
@@ -51,218 +46,73 @@ class ModelsSearchController {
 
   final TextEditingController _controller = TextEditingController();
   Timer? _debounce;
-  List<ModelEntity> _prev = [];
-  final List<ModelEntity> _exiting = [];
-
-  TextEditingController get textController => _controller;
+  final query = ValueNotifier<String>('');
+  String _pending = '';
 
   void updateModels(List<ModelEntity> newModels) {
+    // The catalog selector already rebuilds the body when a download changes.
     allModels = newModels;
-    final currentQuery = textController.text.trim();
-    if (currentQuery.isNotEmpty) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if ((context as Element).mounted) {
-          filterSearchResults(currentQuery);
-        }
+  }
+
+  void _onChanged() {
+    final next = _controller.text.trim().toLowerCase();
+    if (next == _pending) return; // Ignore caret and composing range changes.
+    _pending = next;
+    _debounce?.cancel();
+    if (next.isEmpty) {
+      query.value = '';
+    } else {
+      _debounce = Timer(const Duration(milliseconds: 100), () {
+        query.value = next;
       });
     }
   }
 
-  Widget buildSearchBar(double w) {
-    final loc = AppLocalizations.of(context)!;
-    final bool isTablet = w >= 600;
+  Widget buildSearchBar() => Padding(
+    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
+    child: CortexSearchBar(
+      controller: _controller,
+      focusNode: focusNode,
+      hintText: AppLocalizations.of(context)!.searchHint,
+    ),
+  );
 
-    final EdgeInsets outerPadding = isTablet
-        ? const EdgeInsets.only(top: 40, bottom: 8, left: 2, right: 2)
-        : EdgeInsets.symmetric(horizontal: w * .05, vertical: w * .025);
-
-    final double borderRadius = isTablet ? 24.0 : w * .05;
-    final double maxBarWidth = isTablet ? 700 : double.infinity;
-    final double? fontSize = isTablet ? 22.0 : null;
-    final EdgeInsets? contentPadding = isTablet
-        ? const EdgeInsets.symmetric(horizontal: 30, vertical: 26)
-        : null;
-
-    return Center(
-      child: Container(
-        constraints: BoxConstraints(maxWidth: maxBarWidth),
-        padding: outerPadding,
-        child: TextField(
-          controller: _controller,
-          focusNode: focusNode,
-          style: TextStyle(
-            color: AppColors.primaryColor.inverted,
-            fontSize: fontSize,
-          ),
-          decoration: InputDecoration(
-            hintText: loc.searchHint,
-            hintStyle: TextStyle(
-              color: AppColors.primaryColor.inverted.withValues(alpha: 0.5),
-              fontSize: fontSize,
-            ),
-            prefixIcon: Icon(Icons.search,
-                size: CortexDesign.icon,
-                color: AppColors.primaryColor.inverted),
-            filled: true,
-            fillColor: AppColors.quaternaryColor,
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(borderRadius),
-              borderSide: BorderSide.none,
-            ),
-            contentPadding: contentPadding,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget buildSearchBody(double w) {
-    final String currentQuery = _controller.text.trim().toLowerCase();
-    final bool isTablet = w >= 600;
-
-    // 1. Initial State
-    if (currentQuery.isEmpty) {
-      _prev.clear();
-      _exiting.clear();
-      return Align(
-        alignment: Alignment.topCenter,
-        child: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 300),
-          child: const SizedBox.shrink(key: ValueKey('empty-search')),
-        ),
+  Widget buildResultsSliver(double width) {
+    final seen = <String>{};
+    final needle = query.value;
+    final results = allModels.where((model) {
+      final series = model.series?.toLowerCase() ?? '';
+      final title = model.displayTitle.toLowerCase();
+      return (series.startsWith(needle) ||
+              title.startsWith(needle) ||
+              title.contains(' $needle')) &&
+          seen.add(model.id);
+    }).toList(growable: false);
+    if (results.isEmpty) {
+      return SliverToBoxAdapter(
+        child: _noResults(width, key: const ValueKey('no-results')),
       );
     }
-
-    final List<ModelEntity> currentResults = _filter(allModels, currentQuery);
-
-    // 2. Animation Logic
-    if (currentResults.isEmpty) {
-      _exiting.clear();
-    } else {
-      _exiting.removeWhere((exitingModel) => currentResults
-          .any((resultModel) => resultModel.id == exitingModel.id));
-
-      final List<ModelEntity> newlyLeavingModels = _prev
-          .where((prevModel) => !currentResults
-              .any((currentModel) => currentModel.id == prevModel.id))
-          .toList();
-
-      if (newlyLeavingModels.isNotEmpty) {
-        _exiting.addAll(newlyLeavingModels);
-        Future.delayed(const Duration(milliseconds: 150)).then((_) {
-          _exiting.removeWhere(newlyLeavingModels.contains);
-          if ((context as Element).mounted) {
-            (context as Element).markNeedsBuild();
-          }
-        });
-      }
-    }
-
-    _prev = List.from(currentResults);
-
-    final Set<String> idsInMerged = {};
-    final List<ModelEntity> mergedDisplayList = [
-      ...currentResults,
-      ..._exiting.where((m) => !currentResults.any((r) => r.id == m.id))
-    ].where((model) => idsInMerged.add(model.id)).toList();
-
-    final double maxListWidth = isTablet ? 700 : double.infinity;
-
-    // Check if we effectively have results to show (or are animating them out)
-    final bool showResults = mergedDisplayList.isNotEmpty;
-
-    return Align(
-      alignment: Alignment.topCenter,
-      child: Container(
-        constraints: BoxConstraints(
-          maxWidth: maxListWidth,
-          // IMPORTANT: We ensure the container fills the height so the Stack doesn't collapse.
-          // This allows 'Positioned' to work correctly relative to the search body area.
-          minHeight: MediaQuery.sizeOf(context).height * 0.5,
-        ),
-        child: Stack(
-          // Stack allows us to overlay the "No Results" exactly where we want.
-          children: [
-            // LAYER 1: The List
-            // Using AnimatedOpacity to fade it out without removing it from layout immediately,
-            // preventing sudden layout shifts.
-            AnimatedOpacity(
-              duration: const Duration(milliseconds: 250),
-              opacity: showResults ? 1.0 : 0.0,
-              curve: Curves.easeInOut,
-              child: ListView.builder(
-                key: const ValueKey('search-results-list'),
-                shrinkWrap: true,
-                physics: const ScrollPhysics(),
-                padding: isTablet
-                    ? const EdgeInsets.only(bottom: 20)
-                    : EdgeInsets.symmetric(horizontal: w * .04),
-                itemCount: mergedDisplayList.length,
-                itemBuilder: (ctx, i) {
-                  final model = mergedDisplayList[i];
-                  final bool isLeaving = _exiting
-                          .any((exitingModel) => exitingModel.id == model.id) &&
-                      !currentResults
-                          .any((currentModel) => currentModel.id == model.id);
-                  return _buildResultTile(
-                    model,
-                    index: i,
-                    isLeaving: isLeaving,
-                  );
-                },
+    return SliverPadding(
+      padding: const EdgeInsets.only(bottom: 20),
+      sliver: SliverList.builder(
+        key: const ValueKey('search-results-list'),
+        itemCount: results.length,
+        itemBuilder: (context, index) {
+          final model = results[index];
+          return Center(
+            key: ValueKey(model.id),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 700),
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: width < 600 ? width * .04 : 0),
+                child: _buildResultTile(model),
               ),
             ),
-
-            // LAYER 2: The "No Results" Screen
-            // POSITIONED ABSOLUTELY.
-            // By using Positioned(top: 0), we force this widget to stick to the top pixel
-            // of the Stack, regardless of how tall or short the ListView behind it is.
-            // It physically cannot jump to the center.
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: IgnorePointer(
-                ignoring:
-                    showResults, // Allow clicks to pass through to list when results exist
-                child: AnimatedOpacity(
-                  duration: const Duration(milliseconds: 250),
-                  opacity: showResults ? 0.0 : 1.0, // Fade in when no results
-                  curve: Curves.easeInOut,
-                  child: _noResults(w, key: const ValueKey('no-results')),
-                ),
-              ),
-            ),
-          ],
-        ),
+          );
+        },
       ),
     );
-  }
-
-  void _onChanged(String text) {
-    _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 150), () {
-      filterSearchResults(text);
-    });
-  }
-
-  void filterSearchResults(String query) {
-    if ((context as Element).mounted) {
-      (context as Element).markNeedsBuild();
-    }
-  }
-
-  List<ModelEntity> _filter(List<ModelEntity> data, String q) {
-    if (q.isEmpty) return [];
-    final String lowerCaseQuery = q.trim().toLowerCase();
-    if (lowerCaseQuery.isEmpty) return [];
-
-    return data.where((model) {
-      final family = (model.series ?? '').toLowerCase();
-      if (family.startsWith(lowerCaseQuery)) return true;
-      final List<String> words = model.displayTitle.toLowerCase().split(' ');
-      return words.any((word) => word.startsWith(lowerCaseQuery));
-    }).toList();
   }
 
   Widget _noResults(double w, {required Key key}) {
@@ -286,14 +136,26 @@ class ModelsSearchController {
     );
   }
 
-  Widget _buildResultTile(ModelEntity model,
-      {required int index, required bool isLeaving}) {
-    final dm = downloadManagers.putIfAbsent(model.id, () => DownloadManager());
-    final compatibilityStatus = getCompatibilityStatus(model.size);
-    final isEffectivelyDownloaded =
-        (downloadedFileStates[model.id] ?? false) || dm.isDownloaded;
+  Widget _buildResultTile(ModelEntity model) {
+    // The provider owns this read-only map. Online models need no manager.
+    var activeId = model.id;
+    var downloaded = downloadedFileStates[model.id] ?? false;
+    if (!model.isServerSide && model.variants != null) {
+      for (final id in model.variants!.keys) {
+        if (downloadedFileStates[id] == true) downloaded = true;
+        final variant = downloadManagers[id];
+        if (variant != null && (variant.isDownloading || variant.isPaused)) {
+          activeId = id;
+        }
+      }
+    }
+    final dm = model.isServerSide ? null : downloadManagers[activeId];
+    final isEffectivelyDownloaded = downloaded || (dm?.isDownloaded ?? false);
+    final compatibilityStatus = isEffectivelyDownloaded
+        ? CompatibilityStatus.compatible
+        : getCompatibilityStatus(model.size);
 
-    final tile = ModelTile(
+    return ModelTile(
       key: ValueKey(model.id),
       model: model,
       isLastInColumn: false,
@@ -318,21 +180,14 @@ class ModelsSearchController {
             : model.id;
         startDownload(id: id, url: url ?? '', title: model.displayTitle);
       },
-      onCancelDownload: () => cancelDownload(model.id),
-      onResumeDownload: () => resumeDownload(model.id),
-    );
-
-    return SearchResultItem(
-      key: ValueKey('res_${model.id}'),
-      index: index,
-      delay: Duration.zero,
-      isExiting: isLeaving,
-      child: tile,
+      onCancelDownload: () => cancelDownload(activeId),
+      onResumeDownload: () => resumeDownload(activeId),
     );
   }
 
   void dispose() {
-    _controller.dispose();
     _debounce?.cancel();
+    _controller.dispose();
+    query.dispose();
   }
 }

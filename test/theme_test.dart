@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  const lightSurface = Color(0xFFF9F9F9);
+  const darkSurface = Color(0xFF0A0A0A);
+
   group('Theme System Tests', () {
     test('AppColors returns valid theme definitions', () {
       final defs = AppColors.themeDefinitions;
@@ -21,13 +24,13 @@ void main() {
 
     test('Specific theme parameter verification', () {
       final dark = AppColors.themeDefinitions['dark']!;
-      expect(dark.primaryColor, Colors.black);
+      expect(dark.primaryColor, darkSurface);
       expect(dark.statusBarIconBrightness, Brightness.light);
     });
 
     test('Overlay styles map generation', () {
       final styles = AppColors.overlayStyles;
-      expect(styles['light']!['navigationBarColor'], Colors.white);
+      expect(styles['light']!['navigationBarColor'], lightSurface);
       expect(styles['dark']!['statusBarIconBrightness'], Brightness.light);
     });
 
@@ -41,10 +44,10 @@ void main() {
 
     test('Static getters use currentTheme', () {
       AppColors.currentTheme = 'dark';
-      expect(AppColors.background, const Color(0xFF090909)); // Dark background
+      expect(AppColors.background, darkSurface);
 
       AppColors.currentTheme = 'light';
-      expect(AppColors.background, const Color(0xFFFFFFFF)); // Light background
+      expect(AppColors.background, lightSurface);
     });
   });
 }

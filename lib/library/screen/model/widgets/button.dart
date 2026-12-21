@@ -1,8 +1,8 @@
+import 'package:cortex/settings/preferences.dart';
 // lib/screens/models/screen/model/widgets/button.dart
 
 import 'package:cortex/app.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../../../../internet.dart';
 import '../../../../../l10n/app_localizations.dart';
@@ -144,7 +144,7 @@ class BottomActionButtons extends StatelessWidget {
               onTap: provider.isDeleting
                   ? null
                   : () async {
-                      HapticFeedback.lightImpact();
+                      CortexHaptics.lightImpact();
                       final success = await provider.removeModel(context);
                       if (success &&
                           provider.isUserCreatedModel &&
@@ -182,7 +182,7 @@ class BottomActionButtons extends StatelessWidget {
               onTap: provider.isDeleting
                   ? null
                   : () {
-                      HapticFeedback.lightImpact();
+                      CortexHaptics.lightImpact();
                       _startChat(context, provider);
                     },
               borderRadius: BorderRadius.only(
@@ -275,7 +275,7 @@ class BottomActionButtons extends StatelessWidget {
       child: ElevatedButton(
         onPressed: isButtonEnabled && !provider.isButtonLocked
             ? () {
-                HapticFeedback.lightImpact();
+                CortexHaptics.lightImpact();
                 localProvider.requestPermissionAndStartDownload(
                   context: context,
                   id: targetId,
@@ -318,7 +318,7 @@ class BottomActionButtons extends StatelessWidget {
         onTap: provider.isDeleting
             ? null
             : () {
-                HapticFeedback.lightImpact();
+                CortexHaptics.lightImpact();
                 _startChat(context, provider);
               },
         borderRadius: BorderRadius.circular(screenWidth * 0.03),

@@ -1,3 +1,5 @@
+import 'package:cortex/brand/icon.dart';
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 import 'package:cortex/app.dart';
 import 'package:audioplayers/audioplayers.dart';
@@ -5,7 +7,6 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:cortex/sheet.dart';
 import 'package:cortex/theme.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:cortex/l10n/app_localizations.dart';
@@ -90,12 +91,11 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
   void _showDownloadMenu(BuildContext context) {
     if (widget.audioPath.startsWith('http')) return;
 
-    HapticFeedback.mediumImpact();
+    CortexHaptics.mediumImpact();
     final l10n = AppLocalizations.of(context)!;
 
-    showModalBottomSheet(
+    showCortexSheet(
       context: context,
-      backgroundColor: Colors.transparent,
       builder: (ctx) {
         return ScaledBottomSheet(
             child: Container(
@@ -112,7 +112,7 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
               Material(
                 color: Colors.transparent,
                 child: ListTile(
-                  leading: Icon(
+                  leading: VertexIcon(
                       size: CortexDesign.icon,
                       Icons.share_rounded,
                       color: AppColors.primaryColor.inverted),
@@ -211,7 +211,7 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
                       color: AppColors.secondaryColor.withValues(alpha: 0.5),
                       borderRadius: BorderRadius.circular(10),
                     ),
-                    child: Icon(
+                    child: VertexIcon(
                       Icons.more_horiz_rounded,
                       size: CortexDesign.icon,
                       color: AppColors.primaryColor.inverted
@@ -241,7 +241,7 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
                       shape: BoxShape.circle,
                     ),
                     child: Center(
-                      child: Icon(
+                      child: VertexIcon(
                         _isPlaying
                             ? Icons.pause_rounded
                             : Icons.play_arrow_rounded,

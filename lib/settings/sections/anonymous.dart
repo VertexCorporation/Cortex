@@ -1,9 +1,10 @@
+import 'package:cortex/brand/icon.dart';
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/settings/sections/anonymous.dart
 
 import 'package:cortex/navigation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../app.dart';
 import '../../login/upgrade.dart';
@@ -19,6 +20,7 @@ class AnonymousUpgradePanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context);
     context.watch<ThemeProvider>();
 
     final l10n = AppLocalizations.of(context)!;
@@ -43,7 +45,7 @@ class AnonymousUpgradePanel extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.verified,
+                  VertexIcon(Icons.verified,
                       color: AppColors.primaryColor.inverted,
                       size: CortexDesign.icon),
                   SizedBox(width: screenWidth * 0.02),
@@ -76,7 +78,7 @@ class AnonymousUpgradePanel extends StatelessWidget {
                 width: double.infinity,
                 child: ElevatedButton(
                   onPressed: () {
-                    HapticFeedback.lightImpact();
+                    CortexHaptics.lightImpact();
                     _openUpgradeScreen(context);
                   },
                   style: ElevatedButton.styleFrom(

@@ -408,6 +408,12 @@ class _ToolActivityWidgetState extends State<ToolActivityWidget>
 
   String _label(BuildContext context, String name, {bool active = false}) {
     final isTurkish = Localizations.localeOf(context).languageCode == 'tr';
+    if (name.startsWith('plugin:')) return name.substring(7);
+    if (name == 'cortex_plugin_discover') {
+      return isTurkish
+          ? (active ? 'Eklentiler inceleniyor' : 'Eklenti araması')
+          : (active ? 'Checking plugins' : 'Plugin search');
+    }
     final labels = <String, List<String>>{
       'run_python_code': ['Kod çalıştırılıyor', 'Kod çalıştırıldı'],
       'get_weather': ['Hava durumu aranıyor', 'Hava durumu getirildi'],

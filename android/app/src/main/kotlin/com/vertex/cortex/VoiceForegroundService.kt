@@ -38,8 +38,16 @@ class VoiceForegroundService : Service() {
             return START_NOT_STICKY
         }
 
-        val notification = buildNotification()
+        // Promotion runs after startForegroundService returns. Android can
+        // revoke eligibility between the activity check and this callback.
+        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) !=
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) {
+            rejectStart(startId)
+            return START_NOT_STICKY
+        }
         try {
+            val notification = buildNotification()
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 ServiceCompat.startForeground(
                     this,
@@ -50,20 +58,18 @@ class VoiceForegroundService : Service() {
             } else {
                 startForeground(NOTIFICATION_ID, notification)
             }
-        } catch (error: SecurityException) {
-            // A denied/revoked microphone permission must end this service
-            // cleanly rather than crashing the whole Cortex process.
-            android.util.Log.e("CortexVoiceService", "Cannot start microphone foreground service", error)
-            stopSelf(startId)
-            return START_NOT_STICKY
-        } catch (error: IllegalStateException) {
-            // Android can reject foreground-service startup when the app is no
-            // longer in an eligible state. Do not let it crash the app.
-            android.util.Log.e("CortexVoiceService", "Foreground service start rejected", error)
-            stopSelf(startId)
-            return START_NOT_STICKY
+        } catch (_: SecurityException) {
+            rejectStart(startId)
+        } catch (_: IllegalStateException) {
+            // Includes ForegroundServiceStartNotAllowedException without an API 31 class reference.
+            rejectStart(startId)
         }
         return START_NOT_STICKY
+    }
+
+    private fun rejectStart(startId: Int) {
+        android.util.Log.w("CortexVoice", "Microphone service promotion denied")
+        if (stopSelfResult(startId)) MainActivity.notifyVoiceStopRequested()
     }
 
     override fun onBind(intent: Intent?): IBinder? = null

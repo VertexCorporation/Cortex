@@ -1,3 +1,6 @@
+import 'package:cortex/search_bar.dart';
+import 'package:cortex/brand/icon.dart';
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/library/screen/model/widgets/sections.dart
 
@@ -5,7 +8,6 @@ import 'dart:io';
 import 'package:cortex/app.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -133,7 +135,7 @@ class DescriptionSection extends StatelessWidget {
               if (isOverflowing)
                 InkWell(
                   onTap: () {
-                    HapticFeedback.lightImpact();
+                    CortexHaptics.lightImpact();
                     provider.toggleDescriptionExpanded();
                   },
                   borderRadius: BorderRadius.circular(100),
@@ -310,8 +312,8 @@ class _BaseModelSelectionSectionState extends State<BaseModelSelectionSection> {
   void initState() {
     super.initState();
     _searchController.addListener(() {
-      setState(
-          () => _searchQuery = _searchController.text.toLowerCase().trim());
+      final next = _searchController.text.toLowerCase().trim();
+      if (_searchQuery != next) setState(() => _searchQuery = next);
     });
   }
 
@@ -363,7 +365,7 @@ class _BaseModelSelectionSectionState extends State<BaseModelSelectionSection> {
             borderRadius: BorderRadius.circular(screenWidth * 0.03),
             child: InkWell(
               onTap: () {
-                HapticFeedback.lightImpact();
+                CortexHaptics.lightImpact();
                 widget.provider.toggleBaseModelPanelExpanded();
               },
               borderRadius: BorderRadius.circular(screenWidth * 0.03),
@@ -402,7 +404,7 @@ class _BaseModelSelectionSectionState extends State<BaseModelSelectionSection> {
                     AnimatedRotation(
                       turns: widget.provider.isBaseModelPanelExpanded ? 0.5 : 0,
                       duration: const Duration(milliseconds: 200),
-                      child: Icon(
+                      child: VertexIcon(
                         Icons.keyboard_arrow_down,
                         color: AppColors.primaryColor.inverted,
                         size: CortexDesign.icon,
@@ -421,44 +423,9 @@ class _BaseModelSelectionSectionState extends State<BaseModelSelectionSection> {
                     padding: EdgeInsets.only(top: screenWidth * 0.02),
                     child: Column(
                       children: [
-                        // Search bar
-                        SizedBox(
-                          height: screenWidth * 0.115,
-                          child: TextField(
-                            controller: _searchController,
-                            style: TextStyle(
-                              color: AppColors.primaryColor.inverted,
-                              fontSize: screenWidth * 0.038,
-                            ),
-                            decoration: InputDecoration(
-                              hintText:
-                                  AppLocalizations.of(context)!.searchHint,
-                              hintStyle: TextStyle(
-                                  color: AppColors.tertiaryColor,
-                                  fontSize: screenWidth * 0.038),
-                              prefixIcon: Icon(Icons.search_rounded,
-                                  color: AppColors.tertiaryColor,
-                                  size: CortexDesign.icon),
-                              suffixIcon: _searchQuery.isNotEmpty
-                                  ? GestureDetector(
-                                      onTap: () => _searchController.clear(),
-                                      child: Icon(Icons.close_rounded,
-                                          color: AppColors.tertiaryColor,
-                                          size: CortexDesign.icon),
-                                    )
-                                  : null,
-                              filled: true,
-                              fillColor: AppColors.background,
-                              contentPadding: EdgeInsets.symmetric(
-                                  horizontal: screenWidth * 0.03,
-                                  vertical: screenWidth * 0.02),
-                              border: OutlineInputBorder(
-                                borderRadius:
-                                    BorderRadius.circular(screenWidth * 0.03),
-                                borderSide: BorderSide.none,
-                              ),
-                            ),
-                          ),
+                        CortexSearchBar(
+                          controller: _searchController,
+                          hintText: AppLocalizations.of(context)!.searchHint,
                         ),
                         SizedBox(height: screenWidth * 0.02),
                         _buildBaseModelList(
@@ -536,7 +503,7 @@ class _BaseModelSelectionSectionState extends State<BaseModelSelectionSection> {
             color: Colors.transparent,
             child: InkWell(
               onTap: () {
-                HapticFeedback.lightImpact();
+                CortexHaptics.lightImpact();
                 final userProvider = context.read<UserProvider>();
                 if (variantId != 'cortex/auto' &&
                     !userProvider.subscription.isActive) {
@@ -760,7 +727,7 @@ class FeaturesSection extends StatelessWidget {
                         color: iconColor.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(iconRadius),
                       ),
-                      child: Icon(iconData,
+                      child: VertexIcon(iconData,
                           color: iconColor, size: CortexDesign.icon),
                     ),
                     SizedBox(width: screenWidth * 0.035),

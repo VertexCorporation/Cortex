@@ -33,6 +33,28 @@ class MainActivity : FlutterFragmentActivity() {
         }
     }
 
+    private var maskPreview = false
+    private var addedSecureFlag = false
+
+    override fun onPause() {
+        if (maskPreview && Build.VERSION.SDK_INT < 33) {
+            val flag = android.view.WindowManager.LayoutParams.FLAG_SECURE
+            if ((window.attributes.flags and flag) == 0) {
+                window.addFlags(flag)
+                addedSecureFlag = true
+            }
+        }
+        super.onPause()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (addedSecureFlag) {
+            window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+            addedSecureFlag = false
+        }
+    }
+
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
@@ -115,6 +137,23 @@ class MainActivity : FlutterFragmentActivity() {
         super.configureFlutterEngine(flutterEngine)
 
         val messenger = flutterEngine.dartExecutor.binaryMessenger
+        MethodChannel(messenger, "com.vertex.cortex/preferences")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "maskPreview" -> {
+                        maskPreview = call.arguments == true
+                        if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(!maskPreview)
+                        result.success(null)
+                    }
+                    "wifi" -> {
+                        val cm = getSystemService(Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
+                        val caps = cm.getNetworkCapabilities(cm.activeNetwork)
+                        result.success(caps?.hasTransport(android.net.NetworkCapabilities.TRANSPORT_WIFI) == true)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+        SpaceDocuments.register(applicationContext, messenger)
 
         widgetChannel = MethodChannel(messenger, "com.vertex.cortex/widget")
         widgetChannel?.setMethodCallHandler { call, result ->
@@ -140,6 +179,13 @@ class MainActivity : FlutterFragmentActivity() {
         voiceBackgroundChannel?.setMethodCallHandler { call, result ->
             when (call.method) {
                 "start" -> {
+                    if (!lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED) ||
+                        checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) !=
+                            android.content.pm.PackageManager.PERMISSION_GRANTED
+                    ) {
+                        result.error("VOICE_SERVICE_START_FAILED", "Microphone unavailable", null)
+                        return@setMethodCallHandler
+                    }
                     val intent = Intent(this, VoiceForegroundService::class.java)
                     try {
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -151,6 +197,9 @@ class MainActivity : FlutterFragmentActivity() {
                     } catch (error: SecurityException) {
                         Log.e(TAG, "Could not start Voice foreground service", error)
                         result.error("VOICE_SERVICE_START_FAILED", "Permission denied", null)
+                    } catch (error: IllegalStateException) {
+                        // Also covers ForegroundServiceStartNotAllowedException on Android 12+.
+                        result.error("VOICE_SERVICE_START_FAILED", "App no longer eligible", null)
                     }
                 }
                 "stop" -> {

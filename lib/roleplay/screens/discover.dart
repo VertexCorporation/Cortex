@@ -1,3 +1,8 @@
+import 'package:cortex/search_bar.dart';
+import 'package:cortex/l10n/app_localizations.dart';
+import 'package:cortex/brand/icon.dart';
+import 'package:cortex/sheet.dart';
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/roleplay/screens/discover_screen.dart
 //
@@ -6,7 +11,6 @@ import 'package:cortex/design.dart';
 import 'package:cortex/roleplay/screens/character.dart';
 import 'package:cortex/roleplay/screens/roleplay.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../theme.dart';
@@ -25,7 +29,6 @@ class _DiscoverScreenState extends State<DiscoverScreen>
     with AutomaticKeepAliveClientMixin, TickerProviderStateMixin {
   late final TabController _tabController;
   final TextEditingController _searchController = TextEditingController();
-  bool _isSearching = false;
 
   final List<CharacterCategory> _categories = CharacterCategory.values;
 
@@ -162,7 +165,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.smart_toy_rounded,
+                  VertexIcon(Icons.smart_toy_rounded,
                       size: CortexDesign.icon,
                       color: AppColors.primaryColor.inverted),
                   const SizedBox(width: 6),
@@ -211,51 +214,10 @@ class _DiscoverScreenState extends State<DiscoverScreen>
         right: CortexDesign.gutter(screenWidth),
         top: 14,
       ),
-      child: Container(
-        height: 44,
-        decoration: BoxDecoration(
-          color: AppColors.secondaryColor,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(
-            color: _isSearching ? AppColors.senaryColor : AppColors.border,
-            width: _isSearching ? 1.5 : 1,
-          ),
-        ),
-        child: TextField(
-          controller: _searchController,
-          onChanged: (v) {
-            context.read<RoleplayProvider>().setSearchQuery(v);
-            setState(() {});
-          },
-          onTap: () => setState(() => _isSearching = true),
-          onTapOutside: (_) => setState(() => _isSearching = false),
-          style: TextStyle(
-            fontFamily: 'Inter',
-            color: AppColors.primaryColor.inverted,
-            fontSize: 14,
-          ),
-          decoration: InputDecoration(
-            hintText: 'Karakter ara...',
-            hintStyle: TextStyle(color: AppColors.tertiaryColor, fontSize: 14),
-            prefixIcon: Icon(Icons.search_rounded,
-                color: AppColors.tertiaryColor, size: CortexDesign.icon),
-            suffixIcon: _searchController.text.isNotEmpty
-                ? GestureDetector(
-                    onTap: () {
-                      _searchController.clear();
-                      context.read<RoleplayProvider>().setSearchQuery('');
-                      setState(() {});
-                    },
-                    child: Icon(Icons.close_rounded,
-                        color: AppColors.tertiaryColor,
-                        size: CortexDesign.icon),
-                  )
-                : null,
-            border: InputBorder.none,
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          ),
-        ),
+      child: CortexSearchBar(
+        controller: _searchController,
+        hintText: AppLocalizations.of(context)!.searchHint,
+        onChanged: (query) => context.read<RoleplayProvider>().setSearchQuery(query),
       ),
     );
   }
@@ -376,7 +338,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.search_rounded,
+          VertexIcon(Icons.search_rounded,
               size: CortexDesign.icon,
               color: AppColors.tertiaryColor.withValues(alpha: 0.4)),
           const SizedBox(height: 12),
@@ -427,7 +389,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
       backgroundColor: AppColors.senaryColor,
       foregroundColor: Colors.white,
       elevation: 4,
-      icon: const Icon(size: CortexDesign.icon, Icons.add_rounded),
+      icon: const VertexIcon(size: CortexDesign.icon, Icons.add_rounded),
       label: const Text(
         'Bot Oluştur',
         style: TextStyle(
@@ -439,7 +401,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   }
 
   void _openCharacter(RoleplayCharacter character) {
-    HapticFeedback.lightImpact();
+    CortexHaptics.lightImpact();
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => RoleplayChatScreen(character: character),
@@ -448,7 +410,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   }
 
   void _openCreateCharacter() {
-    HapticFeedback.lightImpact();
+    CortexHaptics.lightImpact();
     Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => const CreateCharacterScreen(),
@@ -457,11 +419,10 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   }
 
   void _openMyBots() {
-    HapticFeedback.lightImpact();
-    showModalBottomSheet(
+    CortexHaptics.lightImpact();
+    showCortexSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
       builder: (_) => const _MyBotsSheet(),
     );
   }
@@ -562,7 +523,7 @@ class _CharacterCard extends StatelessWidget {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.chat_bubble_outline_rounded,
+                        VertexIcon(Icons.chat_bubble_outline_rounded,
                             color: Colors.white.withValues(alpha: 0.7),
                             size: CortexDesign.icon),
                         const SizedBox(width: 2),
@@ -647,7 +608,7 @@ class _MyBotsSheet extends StatelessWidget {
     return Container(
       height: MediaQuery.sizeOf(context).height * 0.7,
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: Colors.transparent,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       child: Column(
@@ -718,7 +679,7 @@ class _MyBotsSheet extends StatelessWidget {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.smart_toy_rounded,
+                        VertexIcon(Icons.smart_toy_rounded,
                             size: CortexDesign.icon,
                             color:
                                 AppColors.tertiaryColor.withValues(alpha: 0.4)),
@@ -866,7 +827,7 @@ class _UserBotTile extends StatelessWidget {
                       .read<RoleplayProvider>()
                       .deleteCharacter(character.id);
                 },
-                child: Icon(Icons.delete_outline_rounded,
+                child: VertexIcon(Icons.delete_outline_rounded,
                     color: AppColors.tertiaryColor, size: CortexDesign.icon),
               ),
             ],

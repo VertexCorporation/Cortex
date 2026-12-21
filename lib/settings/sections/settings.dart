@@ -1,14 +1,17 @@
+import 'package:cortex/brand/icon.dart';
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/settings/sections/settings.dart
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 
 import 'package:url_launcher/url_launcher.dart';
+
 import '../../app.dart';
-import '../../darkener.dart';
+import '../../sheet.dart';
+import '../widgets/panel.dart';
 import '../../l10n/app_localizations.dart';
 import '../../notifications/introvert.dart';
 import '../../shake.dart';
@@ -17,6 +20,7 @@ import '../../webview.dart';
 import '../providers/general.dart';
 import '../widgets/grouped_button.dart';
 import '../providers/actions.dart';
+
 import 'package:cortex/invite.dart';
 import 'package:cortex/meet.dart';
 
@@ -41,7 +45,9 @@ class _SettingsSectionState extends State<SettingsSection>
   void initState() {
     super.initState();
     _redeemCodeShakeController = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 500));
+      vsync: this,
+      duration: const Duration(milliseconds: 500),
+    );
   }
 
   @override
@@ -54,284 +60,96 @@ class _SettingsSectionState extends State<SettingsSection>
   Future<void> _launchURL(BuildContext context, String url) async {
     final notificationService = context.read<IntrovertNotificationService>();
     final appLocalizations = AppLocalizations.of(context)!;
-    if (!await launchUrl(Uri.parse(url),
-        mode: LaunchMode.externalApplication)) {
+    if (!await launchUrl(
+      Uri.parse(url),
+      mode: LaunchMode.externalApplication,
+    )) {
       notificationService.showNotification(
-          message: appLocalizations.anErrorOccurred,
-          type: NotificationType.error);
+        message: appLocalizations.anErrorOccurred,
+        type: NotificationType.error,
+      );
     }
   }
 
   /// Displays the "Redeem Code" dialog, driven by `SettingsActionProvider`.
   Future<void> _showRedeemCodeDialog(BuildContext context) async {
-    // Guard against async gaps: Get providers and localizations before the dialog.
-    final actionProvider = context.read<SettingsActionProvider>();
-    final generalProvider = context.read<SettingsGeneralProvider>();
-    final appLocalizations = AppLocalizations.of(context)!;
-
-    final codeController = TextEditingController();
-    String? errorText;
-    final RestoreCallback restoreNavBar = Darkener.darken();
-
-    await showGeneralDialog(
-      context: context,
-      barrierDismissible: true,
-      barrierLabel: 'RedeemCodeDialog',
-      pageBuilder: (ctx, _, _) {
-        final screenWidth = MediaQuery.of(ctx).size.width;
-        final keyboardPadding = MediaQuery.of(ctx).viewInsets.bottom;
-
-        return AnimatedPadding(
-          padding: EdgeInsets.only(bottom: keyboardPadding),
-          duration: const Duration(milliseconds: 250),
-          curve: Curves.easeInOut,
-          child: Center(
-            child: SingleChildScrollView(
-              child: Material(
-                color: Colors.transparent,
-                child: Container(
-                  width: screenWidth * 0.8,
-                  decoration: BoxDecoration(
-                      color: AppColors.background,
-                      borderRadius: BorderRadius.circular(10)),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
-                    child: Consumer<SettingsActionProvider>(
-                      builder: (context, provider, child) {
-                        final isRedeeming = provider.isRedeemingCode;
-                        return StatefulBuilder(
-                          builder: (dialogContext, setDialogInnerState) {
-                            return Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Padding(
-                                  padding: EdgeInsets.all(screenWidth * 0.05),
-                                  child: Column(
-                                    children: [
-                                      Text(appLocalizations.creatorTag,
-                                          style: TextStyle(
-                                              fontSize: screenWidth * 0.045,
-                                              fontWeight: FontWeight.bold,
-                                              color: AppColors
-                                                  .primaryColor.inverted),
-                                          textAlign: TextAlign.center),
-                                      SizedBox(height: screenWidth * 0.03),
-                                      Text(appLocalizations.enterYourTag,
-                                          style: TextStyle(
-                                              color: AppColors.quinaryColor,
-                                              fontSize: screenWidth * 0.035),
-                                          textAlign: TextAlign.center),
-                                      SizedBox(height: screenWidth * 0.05),
-                                      ShakeWidget(
-                                        controller: _redeemCodeShakeController,
-                                        child: TextField(
-                                          controller: codeController,
-                                          autofocus: true,
-                                          style: TextStyle(
-                                              color: AppColors
-                                                  .primaryColor.inverted,
-                                              fontSize: screenWidth * 0.04),
-                                          decoration: InputDecoration(
-                                            labelText: appLocalizations.support,
-                                            labelStyle: TextStyle(
-                                                color: AppColors
-                                                    .primaryColor.inverted),
-                                            enabledBorder: OutlineInputBorder(
-                                                borderSide: BorderSide(
-                                                    color:
-                                                        AppColors.quinaryColor),
-                                                borderRadius:
-                                                    BorderRadius.circular(
-                                                        10.0)),
-                                            focusedBorder: OutlineInputBorder(
-                                                borderSide: BorderSide(
-                                                    color: AppColors
-                                                        .primaryColor.inverted),
-                                                borderRadius:
-                                                    BorderRadius.circular(
-                                                        10.0)),
-                                          ),
-                                        ),
-                                      ),
-                                      AnimatedSwitcher(
-                                        duration:
-                                            const Duration(milliseconds: 300),
-                                        child: errorText != null
-                                            ? Padding(
-                                                padding: EdgeInsets.only(
-                                                    top: screenWidth * 0.02),
-                                                child: Text(errorText!,
-                                                    style: TextStyle(
-                                                        color: Colors.red,
-                                                        fontSize:
-                                                            screenWidth * 0.03),
-                                                    key: ValueKey(errorText)))
-                                            : const SizedBox.shrink(
-                                                key: ValueKey("emptyError")),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                Divider(
-                                    color: AppColors.quinaryColor,
-                                    thickness: 0.5,
-                                    height: 1),
-                                IntrinsicHeight(
-                                  child: Row(
-                                    children: [
-                                      Expanded(
-                                        child: Material(
-                                          color: Colors.transparent,
-                                          child: InkWell(
-                                              onTap: isRedeeming
-                                                  ? null
-                                                  : () {
-                                                      HapticFeedback
-                                                          .lightImpact();
-                                                      Navigator.of(ctx).pop();
-                                                    },
-                                              splashColor: AppColors
-                                                  .septenaryColor
-                                                  .withValues(alpha: 0.1),
-                                              highlightColor: AppColors
-                                                  .septenaryColor
-                                                  .withValues(alpha: 0.1),
-                                              child: Container(
-                                                  alignment: Alignment.center,
-                                                  padding: EdgeInsets.symmetric(
-                                                      vertical:
-                                                          screenWidth * 0.04),
-                                                  child: Text(
-                                                      appLocalizations.cancel,
-                                                      style: TextStyle(
-                                                          color: AppColors
-                                                              .septenaryColor,
-                                                          fontSize:
-                                                              screenWidth *
-                                                                  0.04)))),
-                                        ),
-                                      ),
-                                      VerticalDivider(
-                                          width: 1,
-                                          thickness: 0.5,
-                                          color: AppColors.quinaryColor),
-                                      Expanded(
-                                        child: Material(
-                                          color: Colors.transparent,
-                                          child: InkWell(
-                                            splashColor: AppColors.senaryColor
-                                                .withValues(alpha: 0.1),
-                                            highlightColor: AppColors
-                                                .senaryColor
-                                                .withValues(alpha: 0.1),
-                                            onTap: isRedeeming
-                                                ? null
-                                                : () async {
-                                                    HapticFeedback
-                                                        .lightImpact();
-                                                    final code = codeController
-                                                        .text
-                                                        .trim();
-
-                                                    if (code.isEmpty) {
-                                                      if (ctx.mounted) {
-                                                        setDialogInnerState(
-                                                            () => errorText =
-                                                                appLocalizations
-                                                                    .tagCannotBeEmpty);
-                                                        _redeemCodeShakeController
-                                                            .forward(from: 0);
-                                                      }
-                                                      return;
-                                                    }
-
-                                                    try {
-                                                      await actionProvider
-                                                          .redeemCode(
-                                                              ctx, code);
-                                                      await generalProvider
-                                                          .refreshData();
-
-                                                      if (ctx.mounted) {
-                                                        Navigator.of(ctx).pop();
-                                                      }
-                                                    } catch (e) {
-                                                      if (ctx.mounted) {
-                                                        setDialogInnerState(
-                                                            () => errorText =
-                                                                e.toString());
-                                                        _redeemCodeShakeController
-                                                            .forward(from: 0);
-                                                      }
-                                                    }
-                                                  },
-                                            child: Container(
-                                              alignment: Alignment.center,
-                                              padding: EdgeInsets.symmetric(
-                                                  vertical: screenWidth * 0.04),
-                                              child: isRedeeming
-                                                  ? SizedBox(
-                                                      width: screenWidth * 0.05,
-                                                      height:
-                                                          screenWidth * 0.05,
-                                                      child:
-                                                          CircularProgressIndicator(
-                                                              strokeWidth: 2.0,
-                                                              color: AppColors
-                                                                  .senaryColor))
-                                                  : Text(
-                                                      appLocalizations.support,
-                                                      style: TextStyle(
-                                                          color: AppColors
-                                                              .senaryColor,
-                                                          fontSize:
-                                                              screenWidth *
-                                                                  0.04,
-                                                          fontWeight:
-                                                              FontWeight.bold)),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            );
-                          },
-                        );
-                      },
-                    ),
+    final actions = context.read<SettingsActionProvider>();
+    final general = context.read<SettingsGeneralProvider>();
+    final l = AppLocalizations.of(context)!;
+    String value = '';
+    String? error;
+    await showPreferencePanel<void>(
+      context,
+      l.creatorTag,
+      (_) => StatefulBuilder(
+        builder: (ctx, refresh) {
+          final busy = ctx.watch<SettingsActionProvider>().isRedeemingCode;
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(l.enterYourTag),
+              const SizedBox(height: 14),
+              ShakeWidget(
+                controller: _redeemCodeShakeController,
+                child: TextField(
+                  enabled: !busy,
+                  onChanged: (v) => value = v.trim(),
+                  decoration: InputDecoration(
+                    labelText: l.support,
+                    errorText: error,
                   ),
                 ),
               ),
-            ),
-          ),
-        );
-      },
-    ).whenComplete(() {
-      restoreNavBar();
-    });
+              PanelButton(
+                l.support,
+                busy
+                    ? null
+                    : () async {
+                        if (value.isEmpty) {
+                          refresh(() => error = l.tagCannotBeEmpty);
+                          _redeemCodeShakeController.forward(from: 0);
+                          return;
+                        }
+                        try {
+                          await actions.redeemCode(ctx, value);
+                          await general.refreshData();
+                          if (ctx.mounted &&
+                              ModalRoute.of(ctx)?.isCurrent == true) {
+                            Navigator.pop(ctx);
+                          }
+                        } catch (e) {
+                          if (!ctx.mounted) return;
+                          refresh(() => error = e.toString());
+                          _redeemCodeShakeController.forward(from: 0);
+                        }
+                      },
+              ),
+            ],
+          );
+        },
+      ),
+    );
   }
 
-  /// Displays a page in a WebView modal.
   void _showWebView(BuildContext context, String title, String url) {
     showAppWebViewModal(context, title, url);
   }
 
   /// Builds a styled button for a setting item.
-  Widget _buildSettingsButton(BuildContext context,
-      {required String text,
-      required Widget icon,
-      required VoidCallback onPressed,
-      required SettingsRowPosition position}) {
+  Widget _buildSettingsButton(
+    BuildContext context, {
+    required String text,
+    required Widget icon,
+    required VoidCallback onPressed,
+    required SettingsRowPosition position,
+  }) {
     final screenWidth = MediaQuery.of(context).size.width;
     final scale = (screenWidth / 375).clamp(0.85, 1.25);
     return SettingsGroupedRow(
       position: position,
       scale: scale,
       onTap: () {
-        HapticFeedback.lightImpact();
+        CortexHaptics.lightImpact();
         onPressed();
       },
       child: Row(
@@ -339,14 +157,20 @@ class _SettingsSectionState extends State<SettingsSection>
           icon,
           SizedBox(width: screenWidth * 0.04),
           Expanded(
-              child: Text(text,
-                  style: TextStyle(
-                      color: AppColors.primaryColor.inverted,
-                      fontSize: screenWidth * 0.04,
-                      fontWeight: FontWeight.w500))),
-          Icon(Icons.arrow_forward_ios,
-              color: AppColors.primaryColor.inverted,
-              size: CortexDesign.iconSize(screenWidth, tier: 1)),
+            child: Text(
+              text,
+              style: TextStyle(
+                color: AppColors.primaryColor.inverted,
+                fontSize: screenWidth * 0.04,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+          VertexIcon(
+            Icons.arrow_forward_ios,
+            color: AppColors.primaryColor.inverted,
+            size: CortexDesign.iconSize(screenWidth, tier: 1),
+          ),
         ],
       ),
     );
@@ -354,67 +178,69 @@ class _SettingsSectionState extends State<SettingsSection>
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context);
     context.watch<ThemeProvider>();
     final appLocalizations = AppLocalizations.of(context)!;
     final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
-
     final List<Map<String, dynamic>> settingsButtons = [
       {
         'key': 'help',
         'icon': Icons.help,
-        'action': () => _launchURL(context, "https://discord.gg/sK53fypPBZ")
+        'action': () => _launchURL(context, "https://discord.gg/sK53fypPBZ"),
       },
       {
         'key': 'shareApp',
         'icon': 'assets/icons/world.svg',
-        'action': () => InviteService().createAndShareReferralLink(context)
+        'action': () => InviteService().createAndShareReferralLink(context),
       },
       {
         'key': 'ourStory',
         'icon': 'assets/cortex.svg',
         'action': () {
-          Navigator.of(context).push(
-            PageRouteBuilder(
-              pageBuilder: (_, _, _) =>
-                  const OnboardingScreen(isStoryMode: true),
-              transitionDuration: const Duration(milliseconds: 500),
-              reverseTransitionDuration: const Duration(milliseconds: 500),
-              transitionsBuilder: (_, animation, _, child) {
-                return FadeTransition(opacity: animation, child: child);
-              },
-            ),
-          );
-        }
+          showCortexSheet<void>(context:context,isScrollControlled:true,useSafeArea:true,
+              showDragHandle:true,builder:(ctx)=>SizedBox(height:MediaQuery.sizeOf(ctx).height*.84,
+                child:const OnboardingScreen(isStoryMode:true)));
+        },
       },
       {
         'key': 'rateUs',
         'icon': 'assets/icons/on/star.svg',
-        'action': () => _launchURL(context,
-            "https://play.google.com/store/apps/details?id=com.vertex.cortex")
+        'action': () => _launchURL(
+          context,
+          "https://play.google.com/store/apps/details?id=com.vertex.cortex",
+        ),
       },
       {
         'key': 'redeemCode',
         'icon': Icons.redeem,
-        'action': () => _showRedeemCodeDialog(context)
+        'action': () => _showRedeemCodeDialog(context),
       },
       {
         'key': 'termsOfService',
         'icon': Icons.article,
-        'action': () => _showWebView(context, appLocalizations.termsOfService,
-            "https://vertexishere.com/cortex-terms-of-service")
+        'action': () => _showWebView(
+          context,
+          appLocalizations.termsOfService,
+          "https://vertexishere.com/cortex-terms-of-service",
+        ),
       },
       {
         'key': 'privacyPolicy',
         'icon': Icons.privacy_tip,
-        'action': () => _showWebView(context, appLocalizations.privacyPolicy,
-            "https://vertexishere.com/cortex-privacy-policy")
+        'action': () => _showWebView(
+          context,
+          appLocalizations.privacyPolicy,
+          "https://vertexishere.com/cortex-privacy-policy",
+        ),
       },
       {
         'key': 'copyrights',
         'icon': 'assets/icons/copyrights.svg',
-        'action': () => _showWebView(context, appLocalizations.copyrights,
-            "https://vertexishere.com/cortex-attributions")
+        'action': () => _showWebView(
+          context,
+          appLocalizations.copyrights,
+          "https://vertexishere.com/cortex-attributions",
+        ),
       },
     ];
 
@@ -444,20 +270,6 @@ class _SettingsSectionState extends State<SettingsSection>
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          appLocalizations.settings,
-          style: TextStyle(
-              color: AppColors.primaryColor.inverted,
-              fontSize: screenWidth * 0.05,
-              fontWeight: FontWeight.w600),
-        ),
-        SizedBox(height: screenHeight * 0.01),
-        Text(
-          appLocalizations.accessSettingsDescription,
-          style: TextStyle(
-              color: AppColors.quinaryColor, fontSize: screenWidth * 0.035),
-        ),
-        SizedBox(height: screenHeight * 0.02),
         SettingsGroupedColumn(
           scale: (screenWidth / 375).clamp(0.85, 1.25),
           children: List.generate(settingsButtons.length, (index) {
@@ -466,8 +278,8 @@ class _SettingsSectionState extends State<SettingsSection>
             final position = index == 0
                 ? SettingsRowPosition.first
                 : index == settingsButtons.length - 1
-                    ? SettingsRowPosition.last
-                    : SettingsRowPosition.middle;
+                ? SettingsRowPosition.last
+                : SettingsRowPosition.middle;
 
             if (key == 'shareApp') {
               return SettingsGroupedRow(
@@ -493,16 +305,21 @@ class _SettingsSectionState extends State<SettingsSection>
             final iconData = item['icon'];
             Widget iconWidget;
             if (iconData is IconData) {
-              iconWidget = Icon(iconData,
-                  color: AppColors.primaryColor.inverted,
-                  size: CortexDesign.iconSize(screenWidth, tier: 2));
+              iconWidget = VertexIcon(
+                iconData,
+                color: AppColors.primaryColor.inverted,
+                size: CortexDesign.iconSize(screenWidth, tier: 2),
+              );
             } else if (iconData is String && iconData.endsWith('.svg')) {
               iconWidget = SvgPicture.asset(
-                  height: CortexDesign.iconSize(screenWidth, tier: 2),
-                  iconData,
-                  width: CortexDesign.iconSize(screenWidth, tier: 2),
-                  colorFilter: ColorFilter.mode(
-                      AppColors.primaryColor.inverted, BlendMode.srcIn));
+                height: CortexDesign.iconSize(screenWidth, tier: 2),
+                iconData,
+                width: CortexDesign.iconSize(screenWidth, tier: 2),
+                colorFilter: ColorFilter.mode(
+                  AppColors.primaryColor.inverted,
+                  BlendMode.srcIn,
+                ),
+              );
             } else {
               iconWidget = const SizedBox.shrink();
             }
@@ -586,6 +403,7 @@ class _PremiumButtonState extends State<_PremiumButton>
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context);
     // If not animating for some reason (and not completed waiting), force start
     if (!_shineController.isAnimating &&
         _shineController.status != AnimationStatus.completed) {
@@ -597,28 +415,29 @@ class _PremiumButtonState extends State<_PremiumButton>
     return Material(
       color: Colors.transparent,
       child: InkWell(
+        splashFactory: InkRipple.splashFactory,
+        splashColor: AppColors.primaryColor.inverted.withValues(alpha: .24),
+        highlightColor: AppColors.primaryColor.inverted.withValues(alpha: .10),
         onTap: () {
-          HapticFeedback.lightImpact();
+          CortexHaptics.lightImpact();
           widget.onPressed();
         },
         borderRadius: BorderRadius.circular(widget.borderRadius),
         child: Stack(
           children: [
-            // 1. BASE CONTAINER
-            Container(
+            // Paint on the material so the ripple stays above the tint.
+            Ink(
               padding: EdgeInsets.symmetric(
-                  horizontal: widget.horizontalPadding ?? screenWidth * 0.04,
-                  vertical: screenWidth * 0.03),
+                horizontal: widget.horizontalPadding ?? screenWidth * 0.04,
+                vertical: screenWidth * 0.03,
+              ),
               decoration: BoxDecoration(
                 // Unified background color
                 color: AppColors.premium.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(widget.borderRadius),
                 // Unified border
                 border: widget.hasBorder
-                    ? Border.all(
-                        color: AppColors.premium,
-                        width: 1,
-                      )
+                    ? Border.all(color: AppColors.premium, width: 1)
                     : null,
               ),
               child: Row(
@@ -631,7 +450,9 @@ class _PremiumButtonState extends State<_PremiumButton>
                         widget.iconPath,
                         width: CortexDesign.icon,
                         colorFilter: ColorFilter.mode(
-                            AppColors.premium, BlendMode.srcIn),
+                          AppColors.premium,
+                          BlendMode.srcIn,
+                        ),
                       ),
                       SizedBox(width: screenWidth * 0.04),
                       Text(
@@ -644,7 +465,7 @@ class _PremiumButtonState extends State<_PremiumButton>
                       ),
                     ],
                   ),
-                  Icon(
+                  VertexIcon(
                     Icons.arrow_forward_ios,
                     color: AppColors.premium,
                     size: CortexDesign.icon,

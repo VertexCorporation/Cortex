@@ -47,113 +47,142 @@ class _TextFieldSection extends StatelessWidget {
         ? localizations.messageHint
         : localizations.messageHintShort;
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 2.0),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          // Boolean does-the-label-fit probe: the placeholder's own text
-          // metrics against the decorator's content box. It never sizes or
-          // positions anything (the decorator owns all hint geometry) — it
-          // only decides whether the seam-covering fog strip below is needed
-          // for locales whose label outgrows the pill.
-          final TextPainter probe = TextPainter(
-            text: TextSpan(
-              text: hintLabel,
-              style: TextStyle(color: Colors.grey[600], fontSize: fontSize),
-            ),
-            textDirection: Directionality.of(context),
-            textScaler: MediaQuery.textScalerOf(context),
-          )..layout();
-          final bool labelOverflows =
-              probe.width > constraints.maxWidth - 2 * horizontalPadding + 2.0;
-          probe.dispose();
+    PreferenceScope.watch(context);
+    return Focus(
+      canRequestFocus: false,
+      onKeyEvent: (_, event) {
+        if (!Pref.enter.enabled || isVoiceLocked || isDictating ||
+            !controller.value.composing.isCollapsed ||
+            (event.logicalKey != LogicalKeyboardKey.enter &&
+             event.logicalKey != LogicalKeyboardKey.numpadEnter)) {
+          return KeyEventResult.ignored;
+        }
+        if (event is KeyDownEvent) {
+          if (HardwareKeyboard.instance.isShiftPressed) {
+            final value = controller.value;
+            final selection = value.selection;
+            if (selection.isValid && (!selection.isCollapsed ||
+                value.text.characters.length < 4000)) {
+              controller.value = value.replaced(selection, '\n');
+            }
+          } else {
+            onEnterPressed();
+          }
+        }
+        return KeyEventResult.handled;
+      },
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 2.0),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            // Boolean does-the-label-fit probe: the placeholder's own text
+            // metrics against the decorator's content box. It never sizes or
+            // positions anything (the decorator owns all hint geometry) — it
+            // only decides whether the seam-covering fog strip below is needed
+            // for locales whose label outgrows the pill.
+            final TextPainter probe = TextPainter(
+              text: TextSpan(
+                text: hintLabel,
+                style: TextStyle(color: Colors.grey[600], fontSize: fontSize),
+              ),
+              textDirection: Directionality.of(context),
+              textScaler: MediaQuery.textScalerOf(context),
+            )..layout();
+            final bool labelOverflows =
+                probe.width > constraints.maxWidth - 2 * horizontalPadding + 2.0;
+            probe.dispose();
 
-          // The fog belongs to the placeholder state alone: it lifts as soon
-          // as the user types (the decorator swaps the hint out) and stands
-          // down while dictation covers the slot with the waveform. Its
-          // strips are painted, pointer-transparent and hard-clipped to the
-          // field's box, so hit-testing, the caret and the composer geometry
-          // are untouched.
-          final bool showFog =
-              labelOverflows &&
-              showHintText &&
-              controller.text.isEmpty &&
-              !isDictating;
+            // The fog belongs to the placeholder state alone: it lifts as soon
+            // as the user types (the decorator swaps the hint out) and stands
+            // down while dictation covers the slot with the waveform. Its
+            // strips are painted, pointer-transparent and hard-clipped to the
+            // field's box, so hit-testing, the caret and the composer geometry
+            // are untouched.
+            final bool showFog =
+                labelOverflows &&
+                showHintText &&
+                controller.text.isEmpty &&
+                !isDictating;
 
-          return EdgeFog(
-            showStart: false,
-            showEnd: showFog,
-            endFogWidth: fontSize * 0.75,
-            endStripKey: const ValueKey('hint_fog_end'),
-            child: TextField(
-              key: const ValueKey('chat_input_field'),
-              focusNode: focusNode,
-              cursorColor: AppColors.primaryColor.inverted,
-              controller: controller,
-              // The caret stroke is a dynamic fraction of the field's responsive
-              // font size — never a fixed pixel width. The hairline, plus the
-              // framework's own caret anchoring, stays inside the first glyph's
-              // natural left side bearing, so the blinking bar reads as sitting
-              // immediately before the hint/typed glyph instead of painting over
-              // its ink.
-              cursorWidth: fontSize * 0.04,
-              cursorRadius: Radius.circular(fontSize * 0.02),
-              maxLength: 4000,
-              minLines: 1,
-              maxLines: 6,
-              keyboardType: TextInputType.multiline,
-              textInputAction: TextInputAction.newline,
-              // Voice Mode: the session owns the input path — read-only and
-              // focus-immune for the whole voice session so the IME can never
-              // reopen over the orb experience.
-              readOnly: isVoiceLocked,
-              canRequestFocus: !isVoiceLocked,
-              decoration: InputDecoration(
-                isDense: true,
-                filled: true,
-                fillColor: AppColors.background,
-                contentPadding: const EdgeInsets.symmetric(
-                  vertical: verticalPadding,
-                  horizontal: horizontalPadding,
+            return EdgeFog(
+              color: CortexGlass.panel,
+              showStart: false,
+              showEnd: showFog,
+              endFogWidth: fontSize * 0.75,
+              endStripKey: const ValueKey('hint_fog_end'),
+              child: TextField(
+                key: const ValueKey('chat_input_field'),
+                focusNode: focusNode,
+                cursorColor: AppColors.action,
+                controller: controller,
+                // The caret stroke is a dynamic fraction of the field's responsive
+                // font size — never a fixed pixel width. The hairline, plus the
+                // framework's own caret anchoring, stays inside the first glyph's
+                // natural left side bearing, so the blinking bar reads as sitting
+                // immediately before the hint/typed glyph instead of painting over
+                // its ink.
+                cursorWidth: fontSize * 0.04,
+                cursorRadius: Radius.circular(fontSize * 0.02),
+                maxLength: 4000,
+                minLines: 1,
+                maxLines: 6,
+                keyboardType: TextInputType.multiline,
+                textInputAction: Pref.enter.enabled
+                    ? TextInputAction.send : TextInputAction.newline,
+                // Voice Mode: the session owns the input path — read-only and
+                // focus-immune for the whole voice session so the IME can never
+                // reopen over the orb experience.
+                readOnly: isVoiceLocked,
+                canRequestFocus: !isVoiceLocked,
+                decoration: InputDecoration(
+          filled: true,
+          fillColor: AppColors.background,
+                  isDense: true,
+                  contentPadding: const EdgeInsets.symmetric(
+                    vertical: verticalPadding,
+                    horizontal: horizontalPadding,
+                  ),
+                  // One layout system for hint, caret and typed text: the
+                  // placeholder lives in the decorator's own hint slot with the
+                  // field's exact responsive style, so it shares the editable's
+                  // origin, line metrics and caret geometry instead of drawing a
+                  // separately scaled twin over the field. The placeholder has
+                  // two semantic labels — the short collapsed one and the full
+                  // expanded one — cross-faded by [_ComposerHint] on a shared
+                  // start edge: no FittedBox, no scaling, no ellipsis (a label
+                  // wider than the slot clips at the slot edge and dissolves
+                  // into the fog strip above).
+                  hint: showHintText
+                      ? _ComposerHint(
+                          short: localizations.messageHintShort,
+                          full: localizations.messageHint,
+                          expanded: isComposerExpanded,
+                          fontSize: fontSize,
+                          color: Colors.grey[600]!,
+                        )
+                      : null,
+                  hintStyle: TextStyle(
+                    color: Colors.grey[600],
+                    fontSize: fontSize,
+                  ),
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  errorBorder: InputBorder.none,
+                  disabledBorder: InputBorder.none,
+                  counterText: '',
                 ),
-                // One layout system for hint, caret and typed text: the
-                // placeholder lives in the decorator's own hint slot with the
-                // field's exact responsive style, so it shares the editable's
-                // origin, line metrics and caret geometry instead of drawing a
-                // separately scaled twin over the field. The placeholder has
-                // two semantic labels — the short collapsed one and the full
-                // expanded one — cross-faded by [_ComposerHint] on a shared
-                // start edge: no FittedBox, no scaling, no ellipsis (a label
-                // wider than the slot clips at the slot edge and dissolves
-                // into the fog strip above).
-                hint: showHintText
-                    ? _ComposerHint(
-                        short: localizations.messageHintShort,
-                        full: localizations.messageHint,
-                        expanded: isComposerExpanded,
-                        fontSize: fontSize,
-                        color: Colors.grey[600]!,
-                      )
-                    : null,
-                hintStyle: TextStyle(
-                  color: Colors.grey[600],
+                style: TextStyle(
+                  color: AppColors.primaryColor.inverted,
                   fontSize: fontSize,
                 ),
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                errorBorder: InputBorder.none,
-                disabledBorder: InputBorder.none,
-                counterText: '',
+                onSubmitted: (_) {
+                  if (Pref.enter.enabled && !isDictating && !isVoiceLocked) onEnterPressed();
+                },
               ),
-              style: TextStyle(
-                color: AppColors.primaryColor.inverted,
-                fontSize: fontSize,
-              ),
-              onSubmitted: (_) => onEnterPressed(),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }
@@ -248,7 +277,7 @@ class _DictationWave extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DecoratedBox(
-      decoration: BoxDecoration(color: AppColors.background),
+      decoration: BoxDecoration(color: CortexGlass.panel),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 10.0),
         // Symmetric fog on both edges so the wave dissolves into the
@@ -256,10 +285,10 @@ class _DictationWave extends StatelessWidget {
         // strips reuse the app's single fog recipe and the sheet's own
         // color, ignore pointers and stay clipped to the wave's box —
         // controls, geometry and hit-testing are untouched.
-        child: const EdgeFog(
+        child: EdgeFog(color:CortexGlass.panel,
           startFogWidth: 32.0,
           endFogWidth: 32.0,
-          child: WaveformVisualizer(
+          child: const WaveformVisualizer(
             origin: WaveOrigin.right,
             height: double.infinity,
           ),

@@ -1,29 +1,22 @@
-import 'package:cortex/design.dart';
-// lib/settings/sections/language.dart
-
+import 'package:cortex/brand/icon.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
-import '../../app.dart';
-import '../../darkener.dart';
+
 import '../../l10n/app_localizations.dart';
+import '../../sheet.dart';
+import '../../theme.dart';
+import '../widgets/panel.dart';
 import '../../language.dart';
 import '../../library/providers/catalog.dart';
-import '../../theme.dart';
-import '../widgets/grouped_button.dart';
 
-/// A widget that manages the app language selection in the settings screen.
-///
-/// This component is a consumer of `LocaleProvider` to get the current language
-/// and trigger language changes. It presents the user with a polished dialog to
-/// select from a list of available application languages.
 class AppLanguageSection extends StatelessWidget {
   const AppLanguageSection({super.key});
 
   /// Returns the localized language name corresponding to the given language code.
   String _getLocalizedLanguageName(
-      AppLocalizations localizations, String code) {
+    AppLocalizations localizations,
+    String code,
+  ) {
     switch (code) {
       case 'en':
         return localizations.english;
@@ -67,8 +60,6 @@ class AppLanguageSection extends StatelessWidget {
   Future<void> _showLanguageSelectionDialog(BuildContext context) async {
     final localeProvider = context.read<LocaleProvider>();
     final appLocalizations = AppLocalizations.of(context)!;
-    final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
     final modelCatalogProvider = context.read<ModelCatalogProvider>();
 
     // Define base languages with native names for sorting
@@ -81,17 +72,17 @@ class AppLanguageSection extends StatelessWidget {
       {
         'code': 'pt',
         'name': appLocalizations.portuguese,
-        'native': 'Português'
+        'native': 'Português',
       },
       {
         'code': 'id',
         'name': appLocalizations.indonesian,
-        'native': 'Bahasa Indonesia'
+        'native': 'Bahasa Indonesia',
       },
       {
         'code': 'az',
         'name': appLocalizations.azerbaijani,
-        'native': 'Azərbaycan'
+        'native': 'Azərbaycan',
       },
       {'code': 'de', 'name': appLocalizations.german, 'native': 'Deutsch'},
       {'code': 'es', 'name': appLocalizations.spanish, 'native': 'Español'},
@@ -127,175 +118,21 @@ class AppLanguageSection extends StatelessWidget {
         }),
     ];
 
-    // Temporarily holds the selected language within the dialog.
-    String tempSelectedLanguageCode = localeProvider.locale.languageCode;
-    final RestoreCallback restoreNavBar = Darkener.darken(factor: 0.5);
-
-    final selectedLangCode = await showGeneralDialog<String>(
-      context: context,
-      barrierDismissible: true,
-      barrierLabel: 'LanguageSelection',
-      transitionDuration: const Duration(milliseconds: 150),
-      pageBuilder: (ctx, _, _) {
-        return Center(
-          child: Material(
-            color: Colors.transparent,
-            child: Container(
-              width: screenWidth * 0.7,
-              decoration: BoxDecoration(
-                color: AppColors.background,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(16),
-                child: StatefulBuilder(
-                  builder: (dialogContext, setStateDialog) {
-                    return Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        // --- Dialog Header with Icon ---
-                        SizedBox(height: screenHeight * 0.02),
-                        SvgPicture.asset(
-                          'assets/icons/world.svg',
-                          width: CortexDesign.icon,
-                          height: CortexDesign.icon,
-                          colorFilter: ColorFilter.mode(
-                              AppColors.primaryColor.inverted, BlendMode.srcIn),
-                        ),
-                        SizedBox(height: screenHeight * 0.008),
-                        Text(
-                          appLocalizations.language,
-                          style: TextStyle(
-                            fontSize: screenWidth * 0.045,
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.primaryColor.inverted,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                        SizedBox(height: screenHeight * 0.008),
-                        Divider(
-                            height: 1,
-                            thickness: 0.5,
-                            color:
-                                AppColors.quinaryColor.withValues(alpha: 0.7)),
-
-                        // --- Language List ---
-                        ConstrainedBox(
-                          constraints:
-                              BoxConstraints(maxHeight: screenHeight * 0.4),
-                          child: ListView.builder(
-                            shrinkWrap: true,
-                            padding: EdgeInsets.symmetric(
-                                vertical: screenHeight * 0.01,
-                                horizontal: screenWidth * 0.02),
-                            itemCount: languages.length,
-                            itemBuilder: (context, index) {
-                              final lang = languages[index];
-                              final String langCode = lang['code']!;
-                              final bool isSelected =
-                                  (tempSelectedLanguageCode == langCode);
-
-                              return AnimatedContainer(
-                                duration: const Duration(milliseconds: 200),
-                                curve: Curves.easeInOut,
-                                decoration: BoxDecoration(
-                                  color: isSelected
-                                      ? AppColors.primaryColor.inverted
-                                          .withValues(alpha: 0.02)
-                                      : Colors.transparent,
-                                  borderRadius: BorderRadius.circular(8),
-                                ),
-                                child: Material(
-                                  color: Colors.transparent,
-                                  child: ListTile(
-                                    title: Text(
-                                      lang['name']!,
-                                      style: TextStyle(
-                                        fontSize: screenWidth * 0.038,
-                                        color: AppColors.primaryColor.inverted,
-                                      ),
-                                    ),
-                                    leading: AnimatedSwitcher(
-                                      duration:
-                                          const Duration(milliseconds: 200),
-                                      transitionBuilder: (child, animation) =>
-                                          FadeTransition(
-                                              opacity: animation, child: child),
-                                      child: Icon(
-                                        size: CortexDesign.icon,
-                                        isSelected
-                                            ? Icons.radio_button_checked
-                                            : Icons.radio_button_unchecked,
-                                        key: ValueKey<bool>(isSelected),
-                                        // Important for AnimatedSwitcher
-                                        color: AppColors.primaryColor.inverted,
-                                      ),
-                                    ),
-                                    onTap: () {
-                                      if (!isSelected) {
-                                        HapticFeedback.lightImpact();
-                                        setStateDialog(() =>
-                                            tempSelectedLanguageCode =
-                                                langCode);
-                                      }
-                                    },
-                                    shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(8),
-                                    ),
-                                    contentPadding: EdgeInsets.symmetric(
-                                        horizontal: screenWidth * 0.02),
-                                  ),
-                                ), // Material
-                              );
-                            },
-                          ),
-                        ),
-
-                        // --- Dialog Footer with "Done" Button ---
-                        Divider(
-                            height: 1,
-                            thickness: 0.5,
-                            color:
-                                AppColors.quinaryColor.withValues(alpha: 0.7)),
-                        Material(
-                          color: Colors.transparent,
-                          child: InkWell(
-                            splashColor:
-                                AppColors.senaryColor.withValues(alpha: 0.1),
-                            highlightColor:
-                                AppColors.senaryColor.withValues(alpha: 0.1),
-                            onTap: () {
-                              HapticFeedback.lightImpact();
-                              Navigator.of(ctx).pop(tempSelectedLanguageCode);
-                            },
-                            child: Container(
-                              height: screenHeight * 0.065,
-                              alignment: Alignment.center,
-                              child: Text(
-                                appLocalizations.done,
-                                style: TextStyle(
-                                  fontSize: screenWidth * 0.04,
-                                  color: AppColors.senaryColor,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    );
-                  },
-                ),
-              ),
-            ),
+    final selectedLangCode = await showPreferencePanel<String>(
+      context,
+      appLocalizations.language,
+      (ctx) => SettingGroup([
+        for (final entry in languages)
+          SettingRow(
+            entry['native']!,
+            () => Navigator.pop(ctx, entry['code']),
+            trailing: entry['code'] == localeProvider.locale.languageCode
+                ? VertexIcon(Icons.check, color: AppColors.action)
+                : const SizedBox.shrink(),
           ),
-        );
-      },
+      ]),
     );
-
-    restoreNavBar();
-
+    if (!context.mounted) return;
     if (selectedLangCode == null ||
         selectedLangCode == localeProvider.locale.languageCode) {
       return;
@@ -308,54 +145,29 @@ class AppLanguageSection extends StatelessWidget {
     modelCatalogProvider.refreshCatalog();
 
     debugPrint(
-        "[AppLanguageSection] Language changed to '$selectedLangCode'. All caches cleared, models are refreshing.");
+      "[AppLanguageSection] Language changed to '$selectedLangCode'. All caches cleared, models are refreshing.",
+    );
   }
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context);
     context.watch<ThemeProvider>();
     // Watch the LocaleProvider to rebuild this section when the language changes.
     final localeProvider = context.watch<LocaleProvider>();
     final appLocalizations = AppLocalizations.of(context)!;
 
     final currentLanguageCode = localeProvider.locale.languageCode;
-    final currentLanguageName =
-        _getLocalizedLanguageName(appLocalizations, currentLanguageCode);
+    final currentLanguageName = _getLocalizedLanguageName(
+      appLocalizations,
+      currentLanguageCode,
+    );
 
-    final screenWidth = MediaQuery.of(context).size.width;
-    final screenHeight = MediaQuery.of(context).size.height;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // Section Title
-        Text(
-          appLocalizations.language,
-          style: TextStyle(
-            color: AppColors.primaryColor.inverted,
-            fontSize: screenWidth * 0.05,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        SizedBox(height: screenHeight * 0.01),
-        // Section Description
-        Text(
-          appLocalizations.languageDescription,
-          style: TextStyle(
-            color: AppColors.quinaryColor,
-            fontSize: screenWidth * 0.035,
-          ),
-        ),
-        SizedBox(height: screenHeight * 0.02),
-        // The main button to open the selection dialog.
-        SettingsActionRow(
-          label: currentLanguageName,
-          onTap: () {
-            HapticFeedback.lightImpact();
-            _showLanguageSelectionDialog(context);
-          },
-        ),
-      ],
+    return SettingRow(
+      appLocalizations.language,
+      () => _showLanguageSelectionDialog(context),
+      icon: Icons.translate_rounded,
+      value: currentLanguageName,
     );
   }
 }

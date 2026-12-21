@@ -8,6 +8,7 @@ import 'package:cortex/l10n/app_localizations.dart';
 import 'package:cortex/library/backend/data/entity.dart';
 import 'package:cortex/library/backend/utils.dart';
 import 'package:cortex/library/screen/models/widgets/category.dart';
+import 'package:cortex/library/screen/models/widgets/search.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -57,6 +58,62 @@ Widget _wrap(Widget child) => ChangeNotifierProvider<InternetProvider>(
     );
 
 void main() {
+  testWidgets('Large search creates only viewport tiles and ignores stale queries', (tester) async {
+    tester.view.physicalSize = const Size(390, 780);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final focus = FocusNode();
+    addTearDown(focus.dispose);
+    final models = List.generate(1000, (i) => _framedModel('item$i'));
+    var built = 0;
+    ModelsSearchController? search;
+    await tester.pumpWidget(_wrap(Builder(builder: (context) {
+      final controller = search ??= ModelsSearchController(
+        context: context,
+        focusNode: focus,
+        allModels: models,
+        downloadManagers: const {},
+        downloadedFileStates: const {},
+        getCompatibilityStatus: (_) {
+          built++;
+          return CompatibilityStatus.compatible;
+        },
+        openModelDetail: (_) {},
+        removeModel: (_) async {},
+        startChat: (id, server, {isCustomModel = false, modelPath}) async {},
+        startDownload: ({required id, required url, required title}) {},
+        cancelDownload: (_) {},
+        resumeDownload: (_) {},
+      );
+      return ValueListenableBuilder<String>(
+        valueListenable: controller.query,
+        builder: (context, query, _) => CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(child: controller.buildSearchBar()),
+            if (query.isNotEmpty) controller.buildResultsSliver(390),
+          ],
+        ),
+      );
+    })));
+    await tester.pumpAndSettle();
+    addTearDown(() => search?.dispose());
+    final field = find.byType(TextField);
+    await tester.enterText(field, 'not-present');
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.enterText(field, 'ITEM');
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(search!.query.value, isEmpty);
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(search!.query.value, 'item');
+    expect(built, inExclusiveRange(0, 50));
+    expect(tester.takeException(), isNull);
+    await tester.enterText(field, 'item5');
+    await tester.enterText(field, '');
+    await tester.pump(const Duration(milliseconds: 150));
+    expect(search!.query.value, isEmpty);
+    expect(find.byKey(const ValueKey('search-results-list')), findsNothing);
+  });
+
   test('calculateCategoryHeight covers ModelTile fixed-pixel floor', () {
     const narrow = 393.8; // Poco F7 logical width
     final three = List.filled(3, <String, dynamic>{'id': 'x'});

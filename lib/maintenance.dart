@@ -1,3 +1,5 @@
+import 'package:cortex/glass.dart';
+import 'package:cortex/brand/mascot.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:cortex/app.dart';
 import 'package:cortex/initialization.dart';
@@ -128,13 +130,7 @@ class _MaintenanceScreenState extends State<MaintenanceScreen>
       child: SizedBox(
         height: imageHeight,
         width: double.infinity,
-        child: Image.asset(
-          'assets/neuro/unamused.webp',
-          fit: BoxFit.cover,
-          alignment: Alignment.topCenter,
-          color: AppColors.background,
-          colorBlendMode: BlendMode.dstATop,
-        ),
+        child:Align(alignment:Alignment.bottomCenter,child:CortexMascot(size:imageHeight*.58,pose:CortexPose.asleep,color:CortexGlass.ink.withValues(alpha:.15))),
       ),
     );
   }

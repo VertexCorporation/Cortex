@@ -1,10 +1,11 @@
+import 'package:cortex/brand/icon.dart';
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/screens/models/screen/new/widgets/file.dart
 
 import 'dart:io';
 import 'package:cortex/app.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:path/path.dart' as path;
 
@@ -61,7 +62,7 @@ class GgufFilePicker extends StatelessWidget {
           color: Colors.transparent,
           child: InkWell(
             onTap: () {
-              HapticFeedback.lightImpact();
+              CortexHaptics.lightImpact();
               onPickFile();
             },
             borderRadius: BorderRadius.circular(borderRadius),
@@ -92,7 +93,7 @@ class GgufFilePicker extends StatelessWidget {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Icon(Icons.check_circle_rounded,
+        VertexIcon(Icons.check_circle_rounded,
             color: AppColors.senaryColor, size: CortexDesign.icon),
         SizedBox(height: h * 0.01),
         Padding(

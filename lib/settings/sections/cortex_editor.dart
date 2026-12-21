@@ -1,0 +1,224 @@
+import '../../sheet.dart';
+
+import 'package:flutter/material.dart';
+
+import '../../brand/look.dart';
+import '../../glass.dart';
+import '../../theme.dart';
+import '../../l10n/app_localizations.dart';
+import '../preferences.dart';
+import '../widgets/panel.dart';
+
+class CortexSetting extends StatelessWidget {
+  const CortexSetting({super.key});
+  @override
+  Widget build(BuildContext context) => SettingRow(
+    'Cortex',
+    () => showCortexSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (_) => const _Editor(),
+    ),
+    leading: LookPreview(
+      look: const (eyes: 0, frames: 5, hat: 0, color: 0),
+      ink: CortexGlass.ink,
+      size: 25,
+      smile: true,
+      animate: false,
+    ),
+  );
+}
+
+class _Editor extends StatefulWidget {
+  const _Editor();
+  @override
+  State<_Editor> createState() => _EditorState();
+}
+
+class _EditorState extends State<_Editor> {
+  static const keys = [
+    Pref.cortexEyes,
+    Pref.cortexFrames,
+    Pref.cortexHat,
+    Pref.cortexColor,
+  ];
+  late final draft = {for (final p in keys) p: p.value};
+  bool saving = false;
+  CortexLook variant([Pref? key, int index = 0]) {
+    int get(Pref p) => key == p ? index : draft[p]!;
+    return (
+      eyes: get(keys[0]),
+      frames: get(keys[1]),
+      hat: get(keys[2]),
+      color: get(keys[3]),
+    );
+  }
+
+  Future<void> save() async {
+    setState(() => saving = true);
+    try {
+      await Preferences.instance.apply(draft);
+      if (mounted) Navigator.pop(context);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => saving = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context)!.requestFailed)),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    final tabs = [l.lookEyes, l.lookFrames, l.lookExtras, l.lookColor];
+    final ink = CortexGlass.ink;
+    final accent = AppColors.action;
+    return PopScope(
+      canPop: !saving,
+      child: DefaultTabController(
+        length: keys.length,
+        child: FractionallySizedBox(
+          heightFactor: .89,
+          child: SafeArea(
+            top: false,
+            child: Column(
+              children: [
+                const PanelGrip(),
+                SheetBusy(saving),
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 20, end: 10),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          l.lookTitle,
+                          style: TextStyle(
+                            fontSize: 21,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -.55,
+                            color: ink,
+                          ),
+                        ),
+                      ),
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          foregroundColor: accent,
+                          textStyle: const TextStyle(
+                            fontFamily: "Inter",
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        onPressed: saving
+                            ? null
+                            : () => setState(() {
+                                for (final key in keys) {
+                                  draft[key] = key.initial;
+                                }
+                              }),
+                        child: Text(l.lookReset),
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  flex: 3,
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        maxWidth: 300,
+                        maxHeight: 300,
+                      ),
+                      child: AspectRatio(
+                        aspectRatio: 1,
+                        child: LookPreview(
+                          look: variant(),
+                          ink: ink,
+                          size: 300,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                TabBar(
+                  isScrollable: true,
+                  tabAlignment: TabAlignment.center,
+                  labelColor: ink,
+                  indicatorColor: accent,
+                  dividerColor: ink.withValues(alpha: .1),
+                  tabs: [for (final name in tabs) Tab(text: name)],
+                ),
+                Expanded(
+                  flex: 5,
+                  child: TabBarView(
+                    children: [
+                      for (final p in keys)
+                        GridView.builder(
+                          key: PageStorageKey(p),
+                          padding: const EdgeInsets.fromLTRB(27, 10, 27, 10),
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 3,
+                                mainAxisSpacing: 10,
+                                crossAxisSpacing: 10,
+                              ),
+                          itemCount: p.count,
+                          itemBuilder: (context, i) {
+                            final selected = draft[p] == i;
+                            return Semantics(
+                              selected: selected,
+                              button: true,
+                              label: '${tabs[keys.indexOf(p)]} ${i + 1}',
+                              child: Material(
+                                color: ink.withValues(
+                                  alpha: selected ? .10 : .035,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(22),
+                                  side: BorderSide(
+                                    color: selected
+                                        ? accent
+                                        : Colors.transparent,
+                                    width: 1.7,
+                                  ),
+                                ),
+                                clipBehavior: Clip.antiAlias,
+                                child: InkWell(
+                                  onTap: saving
+                                      ? null
+                                      : () => setState(() => draft[p] = i),
+                                  child: FractionallySizedBox(
+                                    widthFactor: .73,
+                                    heightFactor: .73,
+                                    child: LookPreview(
+                                      look: variant(p, i),
+                                      size: 90,
+                                      ink: ink,
+                                      animate: false,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                    ],
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 0, 18, 14),
+                  child: PanelButton(
+                    AppLocalizations.of(context)!.save,
+                    saving ? null : save,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

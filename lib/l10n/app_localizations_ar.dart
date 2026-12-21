@@ -10,6 +10,364 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get cortexCalls => 'مكالمات Cortex';
+
+  @override
+  String get cortexCallsHint =>
+      'داخل التطبيق على هذا الجهاز مرة واحدة أسبوعيًا كحد أقصى بين 10 صباحًا و8 مساءً مع مراعاة ساعات الهدوء. قد يسأل عن أهدافك.';
+
+  @override
+  String get callIncoming => 'مكالمة صوتية واردة';
+
+  @override
+  String get callDecline => 'رفض';
+
+  @override
+  String get callAnswer => 'رد';
+
+  @override
+  String get callHello => 'مرحبًا! كيف حالك اليوم؟';
+
+  @override
+  String get callGoals => 'مرحبًا! كيف تتقدم نحو أهدافك؟';
+
+  @override
+  String get socialAccountMissing =>
+      'لم يتم العثور على حساب فيرتكس وقّعْ للاستمرار.';
+
+  @override
+  String get pauseSpeech => 'وقف';
+
+  @override
+  String get axonPlugins => 'Plugins';
+
+  @override
+  String get axonComingSoon => 'قريباً';
+
+  @override
+  String get prefGeneral => 'معلومات عامة';
+
+  @override
+  String get prefOther => 'مسائل أخرى';
+
+  @override
+  String get prefGuest => 'لم تسجل الدخول';
+
+  @override
+  String get prefAppearance => 'المظهر';
+
+  @override
+  String get prefSupport => 'الدعم بشأن';
+
+  @override
+  String get prefStyle => 'أسلوب الاستجابة';
+
+  @override
+  String get prefCustom => 'التعليمات العرفية';
+
+  @override
+  String get prefChat => 'لوحة مفاتيح طراز Chat';
+
+  @override
+  String get prefDevice => 'تخزين الأجهزة';
+
+  @override
+  String get prefFont => 'حجم النص';
+
+  @override
+  String get prefLeading => 'خط المباعدة';
+
+  @override
+  String get prefWrap => 'خطوط الشفرة';
+
+  @override
+  String get prefAccent => 'اللون الراقص';
+
+  @override
+  String get prefMotion => 'خفض الطلب';
+
+  @override
+  String get prefContrast => 'زيادة التباين';
+
+  @override
+  String get prefKeyboard => 'لوحة مفاتيح العرض عند الإطلاق';
+
+  @override
+  String get prefEnter => 'أرسل مع (إينتر)';
+
+  @override
+  String get prefTimes => 'رسائل تُظهر';
+
+  @override
+  String get prefPlain => 'نُسخت كنص عادي';
+
+  @override
+  String get prefFollow => 'الردود الواردة تلقائياً';
+
+  @override
+  String get prefHaptics => 'التغذية المرتدة الثقيلة';
+
+  @override
+  String get prefTone => 'توني';
+
+  @override
+  String get prefLength => 'طول الإجابة';
+
+  @override
+  String get prefEmoji => 'Emoji';
+
+  @override
+  String get prefStructure => 'العناوين والقوائم';
+
+  @override
+  String get prefEnergy => 'Enthusiasm';
+
+  @override
+  String get prefAddress => 'شكل العنوان';
+
+  @override
+  String get prefReplyLanguage => 'لغة الاستجابة';
+
+  @override
+  String get prefRate => 'سرعة خطبة الجهاز';
+
+  @override
+  String get prefDictation => 'لغة الإيقاع';
+
+  @override
+  String get prefRead => 'تحدثي عن ردودك في الدردشة الصوتية';
+
+  @override
+  String get prefWifi => 'نزيل النماذج على الوي فاي فقط';
+
+  @override
+  String get prefConfirm => 'إسأل قبل تحميل أكثر من 100 ميغابايت';
+
+  @override
+  String get prefSpace => 'شريط فضائي غير مقصود(ب)';
+
+  @override
+  String get prefPrivacy => 'اختبأ العرض التمهيدي في التطبيقات الحديثة';
+
+  @override
+  String get prefWifiNeeded => 'اتصل بـ (واي فاي) لتحميل هذا النموذج';
+
+  @override
+  String get prefUnknownSize => 'الحجم غير المعروف';
+
+  @override
+  String get prefAuto => 'Automatic';
+
+  @override
+  String get prefNormal => 'الوضع الطبيعي';
+
+  @override
+  String get prefSmall => 'صغيرة';
+
+  @override
+  String get prefLarge => 'رقيب';
+
+  @override
+  String get prefCompact => 'Tight';
+
+  @override
+  String get prefWide => 'على نطاق واسع';
+
+  @override
+  String get prefFormal => 'الشكل';
+
+  @override
+  String get prefNatural => 'الطبيعية';
+
+  @override
+  String get prefFriendly => 'ودود';
+
+  @override
+  String get prefBrief => 'قصير';
+
+  @override
+  String get prefBalanced => 'الرصيد';
+
+  @override
+  String get prefDetailed => 'Detailed';
+
+  @override
+  String get prefNever => 'لا شيء';
+
+  @override
+  String get prefLess => 'مخصوما منه:';
+
+  @override
+  String get prefMore => 'أكثر';
+
+  @override
+  String get prefOften => 'في الغالب';
+
+  @override
+  String get prefInformal => 'غير رسمي';
+
+  @override
+  String get prefPolite => 'Polite';
+
+  @override
+  String get prefAll => 'كل شيء';
+
+  @override
+  String get prefPreview => 'Preview';
+
+  @override
+  String get prefSampleShort => 'دراسة لـ25 دقيقة';
+
+  @override
+  String get prefSample =>
+      'اختر موضوعاً دراسة لـ25 دقيقة، ثم تأخذ استراحة قصيرة.';
+
+  @override
+  String get prefSampleLong =>
+      'اختر موضوع واحد وإخطارات صمت أدرس لـ25 دقيقة، خذ استراحة قصيرة وشرح ما تعلمته في كلماتك';
+
+  @override
+  String get prefFriendlyIntro => 'فلنبدأ معا.';
+
+  @override
+  String get prefFormalIntro => 'النهج المقترح';
+
+  @override
+  String get prefEnterHint =>
+      'على لوحة المفاتيح الفيزيائية، استخدام الشفتين + الدخول لخط جديد.';
+
+  @override
+  String get prefMemoryHint => 'ما الذي يجب أن يتذكره (كورتكس) عنك؟';
+
+  @override
+  String get prefInstructionsHint => 'كيف سيستجيب (كورتكس)؟';
+
+  @override
+  String get prefExampleMemory =>
+      'أنا أتعلم اللغة الإنجليزية. أحب الأمثلة من الحياة اليومية.';
+
+  @override
+  String get prefExampleCustom => 'ابدأ بموجز قصير ثم اضرب مثلاً';
+
+  @override
+  String get prefNewMemory => 'أضف ذاكرة';
+
+  @override
+  String get prefEditMemory => 'ذاكرة إيديت';
+
+  @override
+  String get prefVoice => 'الصوت';
+
+  @override
+  String get prefAutoVoiceHint =>
+      'يَعْملُ للدَردات الصوتيةِ الواحدةِ. التدفق يبقي أصواته الخاصة.';
+
+  @override
+  String get prefNeutral => 'المحايدة';
+
+  @override
+  String get prefBlue => 'الأزرق';
+
+  @override
+  String get prefGreen => 'الأخضر';
+
+  @override
+  String get prefPurple => 'Purple';
+
+  @override
+  String get prefOrange => 'البرتقالي';
+
+  @override
+  String get prefReset => 'العودة إلى التقصير';
+
+  @override
+  String get prefDownloadHint =>
+      'هذا ينطبق على التحميلات الجديدة جهازك قد يتطلب تأكيداً';
+
+  @override
+  String get welcomeIntro =>
+      'مرحبا، أنا كورتكس! أنا أجمع عارضات الـ\"آي آي\" و أستخدم قواهم تماماً مثل الدكتور (دوم)';
+
+  @override
+  String get welcomeInvite => 'ولكن أولا، لنتعرف على بعضنا البعض.';
+
+  @override
+  String get welcomeHeading => 'مرحبا بكم في كورتكس!';
+
+  @override
+  String get welcomeAccount => 'وقع على حسابك فيرتكس';
+
+  @override
+  String get welcomeLegal =>
+      'بالاستمرار، أنت توافق على شروط الخدمة وسياسة الخصوصية.';
+
+  @override
+  String get featureImageShort => 'الصورة';
+
+  @override
+  String get featureVideoShort => 'Video';
+
+  @override
+  String get featureMusicShort => 'الموسيقى';
+
+  @override
+  String get featureVoiceShort => 'الصوت';
+
+  @override
+  String get spaceTitle => 'الفضاء';
+
+  @override
+  String get spaceSuggested => 'المقترحة';
+
+  @override
+  String get spaceFavorites => 'المفضّلين';
+
+  @override
+  String get spaceSearch => 'البحث عن الفضاء';
+
+  @override
+  String get spaceEmpty => 'فراغك فارغ أضف ملفك الأول';
+
+  @override
+  String get spaceNoFavorites => 'اضغطي واحتفظي بملف لإضافةه إلى المفضّلات';
+
+  @override
+  String get spaceNoMatches => 'لا توجد ملفات مطابقة';
+
+  @override
+  String get spaceHide => 'نقل من الفضاء';
+
+  @override
+  String get spaceHidden => 'نقل من الفضاء. الملف لا يزال على جهازك';
+
+  @override
+  String get spaceUndo => 'Undo';
+
+  @override
+  String get spaceFavorite => 'مضافة إلى المفضّلات';
+
+  @override
+  String get spaceUnfavorite => 'إزالة من المفضّلات';
+
+  @override
+  String get spaceRefresh => 'التجديد';
+
+  @override
+  String get spaceRecent => 'جديدة أولاً';
+
+  @override
+  String get spaceName => 'بالاسم';
+
+  @override
+  String get spaceUnavailable => 'هذا الملف لم يعد متاحاً';
+
+  @override
+  String get spaceMore => 'المزيد من الخيارات';
+
+  @override
+  String get spaceOpen => 'Preview';
+
+  @override
   String get benefitMoreVoiceChat => 'المزيد من الدردشة الصوتية';
 
   @override
@@ -51,10 +409,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get theme => 'السمة';
 
   @override
-  String get lightTheme => 'Light theme';
+  String get lightTheme => 'الموضوع الخفي';
 
   @override
-  String get darkTheme => 'Dark theme';
+  String get darkTheme => 'الموضوع المظلم';
 
   @override
   String get no => 'لا';
@@ -180,23 +538,23 @@ class AppLocalizationsAr extends AppLocalizations {
   String get unstarConversation => 'أنستار';
 
   @override
-  String get renameConversation => 'Rename Conversation';
+  String get renameConversation => 'تغيير اللقب';
 
   @override
-  String get conversationName => 'Conversation name';
+  String get conversationName => 'اسم الحوار';
 
   @override
-  String get deleteConversation => 'Delete Conversation';
+  String get deleteConversation => 'يحذف التنويع';
 
   @override
   String get deleteConversationConfirm =>
-      'Are you sure you want to delete this conversation? This action cannot be undone.';
+      'هل أنت متأكد من أنك تريد حذف هذه المحادثة؟ هذا العمل لا يمكن أن يزول.';
 
   @override
-  String get archive => 'Archive';
+  String get archive => 'المحفوظات';
 
   @override
-  String get multiSelect => 'Select Multiple';
+  String get multiSelect => 'الانتقاء المتعدد';
 
   @override
   String get loginToYourAccount => 'تسجيل الدخول';
@@ -206,9 +564,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get email => 'البريد الإلكتروني';
-
-  @override
-  String get emailVerified => 'تم التحقق من البريد الإلكتروني';
 
   @override
   String get password => 'كلمة المرور';
@@ -713,13 +1068,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings => 'الإعدادات';
 
   @override
-  String get security => 'الأمان';
-
-  @override
-  String get securityDescription =>
-      'راجع حالة التحقق من حسابك وخيارات تسجيل الدخول.';
-
-  @override
   String get language => 'لغة التطبيق';
 
   @override
@@ -902,10 +1250,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get responseTruncatedNotice =>
-      'This response was cut short by the model and may be incomplete.';
+      'وقد قصر هذا الرد على النموذج وقد يكون غير كامل.';
 
   @override
-  String get continueGenerating => 'Continue generating';
+  String get continueGenerating => 'مواصلة توليد الطاقة';
 
   @override
   String get baseModelForCharacterDescription =>
@@ -1562,17 +1910,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get restorePurchases => 'استعادة المشتريات';
 
   @override
-  String get restoringPurchases => 'Checking purchases…';
-
-  @override
-  String get restorePurchasesSignInRequired =>
-      'Sign in to Cortex before restoring purchases.';
-
-  @override
-  String get restorePurchasesNoResults =>
-      'No previous purchases were found for this store account.';
-
-  @override
   String annualTotalDescription(Object price) {
     return '$price/سنة، يتم دفعها سنويًا';
   }
@@ -1691,10 +2028,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get listening => 'جاري الاستماع';
 
   @override
-  String get voiceConnecting => 'Connecting to microphone';
+  String get voiceConnecting => 'الاتصال بالميكروفونات';
 
   @override
-  String get voiceSpeaking => 'Speaking';
+  String get voiceSpeaking => 'بالحديث';
 
   @override
   String get voiceUnavailable => 'Microphone unavailable';
@@ -1740,10 +2077,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get agentBlue => 'Blue';
 
   @override
-  String get agentGreen => 'Green';
+  String get agentGreen => 'الأخضر';
 
   @override
-  String get agentYellow => 'Yellow';
+  String get agentYellow => 'أصفر';
 
   @override
   String get agentPurple => 'Purple';
@@ -1853,63 +2190,63 @@ class AppLocalizationsAr extends AppLocalizations {
   String get featureWebSearchDescription => 'ابحث في الإنترنت عن معلومات آنية';
 
   @override
-  String get ragFeatureTitle => 'Documents';
+  String get ragFeatureTitle => 'الوثائق';
 
   @override
-  String get ragFeatureDescription => 'Chat about your own documents privately';
+  String get ragFeatureDescription => 'تحدّث عن وثائقك الخاصة';
 
   @override
-  String get ragScreenTitle => 'Document Chat';
+  String get ragScreenTitle => 'الوثيقة';
 
   @override
-  String get ragAddDocuments => 'Add documents';
+  String get ragAddDocuments => 'الوثائق';
 
   @override
-  String get ragEmptyTitle => 'No documents yet';
+  String get ragEmptyTitle => 'لا توجد وثائق حتى الآن';
 
   @override
   String get ragEmptyDescription =>
-      'Add PDF, Word, Excel, PowerPoint or text files to chat about them.';
+      'يضاف PDF, Word, Excel, PowerPoint or text files to talk about them.';
 
   @override
-  String get ragStatusReady => 'Ready';
+  String get ragStatusReady => 'جاهز';
 
   @override
-  String get ragStatusIndexing => 'Indexing…';
+  String get ragStatusIndexing => 'الفهرسة...';
 
   @override
-  String get ragStatusFailed => 'Failed';
+  String get ragStatusFailed => 'فشل';
 
   @override
   String ragSelected(int count) {
-    return '$count selected';
+    return '$count مختارا';
   }
 
   @override
-  String get ragEnableChat => 'Enable document chat';
+  String get ragEnableChat => 'الدردشة المستندية';
 
   @override
-  String get ragDisableChat => 'Disable document chat';
+  String get ragDisableChat => 'دردشة الوثيقة';
 
   @override
   String ragActiveDocs(int count) {
-    return '$count documents';
+    return '$count وثيقة';
   }
 
   @override
-  String get ragNoSelectionHint => 'Select documents to chat about';
+  String get ragNoSelectionHint => 'اختيار الوثائق للحديث عن';
 
   @override
-  String get ragDeleteConfirm => 'Delete this document from the library?';
+  String get ragDeleteConfirm => 'تحذف هذه الوثيقة من المكتبة؟';
 
   @override
-  String get ragFileTooBig => 'This file is larger than 10 MB.';
+  String get ragFileTooBig => 'هذا الملف أكبر من 10 إم بي';
 
   @override
-  String get ragUnsupportedType => 'This file type is not supported.';
+  String get ragUnsupportedType => 'هذا النوع من الملفات غير مدعم';
 
   @override
-  String get ragAddedToChat => 'Added to document chat';
+  String get ragAddedToChat => 'أضيفت إلى دردشة الوثائق';
 
   @override
   String get clearMemory => 'ذاكرة صافية';
@@ -2096,31 +2433,31 @@ class AppLocalizationsAr extends AppLocalizations {
   String get categoryInanimate => 'Inanimate';
 
   @override
-  String get voiceSelection => 'AI Voice';
+  String get voiceSelection => 'صوت AI';
 
   @override
   String get voiceSelectionDescription =>
-      'Choose the voice Cortex speaks with in voice mode.';
+      'اختر الصوت الذي يتحدث به (كورتكس) في شكل صوتي';
 
   @override
-  String get voiceDefaultOption => 'Default';
+  String get voiceDefaultOption => 'التقصير';
 
   @override
-  String get voicePreview => 'Play sample';
+  String get voicePreview => 'عينة اللعب';
 
   @override
   String get voicePreviewText =>
-      'Hello, I am Cortex. How can I help you today?';
+      '(مرحباً، أنا (كورتكس كيف يمكنني مساعدتك اليوم؟';
 
   @override
   String get voicePreviewFailed =>
-      'Could not play the sample. Check your connection or balance.';
+      'لا يمكن أن تلعب العينة. تحقق من ارتباطك أو توازنك';
 
   @override
-  String get voiceMale => 'Male voices';
+  String get voiceMale => 'أصوات الذكور';
 
   @override
-  String get voiceFemale => 'Female voices';
+  String get voiceFemale => 'أصوات الإناث';
 
   @override
   String get premiumChatGateTitle => 'افتح المزيد من الإمكانات';
@@ -2246,103 +2583,387 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String voiceTimeRemaining(String time) {
-    return 'Voice time left: $time';
+    return 'الوقت المتبقي للصوت $time';
   }
 
   @override
   String get voiceDailyLimitReached =>
-      'You\'ve used today\'s voice time. It renews after midnight.';
+      'لقد استعملت وقت الصوت اليوم إنه يجدد بعد منتصف الليل';
 
   @override
-  String get offlineSetupWelcome => 'Would you like to use Cortex offline?';
+  String get offlineSetupWelcome =>
+      'هل ترغب في استخدام (كورتكس) خارج الإنترنت؟';
 
   @override
   String get offlineSetupWelcomeBody =>
-      'Download a model once, then chat on your device without an internet connection. Your messages stay on your device. Online search and cloud media generation still need internet.';
+      'تحميل نموذج مرة واحدة، ثم الدردشة على جهازك دون اتصال الإنترنت. رسائلك تبقى على جهازك البحث على الإنترنت وتوليد وسائل الإعلام السحابية ما زالا بحاجة إلى الإنترنت.';
 
   @override
-  String get offlineSetupChoiceTitle => 'Your own local Cortex';
+  String get offlineSetupChoiceTitle => '(كورتكس) المحلية';
 
   @override
   String get offlineSetupChoiceBody =>
-      'Cortex offers a broad catalogue of offline models. Continue to let us recommend a suitable free model for your device. With Plus, you can choose a specific intelligence from the catalogue.';
+      'كورتيكس يقدم فهرساً واسعاً من النماذج الخارجية إستمرّْ لتَركَنا نَوصي a نموذج حرّ مناسب لجهازِكَ. مع إضافة، يمكنك اختيار ذكاء محدد من الفهرس';
 
   @override
-  String get offlineSetupChooseSpecific => 'Choose an intelligence';
+  String get offlineSetupChooseSpecific => 'اختر مخابرات';
 
   @override
-  String get offlineSetupContinue => 'Continue';
+  String get offlineSetupContinue => 'تابعي';
 
   @override
-  String get offlineSetupChecking => 'Checking your device';
+  String get offlineSetupChecking => 'تحقق من جهازك';
 
   @override
   String get offlineSetupCheckingBody =>
-      'We are checking available memory and storage and comparing the catalogue requirements. No model is downloaded until you confirm.';
+      'ونحن نتحقق من الذاكرة والتخزين المتاحين ونقارن متطلبات الفهرس. لا يوجد نموذج يتم تحميله حتى تتأكد';
 
   @override
-  String get offlineSetupReadyTitle => 'Ready for offline chat';
+  String get offlineSetupReadyTitle => 'جاهز للثرثرة الخارجية';
 
   @override
   String get offlineSetupReadyBody =>
-      'This recommendation leaves room for your device to keep running smoothly. Download it now, then tap Use Offline when it is ready. You can close this panel while the download continues.';
+      'هذه التوصية تترك مجالاً لجهازك ليستمر في الركض بسلاسة قم بتحميلها الآن، ثمّ استعمل (أوفلين) عندما تكون جاهزة. يمكنك إغلاق هذه اللوحة بينما يستمر التنزيل';
 
   @override
   String get offlineSetupNoMatch =>
-      'We could not safely recommend a model with the available device and catalogue information. Open Offline Models to review the options manually.';
+      'لا يمكننا أن نوصي بشكل آمن بنموذج مع الجهاز المتاح والمعلومات المفهرسة نماذج مفتوحة لاستعراض الخيارات يدوياً.';
 
   @override
   String get featureCreateMusicTitle => 'Create Music';
 
   @override
   String get featureCreateMusicDescription =>
-      'Describe the style, mood, duration and lyrics you want. Generate music with a compatible music model, then listen and share it. Uses your media credits.';
+      'اصفي النمط والمزاج والمدة والكلمات التي تريدينها موسيقى الجيل مع نموذج موسيقي متوافق، ثم الاستماع والمشاركة في ذلك. يستعمل إئتمانات وسائل الإعلام الخاصة بك.';
 
   @override
   String get musicGenerationUnavailable =>
-      'No compatible music generator is available in the current catalogue. Please try again later. No music request was sent.';
+      'ولا يوجد مولد موسيقي متوافق في القائمة الحالية. من فضلك حاول مرة أخرى لاحقا. لم يتم إرسال أي طلب موسيقي';
 
   @override
-  String get tasksTitle => 'Tasks';
+  String get tasksTitle => 'المهام';
 
   @override
-  String get tasksIntro => 'Keep the things on your mind in one place.';
+  String get tasksIntro => 'أبقي الأمور في عقلك في مكان واحد';
 
   @override
-  String get tasksEmptyTitle => 'Nothing on your list yet';
+  String get tasksEmptyTitle => 'لا شيء على قائمتك';
 
   @override
-  String get tasksEmptyBody => 'Add a task and get it off your mind.';
+  String get tasksEmptyBody => 'أضف مهمة وأبعدها عن تفكيرك';
 
   @override
-  String get taskNewTitle => 'New task';
+  String get taskNewTitle => 'المهمة الجديدة';
 
   @override
-  String get taskInputHint => 'What needs doing?';
+  String get taskInputHint => 'ماذا تريد أن تفعل؟';
 
   @override
-  String get taskReminderAdd => 'Add reminder';
+  String get taskReminderAdd => 'التذكير';
 
   @override
   String get taskReminderPermissionNeeded =>
-      'Task saved; notification permission is needed for its reminder.';
+      'ووفرت المهمة؛ ويلزم الحصول على إذن بالإخطار لتذكيرها.';
 
   @override
   String get taskReminderMayBeDelayed =>
       'تم حفظ التذكير. قد يؤخر Android الإشعار لأن إذن التنبيهات الدقيقة غير مفعّل.';
 
   @override
-  String get examReminderSuggestion =>
-      'Would you like a reminder to follow up on this?';
+  String get examReminderSuggestion => 'هل ترغبين بتذكير لمتابعة هذا؟';
 
   @override
-  String get examReminderAction => 'Set reminder';
+  String get examReminderAction => 'رسالة تذكيرية';
 
   @override
-  String get examReminderTaskTitle => 'Follow up on this';
+  String get examReminderTaskTitle => 'متابعة هذا';
 
   @override
-  String get examReminderNotification => 'Time to follow up';
+  String get examReminderNotification => 'وقت المتابعة';
+
+  @override
+  String get pluginsTitle => 'الإضافات';
+
+  @override
+  String get pluginsInstalled => 'المثبتة';
+
+  @override
+  String get pluginsPopular => 'الشائعة';
+
+  @override
+  String get pluginsAll => 'الكل';
+
+  @override
+  String get pluginsSearch => 'بحث في الإضافات';
+
+  @override
+  String get pluginsMore => 'عرض المزيد';
+
+  @override
+  String get pluginsEmpty => 'لا توجد إضافات';
+
+  @override
+  String get pluginsError => 'تحقق من الاتصال.';
+
+  @override
+  String get pluginsConnect => 'اتصال';
+
+  @override
+  String get pluginsWait => 'أكمل في المتصفح ثم عد إلى Cortex.';
+
+  @override
+  String get pluginsFailed => 'تعذر التحقق. حاول مجددًا.';
+
+  @override
+  String get pluginsTimeout => 'انتهت مهلة الاتصال.';
+
+  @override
+  String get pluginsConnected => 'متصل';
+
+  @override
+  String get pluginsPermission => 'الوصول في المحادثة';
+
+  @override
+  String get pluginsAsk => 'السؤال دائمًا';
+
+  @override
+  String get pluginsAllow => 'السماح دون سؤال';
+
+  @override
+  String get pluginsRead => 'قراءة فقط';
+
+  @override
+  String get pluginsOff => 'إيقاف';
+
+  @override
+  String get pluginsDisconnect => 'قطع الاتصال';
+
+  @override
+  String get pluginsDisconnectHint => 'سيفقد Cortex إمكانية الوصول إلى الحساب.';
+
+  @override
+  String get pluginsActions => 'الإجراءات المتاحة';
+
+  @override
+  String get pluginsReview => 'مراجعة الإجراء';
+
+  @override
+  String get pluginsRun => 'تشغيل مرة واحدة';
+
+  @override
+  String get pluginsNotice =>
+      'سيُستخدم حسابك المتصل وستُشارك النتيجة مع النموذج.';
+
+  @override
+  String get pluginsUse => 'استخدام في المحادثة';
+
+  @override
+  String get pluginsAccess =>
+      'اتصل عبر Composio. تتم مشاركة تفاصيل الإجراءات ونتائجها مع النموذج.';
+
+  @override
+  String get markupTool => 'رسم';
+
+  @override
+  String get resizeTool => 'تغيير الحجم';
+
+  @override
+  String get removeTool => 'إزالة';
+
+  @override
+  String get autoMemory => 'حفظ الذاكرة تلقائيًا';
+
+  @override
+  String get pastMemory => 'استخدام ذكريات المحادثات السابقة';
+
+  @override
+  String get importMemory => 'استيراد الذاكرة';
+
+  @override
+  String get exportMemory => 'تصدير الذاكرة';
+
+  @override
+  String get pasteMemory => 'احذف الأسطر التي لا تريد حفظها.';
+
+  @override
+  String get jobLabel => 'المهنة';
+
+  @override
+  String get interestLabel => 'الاهتمامات';
+
+  @override
+  String get goalLabel => 'الأهداف';
+
+  @override
+  String get noticePrefs => 'الإشعارات';
+
+  @override
+  String get quietTime => 'ساعات الهدوء';
+
+  @override
+  String get loginMethods => 'طرق تسجيل الدخول';
+
+  @override
+  String get createdOn => 'تاريخ إنشاء الحساب';
+
+  @override
+  String get switchUser => 'تبديل الحساب';
+
+  @override
+  String get verifyAgain => 'سجّل الدخول مجددًا.';
+
+  @override
+  String get mailNotice => 'إشعارات البريد الإلكتروني';
+
+  @override
+  String get memoryManual => 'يدوي';
+
+  @override
+  String get memoryImportSource => 'مستورد';
+
+  @override
+  String get memoryChatSource => 'من المحادثة';
+
+  @override
+  String get pickFile => 'اختيار ملف';
+
+  @override
+  String get customColor => 'لون مخصص';
+
+  @override
+  String get photoSource => 'صورة الحساب';
+
+  @override
+  String get memoryAccepted => 'مضاف / متخطى';
+
+  @override
+  String get quietHint => 'تُكتم التذكيرات في ساعات الهدوء.';
+
+  @override
+  String get surfaceLoading => 'جار التحميل';
+
+  @override
+  String get pluginFilterAIAgents => 'وكلاء الذكاء الاصطناعي';
+
+  @override
+  String get pluginFilterDeveloperTools => 'أدوات المطورين';
+
+  @override
+  String get pluginFilterProductivity => 'الإنتاجية';
+
+  @override
+  String get pluginFilterCommunication => 'التواصل';
+
+  @override
+  String get pluginFilterSocialMedia => 'التواصل الاجتماعي';
+
+  @override
+  String get pluginFilterMarketing => 'التسويق';
+
+  @override
+  String get pluginFilterSales => 'المبيعات';
+
+  @override
+  String get pluginFilterAnalytics => 'التحليلات';
+
+  @override
+  String get pluginFilterCollaboration => 'التعاون';
+
+  @override
+  String get pluginFilterProjectManagement => 'إدارة المشاريع';
+
+  @override
+  String get pluginFilterFinance => 'المالية';
+
+  @override
+  String get pluginFilterCustomerSupport => 'دعم العملاء';
+
+  @override
+  String get pluginFilterAutomation => 'الأتمتة';
+
+  @override
+  String get pluginFilterScheduling => 'الجدولة';
+
+  @override
+  String get lookTitle => 'تخصيص';
+
+  @override
+  String get lookReset => 'إعادة ضبط';
+
+  @override
+  String get lookEyes => 'العيون';
+
+  @override
+  String get lookFrames => 'النظارات';
+
+  @override
+  String get lookExtras => 'الإكسسوارات';
+
+  @override
+  String get lookColor => 'اللون';
+
+  @override
+  String get memoryCopied => 'تم النسخ';
+
+  @override
+  String get memoryPaste => 'لصق';
+
+  @override
+  String get memorySendStep => '1. أرسل هذا الطلب إلى مساعدك الآخر';
+
+  @override
+  String get memoryReplyStep => '2. الصق الرد وراجعه';
+
+  @override
+  String memoryCharacters(int used, int budget) {
+    return '$used / $budget حرفًا';
+  }
+
+  @override
+  String memoryExcluded(int count) {
+    return 'عدد الأسطر المتكررة أو الطويلة جدًا أو غير الآمنة التي تم تخطيها · $count';
+  }
+
+  @override
+  String get memoryPasteLimit => 'الصق ما لا يزيد عن ١٢٬٠٠٠ حرف.';
+
+  @override
+  String get memoryBatchLimit =>
+      'يمكنك استيراد ٢٠٠ معلومة كحد أقصى في المرة الواحدة.';
+
+  @override
+  String get restoreOldMemory => 'استعادة الذاكرة السابقة';
+
+  @override
+  String restoreOldWarning(String name) {
+    return 'مالك الذكريات والتعليمات القديمة على هذا الجهاز غير معروف. أضفها إلى حساب $name فقط إذا كانت تخصك. لا يمكن نقلها لاحقًا إلى حساب آخر.';
+  }
+
+  @override
+  String memoryPrompt(int budget) {
+    return 'لخّص أهدافي ومشاريعي وتفضيلاتي في الردود حسب أهميتها. استخدم فقط ما أخبرتك به واستبعد التخمينات والمعلومات الحساسة والأسرار. اكتب بصيغة المتكلم دون عناوين، معلومة واحدة في كل سطر، بحد أقصى $budget حرفًا.';
+  }
+
+  @override
+  String get emailVerified => 'تم التحقق من البريد الإلكتروني';
+
+  @override
+  String get security => 'الأمان';
+
+  @override
+  String get securityDescription =>
+      'راجع حالة التحقق من حسابك وخيارات تسجيل الدخول.';
+
+  @override
+  String get restoringPurchases => 'Checking purchases…';
+
+  @override
+  String get restorePurchasesSignInRequired =>
+      'Sign in to Cortex before restoring purchases.';
+
+  @override
+  String get restorePurchasesNoResults =>
+      'No previous purchases were found for this store account.';
 
   @override
   String get dataSyncTitle => 'Data & Sync';

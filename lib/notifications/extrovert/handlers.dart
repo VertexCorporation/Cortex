@@ -39,15 +39,26 @@ Future<void> _reportNotificationReceipt(Map<String, dynamic> data) async {
 }
 
 /// Displays notifications using the channel from the payload.
-Future<bool> _showLocalizedNotification(Map<String, dynamic> data,
-    {bool background = false, RemoteNotification? original}) async {
+Future<bool> _showLocalizedNotification(
+  Map<String, dynamic> data, {
+  bool background = false,
+  RemoteNotification? original,
+}) async {
+  if (!(await NoticePolicy.read(FirebaseAuth.instance.currentUser?.uid))
+      .permits(DateTime.now())) {
+    return false;
+  }
   final notificationContent = await _buildLocalizedContent(data);
-  final String title = (notificationContent['title']?.isNotEmpty == true
-      ? notificationContent['title']
-      : original?.title) ?? '';
-  final String body = (notificationContent['body']?.isNotEmpty == true
-      ? notificationContent['body']
-      : original?.body) ?? '';
+  final String title =
+      (notificationContent['title']?.isNotEmpty == true
+          ? notificationContent['title']
+          : original?.title) ??
+      '';
+  final String body =
+      (notificationContent['body']?.isNotEmpty == true
+          ? notificationContent['body']
+          : original?.body) ??
+      '';
   if (title.isEmpty) {
     debugPrint('[Notification Displayer] No notification text available.');
     return false;
@@ -55,16 +66,17 @@ Future<bool> _showLocalizedNotification(Map<String, dynamic> data,
 
   final String channelId = data['channel_id'] ?? 'cortex_notifications';
   final String channelName = data['channel_name'] ?? 'Cortex Updates';
-  final String channelDescription = data['channel_desc'] ??
+  final String channelDescription =
+      data['channel_desc'] ??
       'Notifications about news and updates from Cortex.';
 
   final BigTextStyleInformation bigTextStyleInformation =
       BigTextStyleInformation(
-    body,
-    htmlFormatBigText: false,
-    contentTitle: title,
-    htmlFormatContentTitle: false,
-  );
+        body,
+        htmlFormatBigText: false,
+        contentTitle: title,
+        htmlFormatContentTitle: false,
+      );
 
   final AndroidNotificationDetails androidDetails = AndroidNotificationDetails(
     channelId,
@@ -76,12 +88,13 @@ Future<bool> _showLocalizedNotification(Map<String, dynamic> data,
   );
 
   final NotificationDetails platformDetails = NotificationDetails(
-      android: androidDetails,
-      iOS: const DarwinNotificationDetails(
-        presentAlert: true,
-        presentBadge: true,
-        presentSound: true,
-      ));
+    android: androidDetails,
+    iOS: const DarwinNotificationDetails(
+      presentAlert: true,
+      presentBadge: true,
+      presentSound: true,
+    ),
+  );
 
   final plugin = FlutterLocalNotificationsPlugin();
   if (background) {

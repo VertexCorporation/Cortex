@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 // lib/chat/services/offline.dart
 //
 // OfflineService - Optimized
@@ -1005,8 +1006,17 @@ class OfflineService {
     // precedence when the catalog defines one. No locale-forcing directives —
     // the model should follow the user's language from the conversation.
     final String role = (model.role ?? '').trim();
-    final String baseSystemPrompt =
-        role.isNotEmpty ? role : _offlineSystemPrompt;
+    final style = PromptFirewall.sanitizeCustomInstruction(
+        Preferences.instance.instruction) ?? '';
+    final String baseSystemPrompt = [
+      role.isNotEmpty ? role : _offlineSystemPrompt,
+      if (style.isNotEmpty) style,
+      if (role.isEmpty)
+        if (_contextService.memory case final memory?)
+          for (final hint in [...memory.profileHints, memory.customInstruction])
+            if (hint.trim().isNotEmpty)
+              ?PromptFirewall.sanitizeCustomInstruction(hint),
+    ].join('\n\n');
 
     // FIREWALL: user turns, history and RAG passages are untrusted. Their
     // chat-template markers are defused so they can never forge a
@@ -1099,7 +1109,8 @@ class OfflineService {
     _appendTurn(sb,
         start: effectiveTokens.userStart ?? '',
         end: effectiveTokens.userEnd,
-        content: effectiveLatest);
+        content: !hasSystemTurn && style.isNotEmpty
+            ? '$style\n\n$effectiveLatest' : effectiveLatest);
 
     // Assistant Primer (consistent with _appendTurn — adds newline after start token)
     if (effectiveTokens.assistantStart?.isNotEmpty ?? false) {

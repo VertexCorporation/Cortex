@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="ask_cortex_selection">Cortex\'e Sor</string>
     <string name="widget_title">Cortex AI</string>
     <string name="widget_description">Ana ekranınızdan uygulamayı açmadan Cortex AI\'a soru sorun</string>
     <string name="widget_ask_hint">Cortex\'e bir şey sor…</string>

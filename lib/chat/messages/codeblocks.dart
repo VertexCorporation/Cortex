@@ -1,3 +1,5 @@
+import 'package:cortex/brand/icon.dart';
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 import 'package:cortex/theme.dart';
 import '../../app.dart';
@@ -240,7 +242,7 @@ class _CodeBlockWidgetState extends State<CodeBlockWidget> {
                       child: AnimatedSwitcher(
                         duration: const Duration(milliseconds: 200),
                         child: _copying
-                            ? const Icon(Icons.check_rounded,
+                            ? const VertexIcon(Icons.check_rounded,
                                 size: CortexDesign.icon,
                                 color: Color(0xFF27C93F),
                                 key: ValueKey('check'))
@@ -262,20 +264,22 @@ class _CodeBlockWidgetState extends State<CodeBlockWidget> {
             ),
             LayoutBuilder(
               builder: (context, constraints) {
+                PreferenceScope.watch(context);
                 return SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   padding: EdgeInsets.zero,
                   child: ConstrainedBox(
-                    constraints: BoxConstraints(minWidth: constraints.maxWidth),
+                    constraints: BoxConstraints(minWidth: constraints.maxWidth,
+                        maxWidth: Pref.wrap.enabled ? constraints.maxWidth : double.infinity),
                     child: HighlightView(
                       widget.code,
                       language: languageForHighlighter,
                       theme: highlightTheme,
                       padding: const EdgeInsets.all(16),
-                      textStyle: const TextStyle(
+                      textStyle: TextStyle(
                         fontFamily: 'monospace',
-                        fontSize: 14,
-                        height: 1.5,
+                        fontSize: 14 * Preferences.instance.font,
+                        height: Preferences.instance.leading,
                       ),
                     ),
                   ),

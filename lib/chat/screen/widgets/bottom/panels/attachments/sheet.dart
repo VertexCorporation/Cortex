@@ -24,9 +24,8 @@ void showAttachmentSheet({
   final l10n = AppLocalizations.of(context)!;
   final inputService = InputService();
 
-  showModalBottomSheet<void>(
+  showCortexSheet<void>(
     context: context,
-    backgroundColor: Colors.transparent,
     isScrollControlled: true,
     useSafeArea: true,
     constraints: BoxConstraints(
@@ -54,7 +53,7 @@ void showAttachmentSheet({
           bottom: MediaQuery.paddingOf(context).bottom + 20,
         ),
         decoration: BoxDecoration(
-          color: AppColors.background.withValues(alpha: 0.86),
+          color: Colors.transparent,
           borderRadius: BorderRadius.vertical(top: Radius.circular(topRadius)),
         ),
         child: Column(

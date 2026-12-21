@@ -1,11 +1,1 @@
-<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-        <mask id="lines-mask">
-            <rect width="24" height="24" fill="white" />
-            <rect x="7" y="8" width="10" height="1.8" rx="0.9" fill="black" />
-            <rect x="7" y="11.5" width="10" height="1.8" rx="0.9" fill="black" />
-            <rect x="7" y="15" width="7" height="1.8" rx="0.9" fill="black" />
-        </mask>
-    </defs>
-    <rect x="4" y="3" width="16" height="18" rx="3" fill="black" mask="url(#lines-mask)" />
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#000" stroke="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill-rule="evenodd"><path d="M4 7Q4 2.5 8.5 2.5H13Q14.5 2.5 15.5 3.5L19 7Q20 8 20 9.5V17Q20 21.5 15.5 21.5H8.5Q4 21.5 4 17ZM7.8 12h8.4a0.8 0.8 0 0 1 0.8 0.8v0.09999999999999987a0.8 0.8 0 0 1 -0.8 0.8h-8.4a0.8 0.8 0 0 1 -0.8 -0.8v-0.09999999999999987a0.8 0.8 0 0 1 0.8 -0.8ZM7.8 16h5.4a0.8 0.8 0 0 1 0.8 0.8v0.09999999999999987a0.8 0.8 0 0 1 -0.8 0.8h-5.4a0.8 0.8 0 0 1 -0.8 -0.8v-0.09999999999999987a0.8 0.8 0 0 1 0.8 -0.8ZM13.5 4.2V6Q13.5 8.5 16 8.5H18Z"/></svg>

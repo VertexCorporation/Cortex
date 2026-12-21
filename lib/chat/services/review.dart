@@ -1,3 +1,6 @@
+import 'package:cortex/dialog.dart';
+import 'package:cortex/glass.dart';
+import 'package:cortex/sheet.dart';
 // lib/chat/services/review.dart
 
 import 'package:cortex/app.dart';
@@ -159,11 +162,9 @@ class ReviewService {
     if (!context.mounted) return;
 
     // --- DYNAMIC STYLES ---
-    final dialogBackgroundColor = AppColors.secondaryColor;
     final primaryTextColor = AppColors.primaryColor.inverted;
     final secondaryTextColor =
         AppColors.primaryColor.inverted.withValues(alpha: 0.8);
-    final borderColor = AppColors.border;
     final noThanksButtonColor = AppColors.septenaryColor;
     final laterButtonColor =
         AppColors.primaryColor.inverted.withValues(alpha: 0.7);
@@ -173,7 +174,7 @@ class ReviewService {
     final restoreNavBar = Darkener.darken();
 
     // --- The Second Async Gap ---
-    await showGeneralDialog<void>(
+    await showCortexDialog<void>(
       context: context, // This use is now safe.
       barrierLabel: 'ReviewPrompt',
       barrierDismissible: true,
@@ -185,12 +186,9 @@ class ReviewService {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: dialogMaxWidth),
               child: Container(
-                decoration: BoxDecoration(
-                  color: dialogBackgroundColor,
-                  borderRadius: BorderRadius.circular(12.0),
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(12.0),
+                decoration: CortexGlass.decoration,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(26),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -215,9 +213,8 @@ class ReviewService {
                           ],
                         ),
                       ),
-                      Divider(color: borderColor, thickness: 0.5, height: 0.5),
                       IntrinsicHeight(
-                        child: Row(
+                        child: CortexDialogActions(
                           children: [
                             // 1. "No, Thanks" Button
                             _buildDialogButton(
@@ -238,8 +235,7 @@ class ReviewService {
                                 }
                               },
                             ),
-                            VerticalDivider(
-                                color: borderColor, thickness: 0.5, width: 0.5),
+
                             // 2. "Maybe Later" Button
                             _buildDialogButton(
                               text: localizations.reviewMaybeLater,
@@ -250,8 +246,7 @@ class ReviewService {
                                 Navigator.of(dialogCtx).pop();
                               },
                             ),
-                            VerticalDivider(
-                                color: borderColor, thickness: 0.5, width: 0.5),
+
                             // 3. "Rate Now" Button
                             _buildDialogButton(
                               text: localizations.reviewRateNow,

@@ -1,3 +1,4 @@
+import 'package:cortex/search_bar.dart';
 import 'package:cortex/design.dart';
 // lib/news/view.dart
 
@@ -15,7 +16,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cortex/l10n/app_localizations.dart';
 import 'package:cortex/theme.dart';
 import 'package:cortex/fog.dart';
-import 'package:cortex/news/search.dart';
 import '../../../../../cache.dart';
 import '../../../../../initialization.dart';
 import '../error.dart';
@@ -54,7 +54,26 @@ class NewsScreen extends StatefulWidget {
 }
 
 class _NewsScreenState extends State<NewsScreen>
-    with AutomaticKeepAliveClientMixin {
+    with AutomaticKeepAliveClientMixin, WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _checkFeed());
+  }
+
+  void _checkFeed() {
+    if (!mounted) return;
+    context.read<NewsService>().loadNewsForLanguage(
+      Localizations.localeOf(context).languageCode,
+    );
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _checkFeed();
+  }
+
   final TextEditingController _searchController = TextEditingController();
   final ScrollController _scrollController = ScrollController();
   String _searchQuery = '';
@@ -64,15 +83,16 @@ class _NewsScreenState extends State<NewsScreen>
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _searchController.dispose();
     _scrollController.dispose();
     super.dispose();
   }
 
   void _onSearchChanged(String query) {
-    setState(() {
-      _searchQuery = query.toLowerCase().trim();
-    });
+    final next = query.toLowerCase().trim();
+    if (next == _searchQuery) return;
+    setState(() => _searchQuery = next);
   }
 
   @override
@@ -149,14 +169,13 @@ class _NewsScreenState extends State<NewsScreen>
 
                 // C. Search Bar
                 SliverToBoxAdapter(
-                  child: NewsSearchBar(
-                    controller: _searchController,
-                    onChanged: _onSearchChanged,
-                    onClear: () {
-                      _searchController.clear();
-                      _onSearchChanged('');
-                    },
-                    hintText: l10n!.searchHint,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
+                    child: CortexSearchBar(
+                      controller: _searchController,
+                      onChanged: _onSearchChanged,
+                      hintText: l10n!.searchHint,
+                    ),
                   ),
                 ),
 
@@ -235,53 +254,35 @@ class _NewsScreenState extends State<NewsScreen>
       );
     }
 
-    final bool isDesktop = screenWidth >= 800;
+    Widget card(int index) {
+      if (index >= articles.length) return const SizedBox.shrink();
+      final article = articles[index];
+      return NewsArticleCard(
+        key: ValueKey(article.id),
+        article: article,
+        index: index,
+      );
+    }
 
+    final columns = screenWidth >= 800 ? 3 : 1;
+    final rows = (articles.length / columns).ceil();
     return SliverPadding(
       padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
-      sliver: isDesktop
-          ? SliverToBoxAdapter(
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final double availableWidth = constraints.maxWidth;
-                  // 3 items across, meaning 2 gaps. We subtract 2.1 gaps to prevent rounding overflow.
-                  final double itemWidth =
-                      (availableWidth - (itemSpacing * 2.1)) / 3.0;
-
-                  return Wrap(
-                    spacing: itemSpacing,
-                    runSpacing: itemSpacing,
-                    children: articles.map((article) {
-                      final index = articles.indexOf(article);
-                      return SizedBox(
-                        width: itemWidth,
-                        child: NewsArticleCard(
-                          key: ValueKey(article.id),
-                          article: article,
-                          index: index,
-                        ),
-                      );
-                    }).toList(),
-                  );
-                },
-              ),
-            )
-          : SliverList(
-              delegate: SliverChildBuilderDelegate(
-                (context, index) {
-                  final isLast = index == articles.length - 1;
-                  return Padding(
-                    padding: EdgeInsets.only(bottom: isLast ? 0 : itemSpacing),
-                    child: NewsArticleCard(
-                      key: ValueKey(articles[index].id),
-                      article: articles[index],
-                      index: index,
-                    ),
-                  );
-                },
-                childCount: articles.length,
-              ),
-            ),
+      sliver: SliverList.builder(
+        itemCount: rows,
+        itemBuilder: (context, row) => Padding(
+          padding: EdgeInsets.only(bottom: row == rows - 1 ? 0 : itemSpacing),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var column = 0; column < columns; column++) ...[
+                if (column > 0) SizedBox(width: itemSpacing),
+                Expanded(child: card(row * columns + column)),
+              ],
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

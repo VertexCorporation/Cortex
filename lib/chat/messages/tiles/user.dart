@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 // chat/messages/tiles/user.dart
 
 import 'package:cortex/app.dart';
@@ -84,6 +85,7 @@ class UserMessageTileState extends State<UserMessageTile>
     final bool isDesktop = screenWidth >= 800;
     final scale = isDesktop ? 1.0 : (screenWidth / 400).clamp(0.8, 1.2);
 
+    PreferenceScope.watch(context);
     return FadeTransition(
       opacity: _fadeAnimation,
       child: RawGestureDetector(
@@ -108,7 +110,8 @@ class UserMessageTileState extends State<UserMessageTile>
                 color: Colors.transparent,
                 child: Ink(
                   decoration: BoxDecoration(
-                    color: AppColors.quaternaryColor,
+                    color: Pref.accent.value == 0 ? AppColors.quaternaryColor :
+                        Color.alphaBlend(AppColors.action.withValues(alpha: .14), AppColors.quaternaryColor),
                     borderRadius: BorderRadius.circular(24 * scale),
                   ),
                   child: InkWell(
@@ -117,12 +120,19 @@ class UserMessageTileState extends State<UserMessageTile>
                     child: Container(
                       constraints: BoxConstraints(maxWidth: screenWidth * 0.7),
                       padding: EdgeInsets.all(12 * scale),
-                      child: Text(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [Text(
                         widget.message.text,
                         style: TextStyle(
                           color: AppColors.primaryColor.inverted,
-                          fontSize: 16 * scale,
-                        ),
+                          fontSize: 16 * scale * Preferences.instance.font,
+                          height: Preferences.instance.leading,
+                        )),
+                        if (Pref.times.enabled && widget.message.sentAt != null)
+                          MessageClock(widget.message.sentAt!),
+                        ],
                       ),
                     ),
                   ),

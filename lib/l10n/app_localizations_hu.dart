@@ -10,6 +10,369 @@ class AppLocalizationsHu extends AppLocalizations {
   AppLocalizationsHu([String locale = 'hu']) : super(locale);
 
   @override
+  String get cortexCalls => 'Cortex-hívások';
+
+  @override
+  String get cortexCallsHint =>
+      'Az alkalmazásban ezen az eszközön legfeljebb hetente egyszer 10 és 20 óra között, a csendes időszakon kívül. A céljaidról is kérdezhet.';
+
+  @override
+  String get callIncoming => 'Bejövő hanghívás';
+
+  @override
+  String get callDecline => 'Elutasítás';
+
+  @override
+  String get callAnswer => 'Fogadás';
+
+  @override
+  String get callHello => 'Szia! Hogy vagy ma?';
+
+  @override
+  String get callGoals => 'Szia! Hogy haladsz a céljaiddal?';
+
+  @override
+  String get socialAccountMissing =>
+      'Nem találtak Vertex fiókot. Jelentkezz, hogy folytassuk.';
+
+  @override
+  String get pauseSpeech => 'Szünet';
+
+  @override
+  String get axonPlugins => 'Bővítőmodulok';
+
+  @override
+  String get axonComingSoon => 'Hamarosan.';
+
+  @override
+  String get prefGeneral => 'Általános';
+
+  @override
+  String get prefOther => 'Egyéb';
+
+  @override
+  String get prefGuest => 'Nincs bejelentve';
+
+  @override
+  String get prefAppearance => 'Megjelenés';
+
+  @override
+  String get prefSupport => 'Támogatás';
+
+  @override
+  String get prefStyle => 'Válasz módja';
+
+  @override
+  String get prefCustom => 'Egyedi utasítások';
+
+  @override
+  String get prefChat => 'Csevegőbillentyűzet';
+
+  @override
+  String get prefDevice => 'Eszköztárolás';
+
+  @override
+  String get prefFont => 'A beszélgetés szövegének mérete';
+
+  @override
+  String get prefLeading => 'Vonaltávolság';
+
+  @override
+  String get prefWrap => 'Törléskódsorok';
+
+  @override
+  String get prefAccent => 'Akcentus színe';
+
+  @override
+  String get prefMotion => 'Mozgáscsökkentés';
+
+  @override
+  String get prefContrast => 'A kontraszt növelése';
+
+  @override
+  String get prefKeyboard => 'A billentyűzet megjelenítése indításkor';
+
+  @override
+  String get prefEnter => 'Küldés az Enterrel';
+
+  @override
+  String get prefTimes => 'Üzenetidőpontok megjelenítése';
+
+  @override
+  String get prefPlain => 'Másolás egyszerű szövegként';
+
+  @override
+  String get prefFollow => 'A válaszok automatikus követése';
+
+  @override
+  String get prefHaptics => 'Haptikus visszajelzések';
+
+  @override
+  String get prefTone => 'Ton';
+
+  @override
+  String get prefLength => 'Válasz hossza';
+
+  @override
+  String get prefEmoji => 'Emoji';
+
+  @override
+  String get prefStructure => 'Címek és listák';
+
+  @override
+  String get prefEnergy => 'Enthusiasma';
+
+  @override
+  String get prefAddress => 'Cím';
+
+  @override
+  String get prefReplyLanguage => 'Válasznyelv';
+
+  @override
+  String get prefRate => 'Az eszköz beszédsebessége';
+
+  @override
+  String get prefDictation => 'Diktálási nyelv';
+
+  @override
+  String get prefRead => 'Hangcsevejben beszélj !';
+
+  @override
+  String get prefWifi => 'Modellek letöltése Wi-re - Csak Fi';
+
+  @override
+  String get prefConfirm => 'Kérdés a 100 MB feletti letöltések előtt';
+
+  @override
+  String get prefSpace => 'Alapértelmezett szólap';
+
+  @override
+  String get prefPrivacy =>
+      'Az alkalmazás előnézetének elrejtése a legújabb alkalmazásokban';
+
+  @override
+  String get prefWifiNeeded =>
+      'Csatlakozás a Wi - Fi letöltéséhez ezt a modellt.';
+
+  @override
+  String get prefUnknownSize => 'Ismeretlen méret';
+
+  @override
+  String get prefAuto => 'Automatikus';
+
+  @override
+  String get prefNormal => 'Normál';
+
+  @override
+  String get prefSmall => 'Kicsi';
+
+  @override
+  String get prefLarge => 'Nagy';
+
+  @override
+  String get prefCompact => 'Szoros';
+
+  @override
+  String get prefWide => 'Széles';
+
+  @override
+  String get prefFormal => 'Hivatalos';
+
+  @override
+  String get prefNatural => 'Természetes';
+
+  @override
+  String get prefFriendly => 'Friendly';
+
+  @override
+  String get prefBrief => 'Rövid';
+
+  @override
+  String get prefBalanced => 'Kiegyenlített';
+
+  @override
+  String get prefDetailed => 'Részletes';
+
+  @override
+  String get prefNever => 'Nincs';
+
+  @override
+  String get prefLess => 'Kevesebb';
+
+  @override
+  String get prefMore => 'Több';
+
+  @override
+  String get prefOften => 'Gyakran';
+
+  @override
+  String get prefInformal => 'Nem hivatalos';
+
+  @override
+  String get prefPolite => 'Udvarias';
+
+  @override
+  String get prefAll => 'Valamennyi';
+
+  @override
+  String get prefPreview => 'Előnézet';
+
+  @override
+  String get prefSampleShort => '25 percig tanulok.';
+
+  @override
+  String get prefSample =>
+      'Válassz témát. Tanuljunk 25 percet, aztán tartsunk egy rövid szünetet.';
+
+  @override
+  String get prefSampleLong =>
+      'Válassz egy témát és némasági értesítéseket. Tanuljatok 25 percet, tartsatok egy kis szünetet, és magyarázzátok el, mit tanultatok a saját szavaitokban.';
+
+  @override
+  String get prefFriendlyIntro => 'Kezdjük együtt.';
+
+  @override
+  String get prefFormalIntro => 'Javasolt megközelítés';
+
+  @override
+  String get prefEnterHint =>
+      'Fizikai billentyűzeten használja a Shift + Entert egy új vonalhoz.';
+
+  @override
+  String get prefMemoryHint => 'Mire kell emlékeznie Cortexnek ?';
+
+  @override
+  String get prefInstructionsHint => 'Hogy reagáljon a Cortex ?';
+
+  @override
+  String get prefExampleMemory =>
+      'Angolul tanulok. Szeretem a mindennapi élet példáit.';
+
+  @override
+  String get prefExampleCustom =>
+      'Kezdjük egy rövid összegzéssel, aztán mondj egy példát.';
+
+  @override
+  String get prefNewMemory => 'Memória hozzáadása';
+
+  @override
+  String get prefEditMemory => 'Memória szerkesztése';
+
+  @override
+  String get prefVoice => 'Hang';
+
+  @override
+  String get prefAutoVoiceHint =>
+      'Az egyikre vonatkozik - az egyikre - egy hangcsevej. Flow megtartja a saját hangját.';
+
+  @override
+  String get prefNeutral => 'Semleges';
+
+  @override
+  String get prefBlue => 'Kék';
+
+  @override
+  String get prefGreen => 'Zöld';
+
+  @override
+  String get prefPurple => 'Lila';
+
+  @override
+  String get prefOrange => 'Narancs';
+
+  @override
+  String get prefReset => 'Alapértelmezés';
+
+  @override
+  String get prefDownloadHint =>
+      'Új letöltésekre vonatkozik. Lehet, hogy az eszközhöz még szükség van megerősítésre.';
+
+  @override
+  String get welcomeIntro =>
+      'Szia, Cortex vagyok ! Összehozom az MI modelleket, és használom az erejüket, mint Doom doktornő, haha !';
+
+  @override
+  String get welcomeInvite => 'De először is, hadd ismerjék meg egymást.';
+
+  @override
+  String get welcomeHeading => 'Üdv a Cortexben !';
+
+  @override
+  String get welcomeAccount => 'Jelentkezzen be a Vertex fiókjába.';
+
+  @override
+  String get welcomeLegal =>
+      'A folytatásával elfogadja a Szolgáltatási és Adatvédelmi szabályzatot.';
+
+  @override
+  String get featureImageShort => 'Kép';
+
+  @override
+  String get featureVideoShort => 'Videó';
+
+  @override
+  String get featureMusicShort => 'Zene';
+
+  @override
+  String get featureVoiceShort => 'Hang';
+
+  @override
+  String get spaceTitle => 'Terület';
+
+  @override
+  String get spaceSuggested => 'Javasolt';
+
+  @override
+  String get spaceFavorites => 'Kedvencek';
+
+  @override
+  String get spaceSearch => 'Keresés';
+
+  @override
+  String get spaceEmpty => 'Üres a tered. Adja hozzá az első fájlt.';
+
+  @override
+  String get spaceNoFavorites =>
+      'Nyomja meg, és tartsa a fájlt hozzá a kedvencek.';
+
+  @override
+  String get spaceNoMatches => 'Nincs egyező fájl';
+
+  @override
+  String get spaceHide => 'Eltávolítás az űrből';
+
+  @override
+  String get spaceHidden =>
+      'Eltávolítva az űrből. A fájl még mindig rajta van az eszközén.';
+
+  @override
+  String get spaceUndo => 'Visszavonás';
+
+  @override
+  String get spaceFavorite => 'Hozzáadás a kedvencekhez';
+
+  @override
+  String get spaceUnfavorite => 'Eltávolítás a kedvencekből';
+
+  @override
+  String get spaceRefresh => 'Frissítés';
+
+  @override
+  String get spaceRecent => 'Legközelebbre.';
+
+  @override
+  String get spaceName => 'Név szerint';
+
+  @override
+  String get spaceUnavailable => 'Ez a fájl már nem elérhető.';
+
+  @override
+  String get spaceMore => 'További lehetőségek';
+
+  @override
+  String get spaceOpen => 'Előnézet';
+
+  @override
   String get benefitMoreVoiceChat => 'Több hangalapú csevegés';
 
   @override
@@ -51,10 +414,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get theme => 'Téma';
 
   @override
-  String get lightTheme => 'Light theme';
+  String get lightTheme => 'Fénytéma';
 
   @override
-  String get darkTheme => 'Dark theme';
+  String get darkTheme => 'Sötét téma';
 
   @override
   String get no => 'Nem';
@@ -181,23 +544,23 @@ class AppLocalizationsHu extends AppLocalizations {
   String get unstarConversation => 'Csillag eltávolítása';
 
   @override
-  String get renameConversation => 'Rename Conversation';
+  String get renameConversation => 'Tárgyalások átnevezése';
 
   @override
-  String get conversationName => 'Conversation name';
+  String get conversationName => 'Beszélgetés neve';
 
   @override
-  String get deleteConversation => 'Delete Conversation';
+  String get deleteConversation => 'A beszélgetés törlése';
 
   @override
   String get deleteConversationConfirm =>
-      'Are you sure you want to delete this conversation? This action cannot be undone.';
+      'Biztos, hogy törölni akarod ezt a beszélgetést ? Ezt az intézkedést nem lehet visszavonni.';
 
   @override
-  String get archive => 'Archive';
+  String get archive => 'Archívum';
 
   @override
-  String get multiSelect => 'Select Multiple';
+  String get multiSelect => 'Többszörös';
 
   @override
   String get loginToYourAccount => 'Bejelentkezés';
@@ -207,9 +570,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get email => 'E-mail';
-
-  @override
-  String get emailVerified => 'E-mail-cím ellenőrizve';
 
   @override
   String get password => 'Jelszó';
@@ -720,13 +1080,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get settings => 'Beállítások';
 
   @override
-  String get security => 'Biztonság';
-
-  @override
-  String get securityDescription =>
-      'Tekintse át fiókja ellenőrzési állapotát és bejelentkezési lehetőségeit.';
-
-  @override
   String get language => 'Alkalmazás nyelve';
 
   @override
@@ -909,10 +1262,10 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get responseTruncatedNotice =>
-      'This response was cut short by the model and may be incomplete.';
+      'Ezt a választ rövidre zárta a modell, és lehet, hogy nem teljes.';
 
   @override
-  String get continueGenerating => 'Continue generating';
+  String get continueGenerating => 'A generálás folytatása';
 
   @override
   String get baseModelForCharacterDescription =>
@@ -1579,17 +1932,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get restorePurchases => 'Vásárlások visszaállítása';
 
   @override
-  String get restoringPurchases => 'Checking purchases…';
-
-  @override
-  String get restorePurchasesSignInRequired =>
-      'Sign in to Cortex before restoring purchases.';
-
-  @override
-  String get restorePurchasesNoResults =>
-      'No previous purchases were found for this store account.';
-
-  @override
   String annualTotalDescription(Object price) {
     return '$price/év, évente számlázva';
   }
@@ -1711,13 +2053,13 @@ class AppLocalizationsHu extends AppLocalizations {
   String get listening => 'Hallgatás';
 
   @override
-  String get voiceConnecting => 'Connecting to microphone';
+  String get voiceConnecting => 'Csatlakozás mikrofonhoz';
 
   @override
-  String get voiceSpeaking => 'Speaking';
+  String get voiceSpeaking => 'Beszél.';
 
   @override
-  String get voiceUnavailable => 'Microphone unavailable';
+  String get voiceUnavailable => 'Mikrofon nem elérhető';
 
   @override
   String get defaultViewTitle => 'Mi újság?';
@@ -1760,10 +2102,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get agentBlue => 'Kék';
 
   @override
-  String get agentGreen => 'Green';
+  String get agentGreen => 'Zöld';
 
   @override
-  String get agentYellow => 'Yellow';
+  String get agentYellow => 'Sárga';
 
   @override
   String get agentPurple => 'Lila';
@@ -1876,63 +2218,64 @@ class AppLocalizationsHu extends AppLocalizations {
       'Keresés az interneten valós idejű információkért';
 
   @override
-  String get ragFeatureTitle => 'Documents';
+  String get ragFeatureTitle => 'Dokumentumok';
 
   @override
-  String get ragFeatureDescription => 'Chat about your own documents privately';
+  String get ragFeatureDescription => 'Beszélgetés a saját dokumentumaidról.';
 
   @override
-  String get ragScreenTitle => 'Document Chat';
+  String get ragScreenTitle => 'Dokumentumbeszélgetés';
 
   @override
-  String get ragAddDocuments => 'Add documents';
+  String get ragAddDocuments => 'Dokumentumok hozzáadása';
 
   @override
-  String get ragEmptyTitle => 'No documents yet';
+  String get ragEmptyTitle => 'Még nincsenek dokumentumok.';
 
   @override
   String get ragEmptyDescription =>
-      'Add PDF, Word, Excel, PowerPoint or text files to chat about them.';
+      'PDF, Word, Excel, PowerPoint vagy szöveges fájlok hozzáadása a csevegéshez.';
 
   @override
-  String get ragStatusReady => 'Ready';
+  String get ragStatusReady => 'Kész';
 
   @override
-  String get ragStatusIndexing => 'Indexing…';
+  String get ragStatusIndexing => 'Indexelés';
 
   @override
-  String get ragStatusFailed => 'Failed';
+  String get ragStatusFailed => 'Nem sikerült';
 
   @override
   String ragSelected(int count) {
-    return '$count selected';
+    return '$count kijelölt';
   }
 
   @override
-  String get ragEnableChat => 'Enable document chat';
+  String get ragEnableChat => 'Dokumentumchat engedélyezése';
 
   @override
-  String get ragDisableChat => 'Disable document chat';
+  String get ragDisableChat => 'Dokumentumchat letiltása';
 
   @override
   String ragActiveDocs(int count) {
-    return '$count documents';
+    return '$count dokumentum';
   }
 
   @override
-  String get ragNoSelectionHint => 'Select documents to chat about';
+  String get ragNoSelectionHint =>
+      'Válassza ki a csevegéshez szükséges dokumentumokat';
 
   @override
-  String get ragDeleteConfirm => 'Delete this document from the library?';
+  String get ragDeleteConfirm => 'Törölni ezt a dokumentumot a könyvtárból ?';
 
   @override
-  String get ragFileTooBig => 'This file is larger than 10 MB.';
+  String get ragFileTooBig => 'Ez a fájl nagyobb, mint 10 MB.';
 
   @override
-  String get ragUnsupportedType => 'This file type is not supported.';
+  String get ragUnsupportedType => 'Ez a fájltípus nem támogatott.';
 
   @override
-  String get ragAddedToChat => 'Added to document chat';
+  String get ragAddedToChat => 'A chat dokumentálásához hozzáadva';
 
   @override
   String get clearMemory => 'Memória törlése';
@@ -2118,31 +2461,30 @@ class AppLocalizationsHu extends AppLocalizations {
   String get categoryInanimate => 'Élettelen';
 
   @override
-  String get voiceSelection => 'AI Voice';
+  String get voiceSelection => 'AI Hang';
 
   @override
   String get voiceSelectionDescription =>
-      'Choose the voice Cortex speaks with in voice mode.';
+      'Válassza ki a hangot Cortex beszél hangmódban.';
 
   @override
-  String get voiceDefaultOption => 'Default';
+  String get voiceDefaultOption => 'Alapértelmezés';
 
   @override
-  String get voicePreview => 'Play sample';
+  String get voicePreview => 'Lejátszás minta';
 
   @override
-  String get voicePreviewText =>
-      'Hello, I am Cortex. How can I help you today?';
+  String get voicePreviewText => 'Helló, Cortex vagyok. Miben segíthetek ?';
 
   @override
   String get voicePreviewFailed =>
-      'Could not play the sample. Check your connection or balance.';
+      'Nem sikerült lejátszani a mintát. Ellenőrizze a kapcsolatot vagy az egyensúlyt.';
 
   @override
-  String get voiceMale => 'Male voices';
+  String get voiceMale => 'Férfi hangok';
 
   @override
-  String get voiceFemale => 'Female voices';
+  String get voiceFemale => 'Női hangok';
 
   @override
   String get premiumChatGateTitle => 'Fedezz fel több lehetőséget';
@@ -2260,86 +2602,87 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String voiceTimeRemaining(String time) {
-    return 'Voice time left: $time';
+    return 'Hangidő balra : $time';
   }
 
   @override
   String get voiceDailyLimitReached =>
-      'You\'ve used today\'s voice time. It renews after midnight.';
+      'Ma hangidőt használtál. Éjfél után kezdődik.';
 
   @override
-  String get offlineSetupWelcome => 'Would you like to use Cortex offline?';
+  String get offlineSetupWelcome => 'Szeretnél Cortex-et offline használni ?';
 
   @override
   String get offlineSetupWelcomeBody =>
-      'Download a model once, then chat on your device without an internet connection. Your messages stay on your device. Online search and cloud media generation still need internet.';
+      'Töltsön le egy modellt egyszer, majd chat az eszközön internet kapcsolat nélkül. Az üzenetei rajta maradnak az eszközén. Az online keresésnek és a felhőalapú médiatermelésnek még mindig szüksége van internetre.';
 
   @override
-  String get offlineSetupChoiceTitle => 'Your own local Cortex';
+  String get offlineSetupChoiceTitle => 'A saját helyi kérged.';
 
   @override
   String get offlineSetupChoiceBody =>
-      'Cortex offers a broad catalogue of offline models. Continue to let us recommend a suitable free model for your device. With Plus, you can choose a specific intelligence from the catalogue.';
+      'A Cortex offline modellek széles körét kínálja. Továbbra is lehetővé teszi számunkra, hogy javasoljuk a megfelelő ingyenes modell a készülék. A Plus segítségével kiválaszthatsz egy speciális intelligenciát a katalógusból.';
 
   @override
-  String get offlineSetupChooseSpecific => 'Choose an intelligence';
+  String get offlineSetupChooseSpecific => 'Válasszon egy intelligenciát';
 
   @override
-  String get offlineSetupContinue => 'Continue';
+  String get offlineSetupContinue => 'Folytatás';
 
   @override
-  String get offlineSetupChecking => 'Checking your device';
+  String get offlineSetupChecking => 'Az eszköz ellenőrzése';
 
   @override
   String get offlineSetupCheckingBody =>
-      'We are checking available memory and storage and comparing the catalogue requirements. No model is downloaded until you confirm.';
+      'Ellenőrizzük a rendelkezésre álló memóriát és tárolást, és összehasonlítjuk a katalógus követelményeit. Nem töltik le a modellt, amíg meg nem erősíted.';
 
   @override
-  String get offlineSetupReadyTitle => 'Ready for offline chat';
+  String get offlineSetupReadyTitle => 'Készen áll az offline chatre';
 
   @override
   String get offlineSetupReadyBody =>
-      'This recommendation leaves room for your device to keep running smoothly. Download it now, then tap Use Offline when it is ready. You can close this panel while the download continues.';
+      'Ez az ajánlás teret ad a készülék zavartalan működtetésének. Töltse le most, majd koppintson az Offline használatára, ha készen áll. Bezárhatja ezt a panelt, amíg a letöltés folytatódik.';
 
   @override
   String get offlineSetupNoMatch =>
-      'We could not safely recommend a model with the available device and catalogue information. Open Offline Models to review the options manually.';
+      'Nem tudtunk biztonságosan ajánlani egy modellt a rendelkezésre álló eszköz és katalógus információkat. Offline modellek megnyitása az opciók manuális áttekintéséhez.';
 
   @override
-  String get featureCreateMusicTitle => 'Create Music';
+  String get featureCreateMusicTitle => 'Zene létrehozása';
 
   @override
   String get featureCreateMusicDescription =>
-      'Describe the style, mood, duration and lyrics you want. Generate music with a compatible music model, then listen and share it. Uses your media credits.';
+      'Írja le, milyen stílust, hangulatot, időtartamot és szöveget szeretne. Zenét generálni egy kompatibilis zenei modellel, majd meghallgatni és megosztani. Használja a média kreditjeidet.';
 
   @override
   String get musicGenerationUnavailable =>
-      'No compatible music generator is available in the current catalogue. Please try again later. No music request was sent.';
+      'A jelenlegi katalógusban nem áll rendelkezésre kompatibilis zenei generátor. Kérem, próbálja meg később. Nem küldtek zenei kérést.';
 
   @override
-  String get tasksTitle => 'Tasks';
+  String get tasksTitle => 'Feladatok';
 
   @override
-  String get tasksIntro => 'Keep the things on your mind in one place.';
+  String get tasksIntro => 'Tartsd a dolgokat az agyadban egy helyen.';
 
   @override
-  String get tasksEmptyTitle => 'Nothing on your list yet';
+  String get tasksEmptyTitle => 'Még semmi sincs a listádon.';
 
   @override
-  String get tasksEmptyBody => 'Add a task and get it off your mind.';
+  String get tasksEmptyBody =>
+      'Adj hozzá egy feladatot, és verd ki a fejedből.';
 
   @override
-  String get taskNewTitle => 'New task';
+  String get taskNewTitle => 'Új feladat';
 
   @override
-  String get taskInputHint => 'What needs doing?';
+  String get taskInputHint => 'Mit kell tenni ?';
 
   @override
-  String get taskReminderAdd => 'Add reminder';
+  String get taskReminderAdd => 'Emlékeztető hozzáadása';
 
   @override
   String get taskReminderPermissionNeeded =>
-      'Task saved; notification permission is needed for its reminder.';
+      'Feladat mentve ; értesítési engedély szükséges az emlékeztető.';
 
   @override
   String get taskReminderMayBeDelayed =>
@@ -2347,16 +2690,302 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get examReminderSuggestion =>
-      'Would you like a reminder to follow up on this?';
+      'Szeretne egy emlékeztetőt, hogy utánanézzek ennek ?';
 
   @override
-  String get examReminderAction => 'Set reminder';
+  String get examReminderAction => 'Emlékeztető beállítása';
 
   @override
-  String get examReminderTaskTitle => 'Follow up on this';
+  String get examReminderTaskTitle => 'Ennek nyomon követése';
 
   @override
-  String get examReminderNotification => 'Time to follow up';
+  String get examReminderNotification => 'A nyomon követés ideje';
+
+  @override
+  String get pluginsTitle => 'Bővítmények';
+
+  @override
+  String get pluginsInstalled => 'Telepítve';
+
+  @override
+  String get pluginsPopular => 'Népszerű';
+
+  @override
+  String get pluginsAll => 'Összes';
+
+  @override
+  String get pluginsSearch => 'Bővítmények keresése';
+
+  @override
+  String get pluginsMore => 'Továbbiak';
+
+  @override
+  String get pluginsEmpty => 'Nincs találat';
+
+  @override
+  String get pluginsError => 'Ellenőrizd a kapcsolatot.';
+
+  @override
+  String get pluginsConnect => 'Kapcsolódás';
+
+  @override
+  String get pluginsWait =>
+      'Fejezd be a böngészőben, majd térj vissza a Cortexhez.';
+
+  @override
+  String get pluginsFailed => 'Sikertelen ellenőrzés. Próbáld újra.';
+
+  @override
+  String get pluginsTimeout => 'Időtúllépés.';
+
+  @override
+  String get pluginsConnected => 'Csatlakoztatva';
+
+  @override
+  String get pluginsPermission => 'Csevegési hozzáférés';
+
+  @override
+  String get pluginsAsk => 'Mindig kérdezzen';
+
+  @override
+  String get pluginsAllow => 'Engedélyezés kérdés nélkül';
+
+  @override
+  String get pluginsRead => 'Csak olvasás';
+
+  @override
+  String get pluginsOff => 'Ki';
+
+  @override
+  String get pluginsDisconnect => 'Leválasztás';
+
+  @override
+  String get pluginsDisconnectHint =>
+      'A Cortex elveszíti a hozzáférést a fiókhoz.';
+
+  @override
+  String get pluginsActions => 'Elérhető műveletek';
+
+  @override
+  String get pluginsReview => 'Művelet áttekintése';
+
+  @override
+  String get pluginsRun => 'Egyszeri futtatás';
+
+  @override
+  String get pluginsNotice =>
+      'A kapcsolt fiókot használjuk, az eredményt megosztjuk a modellel.';
+
+  @override
+  String get pluginsUse => 'Használat a csevegésben';
+
+  @override
+  String get pluginsAccess =>
+      'Kapcsolódás a Composio segítségével. A modell megkapja a részleteket és az eredményeket.';
+
+  @override
+  String get markupTool => 'Rajz';
+
+  @override
+  String get resizeTool => 'Átméretezés';
+
+  @override
+  String get removeTool => 'Eltávolítás';
+
+  @override
+  String get autoMemory => 'Automatikus memória';
+
+  @override
+  String get pastMemory => 'Korábbi beszélgetések emlékeinek használata';
+
+  @override
+  String get importMemory => 'Emlékek importálása';
+
+  @override
+  String get exportMemory => 'Emlékek exportálása';
+
+  @override
+  String get pasteMemory => 'Töröld a menteni nem kívánt sorokat.';
+
+  @override
+  String get jobLabel => 'Foglalkozás';
+
+  @override
+  String get interestLabel => 'Érdeklődés';
+
+  @override
+  String get goalLabel => 'Célok';
+
+  @override
+  String get noticePrefs => 'Értesítések';
+
+  @override
+  String get quietTime => 'Csendes időszak';
+
+  @override
+  String get loginMethods => 'Belépési módok';
+
+  @override
+  String get createdOn => 'Fiók létrehozva';
+
+  @override
+  String get switchUser => 'Fiókváltás';
+
+  @override
+  String get verifyAgain => 'Jelentkezz be újra.';
+
+  @override
+  String get mailNotice => 'E-mail-értesítések';
+
+  @override
+  String get memoryManual => 'Kézi';
+
+  @override
+  String get memoryImportSource => 'Importált';
+
+  @override
+  String get memoryChatSource => 'Csevegésből';
+
+  @override
+  String get pickFile => 'Fájl kiválasztása';
+
+  @override
+  String get customColor => 'Egyéni szín';
+
+  @override
+  String get photoSource => 'Profilkép';
+
+  @override
+  String get memoryAccepted => 'Hozzáadva / kihagyva';
+
+  @override
+  String get quietHint => 'Ebben az időszakban az emlékeztetők némák.';
+
+  @override
+  String get surfaceLoading => 'Betöltés';
+
+  @override
+  String get pluginFilterAIAgents => 'AI-ügynökök';
+
+  @override
+  String get pluginFilterDeveloperTools => 'Fejlesztői eszközök';
+
+  @override
+  String get pluginFilterProductivity => 'Hatékonyság';
+
+  @override
+  String get pluginFilterCommunication => 'Kommunikáció';
+
+  @override
+  String get pluginFilterSocialMedia => 'Közösségi média';
+
+  @override
+  String get pluginFilterMarketing => 'Marketing';
+
+  @override
+  String get pluginFilterSales => 'Értékesítés';
+
+  @override
+  String get pluginFilterAnalytics => 'Elemzés';
+
+  @override
+  String get pluginFilterCollaboration => 'Együttműködés';
+
+  @override
+  String get pluginFilterProjectManagement => 'Projektkezelés';
+
+  @override
+  String get pluginFilterFinance => 'Pénzügy';
+
+  @override
+  String get pluginFilterCustomerSupport => 'Ügyfélszolgálat';
+
+  @override
+  String get pluginFilterAutomation => 'Automatizálás';
+
+  @override
+  String get pluginFilterScheduling => 'Ütemezés';
+
+  @override
+  String get lookTitle => 'Testreszabás';
+
+  @override
+  String get lookReset => 'Visszaállítás';
+
+  @override
+  String get lookEyes => 'Szemek';
+
+  @override
+  String get lookFrames => 'Szemüveg';
+
+  @override
+  String get lookExtras => 'Kiegészítők';
+
+  @override
+  String get lookColor => 'Szín';
+
+  @override
+  String get memoryCopied => 'Másolva';
+
+  @override
+  String get memoryPaste => 'Beillesztés';
+
+  @override
+  String get memorySendStep => '1. Küldd el ezt az utasítást a másik MI-nek';
+
+  @override
+  String get memoryReplyStep => '2. Illeszd be és ellenőrizd a választ';
+
+  @override
+  String memoryCharacters(int used, int budget) {
+    return '$used / $budget karakter';
+  }
+
+  @override
+  String memoryExcluded(int count) {
+    return 'Kihagyott ismétlődő, túl hosszú vagy nem biztonságos sorok · $count';
+  }
+
+  @override
+  String get memoryPasteLimit => 'Legfeljebb 12 000 karaktert illessz be.';
+
+  @override
+  String get memoryBatchLimit =>
+      'Egyszerre legfeljebb 200 adatot importálhatsz.';
+
+  @override
+  String get restoreOldMemory => 'Korábbi emlékek visszaállítása';
+
+  @override
+  String restoreOldWarning(String name) {
+    return 'Nem ismert, kié az eszközön lévő régi memória és utasítások. Csak a saját adataidat add a(z) $name fiókhoz. Később másik fiókba nem vihetők át.';
+  }
+
+  @override
+  String memoryPrompt(int budget) {
+    return 'Foglald össze céljaimat, projektjeimet és válaszadási preferenciáimat fontossági sorrendben. Csak az általam elmondottakat használd. Hagyd ki a feltételezéseket, érzékeny adatokat és titkokat. Írj egyes szám első személyben, címsorok nélkül, soronként egy tényt, legfeljebb $budget karakterben.';
+  }
+
+  @override
+  String get emailVerified => 'E-mail-cím ellenőrizve';
+
+  @override
+  String get security => 'Biztonság';
+
+  @override
+  String get securityDescription =>
+      'Tekintse át fiókja ellenőrzési állapotát és bejelentkezési lehetőségeit.';
+
+  @override
+  String get restoringPurchases => 'Checking purchases…';
+
+  @override
+  String get restorePurchasesSignInRequired =>
+      'Sign in to Cortex before restoring purchases.';
+
+  @override
+  String get restorePurchasesNoResults =>
+      'No previous purchases were found for this store account.';
 
   @override
   String get dataSyncTitle => 'Data & Sync';

@@ -1,278 +1,343 @@
-import 'package:cortex/design.dart';
-// lib/settings/sections/personalization.dart
-
+import 'cortex_editor.dart';
+import 'package:cortex/brand/icon.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import '../../app.dart';
-import '../../chat/providers/memory.dart';
-import '../../l10n/app_localizations.dart';
-import '../../theme.dart';
 
-/// A settings section for Personalization, containing Memory and Intelligence panels.
-class PersonalizationSection extends StatefulWidget {
+import '../../chat/providers/memory.dart';
+import '../../glass.dart';
+import '../../main.dart' show mainScreenKey;
+import '../../axon/inbox/logic/manager.dart';
+import '../../library/backend/data/service.dart';
+import '../../chat/services/database.dart';
+
+import 'package:firebase_auth/firebase_auth.dart';
+
+import 'memory_tools.dart';
+import '../../l10n/app_localizations.dart';
+import '../../sheet.dart';
+import '../../theme.dart';
+import '../widgets/panel.dart';
+
+class PersonalizationSection extends StatelessWidget {
   const PersonalizationSection({super.key});
 
   @override
-  State<PersonalizationSection> createState() => _PersonalizationSectionState();
+  Widget build(BuildContext context) {
+    Theme.of(context);
+    final l = AppLocalizations.of(context)!;
+    final memory = context.watch<UserMemoryProvider>();
+    return SettingGroup([
+      if (memory.canRestore) LegacyRestore(memory),
+      SettingRow(
+        l.profile,
+        () => showPreferencePanel<void>(
+          context,
+          l.profile,
+          (_) => PersonalProfile(memory),
+        ),
+        icon: Icons.badge_outlined,
+      ),
+      SettingRow(
+        l.memoryTitle,
+        () => showPreferencePanel<void>(
+          context,
+          l.memoryTitle,
+          (_) => _Memories(memory),
+        ),
+        icon: Icons.psychology_outlined,
+        value: memory.memoryList.isEmpty
+            ? null
+            : memory.memoryList.length.toString(),
+      ),
+      SettingRow(
+        l.prefCustom,
+        () => showPreferencePanel<void>(
+          context,
+          l.prefCustom,
+          (_) => _TextEditor(memory, custom: true),
+        ),
+        icon: Icons.tune_rounded,
+      ),
+      SettingRow(
+        l.prefStyle,
+        () => openPreferences(context, PreferencePage.style, l.prefStyle),
+        icon: Icons.text_fields_rounded,
+      ),
+      const CortexSetting(),
+    ]);
+  }
 }
 
-class _PersonalizationSectionState extends State<PersonalizationSection> {
-  late final TextEditingController _instructionController;
-  final FocusNode _instructionFocusNode = FocusNode();
-
-  late final TextEditingController _memoryController;
-  final FocusNode _memoryFocusNode = FocusNode();
+class _Memories extends StatelessWidget {
+  const _Memories(this.memory);
+  final UserMemoryProvider memory;
 
   @override
-  void initState() {
-    super.initState();
-    final memoryProvider = context.read<UserMemoryProvider>();
-    _instructionController =
-        TextEditingController(text: memoryProvider.customInstruction);
-    _instructionFocusNode.addListener(_onInstructionFocusLost);
-
-    _memoryController = TextEditingController(text: memoryProvider.memory);
-    _memoryFocusNode.addListener(_onMemoryFocusLost);
+  Widget build(BuildContext context) {
+    Theme.of(context);
+    final l = AppLocalizations.of(context)!;
+    return ListenableBuilder(
+      listenable: memory,
+      builder: (ctx, _) {
+        final entries = List<String>.of(memory.memoryList);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l.memoryDescription,
+              style: TextStyle(color: AppColors.quinaryColor, height: 1.45),
+            ),
+            const SizedBox(height: 16),
+            if (memory.canRestore) LegacyRestore(memory),
+            if (entries.isEmpty && !memory.canRestore)
+              SettingGroup([
+                Padding(
+                  padding: const EdgeInsets.all(18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(
+                        l.noMemoryYet,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      const SizedBox(height: 7),
+                      Text(
+                        l.prefExampleMemory,
+                        style: TextStyle(color: AppColors.quinaryColor),
+                      ),
+                    ],
+                  ),
+                ),
+              ])
+            else
+              SettingGroup([
+                for (final entry in entries)
+                  SettingRow(
+                    entry,
+                    value: switch (memory.details(entry)) {
+                      final d? => [
+                        switch (d['source']) {
+                          'chat' => l.memoryChatSource,
+                          'import' =>
+                            d['platform'] as String? ?? l.memoryImportSource,
+                          _ => l.memoryManual,
+                        },
+                        if (d['updated'] != null || d['created'] != null)
+                          (d['updated'] ?? d['created'])
+                              .toString()
+                              .split('T')
+                              .first,
+                      ].join(' · '),
+                      _ => null,
+                    },
+                    () => showPreferencePanel<void>(
+                      context,
+                      l.prefEditMemory,
+                      (_) => _TextEditor(memory, original: entry),
+                    ),
+                    trailing: VertexIcon(
+                      Icons.edit_outlined,
+                      size: 18,
+                      color: AppColors.quinaryColor,
+                    ),
+                  ),
+              ]),
+            const SizedBox(height: 12),
+            Text(
+              [
+                memory.memory.length,
+                UserMemoryProvider.memoryCharLimit,
+              ].join(' / '),
+              textAlign: TextAlign.end,
+              style: TextStyle(color: AppColors.quinaryColor),
+            ),
+            if (memory.isMemoryLimitReached)
+              Text(l.memoryLimitReached)
+            else
+              PanelButton(
+                l.prefNewMemory,
+                () => showPreferencePanel<void>(
+                  context,
+                  l.prefNewMemory,
+                  (_) => _TextEditor(memory),
+                ),
+              ),
+            const SizedBox(height: 14),
+            MemoryTools(memory),
+          ],
+        );
+      },
+    );
   }
+}
 
+class _TextEditor extends StatefulWidget {
+  const _TextEditor(this.memory, {this.original, this.custom = false});
+  final UserMemoryProvider memory;
+  final String? original;
+  final bool custom;
+
+  @override
+  State<_TextEditor> createState() => _TextEditorState();
+}
+
+class _TextEditorState extends State<_TextEditor> {
+  late final controller = TextEditingController(
+    text: widget.custom ? widget.memory.customInstruction : widget.original,
+  );
+  bool saving = false;
+  String? error;
   @override
   void dispose() {
-    _instructionFocusNode.removeListener(_onInstructionFocusLost);
-    _instructionFocusNode.dispose();
-    _instructionController.dispose();
-
-    _memoryFocusNode.removeListener(_onMemoryFocusLost);
-    _memoryFocusNode.dispose();
-    _memoryController.dispose();
-
+    controller.dispose();
     super.dispose();
   }
 
-  void _onInstructionFocusLost() {
-    if (!_instructionFocusNode.hasFocus) {
-      final newText = _instructionController.text.trim();
-      context.read<UserMemoryProvider>().updateCustomInstruction(newText);
+  Future<void> openOrigin(String id) async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
+    final language = Localizations.localeOf(context).languageCode;
+    final service = context.read<ModelService>();
+    final label = AppLocalizations.of(context)!.requestFailed;
+    try {
+      final db = await DbHelper().db;
+      final rows = await db.query(
+        'conversations',
+        columns: ['id'],
+        where: 'id = ? AND ownerUid = ?',
+        whereArgs: [id, uid],
+        limit: 1,
+      );
+      if (rows.isEmpty) throw StateError('Unavailable');
+      final manager = await ConversationManager.fromId(
+        id,
+        langCode: language,
+        modelService: service,
+      );
+      if (manager == null) throw StateError('Unavailable');
+      if (!mounted || FirebaseAuth.instance.currentUser?.uid != uid) return;
+      Navigator.popUntil(context, (route) => route.isFirst);
+      await mainScreenKey.currentState?.openConversation(manager);
+    } catch (_) {
+      if (mounted) setState(() => error = label);
     }
   }
 
-  void _onMemoryFocusLost() {
-    if (!_memoryFocusNode.hasFocus) {
-      final newText = _memoryController.text.trim();
-      context.read<UserMemoryProvider>().updateMemory(newText);
+  Future<void> submit({bool remove = false}) async {
+    if (saving) return;
+    final l = AppLocalizations.of(context)!;
+    final memory = widget.memory;
+    final value = controller.text.trim();
+    if (!remove && !widget.custom && value.isEmpty) return;
+    setState(() => saving = true);
+    try {
+      if (widget.custom) {
+        await memory.updateCustomInstruction(value);
+      } else {
+        // A reply may have added a memory while the editor was open.
+        final entries = List.of(memory.memoryList);
+        final index = widget.original == null
+            ? -1
+            : entries.indexOf(widget.original!);
+        if (widget.original != null && index < 0) {
+          throw StateError('Memory changed');
+        }
+        if (remove) {
+          await memory.removeMemory(index);
+        } else {
+          if (index < 0) {
+            entries.add(value);
+          } else {
+            entries[index] = value;
+          }
+          if (entries.join('\n').length > UserMemoryProvider.memoryCharLimit) {
+            setState(() {
+              error = l.memoryLimitReached;
+              saving = false;
+            });
+            return;
+          }
+          if (index < 0) {
+            await memory.addMemory(value);
+          } else {
+            await memory.editMemory(index, value);
+          }
+        }
+      }
+      if (mounted && ModalRoute.of(context)?.isCurrent == true) {
+        Navigator.pop(context);
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          saving = false;
+          error = l.anErrorOccurred;
+        });
+      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    context.watch<ThemeProvider>();
-    final l10n = AppLocalizations.of(context)!;
-    final screenWidth = MediaQuery.sizeOf(context).width;
-    final double scale = screenWidth / 400.0;
-    final memoryProvider = context.watch<UserMemoryProvider>();
-
-    if (!_instructionFocusNode.hasFocus &&
-        _instructionController.text != memoryProvider.customInstruction) {
-      _instructionController.text = memoryProvider.customInstruction;
-    }
-    if (!_memoryFocusNode.hasFocus &&
-        _memoryController.text != memoryProvider.memory) {
-      _memoryController.text = memoryProvider.memory;
-    }
-
+    Theme.of(context);
+    final l = AppLocalizations.of(context)!;
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // --- Section Header ---
         Text(
-          l10n.personalization,
-          style: TextStyle(
-            color: AppColors.primaryColor.inverted,
-            fontSize: 18 * scale,
-            fontWeight: FontWeight.w600,
-          ),
+          widget.custom ? l.prefInstructionsHint : l.prefMemoryHint,
+          style: TextStyle(color: AppColors.quinaryColor),
         ),
-        SizedBox(height: 16 * scale),
-
-        // --- Memory Panel ---
-        _buildPanel(
-          context,
-          scale: scale,
-          title: l10n.memoryTitle,
-          subtitle: l10n.memoryDescription,
-          icon: SvgPicture.asset(
-            'assets/icons/context.svg',
-            colorFilter: ColorFilter.mode(
-                AppColors.primaryColor.inverted, BlendMode.srcIn),
-            width: CortexDesign.icon,
-            height: CortexDesign.icon,
+        const SizedBox(height: 12),
+        if (widget.original != null &&
+            widget.memory.details(widget.original!)?['chat'] is String)
+          TextButton.icon(
+            onPressed: () =>
+                openOrigin(widget.memory.details(widget.original!)!['chat']),
+            label: Text(l.memoryChatSource),
+            icon: const VertexIcon(Icons.open_in_new),
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [],
-              ),
-              TextField(
-                controller: _memoryController,
-                focusNode: _memoryFocusNode,
-                maxLength: 2048,
-                buildCounter: (BuildContext context,
-                        {int? currentLength,
-                        int? maxLength,
-                        bool? isFocused}) =>
-                    null,
-                maxLines: 10,
-                minLines: 7,
-                style: TextStyle(
-                  color: AppColors.primaryColor.inverted,
-                  fontSize: 13 * scale,
-                ),
-                decoration: InputDecoration(
-                  hintText: l10n.noMemoryYet,
-                  hintStyle: TextStyle(
-                      color: AppColors.quinaryColor, fontSize: 14 * scale),
-                  filled: true,
-                  fillColor: AppColors.secondaryColor,
-                  contentPadding: EdgeInsets.all(12 * scale),
-                  enabledBorder: OutlineInputBorder(
-                    borderSide:
-                        BorderSide(color: AppColors.border, width: scale),
-                    borderRadius: BorderRadius.circular(8 * scale),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderSide:
-                        BorderSide(color: AppColors.border, width: scale),
-                    borderRadius: BorderRadius.circular(8 * scale),
-                  ),
-                ),
-                onSubmitted: (value) {
-                  context.read<UserMemoryProvider>().updateMemory(value.trim());
-                },
-              ),
-              if (memoryProvider.isMemoryLimitReached)
-                Padding(
-                  padding: EdgeInsets.only(top: 8 * scale),
-                  child: Text(
-                    l10n.memoryLimitReached,
-                    style: TextStyle(
-                      color: AppColors.septenaryColor,
-                      fontSize: 11 * scale,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-
-        SizedBox(height: 12 * scale),
-
-        // --- Intelligence Panel ---
-        _buildPanel(
-          context,
-          scale: scale,
-          title: l10n.intelligenceTitle,
-          subtitle: l10n.intelligenceDescription,
-          icon: SvgPicture.asset(
-            'assets/icons/test.svg',
-            colorFilter: ColorFilter.mode(
-                AppColors.primaryColor.inverted, BlendMode.srcIn),
-            width: CortexDesign.icon,
-            height: CortexDesign.icon,
-          ),
-          child: TextField(
-            controller: _instructionController,
-            focusNode: _instructionFocusNode,
-            maxLength: 2048,
-            buildCounter: (BuildContext context,
-                    {int? currentLength, int? maxLength, bool? isFocused}) =>
-                null,
-            maxLines: 10,
-            minLines: 7,
-            style: TextStyle(
-              color: AppColors.primaryColor.inverted,
-              fontSize: 13 * scale,
+        TextField(
+          controller: controller,
+          minLines: 4,
+          maxLines: 8,
+          maxLength: widget.custom ? null : UserMemoryProvider.memoryCharLimit,
+          onChanged: (_) => setState(() => error = null),
+          decoration: InputDecoration(
+            filled: true,
+            fillColor: Theme.of(context).inputDecorationTheme.fillColor,
+            errorText: error,
+            hintText: widget.custom ? l.prefExampleCustom : l.prefExampleMemory,
+            hintMaxLines: 4,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(20),
+              borderSide: BorderSide.none,
             ),
-            decoration: InputDecoration(
-              hintText: l10n.customInstructionHint,
-              hintStyle: TextStyle(
-                  color: AppColors.quinaryColor, fontSize: 14 * scale),
-              filled: true,
-              fillColor: AppColors.secondaryColor,
-              contentPadding: EdgeInsets.all(12 * scale),
-              enabledBorder: OutlineInputBorder(
-                borderSide: BorderSide(color: AppColors.border, width: scale),
-                borderRadius: BorderRadius.circular(8 * scale),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderSide: BorderSide(color: AppColors.border, width: scale),
-                borderRadius: BorderRadius.circular(8 * scale),
-              ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(20),
+              borderSide: BorderSide(color: CortexGlass.line),
             ),
-            onSubmitted: (value) {
-              context
-                  .read<UserMemoryProvider>()
-                  .updateCustomInstruction(value.trim());
-            },
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(20),
+              borderSide: BorderSide(color: AppColors.action),
+            ),
           ),
         ),
+        PanelButton(
+          l.save,
+          saving || (!widget.custom && controller.text.trim().isEmpty)
+              ? null
+              : () => submit(),
+        ),
+        if (widget.original != null)
+          TextButton(
+            onPressed: saving ? null : () => submit(remove: true),
+            child: Text(
+              l.delete,
+              style: TextStyle(color: AppColors.septenaryColor),
+            ),
+          ),
       ],
-    );
-  }
-
-  Widget _buildPanel(
-    BuildContext context, {
-    required double scale,
-    required String title,
-    required String subtitle,
-    required Widget icon,
-    required Widget child,
-  }) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(14 * scale),
-      decoration: BoxDecoration(
-        color: AppColors.background,
-        borderRadius: BorderRadius.circular(10 * scale),
-        border: Border.all(color: AppColors.border, width: 1),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              icon,
-              SizedBox(width: 10 * scale),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: TextStyle(
-                        color: AppColors.primaryColor.inverted,
-                        fontSize: 17 * scale,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    SizedBox(height: 2 * scale),
-                    Text(
-                      subtitle,
-                      style: TextStyle(
-                        color: AppColors.quinaryColor,
-                        fontSize: 13 * scale,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: 12 * scale),
-          child,
-        ],
-      ),
     );
   }
 }

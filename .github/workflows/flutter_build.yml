@@ -1,8 +1,20 @@
 name: Flutter Build & Release
 
 on:
+  push:
+    branches: [main]
+    paths: ['pubspec.yaml']
   workflow_dispatch:
     inputs:
+      aab_only:
+        description: Fast signed AAB only (skip APK, emulator and iOS)
+        type: boolean
+        default: false
+      ios_only:
+        description: Build iOS / TestFlight only; skip Android (takes precedence if both are selected)
+        required: false
+        type: boolean
+        default: false
       android_only:
         description: Build Android artifacts only; skip the iOS/TestFlight job
         required: false
@@ -14,6 +26,11 @@ permissions:
 
 jobs:
   build-android:
+    if: ${{ !inputs.ios_only && (github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[aab]')) }}
+    env:
+      BUNDLE_ONLY: ${{ inputs.aab_only || github.event_name == 'push' }}
+      CCACHE_DIR: ${{ github.workspace }}/.ccache
+      CCACHE_MAXSIZE: 500M
     name: Build Android (APK & AAB)
     runs-on: ubuntu-latest
     timeout-minutes: 100
@@ -28,6 +45,21 @@ jobs:
         with:
           distribution: zulu
           java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+      - name: Cache native llama compilation
+        uses: actions/cache@v4
+        with:
+          path: .ccache
+          key: llama-v1-${{ runner.os }}-${{ hashFiles('android/llama/build.gradle.kts', 'android/llama/src/main/cpp/**') }}-${{ github.sha }}
+          restore-keys: llama-v1-${{ runner.os }}-
+      - name: Enable native compilation cache
+        run: |
+          command -v ccache || sudo apt-get install -y ccache || exit 0
+          echo "CORTEX_CCACHE=$(command -v ccache)" >> "$GITHUB_ENV"
+          echo 'org.gradle.caching=true' >> android/gradle.properties
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -53,6 +85,9 @@ jobs:
           flutter pub get 2>&1 | tee build-logs/android-pub-get.log
           flutter gen-l10n 2>&1 | tee build-logs/android-gen-l10n.log
 
+      - name: Generate adaptive icons from the checked-in Cortex artwork
+        run: dart run flutter_launcher_icons
+
       - name: Verify native llama.cpp source is checked out
         shell: bash
         run: |
@@ -67,19 +102,48 @@ jobs:
           JKS_PASSWORD: ${{ secrets.JKS_PASSWORD }}
         run: bash scripts/ci/configure_android_signing.sh
 
+      - name: Require release signing for bundle-only builds
+        if: env.BUNDLE_ONLY == 'true' && steps.signing.outputs.release_ready != 'true'
+        run: exit 1
+
+      - name: Check startup, storage and shared gateway regressions
+        run: flutter test --no-pub test/experience_test.dart test/plugins_test.dart test/startup_test.dart test/crypto_helper_test.dart test/conversation_title_uniqueness_test.dart test/fulcrum_http_test.dart
+
+      - name: Prefer the Google Cloud Maven Central mirror on shared runners
+        run: |
+          mkdir -p "$HOME/.gradle/init.d"
+          cat > "$HOME/.gradle/init.d/cortex-mirror.gradle" <<'GRADLE'
+          def centralMirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+          // Include Flutter's Gradle plugin build, which resolves Kotlin separately.
+          beforeSettings { settings ->
+              settings.pluginManagement.repositories.maven { url = centralMirror }
+              settings.dependencyResolutionManagement.repositories.maven { url = centralMirror }
+          }
+          settingsEvaluated { settings ->
+              settings.pluginManagement.repositories.gradlePluginPortal()
+          }
+          beforeProject { project ->
+              project.buildscript.repositories.maven { url = centralMirror }
+              // Flutter forbids adding repositories to its included project.
+              project.repositories.withType(org.gradle.api.artifacts.repositories.MavenArtifactRepository).all { repo ->
+                  if (repo.url.host == 'repo.maven.apache.org') repo.setUrl(centralMirror)
+              }
+          }
+          GRADLE
+
       - name: Build signed release APK
-        if: steps.signing.outputs.release_ready == 'true'
+        if: env.BUNDLE_ONLY != 'true' && steps.signing.outputs.release_ready == 'true'
         shell: bash
         run: |
           set -o pipefail
-          flutter build apk --release 2>&1 | tee build-logs/android-release-apk.log
+          flutter build apk --no-pub --release 2>&1 | tee build-logs/android-release-apk.log
 
       - name: Build signed release AAB
         if: steps.signing.outputs.release_ready == 'true'
         shell: bash
         run: |
           set -o pipefail
-          flutter build appbundle --release 2>&1 | tee build-logs/android-release-aab.log
+          flutter build appbundle --no-pub --release 2>&1 | tee build-logs/android-release-aab.log
 
       - name: Build debug APK (signing secrets absent)
         if: steps.signing.outputs.release_ready == 'false'
@@ -90,7 +154,7 @@ jobs:
           flutter build apk --debug --target-platform android-arm64 2>&1 | tee build-logs/android-debug-apk.log
 
       - name: Upload Android release files
-        if: steps.signing.outputs.release_ready == 'true' && success()
+        if: env.BUNDLE_ONLY != 'true' && steps.signing.outputs.release_ready == 'true' && success()
         uses: actions/upload-artifact@v4
         with:
           name: android-release-artifacts
@@ -99,6 +163,40 @@ jobs:
           path: |
             build/app/outputs/flutter-apk/app-release.apk
             build/app/outputs/bundle/release/app-release.aab
+
+      - name: Prepare signed Play bundle
+        if: steps.signing.outputs.release_ready == 'true'
+        run: |
+          version=$(awk '/^version:/{split($2,v,"+");print v[1]}' pubspec.yaml)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          mkdir -p play
+          cp build/app/outputs/bundle/release/app-release.aab "play/Cortex $version.aab"
+          jarsigner -verify "play/Cortex $version.aab"
+          sha256sum "play/Cortex $version.aab"
+      - name: Downloadable Play bundle
+        if: steps.signing.outputs.release_ready == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          path: play/*.aab
+          archive: false
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Enable KVM for the Android launch test
+        if: env.BUNDLE_ONLY != 'true' && steps.signing.outputs.release_ready == 'true'
+        run: |
+          sudo setfacl -m u:"$(whoami)":rw /dev/kvm
+          (cd android && ./gradlew --stop) || true
+          command -v tesseract || sudo apt-get install -y tesseract-ocr
+
+      - name: Launch the signed APK on Android
+        if: env.BUNDLE_ONLY != 'true' && steps.signing.outputs.release_ready == 'true'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_6
+          script: bash scripts/ci/check_android_launch.sh
 
       - name: Upload Android debug APK
         if: steps.signing.outputs.release_ready == 'false' && success()
@@ -119,9 +217,9 @@ jobs:
           retention-days: 14
 
   build-ios:
-    if: ${{ inputs.android_only != true }}
+    if: ${{ github.event_name == 'workflow_dispatch' && (inputs.ios_only || (!inputs.android_only && !inputs.aab_only)) }}
     name: Build iOS (IPA)
-    runs-on: macos-latest
+    runs-on: xcode-27
     timeout-minutes: 110
     steps:
       - name: Checkout Code (including llama.cpp)
@@ -129,10 +227,15 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Setup Xcode Version
-        uses: maxim-lobanov/setup-xcode@v1
-        with:
-          xcode-version: latest-stable
+      - name: Verify Xcode 27 and iOS 27 SDK
+        shell: bash
+        run: |
+          version=$(xcodebuild -version)
+          echo "$version"
+          grep -Eq '^Xcode 27([.]|$)' <<< "$version"
+          sdk=$(xcrun --sdk iphoneos --show-sdk-version)
+          echo "iPhoneOS SDK $sdk"
+          [[ "${sdk%%.*}" == 27 ]]
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -166,6 +269,8 @@ jobs:
           BUILD_CERTIFICATE_BASE64: ${{ secrets.APPLE_CERTIFICATE_P12_BASE64 }}
           P12_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASS }}
           BUILD_PROVISION_PROFILE_BASE64: ${{ secrets.APPLE_PROVISIONING_PROFILE_BASE64 }}
+          APPLE_QUICK_CHAT_PROFILE_BASE64: ${{ secrets.APPLE_QUICK_CHAT_PROFILE_BASE64 }}
+          APPLE_TASKS_PROFILE_BASE64: ${{ secrets.APPLE_TASKS_PROFILE_BASE64 }}
           KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
         run: bash scripts/ci/check_ios_signing.sh
 
@@ -176,6 +281,8 @@ jobs:
           BUILD_CERTIFICATE_BASE64: ${{ secrets.APPLE_CERTIFICATE_P12_BASE64 }}
           P12_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASS }}
           BUILD_PROVISION_PROFILE_BASE64: ${{ secrets.APPLE_PROVISIONING_PROFILE_BASE64 }}
+          APPLE_QUICK_CHAT_PROFILE_BASE64: ${{ secrets.APPLE_QUICK_CHAT_PROFILE_BASE64 }}
+          APPLE_TASKS_PROFILE_BASE64: ${{ secrets.APPLE_TASKS_PROFILE_BASE64 }}
           KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
         run: bash scripts/ci/install_ios_signing.sh
 
@@ -183,7 +290,7 @@ jobs:
         if: steps.signing.outputs.release_ready == 'true'
         shell: bash
         env:
-          IOS_BUILD_NUMBER: ${{ github.run_id }}.${{ github.run_attempt }}
+          IOS_BUILD_NUMBER: 896.${{ github.run_number }}.${{ github.run_attempt }}
         run: |
           set -o pipefail
           echo "Building iOS bundle version ${IOS_BUILD_NUMBER}" | tee build-logs/ios-build-number.log
@@ -197,7 +304,7 @@ jobs:
         if: steps.signing.outputs.release_ready == 'false'
         shell: bash
         env:
-          IOS_BUILD_NUMBER: ${{ github.run_id }}.${{ github.run_attempt }}
+          IOS_BUILD_NUMBER: 896.${{ github.run_number }}.${{ github.run_attempt }}
         run: |
           set -o pipefail
           echo 'No Apple signing secrets. Compiling unsigned iOS .app; no distributable IPA can be created.' | tee build-logs/ios-signing-status.log
@@ -208,25 +315,6 @@ jobs:
             --build-number="${IOS_BUILD_NUMBER}" \
             2>&1 | tee build-logs/ios-unsigned-app.log
 
-      - name: Upload IPA to TestFlight
-        if: steps.signing.outputs.release_ready == 'true' && success()
-        shell: bash
-        env:
-          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
-          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
-        run: |
-          mkdir -p "$HOME/.appstoreconnect/private_keys"
-          printf '%s' "$APP_STORE_CONNECT_PRIVATE_KEY" > "$HOME/.appstoreconnect/private_keys/AuthKey_${APP_STORE_CONNECT_KEY_ID}.p8"
-          chmod 600 "$HOME/.appstoreconnect/private_keys/AuthKey_${APP_STORE_CONNECT_KEY_ID}.p8"
-
-          xcrun altool \
-            --upload-app \
-            --type ios \
-            --file build/ios/ipa/cortex.ipa \
-            --apiKey "$APP_STORE_CONNECT_KEY_ID" \
-            --apiIssuer "$APP_STORE_CONNECT_KEY_ID" \
-            --api-key-subject user
-
       - name: Upload signed IPA
         if: steps.signing.outputs.release_ready == 'true' && success()
         uses: actions/upload-artifact@v4
@@ -235,6 +323,18 @@ jobs:
           if-no-files-found: error
           retention-days: 14
           path: build/ios/ipa/*.ipa
+
+      - name: Upload IPA to TestFlight
+        if: steps.signing.outputs.release_ready == 'true' && success()
+        shell: bash
+        env:
+          APP_STORE_CONNECT_KEY_ID: ${{ secrets.APP_STORE_CONNECT_KEY_ID }}
+          APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
+          APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/cortex-upload-env"
+          "$RUNNER_TEMP/cortex-upload-env/bin/pip" install 'PyJWT[crypto]>=2.10.1,<3'
+          "$RUNNER_TEMP/cortex-upload-env/bin/python" scripts/ci/upload_ios_build.py build/ios/ipa/*.ipa
 
       - name: Upload unsigned iOS app (NOT an IPA)
         if: steps.signing.outputs.release_ready == 'false' && success()
@@ -262,5 +362,5 @@ jobs:
             security delete-keychain "$RUNNER_TEMP/cortex-build-signing.keychain-db" || true
           fi
           rm -f "$RUNNER_TEMP/cortex-build-certificate.p12" \
-                "$RUNNER_TEMP/cortex-build-profile.mobileprovision" \
-                "$RUNNER_TEMP/cortex-build-profile.plist"
+                "$RUNNER_TEMP"/cortex-build-profile-*.mobileprovision \
+                "$RUNNER_TEMP"/cortex-build-profile-*.plist

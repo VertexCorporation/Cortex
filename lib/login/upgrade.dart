@@ -1,3 +1,7 @@
+import 'view/fields.dart';
+import 'package:cortex/brand/icon.dart';
+import 'package:cortex/glass.dart';
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/login/upgrade.dart
 
@@ -6,9 +10,9 @@ import 'package:cortex/l10n/app_localizations.dart';
 import 'package:cortex/theme.dart';
 import 'package:cortex/webview.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:cortex/appbar.dart';
+
 import 'controller.dart';
 import 'view/login.dart';
 import 'view/register.dart';
@@ -71,8 +75,8 @@ class _UpgradeAccountScreenState extends State<UpgradeAccountScreen>
       child: Row(
         children: [
           Expanded(
-              child:
-                  Divider(color: Theme.of(context).dividerColor, thickness: 1)),
+            child: Divider(color: Theme.of(context).dividerColor, thickness: 1),
+          ),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 12 * fontScale),
             child: Text(
@@ -85,25 +89,29 @@ class _UpgradeAccountScreenState extends State<UpgradeAccountScreen>
             ),
           ),
           Expanded(
-              child:
-                  Divider(color: Theme.of(context).dividerColor, thickness: 1)),
+            child: Divider(color: Theme.of(context).dividerColor, thickness: 1),
+          ),
         ],
       ),
     );
   }
 
   Widget _buildSocialButtons(
-      AppLocalizations l10n, double screenHeight, double fontScale) {
+    AppLocalizations l10n,
+    double screenHeight,
+    double fontScale,
+  ) {
     final isRegisterMode = _controller.authMode == AuthMode.register;
     final bool isDisabled =
         _controller.isLoading || (isRegisterMode && !_controller.agreeToTerms);
 
     final buttonPadding = EdgeInsets.symmetric(vertical: 14 * fontScale);
     final buttonShape = RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(10 * fontScale));
+      borderRadius: BorderRadius.circular(24 * fontScale),
+    );
 
     final ButtonStyle elegantButtonStyle = ElevatedButton.styleFrom(
-      backgroundColor: AppColors.background,
+      backgroundColor: CortexGlass.fill,
       foregroundColor: AppColors.primaryColor.inverted,
       disabledBackgroundColor: AppColors.background,
       disabledForegroundColor: AppColors.primaryColor.inverted,
@@ -126,14 +134,16 @@ class _UpgradeAccountScreenState extends State<UpgradeAccountScreen>
               child: ElevatedButton.icon(
                 style: elegantButtonStyle,
                 onPressed: () {
-                  HapticFeedback.lightImpact();
+                  CortexHaptics.lightImpact();
                   _controller.signInWithApple(context);
                 },
-                icon: Icon(Icons.apple, size: CortexDesign.icon),
+                icon: VertexIcon(Icons.apple, size: CortexDesign.icon),
                 label: Text(
                   l10n.continueWithApple,
                   style: TextStyle(
-                      fontSize: 16 * fontScale, fontWeight: FontWeight.w600),
+                    fontSize: 16 * fontScale,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ),
@@ -146,7 +156,7 @@ class _UpgradeAccountScreenState extends State<UpgradeAccountScreen>
               child: ElevatedButton(
                 style: elegantButtonStyle,
                 onPressed: () {
-                  HapticFeedback.lightImpact();
+                  CortexHaptics.lightImpact();
                   _controller.signInWithGoogle(context);
                 },
                 child: Row(
@@ -156,16 +166,21 @@ class _UpgradeAccountScreenState extends State<UpgradeAccountScreen>
                     SvgPicture.asset(
                       'assets/icons/google.svg',
                       colorFilter: ColorFilter.mode(
-                          AppColors.primaryColor.inverted, BlendMode.srcIn),
+                        AppColors.primaryColor.inverted,
+                        BlendMode.srcIn,
+                      ),
                       width: CortexDesign.icon,
                       height: CortexDesign.icon,
                     ),
                     SizedBox(width: 12 * fontScale),
-                    Text(
-                      l10n.continueWithGoogle,
-                      style: TextStyle(
+                    Flexible(
+                      child: Text(
+                        l10n.continueWithGoogle,
+                        style: TextStyle(
                           fontSize: 16 * fontScale,
-                          fontWeight: FontWeight.w600),
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
                     ),
                   ],
                 ),
@@ -212,7 +227,8 @@ class _UpgradeAccountScreenState extends State<UpgradeAccountScreen>
               checkColor: AppColors.primaryColor,
               activeColor: AppColors.primaryColor.inverted,
               shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(4)),
+                borderRadius: BorderRadius.circular(4),
+              ),
               materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
             ),
           ),
@@ -222,28 +238,32 @@ class _UpgradeAccountScreenState extends State<UpgradeAccountScreen>
   }
 
   Widget _buildSwitchAuthModeButton(AppLocalizations l10n, double fontScale) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+    return Wrap(
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         Text(
           _controller.authMode == AuthMode.login
               ? l10n.dontHaveAccount
               : l10n.alreadyHaveAccount,
           style: TextStyle(
-              fontSize: 16 * fontScale,
-              color: Theme.of(context).textTheme.bodyLarge?.color),
+            fontSize: 16 * fontScale,
+            color: Theme.of(context).textTheme.bodyLarge?.color,
+          ),
         ),
         TextButton(
-          onPressed: () {
-            HapticFeedback.lightImpact();
+          onPressed: _controller.isLoading ? null : () {
+            CortexHaptics.lightImpact();
+            FocusScope.of(context).unfocus();
             _controller.switchAuthMode();
           },
           child: Text(
             _controller.authMode == AuthMode.login ? l10n.signUp : l10n.logIn,
             style: TextStyle(
-                fontSize: 16 * fontScale,
-                color: Colors.blue,
-                fontWeight: FontWeight.bold),
+              fontSize: 16 * fontScale,
+              color: AppColors.action,
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ),
       ],
@@ -266,126 +286,154 @@ class _UpgradeAccountScreenState extends State<UpgradeAccountScreen>
     return Scaffold(
       backgroundColor: AppColors.background,
       resizeToAvoidBottomInset: false,
-      body: Builder(builder: (context) {
-        final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
-        return AnimatedPadding(
-          padding: EdgeInsets.only(bottom: bottomInset),
-          duration: const Duration(milliseconds: 250),
-          curve: Curves.easeOutCubic,
-          child: SafeArea(
-            child: Stack(
-              children: [
-                Center(
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: containerMaxWidth),
-                    child: SingleChildScrollView(
-                      padding: EdgeInsets.symmetric(horizontal: 30 * fontScale),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          SizedBox(height: 40 * fontScale),
-
-                          // A) Forms — CrossFade between Login and Register
-                          AnimatedCrossFade(
-                            duration: const Duration(milliseconds: 300),
-                            firstCurve: Curves.easeInOut,
-                            secondCurve: Curves.easeInOut,
-                            sizeCurve: Curves.easeInOut,
-                            alignment: Alignment.topCenter,
-                            crossFadeState:
-                                _controller.authMode == AuthMode.login
-                                    ? CrossFadeState.showFirst
-                                    : CrossFadeState.showSecond,
-                            firstChild: LoginForm(
-                              key: const ValueKey('upgrade_login_form'),
-                              isLoading: _controller.isLoading,
-                              emailError: _controller.loginEmailError,
-                              passwordError: _controller.loginPasswordError,
-                              emailShakeController:
-                                  _controller.loginEmailShakeController,
-                              passwordShakeController:
-                                  _controller.loginPasswordShakeController,
-                              fontScale: fontScale,
-                              onSubmit: (email, password, rememberMe) =>
-                                  _controller.submitLogin(
-                                      context, email, password, rememberMe),
-                              onForgotPassword: () =>
-                                  _controller.launchResetPasswordURL(context),
-                              onInputChanged: _controller.clearErrorsOnInput,
+      body: Builder(
+        builder: (context) {
+          final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+          return AnimatedPadding(
+            padding: EdgeInsets.only(bottom: bottomInset),
+            duration: const Duration(milliseconds: 250),
+            curve: Curves.easeOutCubic,
+            child: SafeArea(
+              child: Stack(
+                children: [
+                  Center(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(maxWidth: containerMaxWidth),
+                      child: AnimatedSlide(
+                        offset: _controller.authMode == AuthMode.login
+                            ? Offset.zero : const Offset(0, -.025),
+                        duration: MediaQuery.disableAnimationsOf(context)
+                            ? Duration.zero : const Duration(milliseconds: 300),
+                        curve: Curves.easeOutCubic,
+                        child: FixedAuthLayout(
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 30 * fontScale,
                             ),
-                            secondChild: RegisterForm(
-                              key: const ValueKey('upgrade_register_form'),
-                              isLoading: _controller.isLoading,
-                              agreeToTerms: _controller.agreeToTerms,
-                              usernameError: _controller.registerUsernameError,
-                              emailError: _controller.registerEmailError,
-                              passwordError: _controller.registerPasswordError,
-                              usernameShakeController:
-                                  _controller.registerUsernameShakeController,
-                              emailShakeController:
-                                  _controller.registerEmailShakeController,
-                              passwordShakeController:
-                                  _controller.registerPasswordShakeController,
-                              fontScale: fontScale,
-                              onInputChanged: _controller.clearErrorsOnInput,
-                              onSubmit: (username, email, password) =>
-                                  _controller.submitUpgrade(
-                                      context, username, email, password),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                SizedBox(height: 40 * fontScale),
+
+                                // A) Forms — CrossFade between Login and Register
+                                AnimatedCrossFade(
+                                  duration: MediaQuery.disableAnimationsOf(context)
+                                      ? Duration.zero
+                                      : const Duration(milliseconds: 210),
+                                  firstCurve: Curves.easeInOut,
+                                  secondCurve: Curves.easeInOut,
+                                  sizeCurve: Curves.easeInOut,
+                                  alignment: Alignment.topCenter,
+                                  crossFadeState:
+                                      _controller.authMode == AuthMode.login
+                                      ? CrossFadeState.showFirst
+                                      : CrossFadeState.showSecond,
+                                  firstChild: LoginForm(
+                                    key: const ValueKey('upgrade_login_form'),
+                                    isLoading: _controller.isLoading,
+                                    emailError: _controller.loginEmailError,
+                                    passwordError: _controller.loginPasswordError,
+                                    emailShakeController:
+                                        _controller.loginEmailShakeController,
+                                    passwordShakeController:
+                                        _controller.loginPasswordShakeController,
+                                    onSubmit: (email, password, rememberMe) =>
+                                        _controller.submitLogin(
+                                          context,
+                                          email,
+                                          password,
+                                          rememberMe,
+                                        ),
+                                    onForgotPassword: () =>
+                                        _controller.launchResetPasswordURL(context),
+                                    onInputChanged: _controller.clearErrorsOnInput,
+                                  ),
+                                  secondChild: RegisterForm(
+                                    key: const ValueKey('upgrade_register_form'),
+                                    isLoading: _controller.isLoading,
+                                    agreeToTerms: _controller.agreeToTerms,
+                                    usernameError:
+                                        _controller.registerUsernameError,
+                                    emailError: _controller.registerEmailError,
+                                    passwordError:
+                                        _controller.registerPasswordError,
+                                    usernameShakeController:
+                                        _controller.registerUsernameShakeController,
+                                    emailShakeController:
+                                        _controller.registerEmailShakeController,
+                                    passwordShakeController:
+                                        _controller.registerPasswordShakeController,
+                                    onInputChanged: _controller.clearErrorsOnInput,
+                                    onSubmit: (username, email, password) =>
+                                        _controller.submitUpgrade(
+                                          context,
+                                          username,
+                                          email,
+                                          password,
+                                        ),
+                                  ),
+                                ),
+
+                                // B) Divider
+                                if (bottomInset == 0)
+                                  _buildOrDivider(l10n, fontScale),
+
+                                // C) Social Buttons
+                                if (bottomInset == 0)
+                                  _buildSocialButtons(l10n, screenHeight, fontScale),
+
+                                // D) Terms Checkbox — Register mode only
+                                AnimatedSize(
+                                  duration: const Duration(milliseconds: 210),
+                                  curve: Curves.easeInOut,
+                                  alignment: Alignment.topCenter,
+                                  child: _controller.authMode == AuthMode.register
+                                      ? Column(
+                                          children: [
+                                            SizedBox(height: 16 * fontScale),
+                                            _buildTermsAndConditions(
+                                              l10n,
+                                              fontScale,
+                                            ),
+                                          ],
+                                        )
+                                      : const SizedBox.shrink(),
+                                ),
+
+                                SizedBox(height: 12 * fontScale),
+
+                                // E) Switch between Login / Register
+                                _buildSwitchAuthModeButton(l10n, fontScale),
+
+                                SizedBox(height: 20 * fontScale),
+                              ],
                             ),
                           ),
-
-                          // B) Divider
-                          _buildOrDivider(l10n, fontScale),
-
-                          // C) Social Buttons
-                          _buildSocialButtons(l10n, screenHeight, fontScale),
-
-                          // D) Terms Checkbox — Register mode only
-                          AnimatedSize(
-                            duration: const Duration(milliseconds: 300),
-                            curve: Curves.easeInOut,
-                            alignment: Alignment.topCenter,
-                            child: _controller.authMode == AuthMode.register
-                                ? Column(
-                                    children: [
-                                      SizedBox(height: 16 * fontScale),
-                                      _buildTermsAndConditions(l10n, fontScale),
-                                    ],
-                                  )
-                                : const SizedBox.shrink(),
-                          ),
-
-                          SizedBox(height: 12 * fontScale),
-
-                          // E) Switch between Login / Register
-                          _buildSwitchAuthModeButton(l10n, fontScale),
-
-                          SizedBox(height: 20 * fontScale),
-                        ],
+                        ),
                       ),
                     ),
                   ),
-                ),
 
-                // Close button
-                Align(
-                  alignment: Alignment.topCenter,
-                  child: Padding(
-                    padding: EdgeInsets.only(top: 10 * fontScale),
-                    child: AppBarButton(
-                      size: 40.0,
-                      onTap: () => Navigator.of(context).pop(),
-                      child: Icon(Icons.close_rounded,
-                          color: AppColors.primaryColor.inverted,
-                          size: CortexDesign.icon),
+                  Align(
+                    alignment: AlignmentDirectional.topStart,
+                    child: Padding(
+                      padding: const EdgeInsets.all(12),
+                      child: AppBarButton(
+                        size: 44,
+                        onTap: () => Navigator.of(context).pop(),
+                        child: VertexIcon(
+                          Icons.arrow_back_rounded,
+                          color: CortexGlass.ink,
+                        ),
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        );
-      }),
+          );
+        },
+      ),
     );
   }
 }

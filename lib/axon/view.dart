@@ -1,3 +1,5 @@
+import 'package:cortex/glass.dart';
+import 'package:cortex/sheet.dart';
 // lib/axon/view.dart
 
 import 'package:cortex/axon/inbox/logic/general.dart';
@@ -71,10 +73,6 @@ class _AxonState extends State<Axon> with SingleTickerProviderStateMixin {
     );
 
     _searchFocusNode.addListener(_onSearchFocusChange);
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      FocusManager.instance.primaryFocus?.unfocus();
-    });
   }
 
   @override
@@ -102,6 +100,7 @@ class _AxonState extends State<Axon> with SingleTickerProviderStateMixin {
     if (_isSearchActive != isFocused) {
       setState(() => _isSearchActive = isFocused);
       if (isFocused) {
+        if (_scrollController.hasClients) _scrollController.jumpTo(0);
         _searchModeController.forward();
       } else {
         _searchModeController.reverse();
@@ -117,18 +116,12 @@ class _AxonState extends State<Axon> with SingleTickerProviderStateMixin {
 
     // For Desktop sizes, open Settings in a centered dialog.
     if (screenWidth >= 800) {
-      await showDialog(
+      await showCortexDialog(
         context: context,
         builder: (context) {
           return Dialog(
             backgroundColor: AppColors.background,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(24.0),
-              side: BorderSide(
-                color: AppColors.senaryColor,
-                width: 1.0,
-              ),
-            ),
+            shape: CortexGlass.shape,
             clipBehavior: Clip.antiAlias,
             child: ConstrainedBox(
               constraints: BoxConstraints(
@@ -163,30 +156,35 @@ class _AxonState extends State<Axon> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.background,
-      child: SafeArea(
-        child: AxonContent(
-          referenceWidth: widget.referenceWidth,
-          scrollController: _scrollController,
-          searchController: _searchController,
-          searchFocusNode: _searchFocusNode,
-          searchModeAnimation: _searchModeController,
-          entranceAnimation: widget.entranceAnimation,
-          isSearchActive: _isSearchActive,
-          onNewChatTap: widget.onNewChatTap,
-          onLibraryTap: widget.onLibraryTap,
-          onTasksTap: widget.onTasksTap,
-          onDocumentsTap: widget.onDocumentsTap,
-          onCreateAITap: widget.onCreateAITap,
-          onArtsTap: widget.onArtsTap,
-          onRoleplayTap: widget.onRoleplayTap,
-          onNewsTap: widget.onNewsTap,
-          onSettingsTap: _handleSettingsTap,
-          onSearchChanged: _handleSearchQueryChanged,
-          onExitSearchTap: _handleExitSearchMode,
-          onCloseAxon: widget.onCloseAxon,
-          activeTab: widget.activeTab,
+    return ExcludeFocus(
+      excluding: !widget.isOpen,
+      child: Material(
+        color: MediaQuery.sizeOf(context).width < 800
+            ? Colors.transparent
+            : AppColors.background,
+        child: SafeArea(
+          child: AxonContent(
+            referenceWidth: widget.referenceWidth,
+            scrollController: _scrollController,
+            searchController: _searchController,
+            searchFocusNode: _searchFocusNode,
+            searchModeAnimation: _searchModeController,
+            entranceAnimation: widget.entranceAnimation,
+            isSearchActive: _isSearchActive,
+            onNewChatTap: widget.onNewChatTap,
+            onLibraryTap: widget.onLibraryTap,
+            onTasksTap: widget.onTasksTap,
+            onDocumentsTap: widget.onDocumentsTap,
+            onCreateAITap: widget.onCreateAITap,
+            onArtsTap: widget.onArtsTap,
+            onRoleplayTap: widget.onRoleplayTap,
+            onNewsTap: widget.onNewsTap,
+            onSettingsTap: _handleSettingsTap,
+            onSearchChanged: _handleSearchQueryChanged,
+            onExitSearchTap: _handleExitSearchMode,
+            onCloseAxon: widget.onCloseAxon,
+            activeTab: widget.activeTab,
+          ),
         ),
       ),
     );

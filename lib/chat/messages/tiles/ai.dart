@@ -1,5 +1,7 @@
+import 'package:cortex/brand/icon.dart';
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
-import 'package:cortex/startup/splash.dart';
+import 'package:cortex/brand/mascot.dart';
 
 import 'package:flutter/scheduler.dart';
 
@@ -524,6 +526,7 @@ class _AIMessageTileState extends State<AIMessageTile>
 
   @override
   Widget build(BuildContext context) {
+    PreferenceScope.watch(context);
     final screenWidth = MediaQuery.sizeOf(context).width;
     final scale = screenWidth / 400;
 
@@ -640,6 +643,9 @@ class _AIMessageTileState extends State<AIMessageTile>
                             isExiting: _isRegenerating,
                           ),
                         ),
+                        if (Pref.times.enabled && displayedMessage.sentAt != null && !displayedMessage.isThinking)
+                          Padding(padding: const EdgeInsets.symmetric(horizontal:12),
+                            child: MessageClock(displayedMessage.sentAt!)),
                         if (_shouldShowFallbackNotice(
                           context,
                           displayedMessage,

@@ -1,3 +1,7 @@
+import 'package:cortex/space/view.dart';
+import 'package:cortex/plugins/client.dart';
+import 'package:cortex/plugins/catalog.dart';
+import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/screen.dart
 
@@ -17,6 +21,9 @@ import 'main.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import 'dart:io' show File;
+
+import 'axon/transition.dart';
 import 'axon/view.dart';
 import 'chat/controller.dart';
 import 'chat/providers/conversation.dart';
@@ -53,6 +60,8 @@ enum MainScreenView {
   roleplay,
   documents,
   tasks,
+  plugins,
+  space,
 }
 
 class MainScreen extends StatefulWidget {
@@ -84,6 +93,21 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
   bool _isDialogOpen = false;
   int _forceCloseGeneration = 0;
   int _keyboardOpenGeneration = 0;
+  int _axonInteraction = 0;
+
+  // animateTo(0) can finish with status.completed. Check the actual
+  // offset, including the first tick of an opening animation.
+  bool get _axonIsPresent =>
+      _axonController.value > 0 || _axonController.isAnimating;
+
+  void _beginAxonInteraction() {
+    ++_axonInteraction;
+    ++_keyboardOpenGeneration;
+    chatScreenKey.currentState?.cancelPendingKeyboardFocus();
+    // Do not schedule blind hide retries: search or rename may own focus
+    // by the time they fire. ExcludeFocus keeps the composer out instead.
+    _forceCloseKeyboard(retry: false);
+  }
 
   double _accumulatedDrag = 0.0;
   bool _hasTriggeredNavigation = false;
@@ -168,7 +192,7 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
     }
     _axonController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 250),
+      duration: axonOpenDuration,
       value: 0.0,
     );
 
@@ -233,7 +257,8 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
   void focusInitialChat() {
     if (!mounted ||
         _currentView != MainScreenView.chat ||
-        _axonController.value != 0 ||
+        _axonInteraction != 0 ||
+        _axonIsPresent ||
         _isDialogOpen ||
         _isSearchFocused) {
       return;
@@ -259,6 +284,18 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
         if (!mounted ||
             generation != _keyboardOpenGeneration ||
             _currentView != MainScreenView.chat) {
+          return;
+        }
+
+        // A deliberate chat selection may still be sliding the drawer
+        // closed. Wait for dismissal. Never retry behind an open drawer.
+        if (_axonIsPresent) {
+          if (_axonController.isAnimating &&
+              attemptNumber < controllerRetries) {
+            Future.delayed(Duration(milliseconds: retryDelayMs), () {
+              attempt(attemptNumber + 1);
+            });
+          }
           return;
         }
 
@@ -290,6 +327,7 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
           return;
         }
 
+        if (source == 'first_launch' && !Pref.keyboard.enabled) return;
         final chatState = chatScreenKey.currentState;
         if (chatState == null) {
           debugPrint(
@@ -321,7 +359,6 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
 
   void toggleAxon() {
     if (_axonController.value < 0.5) {
-      FocusManager.instance.primaryFocus?.unfocus();
       AnalyticsService().logSidebarOpened();
       _animateAxonTo(1.0);
     } else {
@@ -338,6 +375,18 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
   void _openDocumentLibrary() {
     closeAxon();
     _updateCurrentView(MainScreenView.documents);
+  }
+
+  String? _pluginUid;
+  void openPlugins(String uid) {
+    _pluginUid = uid;
+    closeAxon();
+    _updateCurrentView(MainScreenView.plugins);
+  }
+
+  void openSpace() {
+    closeAxon();
+    _updateCurrentView(MainScreenView.space);
   }
 
   void openTasksScreen() {
@@ -371,22 +420,32 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
 
   void _animateAxonTo(double target) {
     if (target > 0.0) {
-      _forceCloseKeyboard();
+      _beginAxonInteraction();
     }
+    final mobile = MediaQuery.sizeOf(context).width < 800;
     _axonController.animateTo(
       target,
-      duration: const Duration(milliseconds: 430),
-      curve: Curves.easeOutCubic,
+      duration: axonSettleDuration(
+        from: _axonController.value,
+        target: target,
+        reduced: MediaQuery.disableAnimationsOf(context),
+      ),
+      curve: mobile ? Curves.easeOut : Curves.easeOutCubic,
     );
   }
 
   // --- DRAWER & GESTURE LOGIC (RTL ADAPTED) ---
+  bool _startedOpen = false;
+
   void _onDragStart(DragStartDetails details) {
+    _startedOpen = _axonController.value >= 0.5;
     _accumulatedDrag = 0.0;
     _hasTriggeredNavigation = false;
 
     final double screenW = MediaQuery.of(context).size.width;
-    final bool isRtl = Directionality.of(context) == TextDirection.rtl;
+    final bool isRtl =
+        MediaQuery.sizeOf(context).width >= 800 &&
+        Directionality.of(context) == TextDirection.rtl;
 
     if (isRtl) {
       if (details.globalPosition.dx < 25.0) {
@@ -394,7 +453,8 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
         return;
       }
     } else {
-      if (details.globalPosition.dx > screenW - 25.0) {
+      if ((screenW >= 800 || !_startedOpen) &&
+          details.globalPosition.dx > screenW - 25.0) {
         _ignoreDrag = true;
         return;
       }
@@ -406,7 +466,7 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
     ActionPanelController.closeCurrent();
 
     if (_axonController.value == 0) {
-      _forceCloseKeyboard();
+      _beginAxonInteraction();
     }
   }
 
@@ -423,10 +483,14 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
 
     final double screenW = MediaQuery.of(context).size.width;
     // Keep drag distance consistent with the responsive drawer geometry.
-    final double standardAxonW = CortexDesign.drawerWidth(screenW);
+    final double standardAxonW = screenW < 800
+        ? screenW
+        : CortexDesign.drawerWidth(screenW);
     // searchGapW is 0 in full-width mode; guard against division by zero.
     final double searchGapW = (screenW * 0.15).clamp(1.0, double.infinity);
-    final bool isRtl = Directionality.of(context) == TextDirection.rtl;
+    final bool isRtl =
+        MediaQuery.sizeOf(context).width >= 800 &&
+        Directionality.of(context) == TextDirection.rtl;
 
     final double rawDelta = details.primaryDelta!;
     final double delta = isRtl ? -rawDelta : rawDelta;
@@ -438,7 +502,7 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
         _accumulatedDrag += delta;
         if (_accumulatedDrag.abs() > 60) {
           _hasTriggeredNavigation = true;
-          HapticFeedback.lightImpact();
+          CortexHaptics.lightImpact();
           context.read<ModelCatalogProvider>().openCreateScreen(context);
           _accumulatedDrag = 0.0;
           return;
@@ -464,6 +528,10 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
       return;
     }
 
+    if (screenW < 800) {
+      _axonController.value += delta / screenW;
+      return;
+    }
     if (_axonController.value >= 1.0 && delta > 0) {
       setState(() {
         double resistance =
@@ -495,9 +563,26 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
       return;
     }
 
-    final bool isRtl = Directionality.of(context) == TextDirection.rtl;
-    final double rawVelocity = details.primaryVelocity!;
+    final bool isRtl =
+        MediaQuery.sizeOf(context).width >= 800 &&
+        Directionality.of(context) == TextDirection.rtl;
+    final double rawVelocity = details.primaryVelocity ?? 0;
     final double velocity = isRtl ? -rawVelocity : rawVelocity;
+
+    if (MediaQuery.sizeOf(context).width < 800) {
+      final open = velocity.abs() > 300
+          ? velocity > 0
+          : _axonController.value > (_startedOpen ? 0.72 : 0.28);
+      if (open != _startedOpen) CortexHaptics.selectionClick();
+      if (open) {
+        _animateAxonTo(1.0);
+      } else if (_startedOpen) {
+        _closeAxonWithAnimation();
+      } else {
+        _animateAxonTo(0.0);
+      }
+      return;
+    }
 
     if (_isSearchFocused) {
       if (velocity < -1200) {
@@ -640,6 +725,7 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
   }
 
   Future<void> openConversation(ConversationManager manager) async {
+    final interaction = _axonInteraction;
     _forceCloseKeyboard();
 
     // CRITICAL FIX: Set loading state synchronously NO MATTER WHAT!
@@ -676,36 +762,42 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
     }
 
     AnalyticsService().logConversationStarted(isNew: false);
+    if (!mounted || interaction != _axonInteraction) return;
     closeAxon();
 
-    // AUTO-FOCUS: Request keyboard focus after conversation is fully loaded
-    if (mounted) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) {
-          _requestChatKeyboardFocus(
-            initialDelayMs: 120,
-            controllerRetries: 6,
-            focusRetries: 7,
-            retryDelayMs: 220,
-            source: 'open_conversation',
-          );
-        }
-      });
-    }
+    // Do not steal focus when Axon was reopened during a slow read.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || interaction != _axonInteraction) return;
+      _requestChatKeyboardFocus(
+        initialDelayMs: 120,
+        controllerRetries: 6,
+        focusRetries: 7,
+        retryDelayMs: 220,
+        source: 'open_conversation',
+      );
+    });
+    // This callback can be registered while the app is between frames.
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   void startNewConversation({
+    File? attachment,
+    bool imageAttachment = false,
     bool closeSidebar = true,
     bool autoFocus = false,
+    bool initialLaunch = false,
     bool restoreDefaultModel = true,
     bool preserveVoiceMode = false,
   }) {
-    // Skip keyboard close on first launch so auto-focus can open it
+    // The lifecycle callback can arrive after the user opens Axon. A later
+    // explicit home-screen widget action is still allowed to open chat.
+    final interaction = _axonInteraction;
+    if (initialLaunch && interaction != 0) return;
     if (!autoFocus) {
       _forceCloseKeyboard();
     }
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (!mounted) return;
+      if (!mounted || interaction != _axonInteraction) return;
       _updateCurrentView(MainScreenView.chat);
       AnalyticsService().logChatScreen();
       AnalyticsService().logTabSwitched('chat');
@@ -732,8 +824,12 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
         await session.initializeDefaultSession();
       }
 
+      if (!mounted || interaction != _axonInteraction) return;
       conv.clearConversation();
       input.resetInputState();
+      if (attachment != null) {
+        input.addAttachment(attachment, isImage: imageAttachment);
+      }
       AnalyticsService().logConversationStarted(isNew: true);
 
       if (closeSidebar) {
@@ -750,11 +846,13 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
             controllerRetries: autoFocus ? 14 : 8,
             focusRetries: autoFocus ? 10 : 7,
             retryDelayMs: autoFocus ? 260 : 220,
-            source: autoFocus ? 'first_launch' : 'new_chat',
+            source: initialLaunch ? 'first_launch' : 'new_chat',
           );
         }
       }
     });
+    // This callback can be registered while the app is between frames.
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   Future<void> startChatWithModel(ModelEntity model) {
@@ -789,7 +887,7 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
     return completer.future;
   }
 
-  void _forceCloseKeyboard() {
+  void _forceCloseKeyboard({bool retry = true}) {
     // Skip if a dialog (e.g. rename) is open — don't steal its focus
     if (_isDialogOpen) return;
 
@@ -799,6 +897,8 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
     FocusScope.of(context).unfocus();
     FocusManager.instance.primaryFocus?.unfocus();
     SystemChannels.textInput.invokeMethod('TextInput.hide');
+
+    if (!retry) return;
 
     // Add retries to handle race conditions where keyboard re-opens,
     // but ONLY if we are NOT in search mode and no dialog opened since.
@@ -842,12 +942,15 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
         return 6;
       case MainScreenView.tasks:
         return 7;
+      case MainScreenView.plugins:
+        return 8;
+      case MainScreenView.space:
+        return 9;
     }
   }
 
   Widget _buildCurrentScreenWidget() {
-    // Use FadeIndexedStack to keep all screens alive and prevent rebuilds
-    // while providing a smooth 0.3s crossfade transition when switching tabs.
+    // Mount each tab on demand. Keep visited tabs alive across transitions.
     return FadeIndexedStack(
       index: _getCurrentViewIndex(),
       children: [
@@ -878,6 +981,19 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
         const RepaintBoundary(child: DocumentLibraryScreen()),
         // Index 7: Tasks and local reminders
         const RepaintBoundary(child: TasksScreen()),
+        if (_currentView == MainScreenView.plugins && _pluginUid != null)
+          RepaintBoundary(
+            child: PluginPage(
+              key: ValueKey(_pluginUid),
+              api: PluginClient(_pluginUid!),
+            ),
+          )
+        else
+          const SizedBox.shrink(),
+        if (_currentView == MainScreenView.space)
+          const RepaintBoundary(child: SpacePage())
+        else
+          const SizedBox.shrink(),
       ],
     );
   }
@@ -888,9 +1004,13 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
     final screenWidth = mediaQuery.width;
     final screenHeight = mediaQuery.height;
     // Phones use the full width; tablets retain context beside a compact drawer.
-    final double standardAxonWidth = CortexDesign.drawerWidth(screenWidth);
+    final double standardAxonWidth = screenWidth < 800
+        ? screenWidth
+        : CortexDesign.drawerWidth(screenWidth);
 
-    final bool isRtl = Directionality.of(context) == TextDirection.rtl;
+    final bool isRtl =
+        MediaQuery.sizeOf(context).width >= 800 &&
+        Directionality.of(context) == TextDirection.rtl;
     final double directionMultiplier = isRtl ? -1.0 : 1.0;
 
     final dividerColor = Theme.of(context).dividerColor;
@@ -968,11 +1088,7 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
             return;
           }
 
-          if (_currentView == MainScreenView.library ||
-              _currentView == MainScreenView.news ||
-              _currentView == MainScreenView.create ||
-              _currentView == MainScreenView.arts ||
-              _currentView == MainScreenView.roleplay) {
+          if (_currentView != MainScreenView.chat) {
             _updateCurrentView(MainScreenView.chat);
             return;
           }
@@ -1002,6 +1118,14 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
               onHorizontalDragStart: _onDragStart,
               onHorizontalDragUpdate: _onDragUpdate,
               onHorizontalDragEnd: _onDragEnd,
+              onHorizontalDragCancel: () {
+                if (screenWidth < 800 &&
+                    !_ignoreDrag &&
+                    _axonController.value > 0 &&
+                    _axonController.value < 1) {
+                  _animateAxonTo(_startedOpen ? 1.0 : 0.0);
+                }
+              },
               child: AnimatedBuilder(
                 animation: Listenable.merge([
                   _axonController,
@@ -1011,6 +1135,41 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
                 child: _buildCurrentScreenWidget(),
                 builder: (context, child) {
                   final double rawValue = _axonController.value;
+                  final mainContent = ExcludeFocus(
+                    excluding: rawValue > 0,
+                    child: child!,
+                  );
+                  if (screenWidth < 800) {
+                    return Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        AxonBackdrop(
+                          progress: rawValue,
+                          child: ExcludeSemantics(
+                            excluding: rawValue > 0,
+                            child: IgnorePointer(
+                              ignoring: rawValue > 0,
+                              child: Column(
+                                children: [
+                                  Expanded(child: mainContent),
+                                  _buildBottomNavigationBar(context),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                        AxonTransition(
+                          progress: rawValue,
+                          surface: AppColors.background,
+                          child: _getAxonWidget(
+                            rawValue > 0,
+                            _getCurrentViewIndex(),
+                            screenWidth,
+                          ),
+                        ),
+                      ],
+                    );
+                  }
                   final double searchValue = Curves.easeInOutCubic.transform(
                     _searchModeController.value,
                   );
@@ -1113,7 +1272,7 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
                               Expanded(
                                 child: Stack(
                                   children: [
-                                    child!,
+                                    mainContent,
                                     Align(
                                       alignment: isRtl
                                           ? Alignment.centerRight

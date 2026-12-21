@@ -1,0 +1,94 @@
+name: Android launch video
+
+on:
+  push:
+    branches: [codex/cortex-core-mobile]
+    paths:
+      - 'lib/**'
+      - 'assets/**'
+      - 'android/**'
+      - 'pubspec.*'
+      - 'scripts/ci/record_android_launch.sh'
+      - '.github/workflows/android-launch-video.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-launch-video-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  record:
+    name: Pixel 6 • Android 15 • Cold start
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: '21'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.2'
+          channel: stable
+          cache: true
+      - name: Prepare emulator acceleration and video tools
+        run: |
+          sudo setfacl -m u:"$(whoami)":rw /dev/kvm
+          if ! command -v ffmpeg || ! command -v ffprobe; then
+            sudo apt-get update -qq
+            sudo apt-get install -y ffmpeg
+          fi
+      - name: Prefer the Google Cloud Maven Central mirror on shared runners
+        run: |
+          mkdir -p "$HOME/.gradle/init.d"
+          cat > "$HOME/.gradle/init.d/cortex-mirror.gradle" <<'GRADLE'
+          def centralMirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+          // Include Flutter's Gradle plugin build, which resolves Kotlin separately.
+          beforeSettings { settings ->
+              settings.pluginManagement.repositories.maven { url = centralMirror }
+              settings.dependencyResolutionManagement.repositories.maven { url = centralMirror }
+          }
+          settingsEvaluated { settings ->
+              settings.pluginManagement.repositories.gradlePluginPortal()
+          }
+          beforeProject { project ->
+              project.buildscript.repositories.maven { url = centralMirror }
+              // Flutter forbids adding repositories to its included project.
+              project.repositories.withType(org.gradle.api.artifacts.repositories.MavenArtifactRepository).all { repo ->
+                  if (repo.url.host == 'repo.maven.apache.org') repo.setUrl(centralMirror)
+              }
+          }
+          GRADLE
+      - name: Build x86_64 debug APK without release credentials
+        run: |
+          test -f vendor/llama.cpp/CMakeLists.txt
+          flutter pub get
+          flutter gen-l10n
+          flutter build apk --debug --target-platform android-x64
+          test -s build/app/outputs/flutter-apk/app-debug.apk
+          (cd android && ./gradlew --stop) || true
+      - name: Install and record two launches
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_6
+          disable-animations: false
+          emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: bash scripts/ci/record_android_launch.sh
+      - name: Save recordings and launch diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cortex-android-launch-${{ github.run_id }}-${{ github.run_attempt }}
+          path: launch-review/
+          retention-days: 7
+          if-no-files-found: warn

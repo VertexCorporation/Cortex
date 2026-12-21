@@ -1,3 +1,5 @@
+import 'package:cortex/settings/preferences.dart';
+import 'package:cortex/glass.dart';
 import 'package:cortex/design.dart';
 // lib/appbar.dart
 
@@ -6,7 +8,6 @@ import 'package:cortex/app.dart';
 import 'package:cortex/screen.dart';
 import 'package:cortex/theme.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 
@@ -257,105 +258,108 @@ class DualActionPill extends StatelessWidget {
   Widget build(BuildContext context) {
     context.watch<ThemeProvider>();
     final invertedColor = AppColors.primaryColor.inverted;
-    final Color backgroundColor = AppColors.background;
-    final Color borderColor = AppColors.border;
+    final Color backgroundColor = CortexGlass.fill;
+    final Color borderColor = CortexGlass.line;
     final Color splashColor = invertedColor.withValues(alpha: 0.1);
 
     // Using 16.0 to match AppBarButton's radius
     const double radius = CortexDesign.radius;
 
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 350),
-      curve: Curves.easeOutBack,
-      // Bouncy expansion
-      height: size,
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(radius),
-        border: Border.all(color: borderColor, width: 0.8),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(radius),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // --- LEFT BUTTON (Secondary / Share) ---
-            AnimatedSize(
-              duration: const Duration(milliseconds: 300),
-              curve: Curves.easeOutCubic,
-              alignment: Alignment.centerRight,
-              child: isDual
-                  ? Row(
-                      children: [
-                        SizedBox(
-                          width: size,
-                          height: size,
-                          child: InkWell(
-                            onTap: () {
-                              HapticFeedback.lightImpact();
-                              onSecondaryTap?.call();
-                            },
-                            borderRadius: const BorderRadius.only(
-                              topLeft: Radius.circular(radius),
-                              bottomLeft: Radius.circular(radius),
-                            ),
-                            splashColor: splashColor,
-                            highlightColor: splashColor.withValues(alpha: 0.05),
-                            child: Center(
-                              child: AnimatedSwitcher(
-                                duration: const Duration(milliseconds: 200),
-                                child: secondaryIcon ?? const SizedBox.shrink(),
+    return GlassClip(
+      radius: BorderRadius.circular(radius),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeOutBack,
+        // Bouncy expansion
+        height: size,
+        decoration: BoxDecoration(
+          color: backgroundColor,
+          borderRadius: BorderRadius.circular(radius),
+          border: Border.all(color: borderColor, width: 0.8),
+        ),
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(radius),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // --- LEFT BUTTON (Secondary / Share) ---
+              AnimatedSize(
+                duration: const Duration(milliseconds: 300),
+                curve: Curves.easeOutCubic,
+                alignment: Alignment.centerRight,
+                child: isDual
+                    ? Row(
+                        children: [
+                          SizedBox(
+                            width: size,
+                            height: size,
+                            child: InkWell(
+                              onTap: () {
+                                CortexHaptics.lightImpact();
+                                onSecondaryTap?.call();
+                              },
+                              borderRadius: const BorderRadius.only(
+                                topLeft: Radius.circular(radius),
+                                bottomLeft: Radius.circular(radius),
+                              ),
+                              splashColor: splashColor,
+                              highlightColor: splashColor.withValues(alpha: 0.05),
+                              child: Center(
+                                child: AnimatedSwitcher(
+                                  duration: const Duration(milliseconds: 200),
+                                  child: secondaryIcon ?? const SizedBox.shrink(),
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                        // --- DIVIDER ---
-                        Container(
-                          width: 1,
-                          height: size * 0.6, // Slightly shorter for elegance
-                          color: borderColor,
-                        ),
-                      ],
-                    )
-                  : const SizedBox.shrink(),
-            ),
-
-            // --- RIGHT BUTTON (Main / New Chat / Flux) ---
-            SizedBox(
-              width: size,
-              height: size,
-              child: InkWell(
-                onTap: () {
-                  HapticFeedback.lightImpact();
-                  onMainTap();
-                },
-                borderRadius: isDual
-                    ? const BorderRadius.only(
-                        topRight: Radius.circular(radius),
-                        bottomRight: Radius.circular(radius),
+                          // --- DIVIDER ---
+                          Container(
+                            width: 1,
+                            height: size * 0.6, // Slightly shorter for elegance
+                            color: borderColor,
+                          ),
+                        ],
                       )
-                    : BorderRadius.circular(radius),
-                splashColor: splashColor,
-                highlightColor: splashColor.withValues(alpha: 0.05),
-                child: Center(
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 200),
-                    transitionBuilder: (child, animation) {
-                      return ScaleTransition(
-                        scale: animation,
-                        child: FadeTransition(
-                          opacity: animation,
-                          child: child,
-                        ),
-                      );
-                    },
-                    child: mainIcon,
+                    : const SizedBox.shrink(),
+              ),
+
+              // --- RIGHT BUTTON (Main / New Chat / Flux) ---
+              SizedBox(
+                width: size,
+                height: size,
+                child: InkWell(
+                  onTap: () {
+                    CortexHaptics.lightImpact();
+                    onMainTap();
+                  },
+                  borderRadius: isDual
+                      ? const BorderRadius.only(
+                          topRight: Radius.circular(radius),
+                          bottomRight: Radius.circular(radius),
+                        )
+                      : BorderRadius.circular(radius),
+                  splashColor: splashColor,
+                  highlightColor: splashColor.withValues(alpha: 0.05),
+                  child: Center(
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 200),
+                      transitionBuilder: (child, animation) {
+                        return ScaleTransition(
+                          scale: animation,
+                          child: FadeTransition(
+                            opacity: animation,
+                            child: child,
+                          ),
+                        );
+                      },
+                      child: mainIcon,
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -448,7 +452,7 @@ class _AxonToggleButtonState extends State<_AxonToggleButton> {
   }
 
   void _handleTap() {
-    HapticFeedback.mediumImpact();
+    CortexHaptics.mediumImpact();
     widget.onPressed();
   }
 
@@ -583,37 +587,40 @@ class AppBarButton extends StatelessWidget {
   Widget build(BuildContext context) {
     context.watch<ThemeProvider>();
     final invertedColor = AppColors.primaryColor.inverted;
-    final Color backgroundColor = AppColors.background;
-    final Color borderColor = AppColors.border;
+    final Color backgroundColor = CortexGlass.fill;
+    final Color borderColor = CortexGlass.line;
     final Color splashColor = invertedColor.withValues(alpha: 0.1);
 
     const double radius = CortexDesign.radius;
 
-    return Container(
-      width: isTitle ? null : size,
-      height: size,
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(radius),
-        border: Border.all(color: borderColor, width: 0.8),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(radius),
-        child: InkWell(
-          onTap: () {
-            if (enableHaptic) HapticFeedback.lightImpact();
-            onTap();
-          },
+    return GlassClip(
+      radius: BorderRadius.circular(radius),
+      child: Container(
+        width: isTitle ? null : size,
+        height: size,
+        decoration: BoxDecoration(
+          color: backgroundColor,
           borderRadius: BorderRadius.circular(radius),
-          splashColor: splashColor,
-          highlightColor: splashColor.withValues(alpha: 0.05),
-          child: Container(
-            alignment: Alignment.center,
-            padding: isTitle
-                ? const EdgeInsets.symmetric(horizontal: 20)
-                : EdgeInsets.zero,
-            child: child,
+          border: Border.all(color: borderColor, width: 0.8),
+        ),
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(radius),
+          child: InkWell(
+            onTap: () {
+              if (enableHaptic) CortexHaptics.lightImpact();
+              onTap();
+            },
+            borderRadius: BorderRadius.circular(radius),
+            splashColor: splashColor,
+            highlightColor: splashColor.withValues(alpha: 0.05),
+            child: Container(
+              alignment: Alignment.center,
+              padding: isTitle
+                  ? const EdgeInsets.symmetric(horizontal: 20)
+                  : EdgeInsets.zero,
+              child: child,
+            ),
           ),
         ),
       ),

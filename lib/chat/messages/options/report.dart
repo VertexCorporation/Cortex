@@ -1,3 +1,6 @@
+import 'package:cortex/loading.dart';
+import 'package:cortex/glass.dart';
+import 'package:cortex/sheet.dart';
 // report.dart
 //
 // A self-contained modal dialog for users to report an AI-generated message.
@@ -49,7 +52,7 @@ class ReportDialog extends StatefulWidget {
     final restoreSystemUI = Darkener.darken(affectStatusBar: true);
 
     try {
-      await showGeneralDialog(
+      await showCortexDialog(
         context: context,
         barrierDismissible: true,
         barrierLabel: 'ReportDialog',
@@ -225,10 +228,9 @@ class _ReportDialogState extends State<ReportDialog>
     return FadeTransition(
       opacity: _fadeAnimation,
       child: Dialog(
-        backgroundColor: AppColors.background,
+        backgroundColor: CortexGlass.dialog,
         insetPadding: EdgeInsets.all(16.0 * scale),
-        shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12 * scale)),
+        shape: CortexGlass.shape,
         child: GestureDetector(
           onTap: () => FocusScope.of(context).unfocus(),
           child: ConstrainedBox(
@@ -271,11 +273,11 @@ class _ReportDialogState extends State<ReportDialog>
                                 color: AppColors.tertiaryColor,
                                 fontSize: 16 * scale),
                             enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(8.0 * scale),
+                              borderRadius: BorderRadius.circular(18.0 * scale),
                               borderSide: BorderSide(color: AppColors.border),
                             ),
                             focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(8.0 * scale),
+                              borderRadius: BorderRadius.circular(18.0 * scale),
                               borderSide: BorderSide(color: colors.primary),
                             ),
                           ),
@@ -376,13 +378,13 @@ class _ReportDialogState extends State<ReportDialog>
   Widget _buildActionButtons(double scale) {
     final localizations = AppLocalizations.of(context)!;
 
-    final Color cancelColor = AppColors.senaryColor;
-    final Color submitColor = AppColors.senaryColor;
+    final Color cancelColor = AppColors.action;
+    final Color submitColor = AppColors.action;
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Divider(color: AppColors.quinaryColor, thickness: 0.5, height: 1),
+        const SizedBox(height:8),
         IntrinsicHeight(
           child: Row(
             children: [
@@ -404,11 +406,6 @@ class _ReportDialogState extends State<ReportDialog>
                   ),
                 ),
               ),
-              VerticalDivider(
-                width: 1,
-                thickness: 0.5,
-                color: AppColors.quinaryColor,
-              ),
               Expanded(
                 child: InkWell(
                   onTap: _isSubmitting ? null : _handleSubmission,
@@ -425,10 +422,7 @@ class _ReportDialogState extends State<ReportDialog>
                         ? SizedBox(
                             width: 20 * scale,
                             height: 20 * scale,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.5 * scale,
-                              color: submitColor,
-                            ),
+                            child: ActionShimmer(color: submitColor),
                           )
                         : Text(
                             localizations.submitButton,

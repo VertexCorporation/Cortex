@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -5,12 +6,10 @@ import 'package:cortex/chat/providers/conversation.dart';
 import 'package:cortex/chat/providers/input.dart';
 import 'package:cortex/chat/providers/session.dart';
 
-import 'package:flutter/foundation.dart'
-    show defaultTargetPlatform, kIsWeb, TargetPlatform;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
-import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 import 'package:cortex/chat/services/speech.dart';
 import 'package:cortex/chat/services/stt_remote.dart';
@@ -43,6 +42,7 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
   late final Future<bool> _nativeTtsReady = _initTts();
   Future<void>? _sessionTeardown;
   int? _startingCapture;
+  int? _foregroundGeneration;
   VoiceState _state = VoiceState.idle;
   bool _listeningCuePlayed = false;
 
@@ -716,15 +716,15 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
     switch (index) {
       case 0:
         await _flutterTts.setPitch(1.0);
-        await _flutterTts.setSpeechRate(0.5); // Default is usually 0.5
+        await _flutterTts.setSpeechRate(0.5 * Preferences.instance.rate); // Default is usually 0.5
         break;
       case 1:
         await _flutterTts.setPitch(0.65);
-        await _flutterTts.setSpeechRate(0.45);
+        await _flutterTts.setSpeechRate(0.45 * Preferences.instance.rate);
         break;
       case 2:
         await _flutterTts.setPitch(1.3);
-        await _flutterTts.setSpeechRate(0.55);
+        await _flutterTts.setSpeechRate(0.55 * Preferences.instance.rate);
         break;
       default:
         await _flutterTts.setPitch(1.0);
@@ -741,6 +741,7 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
     required String locale,
     required Function(String) onFinalSentence,
     String? systemPrompt,
+    String? greeting,
   }) async {
     if (_activeGeneration != null) {
       debugPrint(
@@ -753,30 +754,6 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
     // 1. LIMIT & CREDIT CHECK (Before starting)
     // -------------------------------------------------------------------------
     if (context != null && !_checkLimits(context)) return;
-
-    // Android 14+ requires RECORD_AUDIO to be granted before a microphone
-    // foreground service is started. Request it before the native bridge calls
-    // startForegroundService; otherwise a fresh install can be killed by a
-    // SecurityException as soon as Voice is tapped.
-    if (context != null &&
-        !kIsWeb &&
-        defaultTargetPlatform == TargetPlatform.android) {
-      try {
-        final microphone = await Permission.microphone.request();
-        if (!microphone.isGranted) {
-          lastEndReason = VoiceEndReason.error;
-          _updateState(VoiceState.failed);
-          notifyListeners();
-          return;
-        }
-      } catch (error) {
-        debugPrint('[VoiceService] Microphone permission request failed: $error');
-        lastEndReason = VoiceEndReason.error;
-        _updateState(VoiceState.failed);
-        notifyListeners();
-        return;
-      }
-    }
 
     _lastContext = context;
     _currentLocale = locale;
@@ -836,14 +813,19 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
     final teardown = _sessionTeardown;
     if (teardown != null) await teardown;
     if (gen != _activeGeneration) return;
-    await _backgroundService.start();
-    if (gen != _activeGeneration) return;
     if (context != null && !context.mounted) {
       await stopSession();
       return;
     }
-    VoiceTelemetry.mark('voice foreground lifetime requested');
     await _beginListening(gen);
+    if (greeting != null &&
+        gen == _activeGeneration &&
+        _state == VoiceState.listening &&
+        _liveTranscript.isEmpty) {
+      setAiGenerationComplete(false);
+      onAiStreamCallback(greeting);
+      onAiResponseFinished();
+    }
   }
 
   bool _checkLimits(BuildContext context) {
@@ -859,9 +841,13 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
       return false;
     }
 
-    // Do not reject from a cached Firestore allowance here. Tier caps can
-    // change before an existing profile/cache is refreshed; the token-mint
-    // response is authoritative and reports the current server allowance.
+    // Do not block a new session from the locally cached allowance snapshot.
+    // The cache can lag behind a Play Store entitlement upgrade or a server
+    // settlement/refund, which made paid accounts appear to have exhausted
+    // their daily pool. Fulcrum checks the authoritative tier and usage before
+    // minting every STT lease and returns the explicit voice_daily_limit code
+    // only when the pool is truly empty. The cached values remain useful for
+    // display, but they are not an authorization decision.
 
     // Credits: generation-time charging stays authoritative in the send
     // pipeline (sendMessage charges the LLM turn exactly once); speech-layer
@@ -1301,6 +1287,7 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   void _enqueueSentence(String sentence) {
+    if (!Pref.read.enabled && !isFlowActive) return;
     String speechText = _cleanResponseText(sentence);
     speechText = speechText.replaceAll(RegExp(r'\`\`\`.*'), '');
     speechText = speechText.replaceAll('*', '');
@@ -1454,6 +1441,9 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
             return;
           }
           if (ready) {
+            // The voice picker can change after the engine was initialized.
+            await _flutterTts.setSpeechRate(.5 * Preferences.instance.rate);
+            if (generation != _speechGeneration || gen != _activeGeneration) return;
             final result = await _flutterTts
                 .speak(next)
                 .timeout(Duration(seconds: 20 + next.length ~/ 8));
@@ -1592,6 +1582,15 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
     }
 
     final started = await _restartEngine(gen);
+    // Recording setup owns the first microphone permission prompt. Never
+    // request a microphone service before it succeeds or on every reconnect.
+    if (started && gen == _activeGeneration && _foregroundGeneration != gen) {
+      _foregroundGeneration = gen;
+      final promoted = await _backgroundService.start();
+      if (gen == _activeGeneration && promoted) {
+        VoiceTelemetry.mark('voice foreground lifetime requested');
+      }
+    }
     if (_startingCapture == gen) _startingCapture = null;
 
     if (gen != _activeGeneration) return;

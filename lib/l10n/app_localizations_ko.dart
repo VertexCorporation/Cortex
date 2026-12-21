@@ -10,6 +10,359 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
+  String get cortexCalls => 'Cortex 전화';
+
+  @override
+  String get cortexCallsHint =>
+      '이 기기의 앱에서 오전 10시부터 오후 8시까지 주 1회 이내로 전화합니다. 방해 금지 시간은 제외하며 목표에 관해 물어볼 수 있어요.';
+
+  @override
+  String get callIncoming => '음성 전화 수신';
+
+  @override
+  String get callDecline => '거절';
+
+  @override
+  String get callAnswer => '받기';
+
+  @override
+  String get callHello => '안녕하세요! 오늘 기분은 어때요?';
+
+  @override
+  String get callGoals => '안녕하세요! 목표를 향해 잘 나아가고 있나요?';
+
+  @override
+  String get socialAccountMissing => 'Vertex 계정이 없습니다. 계속하려면.';
+
+  @override
+  String get pauseSpeech => '팟캐스트';
+
+  @override
+  String get axonPlugins => '팟캐스트';
+
+  @override
+  String get axonComingSoon => '곧 출시';
+
+  @override
+  String get prefGeneral => '(주)대영';
+
+  @override
+  String get prefOther => '이름 *';
+
+  @override
+  String get prefGuest => '로그인하지 않음';
+
+  @override
+  String get prefAppearance => '이름 *';
+
+  @override
+  String get prefSupport => '지원 & 약';
+
+  @override
+  String get prefStyle => '응답 스타일';
+
+  @override
+  String get prefCustom => '사용자 정의';
+
+  @override
+  String get prefChat => '채팅 & 키보드';
+
+  @override
+  String get prefDevice => '장치 및 저장';
+
+  @override
+  String get prefFont => '채팅 텍스트 크기';
+
+  @override
+  String get prefLeading => '라인 간격';
+
+  @override
+  String get prefWrap => '랩 코드 라인';
+
+  @override
+  String get prefAccent => 'Accent 색깔';
+
+  @override
+  String get prefMotion => '감소 모션';
+
+  @override
+  String get prefContrast => '증가 대비';
+
+  @override
+  String get prefKeyboard => '시작에서 키보드보기';
+
+  @override
+  String get prefEnter => '자주 묻는 질문';
+
+  @override
+  String get prefTimes => '표시 메시지 시간';
+
+  @override
+  String get prefPlain => '일반 텍스트로 복사';
+
+  @override
+  String get prefFollow => '자주 묻는 질문';
+
+  @override
+  String get prefHaptics => 'Haptic 의견';
+
+  @override
+  String get prefTone => '이름 *';
+
+  @override
+  String get prefLength => '응답 길이';
+
+  @override
+  String get prefEmoji => 'Emoji';
+
+  @override
+  String get prefStructure => '제목 및 목록';
+
+  @override
+  String get prefEnergy => '이름 *';
+
+  @override
+  String get prefAddress => '자주 묻는 질문';
+
+  @override
+  String get prefReplyLanguage => '응답 언어';
+
+  @override
+  String get prefRate => '장치 음성 속도';
+
+  @override
+  String get prefDictation => 'Dictation 언어';
+
+  @override
+  String get prefRead => '음성 채팅에 대한 Speak 답글';
+
+  @override
+  String get prefWifi => 'Wi-Fi에서만 모델 다운로드';
+
+  @override
+  String get prefConfirm => '100MB 이상 다운로드하기 전에 요청';
+
+  @override
+  String get prefSpace => '기본 스페이스 탭';
+
+  @override
+  String get prefPrivacy => '최근 앱에서 앱 미리보기 숨기기';
+
+  @override
+  String get prefWifiNeeded => '이 모델을 다운로드 Wi-Fi에 연결하십시오.';
+
+  @override
+  String get prefUnknownSize => '잘 알려진 크기';
+
+  @override
+  String get prefAuto => '제품정보';
+
+  @override
+  String get prefNormal => '뚱 베어';
+
+  @override
+  String get prefSmall => '제품정보';
+
+  @override
+  String get prefLarge => '주요특징';
+
+  @override
+  String get prefCompact => '뚱 베어';
+
+  @override
+  String get prefWide => '(주)';
+
+  @override
+  String get prefFormal => '이름 *';
+
+  @override
+  String get prefNatural => '뚱 베어';
+
+  @override
+  String get prefFriendly => '이름 *';
+
+  @override
+  String get prefBrief => '뚱 베어';
+
+  @override
+  String get prefBalanced => '회사연혁';
+
+  @override
+  String get prefDetailed => '제품 정보';
+
+  @override
+  String get prefNever => '이름 *';
+
+  @override
+  String get prefLess => '뚱 베어';
+
+  @override
+  String get prefMore => '더 보기';
+
+  @override
+  String get prefOften => '뚱 베어';
+
+  @override
+  String get prefInformal => '제품정보';
+
+  @override
+  String get prefPolite => '팟캐스트';
+
+  @override
+  String get prefAll => '(주)';
+
+  @override
+  String get prefPreview => '팟캐스트';
+
+  @override
+  String get prefSampleShort => '25 분 동안 공부하십시오.';
+
+  @override
+  String get prefSample => '자주 묻는 질문 25 분 동안 공부 한 다음 짧은 휴식을 취하십시오.';
+
+  @override
+  String get prefSampleLong =>
+      '하나의 주제와 침묵 알림을 선택합니다. 25 분 동안 공부하고 짧은 휴식을 취하고 자신의 단어에서 배운 것을 설명하십시오.';
+
+  @override
+  String get prefFriendlyIntro => '함께 시작합시다.';
+
+  @override
+  String get prefFormalIntro => '자주 묻는 질문';
+
+  @override
+  String get prefEnterHint => '물리적 키보드에서 Shift + 새 줄을 입력합니다.';
+
+  @override
+  String get prefMemoryHint => '당신은 무엇을 기억해야 합니까?';
+
+  @override
+  String get prefInstructionsHint => '어떻게 텍스처가 응답해야 합니까?';
+
+  @override
+  String get prefExampleMemory => '나는 영어 학습. 나는 일상 생활에서 예를 좋아합니다.';
+
+  @override
+  String get prefExampleCustom => '짧은 요약으로 시작, 다음 예제를 제공합니다.';
+
+  @override
+  String get prefNewMemory => '메모리 추가';
+
+  @override
+  String get prefEditMemory => '편집 메모리';
+
+  @override
+  String get prefVoice => '(주)아이디';
+
+  @override
+  String get prefAutoVoiceHint =>
+      'one-on-one 음성 채팅에 적용됩니다. Flow는 자신의 목소리를 유지합니다.';
+
+  @override
+  String get prefNeutral => '이름 *';
+
+  @override
+  String get prefBlue => '이름 *';
+
+  @override
+  String get prefGreen => '담당자: Ms.';
+
+  @override
+  String get prefPurple => '뚱 베어';
+
+  @override
+  String get prefOrange => '담당자: Mr. Ms.';
+
+  @override
+  String get prefReset => '기본값으로 재설정';
+
+  @override
+  String get prefDownloadHint =>
+      '새로운 다운로드에 적용됩니다. 귀하의 장치는 여전히 확인을 필요로 할 수 있습니다.';
+
+  @override
+  String get welcomeIntro =>
+      '안녕, 나는 외피입니다! 나는 AI 모델을 함께 가져와 자신의 힘을 사용, 의사 Doom처럼, 하하!';
+
+  @override
+  String get welcomeInvite => '그러나 첫째, 서로를 알 수 있습니다.';
+
+  @override
+  String get welcomeHeading => '본문에 오신 것을 환영합니다!';
+
+  @override
+  String get welcomeAccount => 'Vertex 계정으로 로그인하십시오.';
+
+  @override
+  String get welcomeLegal => '계속하여, 귀하는 서비스 약관 및 개인 정보 보호 정책에 동의합니다.';
+
+  @override
+  String get featureImageShort => '(주)디지';
+
+  @override
+  String get featureVideoShort => '(주)디지';
+
+  @override
+  String get featureMusicShort => '₢ 킹';
+
+  @override
+  String get featureVoiceShort => '(주)아이디';
+
+  @override
+  String get spaceTitle => '(주)대영';
+
+  @override
+  String get spaceSuggested => '이름 *';
+
+  @override
+  String get spaceFavorites => '이름 *';
+
+  @override
+  String get spaceSearch => '검색 공간';
+
+  @override
+  String get spaceEmpty => '당신의 공간은 비어 있습니다. 첫 번째 파일을 추가하십시오.';
+
+  @override
+  String get spaceNoFavorites => '즐겨찾기에 추가하려면 파일을 누르고 붙이십시오.';
+
+  @override
+  String get spaceNoMatches => '일치하는 파일 없음';
+
+  @override
+  String get spaceHide => '우주에서 제거';
+
+  @override
+  String get spaceHidden => '공간에서 제거. 파일은 여전히 장치에 있습니다.';
+
+  @override
+  String get spaceUndo => '팟캐스트';
+
+  @override
+  String get spaceFavorite => '자주 묻는 질문';
+
+  @override
+  String get spaceUnfavorite => '자주 묻는 질문';
+
+  @override
+  String get spaceRefresh => '지원하다';
+
+  @override
+  String get spaceRecent => '가장 새로운';
+
+  @override
+  String get spaceName => '이름 *';
+
+  @override
+  String get spaceUnavailable => '이 파일은 더 이상 사용할 수 없습니다.';
+
+  @override
+  String get spaceMore => '더 많은 옵션';
+
+  @override
+  String get spaceOpen => '팟캐스트';
+
+  @override
   String get benefitMoreVoiceChat => '더 많은 음성 채팅';
 
   @override
@@ -51,10 +404,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get theme => '테마';
 
   @override
-  String get lightTheme => 'Light theme';
+  String get lightTheme => '빛 테마';
 
   @override
-  String get darkTheme => 'Dark theme';
+  String get darkTheme => '어두운 테마';
 
   @override
   String get no => '아니요';
@@ -180,23 +533,23 @@ class AppLocalizationsKo extends AppLocalizations {
   String get unstarConversation => '언스타';
 
   @override
-  String get renameConversation => 'Rename Conversation';
+  String get renameConversation => '이름 대화';
 
   @override
-  String get conversationName => 'Conversation name';
+  String get conversationName => '대화명';
 
   @override
-  String get deleteConversation => 'Delete Conversation';
+  String get deleteConversation => '대화하기';
 
   @override
   String get deleteConversationConfirm =>
-      'Are you sure you want to delete this conversation? This action cannot be undone.';
+      '이 대화를 삭제하시겠습니까? 이 동작은 undone이 될 수 없습니다.';
 
   @override
-  String get archive => 'Archive';
+  String get archive => '(주)태영';
 
   @override
-  String get multiSelect => 'Select Multiple';
+  String get multiSelect => '다중 선택';
 
   @override
   String get loginToYourAccount => '로그인';
@@ -206,9 +559,6 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get email => '이메일';
-
-  @override
-  String get emailVerified => '이메일 인증됨';
 
   @override
   String get password => '비밀번호';
@@ -709,12 +1059,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get settings => '설정';
 
   @override
-  String get security => '보안';
-
-  @override
-  String get securityDescription => '계정 인증 상태와 로그인 옵션을 확인하세요.';
-
-  @override
   String get language => '앱 언어';
 
   @override
@@ -888,11 +1232,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get errorNetwork => '네트워크 오류가 발생했습니다. 연결을 확인하고 다시 시도해주세요.';
 
   @override
-  String get responseTruncatedNotice =>
-      'This response was cut short by the model and may be incomplete.';
+  String get responseTruncatedNotice => '이 응답은 모형에 의해 짧고 불완전할지도 모릅니다.';
 
   @override
-  String get continueGenerating => 'Continue generating';
+  String get continueGenerating => '계속 생성';
 
   @override
   String get baseModelForCharacterDescription =>
@@ -1537,17 +1880,6 @@ class AppLocalizationsKo extends AppLocalizations {
   String get restorePurchases => '구매 복원';
 
   @override
-  String get restoringPurchases => 'Checking purchases…';
-
-  @override
-  String get restorePurchasesSignInRequired =>
-      'Sign in to Cortex before restoring purchases.';
-
-  @override
-  String get restorePurchasesNoResults =>
-      'No previous purchases were found for this store account.';
-
-  @override
   String annualTotalDescription(Object price) {
     return '$price/년, 연간 청구';
   }
@@ -1663,13 +1995,13 @@ class AppLocalizationsKo extends AppLocalizations {
   String get listening => '듣는 중';
 
   @override
-  String get voiceConnecting => 'Connecting to microphone';
+  String get voiceConnecting => '마이크 연결';
 
   @override
-  String get voiceSpeaking => 'Speaking';
+  String get voiceSpeaking => '이름 *';
 
   @override
-  String get voiceUnavailable => 'Microphone unavailable';
+  String get voiceUnavailable => '마이크 unavailable';
 
   @override
   String get defaultViewTitle => '요즘 어때요?';
@@ -1712,10 +2044,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get agentBlue => 'Blue';
 
   @override
-  String get agentGreen => 'Green';
+  String get agentGreen => '담당자: Ms.';
 
   @override
-  String get agentYellow => 'Yellow';
+  String get agentYellow => '스트레이트';
 
   @override
   String get agentPurple => 'Purple';
@@ -1819,63 +2151,63 @@ class AppLocalizationsKo extends AppLocalizations {
   String get featureWebSearchDescription => '웹에서 실시간 정보를 검색하세요.';
 
   @override
-  String get ragFeatureTitle => 'Documents';
+  String get ragFeatureTitle => '한국어 (Korean)';
 
   @override
-  String get ragFeatureDescription => 'Chat about your own documents privately';
+  String get ragFeatureDescription => '개인적으로 자신의 문서에 대해 채팅';
 
   @override
-  String get ragScreenTitle => 'Document Chat';
+  String get ragScreenTitle => '문서 채팅';
 
   @override
-  String get ragAddDocuments => 'Add documents';
+  String get ragAddDocuments => '문서 추가';
 
   @override
-  String get ragEmptyTitle => 'No documents yet';
+  String get ragEmptyTitle => '아직 문서 없음';
 
   @override
   String get ragEmptyDescription =>
-      'Add PDF, Word, Excel, PowerPoint or text files to chat about them.';
+      'PDF, Word, Excel, PowerPoint 또는 텍스트 파일을 추가하여 채팅하십시오.';
 
   @override
-  String get ragStatusReady => 'Ready';
+  String get ragStatusReady => '지원하다';
 
   @override
-  String get ragStatusIndexing => 'Indexing…';
+  String get ragStatusIndexing => '...에 대한';
 
   @override
-  String get ragStatusFailed => 'Failed';
+  String get ragStatusFailed => '뚱 베어';
 
   @override
   String ragSelected(int count) {
-    return '$count selected';
+    return '$count 선택';
   }
 
   @override
-  String get ragEnableChat => 'Enable document chat';
+  String get ragEnableChat => '문서 채팅';
 
   @override
-  String get ragDisableChat => 'Disable document chat';
+  String get ragDisableChat => '문서 채팅';
 
   @override
   String ragActiveDocs(int count) {
-    return '$count documents';
+    return '$count 문서';
   }
 
   @override
-  String get ragNoSelectionHint => 'Select documents to chat about';
+  String get ragNoSelectionHint => '자주 묻는 질문';
 
   @override
-  String get ragDeleteConfirm => 'Delete this document from the library?';
+  String get ragDeleteConfirm => '이 문서를 라이브러리에서 삭제?';
 
   @override
-  String get ragFileTooBig => 'This file is larger than 10 MB.';
+  String get ragFileTooBig => '이 파일은 10MB 이상입니다.';
 
   @override
-  String get ragUnsupportedType => 'This file type is not supported.';
+  String get ragUnsupportedType => '이 파일 유형은 지원되지 않습니다.';
 
   @override
-  String get ragAddedToChat => 'Added to document chat';
+  String get ragAddedToChat => '문서 채팅 추가';
 
   @override
   String get clearMemory => '메모리 지우기';
@@ -2059,31 +2391,28 @@ class AppLocalizationsKo extends AppLocalizations {
   String get categoryInanimate => 'Inanimate';
 
   @override
-  String get voiceSelection => 'AI Voice';
+  String get voiceSelection => 'AI 음성';
 
   @override
-  String get voiceSelectionDescription =>
-      'Choose the voice Cortex speaks with in voice mode.';
+  String get voiceSelectionDescription => '음성을 선택하면 음성 모드에서 대화합니다.';
 
   @override
-  String get voiceDefaultOption => 'Default';
+  String get voiceDefaultOption => '기본 정보';
 
   @override
-  String get voicePreview => 'Play sample';
+  String get voicePreview => '놀이 표본';
 
   @override
-  String get voicePreviewText =>
-      'Hello, I am Cortex. How can I help you today?';
+  String get voicePreviewText => '안녕, 나는 외피입니다. 오늘 어떻게 도와드릴까요?';
 
   @override
-  String get voicePreviewFailed =>
-      'Could not play the sample. Check your connection or balance.';
+  String get voicePreviewFailed => '샘플을 재생할 수 없습니다. 연결 또는 균형 확인.';
 
   @override
-  String get voiceMale => 'Male voices';
+  String get voiceMale => '남성 목소리';
 
   @override
-  String get voiceFemale => 'Female voices';
+  String get voiceFemale => '여성 목소리';
 
   @override
   String get premiumChatGateTitle => '더 많은 기능 이용하기';
@@ -2199,103 +2528,380 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String voiceTimeRemaining(String time) {
-    return 'Voice time left: $time';
+    return '음성 시간 왼쪽 : $time';
   }
 
   @override
-  String get voiceDailyLimitReached =>
-      'You\'ve used today\'s voice time. It renews after midnight.';
+  String get voiceDailyLimitReached => '오늘 음성 시간을 사용했습니다. 자정 후 갱신됩니다.';
 
   @override
-  String get offlineSetupWelcome => 'Would you like to use Cortex offline?';
+  String get offlineSetupWelcome => '외피를 오프라인으로 사용하고 싶으신가요?';
 
   @override
   String get offlineSetupWelcomeBody =>
-      'Download a model once, then chat on your device without an internet connection. Your messages stay on your device. Online search and cloud media generation still need internet.';
+      '한 번 모델을 다운로드 한 다음 인터넷 연결없이 장치에서 채팅하십시오. 당신의 메시지는 당신의 장치에 체재합니다. 온라인 검색 및 클라우드 미디어 생성은 여전히 인터넷을 필요로.';
 
   @override
-  String get offlineSetupChoiceTitle => 'Your own local Cortex';
+  String get offlineSetupChoiceTitle => '당신의 자신의 지방 외피';
 
   @override
   String get offlineSetupChoiceBody =>
-      'Cortex offers a broad catalogue of offline models. Continue to let us recommend a suitable free model for your device. With Plus, you can choose a specific intelligence from the catalogue.';
+      'Cortex는 오프라인 모델의 광범위한 카탈로그를 제공합니다. Continue to let us 당신의 장치를 위한 적당한 자유로운 모형을 추천합니다. 또한, 카탈로그에서 특정 정보를 선택할 수 있습니다.';
 
   @override
-  String get offlineSetupChooseSpecific => 'Choose an intelligence';
+  String get offlineSetupChooseSpecific => '정보 선택';
 
   @override
-  String get offlineSetupContinue => 'Continue';
+  String get offlineSetupContinue => '계속하기';
 
   @override
-  String get offlineSetupChecking => 'Checking your device';
+  String get offlineSetupChecking => '당신의 장치를 검사';
 
   @override
   String get offlineSetupCheckingBody =>
-      'We are checking available memory and storage and comparing the catalogue requirements. No model is downloaded until you confirm.';
+      '우리는 유효한 기억과 저장을 검사하고 카탈로그 필요조건을 비교합니다. 당신이 확인 할 때까지 모델이 다운로드되지 않습니다.';
 
   @override
-  String get offlineSetupReadyTitle => 'Ready for offline chat';
+  String get offlineSetupReadyTitle => '오프라인 채팅을 준비';
 
   @override
   String get offlineSetupReadyBody =>
-      'This recommendation leaves room for your device to keep running smoothly. Download it now, then tap Use Offline when it is ready. You can close this panel while the download continues.';
+      '이 권고는 부드럽게 실행하기 위해 장치를 위한 방을 나눕니다. 지금 다운로드 한 다음 준비가되면 Offline을 탭합니다. 다운로드가 계속되는 동안이 패널을 닫을 수 있습니다.';
 
   @override
   String get offlineSetupNoMatch =>
-      'We could not safely recommend a model with the available device and catalogue information. Open Offline Models to review the options manually.';
+      '우리는 안전하게 사용할 수 있는 장치와 카탈로그 정보를 가진 모형을 추천할 수 없습니다. Offline 모델을 열고 옵션을 수동으로 검토합니다.';
 
   @override
-  String get featureCreateMusicTitle => 'Create Music';
+  String get featureCreateMusicTitle => '음악 만들기';
 
   @override
   String get featureCreateMusicDescription =>
-      'Describe the style, mood, duration and lyrics you want. Generate music with a compatible music model, then listen and share it. Uses your media credits.';
+      '스타일, 기분, 내구 및 lyrics를 설명합니다. 호환 음악 모델과 음악을 생성하고, 듣고 공유합니다. 미디어 크레딧을 사용하십시오.';
 
   @override
   String get musicGenerationUnavailable =>
-      'No compatible music generator is available in the current catalogue. Please try again later. No music request was sent.';
+      '호환되는 음악 발전기는 현재 카탈로그에서 유효합니다. 나중에 다시 시도하십시오. 음악 요청이 전송되지 않았습니다.';
 
   @override
-  String get tasksTitle => 'Tasks';
+  String get tasksTitle => '기타 제품';
 
   @override
-  String get tasksIntro => 'Keep the things on your mind in one place.';
+  String get tasksIntro => '한 곳에서 당신의 마음을 지키십시오.';
 
   @override
-  String get tasksEmptyTitle => 'Nothing on your list yet';
+  String get tasksEmptyTitle => '아직 목록이 없습니다';
 
   @override
-  String get tasksEmptyBody => 'Add a task and get it off your mind.';
+  String get tasksEmptyBody => '작업을 추가하고 당신의 마음을 끄십시오.';
 
   @override
-  String get taskNewTitle => 'New task';
+  String get taskNewTitle => '새로운 작업';
 
   @override
-  String get taskInputHint => 'What needs doing?';
+  String get taskInputHint => '무엇을 할 것인가?';
 
   @override
-  String get taskReminderAdd => 'Add reminder';
+  String get taskReminderAdd => '알림 추가';
 
   @override
-  String get taskReminderPermissionNeeded =>
-      'Task saved; notification permission is needed for its reminder.';
+  String get taskReminderPermissionNeeded => '작업 저장; 알림 권한은 그 알림에 필요합니다.';
 
   @override
   String get taskReminderMayBeDelayed =>
       '알림을 저장했습니다. 정확한 알람 권한이 꺼져 있어 Android에서 알림이 지연될 수 있습니다.';
 
   @override
-  String get examReminderSuggestion =>
-      'Would you like a reminder to follow up on this?';
+  String get examReminderSuggestion => '당신은 이것을 따를 것이다 알림을 좋아한다?';
 
   @override
-  String get examReminderAction => 'Set reminder';
+  String get examReminderAction => '알림 설정';
 
   @override
-  String get examReminderTaskTitle => 'Follow up on this';
+  String get examReminderTaskTitle => '계속하기';
 
   @override
-  String get examReminderNotification => 'Time to follow up';
+  String get examReminderNotification => '위로 따르는 시간';
+
+  @override
+  String get pluginsTitle => '플러그인';
+
+  @override
+  String get pluginsInstalled => '설치됨';
+
+  @override
+  String get pluginsPopular => '인기';
+
+  @override
+  String get pluginsAll => '전체';
+
+  @override
+  String get pluginsSearch => '플러그인 검색';
+
+  @override
+  String get pluginsMore => '더 보기';
+
+  @override
+  String get pluginsEmpty => '플러그인 없음';
+
+  @override
+  String get pluginsError => '연결을 확인하세요.';
+
+  @override
+  String get pluginsConnect => '연결';
+
+  @override
+  String get pluginsWait => '브라우저에서 완료하고 Cortex로 돌아오세요.';
+
+  @override
+  String get pluginsFailed => '확인 실패. 다시 시도하세요.';
+
+  @override
+  String get pluginsTimeout => '시간 초과';
+
+  @override
+  String get pluginsConnected => '연결됨';
+
+  @override
+  String get pluginsPermission => '채팅 접근 권한';
+
+  @override
+  String get pluginsAsk => '항상 묻기';
+
+  @override
+  String get pluginsAllow => '묻지 않고 허용';
+
+  @override
+  String get pluginsRead => '읽기 전용';
+
+  @override
+  String get pluginsOff => '끄기';
+
+  @override
+  String get pluginsDisconnect => '연결 해제';
+
+  @override
+  String get pluginsDisconnectHint => 'Cortex가 이 계정에 접근할 수 없게 됩니다.';
+
+  @override
+  String get pluginsActions => '사용 가능한 작업';
+
+  @override
+  String get pluginsReview => '작업 검토';
+
+  @override
+  String get pluginsRun => '한 번 실행';
+
+  @override
+  String get pluginsNotice => '연결한 계정을 사용하고 결과를 모델과 공유합니다.';
+
+  @override
+  String get pluginsUse => '채팅에서 사용';
+
+  @override
+  String get pluginsAccess => 'Composio로 연결합니다. 작업 세부 정보와 결과를 모델과 공유합니다.';
+
+  @override
+  String get markupTool => '그리기';
+
+  @override
+  String get resizeTool => '크기 조정';
+
+  @override
+  String get removeTool => '제거';
+
+  @override
+  String get autoMemory => '자동 메모리 저장';
+
+  @override
+  String get pastMemory => '이전 채팅의 메모리 참조';
+
+  @override
+  String get importMemory => '메모리 가져오기';
+
+  @override
+  String get exportMemory => '메모리 내보내기';
+
+  @override
+  String get pasteMemory => '저장하지 않을 줄은 삭제하세요.';
+
+  @override
+  String get jobLabel => '직업';
+
+  @override
+  String get interestLabel => '관심사';
+
+  @override
+  String get goalLabel => '목표';
+
+  @override
+  String get noticePrefs => '알림';
+
+  @override
+  String get quietTime => '방해 금지 시간';
+
+  @override
+  String get loginMethods => '로그인 방법';
+
+  @override
+  String get createdOn => '계정 생성일';
+
+  @override
+  String get switchUser => '계정 전환';
+
+  @override
+  String get verifyAgain => '다시 로그인하세요.';
+
+  @override
+  String get mailNotice => '이메일 알림';
+
+  @override
+  String get memoryManual => '직접 추가';
+
+  @override
+  String get memoryImportSource => '가져옴';
+
+  @override
+  String get memoryChatSource => '채팅에서';
+
+  @override
+  String get pickFile => '파일 선택';
+
+  @override
+  String get customColor => '사용자 지정 색상';
+
+  @override
+  String get photoSource => '프로필 사진';
+
+  @override
+  String get memoryAccepted => '추가 / 건너뜀';
+
+  @override
+  String get quietHint => '이 시간에는 알림이 울리지 않습니다.';
+
+  @override
+  String get surfaceLoading => '로딩 중';
+
+  @override
+  String get pluginFilterAIAgents => 'AI 에이전트';
+
+  @override
+  String get pluginFilterDeveloperTools => '개발 도구';
+
+  @override
+  String get pluginFilterProductivity => '생산성';
+
+  @override
+  String get pluginFilterCommunication => '커뮤니케이션';
+
+  @override
+  String get pluginFilterSocialMedia => '소셜 미디어';
+
+  @override
+  String get pluginFilterMarketing => '마케팅';
+
+  @override
+  String get pluginFilterSales => '영업';
+
+  @override
+  String get pluginFilterAnalytics => '분석';
+
+  @override
+  String get pluginFilterCollaboration => '협업';
+
+  @override
+  String get pluginFilterProjectManagement => '프로젝트 관리';
+
+  @override
+  String get pluginFilterFinance => '금융';
+
+  @override
+  String get pluginFilterCustomerSupport => '고객 지원';
+
+  @override
+  String get pluginFilterAutomation => '자동화';
+
+  @override
+  String get pluginFilterScheduling => '일정 관리';
+
+  @override
+  String get lookTitle => '맞춤 설정';
+
+  @override
+  String get lookReset => '초기화';
+
+  @override
+  String get lookEyes => '눈';
+
+  @override
+  String get lookFrames => '안경';
+
+  @override
+  String get lookExtras => '액세서리';
+
+  @override
+  String get lookColor => '색상';
+
+  @override
+  String get memoryCopied => '복사됨';
+
+  @override
+  String get memoryPaste => '붙여넣기';
+
+  @override
+  String get memorySendStep => '1. 다른 AI에 이 요청 보내기';
+
+  @override
+  String get memoryReplyStep => '2. 답변을 붙여넣고 검토하기';
+
+  @override
+  String memoryCharacters(int used, int budget) {
+    return '$used / $budget 자';
+  }
+
+  @override
+  String memoryExcluded(int count) {
+    return '중복, 길이 초과 또는 안전 문제로 제외한 줄 수 · $count';
+  }
+
+  @override
+  String get memoryPasteLimit => '최대 12,000자까지 붙여넣을 수 있어요.';
+
+  @override
+  String get memoryBatchLimit => '한 번에 최대 200개까지 가져올 수 있어요.';
+
+  @override
+  String get restoreOldMemory => '이전 메모리 복원';
+
+  @override
+  String restoreOldWarning(String name) {
+    return '이 기기에 저장된 이전 메모리와 지침의 소유자를 알 수 없습니다. 본인 것만 $name 계정에 추가하세요. 나중에 다른 계정으로 옮길 수 없습니다.';
+  }
+
+  @override
+  String memoryPrompt(int budget) {
+    return '내 목표, 프로젝트, 선호하는 답변 방식을 중요한 순서대로 요약해 줘. 내가 직접 말한 사실만 사용하고 추측, 민감한 정보, 비밀은 제외해 줘. 제목 없이 1인칭으로 한 줄에 한 가지씩 총 $budget자 이내로 작성해 줘.';
+  }
+
+  @override
+  String get emailVerified => '이메일 인증됨';
+
+  @override
+  String get security => '보안';
+
+  @override
+  String get securityDescription => '계정 인증 상태와 로그인 옵션을 확인하세요.';
+
+  @override
+  String get restoringPurchases => 'Checking purchases…';
+
+  @override
+  String get restorePurchasesSignInRequired =>
+      'Sign in to Cortex before restoring purchases.';
+
+  @override
+  String get restorePurchasesNoResults =>
+      'No previous purchases were found for this store account.';
 
   @override
   String get dataSyncTitle => 'Data & Sync';

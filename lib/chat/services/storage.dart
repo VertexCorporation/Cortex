@@ -20,6 +20,16 @@ import 'package:cortex/axon/inbox/logic/search_hit.dart';
 class ChatStorageService {
   /* ---------- conversation ---------- */
 
+  static String? get _currentOwnerUid {
+    try {
+      return FirebaseAuth.instance.currentUser?.uid;
+    } catch (_) {
+      // Local chat persistence must keep working during startup and in
+      // environments where Firebase Auth has not been initialized yet.
+      return null;
+    }
+  }
+
   static final _titleController =
       StreamController<Map<String, String>>.broadcast();
 
@@ -61,19 +71,6 @@ class ChatStorageService {
 
   static bool isFluxMode = false;
 
-  /// Owner UID for conversation rows and recall queries. Auth metadata must
-  /// never be the reason a conversation fails to persist: when the auth app
-  /// is unavailable (uninitialized in tests, transient plugin failure), the
-  /// row is written with a null owner instead of being lost, and recall
-  /// falls back to its documented no-owner behavior (no past turns).
-  static String? _currentOwnerUid() {
-    try {
-      return FirebaseAuth.instance.currentUser?.uid;
-    } catch (_) {
-      return null;
-    }
-  }
-
   static Future<String?> saveConversation(
     String id,
     String title,
@@ -96,18 +93,19 @@ class ChatStorageService {
         );
         if (existing.isNotEmpty) return existing.first['title'] as String?;
 
-        final uniqueTitle = await _uniqueConversationTitle(txn, title, id);
+        // Conversation IDs are unique. Display names may be shared.
+        final displayTitle = title.trim().isEmpty ? 'New Chat' : title.trim();
         await txn.insert('conversations', {
           'id': id,
-          'ownerUid': _currentOwnerUid(),
-          'title': uniqueTitle,
+          'ownerUid': _currentOwnerUid,
+          'title': displayTitle,
           'modelId': modelId,
           'modelTitle': modelTitle ?? '',
           'modelImagePath': modelImagePath ?? '',
           'isStarred': isStarred ? 1 : 0,
           'lastMessageDate': DateTime.now().millisecondsSinceEpoch,
         }, conflictAlgorithm: ConflictAlgorithm.ignore);
-        return uniqueTitle;
+        return displayTitle;
       });
 
       AppDataState().markUserDataAsChanged();
@@ -118,31 +116,6 @@ class ChatStorageService {
     }
   }
 
-  static Future<String> _uniqueConversationTitle(
-    DatabaseExecutor executor,
-    String requestedTitle,
-    String conversationId,
-  ) async {
-    final baseTitle = requestedTitle.trim().isEmpty
-        ? 'New Chat'
-        : requestedTitle.trim();
-    var candidate = baseTitle;
-    var suffix = 2;
-
-    while ((await executor.query(
-      'conversations',
-      columns: ['id'],
-      where: 'id != ? AND title = ? COLLATE NOCASE',
-      whereArgs: [conversationId, candidate],
-      limit: 1,
-    )).isNotEmpty) {
-      candidate = '$baseTitle ($suffix)';
-      suffix++;
-    }
-
-    return candidate;
-  }
-
   /// Returns a small set of relevant turns from this Firebase user's earlier
   /// chats. Older records without an owner are intentionally skipped so a
   /// shared device never exposes one account's history to another.
@@ -151,7 +124,7 @@ class ChatStorageService {
     required String currentConversationId,
     int limit = 2,
   }) async {
-    final uid = _currentOwnerUid();
+    final uid = _currentOwnerUid;
     final tokenizer = RagTokenizer();
     final terms = tokenizer.tokenize(query).toSet().take(8).toList();
     if (uid == null || terms.isEmpty || limit <= 0) return const [];
@@ -505,7 +478,7 @@ class ChatStorageService {
           'photoPath': serializedAttachments,
           'model': m.model,
           'includeInContext': m.includeInContext ? 1 : 0,
-          'ts': DateTime.now().millisecondsSinceEpoch,
+          'ts': m.sentAt ?? DateTime.now().millisecondsSinceEpoch,
           'toolSteps': m.toolSteps.isNotEmpty ? jsonEncode(m.toolSteps) : null,
           'isIncomplete': m.isIncomplete ? 1 : 0,
           'flowParticipant': m.flowParticipant,
@@ -558,7 +531,7 @@ class ChatStorageService {
           'isReported': m.isReported ? 1 : 0,
           'model': m.model,
           'includeInContext': m.includeInContext ? 1 : 0,
-          'ts': DateTime.now().millisecondsSinceEpoch,
+          'ts': m.sentAt ?? DateTime.now().millisecondsSinceEpoch,
           'toolSteps': m.toolSteps.isNotEmpty ? jsonEncode(m.toolSteps) : null,
           'isIncomplete': m.isIncomplete ? 1 : 0,
           'flowParticipant': m.flowParticipant,
@@ -670,7 +643,7 @@ class ChatStorageService {
         'isReported': m.isReported ? 1 : 0,
         'model': m.model,
         'includeInContext': m.includeInContext ? 1 : 0,
-        'ts': DateTime.now().millisecondsSinceEpoch,
+        'ts': m.sentAt ?? DateTime.now().millisecondsSinceEpoch,
         'toolSteps': m.toolSteps.isNotEmpty ? jsonEncode(m.toolSteps) : null,
         'isIncomplete': m.isIncomplete ? 1 : 0,
         'flowParticipant': m.flowParticipant,
@@ -846,43 +819,18 @@ class ChatStorageService {
 
     try {
       final db = await DbHelper().db;
-      final updatedTitle = await db.transaction((txn) async {
-        final rows = await txn.query(
-          'conversations',
-          columns: ['title'],
-          where: 'id = ?',
-          whereArgs: [id],
-          limit: 1,
-        );
-        if (rows.isEmpty) return null;
-        final currentTitle = rows.first['title'] as String?;
-        if (expectedCurrentTitle != null &&
-            currentTitle != expectedCurrentTitle) {
-          return null;
-        }
-
-        final uniqueTitle = await _uniqueConversationTitle(
-          txn,
-          trimmedTitle,
-          id,
-        );
-        final where = expectedCurrentTitle == null
-            ? 'id = ?'
-            : 'id = ? AND title = ?';
-        final whereArgs = expectedCurrentTitle == null
+      // The compare-and-set also protects manual renames from late AI results.
+      final affectedRows = await db.update(
+        'conversations',
+        {'title': trimmedTitle},
+        where: expectedCurrentTitle == null ? 'id = ?' : 'id = ? AND title = ?',
+        whereArgs: expectedCurrentTitle == null
             ? <Object?>[id]
-            : <Object?>[id, expectedCurrentTitle];
-        final affectedRows = await txn.update(
-          'conversations',
-          {'title': uniqueTitle},
-          where: where,
-          whereArgs: whereArgs,
-        );
-        return affectedRows > 0 ? uniqueTitle : null;
-      });
-
+            : <Object?>[id, expectedCurrentTitle],
+      );
+      final updatedTitle = affectedRows > 0 ? trimmedTitle : null;
       debugPrint(
-        "[ChatStorage.rename] source=$source id=$id updated=${updatedTitle != null} expected=${expectedCurrentTitle != null} title='$updatedTitle'",
+        "[ChatStorage.rename] source=$source id=$id updated=${updatedTitle != null} expected=${expectedCurrentTitle != null}",
       );
 
       if (updatedTitle == null) return null;

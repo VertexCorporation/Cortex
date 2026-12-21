@@ -1,14 +1,1 @@
-<svg width="200" height="200" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-    <defs>
-        <mask id="soft-star-hole">
-            <rect x="15" y="15" width="70" height="70" fill="white" rx="4" />
-
-            <rect x="15" y="15" width="70" height="70" fill="white" rx="4"
-                transform="rotate(45 50 50)" />
-
-            <circle cx="50" cy="50" r="22" fill="black" />
-        </mask>
-    </defs>
-
-    <rect x="0" y="0" width="100" height="100" fill="black" mask="url(#soft-star-hole)" />
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#000" stroke="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill-rule="evenodd"><path d="M10 3Q12 1 14 3L16 5H18Q20 5 20 8V9L21 10Q23 12 21 14L20 15V17Q20 19 17 19H16L14 21Q12 23 10 21L8 19H6Q4 19 4 16V15L3 14Q1 12 3 10L4 9V7Q4 5 7 5H8ZM8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z"/></svg>

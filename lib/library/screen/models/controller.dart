@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 // lib/library/screen/models/controller.dart
 
 import 'dart:async';
@@ -20,7 +21,6 @@ import '../../../navigation.dart';
 import '../../../library/backend/data/entity.dart';
 import '../../../library/backend/download/download.dart';
 import '../../../library/backend/system.dart';
-import 'package:flutter/services.dart';
 
 const _kWarningPanelDelay = Duration(milliseconds: 700);
 
@@ -187,7 +187,7 @@ class LibraryScreenState extends State<LibraryScreen>
       if (model.isPremium || isOnlineOrRP) {
         final userProvider = context.read<UserProvider>();
         if (!userProvider.subscription.isActive) {
-          HapticFeedback.lightImpact();
+          CortexHaptics.lightImpact();
           navigateToScreen(const FundsScreen(),
               direction: const Offset(0.0, 1.0));
           return;

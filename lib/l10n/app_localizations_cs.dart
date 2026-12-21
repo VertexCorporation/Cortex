@@ -10,6 +10,367 @@ class AppLocalizationsCs extends AppLocalizations {
   AppLocalizationsCs([String locale = 'cs']) : super(locale);
 
   @override
+  String get cortexCalls => 'Hovory od Cortexu';
+
+  @override
+  String get cortexCallsHint =>
+      'V aplikaci na tomto zařízení nejvýše jednou týdně mezi 10 a 20 h mimo dobu klidu. Může se zeptat na tvé cíle.';
+
+  @override
+  String get callIncoming => 'Příchozí hovor';
+
+  @override
+  String get callDecline => 'Odmítnout';
+
+  @override
+  String get callAnswer => 'Přijmout';
+
+  @override
+  String get callHello => 'Ahoj! Jak se dnes máš?';
+
+  @override
+  String get callGoals => 'Ahoj! Jak se ti daří plnit cíle?';
+
+  @override
+  String get socialAccountMissing =>
+      'Nebyl nalezen žádný Vertex účet. Zaregistrujte se a pokračujte.';
+
+  @override
+  String get pauseSpeech => 'Pauza';
+
+  @override
+  String get axonPlugins => 'Moduly';
+
+  @override
+  String get axonComingSoon => 'Už brzy.';
+
+  @override
+  String get prefGeneral => 'Obecné';
+
+  @override
+  String get prefOther => 'Ostatní';
+
+  @override
+  String get prefGuest => 'Nepřihlášení';
+
+  @override
+  String get prefAppearance => 'Vzhled';
+
+  @override
+  String get prefSupport => 'Podpora a informace';
+
+  @override
+  String get prefStyle => 'Styl odezvy';
+
+  @override
+  String get prefCustom => 'Vlastní pokyny';
+
+  @override
+  String get prefChat => 'Klávesnice chatu';
+
+  @override
+  String get prefDevice => 'Zařízení a úložiště';
+
+  @override
+  String get prefFont => 'Velikost textu chatu';
+
+  @override
+  String get prefLeading => 'Řádkování';
+
+  @override
+  String get prefWrap => 'Šifrovací řádky';
+
+  @override
+  String get prefAccent => 'Barva zvuku';
+
+  @override
+  String get prefMotion => 'Snižte pohyb';
+
+  @override
+  String get prefContrast => 'Zvýšit kontrast';
+
+  @override
+  String get prefKeyboard => 'Zobrazit klávesnici při spuštění';
+
+  @override
+  String get prefEnter => 'Poslat s Enter';
+
+  @override
+  String get prefTimes => 'Zobrazit časy zpráv';
+
+  @override
+  String get prefPlain => 'Kopírovat jako prostý text';
+
+  @override
+  String get prefFollow => 'Automaticky sledovat odpovědi';
+
+  @override
+  String get prefHaptics => 'Haptická zpětná vazba';
+
+  @override
+  String get prefTone => 'Tone';
+
+  @override
+  String get prefLength => 'Délka odpovědi';
+
+  @override
+  String get prefEmoji => 'Emoji';
+
+  @override
+  String get prefStructure => 'Čísla a seznamy';
+
+  @override
+  String get prefEnergy => 'Nadšení';
+
+  @override
+  String get prefAddress => 'Forma adresy';
+
+  @override
+  String get prefReplyLanguage => 'Jazyk odezvy';
+
+  @override
+  String get prefRate => 'Rychlost řeči zařízení';
+
+  @override
+  String get prefDictation => 'Diktační jazyk';
+
+  @override
+  String get prefRead => 'Mluvit odpovědi v hlasové chaty';
+
+  @override
+  String get prefWifi => 'Stáhnout modely na Wi-Fi';
+
+  @override
+  String get prefConfirm => 'Zeptejte se před stažením nad 100 MB';
+
+  @override
+  String get prefSpace => 'Výchozí záložka Prostor';
+
+  @override
+  String get prefPrivacy => 'Skrýt náhled aplikace v posledních aplikacích';
+
+  @override
+  String get prefWifiNeeded => 'Připojení k Wi-Fi ke stažení tohoto modelu.';
+
+  @override
+  String get prefUnknownSize => 'Neznámá velikost';
+
+  @override
+  String get prefAuto => 'Automatické';
+
+  @override
+  String get prefNormal => 'Normální';
+
+  @override
+  String get prefSmall => 'Malé';
+
+  @override
+  String get prefLarge => 'Velké';
+
+  @override
+  String get prefCompact => 'Těsný';
+
+  @override
+  String get prefWide => 'Široký';
+
+  @override
+  String get prefFormal => 'Formální';
+
+  @override
+  String get prefNatural => 'Přírodní';
+
+  @override
+  String get prefFriendly => 'Přátelské';
+
+  @override
+  String get prefBrief => 'Krátká';
+
+  @override
+  String get prefBalanced => 'Vyvážený';
+
+  @override
+  String get prefDetailed => 'Detailní';
+
+  @override
+  String get prefNever => 'Žádné';
+
+  @override
+  String get prefLess => 'Méně';
+
+  @override
+  String get prefMore => 'Více';
+
+  @override
+  String get prefOften => 'Často';
+
+  @override
+  String get prefInformal => 'Neformální';
+
+  @override
+  String get prefPolite => 'Politní';
+
+  @override
+  String get prefAll => 'Všechny';
+
+  @override
+  String get prefPreview => 'Náhled';
+
+  @override
+  String get prefSampleShort => 'Studuj 25 minut.';
+
+  @override
+  String get prefSample =>
+      'Vyber si téma. Studuj 25 minut, pak si dej krátkou pauzu.';
+
+  @override
+  String get prefSampleLong =>
+      'Vyberte si jedno téma a tichá oznámení. Studujte 25 minut, dejte si krátkou přestávku a vysvětlete, co jste se naučili vlastními slovy.';
+
+  @override
+  String get prefFriendlyIntro => 'Začněme společně.';
+
+  @override
+  String get prefFormalIntro => 'Navrhovaný přístup';
+
+  @override
+  String get prefEnterHint =>
+      'Na fyzické klávesnici použijte Shift + Enter pro nový řádek.';
+
+  @override
+  String get prefMemoryHint => 'Co by si o tobě měla Cortex pamatovat ?';
+
+  @override
+  String get prefInstructionsHint => 'Jak má Cortex reagovat ?';
+
+  @override
+  String get prefExampleMemory =>
+      'Učím se anglicky. Mám rád příklady z každodenního života.';
+
+  @override
+  String get prefExampleCustom =>
+      'Začněte s krátkým shrnutím, pak uveďte příklad.';
+
+  @override
+  String get prefNewMemory => 'Přidat paměť';
+
+  @override
+  String get prefEditMemory => 'Upravit paměť';
+
+  @override
+  String get prefVoice => 'Hlas';
+
+  @override
+  String get prefAutoVoiceHint =>
+      'Platí pro jeden - na - jeden hlas chaty. Flow si nechává své vlastní hlasy.';
+
+  @override
+  String get prefNeutral => 'Neutrální';
+
+  @override
+  String get prefBlue => 'Modrá';
+
+  @override
+  String get prefGreen => 'Zelená';
+
+  @override
+  String get prefPurple => 'Fialová';
+
+  @override
+  String get prefOrange => 'Oranžová';
+
+  @override
+  String get prefReset => 'Obnovit do selhání';
+
+  @override
+  String get prefDownloadHint =>
+      'Platí pro nové stahování. Vaše zařízení může stále vyžadovat potvrzení.';
+
+  @override
+  String get welcomeIntro =>
+      'Ahoj, já jsem Cortex ! Dávám dohromady modely AI a používám jejich schopnosti, stejně jako doktor Doom, haha !';
+
+  @override
+  String get welcomeInvite => 'Ale nejdřív se nechte poznat.';
+
+  @override
+  String get welcomeHeading => 'Vítejte v Cortexu !';
+
+  @override
+  String get welcomeAccount => 'Přihlaste se ke svému účtu ve Vertexu.';
+
+  @override
+  String get welcomeLegal =>
+      'Pokračováním souhlasíte s Podmínkami služby a ochrany soukromí.';
+
+  @override
+  String get featureImageShort => 'Obrázek';
+
+  @override
+  String get featureVideoShort => 'Video';
+
+  @override
+  String get featureMusicShort => 'Hudba';
+
+  @override
+  String get featureVoiceShort => 'Hlas';
+
+  @override
+  String get spaceTitle => 'Prostor';
+
+  @override
+  String get spaceSuggested => 'Navrženo';
+
+  @override
+  String get spaceFavorites => 'Oblíbené';
+
+  @override
+  String get spaceSearch => 'Prostor hledání';
+
+  @override
+  String get spaceEmpty => 'Tvůj prostor je prázdný. Přidej svůj první soubor.';
+
+  @override
+  String get spaceNoFavorites =>
+      'Stiskněte a podržte soubor přidat do oblíbených.';
+
+  @override
+  String get spaceNoMatches => 'Žádné odpovídající soubory';
+
+  @override
+  String get spaceHide => 'Odstranit z prostoru';
+
+  @override
+  String get spaceHidden =>
+      'Odstraněn z vesmíru. Soubor je stále na vašem zařízení.';
+
+  @override
+  String get spaceUndo => 'Zpět';
+
+  @override
+  String get spaceFavorite => 'Přidat do oblíbených';
+
+  @override
+  String get spaceUnfavorite => 'Odstranit z oblíbených';
+
+  @override
+  String get spaceRefresh => 'Obnovit';
+
+  @override
+  String get spaceRecent => 'Nejnovější';
+
+  @override
+  String get spaceName => 'Jménem';
+
+  @override
+  String get spaceUnavailable => 'Tento soubor již není k dispozici.';
+
+  @override
+  String get spaceMore => 'Další možnosti';
+
+  @override
+  String get spaceOpen => 'Náhled';
+
+  @override
   String get benefitMoreVoiceChat => 'Více hlasového chatu';
 
   @override
@@ -51,10 +412,10 @@ class AppLocalizationsCs extends AppLocalizations {
   String get theme => 'Téma';
 
   @override
-  String get lightTheme => 'Light theme';
+  String get lightTheme => 'Téma světla';
 
   @override
-  String get darkTheme => 'Dark theme';
+  String get darkTheme => 'Tmavé téma';
 
   @override
   String get no => 'Ne';
@@ -180,23 +541,23 @@ class AppLocalizationsCs extends AppLocalizations {
   String get unstarConversation => 'Odebrat hvězdičku';
 
   @override
-  String get renameConversation => 'Rename Conversation';
+  String get renameConversation => 'Přejmenovat rozhovor';
 
   @override
-  String get conversationName => 'Conversation name';
+  String get conversationName => 'Název konverzace';
 
   @override
-  String get deleteConversation => 'Delete Conversation';
+  String get deleteConversation => 'Smazat rozhovor';
 
   @override
   String get deleteConversationConfirm =>
-      'Are you sure you want to delete this conversation? This action cannot be undone.';
+      'Jste si jistý, že chcete tento rozhovor smazat ? Tuto akci nelze odčinit.';
 
   @override
-  String get archive => 'Archive';
+  String get archive => 'Archiv';
 
   @override
-  String get multiSelect => 'Select Multiple';
+  String get multiSelect => 'Vybrat více';
 
   @override
   String get loginToYourAccount => 'Přihlásit';
@@ -206,9 +567,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get email => 'Email';
-
-  @override
-  String get emailVerified => 'E-mail ověřen';
 
   @override
   String get password => 'Heslo';
@@ -716,13 +1074,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get settings => 'Nastavení';
 
   @override
-  String get security => 'Zabezpečení';
-
-  @override
-  String get securityDescription =>
-      'Zkontrolujte ověření účtu a možnosti přihlášení.';
-
-  @override
   String get language => 'Jazyk aplikace';
 
   @override
@@ -905,10 +1256,10 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get responseTruncatedNotice =>
-      'This response was cut short by the model and may be incomplete.';
+      'Tato odpověď byla zkrácena modelem a může být neúplná.';
 
   @override
-  String get continueGenerating => 'Continue generating';
+  String get continueGenerating => 'Pokračovat ve generování';
 
   @override
   String get baseModelForCharacterDescription =>
@@ -1575,17 +1926,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get restorePurchases => 'Obnovit nákupy';
 
   @override
-  String get restoringPurchases => 'Checking purchases…';
-
-  @override
-  String get restorePurchasesSignInRequired =>
-      'Sign in to Cortex before restoring purchases.';
-
-  @override
-  String get restorePurchasesNoResults =>
-      'No previous purchases were found for this store account.';
-
-  @override
   String annualTotalDescription(Object price) {
     return '$price/rok, účtováno ročně';
   }
@@ -1704,13 +2044,13 @@ class AppLocalizationsCs extends AppLocalizations {
   String get listening => 'Poslouchám';
 
   @override
-  String get voiceConnecting => 'Connecting to microphone';
+  String get voiceConnecting => 'Připojení k mikrofonu';
 
   @override
-  String get voiceSpeaking => 'Speaking';
+  String get voiceSpeaking => 'U telefonu.';
 
   @override
-  String get voiceUnavailable => 'Microphone unavailable';
+  String get voiceUnavailable => 'Mikrofon není k dispozici';
 
   @override
   String get defaultViewTitle => 'co se děje?';
@@ -1753,10 +2093,10 @@ class AppLocalizationsCs extends AppLocalizations {
   String get agentBlue => 'Modrá';
 
   @override
-  String get agentGreen => 'Green';
+  String get agentGreen => 'Zelená';
 
   @override
-  String get agentYellow => 'Yellow';
+  String get agentYellow => 'Žlutá';
 
   @override
   String get agentPurple => 'Fialová';
@@ -1865,63 +2205,64 @@ class AppLocalizationsCs extends AppLocalizations {
       'Hledat na webu informace v reálném čase';
 
   @override
-  String get ragFeatureTitle => 'Documents';
+  String get ragFeatureTitle => 'Dokumenty';
 
   @override
-  String get ragFeatureDescription => 'Chat about your own documents privately';
+  String get ragFeatureDescription =>
+      'Mluvit o svých vlastních dokumentech soukromě';
 
   @override
-  String get ragScreenTitle => 'Document Chat';
+  String get ragScreenTitle => 'Dokument Chat';
 
   @override
-  String get ragAddDocuments => 'Add documents';
+  String get ragAddDocuments => 'Přidat dokumenty';
 
   @override
-  String get ragEmptyTitle => 'No documents yet';
+  String get ragEmptyTitle => 'Dosud žádné dokumenty.';
 
   @override
   String get ragEmptyDescription =>
-      'Add PDF, Word, Excel, PowerPoint or text files to chat about them.';
+      'Přidat PDF, Word, Excel, PowerPoint nebo textové soubory o nich chatovat.';
 
   @override
-  String get ragStatusReady => 'Ready';
+  String get ragStatusReady => 'Připraven';
 
   @override
-  String get ragStatusIndexing => 'Indexing…';
+  String get ragStatusIndexing => 'Indexování';
 
   @override
-  String get ragStatusFailed => 'Failed';
+  String get ragStatusFailed => 'Selhalo';
 
   @override
   String ragSelected(int count) {
-    return '$count selected';
+    return '$count zvoleno';
   }
 
   @override
-  String get ragEnableChat => 'Enable document chat';
+  String get ragEnableChat => 'Povolit chat s dokumenty';
 
   @override
-  String get ragDisableChat => 'Disable document chat';
+  String get ragDisableChat => 'Zakázat chat s dokumenty';
 
   @override
   String ragActiveDocs(int count) {
-    return '$count documents';
+    return '$count dokumentů';
   }
 
   @override
-  String get ragNoSelectionHint => 'Select documents to chat about';
+  String get ragNoSelectionHint => 'Vybrat dokumenty k chatu o';
 
   @override
-  String get ragDeleteConfirm => 'Delete this document from the library?';
+  String get ragDeleteConfirm => 'Smazat tento dokument z knihovny ?';
 
   @override
-  String get ragFileTooBig => 'This file is larger than 10 MB.';
+  String get ragFileTooBig => 'Tento soubor je větší než 10 MB.';
 
   @override
-  String get ragUnsupportedType => 'This file type is not supported.';
+  String get ragUnsupportedType => 'Tento typ souboru není podporován.';
 
   @override
-  String get ragAddedToChat => 'Added to document chat';
+  String get ragAddedToChat => 'Přidáno do chatu dokumentů';
 
   @override
   String get clearMemory => 'Vymazat paměť';
@@ -2106,31 +2447,31 @@ class AppLocalizationsCs extends AppLocalizations {
   String get categoryInanimate => 'Neživý';
 
   @override
-  String get voiceSelection => 'AI Voice';
+  String get voiceSelection => 'Hlas AI';
 
   @override
   String get voiceSelectionDescription =>
-      'Choose the voice Cortex speaks with in voice mode.';
+      'Vyberte hlas Cortex mluví s v hlasovém režimu.';
 
   @override
-  String get voiceDefaultOption => 'Default';
+  String get voiceDefaultOption => 'Výchozí';
 
   @override
-  String get voicePreview => 'Play sample';
+  String get voicePreview => 'Přehrát vzorek';
 
   @override
   String get voicePreviewText =>
-      'Hello, I am Cortex. How can I help you today?';
+      'Dobrý den, já jsem Cortex. Jak vám dnes mohu pomoci ?';
 
   @override
   String get voicePreviewFailed =>
-      'Could not play the sample. Check your connection or balance.';
+      'Nelze přehrát vzorek. Zkontrolujte spojení nebo rovnováhu.';
 
   @override
-  String get voiceMale => 'Male voices';
+  String get voiceMale => 'Mužské hlasy';
 
   @override
-  String get voiceFemale => 'Female voices';
+  String get voiceFemale => 'Ženské hlasy';
 
   @override
   String get premiumChatGateTitle => 'Odemkněte více možností';
@@ -2252,103 +2593,385 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String voiceTimeRemaining(String time) {
-    return 'Voice time left: $time';
+    return 'Hlasový čas vlevo : $time';
   }
 
   @override
   String get voiceDailyLimitReached =>
-      'You\'ve used today\'s voice time. It renews after midnight.';
+      'Dnes jsi použil čas na hlas. Po půlnoci je to novinkou.';
 
   @override
-  String get offlineSetupWelcome => 'Would you like to use Cortex offline?';
+  String get offlineSetupWelcome => 'Chcete použít Cortex offline ?';
 
   @override
   String get offlineSetupWelcomeBody =>
-      'Download a model once, then chat on your device without an internet connection. Your messages stay on your device. Online search and cloud media generation still need internet.';
+      'Stáhnout model jednou, pak chatovat na vašem zařízení bez připojení k internetu. Vaše zprávy zůstanou na vašem zařízení. Online vyhledávání a cloud média generace stále potřebují internet.';
 
   @override
-  String get offlineSetupChoiceTitle => 'Your own local Cortex';
+  String get offlineSetupChoiceTitle => 'Vaše vlastní místní kůra.';
 
   @override
   String get offlineSetupChoiceBody =>
-      'Cortex offers a broad catalogue of offline models. Continue to let us recommend a suitable free model for your device. With Plus, you can choose a specific intelligence from the catalogue.';
+      'Cortex nabízí široký katalog offline modelů. Pokračovat v tom, abychom Vám mohli doporučit vhodný svobodný model pro Vaše zařízení. S Plus si můžete vybrat konkrétní inteligenci z katalogu.';
 
   @override
-  String get offlineSetupChooseSpecific => 'Choose an intelligence';
+  String get offlineSetupChooseSpecific => 'Vyberte si inteligenci.';
 
   @override
-  String get offlineSetupContinue => 'Continue';
+  String get offlineSetupContinue => 'Pokračovat';
 
   @override
-  String get offlineSetupChecking => 'Checking your device';
+  String get offlineSetupChecking => 'Kontroluji vaše zařízení.';
 
   @override
   String get offlineSetupCheckingBody =>
-      'We are checking available memory and storage and comparing the catalogue requirements. No model is downloaded until you confirm.';
+      'Kontrolujeme dostupnou paměť a úložiště a porovnáváme požadavky katalogu. Žádný model není stažen, dokud to nepotvrdíte.';
 
   @override
-  String get offlineSetupReadyTitle => 'Ready for offline chat';
+  String get offlineSetupReadyTitle => 'Připraven na offline chat';
 
   @override
   String get offlineSetupReadyBody =>
-      'This recommendation leaves room for your device to keep running smoothly. Download it now, then tap Use Offline when it is ready. You can close this panel while the download continues.';
+      'Toto doporučení zanechává prostor pro vaše zařízení, aby fungovalo hladce. Stáhněte si ji nyní a poté klepněte na možnost Use Offline, až bude připravena. Můžete zavřít tento panel, zatímco stahování pokračuje.';
 
   @override
   String get offlineSetupNoMatch =>
-      'We could not safely recommend a model with the available device and catalogue information. Open Offline Models to review the options manually.';
+      'Nelze bezpečně doporučit model s dostupným zařízením a katalogovými informacemi. Open Offline modely pro manuální kontrolu možností.';
 
   @override
-  String get featureCreateMusicTitle => 'Create Music';
+  String get featureCreateMusicTitle => 'Vytvořit hudbu';
 
   @override
   String get featureCreateMusicDescription =>
-      'Describe the style, mood, duration and lyrics you want. Generate music with a compatible music model, then listen and share it. Uses your media credits.';
+      'Popište styl, náladu, trvání a texty, které chcete. Generovat hudbu s kompatibilním hudebním modelem, pak ji poslouchat a sdílet. Používá vaše mediální titulky.';
 
   @override
   String get musicGenerationUnavailable =>
-      'No compatible music generator is available in the current catalogue. Please try again later. No music request was sent.';
+      'V aktuálním katalogu není k dispozici kompatibilní hudební generátor. Prosím, zkuste to později. Žádná žádost o hudbu nebyla odeslána.';
 
   @override
-  String get tasksTitle => 'Tasks';
+  String get tasksTitle => 'Úkoly';
 
   @override
-  String get tasksIntro => 'Keep the things on your mind in one place.';
+  String get tasksIntro => 'Mějte věci na paměti na jednom místě.';
 
   @override
-  String get tasksEmptyTitle => 'Nothing on your list yet';
+  String get tasksEmptyTitle => 'Zatím nic na tvém seznamu.';
 
   @override
-  String get tasksEmptyBody => 'Add a task and get it off your mind.';
+  String get tasksEmptyBody => 'Přidej úkol a dostaň ho z hlavy.';
 
   @override
-  String get taskNewTitle => 'New task';
+  String get taskNewTitle => 'Nový úkol';
 
   @override
-  String get taskInputHint => 'What needs doing?';
+  String get taskInputHint => 'Co je třeba dělat ?';
 
   @override
-  String get taskReminderAdd => 'Add reminder';
+  String get taskReminderAdd => 'Přidat upomínku';
 
   @override
   String get taskReminderPermissionNeeded =>
-      'Task saved; notification permission is needed for its reminder.';
+      'Úkol uložen ; pro jeho upomínku je potřeba oznamovací povolení.';
 
   @override
   String get taskReminderMayBeDelayed =>
       'Připomínka je uložena. Android může oznámení zpozdit, protože přesné budíky nejsou povoleny.';
 
   @override
-  String get examReminderSuggestion =>
-      'Would you like a reminder to follow up on this?';
+  String get examReminderSuggestion => 'Chtěl byste, aby vám to připomnělo ?';
 
   @override
-  String get examReminderAction => 'Set reminder';
+  String get examReminderAction => 'Nastavit upomínku';
 
   @override
-  String get examReminderTaskTitle => 'Follow up on this';
+  String get examReminderTaskTitle => 'Prověřte to.';
 
   @override
-  String get examReminderNotification => 'Time to follow up';
+  String get examReminderNotification => 'Je čas pokračovat.';
+
+  @override
+  String get pluginsTitle => 'Doplňky';
+
+  @override
+  String get pluginsInstalled => 'Nainstalované';
+
+  @override
+  String get pluginsPopular => 'Oblíbené';
+
+  @override
+  String get pluginsAll => 'Vše';
+
+  @override
+  String get pluginsSearch => 'Hledat doplňky';
+
+  @override
+  String get pluginsMore => 'Zobrazit více';
+
+  @override
+  String get pluginsEmpty => 'Žádné doplňky';
+
+  @override
+  String get pluginsError => 'Zkontrolujte připojení.';
+
+  @override
+  String get pluginsConnect => 'Připojit';
+
+  @override
+  String get pluginsWait => 'Dokončete v prohlížeči a vraťte se do Cortexu.';
+
+  @override
+  String get pluginsFailed => 'Ověření selhalo. Zkuste to znovu.';
+
+  @override
+  String get pluginsTimeout => 'Čas vypršel.';
+
+  @override
+  String get pluginsConnected => 'Připojeno';
+
+  @override
+  String get pluginsPermission => 'Přístup v chatu';
+
+  @override
+  String get pluginsAsk => 'Vždy se ptát';
+
+  @override
+  String get pluginsAllow => 'Povolit bez dotazu';
+
+  @override
+  String get pluginsRead => 'Pouze čtení';
+
+  @override
+  String get pluginsOff => 'Vypnuto';
+
+  @override
+  String get pluginsDisconnect => 'Odpojit';
+
+  @override
+  String get pluginsDisconnectHint => 'Cortex ztratí přístup k účtu.';
+
+  @override
+  String get pluginsActions => 'Dostupné akce';
+
+  @override
+  String get pluginsReview => 'Zkontrolovat akci';
+
+  @override
+  String get pluginsRun => 'Spustit jednou';
+
+  @override
+  String get pluginsNotice =>
+      'Použije se připojený účet a výsledek se sdílí s modelem.';
+
+  @override
+  String get pluginsUse => 'Použít v chatu';
+
+  @override
+  String get pluginsAccess =>
+      'Připojení přes Composio. Podrobnosti a výsledky akcí se sdílí s modelem.';
+
+  @override
+  String get markupTool => 'Kreslit';
+
+  @override
+  String get resizeTool => 'Velikost';
+
+  @override
+  String get removeTool => 'Odebrat';
+
+  @override
+  String get autoMemory => 'Automatická paměť';
+
+  @override
+  String get pastMemory => 'Použít vzpomínky z předchozích chatů';
+
+  @override
+  String get importMemory => 'Importovat vzpomínky';
+
+  @override
+  String get exportMemory => 'Exportovat vzpomínky';
+
+  @override
+  String get pasteMemory => 'Odstraň řádky, které nechceš uložit.';
+
+  @override
+  String get jobLabel => 'Povolání';
+
+  @override
+  String get interestLabel => 'Zájmy';
+
+  @override
+  String get goalLabel => 'Cíle';
+
+  @override
+  String get noticePrefs => 'Oznámení';
+
+  @override
+  String get quietTime => 'Doba klidu';
+
+  @override
+  String get loginMethods => 'Způsoby přihlášení';
+
+  @override
+  String get createdOn => 'Účet vytvořen';
+
+  @override
+  String get switchUser => 'Přepnout účet';
+
+  @override
+  String get verifyAgain => 'Přihlaste se znovu.';
+
+  @override
+  String get mailNotice => 'E-mailová oznámení';
+
+  @override
+  String get memoryManual => 'Ručně';
+
+  @override
+  String get memoryImportSource => 'Importováno';
+
+  @override
+  String get memoryChatSource => 'Z chatu';
+
+  @override
+  String get pickFile => 'Vybrat soubor';
+
+  @override
+  String get customColor => 'Vlastní barva';
+
+  @override
+  String get photoSource => 'Profilový obrázek';
+
+  @override
+  String get memoryAccepted => 'Přidáno / přeskočeno';
+
+  @override
+  String get quietHint => 'Připomínky jsou v době klidu ztlumeny.';
+
+  @override
+  String get surfaceLoading => 'Načítání';
+
+  @override
+  String get pluginFilterAIAgents => 'AI agenti';
+
+  @override
+  String get pluginFilterDeveloperTools => 'Vývojářské nástroje';
+
+  @override
+  String get pluginFilterProductivity => 'Produktivita';
+
+  @override
+  String get pluginFilterCommunication => 'Komunikace';
+
+  @override
+  String get pluginFilterSocialMedia => 'Sociální sítě';
+
+  @override
+  String get pluginFilterMarketing => 'Marketing';
+
+  @override
+  String get pluginFilterSales => 'Prodej';
+
+  @override
+  String get pluginFilterAnalytics => 'Analýzy';
+
+  @override
+  String get pluginFilterCollaboration => 'Spolupráce';
+
+  @override
+  String get pluginFilterProjectManagement => 'Řízení projektů';
+
+  @override
+  String get pluginFilterFinance => 'Finance';
+
+  @override
+  String get pluginFilterCustomerSupport => 'Zákaznická podpora';
+
+  @override
+  String get pluginFilterAutomation => 'Automatizace';
+
+  @override
+  String get pluginFilterScheduling => 'Plánování';
+
+  @override
+  String get lookTitle => 'Přizpůsobit';
+
+  @override
+  String get lookReset => 'Obnovit';
+
+  @override
+  String get lookEyes => 'Oči';
+
+  @override
+  String get lookFrames => 'Brýle';
+
+  @override
+  String get lookExtras => 'Doplňky';
+
+  @override
+  String get lookColor => 'Barva';
+
+  @override
+  String get memoryCopied => 'Zkopírováno';
+
+  @override
+  String get memoryPaste => 'Vložit';
+
+  @override
+  String get memorySendStep => '1. Pošli tento pokyn druhé AI';
+
+  @override
+  String get memoryReplyStep => '2. Vlož odpověď a zkontroluj ji';
+
+  @override
+  String memoryCharacters(int used, int budget) {
+    return '$used / $budget znaků';
+  }
+
+  @override
+  String memoryExcluded(int count) {
+    return 'Vynechané duplicitní, příliš dlouhé nebo nebezpečné řádky · $count';
+  }
+
+  @override
+  String get memoryPasteLimit => 'Vlož nejvýše 12 000 znaků.';
+
+  @override
+  String get memoryBatchLimit => 'Najednou lze importovat nejvýše 200 údajů.';
+
+  @override
+  String get restoreOldMemory => 'Obnovit předchozí paměť';
+
+  @override
+  String restoreOldWarning(String name) {
+    return 'Vlastník starých vzpomínek a pokynů v zařízení není znám. Přidej je k účtu $name, jen pokud jsou tvoje. Později je nelze přesunout na jiný účet.';
+  }
+
+  @override
+  String memoryPrompt(int budget) {
+    return 'Shrň mé cíle, projekty a preference odpovědí podle důležitosti. Použij jen informace ode mě. Vynech domněnky, citlivé údaje a tajemství. Piš v první osobě bez nadpisů, jeden údaj na řádek, nejvýše $budget znaků.';
+  }
+
+  @override
+  String get emailVerified => 'E-mail ověřen';
+
+  @override
+  String get security => 'Zabezpečení';
+
+  @override
+  String get securityDescription =>
+      'Zkontrolujte ověření účtu a možnosti přihlášení.';
+
+  @override
+  String get restoringPurchases => 'Checking purchases…';
+
+  @override
+  String get restorePurchasesSignInRequired =>
+      'Sign in to Cortex before restoring purchases.';
+
+  @override
+  String get restorePurchasesNoResults =>
+      'No previous purchases were found for this store account.';
 
   @override
   String get dataSyncTitle => 'Data & Sync';

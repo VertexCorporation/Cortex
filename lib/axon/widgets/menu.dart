@@ -1,3 +1,4 @@
+import 'package:cortex/plugins/catalog.dart';
 // lib/axon/widgets/menu.dart
 
 import 'package:flutter/material.dart';
@@ -5,6 +6,7 @@ import 'package:cortex/l10n/app_localizations.dart';
 
 // Components
 import 'item.dart';
+import 'package:cortex/space/view.dart';
 
 class AxonMenu extends StatelessWidget {
   final double referenceWidth;
@@ -36,6 +38,11 @@ class AxonMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
 
+    String iconFor(String name, int tab) {
+      final state = activeTab == tab ? 'on' : 'off';
+      return 'assets/icons/$state/$name.svg';
+    }
+
     // --- Layout Constants ---
     final double horizontalPadding = referenceWidth * 0.05;
     final double verticalSpacing = screenHeight * 0.002;
@@ -48,7 +55,7 @@ class AxonMenu extends StatelessWidget {
           // --- 1. LIBRARY ---
           AxonItem(
             label: localizations.library,
-            iconPath: 'assets/icons/library.svg',
+            iconPath: iconFor('library', 1),
             onTap: onLibraryTap,
             screenHeight: screenHeight,
             referenceWidth: referenceWidth,
@@ -61,7 +68,7 @@ class AxonMenu extends StatelessWidget {
             label: Localizations.localeOf(context).languageCode == 'tr'
                 ? 'Görevler'
                 : 'Tasks',
-            iconPath: 'assets/icons/checkmark.svg',
+            iconPath: iconFor('tasks', 7),
             onTap: onTasksTap,
             screenHeight: screenHeight,
             referenceWidth: referenceWidth,
@@ -70,11 +77,10 @@ class AxonMenu extends StatelessWidget {
           ),
           SizedBox(height: verticalSpacing),
 
-          // --- 1.5 DOCUMENT CHAT (RAG) ---
           AxonItem(
-            label: localizations.ragFeatureTitle,
-            iconPath: 'assets/icons/attachment.svg',
-            onTap: onDocumentsTap,
+            label: localizations.pluginsTitle,
+            iconPath: 'assets/icons/off/plugins.svg',
+            onTap: () => PluginPage.open(context),
             screenHeight: screenHeight,
             referenceWidth: referenceWidth,
             reduceIconSize: true,
@@ -82,10 +88,33 @@ class AxonMenu extends StatelessWidget {
           ),
           SizedBox(height: verticalSpacing),
 
+          AxonItem(
+            label: localizations.spaceTitle,
+            iconPath: 'assets/icons/off/space.svg',
+            onTap: () => SpacePage.open(context),
+            screenHeight: screenHeight,
+            referenceWidth: referenceWidth,
+            reduceIconSize: true,
+            isActive: false,
+          ),
+          SizedBox(height: verticalSpacing),
+
+          // --- 1.5 DOCUMENT CHAT (RAG) ---
+          AxonItem(
+            label: localizations.ragFeatureTitle,
+            iconPath: iconFor('attachment', 6),
+            onTap: onDocumentsTap,
+            screenHeight: screenHeight,
+            referenceWidth: referenceWidth,
+            reduceIconSize: true,
+            isActive: activeTab == 6,
+          ),
+          SizedBox(height: verticalSpacing),
+
           // --- 2. ARTS ---
           AxonItem(
             label: localizations.arts,
-            iconPath: 'assets/icons/art.svg',
+            iconPath: iconFor('art', 4),
             onTap: onArtsTap,
             screenHeight: screenHeight,
             referenceWidth: referenceWidth,
@@ -97,7 +126,7 @@ class AxonMenu extends StatelessWidget {
           // --- 3. CREATE AI ---
           AxonItem(
             label: localizations.createAI,
-            iconPath: 'assets/icons/intelligence.svg',
+            iconPath: iconFor('intelligence', 3),
             onTap: onCreateAITap,
             screenHeight: screenHeight,
             referenceWidth: referenceWidth,
@@ -109,7 +138,7 @@ class AxonMenu extends StatelessWidget {
           // --- 4. NEWS ---
           AxonItem(
             label: localizations.news,
-            iconPath: 'assets/icons/news.svg',
+            iconPath: iconFor('news', 2),
             onTap: onNewsTap,
             screenHeight: screenHeight,
             referenceWidth: referenceWidth,

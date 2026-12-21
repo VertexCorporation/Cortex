@@ -1,10 +1,10 @@
+import 'package:cortex/settings/preferences.dart';
+import 'package:cortex/glass.dart';
 // lib/inbox/widgets/tiles/actions/panel.dart
 
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import '../../../../../theme.dart';
 import 'buttons.dart';
 
 class ActionPanelController {
@@ -84,7 +84,7 @@ ActionPanelController showActionPanel({
       return GestureDetector(
         behavior: HitTestBehavior.translucent,
         onTap: () {
-          HapticFeedback.lightImpact();
+          CortexHaptics.lightImpact();
           controller.close();
         },
         onVerticalDragEnd: (_) => controller.close(),
@@ -148,11 +148,13 @@ class _AnimatedPanelContainerState extends State<_AnimatedPanelContainer>
   void initState() {
     super.initState();
     _animationController = AnimationController(
-      duration: const Duration(milliseconds: 100),
+      duration: const Duration(milliseconds: 165),
+      reverseDuration: const Duration(milliseconds: 135),
       vsync: this,
     )..forward();
 
     widget.isClosing.addListener(_handleClosingChanged);
+    _handleClosingChanged();
   }
 
   @override
@@ -186,44 +188,46 @@ class _AnimatedPanelContainerState extends State<_AnimatedPanelContainer>
     final Alignment origin =
         widget.openUpwards ? Alignment.bottomCenter : Alignment.topCenter;
 
+    final progress = _animationController.drive(
+      CurveTween(curve: Curves.easeOutCubic),
+    );
     return FadeTransition(
       opacity: _animationController,
       child: ScaleTransition(
-        scale: CurvedAnimation(
-          parent: _animationController,
-          curve: Curves.easeOutCubic,
-          reverseCurve: Curves.easeInCubic,
-        ),
+        scale: progress.drive(Tween<double>(begin: 0.94, end: 1)),
         alignment: origin,
-        child: Material(
-          color: Colors.transparent,
-          child: Container(
-            width: widget.width,
-            padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-            decoration: BoxDecoration(
-              color: AppColors.background,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: AppColors.border,
-                width: 0.2,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.1),
-                  blurRadius: 15,
-                  offset: const Offset(0, 5),
-                )
-              ],
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                for (int i = 0; i < widget.buttons.length; i++) ...[
-                  if (i > 0) const SizedBox(height: 6),
-                  widget.buttons[i],
+        child: GlassClip(
+          radius: BorderRadius.circular(22),
+          child: Material(
+            color: Colors.transparent,
+            child: Container(
+              width: widget.width,
+              padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+              decoration: BoxDecoration(
+                color: CortexGlass.fill,
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(
+                  color: CortexGlass.line,
+                  width: 0.8,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.1),
+                    blurRadius: 15,
+                    offset: const Offset(0, 5),
+                  )
                 ],
-              ],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (int i = 0; i < widget.buttons.length; i++) ...[
+                    if (i > 0) const SizedBox(height: 6),
+                    widget.buttons[i],
+                  ],
+                ],
+              ),
             ),
           ),
         ),

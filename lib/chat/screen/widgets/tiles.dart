@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import 'package:cortex/design.dart';
 // lib/chat/screen/selected/tiles.dart
 
@@ -17,7 +18,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:provider/provider.dart';
-import 'package:video_player/video_player.dart';
+import 'package:cortex/arts/video_preview.dart';
+
 import '../../../library/backend/data/service.dart';
 import '../../../library/backend/data/entity.dart';
 import '../../messages/tiles/ai.dart';
@@ -64,7 +66,9 @@ class Tiles {
         padding: EdgeInsets.all(padding),
         child: Container(
           padding: EdgeInsets.symmetric(
-              horizontal: screenWidth * 0.03, vertical: screenWidth * 0.02),
+            horizontal: screenWidth * 0.03,
+            vertical: screenWidth * 0.02,
+          ),
           decoration: BoxDecoration(
             color: AppColors.background,
             borderRadius: BorderRadius.circular(borderRadius),
@@ -73,17 +77,20 @@ class Tiles {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.info_rounded,
-                  color: AppColors.primaryColor.inverted,
-                  size: CortexDesign.icon),
+              VertexIcon(
+                Icons.info_rounded,
+                color: AppColors.primaryColor.inverted,
+                size: CortexDesign.icon,
+              ),
               SizedBox(width: screenWidth * 0.02),
               Expanded(
                 child: Text(
                   AppLocalizations.of(context)!.editingMessageInfo,
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                      color: AppColors.primaryColor.inverted,
-                      fontSize: fontSize),
+                    color: AppColors.primaryColor.inverted,
+                    fontSize: fontSize,
+                  ),
                 ),
               ),
             ],
@@ -116,8 +123,9 @@ class Tiles {
     VoidCallback? onFadeOutComplete,
   }) {
     final bool isTablet = screenWidth >= 600;
-    final double rightPadding =
-        isTablet ? screenWidth * 0.03 : screenWidth * 0.04;
+    final double rightPadding = isTablet
+        ? screenWidth * 0.03
+        : screenWidth * 0.04;
 
     return Column(
       key: ValueKey('normal_user_$index'),
@@ -129,7 +137,9 @@ class Tiles {
             alignment: Alignment.centerRight,
             child: Padding(
               padding: EdgeInsets.only(
-                  right: rightPadding, bottom: screenHeight * 0.006),
+                right: rightPadding,
+                bottom: screenHeight * 0.006,
+              ),
               child: _buildAttachmentList(
                 context: context,
                 paths: message.attachmentPaths,
@@ -177,8 +187,10 @@ class Tiles {
     final convProvider = context.read<ConversationProvider>();
 
     if (modelService.hasModelInCache(preciseModelId)) {
-      model =
-          modelService.getPreciseModelData(preciseModelId, langCode: langCode);
+      model = modelService.getPreciseModelData(
+        preciseModelId,
+        langCode: langCode,
+      );
       correctImagePath = modelService.getModelImagePath(model);
     } else if (convProvider.persistedModelId == preciseModelId &&
         convProvider.persistedModelTitle != null) {
@@ -194,8 +206,10 @@ class Tiles {
       correctImagePath =
           convProvider.persistedModelImagePath ?? 'assets/icons/self.svg';
     } else {
-      model =
-          modelService.getPreciseModelData(preciseModelId, langCode: langCode);
+      model = modelService.getPreciseModelData(
+        preciseModelId,
+        langCode: langCode,
+      );
       correctImagePath = modelService.getModelImagePath(model);
     }
 
@@ -209,7 +223,8 @@ class Tiles {
         !hasText && (message.hasAttachments || hasShimmer);
     // [FIX] Show placeholder even if isThinking is false, provided we have no text/attachments and no error
     // This handles the gap between "Thinking done" and "First token arrived"
-    final bool showContent = hasText ||
+    final bool showContent =
+        hasText ||
         message.isThinking ||
         message.hasAttachments ||
         hasShimmer ||
@@ -243,30 +258,28 @@ class Tiles {
             switchInCurve: Curves.easeOutCubic,
             switchOutCurve: Curves.easeInCubic,
             transitionBuilder: (Widget child, Animation<double> animation) {
-              final slideAnimation = Tween<Offset>(
-                begin: const Offset(0.08, 0),
-                end: Offset.zero,
-              ).animate(
-                CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
-              );
+              final slideAnimation =
+                  Tween<Offset>(
+                    begin: const Offset(0.08, 0),
+                    end: Offset.zero,
+                  ).animate(
+                    CurvedAnimation(
+                      parent: animation,
+                      curve: Curves.easeOutCubic,
+                    ),
+                  );
               return FadeTransition(
                 opacity: animation,
-                child: SlideTransition(
-                  position: slideAnimation,
-                  child: child,
-                ),
+                child: SlideTransition(position: slideAnimation, child: child),
               );
             },
             layoutBuilder:
                 (Widget? currentChild, List<Widget> previousChildren) {
-              return Stack(
-                alignment: Alignment.centerLeft,
-                children: <Widget>[
-                  ...previousChildren,
-                  ?currentChild,
-                ],
-              );
-            },
+                  return Stack(
+                    alignment: Alignment.centerLeft,
+                    children: <Widget>[...previousChildren, ?currentChild],
+                  );
+                },
             child: mediaWidget,
           )
         : null;
@@ -290,9 +303,7 @@ class Tiles {
     return Column(
       key: ValueKey('ai_message_${message.id ?? 'slot_$index'}'),
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        if (showContent) aiMessageContentWidget,
-      ],
+      children: [if (showContent) aiMessageContentWidget],
     );
   }
 
@@ -301,8 +312,10 @@ class Tiles {
   static Future<File?> _saveToTempFile(String path) async {
     try {
       final Directory tempDir = await getTemporaryDirectory();
-      final String tempPath = p.join(tempDir.path,
-          'temp_img_${DateTime.now().millisecondsSinceEpoch}.jpg');
+      final String tempPath = p.join(
+        tempDir.path,
+        'temp_img_${DateTime.now().millisecondsSinceEpoch}.jpg',
+      );
       final File tempFile = File(tempPath);
       if (path.startsWith('data:image')) {
         final commaIndex = path.indexOf(',');
@@ -400,8 +413,10 @@ class Tiles {
                     PhotoViewer.route(
                       viewFile,
                       onEditImage: (imageFile) {
-                        final inputProvider =
-                            Provider.of<InputProvider>(context, listen: false);
+                        final inputProvider = Provider.of<InputProvider>(
+                          context,
+                          listen: false,
+                        );
                         inputProvider.addAttachment(imageFile, isImage: true);
                         attached = true;
                       },
@@ -420,172 +435,187 @@ class Tiles {
                 }
               },
               child: ClipRRect(
-                  borderRadius: BorderRadius.circular(borderRadius),
-                  child: Stack(
-                    children: [
-                      isDataImage
-                          ? Image.memory(
-                              base64Decode(path.split(',').last),
-                              width: imageSize,
-                              height: imageSize,
-                              cacheWidth: decodeCacheSize,
-                              fit: BoxFit.cover,
-                              errorBuilder: (context, error, stackTrace) =>
-                                  const Icon(
-                                      size: CortexDesign.icon,
-                                      Icons.broken_image,
-                                      color: Colors.grey),
-                            )
-                          : isNetworkImage
-                              ? Image.network(
-                                  path,
-                                  width: imageSize,
-                                  height: imageSize,
-                                  cacheWidth: decodeCacheSize,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (context, error, stackTrace) =>
-                                      const Icon(
-                                          size: CortexDesign.icon,
-                                          Icons.broken_image,
-                                          color: Colors.grey),
-                                )
-                              : Image.file(
-                                  file,
-                                  width: imageSize,
-                                  height: imageSize,
-                                  cacheWidth: decodeCacheSize,
-                                  fit: BoxFit.cover,
-                                  errorBuilder: (context, error, stackTrace) =>
-                                      const Icon(
-                                          size: CortexDesign.icon,
-                                          Icons.broken_image,
-                                          color: Colors.grey),
+                borderRadius: BorderRadius.circular(borderRadius),
+                child: Stack(
+                  children: [
+                    isDataImage
+                        ? Image.memory(
+                            base64Decode(path.split(',').last),
+                            width: imageSize,
+                            height: imageSize,
+                            cacheWidth: decodeCacheSize,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) =>
+                                const VertexIcon(
+                                  size: CortexDesign.icon,
+                                  Icons.broken_image,
+                                  color: Colors.grey,
                                 ),
-                      if (paths.length == 1 && !isUser)
-                        Positioned(
-                          bottom: 12,
-                          left: 12,
-                          child: GestureDetector(
-                            onTap: () async {
-                              // Unified preview: the pill opens the same
-                              // PhotoViewer as the tile tap; Edit inside it
-                              // hands the image to the composer. No silent
-                              // attach, no duplicated UX.
-                              File? viewFile = file;
-                              if (isNetworkImage || isDataImage) {
-                                viewFile = await _saveToTempFile(path);
-                              }
-                              if (viewFile != null && context.mounted) {
-                                bool attached = false;
-                                await Navigator.push(
-                                  context,
-                                  PhotoViewer.route(
-                                    viewFile,
-                                    onEditImage: (imageFile) {
-                                      final inputProvider =
-                                          Provider.of<InputProvider>(context,
-                                              listen: false);
-                                      inputProvider.addAttachment(imageFile,
-                                          isImage: true);
-                                      attached = true;
-                                    },
-                                  ),
-                                );
-                                if ((isNetworkImage || isDataImage) &&
-                                    !attached &&
-                                    context.mounted) {
-                                  try {
-                                    if (await viewFile.exists()) {
-                                      await viewFile.delete();
-                                    }
-                                  } catch (e) {
-                                    debugPrint(
-                                        '[Tiles] temp thumbnail cleanup failed: $e');
-                                  }
-                                }
-                              }
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 16, vertical: 8),
-                              decoration: BoxDecoration(
-                                color: Colors.black.withValues(alpha: 0.35),
-                                borderRadius: BorderRadius.circular(24),
-                              ),
-                              child: Text(
-                                AppLocalizations.of(context)!.edit,
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 14,
+                          )
+                        : isNetworkImage
+                        ? Image.network(
+                            path,
+                            width: imageSize,
+                            height: imageSize,
+                            cacheWidth: decodeCacheSize,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) =>
+                                const VertexIcon(
+                                  size: CortexDesign.icon,
+                                  Icons.broken_image,
+                                  color: Colors.grey,
                                 ),
-                              ),
-                            ),
+                          )
+                        : Image.file(
+                            file,
+                            width: imageSize,
+                            height: imageSize,
+                            cacheWidth: decodeCacheSize,
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) =>
+                                const VertexIcon(
+                                  size: CortexDesign.icon,
+                                  Icons.broken_image,
+                                  color: Colors.grey,
+                                ),
                           ),
-                        ),
-                      if (paths.length == 1 && !isUser)
-                        Positioned(
-                          bottom: 12,
-                          right: 12,
-                          child: GestureDetector(
-                            onTap: () async {
-                              File? viewFile = file;
-                              if (isNetworkImage || isDataImage) {
-                                viewFile = await _saveToTempFile(path);
-                              }
-                              if (viewFile != null && context.mounted) {
-                                bool attached = false;
-                                await Navigator.push(
-                                  context,
-                                  PhotoViewer.route(
-                                    viewFile,
-                                    onEditImage: (imageFile) {
-                                      // Edit-from-preview: hand the image to
-                                      // the composer, mirroring the main tap.
-                                      final inputProvider =
-                                          Provider.of<InputProvider>(context,
-                                              listen: false);
-                                      inputProvider.addAttachment(imageFile,
-                                          isImage: true);
-                                      attached = true;
-                                    },
-                                  ),
-                                );
-                                // Same temp-copy cleanup as the main tap.
-                                if ((isNetworkImage || isDataImage) &&
-                                    !attached &&
-                                    context.mounted) {
-                                  try {
-                                    if (await viewFile.exists()) {
-                                      await viewFile.delete();
-                                    }
-                                  } catch (e) {
-                                    debugPrint(
-                                        '[Tiles] temp thumbnail cleanup failed: $e');
+                    if (paths.length == 1 && !isUser)
+                      Positioned(
+                        bottom: 12,
+                        left: 12,
+                        child: GestureDetector(
+                          onTap: () async {
+                            // Unified preview: the pill opens the same
+                            // PhotoViewer as the tile tap; Edit inside it
+                            // hands the image to the composer. No silent
+                            // attach, no duplicated UX.
+                            File? viewFile = file;
+                            if (isNetworkImage || isDataImage) {
+                              viewFile = await _saveToTempFile(path);
+                            }
+                            if (viewFile != null && context.mounted) {
+                              bool attached = false;
+                              await Navigator.push(
+                                context,
+                                PhotoViewer.route(
+                                  viewFile,
+                                  onEditImage: (imageFile) {
+                                    final inputProvider =
+                                        Provider.of<InputProvider>(
+                                          context,
+                                          listen: false,
+                                        );
+                                    inputProvider.addAttachment(
+                                      imageFile,
+                                      isImage: true,
+                                    );
+                                    attached = true;
+                                  },
+                                ),
+                              );
+                              if ((isNetworkImage || isDataImage) &&
+                                  !attached &&
+                                  context.mounted) {
+                                try {
+                                  if (await viewFile.exists()) {
+                                    await viewFile.delete();
                                   }
+                                } catch (e) {
+                                  debugPrint(
+                                    '[Tiles] temp thumbnail cleanup failed: $e',
+                                  );
                                 }
                               }
-                            },
-                            child: Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: Colors.black.withValues(alpha: 0.35),
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(
-                                Icons.ios_share_rounded,
+                            }
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: 0.35),
+                              borderRadius: BorderRadius.circular(24),
+                            ),
+                            child: Text(
+                              AppLocalizations.of(context)!.edit,
+                              style: TextStyle(
                                 color: Colors.white,
-                                size: CortexDesign.icon,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 14,
                               ),
                             ),
                           ),
                         ),
-                    ],
-                  )),
+                      ),
+                    if (paths.length == 1 && !isUser)
+                      Positioned(
+                        bottom: 12,
+                        right: 12,
+                        child: GestureDetector(
+                          onTap: () async {
+                            File? viewFile = file;
+                            if (isNetworkImage || isDataImage) {
+                              viewFile = await _saveToTempFile(path);
+                            }
+                            if (viewFile != null && context.mounted) {
+                              bool attached = false;
+                              await Navigator.push(
+                                context,
+                                PhotoViewer.route(
+                                  viewFile,
+                                  onEditImage: (imageFile) {
+                                    // Edit-from-preview: hand the image to
+                                    // the composer, mirroring the main tap.
+                                    final inputProvider =
+                                        Provider.of<InputProvider>(
+                                          context,
+                                          listen: false,
+                                        );
+                                    inputProvider.addAttachment(
+                                      imageFile,
+                                      isImage: true,
+                                    );
+                                    attached = true;
+                                  },
+                                ),
+                              );
+                              // Same temp-copy cleanup as the main tap.
+                              if ((isNetworkImage || isDataImage) &&
+                                  !attached &&
+                                  context.mounted) {
+                                try {
+                                  if (await viewFile.exists()) {
+                                    await viewFile.delete();
+                                  }
+                                } catch (e) {
+                                  debugPrint(
+                                    '[Tiles] temp thumbnail cleanup failed: $e',
+                                  );
+                                }
+                              }
+                            }
+                          },
+                          child: Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: Colors.black.withValues(alpha: 0.35),
+                              shape: BoxShape.circle,
+                            ),
+                            child: const VertexIcon(
+                              Icons.ios_share_rounded,
+                              color: Colors.white,
+                              size: CortexDesign.icon,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
             ),
           );
         }
-
         // D. Document/File Attachment
         else {
           return Container(
@@ -602,7 +632,7 @@ class Tiles {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(
+                VertexIcon(
                   _getFileIcon(path),
                   color: AppColors.primaryColor.inverted,
                   size: CortexDesign.icon,
@@ -776,13 +806,12 @@ class Tiles {
         child: ListView.separated(
           controller: scrollController,
           padding: EdgeInsets.only(
-              top: totalTopPadding,
-              bottom: bottomPadding + (screenHeight * 0.01)),
+            top: totalTopPadding,
+            bottom: bottomPadding + (screenHeight * 0.01),
+          ),
           // ignore: deprecated_member_use
-          cacheExtent:
-              2500, // PERFORMANCE: Keep generous cache extent for smooth scrolling
-          addAutomaticKeepAlives:
-              true, // FIX: Restored to true to prevent scroll jumps on viewport resize for variable-height messages
+          cacheExtent: 2500, // PERFORMANCE: Keep generous cache extent for smooth scrolling
+          addAutomaticKeepAlives: true, // FIX: Restored to true to prevent scroll jumps on viewport resize for variable-height messages
           addRepaintBoundaries:
               true, // PERFORMANCE: Independent Repaint boundaries per tile
           itemCount: visibleIndices.length,
@@ -791,7 +820,8 @@ class Tiles {
             final int realIndex = visibleIndices[index];
             Message message = messages[realIndex];
 
-            final bool isMessageUnderEdit = isEditingMode &&
+            final bool isMessageUnderEdit =
+                isEditingMode &&
                 editingMessageIndex != null &&
                 realIndex > editingMessageIndex;
             if (isMessageUnderEdit) {
@@ -851,49 +881,6 @@ class _VideoAttachmentCard extends StatefulWidget {
 }
 
 class _VideoAttachmentCardState extends State<_VideoAttachmentCard> {
-  VideoPlayerController? _previewController;
-  bool _isReady = false;
-  bool _hasError = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _initializePreview();
-  }
-
-  Future<void> _initializePreview() async {
-    try {
-      final source = widget.path;
-      final controller =
-          source.startsWith('http://') || source.startsWith('https://')
-              ? VideoPlayerController.networkUrl(Uri.parse(source))
-              : VideoPlayerController.file(File(source));
-
-      await controller.initialize();
-      await controller.seekTo(Duration.zero);
-      await controller.pause();
-
-      if (!mounted) {
-        controller.dispose();
-        return;
-      }
-
-      setState(() {
-        _previewController = controller;
-        _isReady = true;
-      });
-    } catch (_) {
-      if (!mounted) return;
-      setState(() => _hasError = true);
-    }
-  }
-
-  @override
-  void dispose() {
-    _previewController?.dispose();
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
     final borderRadius = BorderRadius.circular(widget.borderRadius);
@@ -921,7 +908,7 @@ class _VideoAttachmentCardState extends State<_VideoAttachmentCard> {
             children: [
               ClipRRect(
                 borderRadius: borderRadius,
-                child: _buildPreviewContent(),
+                child: ArtVideoPreview(path: widget.path),
               ),
               Positioned.fill(
                 child: DecoratedBox(
@@ -938,57 +925,14 @@ class _VideoAttachmentCardState extends State<_VideoAttachmentCard> {
                 ),
               ),
               Center(
-                child: Icon(
-                  Icons.play_circle_fill_rounded,
+                child: VertexIcon(
+                  Icons.play_arrow_rounded,
                   size: CortexDesign.icon,
-                  color: Colors.white.withValues(alpha: 0.86),
+                  color: AppColors.action,
                 ),
               ),
             ],
           ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildPreviewContent() {
-    final controller = _previewController;
-    if (_isReady && controller != null && controller.value.isInitialized) {
-      return FittedBox(
-        fit: BoxFit.cover,
-        child: SizedBox(
-          width: controller.value.size.width,
-          height: controller.value.size.height,
-          child: VideoPlayer(controller),
-        ),
-      );
-    }
-
-    if (_hasError) {
-      return Container(
-        color: AppColors.tertiaryColor.withValues(alpha: 0.3),
-        alignment: Alignment.center,
-        child: Icon(
-          Icons.videocam_rounded,
-          color: AppColors.primaryColor.inverted.withValues(alpha: 0.7),
-          size: CortexDesign.icon,
-        ),
-      );
-    }
-
-    return Container(
-      color: AppColors.tertiaryColor.withValues(alpha: 0.28),
-      alignment: Alignment.center,
-      child: SizedBox(
-        width: widget.isTablet
-            ? widget.screenWidth * 0.04
-            : widget.screenWidth * 0.06,
-        height: widget.isTablet
-            ? widget.screenWidth * 0.04
-            : widget.screenWidth * 0.06,
-        child: CircularProgressIndicator(
-          strokeWidth: 2,
-          color: AppColors.primaryColor.inverted.withValues(alpha: 0.7),
         ),
       ),
     );

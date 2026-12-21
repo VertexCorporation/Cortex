@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart';
 import 'dart:async';
 
 import 'package:cortex/performance/frame_coalescer.dart';
@@ -240,7 +241,8 @@ class SpeechService with ChangeNotifier {
       try {
         return await _startListening(
           generation: generation,
-          locale: locale,
+          locale: owner == SpeechOwner.dictation && Pref.dictation.value != 0
+              ? languageCodes[Pref.dictation.value] : locale,
           onResult: onResult,
           owner: owner,
           languageState: languageState,
