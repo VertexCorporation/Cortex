@@ -1,4 +1,9 @@
 {
+  "switchCamera": "切换摄像头",
+  "cameraAccessNeeded": "请在设置中允许使用相机。",
+  "cameraMissing": "未找到相机。",
+  "cameraBusy": "相机不可用。请关闭使用相机的其他应用后重试。",
+  "visionUnavailable": "当前没有可读取此图片的模型。",
   "chatNotificationReply": "回复",
   "replaceSystemDraft": "替换当前草稿和附件吗？",
   "cortexCalls": "Cortex 来电",

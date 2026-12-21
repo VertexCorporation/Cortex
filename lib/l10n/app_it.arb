@@ -1,4 +1,9 @@
 {
+  "switchCamera": "Cambia fotocamera",
+  "cameraAccessNeeded": "Consenti l’accesso alla fotocamera nelle impostazioni.",
+  "cameraMissing": "Nessuna fotocamera trovata.",
+  "cameraBusy": "Fotocamera non disponibile. Chiudi le altre app che la usano e riprova.",
+  "visionUnavailable": "Nessun modello disponibile può leggere questa immagine.",
   "chatNotificationReply": "Rispondi",
   "replaceSystemDraft": "Sostituire la bozza attuale e gli allegati?",
   "cortexCalls": "Chiamate da Cortex",

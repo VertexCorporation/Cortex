@@ -1,4 +1,9 @@
 {
+  "switchCamera": "Changer de caméra",
+  "cameraAccessNeeded": "Autorisez la caméra dans les réglages.",
+  "cameraMissing": "Aucune caméra détectée.",
+  "cameraBusy": "Caméra indisponible. Fermez les autres applications qui l’utilisent et réessayez.",
+  "visionUnavailable": "Aucun modèle disponible ne peut lire cette image.",
   "chatNotificationReply": "Répondre",
   "replaceSystemDraft": "Remplacer le brouillon actuel et les pièces jointes ?",
   "cortexCalls": "Appels de Cortex",

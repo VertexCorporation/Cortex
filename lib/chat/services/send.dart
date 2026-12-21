@@ -570,7 +570,7 @@ class SendService {
         if (hasVisualContent && entity.category == 'chat' &&
             (entity.variants == null || entity.variants!.isEmpty) &&
             entity.modalities['image'] != true) {
-          throw ApiException(localizations.falErrorSchemaRejected, code: 'VISION_UNAVAILABLE');
+          throw ApiException(localizations.visionUnavailable, code: 'VISION_UNAVAILABLE');
         }
         if (entity.variants != null && entity.variants!.isNotEmpty) {
           final List<dynamic> variants = entity.variants!.values.toList();
@@ -605,7 +605,7 @@ class SendService {
                   orElse: () => null,
                 );
                 if (visionModel == null) {
-                  throw ApiException(localizations.falErrorSchemaRejected, code: 'VISION_UNAVAILABLE');
+                  throw ApiException(localizations.visionUnavailable, code: 'VISION_UNAVAILABLE');
                 }
                 apiModelIdForSend = visionModel['id'];
               } else {
@@ -621,7 +621,7 @@ class SendService {
                 orElse: () => null,
               );
               if (visionModel == null) {
-                throw ApiException(localizations.falErrorSchemaRejected, code: 'VISION_UNAVAILABLE');
+                throw ApiException(localizations.visionUnavailable, code: 'VISION_UNAVAILABLE');
               }
               apiModelIdForSend = visionModel['id'];
             } else {

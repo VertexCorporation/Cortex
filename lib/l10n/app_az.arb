@@ -1,4 +1,9 @@
 {
+  "switchCamera": "Kameranı dəyiş",
+  "cameraAccessNeeded": "Parametrlərdə kameraya girişə icazə verin.",
+  "cameraMissing": "Kamera tapılmadı.",
+  "cameraBusy": "Kamera açılmadı. Digər kamera tətbiqlərini bağlayıb yenidən cəhd edin.",
+  "visionUnavailable": "Hazırda bu şəkli oxuya bilən model yoxdur.",
   "chatNotificationReply": "Cavab ver",
   "replaceSystemDraft": "Cari qaralama və qoşmalar əvəz edilsin?",
   "cortexCalls": "Cortex zəngləri",

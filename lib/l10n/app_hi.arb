@@ -1,4 +1,9 @@
 {
+  "switchCamera": "कैमरा बदलें",
+  "cameraAccessNeeded": "सेटिंग में कैमरे की अनुमति दें।",
+  "cameraMissing": "कैमरा नहीं मिला।",
+  "cameraBusy": "कैमरा उपलब्ध नहीं है। कैमरे का इस्तेमाल करने वाले ऐप बंद करके फिर कोशिश करें।",
+  "visionUnavailable": "इस तस्वीर को पढ़ने के लिए कोई मॉडल उपलब्ध नहीं है।",
   "chatNotificationReply": "जवाब दें",
   "replaceSystemDraft": "मौजूदा ड्राफ़्ट और अटैचमेंट बदलें?",
   "cortexCalls": "Cortex की कॉल",

@@ -510,7 +510,7 @@ class ApiService {
                       userMsg = localizations.falErrorGenericStatus(statusCode);
                       break;
                     case 'VISION_UNAVAILABLE':
-                      userMsg = localizations.falErrorSchemaRejected;
+                      userMsg = localizations.visionUnavailable;
                       break;
                     case 'MODEL_UNAVAILABLE':
                       userMsg = localizations.errorNoModelsAvailable;
@@ -800,7 +800,7 @@ class ApiService {
         413 => (localizations.chatAttachmentsTooLarge, 'ATTACHMENT_TOO_LARGE'),
         408 || 504 => (localizations.pluginsTimeout, 'TIMEOUT'),
         502 => (localizations.chatServiceBusy, 'PROVIDER_UNAVAILABLE'),
-        503 => (localizations.chatServiceBusy, 'SERVICE_UNAVAILABLE'),
+        503 => (localizations.chatServiceBusy, 'HTTP_503'),
         null when e.type == DioExceptionType.connectionTimeout ||
             e.type == DioExceptionType.receiveTimeout ||
             e.type == DioExceptionType.sendTimeout => (localizations.pluginsTimeout, 'TIMEOUT'),

@@ -1,4 +1,9 @@
 {
+  "switchCamera": "تبديل الكاميرا",
+  "cameraAccessNeeded": "اسمح بالوصول إلى الكاميرا من الإعدادات.",
+  "cameraMissing": "لم يتم العثور على كاميرا.",
+  "cameraBusy": "الكاميرا غير متاحة. أغلق التطبيقات التي تستخدمها وحاول مجددًا.",
+  "visionUnavailable": "لا يتوفر نموذج يمكنه قراءة هذه الصورة.",
   "chatNotificationReply": "رد",
   "replaceSystemDraft": "هل تريد استبدال المسودة الحالية ومرفقاتها؟",
   "cortexCalls": "مكالمات Cortex",

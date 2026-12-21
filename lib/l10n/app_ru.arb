@@ -1,4 +1,9 @@
 {
+  "switchCamera": "Сменить камеру",
+  "cameraAccessNeeded": "Разрешите доступ к камере в настройках.",
+  "cameraMissing": "Камера не найдена.",
+  "cameraBusy": "Камера недоступна. Закройте другие приложения с камерой и повторите попытку.",
+  "visionUnavailable": "Нет доступной модели для анализа этого изображения.",
   "chatNotificationReply": "Ответить",
   "replaceSystemDraft": "Заменить текущий черновик и вложения?",
   "cortexCalls": "Звонки от Cortex",

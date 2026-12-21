@@ -1,4 +1,9 @@
 {
+  "switchCamera": "Ganti kamera",
+  "cameraAccessNeeded": "Izinkan akses kamera di pengaturan.",
+  "cameraMissing": "Kamera tidak ditemukan.",
+  "cameraBusy": "Kamera tidak tersedia. Tutup aplikasi kamera lain dan coba lagi.",
+  "visionUnavailable": "Tidak ada model yang tersedia untuk membaca gambar ini.",
   "chatNotificationReply": "Balas",
   "replaceSystemDraft": "Ganti draf dan lampiran saat ini?",
   "cortexCalls": "Panggilan dari Cortex",

@@ -1,4 +1,9 @@
 {
+  "switchCamera": "Camera wisselen",
+  "cameraAccessNeeded": "Sta cameratoegang toe in Instellingen.",
+  "cameraMissing": "Geen camera gevonden.",
+  "cameraBusy": "Camera niet beschikbaar. Sluit andere camera-apps en probeer het opnieuw.",
+  "visionUnavailable": "Geen beschikbaar model kan deze afbeelding lezen.",
   "chatNotificationReply": "Antwoorden",
   "replaceSystemDraft": "Huidig concept en bijlagen vervangen?",
   "cortexCalls": "Oproepen van Cortex",

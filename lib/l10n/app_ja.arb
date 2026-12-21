@@ -1,4 +1,9 @@
 {
+  "switchCamera": "カメラを切り替える",
+  "cameraAccessNeeded": "設定でカメラへのアクセスを許可してください。",
+  "cameraMissing": "カメラが見つかりません。",
+  "cameraBusy": "カメラを使用中の他のアプリを閉じて再試行してください。",
+  "visionUnavailable": "この画像を読み取れるモデルがありません。",
   "chatNotificationReply": "返信",
   "replaceSystemDraft": "現在の下書きと添付ファイルを置き換えますか？",
   "cortexCalls": "Cortex からの通話",

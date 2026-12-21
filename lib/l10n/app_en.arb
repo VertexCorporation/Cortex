@@ -1,4 +1,9 @@
 {
+  "switchCamera": "Switch camera",
+  "cameraAccessNeeded": "Allow camera access in Settings.",
+  "cameraMissing": "No camera found.",
+  "cameraBusy": "Camera unavailable. Close other camera apps and retry.",
+  "visionUnavailable": "No available model can read this image.",
   "chatNotificationReply": "Reply",
   "replaceSystemDraft": "Replace your current draft and attachments?",
   "cortexCalls": "Calls from Cortex",

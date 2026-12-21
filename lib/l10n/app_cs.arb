@@ -1,4 +1,9 @@
 {
+  "switchCamera": "Přepnout kameru",
+  "cameraAccessNeeded": "Povolte přístup ke kameře v nastavení.",
+  "cameraMissing": "Kamera nebyla nalezena.",
+  "cameraBusy": "Kamera není dostupná. Zavřete ostatní aplikace s kamerou a zkuste to znovu.",
+  "visionUnavailable": "Žádný dostupný model nedokáže přečíst tento obrázek.",
   "chatNotificationReply": "Odpovědět",
   "replaceSystemDraft": "Nahradit aktuální koncept a přílohy?",
   "cortexCalls": "Hovory od Cortexu",

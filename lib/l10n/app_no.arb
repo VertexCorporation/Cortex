@@ -1,4 +1,9 @@
 {
+  "switchCamera": "Bytt kamera",
+  "cameraAccessNeeded": "Tillat kameratilgang i innstillingene.",
+  "cameraMissing": "Fant ingen kameraer.",
+  "cameraBusy": "Kameraet er utilgjengelig. Lukk andre kameraapper og prøv igjen.",
+  "visionUnavailable": "Ingen tilgjengelig modell kan lese bildet.",
   "chatNotificationReply": "Svar",
   "replaceSystemDraft": "Erstatt gjeldende utkast og vedlegg?",
   "cortexCalls": "Anrop fra Cortex",

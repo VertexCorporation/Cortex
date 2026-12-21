@@ -1,4 +1,9 @@
 {
+  "switchCamera": "Kamerayı değiştir",
+  "cameraAccessNeeded": "Ayarlardan kamera erişimine izin ver.",
+  "cameraMissing": "Kamera bulunamadı.",
+  "cameraBusy": "Kamera açılamadı. Kamerayı kullanan diğer uygulamaları kapatıp tekrar dene.",
+  "visionUnavailable": "Şu anda bu görseli okuyabilecek bir model yok.",
   "chatNotificationReply": "Yanıtla",
   "replaceSystemDraft": "Mevcut taslağın ve eklerin değiştirilsin mi?",
   "cortexCalls": "Cortex aramaları",

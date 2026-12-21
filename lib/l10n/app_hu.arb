@@ -1,4 +1,9 @@
 {
+  "switchCamera": "Kameraváltás",
+  "cameraAccessNeeded": "Engedélyezd a kamera használatát a beállításokban.",
+  "cameraMissing": "Nem található kamera.",
+  "cameraBusy": "A kamera nem érhető el. Zárd be a többi kameraalkalmazást és próbáld újra.",
+  "visionUnavailable": "Nincs elérhető modell a kép értelmezéséhez.",
   "chatNotificationReply": "Válasz",
   "replaceSystemDraft": "Lecseréled a jelenlegi piszkozatot és a mellékleteket?",
   "cortexCalls": "Cortex-hívások",
