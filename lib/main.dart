@@ -995,6 +995,7 @@ List<SingleChildWidget> _buildChatAndLibraryProviders(String initialModelId,
     ),
     Provider<ContextService>(
       create: (BuildContext context) => ContextService(
+        memory: context.read<UserMemoryProvider>(),
         conversationProvider: context.read<ConversationProvider>(),
         modelService: context.read<ModelService>(),
       ),

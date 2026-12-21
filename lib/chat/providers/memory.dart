@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import '../services/database.dart';
-
 import 'package:firebase_core/firebase_core.dart';
 
 import 'dart:convert';
@@ -43,43 +41,14 @@ class UserMemoryProvider extends ChangeNotifier {
   String get customInstruction => ready ? _instruction : '';
   bool _automatic = true, _past = false;
   bool get automatic => _automatic;
-  bool get past => _past;
+  bool get past => ready && _past;
   List<String> _profile = List.filled(4, '');
   List<String> get profile =>
       ready ? List.unmodifiable(_profile) : List.filled(4, '');
-  // Only search after explicit opt-in. Do not read other accounts, assistant
-  // output, archived chats, hidden messages, attachments, or the current turn.
-  Future<List<String>> references(String prompt, String current) async {
-    final owner = _uid;
-    if (!ready || !past || owner == null || owner == 'device-only') return [];
-    final words = RegExp(
-      r'[\p{L}\p{N}]{4,}',
-      unicode: true,
-    ).allMatches(prompt.toLowerCase()).map((m) => m[0]!).toSet();
-    if (words.isEmpty) return [];
-    try {
-      final db = await DbHelper().db;
-      final rows = await db.rawQuery(
-        '''
-        SELECT m.text FROM messages m INNER JOIN conversations c ON c.id=m.conversationId
-        WHERE c.ownerUid=? AND c.id<>? AND c.isArchived=0 AND m.isUser=1
-        AND m.includeInContext=1 AND length(m.text) BETWEEN 8 AND 320
-        AND (m.photoPath IS NULL OR m.photoPath='')
-        ORDER BY m.ts DESC LIMIT 100''',
-        [owner, current],
-      );
-      if (!ready || !past || _uid != owner) return [];
-      return rows
-          .map((r) => r['text'])
-          .whereType<String>()
-          .where((s) {
-            final lower = s.toLowerCase();
-            return words.where(lower.contains).take(2).length == 2;
-          })
-          .take(2)
-          .toList();
-    } catch (_) {
-      return [];
+  Iterable<String> get profileHints sync* {
+    const labels = ['Preferred name', 'Occupation', 'Interests', 'Goals'];
+    for (final (i, value) in profile.indexed) {
+      if (i < labels.length && value.isNotEmpty) yield '${labels[i]}: $value';
     }
   }
 

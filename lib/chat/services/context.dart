@@ -1,6 +1,7 @@
 // lib/chat/services/context.dart
 
 import 'package:cortex/chat/providers/conversation.dart';
+import 'package:cortex/chat/providers/memory.dart';
 import 'package:cortex/chat/services/utils.dart';
 import 'package:cortex/chat/messages/messages.dart';
 import 'package:cortex/library/backend/data/service.dart';
@@ -24,7 +25,10 @@ class ContextService {
   final ConversationProvider _conversationProvider;
   final ModelService _modelService;
 
+  final UserMemoryProvider? memory;
+
   ContextService({
+    this.memory,
     required this._conversationProvider,
     required this._modelService,
   });
@@ -51,7 +55,9 @@ class ContextService {
 
     // Retrieve only current-account chat excerpts, and never add them to a
     // continuation or regeneration where the original context already exists.
+    final owner = memory?.generation;
     if (includePastConversationRecall &&
+        memory?.past == true &&
         !ChatStorageService.isFluxMode &&
         !isCharacterModel &&
         !preserveFlowHistory &&
@@ -69,7 +75,9 @@ class ContextService {
             query: currentUser.text,
             currentConversationId: currentConversationId,
           );
-          if (earlierTurns.isNotEmpty) {
+          if (earlierTurns.isNotEmpty &&
+              memory?.past == true &&
+              owner == memory?.generation) {
             final excerpts = earlierTurns
                 .map((turn) {
                   final title = LocalPiiRedactionFilter.redact(

@@ -1442,9 +1442,6 @@ class SendService {
     bool hardenUserTurn = false,
   }) async {
     final memorySession = _userMemoryProvider.generation;
-    final priorFacts = isContinue || flowMode || attachments.isNotEmpty
-        ? <String>[]
-        : await _userMemoryProvider.references(initialText, targetConvId);
     // [VoiceLoop] boundary evidence (debug-only): the chat request left the
     // client for the model.
     if (kDebugMode &&
@@ -2006,24 +2003,22 @@ class SendService {
         if (safeCustomInstruction != _userMemoryProvider.customInstruction) {
           debugPrint('[PromptFirewall] custom instruction withheld.');
         }
-        final List<String> safeMemoryItems = PromptFirewall.sanitizeMemoryItems(
-          [
-            ..._userMemoryProvider.memoryList,
-            if (_userMemoryProvider.past) ...priorFacts,
-          ],
+        final safeMemoryItems = PromptFirewall.sanitizeMemoryItems(
+          _userMemoryProvider.memoryList,
         );
-        final delegatedInstruction = [
-          safeCustomInstruction,
-          for (final (i, field) in _userMemoryProvider.profile.indexed)
-            if (field.isNotEmpty)
-              PromptFirewall.sanitizeCustomInstruction(
-                '${const ["Preferred name", "Occupation", "Interests", "Goals"][i]}: $field',
-              ),
-          PromptFirewall.sanitizeCustomInstruction(
-            Preferences.instance.instruction,
-          ),
-          flowInstruction,
-        ].whereType<String>().where((value) => value.trim().isNotEmpty).join('\n\n');
+        final delegatedInstruction =
+            [
+                  safeCustomInstruction,
+                  for (final hint in _userMemoryProvider.profileHints)
+                    PromptFirewall.sanitizeCustomInstruction(hint),
+                  PromptFirewall.sanitizeCustomInstruction(
+                    Preferences.instance.instruction,
+                  ),
+                  flowInstruction,
+                ]
+                .whereType<String>()
+                .where((value) => value.trim().isNotEmpty)
+                .join('\n\n');
 
         if (pluginTurn != null && !isMediaModel && loopCount < maxLoops) {
           offeredPlugins = pluginTurn.definitions;
@@ -2243,12 +2238,21 @@ class SendService {
       caseSensitive: false,
     );
     final memoryMatch = memoryExp.firstMatch(finalResponseText);
-    if (memoryMatch != null) {
+    if (memoryMatch != null &&
+        _userMemoryProvider.automatic &&
+        memorySession == _userMemoryProvider.generation) {
       final newMemory = memoryMatch.group(1)?.trim();
       if (newMemory != null && newMemory.isNotEmpty) {
         final lines = newMemory.split('\n').where((s) => s.trim().isNotEmpty);
         for (final line in lines) {
-          await _userMemoryProvider.addMemory(line);
+          if (memorySession != _userMemoryProvider.generation) break;
+          if (PromptFirewall.inspect(line).action == FirewallAction.allow) {
+            await _userMemoryProvider.addMemory(
+              line,
+              source: 'chat',
+              chat: targetConvId,
+            );
+          }
         }
         // MEMORY LIFECYCLE LOG: UserMemoryProvider (SharedPreferences) is the
         // single authoritative memory store. It is persisted, rendered and

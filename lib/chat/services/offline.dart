@@ -1001,6 +1001,11 @@ class OfflineService {
     final String baseSystemPrompt = [
       role.isNotEmpty ? role : _offlineSystemPrompt,
       if (style.isNotEmpty) style,
+      if (role.isEmpty)
+        if (_contextService.memory case final memory?)
+          for (final hint in [...memory.profileHints, memory.customInstruction])
+            if (hint.trim().isNotEmpty)
+              ?PromptFirewall.sanitizeCustomInstruction(hint),
     ].join('\n\n');
 
     // FIREWALL: user turns, history and RAG passages are untrusted. Their
