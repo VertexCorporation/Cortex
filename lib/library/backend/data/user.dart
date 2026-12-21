@@ -1,3 +1,4 @@
+import 'package:mutex/mutex.dart';
 // models/backend/data/user.dart
 
 import 'dart:convert';
@@ -5,6 +6,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class UserModels {
+  static final _writes = Mutex();
   static const String _key = 'user_downloaded_models';
 
   /// Loads a map of `modelId` to `filePath` for downloaded models.
@@ -36,15 +38,19 @@ class UserModels {
   /// Adds or updates a single downloaded model's path.
   static Future<void> addDownloadedModel(
       String modelId, String filePath) async {
-    final models = await loadDownloadedModelPaths();
-    models[modelId] = filePath;
-    await saveDownloadedModelPaths(models);
+    await _writes.protect(() async {
+      final models = await loadDownloadedModelPaths();
+      models[modelId] = filePath;
+      await saveDownloadedModelPaths(models);
+    });
   }
 
   /// Removes a downloaded model entry.
   static Future<void> removeDownloadedModel(String modelId) async {
-    final models = await loadDownloadedModelPaths();
-    models.remove(modelId);
-    await saveDownloadedModelPaths(models);
+    await _writes.protect(() async {
+      final models = await loadDownloadedModelPaths();
+      models.remove(modelId);
+      await saveDownloadedModelPaths(models);
+    });
   }
 }

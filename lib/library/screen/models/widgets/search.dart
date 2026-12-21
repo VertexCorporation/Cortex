@@ -48,6 +48,12 @@ class ModelsSearchController {
   Timer? _debounce;
   final query = ValueNotifier<String>('');
   String _pending = '';
+  final _index = Expando<String>();
+  String _terms(ModelEntity model) => _index[model] ??= [
+        model.displayTitle,
+        model.series ?? '',
+        if (!model.isServerSide) ...?model.variants?.keys
+      ].join(' ').toLowerCase();
 
   void updateModels(List<ModelEntity> newModels) {
     // The catalog selector already rebuilds the body when a download changes.
@@ -69,24 +75,19 @@ class ModelsSearchController {
   }
 
   Widget buildSearchBar() => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
-    child: CortexSearchBar(
-      controller: _controller,
-      focusNode: focusNode,
-      hintText: AppLocalizations.of(context)!.searchHint,
-    ),
-  );
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
+        child: CortexSearchBar(
+          controller: _controller,
+          focusNode: focusNode,
+          hintText: AppLocalizations.of(context)!.searchHint,
+        ),
+      );
 
   Widget buildResultsSliver(double width) {
     final seen = <String>{};
     final needle = query.value;
     final results = allModels.where((model) {
-      final series = model.series?.toLowerCase() ?? '';
-      final title = model.displayTitle.toLowerCase();
-      return (series.startsWith(needle) ||
-              title.startsWith(needle) ||
-              title.contains(' $needle')) &&
-          seen.add(model.id);
+      return _terms(model).contains(needle) && seen.add(model.id);
     }).toList(growable: false);
     if (results.isEmpty) {
       return SliverToBoxAdapter(
@@ -105,7 +106,8 @@ class ModelsSearchController {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 700),
               child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: width < 600 ? width * .04 : 0),
+                padding: EdgeInsets.symmetric(
+                    horizontal: width < 600 ? width * .04 : 0),
                 child: _buildResultTile(model),
               ),
             ),

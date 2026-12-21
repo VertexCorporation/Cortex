@@ -111,8 +111,9 @@ mixin _Frame on RenderObject {
 
   bool capture() {
     final source = layer;
-    if (source is! OffsetLayer || !source.attached || paintBounds.isEmpty)
+    if (source is! OffsetLayer || !source.attached || paintBounds.isEmpty) {
       return false;
+    }
     final bounds = paintBounds;
     final frame = source.toImageSync(
       bounds,

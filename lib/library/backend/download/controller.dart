@@ -1,3 +1,4 @@
+import '../security.dart';
 // library/backend/download/controller.dart
 
 import 'dart:async';
@@ -130,7 +131,8 @@ class ModelDownloadController {
       debugPrint(
           "[DownloadController] CRITICAL ERROR during download initiation for '$id': $e");
       managers[id]
-        ?..setDownloading(false)
+        ?..failed = true
+        ..setDownloading(false)
         ..setPaused(false)
         ..setProgress(0);
       onStateChange(); // Also notify on error
@@ -202,11 +204,27 @@ class ModelDownloadController {
     }
   }
 
+  Future<void> pauseDownload(String id) async {
+    final taskId = _downloadTaskIds[id];
+    if (taskId == null || managers[id]?.isDownloading != true) return;
+    try {
+      await FileDownloadHelper().pauseDownload(taskId);
+    } catch (e) {
+      debugPrint('Unable to pause download: $e');
+    }
+  }
+
   /// Resumes a paused download.
   void resumeDownload(String id) async {
     final taskId = _downloadTaskIds[id];
     if (taskId == null) return;
-    final newTaskId = await FileDownloadHelper().resumeDownload(taskId);
+    String? newTaskId;
+    try {
+      newTaskId = await FileDownloadHelper().resumeDownload(taskId);
+    } catch (e) {
+      debugPrint('Unable to resume download: $e');
+      return;
+    }
     if (newTaskId == null) return;
 
     final prefs = await SharedPreferences.getInstance();
@@ -252,9 +270,11 @@ class ModelDownloadController {
           ? null
           : safeTasks.firstWhereOrNull((t) => t.taskId == taskId);
 
+      if (taskId != null && FileDownloadHelper().owns(taskId)) continue;
       bool isTaskRunning = task != null &&
           (task.status == DownloadTaskStatus.running ||
-              task.status == DownloadTaskStatus.enqueued);
+              task.status == DownloadTaskStatus.enqueued ||
+              task.status == DownloadTaskStatus.paused);
 
       if (!isTaskRunning && _activeDownloadCompleters.containsKey(id)) {
         debugPrint(
@@ -338,142 +358,148 @@ class ModelDownloadController {
           needsUIRefresh = true;
           break;
 
-        case DownloadTaskStatus.complete: {
-          // DURABLE STATE CHECK (bug fix): the passed-in groundTruth map is
-          // derived from the CURRENT catalog snapshot. If Synapse renamed or
-          // removed the model/variant id — or the reconciliation ran before
-          // the file-state scan populated the map — `?? false` wrongly
-          // concluded "file missing" and DELETED the persisted UserModels
-          // record. That resurrected the reported bug: a downloaded model
-          // showing as not-downloaded after app restart. Disk existence and
-          // the persisted record are the durable sources of truth; reconcile
-          // against them directly and heal inconsistencies.
-          final expectedPath = getFilePathById(id);
-          final bool fileOnDisk = expectedPath.isNotEmpty
-              ? await File(expectedPath).exists()
-              : false;
-          final downloadedPaths = await UserModels.loadDownloadedModelPaths();
-          final bool recordExists = downloadedPaths.containsKey(id);
+        case DownloadTaskStatus.complete:
+          {
+            // DURABLE STATE CHECK (bug fix): the passed-in groundTruth map is
+            // derived from the CURRENT catalog snapshot. If Synapse renamed or
+            // removed the model/variant id — or the reconciliation ran before
+            // the file-state scan populated the map — `?? false` wrongly
+            // concluded "file missing" and DELETED the persisted UserModels
+            // record. That resurrected the reported bug: a downloaded model
+            // showing as not-downloaded after app restart. Disk existence and
+            // the persisted record are the durable sources of truth; reconcile
+            // against them directly and heal inconsistencies.
+            final expectedPath = getFilePathById(id);
+            final downloadedPaths = await UserModels.loadDownloadedModelPaths();
+            final saved = downloadedPaths[id];
+            final recordExists = saved != null;
+            final validRecord =
+                saved != null && await ModelSecurity.isUsableModel(File(saved));
+            final fileOnDisk = validRecord ||
+                (expectedPath.isNotEmpty &&
+                    await ModelSecurity.isUsableModel(File(expectedPath)));
+            downloadCompleted[id] = fileOnDisk;
+            debugPrint(
+                "[DL-SYNC] complete | id='$id' | expectedPath='$expectedPath' | "
+                "fileOnDisk=$fileOnDisk | recordExists=$recordExists | "
+                "catalogUiState=${groundTruthDownloadStates[id] ?? false}");
 
-          debugPrint(
-              "[DL-SYNC] complete | id='$id' | expectedPath='$expectedPath' | "
-              "fileOnDisk=$fileOnDisk | recordExists=$recordExists | "
-              "catalogUiState=${groundTruthDownloadStates[id] ?? false}");
+            if (fileOnDisk) {
+              if (!validRecord) {
+                // Heal: the file is durable but the record was lost (e.g. an
+                // earlier buggy cleanup, or process death racing the write).
+                await UserModels.addDownloadedModel(id, expectedPath);
+                debugPrint(
+                    "[DL-SYNC] Healed missing UserModels record for '$id'.");
+              }
+              effectiveManager
+                ..setDownloading(false)
+                ..setPaused(false)
+                ..setDownloaded(true)
+                ..setProgress(100);
+              await prefs.remove('download_task_id_$id');
+              needsUIRefresh = true;
+            } else if (recordExists) {
+              // File is genuinely gone (externally deleted / OS cleanup) — the
+              // record is stale; remove it so the UI truthfully reflects that
+              // the model must be re-downloaded.
+              debugPrint(
+                  "[DL-SYNC] Task complete but file missing on disk. Removing stale record for '$id'.");
+              await FlutterDownloader.remove(
+                  taskId: task.taskId, shouldDeleteContent: false);
+              await prefs.remove('download_task_id_$id');
+              await UserModels.removeDownloadedModel(id);
+              effectiveManager
+                ..setDownloading(false)
+                ..setPaused(false)
+                ..setDownloaded(false)
+                ..setProgress(0);
+              needsUIRefresh = true;
+            } else {
+              debugPrint(
+                  "[DL-SYNC] Conflict found for '$id'. Task complete but file missing. Cleaning up.");
+              // FIX: Ensure we clean up the zombie task from the downloader DB
+              await FlutterDownloader.remove(
+                  taskId: task.taskId, shouldDeleteContent: false);
+              await prefs.remove('download_task_id_$id');
 
-          if (fileOnDisk) {
-            if (!recordExists) {
-              // Heal: the file is durable but the record was lost (e.g. an
-              // earlier buggy cleanup, or process death racing the write).
-              await UserModels.addDownloadedModel(id, expectedPath);
-              debugPrint("[DL-SYNC] Healed missing UserModels record for '$id'.");
+              // FIX: Ensure we remove the 'downloaded' mark from user models if file is gone
+              await UserModels.removeDownloadedModel(id);
+
+              effectiveManager
+                ..setDownloading(false)
+                ..setDownloaded(false)
+                ..setProgress(0);
+              needsUIRefresh = true;
             }
+            break;
+          }
+
+        case DownloadTaskStatus.failed:
+          {
+            debugPrint(
+                "[DownloadController] Sync: Task '$id' failed while backgrounded.");
+            effectiveManager
+              ..failed = true
+              ..setDownloading(false)
+              ..setPaused(false)
+              ..setProgress(0);
+
+            if (isFreshStart) {
+              // DURABLE STATE CHECK (bug fix): only purge the persisted record
+              // (and file) when the download has no durable result on disk. A
+              // user can hold a successfully downloaded model while a stale
+              // failed task lingers in the downloader DB; deleting the record
+              // here resurrected the "downloaded model shows as not-downloaded
+              // after restart" bug.
+              final expectedPath = getFilePathById(id);
+              final bool fileOnDisk = expectedPath.isNotEmpty
+                  ? await File(expectedPath).exists()
+                  : false;
+              debugPrint(
+                  "[DL-SYNC] failed(isFreshStart) | id='$id' | expectedPath='$expectedPath' | fileOnDisk=$fileOnDisk");
+              await FlutterDownloader.remove(
+                  taskId: task.taskId, shouldDeleteContent: !fileOnDisk);
+              await prefs.remove('download_task_id_$id');
+              if (!fileOnDisk) {
+                await UserModels.removeDownloadedModel(id);
+              }
+            } else {
+              // Keep for resume if simple lifecycle resume
+              needsUIRefresh = true;
+            }
+            break;
+          }
+
+        case DownloadTaskStatus.canceled:
+          {
             effectiveManager
               ..setDownloading(false)
               ..setPaused(false)
-              ..setDownloaded(true)
-              ..setProgress(100);
-            await prefs.remove('download_task_id_$id');
-            needsUIRefresh = true;
-          } else if (recordExists) {
-            // File is genuinely gone (externally deleted / OS cleanup) — the
-            // record is stale; remove it so the UI truthfully reflects that
-            // the model must be re-downloaded.
-            debugPrint(
-                "[DL-SYNC] Task complete but file missing on disk. Removing stale record for '$id'.");
-            await FlutterDownloader.remove(
-                taskId: task.taskId, shouldDeleteContent: false);
-            await prefs.remove('download_task_id_$id');
-            await UserModels.removeDownloadedModel(id);
-            effectiveManager
-              ..setDownloading(false)
-              ..setPaused(false)
-              ..setDownloaded(false)
               ..setProgress(0);
-            needsUIRefresh = true;
-          } else {
-            debugPrint(
-                "[DL-SYNC] Conflict found for '$id'. Task complete but file missing. Cleaning up.");
-            // FIX: Ensure we clean up the zombie task from the downloader DB
-            await FlutterDownloader.remove(
-                taskId: task.taskId, shouldDeleteContent: false);
-            await prefs.remove('download_task_id_$id');
 
-            // FIX: Ensure we remove the 'downloaded' mark from user models if file is gone
-            await UserModels.removeDownloadedModel(id);
-
-            effectiveManager
-              ..setDownloading(false)
-              ..setDownloaded(false)
-              ..setProgress(0);
-            needsUIRefresh = true;
-          }
-          break;
-        }
-
-        case DownloadTaskStatus.failed: {
-          debugPrint(
-              "[DownloadController] Sync: Task '$id' failed while backgrounded.");
-          effectiveManager
-            ..setDownloading(false)
-            ..setPaused(false)
-            ..setProgress(0);
-
-          if (isFreshStart) {
-            // DURABLE STATE CHECK (bug fix): only purge the persisted record
-            // (and file) when the download has no durable result on disk. A
-            // user can hold a successfully downloaded model while a stale
-            // failed task lingers in the downloader DB; deleting the record
-            // here resurrected the "downloaded model shows as not-downloaded
-            // after restart" bug.
-            final expectedPath = getFilePathById(id);
-            final bool fileOnDisk = expectedPath.isNotEmpty
-                ? await File(expectedPath).exists()
-                : false;
-            debugPrint(
-                "[DL-SYNC] failed(isFreshStart) | id='$id' | expectedPath='$expectedPath' | fileOnDisk=$fileOnDisk");
-            await FlutterDownloader.remove(
-                taskId: task.taskId,
-                shouldDeleteContent: !fileOnDisk);
-            await prefs.remove('download_task_id_$id');
-            if (!fileOnDisk) {
-              await UserModels.removeDownloadedModel(id);
+            if (isFreshStart) {
+              // DURABLE STATE CHECK (bug fix): see the failed-case comment —
+              // never delete a working download's record because a stale
+              // canceled task lingers in the downloader DB.
+              final expectedPath = getFilePathById(id);
+              final bool fileOnDisk = expectedPath.isNotEmpty
+                  ? await File(expectedPath).exists()
+                  : false;
+              debugPrint(
+                  "[DL-SYNC] canceled(isFreshStart) | id='$id' | expectedPath='$expectedPath' | fileOnDisk=$fileOnDisk");
+              await FlutterDownloader.remove(
+                  taskId: task.taskId, shouldDeleteContent: !fileOnDisk);
+              await prefs.remove('download_task_id_$id');
+              if (!fileOnDisk) {
+                await UserModels.removeDownloadedModel(id);
+              }
+            } else {
+              await prefs.remove('download_task_id_$id');
             }
-          } else {
-            // Keep for resume if simple lifecycle resume
             needsUIRefresh = true;
+            break;
           }
-          break;
-        }
-
-        case DownloadTaskStatus.canceled: {
-          effectiveManager
-            ..setDownloading(false)
-            ..setPaused(false)
-            ..setProgress(0);
-
-          if (isFreshStart) {
-            // DURABLE STATE CHECK (bug fix): see the failed-case comment —
-            // never delete a working download's record because a stale
-            // canceled task lingers in the downloader DB.
-            final expectedPath = getFilePathById(id);
-            final bool fileOnDisk = expectedPath.isNotEmpty
-                ? await File(expectedPath).exists()
-                : false;
-            debugPrint(
-                "[DL-SYNC] canceled(isFreshStart) | id='$id' | expectedPath='$expectedPath' | fileOnDisk=$fileOnDisk");
-            await FlutterDownloader.remove(
-                taskId: task.taskId,
-                shouldDeleteContent: !fileOnDisk);
-            await prefs.remove('download_task_id_$id');
-            if (!fileOnDisk) {
-              await UserModels.removeDownloadedModel(id);
-            }
-          } else {
-            await prefs.remove('download_task_id_$id');
-          }
-          needsUIRefresh = true;
-          break;
-        }
 
         default: // undefined
           break;
@@ -521,6 +547,8 @@ class ModelDownloadController {
 
     final completer = Completer<void>();
     _activeDownloadCompleters[id] = completer;
+    // Enqueue failures may arrive before the task ID has been persisted.
+    completer.future.ignore();
 
     try {
       final taskId = await FileDownloadHelper().downloadModel(
@@ -594,6 +622,11 @@ class ModelDownloadController {
         },
       );
 
+      if (taskId != null && manager.isCancelled) {
+        await FileDownloadHelper().cancelDownload(taskId);
+        if (!completer.isCompleted) completer.complete();
+        return;
+      }
       if (taskId != null) {
         _downloadTaskIds[id] = taskId;
         await prefs.setString('download_task_id_$id', taskId);
@@ -634,9 +667,8 @@ class ModelDownloadController {
         stateChanged = true;
       }
     } else {
-      final filePath = getFilePathById(id);
-      final file = File(filePath);
-      final exists = await file.exists();
+      final file = File(downloadedPaths[id]!);
+      final exists = await ModelSecurity.isUsableModel(file);
 
       if (!exists) {
         await UserModels.removeDownloadedModel(id);

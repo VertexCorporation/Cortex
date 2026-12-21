@@ -80,7 +80,8 @@ class ModelService with ChangeNotifier {
       // localized list. Serialize it, then re-use/rebuild the proper cache.
       return _pendingFetch!.then((_) => getModels(langCode: langCode));
     }
-    if (!_hasError && _cachedEntities?.isNotEmpty == true &&
+    if (!_hasError &&
+        _cachedEntities?.isNotEmpty == true &&
         _cachedEntitiesLangCode == language) {
       return Future.value(_cachedEntities);
     }
@@ -235,7 +236,7 @@ class ModelService with ChangeNotifier {
       }
     }
 
-    const int minOfflineSizeMb = 300;
+    const int minOfflineSizeMb = 1;
     const int maxOfflineRamMb = 32000;
     const int maxOfflineSizeMb = 1024 * 1024; // 1 TB in MB
 
@@ -285,7 +286,7 @@ class ModelService with ChangeNotifier {
       finalEntities.add(tempEntity.copyWith(imagePath: resolvedPath));
     }
 
-    const int minOfflineSizeMb = 300;
+    const int minOfflineSizeMb = 1;
     const int maxOfflineRamMb = 32000;
     const int maxOfflineSizeMb = 1024 * 1024; // 1 TB in MB
 
@@ -342,12 +343,8 @@ class ModelService with ChangeNotifier {
   }) {
     if (model.type != 'offline') return model;
 
-    final imagePath = (model.imagePath ?? '').toLowerCase();
-    final hasSelfPlaceholder = imagePath.endsWith('/self.svg') ||
-        imagePath.endsWith('assets/icons/self.svg');
-    final family = (model.series ?? model.displayTitle).toLowerCase();
-    if (hasSelfPlaceholder && family != 'next') return null;
-
+    // Synapse discovers new GGUF families before branded artwork exists.
+    // A generic cover must never decide offline eligibility.
     final ram = model.ram;
     if ((model.variants?.isEmpty ?? true) &&
         ram != null &&

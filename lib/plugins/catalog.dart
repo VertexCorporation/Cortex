@@ -317,14 +317,6 @@ class _PluginPageState extends State<PluginPage> {
     ),
   );
 
-  Widget _heading(String title) => Padding(
-    padding: const EdgeInsets.only(top: 22, bottom: 12),
-    child: Text(
-      title,
-      style: CortexDesign.typography.titleLarge?.copyWith(color: _ink),
-    ),
-  );
-
   Widget _tile(Plugin plugin, bool compact, {bool skeleton = false}) {
     final l = _l(context);
     final linked = catalog.installed[plugin.slug];
@@ -590,10 +582,7 @@ class _PluginPageState extends State<PluginPage> {
                                           ],
                                         ),
                                       ),
-                                      if (all && catalog.displayedQuery.isEmpty)
-                                        _heading(l.pluginsTitle)
-                                      else
-                                        const SizedBox(height: 12),
+                                      const SizedBox(height: 12),
                                     ],
                                   ),
                                 ),
@@ -604,51 +593,73 @@ class _PluginPageState extends State<PluginPage> {
                                 ),
                                 sliver: SearchResults.sliver(
                                   revision,
-                                  child: SliverList.builder(
-                                    itemCount: skeleton
-                                        ? 8
-                                        : (plugins.length / cols).ceil(),
-                                    itemBuilder: (context, row) {
-                                      final content = Row(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          for (int i = 0; i < cols; i++) ...[
-                                            if (i > 0)
-                                              const SizedBox(width: 18),
-                                            Expanded(
-                                              child: skeleton
-                                                  ? _tile(
-                                                      const Plugin("", " "),
-                                                      width / cols < 240,
-                                                      skeleton: true,
-                                                    )
-                                                  : row * cols + i >=
-                                                        plugins.length
-                                                  ? const SizedBox.shrink()
-                                                  : _tile(
-                                                      plugins[row * cols + i],
-                                                      width / cols < 240,
-                                                    ),
+                                  child:
+                                      plugins.isEmpty &&
+                                          !skeleton &&
+                                          !catalog.failed
+                                      ? SliverToBoxAdapter(
+                                          child: Padding(
+                                            padding: const EdgeInsets.all(24),
+                                            child: Center(
+                                              child: Text(l.pluginsEmpty),
                                             ),
-                                          ],
-                                        ],
-                                      );
-                                      return skeleton
-                                          ? ExcludeSemantics(
-                                              child: Shimmer.fromColors(
-                                                baseColor: _ink.withValues(
-                                                  alpha: .09,
-                                                ),
-                                                highlightColor: _ink.withValues(
-                                                  alpha: .2,
-                                                ),
-                                                child: content,
-                                              ),
-                                            )
-                                          : content;
-                                    },
-                                  ),
+                                          ),
+                                        )
+                                      : SliverList.builder(
+                                          itemCount: skeleton
+                                              ? 8
+                                              : (plugins.length / cols).ceil(),
+                                          itemBuilder: (context, row) {
+                                            final content = Row(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                for (
+                                                  int i = 0;
+                                                  i < cols;
+                                                  i++
+                                                ) ...[
+                                                  if (i > 0)
+                                                    const SizedBox(width: 18),
+                                                  Expanded(
+                                                    child: skeleton
+                                                        ? _tile(
+                                                            const Plugin(
+                                                              "",
+                                                              " ",
+                                                            ),
+                                                            width / cols < 240,
+                                                            skeleton: true,
+                                                          )
+                                                        : row * cols + i >=
+                                                              plugins.length
+                                                        ? const SizedBox.shrink()
+                                                        : _tile(
+                                                            plugins[row * cols +
+                                                                i],
+                                                            width / cols < 240,
+                                                          ),
+                                                  ),
+                                                ],
+                                              ],
+                                            );
+                                            return skeleton
+                                                ? ExcludeSemantics(
+                                                    child: Shimmer.fromColors(
+                                                      baseColor: _ink
+                                                          .withValues(
+                                                            alpha: .09,
+                                                          ),
+                                                      highlightColor: _ink
+                                                          .withValues(
+                                                            alpha: .2,
+                                                          ),
+                                                      child: content,
+                                                    ),
+                                                  )
+                                                : content;
+                                          },
+                                        ),
                                 ),
                               ),
                               SliverToBoxAdapter(
@@ -688,8 +699,6 @@ class _PluginPageState extends State<PluginPage> {
                                                 catalog.load(more: true),
                                             child: Text(l.pluginsMore),
                                           )
-                                        : plugins.isEmpty
-                                        ? Text(l.pluginsEmpty)
                                         : null,
                                   ),
                                 ),

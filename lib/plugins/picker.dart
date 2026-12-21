@@ -76,6 +76,13 @@ class _PluginPickerState extends State<PluginPicker>
       if (_hadChips) setState(() {});
       return;
     }
+    if (next != null &&
+        mention != null &&
+        next.query == query &&
+        next.start == mention!.start &&
+        next.end == mention!.end &&
+        catalog?.api.current == true)
+      return;
     debounce?.cancel();
     final opening = mention == null;
     mention = next;
@@ -107,6 +114,7 @@ class _PluginPickerState extends State<PluginPicker>
     final model = catalog;
     if (model != null &&
         (opening || model.search != query || model.items.isEmpty)) {
+      if (model.search != query) model.invalidateSearch();
       debounce = Timer(
         query.isEmpty ? Duration.zero : const Duration(milliseconds: 200),
         () => model.load(query: query),
@@ -174,8 +182,9 @@ class _PluginPickerState extends State<PluginPicker>
         ? widget.draft.active(model.api.uid)
         : const <Plugin>[];
     _hadChips = selected.isNotEmpty;
-    if (mention == null && animation.isDismissed && selected.isEmpty)
+    if (mention == null && animation.isDismissed && selected.isEmpty) {
       return const SizedBox.shrink();
+    }
     final l = _l(context);
     final available =
         MediaQuery.sizeOf(context).height -

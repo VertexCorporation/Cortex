@@ -259,7 +259,12 @@ class ModelRepository {
     final initialDbMaps =
         await _dbHelper.getAllModels(userId: _auth.currentUser?.uid);
 
-    final isDbEmpty = initialDbMaps.isEmpty;
+    final isDbEmpty = !initialDbMaps.any((row) {
+      final id = row['id']?.toString() ?? '';
+      return id.isNotEmpty &&
+          !id.startsWith('self_') &&
+          !id.startsWith('local_');
+    });
     final isCacheStale = lastSyncTime == null ||
         DateTime.now().difference(lastSyncTime) > _cacheStaleDuration;
     final isLangChanged =
@@ -275,11 +280,12 @@ class ModelRepository {
     // status, parsing). A transient backoff keeps an unreachable endpoint
     // from being hammered by repeated pipeline runs; the explicit user Retry
     // action bypasses it (see [forceSyncOnNextLoad]).
-    final syncRequired = isSyncRequired(
-      isDbEmpty: isDbEmpty,
-      isCacheStale: isCacheStale,
-      isLangChanged: isLangChanged,
-    );
+    final syncRequired = _forceNextSyncAttempt ||
+        isSyncRequired(
+          isDbEmpty: isDbEmpty,
+          isCacheStale: isCacheStale,
+          isLangChanged: isLangChanged,
+        );
 
     final bool forced = _forceNextSyncAttempt;
     _forceNextSyncAttempt = false;
@@ -414,8 +420,7 @@ class ModelRepository {
   /// the library dead-ended on the error screen. Only a populated database
   /// may be memoized.
   @visibleForTesting
-  static bool shouldMemoizeRawCache({required bool dbHasModels}) =>
-      dbHasModels;
+  static bool shouldMemoizeRawCache({required bool dbHasModels}) => dbHasModels;
 
   /// Manages the full server synchronization flow.
   ///
@@ -428,8 +433,8 @@ class ModelRepository {
       {required bool isCritical}) async {
     debugPrint("[ModelRepository] Starting full model sync with server...");
     try {
-      final validPublicIds = await _fetchAndStorePublicModels(langCode,
-          isCritical: isCritical);
+      final validPublicIds =
+          await _fetchAndStorePublicModels(langCode, isCritical: isCritical);
       if (validPublicIds == null) {
         debugPrint(
             "[ModelRepository] Server sync was rejected or incomplete. Preserving local catalog and last-sync state.");
@@ -447,8 +452,7 @@ class ModelRepository {
     } catch (e, s) {
       debugPrint(
           "[ModelRepository] CRITICAL ERROR during sync orchestration: $e\n$s");
-      reportError(e, s,
-          reason: 'ModelRepository sync orchestration failure');
+      reportError(e, s, reason: 'ModelRepository sync orchestration failure');
       return false;
     }
   }
