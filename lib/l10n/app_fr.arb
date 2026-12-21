@@ -1156,5 +1156,9 @@
   "memoryBatchLimit": "Importe jusqu’à 200 éléments à la fois.",
   "restoreOldMemory": "Restaurer les anciens souvenirs",
   "restoreOldWarning": "Le propriétaire des souvenirs et consignes de cet appareil est inconnu. Ajoute-les à {name} seulement s’ils sont à toi. Aucun transfert ultérieur vers un autre compte ne sera possible.",
-  "memoryPrompt": "Résume mes objectifs, projets et préférences de réponse par ordre d’importance. Utilise uniquement mes propos. Exclus les suppositions, données sensibles et secrets. Écris à la première personne, sans titre, un fait par ligne, en {budget} caractères maximum."
+  "memoryPrompt": "Résume mes objectifs, projets et préférences de réponse par ordre d’importance. Utilise uniquement mes propos. Exclus les suppositions, données sensibles et secrets. Écris à la première personne, sans titre, un fait par ligne, en {budget} caractères maximum.",
+  "identity": "Identité",
+  "accessoryColors": "Couleurs des accessoires",
+  "voicesEmpty": "Aucune voix disponible.",
+  "unlinkExplanation": "Après la suppression de {method}, vous ne pourrez plus vous connecter avec cette méthode. Vous pourrez utiliser {remaining}."
 }

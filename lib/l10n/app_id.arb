@@ -1156,5 +1156,9 @@
   "memoryBatchLimit": "Impor maksimal 200 fakta sekaligus.",
   "restoreOldMemory": "Pulihkan memori lama",
   "restoreOldWarning": "Pemilik memori dan instruksi lama di perangkat ini tidak diketahui. Tambahkan ke akun {name} hanya jika itu milikmu. Data ini tidak dapat dipindahkan ke akun lain nanti.",
-  "memoryPrompt": "Ringkas tujuan, proyek, dan preferensi jawaban saya berdasarkan prioritas. Gunakan hanya hal yang saya sampaikan. Abaikan dugaan, data sensitif, dan rahasia. Tulis dalam sudut pandang orang pertama tanpa judul, satu fakta per baris, maksimal {budget} karakter."
+  "memoryPrompt": "Ringkas tujuan, proyek, dan preferensi jawaban saya berdasarkan prioritas. Gunakan hanya hal yang saya sampaikan. Abaikan dugaan, data sensitif, dan rahasia. Tulis dalam sudut pandang orang pertama tanpa judul, satu fakta per baris, maksimal {budget} karakter.",
+  "identity": "Identitas",
+  "accessoryColors": "Warna aksesori",
+  "voicesEmpty": "Belum ada suara yang tersedia.",
+  "unlinkExplanation": "Jika {method} dihapus, Anda tidak dapat masuk dengan metode ini lagi. Anda masih dapat menggunakan {remaining}."
 }

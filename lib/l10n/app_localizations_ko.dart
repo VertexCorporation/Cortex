@@ -3119,4 +3119,18 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get dataSyncDisableDelete => 'Delete the cloud copy';
+
+  @override
+  String get identity => '정체성';
+
+  @override
+  String get accessoryColors => '액세서리 색상';
+
+  @override
+  String get voicesEmpty => '사용 가능한 음성이 없습니다.';
+
+  @override
+  String unlinkExplanation(String method, String remaining) {
+    return '$method 삭제 후에는 이 방법으로 로그인할 수 없습니다. 계속 사용할 수 있는 로그인 방법은 $remaining입니다.';
+  }
 }

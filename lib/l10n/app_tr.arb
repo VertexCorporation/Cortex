@@ -381,7 +381,7 @@
     }
   },
   "falErrorImageCorrupted": "Yüklenen görsel işlenemedi, lütfen farklı bir format deneyin.",
-  "falErrorImageRequired": "Bu yapay zeka bir referans görseli gerektiriyor, lütfen bir görsel ekleyip tekrar deneyin.",
+  "falErrorImageRequired": "Bu yapay zekâ bir referans görseli gerektiriyor, lütfen bir görsel ekleyip tekrar deneyin.",
   "falErrorSchemaInvalid": "Giriş, üretim servisi tarafından reddedildi.",
   "falErrorSchemaRejected": "Zekâ, girilen veriyi reddetti, lütfen farklı bir zekâ deneyin.",
   "falErrorVideoRequired": "Bu zekâ için referans videosu gerekmektedir, lütfen bir video ekleyip tekrar deneyin.",
@@ -996,7 +996,7 @@
   "conversationName": "Sohbet Adı",
   "deleteConversationConfirm": "Bu sohbeti silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.",
   "archive": "Arşivle",
-  "voiceSelection": "Yapay Zeka Sesi",
+  "voiceSelection": "Yapay Zekâ Sesi",
   "voiceSelectionDescription": "Cortex’in sesli sohbette kullanacağı sesi seçin.",
   "voiceDefaultOption": "Varsayılan",
   "voicePreview": "Örnek dinle",
@@ -1236,5 +1236,9 @@
   "dataSyncDisableTitle": "Bulut senkronizasyonu kapatılsın mı?",
   "dataSyncDisableBody": "Bulutta saklanan sohbetlere ne olsun?",
   "dataSyncDisableKeep": "Buluttaki kopyayı sakla",
-  "dataSyncDisableDelete": "Buluttaki kopyayı sil"
+  "dataSyncDisableDelete": "Buluttaki kopyayı sil",
+  "identity": "Kimlik",
+  "accessoryColors": "Aksesuar Renkleri",
+  "voicesEmpty": "Henüz kullanılabilir ses yok.",
+  "unlinkExplanation": "{method} yöntemini kaldırırsanız bu yöntemle giriş yapamazsınız. Giriş için kullanabileceğiniz diğer yöntemler: {remaining}."
 }

@@ -3181,4 +3181,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dataSyncDisableDelete => 'Delete the cloud copy';
+
+  @override
+  String get identity => 'الهوية';
+
+  @override
+  String get accessoryColors => 'ألوان الملحقات';
+
+  @override
+  String get voicesEmpty => 'لا توجد أصوات متاحة حاليًا.';
+
+  @override
+  String unlinkExplanation(String method, String remaining) {
+    return 'بعد إزالة $method لن تتمكن من تسجيل الدخول بهذه الطريقة. يمكنك استخدام $remaining.';
+  }
 }

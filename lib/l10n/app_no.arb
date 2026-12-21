@@ -939,5 +939,9 @@
   "memoryBatchLimit": "Importer maks 200 opplysninger om gangen.",
   "restoreOldMemory": "Gjenopprett tidligere minner",
   "restoreOldWarning": "Det er uklart hvem som eier gamle minner og instrukser på enheten. Legg dem bare til på {name} hvis de er dine. De kan ikke flyttes til en annen konto senere.",
-  "memoryPrompt": "Oppsummer målene, prosjektene og svarpreferansene mine i prioritert rekkefølge. Bruk bare det jeg har fortalt. Utelat antakelser, sensitive opplysninger og hemmeligheter. Skriv i jeg-form uten overskrifter, én opplysning per linje, maks {budget} tegn."
+  "memoryPrompt": "Oppsummer målene, prosjektene og svarpreferansene mine i prioritert rekkefølge. Bruk bare det jeg har fortalt. Utelat antakelser, sensitive opplysninger og hemmeligheter. Skriv i jeg-form uten overskrifter, én opplysning per linje, maks {budget} tegn.",
+  "identity": "Identitet",
+  "accessoryColors": "Tilbehørsfarger",
+  "voicesEmpty": "Ingen stemmer tilgjengelig.",
+  "unlinkExplanation": "Fjerner du {method}, kan du ikke lenger logge inn med denne metoden. Du kan fortsatt bruke {remaining}."
 }

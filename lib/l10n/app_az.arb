@@ -1156,5 +1156,9 @@
   "memoryBatchLimit": "Bir dəfəyə ən çox 200 məlumat əlavə et.",
   "restoreOldMemory": "Əvvəlki yaddaşı bərpa et",
   "restoreOldWarning": "Bu cihazdakı köhnə yaddaşın və təlimatların sahibi məlum deyil. Yalnız sənə aiddirsə, {name} hesabına əlavə et. Sonra başqa hesaba köçürmək mümkün olmayacaq.",
-  "memoryPrompt": "Məqsədlərimi, layihələrimi və cavab seçimlərimi vaciblik sırası ilə ümumiləşdir. Yalnız dediklərimdən istifadə et. Ehtimalları, həssas məlumatları və sirləri çıxar. Birinci şəxsin təkində, başlıqsız, hər sətirdə bir məlumat olmaqla ən çox {budget} simvol yaz."
+  "memoryPrompt": "Məqsədlərimi, layihələrimi və cavab seçimlərimi vaciblik sırası ilə ümumiləşdir. Yalnız dediklərimdən istifadə et. Ehtimalları, həssas məlumatları və sirləri çıxar. Birinci şəxsin təkində, başlıqsız, hər sətirdə bir məlumat olmaqla ən çox {budget} simvol yaz.",
+  "identity": "Kimlik",
+  "accessoryColors": "Aksesuar rəngləri",
+  "voicesEmpty": "Hələ səs yoxdur.",
+  "unlinkExplanation": "{method} üsulunu silsəniz, bu üsulla daxil ola bilməyəcəksiniz. Qalan giriş üsulları: {remaining}."
 }

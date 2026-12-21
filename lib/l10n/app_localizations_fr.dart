@@ -3232,4 +3232,18 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get dataSyncDisableDelete => 'Delete the cloud copy';
+
+  @override
+  String get identity => 'Identité';
+
+  @override
+  String get accessoryColors => 'Couleurs des accessoires';
+
+  @override
+  String get voicesEmpty => 'Aucune voix disponible.';
+
+  @override
+  String unlinkExplanation(String method, String remaining) {
+    return 'Après la suppression de $method, vous ne pourrez plus vous connecter avec cette méthode. Vous pourrez utiliser $remaining.';
+  }
 }

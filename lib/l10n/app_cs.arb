@@ -909,5 +909,9 @@
   "memoryBatchLimit": "Najednou lze importovat nejvýše 200 údajů.",
   "restoreOldMemory": "Obnovit předchozí paměť",
   "restoreOldWarning": "Vlastník starých vzpomínek a pokynů v zařízení není znám. Přidej je k účtu {name}, jen pokud jsou tvoje. Později je nelze přesunout na jiný účet.",
-  "memoryPrompt": "Shrň mé cíle, projekty a preference odpovědí podle důležitosti. Použij jen informace ode mě. Vynech domněnky, citlivé údaje a tajemství. Piš v první osobě bez nadpisů, jeden údaj na řádek, nejvýše {budget} znaků."
+  "memoryPrompt": "Shrň mé cíle, projekty a preference odpovědí podle důležitosti. Použij jen informace ode mě. Vynech domněnky, citlivé údaje a tajemství. Piš v první osobě bez nadpisů, jeden údaj na řádek, nejvýše {budget} znaků.",
+  "identity": "Identita",
+  "accessoryColors": "Barvy doplňků",
+  "voicesEmpty": "Nejsou dostupné žádné hlasy.",
+  "unlinkExplanation": "Po odebrání metody {method} se s ní již nepřihlásíte. Stále můžete použít {remaining}."
 }

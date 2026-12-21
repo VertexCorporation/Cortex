@@ -1156,5 +1156,9 @@
   "memoryBatchLimit": "Importeer maximaal 200 feiten tegelijk.",
   "restoreOldMemory": "Eerder geheugen herstellen",
   "restoreOldWarning": "De eigenaar van de oude herinneringen en instructies op dit apparaat is onbekend. Voeg ze alleen toe aan {name} als ze van jou zijn. Later overzetten naar een ander account kan niet.",
-  "memoryPrompt": "Vat mijn doelen, projecten en antwoordvoorkeuren samen in volgorde van belang. Gebruik alleen wat ik je heb verteld. Laat aannames, gevoelige gegevens en geheimen weg. Schrijf in de ik-vorm zonder kopjes, één feit per regel, maximaal {budget} tekens."
+  "memoryPrompt": "Vat mijn doelen, projecten en antwoordvoorkeuren samen in volgorde van belang. Gebruik alleen wat ik je heb verteld. Laat aannames, gevoelige gegevens en geheimen weg. Schrijf in de ik-vorm zonder kopjes, één feit per regel, maximaal {budget} tekens.",
+  "identity": "Identiteit",
+  "accessoryColors": "Accessoirekleuren",
+  "voicesEmpty": "Nog geen stemmen beschikbaar.",
+  "unlinkExplanation": "Na het verwijderen van {method} kun je daarmee niet meer inloggen. Je kunt nog inloggen met {remaining}."
 }

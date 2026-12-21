@@ -1156,5 +1156,9 @@
   "memoryBatchLimit": "Importa hasta 200 datos a la vez.",
   "restoreOldMemory": "Restaurar recuerdos anteriores",
   "restoreOldWarning": "Se desconoce a quién pertenecen los recuerdos e instrucciones de este dispositivo. Añádelos a {name} solo si son tuyos. Después no podrás pasarlos a otra cuenta.",
-  "memoryPrompt": "Resume mis objetivos, proyectos y preferencias de respuesta por orden de importancia. Usa solo lo que te he contado. Omite suposiciones, datos sensibles y secretos. Escribe en primera persona, sin títulos, un dato por línea y hasta {budget} caracteres."
+  "memoryPrompt": "Resume mis objetivos, proyectos y preferencias de respuesta por orden de importancia. Usa solo lo que te he contado. Omite suposiciones, datos sensibles y secretos. Escribe en primera persona, sin títulos, un dato por línea y hasta {budget} caracteres.",
+  "identity": "Identidad",
+  "accessoryColors": "Colores de accesorios",
+  "voicesEmpty": "Aún no hay voces disponibles.",
+  "unlinkExplanation": "Si eliminas {method}, no podrás iniciar sesión con ese método. Podrás seguir usando {remaining}."
 }

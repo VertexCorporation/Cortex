@@ -3205,4 +3205,18 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get dataSyncDisableDelete => 'Delete the cloud copy';
+
+  @override
+  String get identity => 'Identiteit';
+
+  @override
+  String get accessoryColors => 'Accessoirekleuren';
+
+  @override
+  String get voicesEmpty => 'Nog geen stemmen beschikbaar.';
+
+  @override
+  String unlinkExplanation(String method, String remaining) {
+    return 'Na het verwijderen van $method kun je daarmee niet meer inloggen. Je kunt nog inloggen met $remaining.';
+  }
 }

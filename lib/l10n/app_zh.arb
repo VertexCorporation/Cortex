@@ -1156,5 +1156,9 @@
   "memoryBatchLimit": "每次最多导入 200 条信息。",
   "restoreOldMemory": "恢复旧记忆",
   "restoreOldWarning": "无法确认此设备上旧记忆和指令的所有者。仅在确认属于你时才将其添加到账号 {name}。之后无法转移到其他账号。",
-  "memoryPrompt": "请按重要程度概括我的目标、项目和回复偏好。仅使用我亲口告诉你的事实，排除猜测、敏感信息和秘密。用第一人称写作，不要标题，每行一条，总计不超过 {budget} 个字符。"
+  "memoryPrompt": "请按重要程度概括我的目标、项目和回复偏好。仅使用我亲口告诉你的事实，排除猜测、敏感信息和秘密。用第一人称写作，不要标题，每行一条，总计不超过 {budget} 个字符。",
+  "identity": "身份",
+  "accessoryColors": "配饰颜色",
+  "voicesEmpty": "暂无可用语音。",
+  "unlinkExplanation": "移除 {method} 后将无法使用该方式登录。仍可使用以下方式登录：{remaining}。"
 }
