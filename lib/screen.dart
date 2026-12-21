@@ -425,14 +425,14 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
     final millis = MediaQuery.disableAnimationsOf(context)
         ? 0
         : target > 0
-        ? 220
-        : 200;
+        ? 250
+        : 210;
     _axonController.animateTo(
       target,
       duration: mobile
           ? Duration(milliseconds: (millis * distance).round())
           : const Duration(milliseconds: 200),
-      curve: mobile ? Curves.easeOutCubic : Curves.easeOutCubic,
+      curve: mobile ? Curves.easeOut : Curves.easeOutCubic,
     );
   }
 
@@ -1146,30 +1146,28 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
                     return Stack(
                       fit: StackFit.expand,
                       children: [
-                        ExcludeSemantics(
-                          excluding: rawValue > 0,
-                          child: IgnorePointer(
-                            ignoring: rawValue > 0,
-                            child: Column(
-                              children: [
-                                Expanded(child: mainContent),
-                                _buildBottomNavigationBar(context),
-                              ],
+                        AxonBackdrop(
+                          progress: rawValue,
+                          child: ExcludeSemantics(
+                            excluding: rawValue > 0,
+                            child: IgnorePointer(
+                              ignoring: rawValue > 0,
+                              child: Column(
+                                children: [
+                                  Expanded(child: mainContent),
+                                  _buildBottomNavigationBar(context),
+                                ],
+                              ),
                             ),
                           ),
                         ),
-                        Offstage(
-                          offstage: rawValue == 0,
-                          child: TickerMode(
-                            enabled: rawValue > 0,
-                            child: AxonTransition(
-                              progress: rawValue,
-                              child: _getAxonWidget(
-                                rawValue > 0,
-                                _getCurrentViewIndex(),
-                                screenWidth,
-                              ),
-                            ),
+                        AxonTransition(
+                          progress: rawValue,
+                          surface: AppColors.background,
+                          child: _getAxonWidget(
+                            rawValue > 0,
+                            _getCurrentViewIndex(),
+                            screenWidth,
                           ),
                         ),
                       ],
