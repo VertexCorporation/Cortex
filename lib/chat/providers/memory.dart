@@ -13,7 +13,13 @@ List<String> parseFacts(String raw) {
   final text = raw.trim();
   if (text.length > 1000000) throw const FormatException();
   if (!text.startsWith('{') && !text.startsWith('[')) {
-    return const LineSplitter().convert(text);
+    final lines = const LineSplitter().convert(text);
+    if (lines.length > 2000) throw const FormatException();
+    final bullet = RegExp(r'^\s*(?:[-*•]|\d+[.)])\s+');
+    return lines
+        .where((line) => !line.trimLeft().startsWith('```'))
+        .map((line) => line.replaceFirst(bullet, ''))
+        .toList();
   }
   final data = jsonDecode(text);
   if (data is Map && data['version'] != null && data['version'] != 1) {
@@ -147,6 +153,7 @@ class UserMemoryProvider extends ChangeNotifier {
     String memory, {
     String source = 'manual',
     String? chat,
+    String? platform,
   }) async {
     if (!ready || source == 'chat' && !automatic) return;
     final text = memory.trim();
@@ -159,6 +166,7 @@ class UserMemoryProvider extends ChangeNotifier {
     _details[text] = {
       'created': DateTime.now().toUtc().toIso8601String(),
       'source': source,
+      'platform': ?platform,
       'chat': ?chat,
     };
     await _save();

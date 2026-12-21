@@ -88,6 +88,8 @@ class _ImportState extends State<_Import> {
   late final int ticket;
   List<String>? entries;
   String? message;
+  String? platform;
+  int total = 0;
   bool busy = false;
   @override
   void initState() {
@@ -120,6 +122,7 @@ class _ImportState extends State<_Import> {
             )
             .toSet();
         setState(() {
+          total = rows.length;
           entries = unique.take(200).toList();
           picked
             ..clear()
@@ -134,6 +137,18 @@ class _ImportState extends State<_Import> {
     return Column(
       children: [
         if (entries == null) ...[
+          Wrap(
+            spacing: 8,
+            children: [
+              for (final name in ['Cortex', 'ChatGPT', 'Claude'])
+                ChoiceChip(
+                  label: Text(name),
+                  selected: platform == name,
+                  onSelected: (yes) =>
+                      setState(() => platform = yes ? name : null),
+                ),
+            ],
+          ),
           TextField(
             controller: input,
             minLines: 3,
@@ -145,7 +160,7 @@ class _ImportState extends State<_Import> {
               try {
                 final file = (await FilePicker.pickFiles(
                   type: FileType.custom,
-                  allowedExtensions: ['json', 'txt'],
+                  allowedExtensions: ['json', 'txt', 'md'],
                 ))?.files.single;
                 if (file == null) return;
                 if (file.size > 1000000) throw const FormatException();
@@ -176,6 +191,15 @@ class _ImportState extends State<_Import> {
                       }
                     }),
             ),
+          TextButton(
+            onPressed: busy
+                ? null
+                : () => setState(() {
+                    entries = null;
+                    message = null;
+                  }),
+            child: Text(l.cancel),
+          ),
           FilledButton(
             onPressed: busy || picked.isEmpty
                 ? null
@@ -185,13 +209,16 @@ class _ImportState extends State<_Import> {
                     try {
                       for (final e in picked) {
                         if (ticket != m.generation) return;
-                        await m.addMemory(e, source: 'import');
+                        await m.addMemory(
+                          e,
+                          source: 'import',
+                          platform: platform,
+                        );
                       }
                       final n = m.memoryList.length - before;
                       if (mounted) {
                         setState(() {
-                          message =
-                              '${l.memoryAccepted}  $n / ${picked.length - n}';
+                          message = '${l.memoryAccepted}  $n / ${total - n}';
                           entries = null;
                           input.clear();
                         });

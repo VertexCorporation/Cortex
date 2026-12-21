@@ -1,3 +1,4 @@
+import 'package:shared_preferences/shared_preferences.dart';
 import "package:cortex/chat/messages/markup.dart";
 
 import "dart:ui" as ui;
@@ -9,6 +10,38 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('exported bullet lists exclude fences and preserve facts', () {
+    expect(parseFacts('```text\n- red\n• blue\n1. green\n```'), [
+      'red',
+      'blue',
+      'green',
+    ]);
+  });
+  testWidgets(
+    'manual and imported facts persist while automatic writes are off',
+    (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final memory = UserMemoryProvider();
+      await tester.pumpAndSettle();
+      expect(memory.ready, isTrue);
+      await memory.configure(auto: false, history: true);
+      await memory.addMemory('hidden', source: 'chat', chat: 'a');
+      await memory.addMemory('manual');
+      await memory.addMemory('imported', source: 'import', platform: 'Claude');
+      await memory.addMemory('imported', source: 'import', platform: 'Claude');
+      memory.dispose();
+      final restored = UserMemoryProvider();
+      await tester.pumpAndSettle();
+      expect(restored.memoryList, ['manual', 'imported']);
+      expect(restored.details('imported')?['platform'], 'Claude');
+      expect(restored.past, isTrue);
+      expect(restored.automatic, isFalse);
+      await restored.clearMemory();
+      expect(restored.memoryList, isEmpty);
+      expect(restored.details('imported'), isNull);
+      restored.dispose();
+    },
+  );
   test('markup eraser only clears ink unless removing pixels', () async {
     for (final remove in [false, true]) {
       final recorder = ui.PictureRecorder();

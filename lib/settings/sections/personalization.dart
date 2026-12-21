@@ -112,7 +112,8 @@ class _Memories extends StatelessWidget {
                       final d? => [
                         switch (d['source']) {
                           'chat' => l.memoryChatSource,
-                          'import' => l.memoryImportSource,
+                          'import' =>
+                            d['platform'] as String? ?? l.memoryImportSource,
                           _ => l.memoryManual,
                         },
                         if (d['updated'] != null || d['created'] != null)

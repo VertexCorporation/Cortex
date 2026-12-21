@@ -112,7 +112,51 @@ class _AccountPanelState extends State<AccountPanel> {
     );
     if (result == null || !active) return;
     if (email) {
-      await account.verifyBeforeUpdateEmail(result);
+      try {
+        await account.verifyBeforeUpdateEmail(result);
+      } on FirebaseAuthException catch (e) {
+        if (e.code != 'requires-recent-login' || !mounted || !active) rethrow;
+        final methods = account.providerData.map((p) => p.providerId).toSet();
+        final currentEmail = account.email;
+        if (methods.contains('password') && currentEmail != null) {
+          String secret = '';
+          final ok = await showPreferencePanel<bool>(
+            context,
+            l.verifyAgain,
+            (ctx) => Column(
+              children: [
+                TextField(
+                  autofocus: true,
+                  obscureText: true,
+                  enableSuggestions: false,
+                  autocorrect: false,
+                  decoration: InputDecoration(labelText: l.password),
+                  onChanged: (text) => secret = text,
+                ),
+                FilledButton(
+                  onPressed: () => Navigator.pop(ctx, true),
+                  child: Text(l.confirm),
+                ),
+              ],
+            ),
+          );
+          if (ok != true || !active) return;
+          await account.reauthenticateWithCredential(
+            EmailAuthProvider.credential(email: currentEmail, password: secret),
+          );
+        } else if (methods.contains('google.com') ||
+            methods.contains('apple.com')) {
+          await account.reauthenticateWithProvider(
+            methods.contains('google.com')
+                ? GoogleAuthProvider()
+                : AppleAuthProvider(),
+          );
+        } else {
+          rethrow;
+        }
+        if (!active) return;
+        await account.verifyBeforeUpdateEmail(result);
+      }
       status = l.pleaseCheckYourEmail;
     } else {
       await account.updateDisplayName(result);
@@ -128,16 +172,78 @@ class _AccountPanelState extends State<AccountPanel> {
         maxHeight: 1024,
       );
       if (file == null || !active) return;
-      final codec = await ui.instantiateImageCodec(await file.readAsBytes());
+      final bytes = await file.readAsBytes();
+      if (!mounted || !active) return;
+      final l = AppLocalizations.of(context)!;
+      double zoom = 1;
+      var position = const Offset(.5, .5);
+      final accepted = await showPreferencePanel<bool>(
+        context,
+        l.photoSource,
+        (ctx) => StatefulBuilder(
+          builder: (ctx, refresh) => Column(
+            children: [
+              LayoutBuilder(
+                builder: (context, c) {
+                  final size = math.min(240.0, c.maxWidth);
+                  return GestureDetector(
+                    onPanUpdate: (details) => refresh(() {
+                      position = Offset(
+                        (position.dx - details.delta.dx / size).clamp(0, 1),
+                        (position.dy - details.delta.dy / size).clamp(0, 1),
+                      );
+                    }),
+                    child: ClipOval(
+                      child: SizedBox.square(
+                        dimension: size,
+                        child: Transform.scale(
+                          scale: zoom,
+                          alignment: Alignment(
+                            position.dx * 2 - 1,
+                            position.dy * 2 - 1,
+                          ),
+                          child: Image.memory(
+                            bytes,
+                            fit: BoxFit.cover,
+                            alignment: Alignment(
+                              position.dx * 2 - 1,
+                              position.dy * 2 - 1,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+              Slider(
+                value: zoom,
+                min: 1,
+                max: 3,
+                onChanged: (v) => refresh(() => zoom = v),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text(l.save),
+              ),
+            ],
+          ),
+        ),
+      );
+      if (accepted != true || !active) return;
+      final codec = await ui.instantiateImageCodec(bytes);
       try {
         final image = (await codec.getNextFrame()).image;
         try {
           final recorder = ui.PictureRecorder();
-          final side = math.min(image.width, image.height).toDouble();
+          final side = math.min(image.width, image.height) / zoom;
           Canvas(recorder).drawImageRect(
             image,
             Rect.fromCenter(
-              center: Offset(image.width / 2, image.height / 2),
+              center: Offset(
+                side / 2 + (image.width - side) * position.dx,
+                side / 2 + (image.height - side) * position.dy,
+              ),
               width: side,
               height: side,
             ),
@@ -162,7 +268,19 @@ class _AccountPanelState extends State<AccountPanel> {
         codec.dispose();
       }
     }
-    if (!active) return;
+    if (!mounted || !active) return;
+    if (source == null) {
+      final l = AppLocalizations.of(context)!;
+      final yes = await showPreferencePanel<bool>(
+        context,
+        l.removePhotoTitle,
+        (ctx) => FilledButton(
+          onPressed: () => Navigator.pop(ctx, true),
+          child: Text(l.remove),
+        ),
+      );
+      if (yes != true || !active) return;
+    }
     await FirebaseFunctions.instanceFor(region: 'europe-west1')
         .httpsCallable('updateCortexAvatar')
         .call({'png': encoded, 'uid': account.uid});
