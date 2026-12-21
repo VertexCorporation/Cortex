@@ -1,5 +1,5 @@
 import 'package:cortex/sheet.dart';
-import 'package:cortex/brand/icon.dart';
+import 'package:cortex/login/view/fields.dart';
 
 import 'dart:async';
 import 'dart:math' as math;
@@ -18,6 +18,7 @@ class WelcomeMotion extends ChangeNotifier {
   double caret = .5;
   Timer? _reset;
   void show(Expression next, [double x = .5]) {
+    if (pose == next && caret == x && next != Expression.surprised) return;
     _reset?.cancel();
     pose = next;
     caret = x.clamp(0.0, 1.0);
@@ -45,7 +46,9 @@ class Welcome extends StatefulWidget {
     required this.invitation,
     required this.form,
     required this.busy,
+    this.registering = false,
   });
+  final bool registering;
   final WelcomeMotion motion;
   final String intro, invitation;
   final Widget form;
@@ -80,25 +83,46 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(end: widget.registering ? 1.0 : 0.0),
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : const Duration(milliseconds: 300),
+      curve: Curves.easeOutCubic,
+      builder: (context, progress, _) => _panel(context, progress),
+    );
+  }
+
+  Widget _panel(BuildContext context, double progress) {
     final route = ModalRoute.of(context)! as WelcomeRoute;
     final reduced = MediaQuery.disableAnimationsOf(context);
     final mq = MediaQuery.of(context);
     final keyboard = mq.viewInsets.bottom;
     final screen = mq.size.height;
     final available = math.max(0.0, screen - keyboard - mq.padding.top);
-    final collapse = available < 480 && keyboard == 0
+    final keyboardProgress = available < 480 && keyboard == 0
         ? 1.0
         : (keyboard / 186).clamp(0.0, 1.0);
+    final collapse = math.max(keyboardProgress, progress);
     final compact = collapse >= 1;
     final faceSize = lerpDouble(64, 46, collapse)!;
     final header = math.min(
       available * .40,
-      lerpDouble(math.max(230.0, available * .31), 68, collapse)!,
+      lerpDouble(math.max(174.0, available * .28), 68, collapse)!,
     );
-    final height = math.max(48.0, available - header);
+    final height = math.max(28.0, available - header);
     final width = math.min(520.0, mq.size.width);
     final top = mq.padding.top;
     final centerY = top + header * lerpDouble(.26, .5, collapse)!;
+    final compactHeight = math.min(
+      available,
+      lerpDouble(
+        math.min(640.0, screen * .79),
+        math.min(740.0, screen * .94),
+        progress,
+      )!,
+    );
+    final panelHeight = route.compact ? compactHeight : height;
     final form = Material(
       color: const Color(0xff141416),
       clipBehavior: Clip.antiAlias,
@@ -112,14 +136,14 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: widget.busy ? null : () => Navigator.maybePop(context),
+              onVerticalDragUpdate: (d) => route.drag(d.delta.dy, panelHeight),
+              onVerticalDragEnd: (d) => route.settle(d.primaryVelocity ?? 0),
+              onVerticalDragCancel: () => route.settle(),
               child: PanelGrip(busy: widget.busy, ink: Colors.white),
             ),
           ),
           Expanded(
-            child: SingleChildScrollView(
-              primary: false,
-              physics: const ClampingScrollPhysics(),
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            child: Padding(
               padding: EdgeInsets.fromLTRB(
                 22,
                 0,
@@ -128,7 +152,7 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
               ),
               child: AnimatedBuilder(
                 animation: _time,
-                child: widget.form,
+                child: FixedAuthLayout(child: widget.form),
                 builder: (_, child) => _reveal(
                   child!,
                   const Interval(
@@ -144,7 +168,6 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
       ),
     );
     if (route.compact) {
-      final h = math.min(available, math.min(640.0, screen * .79));
       return PopScope(
         canPop: !widget.busy,
         child: Align(
@@ -161,11 +184,11 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
                       CurveTween(curve: Curves.easeOutCubic),
                     ),
                   ),
-              child: GestureDetector(
-                onVerticalDragUpdate: (d) => route.drag(d.delta.dy, h),
-                onVerticalDragEnd: (d) => route.settle(d.primaryVelocity ?? 0),
-                onVerticalDragCancel: () => route.settle(),
-                child: SizedBox(width: width, height: h, child: form),
+              child: SizedBox(
+                key: const ValueKey('welcome-panel'),
+                width: width,
+                height: compactHeight,
+                child: form,
               ),
             ),
           ),
@@ -246,14 +269,17 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
                               height: 1.28,
                               color: Colors.white,
                             ),
-                            child: SingleChildScrollView(
-                              primary: false,
-                              child: Column(
-                                children: [
-                                  _reveal(intro, part(.36, .71)),
-                                  const SizedBox(height: 14),
-                                  _reveal(invitation, part(.62, 1)),
-                                ],
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: SizedBox(
+                                width: width - 48,
+                                child: Column(
+                                  children: [
+                                    _reveal(intro, part(.36, .71)),
+                                    const SizedBox(height: 14),
+                                    _reveal(invitation, part(.62, 1)),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
@@ -267,17 +293,9 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
                   height: height,
                   left: (mq.size.width - width) / 2,
                   width: width,
-                  child: GestureDetector(
-                    excludeFromSemantics: true,
-                    behavior: HitTestBehavior.opaque,
-                    onVerticalDragUpdate: (d) => route.drag(d.delta.dy, height),
-                    onVerticalDragEnd: (d) =>
-                        route.settle(d.primaryVelocity ?? 0),
-                    onVerticalDragCancel: () => route.settle(),
-                    child: IgnorePointer(
-                      ignoring: slide < .85 || route.popGestureInProgress,
-                      child: form,
-                    ),
+                  child: IgnorePointer(
+                    ignoring: slide < .85 || route.popGestureInProgress,
+                    child: form,
                   ),
                 ),
               ],
@@ -343,7 +361,6 @@ class _WelcomeFieldsState extends State<WelcomeFields> {
   final _key = GlobalKey();
   final _email = TextEditingController(), _password = TextEditingController();
   final _mailFocus = FocusNode(), _passFocus = FocusNode();
-  bool _hidden = true;
   String? _problem;
   @override
   void initState() {
@@ -363,8 +380,12 @@ class _WelcomeFieldsState extends State<WelcomeFields> {
     super.dispose();
   }
 
+  bool _tracking = false;
   void _track() {
+    if (_tracking) return;
+    _tracking = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      _tracking = false;
       if (!mounted || widget.busy || widget.motion.pose == Expression.happy) {
         return;
       }
@@ -416,66 +437,18 @@ class _WelcomeFieldsState extends State<WelcomeFields> {
 
   @override
   Widget build(BuildContext context) {
-    Widget field(bool pass) => TextField(
+    Widget field(bool pass) => AccountField(
       key: pass ? null : _key,
+      kind: pass ? AccountFieldKind.password : AccountFieldKind.email,
+      label: pass ? widget.passwordLabel : widget.emailLabel,
       controller: pass ? _password : _email,
       focusNode: pass ? _passFocus : _mailFocus,
       enabled: !widget.busy,
-      obscureText: pass && _hidden,
-      autocorrect: false,
-      enableSuggestions: false,
-      keyboardType: pass
-          ? TextInputType.visiblePassword
-          : TextInputType.emailAddress,
-      autofillHints: [pass ? AutofillHints.password : AutofillHints.username],
-      textInputAction: pass ? TextInputAction.done : TextInputAction.next,
-      onSubmitted: (_) {
-        if (pass) {
-          _send();
-        } else {
-          _passFocus.requestFocus();
-        }
-      },
-      onChanged: (_) {
+      submit: _send,
+      changed: () {
         if (_problem != null) setState(() => _problem = null);
         widget.changed();
       },
-      style: const TextStyle(color: Colors.white, fontSize: 15),
-      decoration: InputDecoration(
-        filled: true,
-        fillColor: const Color(0xff242426),
-        hintText: pass ? widget.passwordLabel : widget.emailLabel,
-        hintStyle: const TextStyle(color: Colors.white60),
-        contentPadding: const EdgeInsets.symmetric(vertical: 13),
-        prefixIcon: VertexIcon(
-          pass ? Icons.lock_outline : Icons.mail_outline,
-          size: 20,
-          color: Colors.white70,
-        ),
-        suffixIcon: pass
-            ? IconButton(
-                icon: VertexIcon(
-                  _hidden
-                      ? Icons.visibility_off_outlined
-                      : Icons.visibility_outlined,
-                  size: 20,
-                ),
-                onPressed: () => setState(() => _hidden = !_hidden),
-              )
-            : null,
-        disabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: Colors.white10),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: Colors.white10),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: Colors.white54),
-        ),
-      ),
     );
     final error = _problem ?? widget.error;
     return AutofillGroup(
@@ -485,34 +458,12 @@ class _WelcomeFieldsState extends State<WelcomeFields> {
           field(false),
           const SizedBox(height: 10),
           field(true),
-          if (error != null)
-            Semantics(
-              liveRegion: true,
-              child: Text(
-                error,
-                style: const TextStyle(color: Color(0xffff9292)),
-              ),
-            ),
+          AccountError(error),
           TextButton(
             onPressed: widget.busy ? null : widget.reset,
             child: Text(widget.forgot),
           ),
-          SizedBox(
-            width: double.infinity,
-            child: FilledButton(
-              style: FilledButton.styleFrom(
-                backgroundColor: Colors.white,
-                foregroundColor: Colors.black,
-                minimumSize: const Size(0, 46),
-                textStyle: const TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              onPressed: widget.busy ? null : _send,
-              child: Text(widget.login),
-            ),
-          ),
+          AccountSubmit(widget.login, widget.busy ? null : _send),
         ],
       ),
     );

@@ -1,3 +1,4 @@
+import 'view/fields.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/glass.dart';
 import 'package:cortex/settings/preferences.dart';
@@ -235,8 +236,9 @@ class _UpgradeAccountScreenState extends State<UpgradeAccountScreen>
   }
 
   Widget _buildSwitchAuthModeButton(AppLocalizations l10n, double fontScale) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+    return Wrap(
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: [
         Text(
           _controller.authMode == AuthMode.login
@@ -248,8 +250,9 @@ class _UpgradeAccountScreenState extends State<UpgradeAccountScreen>
           ),
         ),
         TextButton(
-          onPressed: () {
+          onPressed: _controller.isLoading ? null : () {
             CortexHaptics.lightImpact();
+            FocusScope.of(context).unfocus();
             _controller.switchAuthMode();
           },
           child: Text(
@@ -294,105 +297,112 @@ class _UpgradeAccountScreenState extends State<UpgradeAccountScreen>
                   Center(
                     child: ConstrainedBox(
                       constraints: BoxConstraints(maxWidth: containerMaxWidth),
-                      child: SingleChildScrollView(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 30 * fontScale,
-                        ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            SizedBox(height: 40 * fontScale),
-
-                            // A) Forms — CrossFade between Login and Register
-                            AnimatedCrossFade(
-                              duration: const Duration(milliseconds: 210),
-                              firstCurve: Curves.easeInOut,
-                              secondCurve: Curves.easeInOut,
-                              sizeCurve: Curves.easeInOut,
-                              alignment: Alignment.topCenter,
-                              crossFadeState:
-                                  _controller.authMode == AuthMode.login
-                                  ? CrossFadeState.showFirst
-                                  : CrossFadeState.showSecond,
-                              firstChild: LoginForm(
-                                key: const ValueKey('upgrade_login_form'),
-                                isLoading: _controller.isLoading,
-                                emailError: _controller.loginEmailError,
-                                passwordError: _controller.loginPasswordError,
-                                emailShakeController:
-                                    _controller.loginEmailShakeController,
-                                passwordShakeController:
-                                    _controller.loginPasswordShakeController,
-                                fontScale: fontScale,
-                                onSubmit: (email, password, rememberMe) =>
-                                    _controller.submitLogin(
-                                      context,
-                                      email,
-                                      password,
-                                      rememberMe,
-                                    ),
-                                onForgotPassword: () =>
-                                    _controller.launchResetPasswordURL(context),
-                                onInputChanged: _controller.clearErrorsOnInput,
-                              ),
-                              secondChild: RegisterForm(
-                                key: const ValueKey('upgrade_register_form'),
-                                isLoading: _controller.isLoading,
-                                agreeToTerms: _controller.agreeToTerms,
-                                usernameError:
-                                    _controller.registerUsernameError,
-                                emailError: _controller.registerEmailError,
-                                passwordError:
-                                    _controller.registerPasswordError,
-                                usernameShakeController:
-                                    _controller.registerUsernameShakeController,
-                                emailShakeController:
-                                    _controller.registerEmailShakeController,
-                                passwordShakeController:
-                                    _controller.registerPasswordShakeController,
-                                fontScale: fontScale,
-                                onInputChanged: _controller.clearErrorsOnInput,
-                                onSubmit: (username, email, password) =>
-                                    _controller.submitUpgrade(
-                                      context,
-                                      username,
-                                      email,
-                                      password,
-                                    ),
-                              ),
+                      child: AnimatedSlide(
+                        offset: _controller.authMode == AuthMode.login
+                            ? Offset.zero : const Offset(0, -.025),
+                        duration: MediaQuery.disableAnimationsOf(context)
+                            ? Duration.zero : const Duration(milliseconds: 300),
+                        curve: Curves.easeOutCubic,
+                        child: FixedAuthLayout(
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 30 * fontScale,
                             ),
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                SizedBox(height: 40 * fontScale),
 
-                            // B) Divider
-                            _buildOrDivider(l10n, fontScale),
-
-                            // C) Social Buttons
-                            _buildSocialButtons(l10n, screenHeight, fontScale),
-
-                            // D) Terms Checkbox — Register mode only
-                            AnimatedSize(
-                              duration: const Duration(milliseconds: 210),
-                              curve: Curves.easeInOut,
-                              alignment: Alignment.topCenter,
-                              child: _controller.authMode == AuthMode.register
-                                  ? Column(
-                                      children: [
-                                        SizedBox(height: 16 * fontScale),
-                                        _buildTermsAndConditions(
-                                          l10n,
-                                          fontScale,
+                                // A) Forms — CrossFade between Login and Register
+                                AnimatedCrossFade(
+                                  duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 210),
+                                  firstCurve: Curves.easeInOut,
+                                  secondCurve: Curves.easeInOut,
+                                  sizeCurve: Curves.easeInOut,
+                                  alignment: Alignment.topCenter,
+                                  crossFadeState:
+                                      _controller.authMode == AuthMode.login
+                                      ? CrossFadeState.showFirst
+                                      : CrossFadeState.showSecond,
+                                  firstChild: LoginForm(
+                                    key: const ValueKey('upgrade_login_form'),
+                                    isLoading: _controller.isLoading,
+                                    emailError: _controller.loginEmailError,
+                                    passwordError: _controller.loginPasswordError,
+                                    emailShakeController:
+                                        _controller.loginEmailShakeController,
+                                    passwordShakeController:
+                                        _controller.loginPasswordShakeController,
+                                    onSubmit: (email, password, rememberMe) =>
+                                        _controller.submitLogin(
+                                          context,
+                                          email,
+                                          password,
+                                          rememberMe,
                                         ),
-                                      ],
-                                    )
-                                  : const SizedBox.shrink(),
+                                    onForgotPassword: () =>
+                                        _controller.launchResetPasswordURL(context),
+                                    onInputChanged: _controller.clearErrorsOnInput,
+                                  ),
+                                  secondChild: RegisterForm(
+                                    key: const ValueKey('upgrade_register_form'),
+                                    isLoading: _controller.isLoading,
+                                    agreeToTerms: _controller.agreeToTerms,
+                                    usernameError:
+                                        _controller.registerUsernameError,
+                                    emailError: _controller.registerEmailError,
+                                    passwordError:
+                                        _controller.registerPasswordError,
+                                    usernameShakeController:
+                                        _controller.registerUsernameShakeController,
+                                    emailShakeController:
+                                        _controller.registerEmailShakeController,
+                                    passwordShakeController:
+                                        _controller.registerPasswordShakeController,
+                                    onInputChanged: _controller.clearErrorsOnInput,
+                                    onSubmit: (username, email, password) =>
+                                        _controller.submitUpgrade(
+                                          context,
+                                          username,
+                                          email,
+                                          password,
+                                        ),
+                                  ),
+                                ),
+
+                                // B) Divider
+                                _buildOrDivider(l10n, fontScale),
+
+                                // C) Social Buttons
+                                _buildSocialButtons(l10n, screenHeight, fontScale),
+
+                                // D) Terms Checkbox — Register mode only
+                                AnimatedSize(
+                                  duration: const Duration(milliseconds: 210),
+                                  curve: Curves.easeInOut,
+                                  alignment: Alignment.topCenter,
+                                  child: _controller.authMode == AuthMode.register
+                                      ? Column(
+                                          children: [
+                                            SizedBox(height: 16 * fontScale),
+                                            _buildTermsAndConditions(
+                                              l10n,
+                                              fontScale,
+                                            ),
+                                          ],
+                                        )
+                                      : const SizedBox.shrink(),
+                                ),
+
+                                SizedBox(height: 12 * fontScale),
+
+                                // E) Switch between Login / Register
+                                _buildSwitchAuthModeButton(l10n, fontScale),
+
+                                SizedBox(height: 20 * fontScale),
+                              ],
                             ),
-
-                            SizedBox(height: 12 * fontScale),
-
-                            // E) Switch between Login / Register
-                            _buildSwitchAuthModeButton(l10n, fontScale),
-
-                            SizedBox(height: 20 * fontScale),
-                          ],
+                          ),
                         ),
                       ),
                     ),

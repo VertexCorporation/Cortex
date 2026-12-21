@@ -9,6 +9,7 @@ import '../startup/face.dart';
 import '../startup/welcome.dart';
 import 'controller.dart';
 import 'view/register.dart';
+import 'view/fields.dart';
 
 class WelcomeAccount extends StatefulWidget {
   const WelcomeAccount({super.key, this.email});
@@ -99,6 +100,7 @@ class _WelcomeAccountState extends State<WelcomeAccount>
                 9)
             .clamp(0.0, 12.0);
     final login = _auth.authMode == AuthMode.login;
+    final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
     final socialEnabled = !busy && (login || _auth.agreeToTerms);
     Widget social(Widget icon, String text, VoidCallback action) => SizedBox(
       width: double.infinity,
@@ -130,26 +132,12 @@ class _WelcomeAccountState extends State<WelcomeAccount>
         intro: _intro,
         invitation: _invite,
         busy: busy,
+        registering: !login,
         form: Column(
           children: [
             SizedBox(height: gap),
             if (login) ...[
-              Text(
-                l.welcomeHeading,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: 25,
-                  fontWeight: FontWeight.bold,
-                  letterSpacing: -.8,
-                ),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                l.welcomeAccount,
-                style: const TextStyle(color: Colors.white60, fontSize: 15),
-                textAlign: TextAlign.center,
-              ),
-              SizedBox(height: 17 + gap * .55),
+              AccountHeading(l.welcomeHeading, l.welcomeAccount),
               WelcomeFields(
                 initialEmail: widget.email,
                 motion: _motion,
@@ -160,7 +148,7 @@ class _WelcomeAccountState extends State<WelcomeAccount>
                 invalidEmail: l.invalidEmail,
                 emptyPassword: l.passwordRequired,
                 busy: busy,
-                error: _auth.loginEmailError,
+                error: _auth.loginEmailError ?? _auth.loginPasswordError,
                 submit: (email, password) =>
                     _auth.submitLogin(context, email, password, false),
                 reset: () => _auth.launchResetPasswordURL(context),
@@ -176,7 +164,7 @@ class _WelcomeAccountState extends State<WelcomeAccount>
                 usernameShakeController: _auth.registerUsernameShakeController,
                 emailShakeController: _auth.registerEmailShakeController,
                 passwordShakeController: _auth.registerPasswordShakeController,
-                fontScale: 1,
+                initialEmail: widget.email,
                 onInputChanged: _auth.clearErrorsOnInput,
                 onSubmit: (u, e, p) =>
                     FirebaseAuth.instance.currentUser?.isAnonymous == true
@@ -198,41 +186,43 @@ class _WelcomeAccountState extends State<WelcomeAccount>
                 ],
               ),
             ],
-            Padding(
-              padding: EdgeInsets.symmetric(vertical: 11 + gap * .6),
-              child: Row(
-                children: [
-                  const Expanded(child: Divider()),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Text(
-                      l.or,
-                      style: const TextStyle(color: Colors.white60),
+            if (!typing) ...[
+              Padding(
+                padding: EdgeInsets.symmetric(vertical: 11 + gap * .6),
+                child: Row(
+                  children: [
+                    const Expanded(child: Divider()),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Text(
+                        l.or,
+                        style: const TextStyle(color: Colors.white60),
+                      ),
                     ),
-                  ),
-                  const Expanded(child: Divider()),
-                ],
-              ),
-            ),
-            social(
-              SvgPicture.asset(
-                'assets/icons/google.svg',
-                width: 20,
-                height: 20,
-                colorFilter: const ColorFilter.mode(
-                  Colors.white,
-                  BlendMode.srcIn,
+                    const Expanded(child: Divider()),
+                  ],
                 ),
               ),
-              tr ? 'Google ile devam et' : l.continueWithGoogle,
-              () => _auth.signInWithGoogle(context),
-            ),
-            SizedBox(height: 7 + gap * .35),
-            social(
-              const Icon(Icons.apple, size: 23),
-              tr ? 'Apple ile devam et' : l.continueWithApple,
-              () => _auth.signInWithApple(context),
-            ),
+              social(
+                SvgPicture.asset(
+                  'assets/icons/google.svg',
+                  width: 20,
+                  height: 20,
+                  colorFilter: const ColorFilter.mode(
+                    Colors.white,
+                    BlendMode.srcIn,
+                  ),
+                ),
+                tr ? 'Google ile devam et' : l.continueWithGoogle,
+                () => _auth.signInWithGoogle(context),
+              ),
+              SizedBox(height: 7 + gap * .35),
+              social(
+                const Icon(Icons.apple, size: 23),
+                tr ? 'Apple ile devam et' : l.continueWithApple,
+                () => _auth.signInWithApple(context),
+              ),
+            ],
             SizedBox(height: gap),
             Wrap(
               crossAxisAlignment: WrapCrossAlignment.center,
@@ -258,7 +248,7 @@ class _WelcomeAccountState extends State<WelcomeAccount>
               ],
             ),
             SizedBox(height: gap),
-            if (login)
+            if (login && !typing)
               TextButton(
                 onPressed: busy
                     ? null
