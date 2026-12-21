@@ -1,4 +1,5 @@
 {
+  "duplicateTurn": "La richiesta è già stata accettata e non è stata inviata di nuovo.",
   "switchCamera": "Cambia fotocamera",
   "cameraAccessNeeded": "Consenti l’accesso alla fotocamera nelle impostazioni.",
   "cameraMissing": "Nessuna fotocamera trovata.",

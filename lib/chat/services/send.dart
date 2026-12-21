@@ -705,6 +705,7 @@ class SendService {
       // actual request to distinguish HTTP errors from a lost connection.
       // Optimistic UI Message
       final userMessage = Message(
+        id: retryUserMessage?.id ?? _uuid.v4(),
         text: displayText,
         inputMode: activeMode.name,
         retryPlugins: retryPlugins,
@@ -1074,6 +1075,7 @@ class SendService {
                 ? textForApi
                 : "$dynamicFallbackNotice\n\n$textForApi";
             await _sendServerSideMessageWithLoop(
+              turnId: userMessage.id!,
               initialText: requestText,
               pluginTurn: pluginTurn,
               pluginCancelEpoch: cancelEpoch,
@@ -1497,6 +1499,7 @@ class SendService {
   /// 4. Executes Tools
   /// 5. Loops back to step 1 if tools were used.
   Future<void> _sendServerSideMessageWithLoop({
+    required String turnId,
     required String initialText,
     PluginTurn? pluginTurn,
     required int pluginCancelEpoch,
@@ -1993,6 +1996,7 @@ class SendService {
         );
 
         await _apiService.getCharacterResponse(
+          turnKey: '$turnId:$loopCount',
           userInput: "",
           // Already in context
           context: contextMessages,
@@ -2103,6 +2107,7 @@ class SendService {
           offeredPlugins = pluginTurn.definitions;
         }
         await _apiService.getOnlineModelResponse(
+          turnKey: '$turnId:$loopCount',
           pluginTools: offeredPlugins,
           modelId: modelId,
           isPremium: isPremium,
@@ -2418,6 +2423,7 @@ class SendService {
       );
     } else {
       final userMessagePlaceholder = Message(
+        id: _uuid.v4(),
         text: failedUserText ?? "",
         inputMode: failedMode,
         retryPlugins: failedPlugins,

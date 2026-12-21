@@ -1,3 +1,4 @@
+import 'package:cortex/fog.dart';
 import 'dart:io';
 
 import 'package:cortex/chat/providers/input.dart';
@@ -89,6 +90,7 @@ Future<void> _pumpComposer(
       Provider<CreditsManager>.value(value: CreditsManager.instance),
     ],
     child: MaterialApp(
+      theme: AppColors.currentTheme == 'dark' ? ThemeData.dark() : ThemeData.light(),
       home: Scaffold(
         body: Align(
           alignment: Alignment.bottomCenter,
@@ -120,6 +122,33 @@ Future<void> _pumpComposer(
 }
 
 void main() {
+  for (final palette in ['light', 'dark']) {
+    testWidgets('composer resizes in $palette without losing the draft', (tester) async {
+      final input = InputProvider();
+      final text = TextEditingController(text: 'draft');
+      final focus = FocusNode();
+      addTearDown(input.dispose);
+      addTearDown(text.dispose);
+      addTearDown(focus.dispose);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(() => AppColors.currentTheme = 'light');
+      AppColors.currentTheme = palette;
+      tester.view.devicePixelRatio = 1;
+      await _pumpComposer(tester, input: input, text: text, focus: focus);
+      for (final width in [360.0, 600.0, 840.0, 1200.0, 360.0]) {
+        tester.view.physicalSize = Size(width, width > 800 ? 480 : 780);
+        await tester.pumpAndSettle();
+        final box = tester.getRect(find.byKey(const ValueKey('composer_capsule')));
+        expect(box.center.dx, closeTo(width / 2, 1));
+        expect(box.width, lessThanOrEqualTo(CortexDesign.readingWidth));
+        expect(box.width, greaterThan(160));
+        expect(text.text, 'draft');
+        expect(tester.takeException(), isNull);
+      }
+    });
+  }
+
   for (final width in [320.0, 390.0, 800.0]) {
     testWidgets('dictation keeps the composer in place at $width',
         (tester) async {
@@ -393,8 +422,7 @@ void main() {
 
       // No fog while the user is simply typing — the effect belongs to
       // dictation alone.
-      expect(find.byKey(const ValueKey('fog_start')), findsNothing);
-      expect(find.byKey(const ValueKey('fog_end')), findsNothing);
+      expect(find.byWidgetPredicate((w) => w is EdgeFog && w.showStart), findsNothing);
 
       input.setVoiceRecording(true);
       // The waveform runs its own ticker, so pumpAndSettle would spin
@@ -409,32 +437,15 @@ void main() {
           .pump(const Duration(milliseconds: 300)); // carries the morph to its end
 
       final fieldRect = tester.getRect(find.byType(TextField));
-      final startFog =
-          tester.getRect(find.byKey(const ValueKey('fog_start')));
-      final endFog = tester.getRect(find.byKey(const ValueKey('fog_end')));
-
-      // Contained: both strips live inside the field's box — the fog can
-      // never bleed outside the input capsule.
-      expect(startFog.left, greaterThanOrEqualTo(fieldRect.left));
-      expect(startFog.right, lessThanOrEqualTo(fieldRect.right));
-      expect(endFog.left, greaterThanOrEqualTo(fieldRect.left));
-      expect(endFog.right, lessThanOrEqualTo(fieldRect.right));
-
-      // Symmetric: equal strips at mirrored insets, with the wave fully
-      // visible in a window centered on the field.
-      expect(startFog.width, endFog.width);
-      expect(startFog.left - fieldRect.left,
-          closeTo(fieldRect.right - endFog.right, 0.5));
-      expect(endFog.left, greaterThan(startFog.right));
-      expect((startFog.right + endFog.left) / 2,
-          closeTo(fieldRect.center.dx, 0.5));
-
-      // Painted, never hit: the strips must not intercept pointers, and
-      // Stop — the way out of dictation — stays reachable.
-      expect(find.byKey(const ValueKey('fog_start')).hitTestable(),
-          findsNothing);
-      expect(
-          find.byKey(const ValueKey('fog_end')).hitTestable(), findsNothing);
+      final waveMask = find.byWidgetPredicate((w) => w is EdgeFog && w.showStart);
+      final rect = tester.getRect(waveMask);
+      final mask = tester.widget<EdgeFog>(waveMask);
+      expect(mask.showEnd, isTrue);
+      expect(mask.startFogWidth, mask.endFogWidth);
+      expect(rect.left, greaterThanOrEqualTo(fieldRect.left));
+      expect(rect.right, lessThanOrEqualTo(fieldRect.right));
+      expect(rect.width, greaterThan(mask.startFogWidth + mask.endFogWidth));
+      expect(rect.center.dx, closeTo(fieldRect.center.dx, .5));
       expect(find.byKey(const ValueKey('stop')).hitTestable(),
           findsOneWidget);
 
@@ -442,8 +453,7 @@ void main() {
       input.setVoiceRecording(false);
       await tester.pump(); // starts the exit fade
       await tester.pumpAndSettle(); // finishes it and disposes the ticker
-      expect(find.byKey(const ValueKey('fog_start')), findsNothing);
-      expect(find.byKey(const ValueKey('fog_end')), findsNothing);
+      expect(find.byWidgetPredicate((w) => w is EdgeFog && w.showStart), findsNothing);
       await tester.pumpWidget(const SizedBox());
     });
   }
@@ -812,12 +822,8 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    final endFog = find.byKey(const ValueKey('hint_fog_end'));
-    final startFog = find.byKey(const ValueKey('fog_start'));
-
-    // The placeholder's strips carry their own keys: the dictation wave's
-    // fog owns the plain 'fog_start'/'fog_end' pair, so the wave tests stay
-    // unambiguous even when the placeholder fog is mounted.
+    final endFog = find.byWidgetPredicate((w) => w is EdgeFog && !w.showStart && w.showEnd);
+    final startFog = find.byWidgetPredicate((w) => w is EdgeFog && w.showStart);
 
     // English fits in both states — no fog is ever mounted. The negative
     // check runs at a roomy 800px width: the test font draws every glyph
@@ -857,8 +863,7 @@ void main() {
     final fieldRect = tester.getRect(find.byType(TextField));
     final fogRect = tester.getRect(endFog);
     expect(fogRect.right, lessThanOrEqualTo(fieldRect.right + 0.5));
-    expect(fogRect.left, greaterThan(fieldRect.left));
-    expect(endFog.hitTestable(), findsNothing);
+    expect(fogRect.right - tester.widget<EdgeFog>(endFog).endFogWidth, greaterThan(fieldRect.left));
     expect(startFog, findsNothing);
     await tester.pumpWidget(const SizedBox());
 
@@ -1049,7 +1054,7 @@ void main() {
   });
 
   // Regression: the attachment strip reveals on fade + motion together (one
-  // quicker 200ms clock), and static EdgeFogs frame its far ends so a long
+  // quicker 200ms clock), and scroll metrics control its edges so a long
   // strip dissolves into the background instead of looking cut off.
   testWidgets('attachment strip reveals with fade, motion and edge fogs',
       (tester) async {
@@ -1088,19 +1093,17 @@ void main() {
     final midHeight = tester.getRect(stripBox).height;
     expect(midHeight, greaterThan(0.0));
 
-    // Settled: fully grown, fully opaque, framed by both static fogs.
+    // Settled: fully grown, fully opaque, without fog when the content fits.
     await tester.pumpAndSettle();
     expect(tester.widget<FadeTransition>(stripFade).opacity.value, 1.0);
     final strip = tester.getRect(stripBox);
     expect(strip.height, greaterThan(midHeight));
-    final startFog = find.byKey(const ValueKey('attachment_fog_start'));
-    final endFog = find.byKey(const ValueKey('attachment_fog_end'));
-    expect(startFog, findsOneWidget);
-    expect(endFog, findsOneWidget);
-    expect(tester.getRect(startFog).width, 24.0);
-    expect(tester.getRect(endFog).width, 24.0);
-    expect(tester.getRect(startFog).left, closeTo(strip.left, 0.5));
-    expect(tester.getRect(endFog).right, closeTo(strip.right, 0.5));
+    final stripFog = find.descendant(of: stripBox, matching: find.byType(ScrollFogHorizontal));
+    final fog = tester.widget<ScrollFogHorizontal>(stripFog);
+    expect(fog.scrollController.position.maxScrollExtent, 0);
+    expect(fog.startFogWidth, 24);
+    expect(fog.endFogWidth, 24);
+    expect(tester.getRect(stripFog).width, closeTo(strip.width, .5));
 
     // Removing the last attachment collapses the strip back out.
     input.removeAttachmentAt(0);

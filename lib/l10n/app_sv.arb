@@ -1,4 +1,5 @@
 {
+  "duplicateTurn": "Begäran har redan tagits emot och skickades inte igen.",
   "switchCamera": "Byt kamera",
   "cameraAccessNeeded": "Tillåt kameraåtkomst i inställningarna.",
   "cameraMissing": "Ingen kamera hittades.",

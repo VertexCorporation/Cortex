@@ -388,8 +388,8 @@ class _AnimatedMessageOptionsPanelState
 
     final screenSize = MediaQuery.of(context).size;
     final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
-    final panelWidth = screenSize.width * _UIFactors.panelWidthFactor;
-    final optionHeight = screenSize.height * _UIFactors.optionHeightFactor;
+    final panelWidth = (screenSize.width * _UIFactors.panelWidthFactor).clamp(180.0, 280.0);
+    final optionHeight = (screenSize.height * _UIFactors.optionHeightFactor).clamp(44.0, 56.0);
     final borderRadius = (screenSize.width * _UIFactors.borderRadiusFactor).clamp(20.0, 26.0).toDouble();
     final margin = screenSize.width * _UIFactors.marginFactor;
 
@@ -433,7 +433,7 @@ class _AnimatedMessageOptionsPanelState
             curve: Curves.easeOut,
             left: targetLeft,
             top: targetTop,
-            child: ScaleTransition(
+            child: FadeTransition(opacity: _animationController, child: ScaleTransition(
               scale: _scaleAnimation,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(borderRadius),
@@ -495,7 +495,7 @@ class _AnimatedMessageOptionsPanelState
                               iconAsset: 'assets/icons/variant.svg',
                               onTap: _onChangeModelTapped,
                               padding: EdgeInsets.symmetric(
-                                horizontal: screenSize.width *
+                                horizontal: screenSize.width.clamp(320.0,440.0) *
                                     _UIFactors.horizontalPaddingFactor,
                                 vertical: screenSize.height *
                                     _UIFactors.changeModelVerticalPaddingFactor,
@@ -547,7 +547,7 @@ class _AnimatedMessageOptionsPanelState
                   ),
                 ),
               ),
-            ),
+            )),
           ),
         ],
       ),

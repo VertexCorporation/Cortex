@@ -86,6 +86,7 @@ class ApiService {
 
   /// Internal request handler.
   Future<String> _getResponse({
+    String? turnKey,
     required List<Map<String, dynamic>> messages,
     required String model,
     bool isPremium = false,
@@ -381,6 +382,7 @@ class ApiService {
           _proxyBaseUrl,
           data: jsonEncode({
             "generationId": generationId,
+            if (turnKey != null) "turnKey": turnKey,
             "generateTitle": onTitleReceived != null,
             "model": targetModel,
             "messages": messages,
@@ -435,6 +437,11 @@ class ApiService {
 
               // Handle Errors immediately
               if (currentEvent == 'error') {
+                if (finalContent.isNotEmpty) {
+                  onStreamDone?.call(true);
+                  completer.complete(finalContent.toString());
+                  return;
+                }
                 try {
                   final data = jsonDecode(dataString);
                   final code = data['code']?.toString();
@@ -508,6 +515,12 @@ class ApiService {
                     case 'FAL_GENERIC_ERROR':
                       final statusCode = int.tryParse(message ?? '') ?? 0;
                       userMsg = localizations.falErrorGenericStatus(statusCode);
+                      break;
+                    case 'DUPLICATE_TURN':
+                      userMsg = localizations.duplicateTurn;
+                      break;
+                    case 'SERVICE_UNAVAILABLE':
+                      userMsg = localizations.chatServiceBusy;
                       break;
                     case 'VISION_UNAVAILABLE':
                       userMsg = localizations.visionUnavailable;
@@ -822,6 +835,7 @@ class ApiService {
   // --- Public Wrappers ---
 
   Future<String> getCharacterResponse({
+    String? turnKey,
     required String userInput,
     required List<Map<String, dynamic>> context,
     required String characterId,
@@ -848,13 +862,17 @@ class ApiService {
     }
     for (final path in attachmentPaths) {
       final contentBlock = await Utils.processAttachment(path);
-      if (contentBlock != null) userMessageContent.add(contentBlock);
+      if (contentBlock == null) {
+        throw ApiException(localizations.spaceUnavailable, code: 'ATTACHMENT_UNAVAILABLE');
+      }
+      userMessageContent.add(contentBlock);
     }
     if (userMessageContent.isNotEmpty) {
       messages.add({"role": "user", "content": userMessageContent});
     }
 
     return _getResponse(
+      turnKey: turnKey,
       localizations: localizations,
       messages: messages,
       model: baseModelId,
@@ -1150,6 +1168,7 @@ class ApiService {
   }
 
   Future<String> getOnlineModelResponse({
+    String? turnKey,
     required String modelId,
     bool isPremium = false,
     required String userInput,
@@ -1193,7 +1212,10 @@ class ApiService {
     }
     for (final path in attachmentPaths) {
       final contentBlock = await Utils.processAttachment(path);
-      if (contentBlock != null) userMessageContent.add(contentBlock);
+      if (contentBlock == null) {
+        throw ApiException(localizations.spaceUnavailable, code: 'ATTACHMENT_UNAVAILABLE');
+      }
+      userMessageContent.add(contentBlock);
     }
 
     // Extract documents for tool processing (PDF, XLSX, etc.) BEFORE cleaning
@@ -1215,6 +1237,7 @@ class ApiService {
         : <Map<String, dynamic>>[];
 
     return _getResponse(
+      turnKey: turnKey,
       localizations: localizations,
       messages: messages,
       model: modelId,

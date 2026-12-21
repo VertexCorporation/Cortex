@@ -1,3 +1,4 @@
+import 'package:cortex/library/providers/catalog.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/theme.dart';
 import 'package:cortex/glass.dart';
@@ -6,7 +7,7 @@ import 'package:cortex/sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:provider/provider.dart';
-import 'package:cortex/library/providers/catalog.dart';
+import 'package:cortex/chat/providers/conversation.dart';
 import 'package:cortex/chat/providers/input.dart';
 import 'package:cortex/chat/providers/session.dart';
 import 'package:cortex/chat/services/offline_setup.dart';
@@ -22,8 +23,9 @@ import 'package:cortex/main.dart';
 import '../appbar/premium.dart';
 
 Future<void> showOfflineSetup(BuildContext context) async {
-  if (hasInstalledOfflineModel(context.read<ModelCatalogProvider>().allModels,
-      context.read<ModelLocalStateProvider>())) {
+  final local = context.read<ModelLocalStateProvider>();
+  if (context.read<ConversationProvider>().messages.isNotEmpty ||
+      hasInstalledOfflineModel(context.read<ModelCatalogProvider>().allModels, local)) {
     handleUseOfflineAction(context);
     return;
   }

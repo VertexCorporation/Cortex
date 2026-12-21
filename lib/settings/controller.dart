@@ -1,3 +1,5 @@
+import 'package:cortex/search_bar.dart';
+import 'package:cortex/search_results.dart';
 import 'package:cortex/loading.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
@@ -43,6 +45,8 @@ class SettingsScreen extends StatefulWidget {
 class _SettingsScreenState extends State<SettingsScreen>
     with WidgetsBindingObserver {
   late final ScrollController _scrollController;
+  final _search = TextEditingController();
+  String _query = '';
 
   @override
   void initState() {
@@ -56,6 +60,7 @@ class _SettingsScreenState extends State<SettingsScreen>
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _search.dispose();
     _scrollController.dispose();
     debugPrint(
         "[SettingsScreen] Disposed and stopped observing app lifecycle.");
@@ -89,7 +94,7 @@ class _SettingsScreenState extends State<SettingsScreen>
         // reasonable proportions when presented in a 680px desktop dialog.
         final double scaleReferenceWidth =
             containerWidth > 500 ? 500 : containerWidth;
-        final bool isTablet = containerWidth >= 600;
+        final bool isTablet = containerWidth >= CortexDesign.medium;
 
         // Override MediaQuery so child widgets don't calculate based on the massive 1920px screen
         return MediaQuery(
@@ -111,7 +116,9 @@ class _SettingsScreenState extends State<SettingsScreen>
                   final bool showSkeleton = generalProvider.userData == null;
 
                   return AnimatedSwitcher(
-                    duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : CortexDesign.motion,
+                    duration: MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero
+                        : CortexDesign.motion,
                     transitionBuilder: (child, animation) =>
                         FadeTransition(opacity: animation, child: child),
                     child: showSkeleton
@@ -136,32 +143,88 @@ class _SettingsScreenState extends State<SettingsScreen>
 
     final double topPadding = MediaQuery.paddingOf(context).top;
 
+    bool matches(List<String> labels) =>
+        labels.any((label) => label.toLowerCase().contains(_query));
     final List<Widget> settingsItems = [
-      const ProfileHeaderSection(),
-      if (!isAnonymous && !generalProvider.isVerified && generalProvider.hasInternet)
-        const _UnverifiedAccountPanel(),
-      if (!isAnonymous && generalProvider.hasInternet)
-        const Padding(padding: EdgeInsets.only(top:16),child: UserSection()),
-      if (!isAnonymous && generalProvider.hasInternet)
-        const Padding(padding: EdgeInsets.only(top:16),child: SecuritySection()),
-      SettingLabel(l10n.prefGeneral),
-      const SettingGroup([AppLanguageSection(), AppThemeSection(), VoiceSection()]),
-      SettingLabel(l10n.personalization),
-      const PersonalizationSection(),
-      const SizedBox(height: 16),
-      const DataSyncSection(),
-      SettingLabel(l10n.prefOther),
-      SettingGroup([
-        SettingRow(l10n.prefChat,()=>openPreferences(context,PreferencePage.chat,l10n.prefChat),
-            icon:Icons.chat_bubble_outline_rounded),
-        SettingRow(l10n.prefDevice,()=>openPreferences(context,PreferencePage.device,l10n.prefDevice),
-            icon:Icons.storage_rounded),
-        SettingRow(l10n.prefSupport,()=>showPreferencePanel<void>(
-            context,l10n.prefSupport,(_)=>const SettingsSection()),icon:Icons.help_outline_rounded),
-      ]),
-      const SizedBox(height:16),
-      DeleteSection(isFromActiveChat: isFromActiveChat),
-      SizedBox(height: isTablet ? 32.0 : 20.0),
+      if (matches([
+        l10n.profile,
+        l10n.email,
+        l10n.logout,
+        l10n.security,
+        l10n.password
+      ])) ...[
+        const ProfileHeaderSection(),
+        if (!isAnonymous &&
+            !generalProvider.isVerified &&
+            generalProvider.hasInternet)
+          const _UnverifiedAccountPanel(),
+        if (!isAnonymous && generalProvider.hasInternet)
+          const Padding(
+              padding: EdgeInsets.only(top: 16), child: UserSection()),
+        if (!isAnonymous && generalProvider.hasInternet)
+          const Padding(
+              padding: EdgeInsets.only(top: 16), child: SecuritySection()),
+      ],
+      if (matches([
+        l10n.prefGeneral,
+        l10n.language,
+        l10n.theme,
+        l10n.prefVoice,
+        l10n.prefAppearance
+      ])) ...[
+        SettingLabel(l10n.prefGeneral),
+        const SettingGroup(
+            [AppLanguageSection(), AppThemeSection(), VoiceSection()]),
+      ],
+      if (matches([
+        l10n.personalization,
+        l10n.prefStyle,
+        l10n.prefCustom,
+        l10n.prefTone
+      ])) ...[
+        SettingLabel(l10n.personalization),
+        const PersonalizationSection(),
+        const SizedBox(height: 16),
+      ],
+      if (matches([
+        l10n.dataSyncTitle,
+        l10n.dataSyncCloudSyncSubtitle,
+        l10n.dataSyncMediaSubtitle
+      ]))
+        const DataSyncSection(),
+      if (matches([
+        l10n.prefOther,
+        l10n.prefChat,
+        l10n.prefKeyboard,
+        l10n.prefDevice,
+        l10n.prefSupport,
+        l10n.prefWifi,
+        l10n.prefFont,
+        l10n.prefPrivacy,
+        l10n.storage
+      ])) ...[
+        SettingLabel(l10n.prefOther),
+        SettingGroup([
+          SettingRow(
+              l10n.prefChat,
+              () =>
+                  openPreferences(context, PreferencePage.chat, l10n.prefChat),
+              icon: Icons.chat_bubble_outline_rounded),
+          SettingRow(
+              l10n.prefDevice,
+              () => openPreferences(
+                  context, PreferencePage.device, l10n.prefDevice),
+              icon: Icons.storage_rounded),
+          SettingRow(
+              l10n.prefSupport,
+              () => showPreferencePanel<void>(
+                  context, l10n.prefSupport, (_) => const SettingsSection()),
+              icon: Icons.help_outline_rounded),
+        ]),
+        const SizedBox(height: 16),
+      ],
+      if (matches([l10n.deleteAccount, l10n.logout]))
+        DeleteSection(isFromActiveChat: isFromActiveChat),
     ];
 
     return ScrollFog(
@@ -173,24 +236,41 @@ class _SettingsScreenState extends State<SettingsScreen>
         alignment: Alignment.topCenter,
         child: Container(
           constraints:
-              BoxConstraints(maxWidth: isTablet ? 800 : double.infinity),
+              BoxConstraints(maxWidth: isTablet ? CortexDesign.readingWidth : double.infinity),
           child: ScrollConfiguration(
             behavior:
                 ScrollConfiguration.of(context).copyWith(overscroll: false),
-            child: ListView.builder(
+            child: CustomScrollView(
               controller: _scrollController,
               key: const PageStorageKey('settingsContent'),
               physics: const AlwaysScrollableScrollPhysics(),
-              padding: EdgeInsets.only(
-                top: topPadding,
-                bottom: 20,
-                left: isTablet ? 32.0 : screenWidth * 0.04,
-                right: isTablet ? 32.0 : screenWidth * 0.04,
-              ),
-              itemCount: settingsItems.length,
-              itemBuilder: (context, index) {
-                return settingsItems[index];
-              },
+              slivers: [
+                SliverPadding(
+                    padding: EdgeInsets.fromLTRB(
+                        CortexDesign.gutter(screenWidth),
+                        topPadding,
+                        CortexDesign.gutter(screenWidth),
+                        12),
+                    sliver: SliverToBoxAdapter(
+                        child: CortexSearchBar(
+                            controller: _search,
+                            hintText: l10n.searchHint,
+                            onChanged: (value) {
+                              final next = value.trim().toLowerCase();
+                              if (_query != next) setState(() => _query = next);
+                            }))),
+                SliverPadding(
+                    padding: EdgeInsets.fromLTRB(
+                        CortexDesign.gutter(screenWidth),
+                        0,
+                        CortexDesign.gutter(screenWidth),
+                        40),
+                    sliver: SearchResults.sliver(_query,
+                        child: settingsItems.isEmpty
+                            ? SliverToBoxAdapter(
+                                child: Center(child: Text(l10n.noFoundTitle)))
+                            : SliverList.list(children: settingsItems))),
+              ],
             ),
           ),
         ),
@@ -284,7 +364,7 @@ class __UnverifiedAccountPanelState extends State<_UnverifiedAccountPanel> {
     final generalProvider = context.watch<SettingsGeneralProvider>();
     final screenWidth = MediaQuery.sizeOf(context).width;
     final screenHeight = MediaQuery.sizeOf(context).height;
-    final bool isTablet = screenWidth >= 600;
+    final bool isTablet = screenWidth >= CortexDesign.medium;
 
     final timeStr = _formatRemainingTime(_remainingSeconds);
 

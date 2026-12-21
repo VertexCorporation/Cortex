@@ -28,7 +28,7 @@ class GgufFilePicker extends StatelessWidget {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
     final localizations = AppLocalizations.of(context)!;
-    final bool isTablet = screenWidth >= 600;
+    final bool isTablet = screenWidth >= CortexDesign.medium;
 
     // --- TABLET OPTIMIZATIONS ---
     final double titleSize = isTablet ? 26.0 : screenWidth * 0.05;

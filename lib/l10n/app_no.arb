@@ -1,4 +1,5 @@
 {
+  "duplicateTurn": "Forespørselen er allerede mottatt og ble ikke sendt på nytt.",
   "switchCamera": "Bytt kamera",
   "cameraAccessNeeded": "Tillat kameratilgang i innstillingene.",
   "cameraMissing": "Fant ingen kameraer.",

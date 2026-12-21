@@ -1,3 +1,4 @@
+import 'package:cortex/design.dart';
 // lib/news/appbar.dart
 
 import 'package:cortex/l10n/app_localizations.dart';
@@ -15,7 +16,7 @@ class NewsAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    final bool isDesktop = MediaQuery.sizeOf(context).width >= 800; // [NEW]
+    final bool isDesktop = SidebarPane.present(context);
 
     return CortexAppBar(
       // Hide leading button on desktop since sidebar is fixed

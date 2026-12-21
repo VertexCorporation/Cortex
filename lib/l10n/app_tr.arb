@@ -1,4 +1,5 @@
 {
+  "duplicateTurn": "Bu istek daha önce alındı. Tekrar gönderilmedi.",
   "switchCamera": "Kamerayı değiştir",
   "cameraAccessNeeded": "Ayarlardan kamera erişimine izin ver.",
   "cameraMissing": "Kamera bulunamadı.",

@@ -81,7 +81,7 @@ Future<void> downloadGeneratedFile(
       ),
     );
 
-    if (response.headers.value(Headers.contentDispositionHeader) == null &&
+    if (response.headers.value('content-disposition') == null &&
         response.headers.value(Headers.contentTypeHeader)?.contains('application/json') == true) {
       throw StateError('File unavailable');
     }

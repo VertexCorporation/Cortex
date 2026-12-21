@@ -1,4 +1,5 @@
 {
+  "duplicateTurn": "このリクエストは受付済みのため、再送信しませんでした。",
   "switchCamera": "カメラを切り替える",
   "cameraAccessNeeded": "設定でカメラへのアクセスを許可してください。",
   "cameraMissing": "カメラが見つかりません。",

@@ -46,23 +46,13 @@ class PhotoViewer extends StatefulWidget {
 
   static Route route(File imageFile, {void Function(File)? onEditImage}) {
     return PageRouteBuilder(
-      transitionDuration: const Duration(milliseconds: 150),
-      reverseTransitionDuration: const Duration(milliseconds: 150),
+      transitionDuration: CortexMotion.fade,
+      reverseTransitionDuration: CortexMotion.fade,
       opaque: false,
       barrierDismissible: false,
       pageBuilder: (_, _, _) =>
           PhotoViewer(imageFile: imageFile, onEditImage: onEditImage),
-      transitionsBuilder: (context, animation, secondaryAnimation, child) {
-        final fadeAnim = Tween<double>(begin: 0.0, end: 1.0).animate(animation);
-        final scaleAnim = Tween<double>(
-          begin: 0.90,
-          end: 1.0,
-        ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOut));
-        return FadeTransition(
-          opacity: fadeAnim,
-          child: ScaleTransition(scale: scaleAnim, child: child),
-        );
-      },
+      transitionsBuilder: CortexMotion.viewer,
       settings: const RouteSettings(name: 'PhotoViewer'),
       barrierColor: Colors.black.withValues(alpha: 0.5),
     );
@@ -426,23 +416,13 @@ class VideoViewer extends StatefulWidget {
 
   static Route route(String videoPath, {void Function(String)? onEditVideo}) {
     return PageRouteBuilder(
-      transitionDuration: const Duration(milliseconds: 150),
-      reverseTransitionDuration: const Duration(milliseconds: 150),
+      transitionDuration: CortexMotion.fade,
+      reverseTransitionDuration: CortexMotion.fade,
       opaque: false,
       barrierDismissible: false,
       pageBuilder: (_, _, _) =>
           VideoViewer(videoPath: videoPath, onEditVideo: onEditVideo),
-      transitionsBuilder: (context, animation, secondaryAnimation, child) {
-        final fadeAnim = Tween<double>(begin: 0.0, end: 1.0).animate(animation);
-        final scaleAnim = Tween<double>(
-          begin: 0.94,
-          end: 1.0,
-        ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOut));
-        return FadeTransition(
-          opacity: fadeAnim,
-          child: ScaleTransition(scale: scaleAnim, child: child),
-        );
-      },
+      transitionsBuilder: CortexMotion.viewer,
       settings: const RouteSettings(name: 'VideoViewer'),
       barrierColor: Colors.black.withValues(alpha: 0.6),
     );
@@ -790,23 +770,13 @@ class AudioViewer extends StatefulWidget {
 
   static Route route(String audioPath, {void Function(String)? onEditAudio}) {
     return PageRouteBuilder(
-      transitionDuration: const Duration(milliseconds: 150),
-      reverseTransitionDuration: const Duration(milliseconds: 150),
+      transitionDuration: CortexMotion.fade,
+      reverseTransitionDuration: CortexMotion.fade,
       opaque: false,
       barrierDismissible: false,
       pageBuilder: (_, _, _) =>
           AudioViewer(audioPath: audioPath, onEditAudio: onEditAudio),
-      transitionsBuilder: (context, animation, secondaryAnimation, child) {
-        final fadeAnim = Tween<double>(begin: 0.0, end: 1.0).animate(animation);
-        final scaleAnim = Tween<double>(
-          begin: 0.94,
-          end: 1.0,
-        ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOut));
-        return FadeTransition(
-          opacity: fadeAnim,
-          child: ScaleTransition(scale: scaleAnim, child: child),
-        );
-      },
+      transitionsBuilder: CortexMotion.viewer,
       settings: const RouteSettings(name: 'AudioViewer'),
       barrierColor: Colors.black.withValues(alpha: 0.6),
     );

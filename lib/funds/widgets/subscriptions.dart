@@ -56,6 +56,7 @@ class SubscriptionContentWidget extends StatefulWidget {
 
 class _SubscriptionContentWidgetState extends State<SubscriptionContentWidget>
     with SingleTickerProviderStateMixin {
+  final _fallbackScroll = ScrollController();
   late AnimationController _shineController;
   late Animation<double> _shineAnimation;
   ScrollPhysics _scrollPhysics = const ClampingScrollPhysics();
@@ -87,6 +88,7 @@ class _SubscriptionContentWidgetState extends State<SubscriptionContentWidget>
 
   @override
   void dispose() {
+    _fallbackScroll.dispose();
     _shineController.dispose();
     super.dispose();
   }
@@ -220,7 +222,7 @@ class _SubscriptionContentWidgetState extends State<SubscriptionContentWidget>
         widget.subscription.effectiveTier.planIndex == currentPlanLevel;
 
     return ScrollFog(
-      scrollController: widget.scrollController ?? ScrollController(),
+      scrollController: widget.scrollController ?? _fallbackScroll,
       topFogHeight: screenHeight * 0.04,
       bottomFogHeight: screenHeight * 0.07,
       child: NotificationListener<ScrollMetricsNotification>(
@@ -249,7 +251,7 @@ class _SubscriptionContentWidgetState extends State<SubscriptionContentWidget>
           return false;
         },
         child: SingleChildScrollView(
-          controller: widget.scrollController,
+          controller: widget.scrollController ?? _fallbackScroll,
           physics: _scrollPhysics,
           child: Padding(
             padding: EdgeInsets.symmetric(horizontal: horizontalPadding),

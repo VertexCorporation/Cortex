@@ -1,4 +1,5 @@
 {
+  "duplicateTurn": "Permintaan sudah diterima dan tidak dikirim ulang.",
   "switchCamera": "Ganti kamera",
   "cameraAccessNeeded": "Izinkan akses kamera di pengaturan.",
   "cameraMissing": "Kamera tidak ditemukan.",

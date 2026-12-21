@@ -1,4 +1,5 @@
 {
+  "duplicateTurn": "Bu sorğu artıq qəbul edilib. Təkrar göndərilmədi.",
   "switchCamera": "Kameranı dəyiş",
   "cameraAccessNeeded": "Parametrlərdə kameraya girişə icazə verin.",
   "cameraMissing": "Kamera tapılmadı.",

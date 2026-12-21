@@ -1,7 +1,7 @@
 part of '../ai.dart';
 
 class ChatFailureRow extends StatelessWidget {
-  const ChatFailureRow({required this.message, required this.onRetry});
+  const ChatFailureRow({super.key, required this.message, required this.onRetry});
 
   final Message message;
   final VoidCallback? onRetry;

@@ -1,4 +1,5 @@
 {
+  "duplicateTurn": "This request was already accepted. It wasn’t sent again.",
   "switchCamera": "Switch camera",
   "cameraAccessNeeded": "Allow camera access in Settings.",
   "cameraMissing": "No camera found.",

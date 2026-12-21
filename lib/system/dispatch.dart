@@ -25,7 +25,7 @@ extension _SystemDispatch on MainScreenState {
         input.isAttachmentLoading ||
         input.isVoiceRecording;
     if (hasDraft && focusOnly) {
-      _requestChatKeyboardFocus(source: 'system');
+      _requestChatKeyboardFocus();
       return;
     }
     if (hasDraft) {
@@ -75,7 +75,7 @@ extension _SystemDispatch on MainScreenState {
       if (!mounted) return;
     }
     input.setGlobalDraftFromAction(draft.text);
-    _requestChatKeyboardFocus(initialDelayMs: 150, source: 'system');
+    _requestChatKeyboardFocus();
   }
 
   Future<void> _reply(ReplyAction reply, AppLocalizations strings) async {

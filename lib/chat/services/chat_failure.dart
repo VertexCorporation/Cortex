@@ -23,6 +23,7 @@ const chatCreditCodes = {
 bool canRetryChatFailure(String? code) =>
     !chatCreditCodes.contains(code) &&
     !const {
+      'DUPLICATE_TURN',
       'VISION_UNAVAILABLE',
       'PLUGIN_ACTION_STARTED',
       'SAFETY_BLOCKED',

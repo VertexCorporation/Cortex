@@ -1,3 +1,4 @@
+import 'package:cortex/main.dart' show mainScreenKey;
 import 'package:cortex/brand/look.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/glass.dart';
@@ -82,9 +83,14 @@ class _ChatEmptyStateState extends State<ChatEmptyState>
     // --- Entrance Setup ---
     _entranceController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1200),
+      duration: const Duration(milliseconds: 600),
     );
-    _entranceController.forward();
+    _entranceController.addStatusListener((status) {
+      if (status != AnimationStatus.completed) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) mainScreenKey.currentState?.greetingReady();
+      });
+    });
 
     _swapController = AnimationController(
       vsync: this,
@@ -116,7 +122,6 @@ class _ChatEmptyStateState extends State<ChatEmptyState>
     );
 
     _subtitleIndex = math.Random().nextInt(1000);
-    _startStandardDefaultSequence();
   }
 
   bool _isVisible = true;
@@ -124,6 +129,22 @@ class _ChatEmptyStateState extends State<ChatEmptyState>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+
+    final reduced = MediaQuery.disableAnimationsOf(context);
+    if (!StartupVisibility.coveredOf(context) && _entranceController.isDismissed) {
+      if (reduced) {
+        _entranceController.value = 1;
+      } else {
+        _entranceController.forward();
+        _startStandardDefaultSequence();
+      }
+    }
+    if (reduced) {
+      _breathingController.stop();
+      _sequenceTimer?.cancel();
+    } else if (!_breathingController.isAnimating) {
+      _breathingController.repeat(reverse: true);
+    }
 
     // TickerMode Visibility Handling
     final bool isAnimationEnabled = TickerMode.valuesOf(context).enabled;
@@ -1052,8 +1073,8 @@ class _ChatEmptyStateState extends State<ChatEmptyState>
     final screenWidth = MediaQuery.sizeOf(context).width;
     final screenHeight = MediaQuery.sizeOf(context).height;
     final l10n = AppLocalizations.of(context)!;
-    final bool isTablet = MediaQuery.sizeOf(context).shortestSide >= 600;
-    final bool isDesktop = screenWidth >= 800;
+    final bool isTablet = screenWidth >= CortexDesign.medium;
+    final bool isDesktop = screenWidth >= CortexDesign.expanded;
 
     // Colors
     final Color contentColor = AppColors.primaryColor.inverted;
@@ -1073,7 +1094,7 @@ class _ChatEmptyStateState extends State<ChatEmptyState>
         buttonHeight * 2 + rowSpacing + (buttonHeight * 0.15) + 16.0;
 
     final double contentMaxWidth =
-        isDesktop ? 600.0 : (isTablet ? screenWidth * 0.6 : screenWidth);
+        screenWidth.clamp(0.0, CortexDesign.medium);
     final double horizontalPadding =
         isDesktop ? 0 : (isTablet ? 0 : screenWidth * 0.12);
     final double topPadding = MediaQuery.paddingOf(context).top;

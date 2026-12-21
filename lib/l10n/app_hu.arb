@@ -1,4 +1,5 @@
 {
+  "duplicateTurn": "A kérés már beérkezett, ezért nem küldtük el újra.",
   "switchCamera": "Kameraváltás",
   "cameraAccessNeeded": "Engedélyezd a kamera használatát a beállításokban.",
   "cameraMissing": "Nem található kamera.",

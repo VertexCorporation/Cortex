@@ -1,4 +1,5 @@
 {
+  "duplicateTurn": "Dit verzoek is al geaccepteerd en niet opnieuw verzonden.",
   "switchCamera": "Camera wisselen",
   "cameraAccessNeeded": "Sta cameratoegang toe in Instellingen.",
   "cameraMissing": "Geen camera gevonden.",

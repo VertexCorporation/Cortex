@@ -6,7 +6,6 @@ import 'package:cortex/chat/services/select.dart';
 import 'package:cortex/chat/services/generation.dart';
 import 'package:cortex/library/backend/data/service.dart';
 import 'package:cortex/navigation.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:cortex/l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
@@ -23,16 +22,17 @@ import '../../../../../../fog.dart';
 import 'package:cortex/sheet.dart';
 
 import 'package:image_picker/image_picker.dart';
-import 'package:camera/camera.dart';
+import '../attachments/sheet.dart';
 import '../../input/service.dart';
 
 Future<void> showFeaturesSheet({
+  VoidCallback? onPlugins,
   required BuildContext context,
   required TextEditingController controller,
 }) async {
   FocusScope.of(context).unfocus();
 
-  await showCortexSheet<void>(
+  final browse = await showCortexSheet<bool>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
@@ -42,21 +42,25 @@ Future<void> showFeaturesSheet({
     builder: (BuildContext modalContext) {
       return ScaledBottomSheet(
         child: _FeaturesSheetContent(
+          canBrowsePlugins: onPlugins != null,
           controller: controller,
           parentContext: context,
         ),
       );
     },
   );
+  if (browse == true && context.mounted) onPlugins?.call();
 }
 
 class _FeaturesSheetContent extends StatefulWidget {
   final TextEditingController controller;
   final BuildContext parentContext;
+  final bool canBrowsePlugins;
 
   const _FeaturesSheetContent({
     required this.controller,
     required this.parentContext,
+    required this.canBrowsePlugins,
   });
 
   @override
@@ -66,12 +70,7 @@ class _FeaturesSheetContent extends StatefulWidget {
 class _FeaturesSheetContentState extends State<_FeaturesSheetContent> {
   final ScrollController _scrollController = ScrollController();
 
-  /// Camera availability is probed ONCE per sheet presentation. Creating the
-  /// future inline in build() re-probes the camera subsystem on every
-  /// rebuild (locale change, provider updates), which can flip the
-  /// attachments row back to the shimmer state mid-interaction.
-  late final Future<List<CameraDescription>> _camerasFuture =
-      availableCameras();
+  bool _camera = false;
 
   @override
   void dispose() {
@@ -107,7 +106,33 @@ class _FeaturesSheetContentState extends State<_FeaturesSheetContent> {
     final currentMode = inputProvider.featureMode;
     final currentModel = sessionProvider.selectedModel;
     final bool isOfflineModelSelected = currentModel?.isServerSide == false;
-    return Container(
+    final canHandleImages = sessionProvider.isDynamicChat || sessionProvider.canHandleImage;
+    final canHandleVideo = sessionProvider.isDynamicChat || sessionProvider.canHandleVideo;
+    final canHandleAudio = sessionProvider.isDynamicChat || sessionProvider.canHandleAudio;
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero : const Duration(milliseconds: 260);
+    return AnimatedSize(
+      alignment: Alignment.bottomCenter,
+      duration: duration,
+      curve: Curves.easeOutCubic,
+      child: TweenAnimationBuilder<double>(
+        key: ValueKey(_camera),
+        tween: Tween(begin: .25, end: 1.0),
+        duration: duration,
+        builder: (_, opacity, child) => Opacity(opacity: opacity, child: child),
+        child: _camera ? AttachmentCamera(
+          images: canHandleImages,
+          video: canHandleVideo,
+          back: () => setState(() => _camera = false),
+          accept: (photo) async => widget.parentContext.mounted &&
+              await inputService.attachCapture(widget.parentContext, photo),
+          record: () {
+            if (!widget.parentContext.mounted) return;
+            inputService.pickMediaAction(widget.parentContext,
+                source: ImageSource.camera, supportImage: false,
+                supportVideo: true, onSelectionComplete: () {});
+          },
+        ) : Container(
       constraints: BoxConstraints(
         maxHeight: screenHeight * 0.82,
       ),
@@ -146,107 +171,66 @@ class _FeaturesSheetContentState extends State<_FeaturesSheetContent> {
                 child: Column(
                   children: [
                     // --- ATTACHMENTS SECTION (File, Camera, Gallery) ---
-                    FutureBuilder<List<CameraDescription>>(
-                      future: _camerasFuture,
-                      builder: (futureContext, snapshot) {
-                        // Show the Camera action on mobile even when the
-                        // camera probe fails or is still inconclusive: the
-                        // picker surfaces the real device state when tapped.
-                        // Previously a failed/empty availableCameras() probe
-                        // silently removed Camera from the sheet — the
-                        // reported "Camera exists in code but is not visible
-                        // in the actual + sheet" bug. Only a successful empty
-                        // probe (web/desktop) hides the entry.
-                        final bool hasCamera = kIsWeb
-                            ? (snapshot.hasData &&
-                                snapshot.data!.isNotEmpty)
-                            : !snapshot.hasData ||
-                                snapshot.data!.isNotEmpty;
-                        final bool canHandleImages =
-                            sessionProvider.isDynamicChat
-                                ? true
-                                : sessionProvider.canHandleImage;
-                        final bool canHandleVideo =
-                            sessionProvider.isDynamicChat
-                                ? true
-                                : sessionProvider.canHandleVideo;
-                        final bool canHandleAudio =
-                            sessionProvider.isDynamicChat
-                                ? true
-                                : sessionProvider.canHandleAudio;
-
-                        return Padding(
-                          padding: EdgeInsets.symmetric(
-                              horizontal: contentHorizontalPadding),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.start,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              // 1. File — always available
-                              Expanded(
-                                child: FeaturesSheetButton(
-                                  layout: FeatureLayout.attachment,
-                                  iconPath: 'assets/icons/attachment.svg',
-                                  title: l10n.actionFile,
-                                  onTap: () {
-                                    Navigator.pop(context);
-                                    inputService.pickFile(
-                                      widget.parentContext,
-                                      canHandleAudio: canHandleAudio,
-                                      canHandleVideo: canHandleVideo,
-                                    );
-                                  },
-                                ),
-                              ),
-                              // 2. Camera (Conditional) — sits between File
-                              //    and Gallery, wired to the same normal
-                              //    attachment pipeline as the Gallery picker.
-                              if (hasCamera &&
-                                  (canHandleImages || canHandleVideo)) ...[
-                                SizedBox(width: itemGap),
-                                Expanded(
-                                  child: FeaturesSheetButton(
-                                    layout: FeatureLayout.attachment,
-                                    iconPath: 'assets/icons/camera.svg',
-                                    title: l10n.actionCamera,
-                                    onTap: () {
-                                      Navigator.pop(context);
-                                      inputService.pickMediaAction(
-                                        widget.parentContext,
-                                        source: ImageSource.camera,
-                                        supportImage: canHandleImages,
-                                        supportVideo: canHandleVideo,
-                                        onSelectionComplete: () {},
-                                      );
-                                    },
-                                  ),
-                                ),
-                              ],
-                              // 3. Gallery (Conditional)
-                              if (canHandleImages || canHandleVideo) ...[
-                                SizedBox(width: itemGap),
-                                Expanded(
-                                  child: FeaturesSheetButton(
-                                    layout: FeatureLayout.attachment,
-                                    iconPath: 'assets/icons/gallery.svg',
-                                    title: l10n.actionGallery,
-                                    onTap: () {
-                                      Navigator.pop(context);
-                                      inputService.pickMediaAction(
-                                        widget.parentContext,
-                                        source: ImageSource.gallery,
-                                        supportImage: canHandleImages,
-                                        supportVideo: canHandleVideo,
-                                        onSelectionComplete: () {},
-                                      );
-                                    },
-                                  ),
-                                ),
-                              ],
-                            ],
+                    Padding(
+                      padding: EdgeInsets.symmetric(
+                          horizontal: contentHorizontalPadding),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // 1. File — always available
+                          Expanded(
+                            child: FeaturesSheetButton(
+                              layout: FeatureLayout.attachment,
+                              iconPath: 'assets/icons/attachment.svg',
+                              title: l10n.actionFile,
+                              onTap: () {
+                                Navigator.pop(context);
+                                inputService.pickFile(
+                                  widget.parentContext,
+                                  canHandleAudio: canHandleAudio,
+                                  canHandleVideo: canHandleVideo,
+                                );
+                              },
+                            ),
                           ),
-                        );
-                      },
+                          // 2. Camera (Conditional) — sits between File
+                          //    and Gallery, wired to the same normal
+                          //    attachment pipeline as the Gallery picker.
+                          if (canHandleImages || canHandleVideo) ...[
+                            SizedBox(width: itemGap),
+                            Expanded(
+                              child: FeaturesSheetButton(
+                                layout: FeatureLayout.attachment,
+                                iconPath: 'assets/icons/camera.svg',
+                                title: l10n.actionCamera,
+                                onTap: () => setState(() => _camera = true),
+                              ),
+                            ),
+                          ],
+                          // 3. Gallery (Conditional)
+                          if (canHandleImages || canHandleVideo) ...[
+                            SizedBox(width: itemGap),
+                            Expanded(
+                              child: FeaturesSheetButton(
+                                layout: FeatureLayout.attachment,
+                                iconPath: 'assets/icons/gallery.svg',
+                                title: l10n.actionGallery,
+                                onTap: () {
+                                  Navigator.pop(context);
+                                  inputService.pickMediaAction(
+                                    widget.parentContext,
+                                    source: ImageSource.gallery,
+                                    supportImage: canHandleImages,
+                                    supportVideo: canHandleVideo,
+                                    onSelectionComplete: () {},
+                                  );
+                                },
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
                     ),
                     const SizedBox(height: 16),
                     Padding(
@@ -274,6 +258,13 @@ class _FeaturesSheetContentState extends State<_FeaturesSheetContent> {
                     Padding(
                       padding: EdgeInsets.symmetric(horizontal: contentHorizontalPadding),
                       child: Column(children: [
+                        if (widget.canBrowsePlugins && !isOfflineModelSelected)
+                          FeaturesSheetButton(
+                            iconPath: 'assets/icons/mention.svg',
+                            title: l10n.pluginsTitle,
+                            description: l10n.pluginsUse,
+                            onTap: () => Navigator.pop(context, true),
+                          ),
                         // 1. USE OFFLINE
                         FeaturesSheetButton(
                           iconPath: 'assets/icons/context.svg',
@@ -391,6 +382,7 @@ class _FeaturesSheetContentState extends State<_FeaturesSheetContent> {
           ),
         ],
       ),
+    )),
     );
   }
 }

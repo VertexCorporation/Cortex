@@ -1,4 +1,5 @@
 {
+  "duplicateTurn": "Žádost již byla přijata a nebyla odeslána znovu.",
   "switchCamera": "Přepnout kameru",
   "cameraAccessNeeded": "Povolte přístup ke kameře v nastavení.",
   "cameraMissing": "Kamera nebyla nalezena.",

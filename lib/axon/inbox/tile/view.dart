@@ -277,6 +277,7 @@ class _AxonConversationTileState extends State<AxonConversationTile>
 
   @override
   Widget build(BuildContext context) {
+    AppColors.watch(context);
     // Wrap the entire tile content in animations for deletion
     return SizeTransition(
       sizeFactor: _sizeAnimation,
@@ -294,39 +295,17 @@ class _AxonConversationTileState extends State<AxonConversationTile>
     final double screenWidth = MediaQuery.sizeOf(context).width;
     final double screenHeight = MediaQuery.sizeOf(context).height;
 
-    // Determine if device is tablet (standard breakpoint > 600)
-    final bool isTablet = screenWidth > 600;
-
-    // Calculate dynamic dimensions based on device type
-    // We use a slightly smaller multiplier for tablets to prevent elements from looking too huge
-
-    // Margins outside the tile
-    final double outerPaddingV = screenHeight * 0.003;
-    final double outerPaddingH = screenWidth * 0.01;
-
-    // Padding inside the tile
-    final double innerPaddingV =
-        isTablet ? screenHeight * 0.012 : screenHeight * 0.012;
-    final double innerPaddingH =
-        isTablet ? screenWidth * 0.02 : screenWidth * 0.03;
-
-    final double borderRadius =
-        isTablet ? screenWidth * 0.015 : screenWidth * 0.03;
-
-    // Avatar Size: Larger on tablet but scaled appropriately
-    final double avatarSize =
-        isTablet ? screenWidth * 0.045 : screenWidth * 0.072;
-
-    // Font Size
-    final double fontSize = isTablet ? screenWidth * 0.02 : screenWidth * 0.038;
-
-    // Icon Size (Star)
-    final double starIconSize =
-        isTablet ? screenWidth * 0.025 : screenWidth * 0.042;
-
-    // Spacing between elements
-    final double gapAvatarText = screenWidth * 0.03;
-    final double gapTextIcon = screenWidth * 0.015;
+    // These tiles live in a narrow sidebar even on a large monitor.
+    final outerPaddingV = (screenHeight * .003).clamp(2.0, 4.0);
+    const outerPaddingH = 4.0;
+    const innerPaddingV = 10.0;
+    const innerPaddingH = 12.0;
+    const borderRadius = 14.0;
+    const avatarSize = 36.0;
+    const fontSize = 15.0;
+    const starIconSize = 18.0;
+    const gapAvatarText = 12.0;
+    const gapTextIcon = 6.0;
 
     // PERFORMANCE: Use context.select instead of context.watch to prevent
     // rebuilding ALL sidebar tiles on every stream chunk (~30fps).
@@ -348,7 +327,7 @@ class _AxonConversationTileState extends State<AxonConversationTile>
         (currentConversationId == widget.manager.conversationID);
     final Color textColor = AppColors.primaryColor.inverted;
 
-    if (screenWidth < 800) {
+    if (CortexDesign.compactMenu(Size(screenWidth, screenHeight))) {
       final highlighted = _pressed || (isSelectionMode ? isSelected : isActive);
       return GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -665,6 +644,7 @@ class _BackgroundProgressIndicatorState
 
   @override
   Widget build(BuildContext context) {
+    AppColors.watch(context);
     return RepaintBoundary(
       child: SizedBox.square(
         dimension: widget.size,

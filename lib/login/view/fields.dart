@@ -1,3 +1,4 @@
+import 'package:cortex/design.dart';
 import 'package:flutter/material.dart';
 
 import '../../brand/icon.dart';
@@ -214,7 +215,7 @@ class AccountHeading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    final keyboard = KeyboardInset.heightOf(context);
     if (keyboard > 0 && MediaQuery.sizeOf(context).height - keyboard < 430) {
       return const SizedBox(height: 4);
     }

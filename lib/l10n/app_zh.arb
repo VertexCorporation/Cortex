@@ -1,4 +1,5 @@
 {
+  "duplicateTurn": "该请求已受理，未重复发送。",
   "switchCamera": "切换摄像头",
   "cameraAccessNeeded": "请在设置中允许使用相机。",
   "cameraMissing": "未找到相机。",

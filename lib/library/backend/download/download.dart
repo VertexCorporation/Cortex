@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:cortex/settings/preferences.dart';
 // download.dart
 
@@ -14,6 +15,7 @@ import '../security.dart';
 class DownloadManager extends ChangeNotifier {
   bool isDownloading = false;
   bool isPaused = false;
+  bool failed = false;
   bool isDownloaded = false;
   double progress = 0.0; // 0..100
   bool isCancelled = false;
@@ -22,6 +24,7 @@ class DownloadManager extends ChangeNotifier {
   void setDownloading(bool val) {
     if (isDownloading == val) return;
     isDownloading = val;
+    if (val) failed = false;
     if (val) lastProgressUpdateTime = DateTime.now();
     notifyListeners();
   }
@@ -137,6 +140,13 @@ class FileDownloadHelper extends ChangeNotifier {
         final DownloadTaskStatus dstatus = DownloadTaskStatus.values[statusInt];
 
         final taskInfo = _tasks[taskId];
+        // A native task can outlive the Dart isolate that enqueued it.
+        if (taskInfo == null &&
+            (dstatus == DownloadTaskStatus.complete ||
+                dstatus == DownloadTaskStatus.failed ||
+                dstatus == DownloadTaskStatus.paused)) {
+          DownloadedModelsManager().notifyListenersOfChange();
+        }
         if (taskInfo != null && !taskInfo.isDioFallback) {
           if (dstatus == DownloadTaskStatus.running) {
             taskInfo.onProgress(taskId, progress.toDouble());
@@ -144,7 +154,7 @@ class FileDownloadHelper extends ChangeNotifier {
             // Do nothing
           } else if (dstatus == DownloadTaskStatus.complete) {
             final downloadedFile = File(taskInfo.filePath);
-            final isValid = await ModelSecurity.isValidGgufFile(downloadedFile);
+            final isValid = await ModelSecurity.isUsableModel(downloadedFile);
             if (!isValid) {
               if (await downloadedFile.exists()) {
                 try {
@@ -198,7 +208,8 @@ class FileDownloadHelper extends ChangeNotifier {
       return;
     }
 
-    final newTaskId = 'dio_${taskInfo.modelId}';
+    final newTaskId =
+        failedTaskId; // Preserve the controller's cancellation handle.
     final cancelToken = CancelToken();
     _dioCancelTokens[newTaskId] = cancelToken;
     _dioProgressUpdateMs[newTaskId] = 0;
@@ -336,31 +347,40 @@ class FileDownloadHelper extends ChangeNotifier {
         File(tempFilePath).deleteSync();
       }
 
-      await _dio.download(
-        taskInfo.url,
-        tempFilePath,
-        cancelToken: taskInfo.cancelToken,
-        onReceiveProgress: (received, total) {
-          if (total != -1) {
-            double progress = (received / total) * 100;
-
-            int currentMs = DateTime.now().millisecondsSinceEpoch;
-            int lastUpdate = _dioProgressUpdateMs[taskId] ?? 0;
-            if (currentMs - lastUpdate > 250 || progress == 100) {
-              _dioProgressUpdateMs[taskId] = currentMs;
-              taskInfo.onProgress(taskInfo.modelId,
-                  progress); // use model id or task id? ui might prefer taskid, but let's stick to taskid since that's what we returned
-            }
+      final response = await _dio.get<ResponseBody>(taskInfo.url,
+          options: Options(responseType: ResponseType.stream),
+          cancelToken: taskInfo.cancelToken);
+      final total = int.tryParse(
+              response.headers.value(Headers.contentLengthHeader) ?? '') ??
+          -1;
+      var received = 0;
+      final output = await File(tempFilePath).open(mode: FileMode.write);
+      try {
+        await for (final chunk in response.data!.stream) {
+          if (taskInfo.gate != null) await taskInfo.gate!.future;
+          if (taskInfo.isCancelledByUser) return;
+          await output.writeFrom(chunk);
+          received += chunk.length;
+          final now = DateTime.now().millisecondsSinceEpoch;
+          if (total > 0 && now - (_dioProgressUpdateMs[taskId] ?? 0) >= 250) {
+            _dioProgressUpdateMs[taskId] = now;
+            taskInfo.onProgress(taskId, 100 * received / total);
           }
-        },
-      );
-
+        }
+      } finally {
+        await output.close();
+      }
+      if (taskInfo.isCancelledByUser) return;
+      if (total > 0 && received != total) {
+        throw const FormatException('Incomplete download');
+      }
       final tempFile = File(tempFilePath);
-      if (!await ModelSecurity.isValidGgufFile(tempFile)) {
+      if (!await ModelSecurity.isUsableModel(tempFile)) {
         if (await tempFile.exists()) await tempFile.delete();
         throw StateError('Downloaded file is not a valid GGUF model.');
       }
 
+      if (taskInfo.isCancelledByUser) return;
       if (await tempFile.exists()) {
         await tempFile.rename(taskInfo.filePath);
       }
@@ -375,6 +395,7 @@ class FileDownloadHelper extends ChangeNotifier {
           "[FileDownloadHelper] Dio Download complete for task '$taskId'.");
       DownloadedModelsManager().notifyListenersOfChange();
     } catch (e) {
+      if (!identical(_tasks[taskId], taskInfo)) return;
       if (e is DioException && CancelToken.isCancel(e)) {
         debugPrint("[FileDownloadHelper] Dio Download cancelled: $taskId");
       } else {
@@ -391,12 +412,14 @@ class FileDownloadHelper extends ChangeNotifier {
     debugPrint(
         '[FileDownloadHelper] Received request to cancel taskId: $taskId');
     try {
-      if (taskId.startsWith('dio_')) {
+      if (_dioCancelTokens.containsKey(taskId) || taskId.startsWith('dio_')) {
         final cancelToken = _dioCancelTokens[taskId];
         cancelToken?.cancel("User requested cancellation");
         final taskInfo = _tasks.remove(taskId);
         if (taskInfo != null) {
           taskInfo.isCancelledByUser = true;
+          taskInfo.gate?.complete();
+          taskInfo.gate = null;
           final tempFile = File("${taskInfo.filePath}.tmp");
           if (await tempFile.exists()) await tempFile.delete();
         }
@@ -418,7 +441,7 @@ class FileDownloadHelper extends ChangeNotifier {
 
   Future<void> removeDownload(String taskId) async {
     try {
-      if (taskId.startsWith('dio_')) {
+      if (_dioCancelTokens.containsKey(taskId) || taskId.startsWith('dio_')) {
         await cancelDownload(taskId);
         return;
       }
@@ -429,10 +452,25 @@ class FileDownloadHelper extends ChangeNotifier {
     }
   }
 
+  bool owns(String taskId) => _tasks.containsKey(taskId);
+  Future<void> pauseDownload(String taskId) async {
+    final task = _tasks[taskId];
+    if (task?.isDioFallback == true) {
+      task!.gate ??= Completer<void>();
+      task.onDownloadPaused();
+    } else {
+      await FlutterDownloader.pause(taskId: taskId);
+    }
+  }
+
   Future<String?> resumeDownload(String taskId) async {
     if (!await Preferences.onWifi()) return null;
-    if (taskId.startsWith('dio_')) {
-      return null; // Force controller to start new fallback download
+    if (_dioCancelTokens.containsKey(taskId) || taskId.startsWith('dio_')) {
+      final task = _tasks[taskId];
+      if (task?.gate == null) return null;
+      task!.gate!.complete();
+      task.gate = null;
+      return taskId;
     }
 
     final newTaskId = await FlutterDownloader.resume(taskId: taskId);
@@ -505,6 +543,7 @@ class _DownloadTaskInfo {
   final Function(String) onDownloadCompleted;
   final Function(String) onDownloadError;
   final Function() onDownloadPaused;
+  Completer<void>? gate;
   bool isCancelledByUser = false;
 
   _DownloadTaskInfo({

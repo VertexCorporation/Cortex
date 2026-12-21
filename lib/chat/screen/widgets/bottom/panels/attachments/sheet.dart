@@ -3,62 +3,22 @@ import 'dart:typed_data';
 
 import 'package:camera/camera.dart';
 import 'package:cortex/l10n/app_localizations.dart';
-import 'package:cortex/sheet.dart';
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart' show ImageSource;
 import 'package:permission_handler/permission_handler.dart' show openAppSettings;
-import '../../input/service.dart';
-import 'button.dart';
 
-void showAttachmentSheet({
-  required BuildContext context,
-  required bool canHandleImages,
-  required bool canHandleVideo,
-  required bool canHandleAudio,
-}) {
-  FocusScope.of(context).unfocus();
-  final input = InputService();
-  showCortexSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    constraints: const BoxConstraints(maxWidth: 600),
-    builder: (_) => _AttachmentPanel(
-      images: canHandleImages,
-      video: canHandleVideo,
-      accept: (photo) async => context.mounted && await input.attachCapture(context, photo),
-      gallery: () {
-        if (!context.mounted) return;
-        input.pickMediaAction(context, source: ImageSource.gallery,
-            supportImage: canHandleImages, supportVideo: canHandleVideo,
-            onSelectionComplete: () {});
-      },
-      record: () {
-        if (!context.mounted) return;
-        input.pickMediaAction(context, source: ImageSource.camera,
-            supportImage: false, supportVideo: true, onSelectionComplete: () {});
-      },
-      files: () {
-        if (context.mounted) {
-          input.pickFile(context, canHandleAudio: canHandleAudio, canHandleVideo: canHandleVideo);
-        }
-      },
-    ),
-  );
-}
-
-class _AttachmentPanel extends StatefulWidget {
-  const _AttachmentPanel({required this.images, required this.video,
-    required this.accept, required this.gallery, required this.record, required this.files});
+/// Embedded in the active feature sheet. Never pushes a second route.
+class AttachmentCamera extends StatefulWidget {
+  const AttachmentCamera({super.key, required this.images, required this.video,
+    required this.accept, required this.record, required this.back});
   final bool images, video;
   final Future<bool> Function(XFile) accept;
-  final VoidCallback gallery, record, files;
+  final VoidCallback record, back;
   @override
-  State<_AttachmentPanel> createState() => _AttachmentPanelState();
+  State<AttachmentCamera> createState() => _CameraState();
 }
 
-class _AttachmentPanelState extends State<_AttachmentPanel> with WidgetsBindingObserver {
-  bool camera = false, active = true, busy = false;
+class _CameraState extends State<AttachmentCamera> with WidgetsBindingObserver {
+  bool camera = true, active = true, busy = false;
   CameraController? controller;
   List<CameraDescription> lenses = const [];
   CameraLensDirection lens = CameraLensDirection.back;
@@ -72,6 +32,7 @@ class _AttachmentPanelState extends State<_AttachmentPanel> with WidgetsBindingO
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _changeCamera();
   }
 
   @override
@@ -161,6 +122,10 @@ class _AttachmentPanelState extends State<_AttachmentPanel> with WidgetsBindingO
   }
 
   void _show(bool value) {
+    if (!value) {
+      widget.back();
+      return;
+    }
     camera = value;
     photo = null;
     bytes = null;
@@ -187,26 +152,14 @@ class _AttachmentPanelState extends State<_AttachmentPanel> with WidgetsBindingO
       onPopInvokedWithResult: (popped, _) {
         if (!popped && camera && !busy) _show(false);
       },
-      child: ScaledBottomSheet(
-        child: SafeArea(top: false, child: AnimatedSize(
-          alignment: Alignment.bottomCenter, duration: duration, curve: Curves.easeOutCubic,
+      child: SafeArea(top: false, child: Center(
+          heightFactor: 1, child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 600),
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Container(width: 42, height: 4, decoration: BoxDecoration(
                 color: Theme.of(context).dividerColor, borderRadius: BorderRadius.circular(8))),
               const SizedBox(height: 12),
-              if (!camera) ...[
-                Text(l.attachmentSheetTitle, style: Theme.of(context).textTheme.titleLarge),
-                const SizedBox(height: 18),
-                Row(spacing: 10, children: [
-                  if (widget.images || widget.video)
-                    _button('camera', l.actionCamera, () => _show(true)),
-                  if (widget.images || widget.video)
-                    _button('gallery', l.actionGallery, () => _exit(widget.gallery)),
-                  _button('attachment', l.actionFile, () => _exit(widget.files)),
-                ]),
-              ] else ...[
                 Row(children: [
                   BackButton(onPressed: busy ? () {} : () => _show(false)),
                   Expanded(child: Text(l.actionCamera, textAlign: TextAlign.center)),
@@ -246,11 +199,9 @@ class _AttachmentPanelState extends State<_AttachmentPanel> with WidgetsBindingO
                           }),
                     ],
                   ]),
-              ],
             ]),
           ),
-        )),
-      ),
+        ))),
     );
   }
 
@@ -275,10 +226,6 @@ class _AttachmentPanelState extends State<_AttachmentPanel> with WidgetsBindingO
       child: Center(child: CameraPreview(current)),
     );
   }
-
-  Widget _button(String icon, String label, VoidCallback tap) => Expanded(
-    child: AttachmentSheetButton(iconPath: 'assets/icons/$icon.svg', height: 112,
-        label: label, onTap: tap));
 
   void _exit(VoidCallback action) {
     Navigator.pop(context);
