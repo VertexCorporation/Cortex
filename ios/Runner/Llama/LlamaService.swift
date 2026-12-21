@@ -71,18 +71,7 @@ class LlamaService: NSObject, FlutterPlugin {
             }
 
             let photoPath = args["photoPath"] as? String
-            var photoData: Data? = nil
-            
-            if let path = photoPath, !path.isEmpty {
-                let fileURL = URL(fileURLWithPath: path)
-                do {
-                    photoData = try Data(contentsOf: fileURL)
-                    print("[LlamaService] Photo loaded: \(path) (\(photoData!.count) bytes)")
-                } catch {
-                     print("[LlamaService] Error reading photo: \(error)")
-                }
-            }
-            
+
             // Extract sampler parameters from Dart (use defaults if not provided)
             let temp = args["temp"] as? Float ?? 0.7
             let topP = args["topP"] as? Float ?? 0.9
@@ -96,6 +85,20 @@ class LlamaService: NSObject, FlutterPlugin {
             result(nil)
 
             Task {
+                // Photo bytes can run to several megabytes: read them inside
+                // the task (handle() runs on the platform channel's main
+                // queue) so tapping Send never visibly freezes the UI.
+                var photoData: Data? = nil
+                if let path = photoPath, !path.isEmpty {
+                    let fileURL = URL(fileURLWithPath: path)
+                    do {
+                        photoData = try Data(contentsOf: fileURL)
+                        print("[LlamaService] Photo loaded: \(path) (\(photoData!.count) bytes)")
+                    } catch {
+                        print("[LlamaService] Error reading photo: \(error)")
+                    }
+                }
+
                 await context.clear()
                 
                 // Update sampler with Dart-provided parameters

@@ -23,6 +23,7 @@ class Axon extends StatefulWidget {
   final VoidCallback onRoleplayTap;
   final VoidCallback onCloseAxon;
   final VoidCallback onOpenAxon;
+  final Animation<double> entranceAnimation;
   final double referenceWidth;
   final int activeTab;
   final bool isOpen;
@@ -39,6 +40,7 @@ class Axon extends StatefulWidget {
     required this.onNewsTap,
     required this.onCloseAxon,
     required this.onOpenAxon,
+    required this.entranceAnimation,
     required this.referenceWidth,
     required this.activeTab,
     required this.isOpen,
@@ -167,6 +169,7 @@ class _AxonState extends State<Axon> with SingleTickerProviderStateMixin {
             searchController: _searchController,
             searchFocusNode: _searchFocusNode,
             searchModeAnimation: _searchModeController,
+            entranceAnimation: widget.entranceAnimation,
             isSearchActive: _isSearchActive,
             onNewChatTap: widget.onNewChatTap,
             onLibraryTap: widget.onLibraryTap,

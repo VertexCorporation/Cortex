@@ -59,10 +59,12 @@ All credit and timing logs carry `GenID: <id> | User: <uid>`.
 
 Media generation (image/video/audio) routes primarily through Fal.ai. If Fal returns a failure or timeout:
 
-1. **ElevenLabs fallback** — `gateway.js` calls `executeElevenLabsRequest` (declared in `stream.js`) for image/video/audio intents supported by ElevenLabs models. On success the result streams back normally.
+1. **ElevenLabs fallback** — `gateway.js` calls `executeElevenLabsRequest` (declared in `stream.js`) for image/video/audio intents supported by ElevenLabs models. Model access is per-model on the account, so a model-scoped refusal (403/404/422) walks the remaining capability-table models of the same output type before giving up; account-scoped failures (quota/billing/auth) stop the chain immediately. On success the result streams back normally.
 2. **Text explainer fallback** — if both Fal and ElevenLabs fail, the gateway refunds consumed credits (`[CREDIT_REFUND]`), emits `[AUDIO_FALLBACK]`, and switches to a text model that explains the failure to the user.
 
 Credit refunds are gated by `state.creditsDeducted && totalCost > 0` to remain idempotent even when multiple failure paths run.
+
+Provider account state is surfaced, not just logged: when Fal's billing endpoint refuses the API key (401/402/403 — locked or exhausted account) or fal.run returns an account-level refusal, `executeFalRequest` persists `server/main.isFalOffline` (the flag the client generation UI reads) and yields to the ElevenLabs lane for that request; the flag self-heals on the next healthy balance check.
 
 ## JSON shortcut (non-SSE streaming)
 
