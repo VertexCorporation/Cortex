@@ -2825,4 +2825,49 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get quietHint => 'Sessiz saatlerde hatırlatmalar gösterilmez.';
+
+  @override
+  String get surfaceLoading => 'Yükleniyor';
+
+  @override
+  String get pluginFilterAIAgents => 'Yapay Zekâ Ajanları';
+
+  @override
+  String get pluginFilterDeveloperTools => 'Geliştirici Araçları';
+
+  @override
+  String get pluginFilterProductivity => 'Üretkenlik';
+
+  @override
+  String get pluginFilterCommunication => 'İletişim';
+
+  @override
+  String get pluginFilterSocialMedia => 'Sosyal Medya';
+
+  @override
+  String get pluginFilterMarketing => 'Pazarlama';
+
+  @override
+  String get pluginFilterSales => 'Satış';
+
+  @override
+  String get pluginFilterAnalytics => 'Analiz';
+
+  @override
+  String get pluginFilterCollaboration => 'İş Birliği';
+
+  @override
+  String get pluginFilterProjectManagement => 'Proje Yönetimi';
+
+  @override
+  String get pluginFilterFinance => 'Finans';
+
+  @override
+  String get pluginFilterCustomerSupport => 'Müşteri Desteği';
+
+  @override
+  String get pluginFilterAutomation => 'Otomasyon';
+
+  @override
+  String get pluginFilterScheduling => 'Planlama';
 }

@@ -1114,5 +1114,20 @@
   "customColor": "カスタムカラー",
   "photoSource": "プロフィール写真",
   "memoryAccepted": "追加 / スキップ",
-  "quietHint": "この時間帯のリマインダーはオフになります。"
+  "quietHint": "この時間帯のリマインダーはオフになります。",
+  "surfaceLoading": "読み込み中",
+  "pluginFilterAIAgents": "AIエージェント",
+  "pluginFilterDeveloperTools": "開発ツール",
+  "pluginFilterProductivity": "生産性",
+  "pluginFilterCommunication": "コミュニケーション",
+  "pluginFilterSocialMedia": "ソーシャルメディア",
+  "pluginFilterMarketing": "マーケティング",
+  "pluginFilterSales": "営業",
+  "pluginFilterAnalytics": "分析",
+  "pluginFilterCollaboration": "コラボレーション",
+  "pluginFilterProjectManagement": "プロジェクト管理",
+  "pluginFilterFinance": "金融",
+  "pluginFilterCustomerSupport": "カスタマーサポート",
+  "pluginFilterAutomation": "自動化",
+  "pluginFilterScheduling": "スケジュール管理"
 }

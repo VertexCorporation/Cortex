@@ -93,6 +93,7 @@ class _EditProfileDialogState extends State<_EditProfileDialog>
             ),
           ),
         ),
+        SheetBusy(busy),
         PanelButton(l.save, busy ? null : _handleUpdate),
       ],
     );

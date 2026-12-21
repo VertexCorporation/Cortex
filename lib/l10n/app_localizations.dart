@@ -5183,6 +5183,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reminders during quiet hours are muted.'**
   String get quietHint;
+
+  /// No description provided for @surfaceLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading'**
+  String get surfaceLoading;
+
+  /// No description provided for @pluginFilterAIAgents.
+  ///
+  /// In en, this message translates to:
+  /// **'AI Agents'**
+  String get pluginFilterAIAgents;
+
+  /// No description provided for @pluginFilterDeveloperTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Developer Tools'**
+  String get pluginFilterDeveloperTools;
+
+  /// No description provided for @pluginFilterProductivity.
+  ///
+  /// In en, this message translates to:
+  /// **'Productivity'**
+  String get pluginFilterProductivity;
+
+  /// No description provided for @pluginFilterCommunication.
+  ///
+  /// In en, this message translates to:
+  /// **'Communication'**
+  String get pluginFilterCommunication;
+
+  /// No description provided for @pluginFilterSocialMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Social Media'**
+  String get pluginFilterSocialMedia;
+
+  /// No description provided for @pluginFilterMarketing.
+  ///
+  /// In en, this message translates to:
+  /// **'Marketing'**
+  String get pluginFilterMarketing;
+
+  /// No description provided for @pluginFilterSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales'**
+  String get pluginFilterSales;
+
+  /// No description provided for @pluginFilterAnalytics.
+  ///
+  /// In en, this message translates to:
+  /// **'Analytics'**
+  String get pluginFilterAnalytics;
+
+  /// No description provided for @pluginFilterCollaboration.
+  ///
+  /// In en, this message translates to:
+  /// **'Collaboration'**
+  String get pluginFilterCollaboration;
+
+  /// No description provided for @pluginFilterProjectManagement.
+  ///
+  /// In en, this message translates to:
+  /// **'Project Management'**
+  String get pluginFilterProjectManagement;
+
+  /// No description provided for @pluginFilterFinance.
+  ///
+  /// In en, this message translates to:
+  /// **'Finance'**
+  String get pluginFilterFinance;
+
+  /// No description provided for @pluginFilterCustomerSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer Support'**
+  String get pluginFilterCustomerSupport;
+
+  /// No description provided for @pluginFilterAutomation.
+  ///
+  /// In en, this message translates to:
+  /// **'Automation'**
+  String get pluginFilterAutomation;
+
+  /// No description provided for @pluginFilterScheduling.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduling'**
+  String get pluginFilterScheduling;
 }
 
 class _AppLocalizationsDelegate

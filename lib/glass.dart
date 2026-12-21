@@ -56,3 +56,23 @@ class GlassClip extends StatelessWidget {
     ),
   );
 }
+
+class GlassSearchSurface extends StatelessWidget {
+  const GlassSearchSurface({super.key, required this.child});
+  final Widget child;
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(30);
+    return GlassClip(
+      radius: radius,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: CortexGlass.fill,
+          borderRadius: radius,
+          border: Border.all(color: CortexGlass.line),
+        ),
+        child: Material(type: MaterialType.transparency, child: child),
+      ),
+    );
+  }
+}

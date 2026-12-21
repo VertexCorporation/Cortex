@@ -1,3 +1,4 @@
+import 'package:cortex/loading.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/glass.dart';
 import 'package:cortex/sheet.dart';
@@ -327,13 +328,7 @@ class _TasksScreenState extends State<TasksScreen> {
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 760),
           child: _loading
-              ? const Center(
-                  child: SizedBox(
-                    width: 28,
-                    height: 28,
-                    child: CircularProgressIndicator(strokeWidth: 2.5),
-                  ),
-                )
+              ? const CortexSkeleton(LoadingLayout.tasks)
               : _tasks.isEmpty
               ? _buildEmptyState(inverted, l10n)
               : ListView(
@@ -391,19 +386,7 @@ class _TasksScreenState extends State<TasksScreen> {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 76,
-            height: 76,
-            decoration: BoxDecoration(
-              color: AppColors.action.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(CortexDesign.cardRadius),
-            ),
-            child: VertexIcon(
-              Icons.checklist_rounded,
-              size: 36,
-              color: AppColors.action,
-            ),
-          ),
+          VertexIcon(Icons.checklist_rounded,size:56,color:inverted.withValues(alpha:.25)),
           const SizedBox(height: 18),
           Text(
             l10n.tasksEmptyTitle,

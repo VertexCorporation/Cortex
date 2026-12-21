@@ -2868,4 +2868,49 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get quietHint => 'Les rappels sont désactivés pendant ces heures.';
+
+  @override
+  String get surfaceLoading => 'Chargement';
+
+  @override
+  String get pluginFilterAIAgents => 'Agents IA';
+
+  @override
+  String get pluginFilterDeveloperTools => 'Outils de développement';
+
+  @override
+  String get pluginFilterProductivity => 'Productivité';
+
+  @override
+  String get pluginFilterCommunication => 'Communication';
+
+  @override
+  String get pluginFilterSocialMedia => 'Réseaux sociaux';
+
+  @override
+  String get pluginFilterMarketing => 'Marketing';
+
+  @override
+  String get pluginFilterSales => 'Ventes';
+
+  @override
+  String get pluginFilterAnalytics => 'Analyses';
+
+  @override
+  String get pluginFilterCollaboration => 'Collaboration';
+
+  @override
+  String get pluginFilterProjectManagement => 'Gestion de projet';
+
+  @override
+  String get pluginFilterFinance => 'Finance';
+
+  @override
+  String get pluginFilterCustomerSupport => 'Support client';
+
+  @override
+  String get pluginFilterAutomation => 'Automatisation';
+
+  @override
+  String get pluginFilterScheduling => 'Planification';
 }

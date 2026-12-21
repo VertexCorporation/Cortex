@@ -5,10 +5,11 @@ import 'package:flutter/material.dart';
 
 /// Edge gradients use the nearest painted surface, including nested sheets.
 class FogSurface extends InheritedWidget {
-  const FogSurface({super.key,required this.color, required super.child});
+  const FogSurface({super.key, required this.color, required super.child});
   final Color color;
   static Color of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<FogSurface>()?.color ?? AppColors.background;
+      context.dependOnInheritedWidgetOfExactType<FogSurface>()?.color ??
+      AppColors.background;
   @override
   bool updateShouldNotify(FogSurface oldWidget) => color != oldWidget.color;
 }
@@ -18,7 +19,10 @@ class FogSurface extends InheritedWidget {
 /// same easing stops. A single definition keeps the vertical, horizontal
 /// and static edge fogs from ever drifting apart visually.
 BoxDecoration _fogDecoration(
-    Color fogColor, AlignmentGeometry begin, AlignmentGeometry end) {
+  Color fogColor,
+  AlignmentGeometry begin,
+  AlignmentGeometry end,
+) {
   return BoxDecoration(
     gradient: LinearGradient(
       begin: begin,
@@ -83,10 +87,14 @@ class _ScrollFogState extends State<ScrollFog> with TickerProviderStateMixin {
       duration: const Duration(milliseconds: 300),
     );
 
-    _topOpacity =
-        CurvedAnimation(parent: _topController, curve: Curves.easeOut);
-    _bottomOpacity =
-        CurvedAnimation(parent: _bottomController, curve: Curves.easeOut);
+    _topOpacity = CurvedAnimation(
+      parent: _topController,
+      curve: Curves.easeOut,
+    );
+    _bottomOpacity = CurvedAnimation(
+      parent: _bottomController,
+      curve: Curves.easeOut,
+    );
 
     widget.scrollController.addListener(_updateFogVisibility);
     WidgetsBinding.instance.addPostFrameCallback((_) => _updateFogVisibility());
@@ -135,11 +143,13 @@ class _ScrollFogState extends State<ScrollFog> with TickerProviderStateMixin {
     final position = controller.position;
     final bool hasDimensions = position.hasContentDimensions;
 
-    final bool shouldShowTop = widget.showTop &&
+    final bool shouldShowTop =
+        widget.showTop &&
         hasDimensions &&
         position.pixels > widget.scrollThreshold;
 
-    final bool shouldShowBottom = widget.showBottom &&
+    final bool shouldShowBottom =
+        widget.showBottom &&
         hasDimensions &&
         position.maxScrollExtent > 0 &&
         position.pixels < position.maxScrollExtent - widget.scrollThreshold;
@@ -172,8 +182,9 @@ class _ScrollFogState extends State<ScrollFog> with TickerProviderStateMixin {
         // 1. Content defines the stack size
         NotificationListener<ScrollMetricsNotification>(
           onNotification: (_) {
-            WidgetsBinding.instance
-                .addPostFrameCallback((_) => _updateFogVisibility());
+            WidgetsBinding.instance.addPostFrameCallback(
+              (_) => _updateFogVisibility(),
+            );
             return false;
           },
           child: widget.child,
@@ -191,15 +202,15 @@ class _ScrollFogState extends State<ScrollFog> with TickerProviderStateMixin {
               builder: (context, child) {
                 // If opacity is effectively zero, don't paint
                 if (_topOpacity.value <= 0.01) return const SizedBox.shrink();
-                return Opacity(
-                  opacity: _topOpacity.value,
-                  child: child,
-                );
+                return Opacity(opacity: _topOpacity.value, child: child);
               },
               child: IgnorePointer(
                 child: Container(
                   decoration: _fogDecoration(
-                      fogColor, Alignment.topCenter, Alignment.bottomCenter),
+                    fogColor,
+                    Alignment.topCenter,
+                    Alignment.bottomCenter,
+                  ),
                 ),
               ),
             ),
@@ -218,15 +229,15 @@ class _ScrollFogState extends State<ScrollFog> with TickerProviderStateMixin {
                 if (_bottomOpacity.value <= 0.01) {
                   return const SizedBox.shrink();
                 }
-                return Opacity(
-                  opacity: _bottomOpacity.value,
-                  child: child,
-                );
+                return Opacity(opacity: _bottomOpacity.value, child: child);
               },
               child: IgnorePointer(
                 child: Container(
                   decoration: _fogDecoration(
-                      fogColor, Alignment.bottomCenter, Alignment.topCenter),
+                    fogColor,
+                    Alignment.bottomCenter,
+                    Alignment.topCenter,
+                  ),
                 ),
               ),
             ),
@@ -279,14 +290,22 @@ class _ScrollFogHorizontalState extends State<ScrollFogHorizontal>
   void initState() {
     super.initState();
     _startController = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 300));
+      vsync: this,
+      duration: const Duration(milliseconds: 300),
+    );
     _endController = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 300));
+      vsync: this,
+      duration: const Duration(milliseconds: 300),
+    );
 
-    _startOpacity =
-        CurvedAnimation(parent: _startController, curve: Curves.easeOut);
-    _endOpacity =
-        CurvedAnimation(parent: _endController, curve: Curves.easeOut);
+    _startOpacity = CurvedAnimation(
+      parent: _startController,
+      curve: Curves.easeOut,
+    );
+    _endOpacity = CurvedAnimation(
+      parent: _endController,
+      curve: Curves.easeOut,
+    );
 
     widget.scrollController.addListener(_updateFogVisibility);
     WidgetsBinding.instance.addPostFrameCallback((_) => _updateFogVisibility());
@@ -336,7 +355,8 @@ class _ScrollFogHorizontalState extends State<ScrollFogHorizontal>
     final bool shouldShowStart =
         widget.showStart && position.pixels > widget.scrollThreshold;
 
-    final bool shouldShowEnd = widget.showEnd &&
+    final bool shouldShowEnd =
+        widget.showEnd &&
         position.maxScrollExtent > 0 &&
         position.pixels < position.maxScrollExtent - widget.scrollThreshold;
 
@@ -379,15 +399,15 @@ class _ScrollFogHorizontalState extends State<ScrollFogHorizontal>
               animation: _startOpacity,
               builder: (context, child) {
                 if (_startOpacity.value <= 0.01) return const SizedBox.shrink();
-                return Opacity(
-                  opacity: _startOpacity.value,
-                  child: child,
-                );
+                return Opacity(opacity: _startOpacity.value, child: child);
               },
               child: IgnorePointer(
                 child: Container(
                   decoration: _fogDecoration(
-                      fogColor, Alignment.centerLeft, Alignment.centerRight),
+                    fogColor,
+                    Alignment.centerLeft,
+                    Alignment.centerRight,
+                  ),
                 ),
               ),
             ),
@@ -403,15 +423,15 @@ class _ScrollFogHorizontalState extends State<ScrollFogHorizontal>
               animation: _endOpacity,
               builder: (context, child) {
                 if (_endOpacity.value <= 0.01) return const SizedBox.shrink();
-                return Opacity(
-                  opacity: _endOpacity.value,
-                  child: child,
-                );
+                return Opacity(opacity: _endOpacity.value, child: child);
               },
               child: IgnorePointer(
                 child: Container(
                   decoration: _fogDecoration(
-                      fogColor, Alignment.centerRight, Alignment.centerLeft),
+                    fogColor,
+                    Alignment.centerRight,
+                    Alignment.centerLeft,
+                  ),
                 ),
               ),
             ),
@@ -477,7 +497,10 @@ class EdgeFog extends StatelessWidget {
               child: DecoratedBox(
                 key: startStripKey ?? const ValueKey('fog_start'),
                 decoration: _fogDecoration(
-                    fogColor, Alignment.centerLeft, Alignment.centerRight),
+                  fogColor,
+                  Alignment.centerLeft,
+                  Alignment.centerRight,
+                ),
               ),
             ),
           ),
@@ -491,11 +514,146 @@ class EdgeFog extends StatelessWidget {
               child: DecoratedBox(
                 key: endStripKey ?? const ValueKey('fog_end'),
                 decoration: _fogDecoration(
-                    fogColor, Alignment.centerRight, Alignment.centerLeft),
+                  fogColor,
+                  Alignment.centerRight,
+                  Alignment.centerLeft,
+                ),
               ),
             ),
           ),
       ],
+    );
+  }
+}
+
+/// Fade only edges with more content. Explicit ScrollFog instances retain
+/// their custom offsets. Text editors and paged views manage their own clips.
+class CortexScrollBehavior extends MaterialScrollBehavior {
+  const CortexScrollBehavior();
+  @override
+  Widget buildOverscrollIndicator(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) {
+    final chrome = super.buildOverscrollIndicator(context, child, details);
+    final controller = details.controller;
+    if (controller == null ||
+        controller is PageController ||
+        context.findAncestorWidgetOfExactType<EditableText>() != null ||
+        context.findAncestorWidgetOfExactType<ScrollFog>()?.scrollController ==
+            controller ||
+        context
+                .findAncestorWidgetOfExactType<ScrollFogHorizontal>()
+                ?.scrollController ==
+            controller ||
+        context.findAncestorWidgetOfExactType<EdgeFog>() != null) {
+      return chrome;
+    }
+    return _AdaptiveFog(
+      controller: controller,
+      direction: details.direction,
+      child: chrome,
+    );
+  }
+}
+
+class _AdaptiveFog extends StatefulWidget {
+  const _AdaptiveFog({
+    required this.controller,
+    required this.direction,
+    required this.child,
+  });
+  final ScrollController controller;
+  final AxisDirection direction;
+  final Widget child;
+  @override
+  State<_AdaptiveFog> createState() => _AdaptiveFogState();
+}
+
+class _AdaptiveFogState extends State<_AdaptiveFog> {
+  bool start = false, end = false;
+  void update() {
+    if (!mounted || widget.controller.positions.length != 1) return;
+    final position = widget.controller.position;
+    if (!position.hasContentDimensions || !position.hasPixels) return;
+    final a = position.extentBefore > 2, b = position.extentAfter > 2;
+    if (start != a || end != b) {
+      setState(() {
+        start = a;
+        end = b;
+      });
+    }
+  }
+
+  void bind() {
+    widget.controller.addListener(update);
+    WidgetsBinding.instance.addPostFrameCallback((_) => update());
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    bind();
+  }
+
+  @override
+  void didUpdateWidget(_AdaptiveFog oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.removeListener(update);
+      bind();
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.controller.removeListener(update);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final vertical = axisDirectionToAxis(widget.direction) == Axis.vertical;
+    final reverse = axisDirectionIsReversed(widget.direction);
+    return NotificationListener<ScrollMetricsNotification>(
+      onNotification: (event) {
+        if (event.depth == 0) update();
+        return false;
+      },
+      child: Stack(
+        fit: StackFit.passthrough,
+        children: [
+          widget.child,
+          for (final top in [true, false])
+            if (top != reverse ? start : end)
+              Positioned(
+                top: !vertical || top ? 0 : null,
+                bottom: !vertical || !top ? 0 : null,
+                left: vertical || top ? 0 : null,
+                right: vertical || !top ? 0 : null,
+                width: vertical ? null : 18,
+                height: vertical ? 18 : null,
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: _fogDecoration(
+                      FogSurface.of(context).withValues(alpha: .86),
+                      vertical
+                          ? (top ? Alignment.topCenter : Alignment.bottomCenter)
+                          : (top
+                                ? Alignment.centerLeft
+                                : Alignment.centerRight),
+                      vertical
+                          ? (top ? Alignment.bottomCenter : Alignment.topCenter)
+                          : (top
+                                ? Alignment.centerRight
+                                : Alignment.centerLeft),
+                    ),
+                  ),
+                ),
+              ),
+        ],
+      ),
     );
   }
 }

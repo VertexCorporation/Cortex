@@ -867,5 +867,20 @@
   "customColor": "Egyéni szín",
   "photoSource": "Profilkép",
   "memoryAccepted": "Hozzáadva / kihagyva",
-  "quietHint": "Ebben az időszakban az emlékeztetők némák."
+  "quietHint": "Ebben az időszakban az emlékeztetők némák.",
+  "surfaceLoading": "Betöltés",
+  "pluginFilterAIAgents": "AI-ügynökök",
+  "pluginFilterDeveloperTools": "Fejlesztői eszközök",
+  "pluginFilterProductivity": "Hatékonyság",
+  "pluginFilterCommunication": "Kommunikáció",
+  "pluginFilterSocialMedia": "Közösségi média",
+  "pluginFilterMarketing": "Marketing",
+  "pluginFilterSales": "Értékesítés",
+  "pluginFilterAnalytics": "Elemzés",
+  "pluginFilterCollaboration": "Együttműködés",
+  "pluginFilterProjectManagement": "Projektkezelés",
+  "pluginFilterFinance": "Pénzügy",
+  "pluginFilterCustomerSupport": "Ügyfélszolgálat",
+  "pluginFilterAutomation": "Automatizálás",
+  "pluginFilterScheduling": "Ütemezés"
 }

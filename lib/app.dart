@@ -1,3 +1,4 @@
+import 'package:cortex/fog.dart';
 import 'package:cortex/settings/preferences.dart';
 // app.dart
 //
@@ -172,21 +173,21 @@ class Cortex extends StatelessWidget {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: Color.alphaBlend(
-          foreground.withValues(alpha: .11),
+          foreground.withValues(alpha: .065),
           colors.background,
         ),
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 16,
-          vertical: 15,
+          horizontal: 12,
+          vertical: 12,
         ),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(18)),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
-          borderSide: BorderSide(color: foreground.withValues(alpha: .17)),
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(color: AppColors.quinaryColor),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(18),
-          borderSide: BorderSide(color: AppColors.action, width: 1.5),
+          borderRadius: BorderRadius.circular(10),
+          borderSide: BorderSide(color: foreground, width: 1),
         ),
         focusColor: AppColors.senaryColor,
         hintStyle: TextStyle(color: AppColors.tertiaryColor),
@@ -219,6 +220,7 @@ class Cortex extends StatelessWidget {
           });
         }
         return MaterialApp(
+          scrollBehavior: const CortexScrollBehavior(),
           navigatorKey: navigatorKey,
           navigatorObservers: <NavigatorObserver>[
             AnalyticsService().observer,

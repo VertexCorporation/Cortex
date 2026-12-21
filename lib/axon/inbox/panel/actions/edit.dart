@@ -1,3 +1,4 @@
+import 'package:cortex/dialog.dart';
 import 'package:cortex/glass.dart';
 import 'package:cortex/sheet.dart';
 import 'package:cortex/settings/preferences.dart';
@@ -144,14 +145,9 @@ Future<String?> showEditTitleDialog({
                                 ],
                               ),
                             ),
-                            // --- Divider ---
-                            Divider(
-                                color: AppColors.quinaryColor,
-                                thickness: 0.5,
-                                height: 1),
                             // --- Actions ---
                             IntrinsicHeight(
-                              child: Row(
+                              child: CortexDialogActions(
                                 children: [
                                   // Cancel
                                   Expanded(
@@ -181,10 +177,7 @@ Future<String?> showEditTitleDialog({
                                       ),
                                     ),
                                   ),
-                                  VerticalDivider(
-                                      width: 1,
-                                      thickness: 0.5,
-                                      color: AppColors.quinaryColor),
+
                                   // Save
                                   Expanded(
                                     child: Material(

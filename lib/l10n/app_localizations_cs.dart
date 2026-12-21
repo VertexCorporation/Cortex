@@ -2826,4 +2826,49 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get quietHint => 'Připomínky jsou v době klidu ztlumeny.';
+
+  @override
+  String get surfaceLoading => 'Načítání';
+
+  @override
+  String get pluginFilterAIAgents => 'AI agenti';
+
+  @override
+  String get pluginFilterDeveloperTools => 'Vývojářské nástroje';
+
+  @override
+  String get pluginFilterProductivity => 'Produktivita';
+
+  @override
+  String get pluginFilterCommunication => 'Komunikace';
+
+  @override
+  String get pluginFilterSocialMedia => 'Sociální sítě';
+
+  @override
+  String get pluginFilterMarketing => 'Marketing';
+
+  @override
+  String get pluginFilterSales => 'Prodej';
+
+  @override
+  String get pluginFilterAnalytics => 'Analýzy';
+
+  @override
+  String get pluginFilterCollaboration => 'Spolupráce';
+
+  @override
+  String get pluginFilterProjectManagement => 'Řízení projektů';
+
+  @override
+  String get pluginFilterFinance => 'Finance';
+
+  @override
+  String get pluginFilterCustomerSupport => 'Zákaznická podpora';
+
+  @override
+  String get pluginFilterAutomation => 'Automatizace';
+
+  @override
+  String get pluginFilterScheduling => 'Plánování';
 }

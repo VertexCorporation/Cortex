@@ -1,3 +1,4 @@
+import 'package:cortex/loading.dart';
 import 'package:cortex/sheet.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
@@ -923,10 +924,7 @@ class _FundsScreenViewState extends State<FundsScreenView> {
                             SizedBox(
                               width: screenWidth * 0.05,
                               height: screenWidth * 0.05,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: AppColors.primaryColor,
-                              ),
+                              child: ActionShimmer(color: AppColors.primaryColor),
                             )
                           else ...[
                             AnimatedSwitcher(
@@ -1459,10 +1457,7 @@ class _TestPurchaseSheetState extends State<TestPurchaseSheet> {
           ? SizedBox(
               width: screenWidth * 0.05,
               height: screenWidth * 0.05,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: AppColors.primaryColor,
-              ),
+              child: ActionShimmer(color: AppColors.primaryColor),
             )
           : Text(
               localizations.testPurchaseConfirm,

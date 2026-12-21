@@ -1,3 +1,4 @@
+import 'package:cortex/loading.dart';
 import 'package:cortex/settings/preferences.dart';
 // lib/screens/models/screen/new/widgets/button.dart
 
@@ -92,10 +93,7 @@ class CreationSaveButton extends StatelessWidget {
                   ? SizedBox(
                       width: 24,
                       height: 24,
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2.5,
-                        color: AppColors.primaryColor.inverted,
-                      ),
+                      child: ActionShimmer(color: AppColors.primaryColor.inverted),
                     )
                   : Text(
                       localizations.save,

@@ -2757,4 +2757,49 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get quietHint => '이 시간에는 알림이 울리지 않습니다.';
+
+  @override
+  String get surfaceLoading => '로딩 중';
+
+  @override
+  String get pluginFilterAIAgents => 'AI 에이전트';
+
+  @override
+  String get pluginFilterDeveloperTools => '개발 도구';
+
+  @override
+  String get pluginFilterProductivity => '생산성';
+
+  @override
+  String get pluginFilterCommunication => '커뮤니케이션';
+
+  @override
+  String get pluginFilterSocialMedia => '소셜 미디어';
+
+  @override
+  String get pluginFilterMarketing => '마케팅';
+
+  @override
+  String get pluginFilterSales => '영업';
+
+  @override
+  String get pluginFilterAnalytics => '분석';
+
+  @override
+  String get pluginFilterCollaboration => '협업';
+
+  @override
+  String get pluginFilterProjectManagement => '프로젝트 관리';
+
+  @override
+  String get pluginFilterFinance => '금융';
+
+  @override
+  String get pluginFilterCustomerSupport => '고객 지원';
+
+  @override
+  String get pluginFilterAutomation => '자동화';
+
+  @override
+  String get pluginFilterScheduling => '일정 관리';
 }

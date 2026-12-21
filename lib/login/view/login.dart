@@ -138,7 +138,7 @@ class _LoginFormState extends State<LoginForm> {
                   fontSize: 14 * widget.fontScale),
               decoration: InputDecoration(
                 filled: true,
-                fillColor: CortexGlass.raised,
+                fillColor: Theme.of(context).inputDecorationTheme.fillColor,
                 labelText: l10n.email,
                 labelStyle: TextStyle(
                     color: Theme.of(context).textTheme.bodySmall?.color,
@@ -183,7 +183,7 @@ class _LoginFormState extends State<LoginForm> {
                   fontSize: 14 * widget.fontScale),
               decoration: InputDecoration(
                 filled: true,
-                fillColor: CortexGlass.raised,
+                fillColor: Theme.of(context).inputDecorationTheme.fillColor,
                 labelText: l10n.password,
                 labelStyle: TextStyle(
                     color: Theme.of(context).textTheme.bodySmall?.color,

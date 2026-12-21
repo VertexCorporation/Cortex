@@ -897,5 +897,20 @@
   "customColor": "Egen farge",
   "photoSource": "Profilbilde",
   "memoryAccepted": "Lagt til / hoppet over",
-  "quietHint": "Påminnelser dempes i disse timene."
+  "quietHint": "Påminnelser dempes i disse timene.",
+  "surfaceLoading": "Laster",
+  "pluginFilterAIAgents": "KI-agenter",
+  "pluginFilterDeveloperTools": "Utviklerverktøy",
+  "pluginFilterProductivity": "Produktivitet",
+  "pluginFilterCommunication": "Kommunikasjon",
+  "pluginFilterSocialMedia": "Sosiale medier",
+  "pluginFilterMarketing": "Markedsføring",
+  "pluginFilterSales": "Salg",
+  "pluginFilterAnalytics": "Analyse",
+  "pluginFilterCollaboration": "Samarbeid",
+  "pluginFilterProjectManagement": "Prosjektstyring",
+  "pluginFilterFinance": "Finans",
+  "pluginFilterCustomerSupport": "Kundestøtte",
+  "pluginFilterAutomation": "Automatisering",
+  "pluginFilterScheduling": "Planlegging"
 }

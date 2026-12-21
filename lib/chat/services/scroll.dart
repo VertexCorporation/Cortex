@@ -1,3 +1,4 @@
+import 'package:cortex/glass.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/chat/services/scroll.dart
@@ -163,7 +164,7 @@ class ScrollService {
       try {
         _showScrollDownButtonNotifier!.value = false;
       } catch (e) {
-// wow
+        // wow
       }
     }
 
@@ -173,7 +174,7 @@ class ScrollService {
           _scrollController!.removeListener(_listener!);
         }
       } catch (e) {
-// wow
+        // wow
       }
     }
 
@@ -186,7 +187,10 @@ class ScrollService {
     Duration duration = const Duration(milliseconds: 300),
     bool force = false,
   }) async {
-    if (!force && (!Pref.follow.enabled || _followPaused || _automaticScrollScheduled)) return;
+    if (!force &&
+        (!Pref.follow.enabled || _followPaused || _automaticScrollScheduled)) {
+      return;
+    }
     if (force) {
       _followPaused = false;
       _scrollEpoch++;
@@ -223,7 +227,8 @@ class ScrollService {
     final epoch = _scrollEpoch;
     final controller = _scrollController;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (epoch != _scrollEpoch || controller != _scrollController ||
+      if (epoch != _scrollEpoch ||
+          controller != _scrollController ||
           _followPaused) {
         return;
       }
@@ -256,8 +261,8 @@ class ScrollService {
     final themeColors = AppColors.getThemeColors(AppColors.currentTheme);
     final Color iconColor =
         themeColors.statusBarIconBrightness == Brightness.light
-            ? Colors.white.withValues(alpha: 0.9)
-            : Colors.black.withValues(alpha: 0.8);
+        ? Colors.white.withValues(alpha: 0.9)
+        : Colors.black.withValues(alpha: 0.8);
 
     // Add extra padding so it perfectly clears the input field edge and shadow
     const double extraMargin = 24.0;
@@ -296,31 +301,25 @@ class ScrollService {
                     },
                     customBorder: const CircleBorder(),
                     splashColor: AppColors.primaryColor.withValues(alpha: 0.3),
-                    highlightColor:
-                        AppColors.primaryColor.withValues(alpha: 0.1),
-                    child: Container(
-                      padding: EdgeInsets.all(screenWidth * 0.025),
-                      decoration: BoxDecoration(
-                        color: AppColors.background.withValues(alpha: 0.95),
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: AppColors.border.withValues(alpha: 0.5),
-                          width: 1,
-                        ),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Colors.black38,
-                            blurRadius: 8,
-                            offset: Offset(0, 4),
+                    highlightColor: AppColors.primaryColor.withValues(
+                      alpha: 0.1,
+                    ),
+                    child: ClipOval(
+                      child: BackdropFilter(
+                        filter: CortexGlass.blur,
+                        child: Container(
+                          padding: EdgeInsets.all(screenWidth * 0.025),
+                          color: CortexGlass.panel.withValues(alpha: .72),
+                          child: SvgPicture.asset(
+                            'assets/icons/arrov.svg',
+                            width: CortexDesign.icon,
+                            height: CortexDesign.icon,
+                            colorFilter: ColorFilter.mode(
+                              iconColor,
+                              BlendMode.srcIn,
+                            ),
                           ),
-                        ],
-                      ),
-                      child: SvgPicture.asset(
-                        'assets/icons/arrov.svg',
-                        width: CortexDesign.icon,
-                        height: CortexDesign.icon,
-                        colorFilter:
-                            ColorFilter.mode(iconColor, BlendMode.srcIn),
+                        ),
                       ),
                     ),
                   ),

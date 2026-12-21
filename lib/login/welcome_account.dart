@@ -198,15 +198,6 @@ class _WelcomeAccountState extends State<WelcomeAccount>
                 ],
               ),
             ],
-            SizedBox(
-              height: 2,
-              child: busy
-                  ? const LinearProgressIndicator(
-                      color: Colors.white70,
-                      backgroundColor: Colors.transparent,
-                    )
-                  : null,
-            ),
             Padding(
               padding: EdgeInsets.symmetric(vertical: 11 + gap * .6),
               child: Row(

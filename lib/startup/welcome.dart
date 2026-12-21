@@ -1,3 +1,4 @@
+import 'package:cortex/sheet.dart';
 import 'package:cortex/brand/icon.dart';
 
 import 'dart:async';
@@ -111,17 +112,7 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: widget.busy ? null : () => Navigator.maybePop(context),
-              child: Center(
-                child: Container(
-                  width: 36,
-                  height: 4,
-                  margin: const EdgeInsets.symmetric(vertical: 12),
-                  decoration: BoxDecoration(
-                    color: Colors.white38,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                ),
-              ),
+              child: PanelGrip(busy: widget.busy, ink: Colors.white),
             ),
           ),
           Expanded(

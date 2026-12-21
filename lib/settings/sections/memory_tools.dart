@@ -190,6 +190,7 @@ class _ImportState extends State<_Import> {
 
     return Column(
       children: [
+        SheetBusy(busy),
         if (entries == null) ...[
           Wrap(
             spacing: 8,

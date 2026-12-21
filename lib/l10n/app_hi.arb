@@ -1114,5 +1114,20 @@
   "customColor": "अपना रंग",
   "photoSource": "प्रोफ़ाइल फ़ोटो",
   "memoryAccepted": "जोड़े गए / छोड़े गए",
-  "quietHint": "शांत समय में रिमाइंडर मौन रहते हैं।"
+  "quietHint": "शांत समय में रिमाइंडर मौन रहते हैं।",
+  "surfaceLoading": "लोड हो रहा है",
+  "pluginFilterAIAgents": "एआई एजेंट",
+  "pluginFilterDeveloperTools": "डेवलपर टूल",
+  "pluginFilterProductivity": "उत्पादकता",
+  "pluginFilterCommunication": "संचार",
+  "pluginFilterSocialMedia": "सोशल मीडिया",
+  "pluginFilterMarketing": "मार्केटिंग",
+  "pluginFilterSales": "बिक्री",
+  "pluginFilterAnalytics": "विश्लेषण",
+  "pluginFilterCollaboration": "सहयोग",
+  "pluginFilterProjectManagement": "परियोजना प्रबंधन",
+  "pluginFilterFinance": "वित्त",
+  "pluginFilterCustomerSupport": "ग्राहक सहायता",
+  "pluginFilterAutomation": "ऑटोमेशन",
+  "pluginFilterScheduling": "शेड्यूलिंग"
 }

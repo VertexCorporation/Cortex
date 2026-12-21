@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import 'package:cortex/design.dart';
 // lib/news/cards.dart
 
@@ -199,7 +200,7 @@ class _NewsArticleCardState extends State<NewsArticleCard>
                               ),
                               if (hasLink)
                                 IconButton(
-                                  icon: Icon(Icons.touch_app,
+                                  icon: VertexIcon(Icons.touch_app,
                                       size: CortexDesign.icon,
                                       color: AppColors.primaryColor.inverted
                                           .withValues(alpha: 0.8)),

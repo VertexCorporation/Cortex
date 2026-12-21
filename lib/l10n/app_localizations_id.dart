@@ -2838,4 +2838,49 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get quietHint => 'Pengingat dibisukan selama jam senyap.';
+
+  @override
+  String get surfaceLoading => 'Memuat';
+
+  @override
+  String get pluginFilterAIAgents => 'Agen AI';
+
+  @override
+  String get pluginFilterDeveloperTools => 'Alat Pengembang';
+
+  @override
+  String get pluginFilterProductivity => 'Produktivitas';
+
+  @override
+  String get pluginFilterCommunication => 'Komunikasi';
+
+  @override
+  String get pluginFilterSocialMedia => 'Media Sosial';
+
+  @override
+  String get pluginFilterMarketing => 'Pemasaran';
+
+  @override
+  String get pluginFilterSales => 'Penjualan';
+
+  @override
+  String get pluginFilterAnalytics => 'Analitik';
+
+  @override
+  String get pluginFilterCollaboration => 'Kolaborasi';
+
+  @override
+  String get pluginFilterProjectManagement => 'Manajemen Proyek';
+
+  @override
+  String get pluginFilterFinance => 'Keuangan';
+
+  @override
+  String get pluginFilterCustomerSupport => 'Dukungan Pelanggan';
+
+  @override
+  String get pluginFilterAutomation => 'Otomatisasi';
+
+  @override
+  String get pluginFilterScheduling => 'Penjadwalan';
 }

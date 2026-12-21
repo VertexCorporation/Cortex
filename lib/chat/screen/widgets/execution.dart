@@ -1,3 +1,4 @@
+import 'package:cortex/loading.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/chat/services/document_artifacts.dart';
 
@@ -285,7 +286,7 @@ class _DocumentArtifactCardState extends State<_DocumentArtifactCard> {
                     ? const SizedBox(
                         width: 18,
                         height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+                        child: ActionShimmer(),
                       )
                     : const VertexIcon(Icons.ios_share_rounded),
               ),

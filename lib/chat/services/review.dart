@@ -1,3 +1,4 @@
+import 'package:cortex/dialog.dart';
 import 'package:cortex/glass.dart';
 import 'package:cortex/sheet.dart';
 // lib/chat/services/review.dart
@@ -164,7 +165,6 @@ class ReviewService {
     final primaryTextColor = AppColors.primaryColor.inverted;
     final secondaryTextColor =
         AppColors.primaryColor.inverted.withValues(alpha: 0.8);
-    final borderColor = AppColors.border;
     final noThanksButtonColor = AppColors.septenaryColor;
     final laterButtonColor =
         AppColors.primaryColor.inverted.withValues(alpha: 0.7);
@@ -213,9 +213,8 @@ class ReviewService {
                           ],
                         ),
                       ),
-                      Divider(color: borderColor, thickness: 0.5, height: 0.5),
                       IntrinsicHeight(
-                        child: Row(
+                        child: CortexDialogActions(
                           children: [
                             // 1. "No, Thanks" Button
                             _buildDialogButton(
@@ -236,8 +235,7 @@ class ReviewService {
                                 }
                               },
                             ),
-                            VerticalDivider(
-                                color: borderColor, thickness: 0.5, width: 0.5),
+
                             // 2. "Maybe Later" Button
                             _buildDialogButton(
                               text: localizations.reviewMaybeLater,
@@ -248,8 +246,7 @@ class ReviewService {
                                 Navigator.of(dialogCtx).pop();
                               },
                             ),
-                            VerticalDivider(
-                                color: borderColor, thickness: 0.5, width: 0.5),
+
                             // 3. "Rate Now" Button
                             _buildDialogButton(
                               text: localizations.reviewRateNow,

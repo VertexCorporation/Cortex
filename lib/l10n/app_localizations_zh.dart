@@ -2691,4 +2691,49 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get quietHint => '免打扰时段内暂停提醒。';
+
+  @override
+  String get surfaceLoading => '正在加载';
+
+  @override
+  String get pluginFilterAIAgents => 'AI 智能体';
+
+  @override
+  String get pluginFilterDeveloperTools => '开发工具';
+
+  @override
+  String get pluginFilterProductivity => '生产力';
+
+  @override
+  String get pluginFilterCommunication => '通信';
+
+  @override
+  String get pluginFilterSocialMedia => '社交媒体';
+
+  @override
+  String get pluginFilterMarketing => '营销';
+
+  @override
+  String get pluginFilterSales => '销售';
+
+  @override
+  String get pluginFilterAnalytics => '分析';
+
+  @override
+  String get pluginFilterCollaboration => '协作';
+
+  @override
+  String get pluginFilterProjectManagement => '项目管理';
+
+  @override
+  String get pluginFilterFinance => '金融';
+
+  @override
+  String get pluginFilterCustomerSupport => '客户支持';
+
+  @override
+  String get pluginFilterAutomation => '自动化';
+
+  @override
+  String get pluginFilterScheduling => '日程安排';
 }

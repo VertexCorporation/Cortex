@@ -2827,4 +2827,49 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get quietHint => 'शांत समय में रिमाइंडर मौन रहते हैं।';
+
+  @override
+  String get surfaceLoading => 'लोड हो रहा है';
+
+  @override
+  String get pluginFilterAIAgents => 'एआई एजेंट';
+
+  @override
+  String get pluginFilterDeveloperTools => 'डेवलपर टूल';
+
+  @override
+  String get pluginFilterProductivity => 'उत्पादकता';
+
+  @override
+  String get pluginFilterCommunication => 'संचार';
+
+  @override
+  String get pluginFilterSocialMedia => 'सोशल मीडिया';
+
+  @override
+  String get pluginFilterMarketing => 'मार्केटिंग';
+
+  @override
+  String get pluginFilterSales => 'बिक्री';
+
+  @override
+  String get pluginFilterAnalytics => 'विश्लेषण';
+
+  @override
+  String get pluginFilterCollaboration => 'सहयोग';
+
+  @override
+  String get pluginFilterProjectManagement => 'परियोजना प्रबंधन';
+
+  @override
+  String get pluginFilterFinance => 'वित्त';
+
+  @override
+  String get pluginFilterCustomerSupport => 'ग्राहक सहायता';
+
+  @override
+  String get pluginFilterAutomation => 'ऑटोमेशन';
+
+  @override
+  String get pluginFilterScheduling => 'शेड्यूलिंग';
 }

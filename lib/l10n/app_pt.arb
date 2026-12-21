@@ -1114,5 +1114,20 @@
   "customColor": "Cor personalizada",
   "photoSource": "Foto do perfil",
   "memoryAccepted": "Adicionados / ignorados",
-  "quietHint": "Os lembretes são silenciados nesse horário."
+  "quietHint": "Os lembretes são silenciados nesse horário.",
+  "surfaceLoading": "Carregando",
+  "pluginFilterAIAgents": "Agentes de IA",
+  "pluginFilterDeveloperTools": "Ferramentas de desenvolvimento",
+  "pluginFilterProductivity": "Produtividade",
+  "pluginFilterCommunication": "Comunicação",
+  "pluginFilterSocialMedia": "Redes sociais",
+  "pluginFilterMarketing": "Marketing",
+  "pluginFilterSales": "Vendas",
+  "pluginFilterAnalytics": "Análise",
+  "pluginFilterCollaboration": "Colaboração",
+  "pluginFilterProjectManagement": "Gestão de projetos",
+  "pluginFilterFinance": "Finanças",
+  "pluginFilterCustomerSupport": "Atendimento ao cliente",
+  "pluginFilterAutomation": "Automação",
+  "pluginFilterScheduling": "Agendamento"
 }

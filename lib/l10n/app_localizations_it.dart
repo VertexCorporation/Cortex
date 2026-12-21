@@ -2844,4 +2844,49 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get quietHint => 'I promemoria sono silenziati in queste ore.';
+
+  @override
+  String get surfaceLoading => 'Caricamento';
+
+  @override
+  String get pluginFilterAIAgents => 'Agenti IA';
+
+  @override
+  String get pluginFilterDeveloperTools => 'Strumenti di sviluppo';
+
+  @override
+  String get pluginFilterProductivity => 'Produttività';
+
+  @override
+  String get pluginFilterCommunication => 'Comunicazione';
+
+  @override
+  String get pluginFilterSocialMedia => 'Social media';
+
+  @override
+  String get pluginFilterMarketing => 'Marketing';
+
+  @override
+  String get pluginFilterSales => 'Vendite';
+
+  @override
+  String get pluginFilterAnalytics => 'Analisi';
+
+  @override
+  String get pluginFilterCollaboration => 'Collaborazione';
+
+  @override
+  String get pluginFilterProjectManagement => 'Gestione progetti';
+
+  @override
+  String get pluginFilterFinance => 'Finanza';
+
+  @override
+  String get pluginFilterCustomerSupport => 'Assistenza clienti';
+
+  @override
+  String get pluginFilterAutomation => 'Automazione';
+
+  @override
+  String get pluginFilterScheduling => 'Pianificazione';
 }

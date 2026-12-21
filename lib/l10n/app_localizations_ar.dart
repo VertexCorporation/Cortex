@@ -2817,4 +2817,49 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get quietHint => 'تُكتم التذكيرات في ساعات الهدوء.';
+
+  @override
+  String get surfaceLoading => 'جار التحميل';
+
+  @override
+  String get pluginFilterAIAgents => 'وكلاء الذكاء الاصطناعي';
+
+  @override
+  String get pluginFilterDeveloperTools => 'أدوات المطورين';
+
+  @override
+  String get pluginFilterProductivity => 'الإنتاجية';
+
+  @override
+  String get pluginFilterCommunication => 'التواصل';
+
+  @override
+  String get pluginFilterSocialMedia => 'التواصل الاجتماعي';
+
+  @override
+  String get pluginFilterMarketing => 'التسويق';
+
+  @override
+  String get pluginFilterSales => 'المبيعات';
+
+  @override
+  String get pluginFilterAnalytics => 'التحليلات';
+
+  @override
+  String get pluginFilterCollaboration => 'التعاون';
+
+  @override
+  String get pluginFilterProjectManagement => 'إدارة المشاريع';
+
+  @override
+  String get pluginFilterFinance => 'المالية';
+
+  @override
+  String get pluginFilterCustomerSupport => 'دعم العملاء';
+
+  @override
+  String get pluginFilterAutomation => 'الأتمتة';
+
+  @override
+  String get pluginFilterScheduling => 'الجدولة';
 }

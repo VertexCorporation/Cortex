@@ -2844,4 +2844,49 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get quietHint => 'В эти часы напоминания отключены.';
+
+  @override
+  String get surfaceLoading => 'Загрузка';
+
+  @override
+  String get pluginFilterAIAgents => 'ИИ-агенты';
+
+  @override
+  String get pluginFilterDeveloperTools => 'Инструменты разработчика';
+
+  @override
+  String get pluginFilterProductivity => 'Продуктивность';
+
+  @override
+  String get pluginFilterCommunication => 'Общение';
+
+  @override
+  String get pluginFilterSocialMedia => 'Социальные сети';
+
+  @override
+  String get pluginFilterMarketing => 'Маркетинг';
+
+  @override
+  String get pluginFilterSales => 'Продажи';
+
+  @override
+  String get pluginFilterAnalytics => 'Аналитика';
+
+  @override
+  String get pluginFilterCollaboration => 'Совместная работа';
+
+  @override
+  String get pluginFilterProjectManagement => 'Управление проектами';
+
+  @override
+  String get pluginFilterFinance => 'Финансы';
+
+  @override
+  String get pluginFilterCustomerSupport => 'Поддержка клиентов';
+
+  @override
+  String get pluginFilterAutomation => 'Автоматизация';
+
+  @override
+  String get pluginFilterScheduling => 'Планирование';
 }

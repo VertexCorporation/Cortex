@@ -105,7 +105,7 @@ class ModelsSearchController {
                 size: CortexDesign.icon,
                 color: AppColors.primaryColor.inverted),
             filled: true,
-            fillColor: AppColors.quaternaryColor,
+            fillColor: Theme.of(context).inputDecorationTheme.fillColor,
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(borderRadius),
               borderSide: BorderSide.none,

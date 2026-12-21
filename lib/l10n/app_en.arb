@@ -1233,5 +1233,20 @@
   "customColor": "Custom color",
   "photoSource": "Profile photo",
   "memoryAccepted": "Added / skipped",
-  "quietHint": "Reminders during quiet hours are muted."
+  "quietHint": "Reminders during quiet hours are muted.",
+  "surfaceLoading": "Loading",
+  "pluginFilterAIAgents": "AI Agents",
+  "pluginFilterDeveloperTools": "Developer Tools",
+  "pluginFilterProductivity": "Productivity",
+  "pluginFilterCommunication": "Communication",
+  "pluginFilterSocialMedia": "Social Media",
+  "pluginFilterMarketing": "Marketing",
+  "pluginFilterSales": "Sales",
+  "pluginFilterAnalytics": "Analytics",
+  "pluginFilterCollaboration": "Collaboration",
+  "pluginFilterProjectManagement": "Project Management",
+  "pluginFilterFinance": "Finance",
+  "pluginFilterCustomerSupport": "Customer Support",
+  "pluginFilterAutomation": "Automation",
+  "pluginFilterScheduling": "Scheduling"
 }

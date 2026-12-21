@@ -1,3 +1,4 @@
+import 'package:cortex/loading.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/settings/preferences.dart';
 // lib/chat/screen/widgets/voice.dart
@@ -603,10 +604,7 @@ class _VoiceStatusIndicator extends StatelessWidget {
                               size: 17,
                               color: foreground,
                             )
-                          : CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: foreground,
-                            ),
+                          : ActionShimmer(color: foreground),
                     );
               return Wrap(
                 alignment: WrapAlignment.center,

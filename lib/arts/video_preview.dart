@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -149,7 +150,7 @@ class VideoCard extends StatelessWidget {
     children: [
       ArtVideoPreview(path: path),
       Center(
-        child: Icon(
+        child: VertexIcon(
           Icons.play_arrow_rounded,
           color: AppColors.action,
           size: 28,

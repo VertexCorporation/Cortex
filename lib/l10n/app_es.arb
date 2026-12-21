@@ -1114,5 +1114,20 @@
   "customColor": "Color personalizado",
   "photoSource": "Foto de perfil",
   "memoryAccepted": "Añadidos / omitidos",
-  "quietHint": "Se silencian los recordatorios durante estas horas."
+  "quietHint": "Se silencian los recordatorios durante estas horas.",
+  "surfaceLoading": "Cargando",
+  "pluginFilterAIAgents": "Agentes de IA",
+  "pluginFilterDeveloperTools": "Herramientas de desarrollo",
+  "pluginFilterProductivity": "Productividad",
+  "pluginFilterCommunication": "Comunicación",
+  "pluginFilterSocialMedia": "Redes sociales",
+  "pluginFilterMarketing": "Marketing",
+  "pluginFilterSales": "Ventas",
+  "pluginFilterAnalytics": "Análisis",
+  "pluginFilterCollaboration": "Colaboración",
+  "pluginFilterProjectManagement": "Gestión de proyectos",
+  "pluginFilterFinance": "Finanzas",
+  "pluginFilterCustomerSupport": "Atención al cliente",
+  "pluginFilterAutomation": "Automatización",
+  "pluginFilterScheduling": "Planificación"
 }

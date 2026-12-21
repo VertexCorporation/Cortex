@@ -1114,5 +1114,20 @@
   "customColor": "Eigen kleur",
   "photoSource": "Profielfoto",
   "memoryAccepted": "Toegevoegd / overgeslagen",
-  "quietHint": "Herinneringen zijn stil tijdens deze uren."
+  "quietHint": "Herinneringen zijn stil tijdens deze uren.",
+  "surfaceLoading": "Laden",
+  "pluginFilterAIAgents": "AI-agenten",
+  "pluginFilterDeveloperTools": "Ontwikkeltools",
+  "pluginFilterProductivity": "Productiviteit",
+  "pluginFilterCommunication": "Communicatie",
+  "pluginFilterSocialMedia": "Sociale media",
+  "pluginFilterMarketing": "Marketing",
+  "pluginFilterSales": "Verkoop",
+  "pluginFilterAnalytics": "Analyse",
+  "pluginFilterCollaboration": "Samenwerking",
+  "pluginFilterProjectManagement": "Projectbeheer",
+  "pluginFilterFinance": "Financiën",
+  "pluginFilterCustomerSupport": "Klantenservice",
+  "pluginFilterAutomation": "Automatisering",
+  "pluginFilterScheduling": "Planning"
 }

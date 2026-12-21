@@ -1114,5 +1114,20 @@
   "customColor": "自定义颜色",
   "photoSource": "头像",
   "memoryAccepted": "已添加 / 已跳过",
-  "quietHint": "免打扰时段内暂停提醒。"
+  "quietHint": "免打扰时段内暂停提醒。",
+  "surfaceLoading": "正在加载",
+  "pluginFilterAIAgents": "AI 智能体",
+  "pluginFilterDeveloperTools": "开发工具",
+  "pluginFilterProductivity": "生产力",
+  "pluginFilterCommunication": "通信",
+  "pluginFilterSocialMedia": "社交媒体",
+  "pluginFilterMarketing": "营销",
+  "pluginFilterSales": "销售",
+  "pluginFilterAnalytics": "分析",
+  "pluginFilterCollaboration": "协作",
+  "pluginFilterProjectManagement": "项目管理",
+  "pluginFilterFinance": "金融",
+  "pluginFilterCustomerSupport": "客户支持",
+  "pluginFilterAutomation": "自动化",
+  "pluginFilterScheduling": "日程安排"
 }

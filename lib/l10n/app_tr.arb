@@ -1128,5 +1128,20 @@
   "customColor": "Özel renk",
   "photoSource": "Profil fotoğrafı",
   "memoryAccepted": "Eklenen / atlanan",
-  "quietHint": "Sessiz saatlerde hatırlatmalar gösterilmez."
+  "quietHint": "Sessiz saatlerde hatırlatmalar gösterilmez.",
+  "surfaceLoading": "Yükleniyor",
+  "pluginFilterAIAgents": "Yapay Zekâ Ajanları",
+  "pluginFilterDeveloperTools": "Geliştirici Araçları",
+  "pluginFilterProductivity": "Üretkenlik",
+  "pluginFilterCommunication": "İletişim",
+  "pluginFilterSocialMedia": "Sosyal Medya",
+  "pluginFilterMarketing": "Pazarlama",
+  "pluginFilterSales": "Satış",
+  "pluginFilterAnalytics": "Analiz",
+  "pluginFilterCollaboration": "İş Birliği",
+  "pluginFilterProjectManagement": "Proje Yönetimi",
+  "pluginFilterFinance": "Finans",
+  "pluginFilterCustomerSupport": "Müşteri Desteği",
+  "pluginFilterAutomation": "Otomasyon",
+  "pluginFilterScheduling": "Planlama"
 }

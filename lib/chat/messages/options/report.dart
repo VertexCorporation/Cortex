@@ -1,3 +1,4 @@
+import 'package:cortex/loading.dart';
 import 'package:cortex/glass.dart';
 import 'package:cortex/sheet.dart';
 // report.dart
@@ -421,10 +422,7 @@ class _ReportDialogState extends State<ReportDialog>
                         ? SizedBox(
                             width: 20 * scale,
                             height: 20 * scale,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2.5 * scale,
-                              color: submitColor,
-                            ),
+                            child: ActionShimmer(color: submitColor),
                           )
                         : Text(
                             localizations.submitButton,

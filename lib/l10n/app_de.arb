@@ -1114,5 +1114,20 @@
   "customColor": "Eigene Farbe",
   "photoSource": "Profilbild",
   "memoryAccepted": "Hinzugefügt / übersprungen",
-  "quietHint": "In Ruhezeiten sind Erinnerungen stumm."
+  "quietHint": "In Ruhezeiten sind Erinnerungen stumm.",
+  "surfaceLoading": "Wird geladen",
+  "pluginFilterAIAgents": "KI-Agenten",
+  "pluginFilterDeveloperTools": "Entwicklertools",
+  "pluginFilterProductivity": "Produktivität",
+  "pluginFilterCommunication": "Kommunikation",
+  "pluginFilterSocialMedia": "Soziale Medien",
+  "pluginFilterMarketing": "Marketing",
+  "pluginFilterSales": "Vertrieb",
+  "pluginFilterAnalytics": "Analysen",
+  "pluginFilterCollaboration": "Zusammenarbeit",
+  "pluginFilterProjectManagement": "Projektmanagement",
+  "pluginFilterFinance": "Finanzen",
+  "pluginFilterCustomerSupport": "Kundensupport",
+  "pluginFilterAutomation": "Automatisierung",
+  "pluginFilterScheduling": "Terminplanung"
 }

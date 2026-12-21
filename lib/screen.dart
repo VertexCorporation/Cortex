@@ -1,3 +1,6 @@
+import 'package:cortex/space/view.dart';
+import 'package:cortex/plugins/client.dart';
+import 'package:cortex/plugins/catalog.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/screen.dart
@@ -56,6 +59,8 @@ enum MainScreenView {
   roleplay,
   documents,
   tasks,
+  plugins,
+  space,
 }
 
 class MainScreen extends StatefulWidget {
@@ -368,6 +373,18 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
   void _openDocumentLibrary() {
     closeAxon();
     _updateCurrentView(MainScreenView.documents);
+  }
+
+  String? _pluginUid;
+  void openPlugins(String uid) {
+    _pluginUid = uid;
+    closeAxon();
+    _updateCurrentView(MainScreenView.plugins);
+  }
+
+  void openSpace() {
+    closeAxon();
+    _updateCurrentView(MainScreenView.space);
   }
 
   void openTasksScreen() {
@@ -927,6 +944,10 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
         return 6;
       case MainScreenView.tasks:
         return 7;
+      case MainScreenView.plugins:
+        return 8;
+      case MainScreenView.space:
+        return 9;
     }
   }
 
@@ -963,6 +984,19 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
         const RepaintBoundary(child: DocumentLibraryScreen()),
         // Index 7: Tasks and local reminders
         const RepaintBoundary(child: TasksScreen()),
+        if (_currentView == MainScreenView.plugins && _pluginUid != null)
+          RepaintBoundary(
+            child: PluginPage(
+              key: ValueKey(_pluginUid),
+              api: PluginClient(_pluginUid!),
+            ),
+          )
+        else
+          const SizedBox.shrink(),
+        if (_currentView == MainScreenView.space)
+          const RepaintBoundary(child: SpacePage())
+        else
+          const SizedBox.shrink(),
       ],
     );
   }
@@ -1057,11 +1091,7 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
             return;
           }
 
-          if (_currentView == MainScreenView.library ||
-              _currentView == MainScreenView.news ||
-              _currentView == MainScreenView.create ||
-              _currentView == MainScreenView.arts ||
-              _currentView == MainScreenView.roleplay) {
+          if (_currentView != MainScreenView.chat) {
             _updateCurrentView(MainScreenView.chat);
             return;
           }

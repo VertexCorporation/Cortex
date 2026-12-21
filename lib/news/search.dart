@@ -48,7 +48,7 @@ class NewsSearchBar extends StatelessWidget {
             : const EdgeInsets.symmetric(horizontal: 20, vertical: 16);
 
     final Color contentColor = AppColors.primaryColor.inverted;
-    final Color fillColor = AppColors.secondaryColor;
+    final fillColor = Theme.of(context).inputDecorationTheme.fillColor;
 
     return Center(
       child: Container(

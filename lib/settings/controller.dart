@@ -1,3 +1,4 @@
+import 'package:cortex/loading.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/settings/controller.dart
@@ -362,8 +363,7 @@ class __UnverifiedAccountPanelState extends State<_UnverifiedAccountPanel> {
                       ? SizedBox(
                           height: 24,
                           width: 24,
-                          child: CircularProgressIndicator(
-                              strokeWidth: 2.5, color: AppColors.primaryColor))
+                          child: ActionShimmer(color: AppColors.primaryColor))
                       : Text(
                           appLocalizations.resendCode,
                           textAlign: TextAlign.center,

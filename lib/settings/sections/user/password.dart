@@ -140,6 +140,7 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog>
           l.confirmPassword,
           _confirmPassError,
         ),
+        SheetBusy(busy),
         PanelButton(l.save, busy ? null : _handleChangePassword),
       ],
     );

@@ -1114,5 +1114,20 @@
   "customColor": "Couleur personnalisée",
   "photoSource": "Photo de profil",
   "memoryAccepted": "Ajoutés / ignorés",
-  "quietHint": "Les rappels sont désactivés pendant ces heures."
+  "quietHint": "Les rappels sont désactivés pendant ces heures.",
+  "surfaceLoading": "Chargement",
+  "pluginFilterAIAgents": "Agents IA",
+  "pluginFilterDeveloperTools": "Outils de développement",
+  "pluginFilterProductivity": "Productivité",
+  "pluginFilterCommunication": "Communication",
+  "pluginFilterSocialMedia": "Réseaux sociaux",
+  "pluginFilterMarketing": "Marketing",
+  "pluginFilterSales": "Ventes",
+  "pluginFilterAnalytics": "Analyses",
+  "pluginFilterCollaboration": "Collaboration",
+  "pluginFilterProjectManagement": "Gestion de projet",
+  "pluginFilterFinance": "Finance",
+  "pluginFilterCustomerSupport": "Support client",
+  "pluginFilterAutomation": "Automatisation",
+  "pluginFilterScheduling": "Planification"
 }

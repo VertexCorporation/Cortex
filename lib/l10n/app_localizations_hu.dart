@@ -2839,4 +2839,49 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get quietHint => 'Ebben az időszakban az emlékeztetők némák.';
+
+  @override
+  String get surfaceLoading => 'Betöltés';
+
+  @override
+  String get pluginFilterAIAgents => 'AI-ügynökök';
+
+  @override
+  String get pluginFilterDeveloperTools => 'Fejlesztői eszközök';
+
+  @override
+  String get pluginFilterProductivity => 'Hatékonyság';
+
+  @override
+  String get pluginFilterCommunication => 'Kommunikáció';
+
+  @override
+  String get pluginFilterSocialMedia => 'Közösségi média';
+
+  @override
+  String get pluginFilterMarketing => 'Marketing';
+
+  @override
+  String get pluginFilterSales => 'Értékesítés';
+
+  @override
+  String get pluginFilterAnalytics => 'Elemzés';
+
+  @override
+  String get pluginFilterCollaboration => 'Együttműködés';
+
+  @override
+  String get pluginFilterProjectManagement => 'Projektkezelés';
+
+  @override
+  String get pluginFilterFinance => 'Pénzügy';
+
+  @override
+  String get pluginFilterCustomerSupport => 'Ügyfélszolgálat';
+
+  @override
+  String get pluginFilterAutomation => 'Automatizálás';
+
+  @override
+  String get pluginFilterScheduling => 'Ütemezés';
 }

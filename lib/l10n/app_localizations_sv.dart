@@ -2827,4 +2827,49 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get quietHint => 'Påminnelser tystas under dessa timmar.';
+
+  @override
+  String get surfaceLoading => 'Läser in';
+
+  @override
+  String get pluginFilterAIAgents => 'AI-agenter';
+
+  @override
+  String get pluginFilterDeveloperTools => 'Utvecklarverktyg';
+
+  @override
+  String get pluginFilterProductivity => 'Produktivitet';
+
+  @override
+  String get pluginFilterCommunication => 'Kommunikation';
+
+  @override
+  String get pluginFilterSocialMedia => 'Sociala medier';
+
+  @override
+  String get pluginFilterMarketing => 'Marknadsföring';
+
+  @override
+  String get pluginFilterSales => 'Försäljning';
+
+  @override
+  String get pluginFilterAnalytics => 'Analys';
+
+  @override
+  String get pluginFilterCollaboration => 'Samarbete';
+
+  @override
+  String get pluginFilterProjectManagement => 'Projektledning';
+
+  @override
+  String get pluginFilterFinance => 'Ekonomi';
+
+  @override
+  String get pluginFilterCustomerSupport => 'Kundsupport';
+
+  @override
+  String get pluginFilterAutomation => 'Automatisering';
+
+  @override
+  String get pluginFilterScheduling => 'Schemaläggning';
 }

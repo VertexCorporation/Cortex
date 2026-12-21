@@ -1114,5 +1114,20 @@
   "customColor": "Свой цвет",
   "photoSource": "Фото профиля",
   "memoryAccepted": "Добавлено / пропущено",
-  "quietHint": "В эти часы напоминания отключены."
+  "quietHint": "В эти часы напоминания отключены.",
+  "surfaceLoading": "Загрузка",
+  "pluginFilterAIAgents": "ИИ-агенты",
+  "pluginFilterDeveloperTools": "Инструменты разработчика",
+  "pluginFilterProductivity": "Продуктивность",
+  "pluginFilterCommunication": "Общение",
+  "pluginFilterSocialMedia": "Социальные сети",
+  "pluginFilterMarketing": "Маркетинг",
+  "pluginFilterSales": "Продажи",
+  "pluginFilterAnalytics": "Аналитика",
+  "pluginFilterCollaboration": "Совместная работа",
+  "pluginFilterProjectManagement": "Управление проектами",
+  "pluginFilterFinance": "Финансы",
+  "pluginFilterCustomerSupport": "Поддержка клиентов",
+  "pluginFilterAutomation": "Автоматизация",
+  "pluginFilterScheduling": "Планирование"
 }
