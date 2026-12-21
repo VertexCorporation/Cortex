@@ -1,6 +1,8 @@
 import 'package:cortex/brand/icon.dart';
 import 'package:flutter/material.dart';
 
+import '../../design.dart';
+
 import '../../app.dart';
 import '../../glass.dart';
 import '../../theme.dart';
@@ -58,6 +60,7 @@ class SettingRow extends StatelessWidget {
   final bool danger;
   @override
   Widget build(BuildContext context) {
+    Theme.of(context);
     final ink = danger
         ? (AppColors.background.computeLuminance() < .45
               ? const Color(0xffff9292)
@@ -132,6 +135,7 @@ class PanelButton extends StatelessWidget {
   final bool danger;
   @override
   Widget build(BuildContext context) {
+    Theme.of(context);
     final color = danger ? const Color(0xffbc2738) : AppColors.action;
     return Padding(
       padding: const EdgeInsets.only(top: 18),
@@ -476,6 +480,7 @@ class _EditorState extends State<_Editor> {
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context);
     final l = AppLocalizations.of(context)!;
     final labels = {
       Pref.font: l.prefFont,
@@ -511,10 +516,7 @@ class _EditorState extends State<_Editor> {
       children: [
         if (widget.page == PreferencePage.style ||
             widget.page == PreferencePage.appearance)
-          AnimatedSwitcher(
-            duration: MediaQuery.disableAnimationsOf(context)
-                ? Duration.zero
-                : const Duration(milliseconds: 230),
+          CortexSwap(
             child: KeyedSubtree(
               key: ValueKey(values.entries.map((e) => e.value).join(',')),
               child: preview(l),

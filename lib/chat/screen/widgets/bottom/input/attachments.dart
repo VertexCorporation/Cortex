@@ -5,8 +5,10 @@ class _AttachmentPreviewSection extends StatelessWidget {
   final double screenWidth;
   final bool isTablet;
 
-  const _AttachmentPreviewSection(
-      {required this.screenWidth, required this.isTablet});
+  const _AttachmentPreviewSection({
+    required this.screenWidth,
+    required this.isTablet,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -64,7 +66,9 @@ class _AttachmentListWithFogState extends State<_AttachmentListWithFog>
       duration: const Duration(milliseconds: 200),
     );
     _reveal = CurvedAnimation(
-        parent: _revealController, curve: Curves.easeOutCubic);
+      parent: _revealController,
+      curve: Curves.easeOutCubic,
+    );
     // Mounting with content already in hand (a restored draft): show it
     // settled instead of replaying an entrance the user never saw begin.
     _revealController.value = widget.attachments.isNotEmpty ? 1.0 : 0.0;
@@ -145,8 +149,11 @@ class _AttachmentListWithFogState extends State<_AttachmentListWithFog>
   }
 
   Widget _buildItem(
-      InputAttachment attachment, Animation<double> animation, int index,
-      {bool isRemoving = false}) {
+    InputAttachment attachment,
+    Animation<double> animation,
+    int index, {
+    bool isRemoving = false,
+  }) {
     return FadeTransition(
       opacity: animation,
       child: SizeTransition(
@@ -174,9 +181,10 @@ class _AttachmentListWithFogState extends State<_AttachmentListWithFog>
                         ),
                         boxShadow: const [
                           BoxShadow(
-                              color: Colors.black26,
-                              blurRadius: 4,
-                              offset: Offset(0, 2))
+                            color: Colors.black26,
+                            blurRadius: 4,
+                            offset: Offset(0, 2),
+                          ),
                         ],
                       ),
                       child: VertexIcon(
@@ -231,7 +239,9 @@ class _AttachmentListWithFogState extends State<_AttachmentListWithFog>
               clipBehavior: Clip.none,
               scrollDirection: Axis.horizontal,
               padding: EdgeInsets.symmetric(
-                  horizontal: widget.padding, vertical: widget.padding),
+                horizontal: widget.padding,
+                vertical: widget.padding,
+              ),
               initialItemCount: _displayedItems.length,
               itemBuilder: (context, index, animation) {
                 if (index >= _displayedItems.length) {
@@ -255,6 +265,21 @@ class _AttachmentItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (const {
+      '.mp4',
+      '.mov',
+      '.m4v',
+      '.webm',
+      '.mkv',
+    }.contains(attachment.extension)) {
+      return SizedBox.square(
+        dimension: size,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(12),
+          child: VideoCard(path: attachment.file.path),
+        ),
+      );
+    }
     if (attachment.type == AttachmentType.image) {
       // Square 1:1 thumbnail (spec: unified preview) — the same footprint
       // the remove bubble is anchored to, themed like the composer.
@@ -264,7 +289,9 @@ class _AttachmentItem extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(12.0),
           border: Border.all(
-              color: AppColors.border.withValues(alpha: 0.2), width: 1.0),
+            color: AppColors.border.withValues(alpha: 0.2),
+            width: 1.0,
+          ),
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(12.0),
@@ -274,9 +301,10 @@ class _AttachmentItem extends StatelessWidget {
             height: size,
             fit: BoxFit.cover,
             errorBuilder: (ctx, err, stack) => VertexIcon(
-                size: CortexDesign.icon,
-                Icons.broken_image,
-                color: AppColors.tertiaryColor),
+              size: CortexDesign.icon,
+              Icons.broken_image,
+              color: AppColors.tertiaryColor,
+            ),
           ),
         ),
       );
@@ -310,7 +338,7 @@ class _AttachmentItem extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
-            )
+            ),
           ],
         ),
       );

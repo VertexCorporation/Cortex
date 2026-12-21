@@ -1,6 +1,9 @@
 import 'package:cortex/settings/preferences.dart';
+
 import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
+
 import 'app.dart' show InvertedColor;
 import 'theme.dart';
 
@@ -8,19 +11,33 @@ import 'theme.dart';
 abstract final class CortexGlass {
   static Color get ink => AppColors.primaryColor.inverted;
   static Color get fill => Color.alphaBlend(
-        ink.withValues(alpha: Pref.contrast.enabled ? .125 : .065),
-        AppColors.currentTheme == 'light' ? Colors.white : AppColors.background,
-      ).withValues(alpha: 0.72);
+    ink.withValues(
+      alpha: Pref.contrast.enabled
+          ? .125
+          : AppColors.currentTheme == 'light'
+          ? .022
+          : .065,
+    ),
+    AppColors.currentTheme == 'light' ? Colors.white : AppColors.background,
+  ).withValues(alpha: 0.72);
   static Color get panel => Color.alphaBlend(fill, AppColors.background);
-  static Color get raised => Color.alphaBlend(ink.withValues(alpha:.065), panel);
-  static Color get line => ink.withValues(alpha: Pref.contrast.enabled ? .46 : .12);
-  static Color get dialog => Color.alphaBlend(fill, AppColors.background)
-      .withValues(alpha: Pref.contrast.enabled ? 1 : .94);
+  static Color get raised =>
+      Color.alphaBlend(ink.withValues(alpha: .065), panel);
+  static Color get line =>
+      ink.withValues(alpha: Pref.contrast.enabled ? .46 : .12);
+  static Color get dialog => Color.alphaBlend(
+    fill,
+    AppColors.background,
+  ).withValues(alpha: Pref.contrast.enabled ? 1 : .94);
   static RoundedRectangleBorder get shape => RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(26), side: BorderSide(color: line));
+    borderRadius: BorderRadius.circular(26),
+    side: BorderSide(color: line),
+  );
   static BoxDecoration get decoration => BoxDecoration(
-      color: dialog, borderRadius: BorderRadius.circular(26),
-      border: Border.all(color: line));
+    color: dialog,
+    borderRadius: BorderRadius.circular(26),
+    border: Border.all(color: line),
+  );
   static ImageFilter get blur => ImageFilter.blur(sigmaX: 16, sigmaY: 16);
 }
 
@@ -31,11 +48,11 @@ class GlassClip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ClipRRect(
-        borderRadius: radius,
-        child: BackdropFilter(
-          filter: CortexGlass.blur,
-          blendMode: BlendMode.src,
-          child: child,
-        ),
-      );
+    borderRadius: radius,
+    child: BackdropFilter(
+      filter: CortexGlass.blur,
+      blendMode: BlendMode.src,
+      child: child,
+    ),
+  );
 }

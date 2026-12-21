@@ -1,4 +1,5 @@
 import 'package:cortex/brand/icon.dart';
+
 import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter, lerpDouble;
@@ -61,7 +62,8 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
+    if ((ModalRoute.of(context) as WelcomeRoute).compact ||
+        MediaQuery.disableAnimationsOf(context)) {
       _time.value = 1;
     } else if (!_started) {
       _time.forward();
@@ -150,6 +152,35 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
         ],
       ),
     );
+    if (route.compact) {
+      final h = math.min(available, math.min(640.0, screen * .79));
+      return PopScope(
+        canPop: !widget.busy,
+        child: Align(
+          alignment: Alignment.bottomCenter,
+          child: Padding(
+            padding: EdgeInsets.only(bottom: keyboard),
+            child: SlideTransition(
+              position:
+                  Tween<Offset>(
+                    begin: const Offset(0, 1),
+                    end: Offset.zero,
+                  ).animate(
+                    route.animation!.drive(
+                      CurveTween(curve: Curves.easeOutCubic),
+                    ),
+                  ),
+              child: GestureDetector(
+                onVerticalDragUpdate: (d) => route.drag(d.delta.dy, h),
+                onVerticalDragEnd: (d) => route.settle(d.primaryVelocity ?? 0),
+                onVerticalDragCancel: () => route.settle(),
+                child: SizedBox(width: width, height: h, child: form),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     final intro = Text(widget.intro, textAlign: TextAlign.center);
     final invitation = Text(widget.invitation, textAlign: TextAlign.center);
     return PopScope(
@@ -285,7 +316,9 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
 /// Use the actual caret after layout, including selection changes, RTL and
 /// horizontal scrolling. Never read the password to animate the face.
 class WelcomeFields extends StatefulWidget {
+  final String? initialEmail;
   const WelcomeFields({
+    this.initialEmail,
     super.key,
     required this.motion,
     required this.emailLabel,
@@ -324,6 +357,7 @@ class _WelcomeFieldsState extends State<WelcomeFields> {
   @override
   void initState() {
     super.initState();
+    _email.text = widget.initialEmail ?? '';
     _email.addListener(_track);
     _mailFocus.addListener(_track);
     _passFocus.addListener(_track);
@@ -340,15 +374,17 @@ class _WelcomeFieldsState extends State<WelcomeFields> {
 
   void _track() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || widget.busy || widget.motion.pose == Expression.happy)
+      if (!mounted || widget.busy || widget.motion.pose == Expression.happy) {
         return;
+      }
       if (_passFocus.hasFocus) {
         widget.motion.show(Expression.private);
         return;
       }
       if (!_mailFocus.hasFocus) {
-        if (widget.motion.pose != Expression.surprised)
+        if (widget.motion.pose != Expression.surprised) {
           widget.motion.show(Expression.idle);
+        }
         return;
       }
       RenderEditable? found;

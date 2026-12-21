@@ -3,9 +3,10 @@ import 'package:flutter/services.dart';
 
 /// Full-screen sheet with independent foreground and backdrop transitions.
 class WelcomeRoute extends PopupRoute<void> {
-  WelcomeRoute(this.builder)
+  WelcomeRoute(this.builder, {this.compact = false})
     : super(settings: const RouteSettings(name: '/welcome'));
   final WidgetBuilder builder;
+  final bool compact;
   bool locked = false;
   bool arriving = true;
   @override
@@ -18,15 +19,17 @@ class WelcomeRoute extends PopupRoute<void> {
   }
 
   @override
-  Duration get reverseTransitionDuration => const Duration(milliseconds: 390);
+  Duration get reverseTransitionDuration =>
+      Duration(milliseconds: compact ? 180 : 390);
   @override
-  Color? get barrierColor => null;
+  Color? get barrierColor => compact ? Colors.black38 : null;
   @override
   bool get barrierDismissible => false;
   @override
   String? get barrierLabel => null;
   @override
-  Duration get transitionDuration => const Duration(milliseconds: 320);
+  Duration get transitionDuration =>
+      Duration(milliseconds: compact ? 200 : 320);
   @override
   Widget buildPage(
     BuildContext context,
@@ -39,8 +42,9 @@ class WelcomeRoute extends PopupRoute<void> {
         locked ||
         !isCurrent ||
         popGestureInProgress ||
-        controller!.isAnimating)
+        controller!.isAnimating) {
       return;
+    }
     controller!.value = (controller!.value - dy / height).clamp(.001, 1.0);
   }
 
@@ -67,14 +71,15 @@ class SheetBackObserver extends NavigatorObserver with WidgetsBindingObserver {
   }
 
   @override
-  bool handleStartBackGesture(PredictiveBackEvent event) {
+  bool handleStartBackGesture(PredictiveBackEvent backEvent) {
     final route = _top;
     if (route == null ||
         !route.isCurrent ||
-        event.isButtonEvent ||
+        backEvent.isButtonEvent ||
         !route.popGestureEnabled ||
-        route.popGestureInProgress)
+        route.popGestureInProgress) {
       return false;
+    }
     if (route is ModalBottomSheetRoute) {
       if (!route.isDismissible || !route.enableDrag) return false;
     } else if (route is! WelcomeRoute || route.locked) {
@@ -86,11 +91,11 @@ class SheetBackObserver extends NavigatorObserver with WidgetsBindingObserver {
   }
 
   @override
-  void handleUpdateBackGestureProgress(PredictiveBackEvent event) {
+  void handleUpdateBackGestureProgress(PredictiveBackEvent backEvent) {
     final route = _active;
     if (route == null || !route.isCurrent) return;
     // Standard sheets apply an extra ease-out curve to their route value.
-    final p = event.progress.clamp(0.0, 1.0);
+    final p = backEvent.progress.clamp(0.0, 1.0);
     route.handleUpdateBackGestureProgress(
       progress: route is WelcomeRoute
           ? 1 - .92 * p

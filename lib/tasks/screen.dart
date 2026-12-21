@@ -260,6 +260,16 @@ class _TasksScreenState extends State<TasksScreen> {
       );
     }
     if (!mounted) return;
+    if (task.isDone &&
+        task.dueAt?.isAfter(DateTime.now()) == true &&
+        task.notificationId != null) {
+      await context.read<ExtrovertNotificationService>().scheduleTaskReminder(
+        notificationId: task.notificationId!,
+        title: task.title,
+        scheduledAt: task.dueAt!,
+      );
+    }
+    if (!mounted) return;
     setState(
       () => _tasks = _tasks
           .map(
@@ -284,6 +294,7 @@ class _TasksScreenState extends State<TasksScreen> {
 
   @override
   Widget build(BuildContext context) {
+    Theme.of(context);
     final l10n = AppLocalizations.of(context)!;
     final title = l10n.tasksTitle;
     final inverted = AppColors.primaryColor.inverted;

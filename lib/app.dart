@@ -46,13 +46,14 @@ class Cortex extends StatelessWidget {
     final colors = AppColors.getThemeColors(currentTheme);
     final bool isDark =
         ThemeData.estimateBrightnessForColor(colors.background) ==
-            Brightness.dark;
-    final foreground =
-        isDark ? const Color(0xFFF9F9F9) : const Color(0xFF0A0A0A);
+        Brightness.dark;
+    final foreground = isDark
+        ? const Color(0xFFF9F9F9)
+        : const Color(0xFF0A0A0A);
     final scheme = ColorScheme.fromSeed(
-            seedColor: colors.senaryColor,
-            brightness: isDark ? Brightness.dark : Brightness.light)
-        .copyWith(surface: colors.background, onSurface: foreground);
+      seedColor: colors.senaryColor,
+      brightness: isDark ? Brightness.dark : Brightness.light,
+    ).copyWith(surface: colors.background, onSurface: foreground);
     final ThemeData baseTheme = ThemeData(
       brightness: isDark ? Brightness.dark : Brightness.light,
       fontFamily: 'Inter',
@@ -91,64 +92,78 @@ class Cortex extends StatelessWidget {
       primaryColor: colors.background,
       scaffoldBackgroundColor: colors.background,
       colorScheme: scheme,
-      dividerTheme:
-          DividerThemeData(color: colors.border, thickness: 1, space: 24),
+      dividerTheme: DividerThemeData(
+        color: colors.border,
+        thickness: 1,
+        space: 24,
+      ),
       cardTheme: CardThemeData(
         color: colors.background,
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(CortexDesign.cardRadius),
-            side: BorderSide(color: colors.border)),
+          borderRadius: BorderRadius.circular(CortexDesign.cardRadius),
+          side: BorderSide(color: colors.border),
+        ),
       ),
       filledButtonTheme: FilledButtonThemeData(
-          style: FilledButton.styleFrom(
-        backgroundColor: colors.background,
-        foregroundColor: foreground,
-        disabledBackgroundColor: colors.background,
-        side: BorderSide(color: colors.border),
-        minimumSize: const Size(48, CortexDesign.control),
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-        shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(CortexDesign.radius)),
-      )),
+        style: FilledButton.styleFrom(
+          backgroundColor: colors.background,
+          foregroundColor: foreground,
+          disabledBackgroundColor: colors.background,
+          side: BorderSide(color: colors.border),
+          minimumSize: const Size(48, CortexDesign.control),
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(CortexDesign.radius),
+          ),
+        ),
+      ),
       outlinedButtonTheme: OutlinedButtonThemeData(
-          style: OutlinedButton.styleFrom(
-        backgroundColor: colors.background,
-        foregroundColor: foreground,
-        side: BorderSide(color: colors.border),
-        minimumSize: const Size(48, CortexDesign.control),
-        shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(CortexDesign.radius)),
-      )),
+        style: OutlinedButton.styleFrom(
+          backgroundColor: colors.background,
+          foregroundColor: foreground,
+          side: BorderSide(color: colors.border),
+          minimumSize: const Size(48, CortexDesign.control),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(CortexDesign.radius),
+          ),
+        ),
+      ),
       iconTheme: IconThemeData(size: CortexDesign.icon, color: foreground),
       iconButtonTheme: IconButtonThemeData(
-          style: IconButton.styleFrom(
-              iconSize: CortexDesign.icon, foregroundColor: foreground)),
+        style: IconButton.styleFrom(
+          iconSize: CortexDesign.icon,
+          foregroundColor: foreground,
+        ),
+      ),
       elevatedButtonTheme: ElevatedButtonThemeData(
-          style: ElevatedButton.styleFrom(
-        backgroundColor: colors.background,
-        foregroundColor: foreground,
-        disabledBackgroundColor: colors.background,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        side: BorderSide(color: colors.border),
-        minimumSize: const Size(48, CortexDesign.control),
-        shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(CortexDesign.radius)),
-      )),
+        style: ElevatedButton.styleFrom(
+          backgroundColor: colors.background,
+          foregroundColor: foreground,
+          disabledBackgroundColor: colors.background,
+          surfaceTintColor: Colors.transparent,
+          elevation: 0,
+          side: BorderSide(color: colors.border),
+          minimumSize: const Size(48, CortexDesign.control),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(CortexDesign.radius),
+          ),
+        ),
+      ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: colors.background,
         surfaceTintColor: Colors.transparent,
         shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        ),
         constraints: const BoxConstraints(maxWidth: 680),
       ),
       dialogTheme: DialogThemeData(
-          backgroundColor: colors.background,
-          surfaceTintColor: Colors.transparent,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(28))),
+        backgroundColor: colors.background,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      ),
       textSelectionTheme: TextSelectionThemeData(
         cursorColor: AppColors.primaryColor.inverted,
         selectionColor: AppColors.senaryColor.withValues(alpha: 0.3),
@@ -156,11 +171,23 @@ class Cortex extends StatelessWidget {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: Color.alphaBlend(foreground.withValues(alpha:.11),colors.background),
-        contentPadding: const EdgeInsets.symmetric(horizontal:16,vertical:15),
-        border: OutlineInputBorder(borderRadius:BorderRadius.circular(18)),
-        enabledBorder: OutlineInputBorder(borderRadius:BorderRadius.circular(18),borderSide:BorderSide(color:foreground.withValues(alpha:.17))),
-        focusedBorder: OutlineInputBorder(borderRadius:BorderRadius.circular(18),borderSide:BorderSide(color:AppColors.action,width:1.5)),
+        fillColor: Color.alphaBlend(
+          foreground.withValues(alpha: .11),
+          colors.background,
+        ),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 15,
+        ),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(18)),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(18),
+          borderSide: BorderSide(color: foreground.withValues(alpha: .17)),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(18),
+          borderSide: BorderSide(color: AppColors.action, width: 1.5),
+        ),
         focusColor: AppColors.senaryColor,
         hintStyle: TextStyle(color: AppColors.tertiaryColor),
         labelStyle: TextStyle(color: AppColors.tertiaryColor),
@@ -195,8 +222,9 @@ class Cortex extends StatelessWidget {
           navigatorKey: navigatorKey,
           navigatorObservers: <NavigatorObserver>[
             AnalyticsService().observer,
-            if (sheetObserver != null) sheetObserver!,
+            ?sheetObserver,
           ],
+          themeAnimationDuration: Duration.zero,
           theme: themeFor(themeProvider.currentTheme),
           builder: (BuildContext context, Widget? child) {
             try {
@@ -209,22 +237,27 @@ class Cortex extends StatelessWidget {
                 final media = MediaQuery.of(context);
                 final contrast = media.highContrast || Pref.contrast.enabled;
                 final ink = AppColors.primaryColor.inverted;
-                final accent = Preferences.accent(ink, Pref.accent.value,
-                    AppColors.background.computeLuminance() < .45);
+                final accent = Preferences.accent(
+                  ink,
+                  Pref.accent.value,
+                  AppColors.background.computeLuminance() < .45,
+                );
                 final base = Theme.of(context);
                 return PreferenceScope(
                   notifier: Preferences.instance,
                   child: MediaQuery(
                     data: media.copyWith(
                       highContrast: contrast,
-                      disableAnimations: media.disableAnimations || Pref.motion.enabled,
+                      disableAnimations:
+                          media.disableAnimations || Pref.motion.enabled,
                     ),
                     child: Theme(
                       data: base.copyWith(
                         colorScheme: base.colorScheme.copyWith(primary: accent),
                         dividerColor: AppColors.border,
                         textSelectionTheme: TextSelectionThemeData(
-                          cursorColor: accent, selectionHandleColor: accent,
+                          cursorColor: accent,
+                          selectionHandleColor: accent,
                           selectionColor: accent.withValues(alpha: .28),
                         ),
                       ),

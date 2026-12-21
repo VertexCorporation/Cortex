@@ -34,6 +34,16 @@ class _TtsPlayerOverlayState extends State<TtsPlayerOverlay> {
                 ? Duration.zero
                 : const Duration(milliseconds: 190),
             child: AnimatedSwitcher(
+              transitionBuilder: (child, a) => FadeTransition(
+                opacity: a,
+                child: SlideTransition(
+                  position: Tween(
+                    begin: const Offset(0, -.45),
+                    end: Offset.zero,
+                  ).animate(a),
+                  child: child,
+                ),
+              ),
               duration: MediaQuery.disableAnimationsOf(context)
                   ? Duration.zero
                   : const Duration(milliseconds: 190),
@@ -49,7 +59,7 @@ class _TtsPlayerOverlayState extends State<TtsPlayerOverlay> {
                         child: GlassClip(
                           radius: radius,
                           child: Material(
-                            color: CortexGlass.dialog,
+                            color: CortexGlass.panel.withValues(alpha: .82),
                             shape: CortexGlass.shape,
                             child: Row(
                               children: [
@@ -91,10 +101,6 @@ class _TtsPlayerOverlayState extends State<TtsPlayerOverlay> {
                                       },
                                     ),
                                   ),
-                                ),
-                                Text(
-                                  '${(value * 100).round()}%',
-                                  style: TextStyle(fontSize: 12, color: ink),
                                 ),
                                 IconButton(
                                   tooltip: l.stop,

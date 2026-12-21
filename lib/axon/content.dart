@@ -102,8 +102,16 @@ class AxonContent extends StatelessWidget {
     final actions = <(String, String, VoidCallback)>[
       (l.library, shortcutAsset('library', 1), onLibraryTap),
       (l.tasksTitle, shortcutAsset('tasks', 7), onTasksTap),
-      (l.pluginsTitle, shortcutAsset('plugins', null), () => PluginPage.open(context)),
-      (l.spaceTitle, shortcutAsset('space', null), () => SpacePage.open(context)),
+      (
+        l.pluginsTitle,
+        shortcutAsset('plugins', null),
+        () => PluginPage.open(context),
+      ),
+      (
+        l.spaceTitle,
+        shortcutAsset('space', null),
+        () => SpacePage.open(context),
+      ),
       (l.create, shortcutAsset('create', 3), onCreateAITap),
       (l.news, shortcutAsset('news', 2), onNewsTap),
     ];
@@ -180,7 +188,10 @@ class AxonContent extends StatelessWidget {
             mainAxisExtent: 78 + MediaQuery.textScalerOf(context).scale(14),
             mainAxisSpacing: 10,
             crossAxisSpacing: 10,
-            children: actions.map(shortcut).toList(),
+            children: [
+              for (var i = 0; i < actions.length; i++)
+                AxonFooterAction(delay: .04 * i, child: shortcut(actions[i])),
+            ],
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 30, 4, 4),
@@ -298,12 +309,29 @@ class AxonContent extends StatelessWidget {
                                         onPressed: isSearchActive
                                             ? onExitSearchTap
                                             : searchFocusNode.requestFocus,
-                                        icon: VertexIcon(
-                                          isSearchActive
-                                              ? Icons.close
-                                              : Icons.search_rounded,
-                                          size: 23,
-                                          color: ink,
+                                        icon: AnimatedSwitcher(
+                                          duration: const Duration(
+                                            milliseconds: 200,
+                                          ),
+                                          transitionBuilder: (child, a) =>
+                                              FadeTransition(
+                                                opacity: a,
+                                                child: RotationTransition(
+                                                  turns: Tween<double>(
+                                                    begin: -.125,
+                                                    end: 0,
+                                                  ).animate(a),
+                                                  child: child,
+                                                ),
+                                              ),
+                                          child: VertexIcon(
+                                            isSearchActive
+                                                ? Icons.close
+                                                : Icons.search_rounded,
+                                            key: ValueKey(isSearchActive),
+                                            size: 22,
+                                            color: ink,
+                                          ),
                                         ),
                                       ),
                                     ),

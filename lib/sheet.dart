@@ -1,4 +1,5 @@
 import 'package:cortex/fog.dart';
+
 import 'dart:ui' show ImageFilter;
 
 import 'package:cortex/glass.dart';
@@ -91,7 +92,10 @@ class LiquidGlassPanel extends StatelessWidget {
             border: Border.all(color: CortexGlass.line),
             borderRadius: borderRadius,
           ),
-          child: FogSurface(color:fill,child: Material(type: MaterialType.transparency, child: child)),
+          child: FogSurface(
+            color: fill,
+            child: Material(type: MaterialType.transparency, child: child),
+          ),
         ),
       ),
     );
@@ -115,7 +119,10 @@ class ScaledBottomSheet extends StatelessWidget {
         final t = Curves.easeOutCubic.transform(animation.value);
         return BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 5 * t, sigmaY: 5 * t),
-          child: Opacity(opacity: t, child: content),
+          child: Transform.translate(
+            offset: Offset(0, 18 * (1 - t)),
+            child: Opacity(opacity: t, child: content),
+          ),
         );
       },
       child: panel,

@@ -1,6 +1,7 @@
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
+import 'package:cortex/glass.dart';
 import 'package:cortex/app.dart';
 
 import 'dart:async';
@@ -57,7 +58,7 @@ class _ToolCircleButton extends StatelessWidget {
       width: size,
       height: size,
       child: Material(
-        color: AppColors.background,
+        color: CortexGlass.panel,
         shape: CircleBorder(
           side: showBorder
               ? BorderSide(color: AppColors.border)
@@ -372,7 +373,7 @@ class ActionButtonWidget extends StatelessWidget {
         width: size,
         height: size,
         decoration: BoxDecoration(
-          color: AppColors.background,
+          color: CortexGlass.panel,
           shape: BoxShape.circle,
           border: Border.all(color: AppColors.border),
         ),
@@ -401,7 +402,7 @@ class ActionButtonWidget extends StatelessWidget {
         width: size,
         height: size,
         decoration: BoxDecoration(
-          color: AppColors.background,
+          color: CortexGlass.panel,
           borderRadius: BorderRadius.circular(size / 2),
           border: Border.all(color: AppColors.border, width: 1.0),
         ),
@@ -698,7 +699,7 @@ class _AddPhotoButtonState extends State<AddPhotoButton> {
     final bool visualActive = flowStage ? flowOn : isFeatureActive;
     final Color rawBackgroundColor = visualActive
         ? AppColors.action
-        : AppColors.background;
+        : CortexGlass.panel;
     final Color backgroundColor = rawBackgroundColor.withValues(
       alpha: rawBackgroundColor.a * progress,
     );
@@ -866,7 +867,7 @@ class ModelSelectButton extends StatelessWidget {
       alignment: Alignment.centerLeft,
       children: [
         Material(
-          color: AppColors.background,
+          color: CortexGlass.panel,
           borderRadius: BorderRadius.circular(borderRadius),
           child: Ink(
             decoration: BoxDecoration(

@@ -11,7 +11,8 @@ import 'controller.dart';
 import 'view/register.dart';
 
 class WelcomeAccount extends StatefulWidget {
-  const WelcomeAccount({super.key});
+  const WelcomeAccount({super.key, this.email});
+  final String? email;
   @override
   State<WelcomeAccount> createState() => _WelcomeAccountState();
 }
@@ -66,7 +67,7 @@ class _WelcomeAccountState extends State<WelcomeAccount>
   Future<void> _success() async {
     FocusScope.of(context).unfocus();
     _motion.show(Expression.happy);
-    if (!MediaQuery.disableAnimationsOf(context)) {
+    if (!_route.compact && !MediaQuery.disableAnimationsOf(context)) {
       await Future<void>.delayed(const Duration(milliseconds: 780));
     }
     if (!mounted || !_route.isActive) return;
@@ -150,6 +151,7 @@ class _WelcomeAccountState extends State<WelcomeAccount>
               ),
               SizedBox(height: 17 + gap * .55),
               WelcomeFields(
+                initialEmail: widget.email,
                 motion: _motion,
                 emailLabel: l.email,
                 passwordLabel: l.password,

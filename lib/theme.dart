@@ -38,11 +38,12 @@ class ThemeProvider extends ChangeNotifier {
             themeColors.navigationBarIconBrightness,
         statusBarIconBrightness:
             ThemeData.estimateBrightnessForColor(themeColors.background) ==
-                    Brightness.dark
-                ? Brightness.light
-                : Brightness.dark,
-        statusBarBrightness:
-            ThemeData.estimateBrightnessForColor(themeColors.background),
+                Brightness.dark
+            ? Brightness.light
+            : Brightness.dark,
+        statusBarBrightness: ThemeData.estimateBrightnessForColor(
+          themeColors.background,
+        ),
       ),
     );
   }
@@ -95,7 +96,7 @@ class AppColors {
   static final Map<String, ThemeColors> _themeDefinitions = {
     'light': ThemeColors(
       primaryColor: const Color(0xFFF9F9F9),
-      secondaryColor: const Color(0xFFEDEDED),
+      secondaryColor: const Color(0xFFF8F8F8),
       tertiaryColor: const Color(0xFF535353),
       quaternaryColor: const Color(0xFFEAEAEA),
       quinaryColor: const Color(0xA8000000),
@@ -316,7 +317,8 @@ class AppColors {
   static Color get quaternaryColor => _cachedColors.quaternaryColor;
 
   static Color get quinaryColor => Pref.contrast.enabled
-      ? _contrastInk.withValues(alpha: .91) : _cachedColors.quinaryColor;
+      ? _contrastInk.withValues(alpha: .91)
+      : _cachedColors.quinaryColor;
 
   static Color get senaryColor => _cachedColors.senaryColor;
 
@@ -330,34 +332,37 @@ class AppColors {
   static Color get _contrastInk =>
       background.computeLuminance() < .45 ? Colors.white : Colors.black;
   static Color get action => Preferences.accent(
-      background.computeLuminance() < .45 ? const Color(0xfff9f9f9) : const Color(0xff0a0a0a),
-      Pref.accent.value, background.computeLuminance() < .45);
+    background.computeLuminance() < .45
+        ? const Color(0xfff9f9f9)
+        : const Color(0xff0a0a0a),
+    Pref.accent.value,
+    background.computeLuminance() < .45,
+  );
 
   // Accent color reserved for premium/subscription highlights.
   static Color get premium => _cachedColors.premium;
 
   static Map<String, Map<String, dynamic>> get overlayStyles {
-    return _themeDefinitions.map((key, value) => MapEntry(
-          key,
-          {
-            'navigationBarColor': value.navigationBarColor,
-            'statusBarColor': value.statusBarColor,
-            'navigationBarIconBrightness': value.navigationBarIconBrightness,
-            'statusBarIconBrightness': value.statusBarIconBrightness,
-          },
-        ));
+    return _themeDefinitions.map(
+      (key, value) => MapEntry(key, {
+        'navigationBarColor': value.navigationBarColor,
+        'statusBarColor': value.statusBarColor,
+        'navigationBarIconBrightness': value.navigationBarIconBrightness,
+        'statusBarIconBrightness': value.statusBarIconBrightness,
+      }),
+    );
   }
 
   static List<Color> get animatedBorderGradientColors => [
-        Colors.red,
-        Colors.orange,
-        Colors.yellow,
-        Colors.green,
-        Colors.blue,
-        Colors.indigo,
-        Colors.purple,
-        Colors.red,
-      ];
+    Colors.red,
+    Colors.orange,
+    Colors.yellow,
+    Colors.green,
+    Colors.blue,
+    Colors.indigo,
+    Colors.purple,
+    Colors.red,
+  ];
 
   static Color darken(Color color, double amount) {
     final luminance = color.computeLuminance();

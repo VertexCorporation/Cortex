@@ -17,19 +17,41 @@ class AxonTransition extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final reduced = MediaQuery.disableAnimationsOf(context);
-    final blur = reduced ? 0.0 : 5 * (1 - progress);
+    final blur = reduced ? 0.0 : 8 * (1 - progress);
     return ClipRect(
       child: BackdropFilter(
         enabled: progress > 0,
         filter: ImageFilter.blur(sigmaX: 18 * progress, sigmaY: 18 * progress),
         child: Opacity(
           opacity: Curves.easeInOut.transform(progress),
-          child: FractionalTranslation(
-            translation: Offset(reduced ? 0 : -.38 * (1 - progress), 0),
-            child: ImageFiltered(
-              enabled: blur > .1 && progress > 0,
-              imageFilter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
-              child: AxonProgress(value: reduced ? 1 : progress, child: child),
+          child: ShaderMask(
+            blendMode: BlendMode.dstIn,
+            shaderCallback: (bounds) {
+              final width = reduced ? 0.0 : (1 - progress) * .54;
+              return LinearGradient(
+                colors: [
+                  Colors.white,
+                  Colors.white,
+                  Colors.white.withValues(alpha: progress * progress),
+                  Colors.white.withValues(
+                    alpha: reduced
+                        ? 1
+                        : progress * progress * progress * progress,
+                  ),
+                ],
+                stops: [0, 1 - width, 1 - width * .42, 1],
+              ).createShader(bounds);
+            },
+            child: FractionalTranslation(
+              translation: Offset(reduced ? 0 : -.38 * (1 - progress), 0),
+              child: ImageFiltered(
+                enabled: blur > .1 && progress > 0,
+                imageFilter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
+                child: AxonProgress(
+                  value: reduced ? 1 : progress,
+                  child: child,
+                ),
+              ),
             ),
           ),
         ),

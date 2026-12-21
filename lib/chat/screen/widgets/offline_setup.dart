@@ -96,10 +96,11 @@ class _OfflineSetupSheetState extends State<OfflineSetupSheet> {
         _model = model;
       });
     } catch (_) {
-      if (mounted && generation == _generation)
+      if (mounted && generation == _generation) {
         setState(() {
           _loading = false;
         });
+      }
     }
   }
 
@@ -235,7 +236,7 @@ class _OfflineSetupSheetState extends State<OfflineSetupSheet> {
                   child: AnimatedSwitcher(
                     duration: MediaQuery.disableAnimationsOf(context)
                         ? Duration.zero
-                        : const Duration(milliseconds: 270),
+                        : const Duration(milliseconds: 200),
                     transitionBuilder: (child, a) => FadeTransition(
                       opacity: a,
                       child: SlideTransition(
@@ -282,7 +283,9 @@ class _OfflineSetupSheetState extends State<OfflineSetupSheet> {
                             const SizedBox(height: 24),
                             ListTile(
                               contentPadding: EdgeInsets.zero,
-                              leading: const VertexIcon(Icons.smart_toy_outlined),
+                              leading: const VertexIcon(
+                                Icons.smart_toy_outlined,
+                              ),
                               title: Text(model.displayTitle),
                               subtitle: Text(
                                 '${model.size} MB • ${model.ram} MB RAM',

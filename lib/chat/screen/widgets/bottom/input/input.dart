@@ -1,5 +1,6 @@
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/plugins/catalog.dart';
+import 'package:cortex/arts/video_preview.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:flutter/services.dart';
 import 'package:cortex/glass.dart';
@@ -488,105 +489,118 @@ class InputFieldState extends State<InputField> with TickerProviderStateMixin {
           padding: const EdgeInsets.only(
             bottom: 12.0, // Daha az margin (1-2 cm aşağı çekilmiş hali)
           ),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal:
-                  CortexDesign.readingInset(viewportWidth) + capsuleInset),
-              child: PluginPicker(
-                controller: widget.controller,
-                focus: widget.textFieldFocusNode,
-                draft: inputProvider.pluginDraft,
-                enabled: (widget.isDynamicChatMode || widget.isServerSideModel) &&
-                    !widget.isEditingMode && !widget.isSending &&
-                    !inputProvider.isVoiceRecording && !isVoiceMode,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal:
+                      CortexDesign.readingInset(viewportWidth) + capsuleInset,
+                ),
+                child: PluginPicker(
+                  controller: widget.controller,
+                  focus: widget.textFieldFocusNode,
+                  draft: inputProvider.pluginDraft,
+                  enabled:
+                      (widget.isDynamicChatMode || widget.isServerSideModel) &&
+                      !widget.isEditingMode &&
+                      !widget.isSending &&
+                      !inputProvider.isVoiceRecording &&
+                      !isVoiceMode,
+                ),
               ),
-            ),
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                // Painted capsule border/background, inset exactly where the
-                // old container sat. The ±1 matches the 1px border that used
-                // to wrap this box around the 4px vertical padding.
-                //
-                // Voice Mode entry: the capsule shrinks inward and fades
-                // — the composer keeps its geometry (the compact orb anchors
-                // to the panel's top edge) while its visual dissolves to make
-                // room for the expanded orb stage.
-                Positioned(
-                  left: CortexDesign.readingInset(viewportWidth) + capsuleInset,
-                  right: CortexDesign.readingInset(viewportWidth) + capsuleInset,
-                  top: -1.0,
-                  bottom: -1.0,
-                  child: Transform(
-                    transform: Matrix4.translationValues(0, -18 * voiceT, 0),
-                    child: Transform.scale(
-                      scaleX: 1.0 - 0.80 * voiceT,
-                      scaleY: 1.0 - 0.45 * voiceT,
-                      child: Opacity(
-                        opacity: 1.0 - voiceT,
-                        child: GlassClip(
-                          radius: BorderRadius.circular(radius),
-                          child: DecoratedBox(
-                            key: const ValueKey('composer_capsule'),
-                            decoration: BoxDecoration(
-                              color: CortexGlass.fill,
-                              borderRadius: BorderRadius.circular(radius),
-                              border: Border.all(color: CortexGlass.line, width: 1),
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  // Painted capsule border/background, inset exactly where the
+                  // old container sat. The ±1 matches the 1px border that used
+                  // to wrap this box around the 4px vertical padding.
+                  //
+                  // Voice Mode entry: the capsule shrinks inward and fades
+                  // — the composer keeps its geometry (the compact orb anchors
+                  // to the panel's top edge) while its visual dissolves to make
+                  // room for the expanded orb stage.
+                  Positioned(
+                    left:
+                        CortexDesign.readingInset(viewportWidth) + capsuleInset,
+                    right:
+                        CortexDesign.readingInset(viewportWidth) + capsuleInset,
+                    top: -1.0,
+                    bottom: -1.0,
+                    child: Transform(
+                      transform: Matrix4.translationValues(0, -18 * voiceT, 0),
+                      child: Transform.scale(
+                        scaleX: 1.0 - 0.80 * voiceT,
+                        scaleY: 1.0 - 0.45 * voiceT,
+                        child: Opacity(
+                          opacity: 1.0 - voiceT,
+                          child: GlassClip(
+                            radius: BorderRadius.circular(radius),
+                            child: DecoratedBox(
+                              key: const ValueKey('composer_capsule'),
+                              decoration: BoxDecoration(
+                                color: CortexGlass.fill,
+                                borderRadius: BorderRadius.circular(radius),
+                                border: Border.all(
+                                  color: CortexGlass.line,
+                                  width: 1,
+                                ),
+                              ),
                             ),
                           ),
                         ),
                       ),
                     ),
                   ),
-                ),
-                // Interactive content. Attachments and the RAG chip are
-                // pinned to the capsule interior; the composer row below
-                // is deliberately full bar width so its detached bubbles
-                // remain inside the hit-test region.
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4.0),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal:
-                              CortexDesign.readingInset(viewportWidth) +
-                              capsuleInset +
-                              1.0,
-                        ),
-                        // Attachments and the RAG chip dissolve with the
-                        // capsule in the fullscreen voice stage.
-                        child: Opacity(
-                          opacity: 1.0 - voiceT,
-                          child: IgnorePointer(
-                            ignoring: voiceT > 0.05,
-                            child: child!,
+                  // Interactive content. Attachments and the RAG chip are
+                  // pinned to the capsule interior; the composer row below
+                  // is deliberately full bar width so its detached bubbles
+                  // remain inside the hit-test region.
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4.0),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal:
+                                CortexDesign.readingInset(viewportWidth) +
+                                capsuleInset +
+                                1.0,
+                          ),
+                          // Attachments and the RAG chip dissolve with the
+                          // capsule in the fullscreen voice stage.
+                          child: Opacity(
+                            opacity: 1.0 - voiceT,
+                            child: IgnorePointer(
+                              ignoring: voiceT > 0.05,
+                              child: child!,
+                            ),
                           ),
                         ),
-                      ),
-                      // The composer row is the only mode now. Dictation
-                      // keeps the row and the capsule expansion, dims the
-                      // "+" for the duration, turns the action button into
-                      // Stop, and overlays the field itself with the live
-                      // waveform (see [_DictationWave]) — the transcript
-                      // reappears once the session ends.
-                      _buildExpandingComposerRow(
-                        context,
-                        screenWidth,
-                        isTablet,
-                        isSendButtonEnabled,
-                        isActionPermitted,
-                        0.0,
-                        capsuleInset,
-                        isVoiceMode: isVoiceMode,
-                      ),
-                    ],
+                        // The composer row is the only mode now. Dictation
+                        // keeps the row and the capsule expansion, dims the
+                        // "+" for the duration, turns the action button into
+                        // Stop, and overlays the field itself with the live
+                        // waveform (see [_DictationWave]) — the transcript
+                        // reappears once the session ends.
+                        _buildExpandingComposerRow(
+                          context,
+                          screenWidth,
+                          isTablet,
+                          isSendButtonEnabled,
+                          isActionPermitted,
+                          0.0,
+                          capsuleInset,
+                          isVoiceMode: isVoiceMode,
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
-            ),
-          ]),
+                ],
+              ),
+            ],
+          ),
         );
       },
       // Attachments and the RAG chip stay off the animation's rebuild

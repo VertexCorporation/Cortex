@@ -17,6 +17,8 @@ import 'main.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import 'dart:io' show File;
+
 import 'axon/transition.dart';
 import 'axon/view.dart';
 import 'chat/controller.dart';
@@ -281,7 +283,8 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
         // A deliberate chat selection may still be sliding the drawer
         // closed. Wait for dismissal. Never retry behind an open drawer.
         if (_axonIsPresent) {
-          if (_axonController.isAnimating && attemptNumber < controllerRetries) {
+          if (_axonController.isAnimating &&
+              attemptNumber < controllerRetries) {
             Future.delayed(Duration(milliseconds: retryDelayMs), () {
               attempt(attemptNumber + 1);
             });
@@ -402,7 +405,11 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
     }
     final mobile = MediaQuery.sizeOf(context).width < 800;
     final distance = (target - _axonController.value).abs();
-    final millis = MediaQuery.disableAnimationsOf(context) ? 0 : target > 0 ? 520 : 290;
+    final millis = MediaQuery.disableAnimationsOf(context)
+        ? 0
+        : target > 0
+        ? 220
+        : 200;
     _axonController.animateTo(
       target,
       duration: mobile
@@ -421,7 +428,8 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
     _hasTriggeredNavigation = false;
 
     final double screenW = MediaQuery.of(context).size.width;
-    final bool isRtl = MediaQuery.sizeOf(context).width >= 800 &&
+    final bool isRtl =
+        MediaQuery.sizeOf(context).width >= 800 &&
         Directionality.of(context) == TextDirection.rtl;
 
     if (isRtl) {
@@ -460,10 +468,13 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
 
     final double screenW = MediaQuery.of(context).size.width;
     // Keep drag distance consistent with the responsive drawer geometry.
-    final double standardAxonW = screenW < 800 ? screenW : CortexDesign.drawerWidth(screenW);
+    final double standardAxonW = screenW < 800
+        ? screenW
+        : CortexDesign.drawerWidth(screenW);
     // searchGapW is 0 in full-width mode; guard against division by zero.
     final double searchGapW = (screenW * 0.15).clamp(1.0, double.infinity);
-    final bool isRtl = MediaQuery.sizeOf(context).width >= 800 &&
+    final bool isRtl =
+        MediaQuery.sizeOf(context).width >= 800 &&
         Directionality.of(context) == TextDirection.rtl;
 
     final double rawDelta = details.primaryDelta!;
@@ -537,7 +548,8 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
       return;
     }
 
-    final bool isRtl = MediaQuery.sizeOf(context).width >= 800 &&
+    final bool isRtl =
+        MediaQuery.sizeOf(context).width >= 800 &&
         Directionality.of(context) == TextDirection.rtl;
     final double rawVelocity = details.primaryVelocity ?? 0;
     final double velocity = isRtl ? -rawVelocity : rawVelocity;
@@ -754,6 +766,8 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
   }
 
   void startNewConversation({
+    File? attachment,
+    bool imageAttachment = false,
     bool closeSidebar = true,
     bool autoFocus = false,
     bool initialLaunch = false,
@@ -798,6 +812,9 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
       if (!mounted || interaction != _axonInteraction) return;
       conv.clearConversation();
       input.resetInputState();
+      if (attachment != null) {
+        input.addAttachment(attachment, isImage: imageAttachment);
+      }
       AnalyticsService().logConversationStarted(isNew: true);
 
       if (closeSidebar) {
@@ -960,7 +977,8 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
         ? screenWidth
         : CortexDesign.drawerWidth(screenWidth);
 
-    final bool isRtl = MediaQuery.sizeOf(context).width >= 800 &&
+    final bool isRtl =
+        MediaQuery.sizeOf(context).width >= 800 &&
         Directionality.of(context) == TextDirection.rtl;
     final double directionMultiplier = isRtl ? -1.0 : 1.0;
 
@@ -1074,8 +1092,10 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
               onHorizontalDragUpdate: _onDragUpdate,
               onHorizontalDragEnd: _onDragEnd,
               onHorizontalDragCancel: () {
-                if (screenWidth < 800 && !_ignoreDrag &&
-                    _axonController.value > 0 && _axonController.value < 1) {
+                if (screenWidth < 800 &&
+                    !_ignoreDrag &&
+                    _axonController.value > 0 &&
+                    _axonController.value < 1) {
                   _animateAxonTo(_startedOpen ? 1.0 : 0.0);
                 }
               },

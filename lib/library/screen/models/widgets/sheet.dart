@@ -3,12 +3,15 @@ import 'package:cortex/settings/preferences.dart';
 // lib/library/screen/models/widgets/premium_bottom_sheet.dart
 
 import 'package:flutter/material.dart';
+
 import '../../../../theme.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../../navigation.dart';
 import '../../../../funds/funds.dart';
 import '../../../../app.dart';
+
 import 'dart:async';
+
 import 'package:cortex/sheet.dart';
 
 void showPremiumBottomSheet(BuildContext context) {
@@ -19,9 +22,7 @@ void showPremiumBottomSheet(BuildContext context) {
     isDismissible: true,
     enableDrag: true,
     useSafeArea: false,
-    constraints: BoxConstraints(
-      maxWidth: MediaQuery.of(context).size.width,
-    ),
+    constraints: BoxConstraints(maxWidth: MediaQuery.of(context).size.width),
     builder: (BuildContext modalContext) {
       return const ScaledBottomSheet(child: PremiumBottomSheetContent());
     },
@@ -63,17 +64,11 @@ class _PremiumBottomSheetContentState extends State<PremiumBottomSheetContent>
     );
 
     _glowScaleAnimation = Tween<double>(begin: 0.85, end: 1.2).animate(
-      CurvedAnimation(
-        parent: _glowController,
-        curve: Curves.easeInOutSine,
-      ),
+      CurvedAnimation(parent: _glowController, curve: Curves.easeInOutSine),
     );
 
     _glowOpacityAnimation = Tween<double>(begin: 0.1, end: 0.4).animate(
-      CurvedAnimation(
-        parent: _glowController,
-        curve: Curves.easeInOutSine,
-      ),
+      CurvedAnimation(parent: _glowController, curve: Curves.easeInOutSine),
     );
 
     _shineController = AnimationController(
@@ -120,22 +115,17 @@ class _PremiumBottomSheetContentState extends State<PremiumBottomSheetContent>
       ),
     );
 
-    final slide = Tween<Offset>(
-      begin: const Offset(0.0, 0.2),
-      end: Offset.zero,
-    ).animate(
-      CurvedAnimation(
-        parent: _entranceController,
-        curve: Interval(start, end, curve: Curves.easeOutCubic),
-      ),
-    );
+    final slide = Tween<Offset>(begin: const Offset(0.0, 0.2), end: Offset.zero)
+        .animate(
+          CurvedAnimation(
+            parent: _entranceController,
+            curve: Interval(start, end, curve: Curves.easeOutCubic),
+          ),
+        );
 
     return FadeTransition(
       opacity: fade,
-      child: SlideTransition(
-        position: slide,
-        child: child,
-      ),
+      child: SlideTransition(position: slide, child: child),
     );
   }
 
@@ -197,12 +187,12 @@ class _PremiumBottomSheetContentState extends State<PremiumBottomSheetContent>
                           child: Opacity(
                             opacity: _glowOpacityAnimation.value,
                             child: Container(
-                              width: w * 0.38,
-                              height: w * 0.35,
+                              width: w * 0.30,
+                              height: w * 0.30,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
                                 gradient: RadialGradient(
-                                  center:const Alignment(0,.28),
+                                  center: Alignment.center,
                                   colors: [
                                     AppColors.premium,
                                     AppColors.premium.withValues(alpha: 0.0),
@@ -215,7 +205,11 @@ class _PremiumBottomSheetContentState extends State<PremiumBottomSheetContent>
                       },
                     ),
 
-                    CortexMascot(size:w*.20,color:textColor,pose:CortexPose.smile),
+                    CortexMascot(
+                      size: w * .20,
+                      color: textColor,
+                      pose: CortexPose.smile,
+                    ),
                   ],
                 ),
               ),
@@ -270,8 +264,10 @@ class _PremiumBottomSheetContentState extends State<PremiumBottomSheetContent>
                       CortexHaptics.mediumImpact();
                       Navigator.pop(context);
                       final target = const FundsScreen();
-                      navigateToScreen(target,
-                          direction: const Offset(0.0, 1.0));
+                      navigateToScreen(
+                        target,
+                        direction: const Offset(0.0, 1.0),
+                      );
                     },
                     borderRadius: BorderRadius.circular(w * 0.035),
                     splashColor: AppColors.premium.withValues(alpha: 0.1),
@@ -282,8 +278,9 @@ class _PremiumBottomSheetContentState extends State<PremiumBottomSheetContent>
                         Ink(
                           decoration: BoxDecoration(
                             color: Color.alphaBlend(
-                                AppColors.premium.withValues(alpha: 0.15),
-                                AppColors.background),
+                              AppColors.premium.withValues(alpha: 0.15),
+                              AppColors.background,
+                            ),
                             borderRadius: BorderRadius.circular(w * 0.035),
                             border: Border.all(
                               color: AppColors.premium.withValues(alpha: 0.25),
@@ -323,7 +320,9 @@ class _PremiumBottomSheetContentState extends State<PremiumBottomSheetContent>
                               builder: (context, child) {
                                 return Transform.translate(
                                   offset: Offset(
-                                      w * 1.5 * _shineAnimation.value, 0.0),
+                                    w * 1.5 * _shineAnimation.value,
+                                    0.0,
+                                  ),
                                   child: child,
                                 );
                               },

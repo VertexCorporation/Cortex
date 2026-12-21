@@ -17,6 +17,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../chat/messages/viewer.dart';
+import '../arts/video_preview.dart';
 import '../chat/services/database.dart';
 import '../chat/services/document_artifacts.dart';
 import '../glass.dart';
@@ -149,7 +150,30 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
   void _notice(String message, {SnackBarAction? action}) {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message), action: action));
+      ..showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(22),
+          ),
+          backgroundColor: CortexGlass.panel,
+          content: Row(
+            children: [
+              VertexIcon(
+                action == null
+                    ? Icons.info_outline
+                    : Icons.remove_circle_outline,
+                color: CortexGlass.ink,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(message, style: TextStyle(color: CortexGlass.ink)),
+              ),
+            ],
+          ),
+          action: action,
+        ),
+      );
   }
 
   Future<void> _pick() => _run((store) async {
@@ -189,6 +213,7 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
     _notice(
       l.spaceHidden,
       action: SnackBarAction(
+        textColor: AppColors.action,
         label: l.spaceUndo,
         onPressed: () => _run((current) async {
           if (current.uid != store.uid) return;
@@ -304,16 +329,18 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
             ? -1
             : 1;
       });
-      if (query.isEmpty && files.length > 20)
+      if (query.isEmpty && files.length > 20) {
         files.removeRange(20, files.length);
+      }
     }
     if (_byName) {
       files.sort(
         (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
       );
     }
-    if (!_byName && _tab != 0)
+    if (!_byName && _tab != 0) {
       files.sort((a, b) => b.timestamp.compareTo(a.timestamp));
+    }
     return files;
   }
 
@@ -325,7 +352,8 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: CortexAppBar(
-        leadingMode: CortexLeadingMode.back,
+        leadingMode: CortexLeadingMode.axon,
+        onLeadingPressed: () => Navigator.pop(context),
         titleText: l.spaceTitle,
         actionButton: _Surface(
           child: IconButton(
@@ -582,7 +610,9 @@ class _Tile extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(child: preview),
+                Expanded(
+                  child: file.video ? VideoCard(path: file.path) : preview,
+                ),
                 Divider(height: 1, color: CortexGlass.line),
                 Padding(
                   padding: const EdgeInsets.all(11),

@@ -100,7 +100,9 @@ class TtsService with ChangeNotifier {
 
       _flutterTts.setCompletionHandler(() {
         if (_engine != _TtsEngine.device || _originalText.isEmpty) return;
-        if (_isInterrupted) return; // Don't reset if we are seeking or pausing
+        if (_isInterrupted || _state == TtsState.paused) {
+          return; // Don't reset if we are seeking or pausing
+        }
 
         _state = TtsState.idle;
         _progress = 1.0;
@@ -117,7 +119,7 @@ class TtsService with ChangeNotifier {
       });
 
       _flutterTts.setCancelHandler(() {
-        if (_isInterrupted) return;
+        if (_isInterrupted || _state == TtsState.paused) return;
 
         _state = TtsState.idle;
         _progress = 0.0;
@@ -437,7 +439,7 @@ class TtsService with ChangeNotifier {
   /// Moves to the next piece, or settles as finished.
   Future<void> _advanceRemote(int finished) async {
     if (_engine != _TtsEngine.remote) return;
-    if (_isInterrupted) return;
+    if (_isInterrupted || _state == TtsState.paused) return;
 
     final next = finished + 1;
     if (next < _chunks.length) {
@@ -593,8 +595,10 @@ class TtsService with ChangeNotifier {
         (newProgress * _originalText.length - newIndex) < 24) {
       newIndex--;
     }
-    if (newIndex > 0 && (_originalText.codeUnitAt(newIndex) & 0xfc00) == 0xdc00)
+    if (newIndex > 0 &&
+        (_originalText.codeUnitAt(newIndex) & 0xfc00) == 0xdc00) {
       newIndex--;
+    }
     _currentOffset = newIndex;
     _progress = newProgress; // Optimistic update
 

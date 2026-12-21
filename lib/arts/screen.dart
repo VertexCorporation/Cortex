@@ -1,5 +1,7 @@
 import 'package:cortex/brand/icon.dart';
+
 import 'video_preview.dart';
+
 import 'package:cortex/design.dart';
 // lib/arts/screen.dart
 
@@ -61,8 +63,9 @@ class _ArtsScreenState extends State<ArtsScreen>
       backgroundColor: AppColors.background,
       extendBodyBehindAppBar: true,
       appBar: CortexAppBar(
-        leadingMode:
-            isDesktop ? CortexLeadingMode.none : CortexLeadingMode.auto,
+        leadingMode: isDesktop
+            ? CortexLeadingMode.none
+            : CortexLeadingMode.auto,
         titleText: l10n.arts,
       ),
       body: Stack(
@@ -98,8 +101,8 @@ class _ArtsScreenState extends State<ArtsScreen>
                   ),
                 )
               : artsProvider.isEmpty
-                  ? _buildEmptyState(context, l10n, screenHeight)
-                  : _buildGalleryGrid(context, artsProvider, topSafeArea),
+              ? _buildEmptyState(context, l10n, screenHeight)
+              : _buildGalleryGrid(context, artsProvider, topSafeArea),
         ],
       ),
     );
@@ -198,19 +201,19 @@ class _ArtsScreenState extends State<ArtsScreen>
             textDirection: TextDirection.ltr,
             child: SliverGrid(
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount:
-                    CortexDesign.columns(screenWidth, target: 180, minimum: 3),
+                crossAxisCount: CortexDesign.columns(
+                  screenWidth,
+                  target: 180,
+                  minimum: 3,
+                ),
                 crossAxisSpacing: spacing,
                 mainAxisSpacing: spacing,
                 childAspectRatio: 1.0,
               ),
-              delegate: SliverChildBuilderDelegate(
-                (context, index) {
-                  final item = artsProvider.items[index];
-                  return _ArtTile(key: ValueKey(item.path), item: item);
-                },
-                childCount: artsProvider.items.length,
-              ),
+              delegate: SliverChildBuilderDelegate((context, index) {
+                final item = artsProvider.items[index];
+                return _ArtTile(key: ValueKey(item.path), item: item);
+              }, childCount: artsProvider.items.length),
             ),
           ),
         ),
@@ -247,7 +250,8 @@ class _ArtTile extends StatelessWidget {
     ConversationManager? manager;
     final conversationId = item.conversationID.trim();
     if (conversationId.isNotEmpty) {
-      manager = inboxVM.conversationManagers[conversationId] ??
+      manager =
+          inboxVM.conversationManagers[conversationId] ??
           await ConversationManager.fromId(
             conversationId,
             langCode: langCode,
@@ -257,17 +261,20 @@ class _ArtTile extends StatelessWidget {
 
     if (manager != null) {
       debugPrint(
-          '[Arts.Edit] Opening source conversation: ${manager.conversationID}');
+        '[Arts.Edit] Opening source conversation: ${manager.conversationID}',
+      );
       await mainState.openConversation(manager);
     } else {
       final fallbackModel = _resolveFallbackModel(modelService);
       if (fallbackModel != null) {
         debugPrint(
-            '[Arts.Edit] Source conversation missing. Starting model: ${fallbackModel.id}');
+          '[Arts.Edit] Source conversation missing. Starting model: ${fallbackModel.id}',
+        );
         await mainState.startChatWithModel(fallbackModel);
       } else {
         debugPrint(
-            '[Arts.Edit] Source conversation/model missing. Starting default chat.');
+          '[Arts.Edit] Source conversation/model missing. Starting default chat.',
+        );
         mainState.startNewConversation();
         await Future<void>.delayed(const Duration(milliseconds: 450));
       }
@@ -312,19 +319,21 @@ class _ArtTile extends StatelessWidget {
             final modelService = context.read<ModelService>();
             final langCode = Localizations.localeOf(context).languageCode;
 
-            Navigator.of(context).push(PhotoViewer.route(
-              File(item.path),
-              onEditImage: (file) {
-                _openSourceChatAndAttach(
-                  file: File(file.path),
-                  isImage: true,
-                  inboxVM: inboxVM,
-                  inputProvider: inputProvider,
-                  modelService: modelService,
-                  langCode: langCode,
-                );
-              },
-            ));
+            Navigator.of(context).push(
+              PhotoViewer.route(
+                File(item.path),
+                onEditImage: (file) {
+                  _openSourceChatAndAttach(
+                    file: File(file.path),
+                    isImage: true,
+                    inboxVM: inboxVM,
+                    inputProvider: inputProvider,
+                    modelService: modelService,
+                    langCode: langCode,
+                  );
+                },
+              ),
+            );
           },
           child: Image.file(
             File(item.path),
@@ -345,19 +354,21 @@ class _ArtTile extends StatelessWidget {
             final modelService = context.read<ModelService>();
             final langCode = Localizations.localeOf(context).languageCode;
 
-            Navigator.of(context).push(VideoViewer.route(
-              item.path,
-              onEditVideo: (path) {
-                _openSourceChatAndAttach(
-                  file: File(path),
-                  isImage: false,
-                  inboxVM: inboxVM,
-                  inputProvider: inputProvider,
-                  modelService: modelService,
-                  langCode: langCode,
-                );
-              },
-            ));
+            Navigator.of(context).push(
+              VideoViewer.route(
+                item.path,
+                onEditVideo: (path) {
+                  _openSourceChatAndAttach(
+                    file: File(path),
+                    isImage: false,
+                    inboxVM: inboxVM,
+                    inputProvider: inputProvider,
+                    modelService: modelService,
+                    langCode: langCode,
+                  );
+                },
+              ),
+            );
           },
           child: Stack(
             fit: StackFit.expand,
@@ -365,8 +376,8 @@ class _ArtTile extends StatelessWidget {
               ArtVideoPreview(path: item.path),
               Center(
                 child: VertexIcon(
-                  Icons.play_circle_filled_rounded,
-                  color: AppColors.primaryColor.inverted.withValues(alpha: 0.7),
+                  Icons.play_arrow_rounded,
+                  color: AppColors.action,
                   size: CortexDesign.icon,
                 ),
               ),
@@ -382,26 +393,26 @@ class _ArtTile extends StatelessWidget {
             final modelService = context.read<ModelService>();
             final langCode = Localizations.localeOf(context).languageCode;
 
-            Navigator.of(context).push(AudioViewer.route(
-              item.path,
-              onEditAudio: (path) {
-                _openSourceChatAndAttach(
-                  file: File(path),
-                  isImage: false,
-                  inboxVM: inboxVM,
-                  inputProvider: inputProvider,
-                  modelService: modelService,
-                  langCode: langCode,
-                );
-              },
-            ));
+            Navigator.of(context).push(
+              AudioViewer.route(
+                item.path,
+                onEditAudio: (path) {
+                  _openSourceChatAndAttach(
+                    file: File(path),
+                    isImage: false,
+                    inboxVM: inboxVM,
+                    inputProvider: inputProvider,
+                    modelService: modelService,
+                    langCode: langCode,
+                  );
+                },
+              ),
+            );
           },
           child: Stack(
             fit: StackFit.expand,
             children: [
-              Container(
-                color: AppColors.background,
-              ),
+              Container(color: AppColors.background),
               Center(
                 child: SvgPicture.asset(
                   'assets/icons/voice.svg',

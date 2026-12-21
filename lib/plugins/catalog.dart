@@ -5,7 +5,7 @@ import 'dart:math' as math;
 import 'package:cortex/design.dart';
 import 'package:cortex/glass.dart';
 import 'package:cortex/l10n/app_localizations.dart';
-import 'package:cortex/login/upgrade.dart';
+import 'package:cortex/navigation.dart';
 import 'package:cortex/sheet.dart';
 import 'package:cortex/theme.dart';
 import 'package:flutter/material.dart';
@@ -25,11 +25,7 @@ Duration _duration(BuildContext context) =>
     ? Duration.zero
     : CortexDesign.motion;
 
-Future<void> _login(BuildContext context) => Navigator.of(context).push(
-  MaterialPageRoute<void>(
-    builder: (_) => const UpgradeAccountScreen(showLoginFirst: true),
-  ),
-);
+Future<void> _login(BuildContext context) => openLoginSheet(context);
 
 class PluginIcon extends StatelessWidget {
   const PluginIcon(this.plugin, {super.key, this.size = 40});
