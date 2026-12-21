@@ -4,18 +4,46 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('Axon blurs the full screen while only the panel moves', (tester) async {
+  testWidgets('Axon keeps the blur full screen as the body slides', (
+    tester,
+  ) async {
+    const panel = ValueKey('panel');
     for (final t in [0.0, 0.5, 1.0, 0.5, 0.0]) {
-      await tester.pumpWidget(MediaQuery(
-        data: const MediaQueryData(),
-        child: AxonTransition(progress: t, child: const SizedBox.expand()),
-      ));
-      final filter = find.byType(BackdropFilter);
-      expect(tester.getTopLeft(filter), Offset.zero);
-      expect(tester.widget<BackdropFilter>(filter).enabled, t > 0);
-      expect(tester.widget<Opacity>(find.byType(Opacity)).opacity,
-          closeTo(t, 0.002));
-      expect(tester.getTopLeft(find.byType(SizedBox)).dx, closeTo(-800 * .38 * (1 - t), .01));
+      await tester.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(),
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                AxonBackdrop(progress: t, child: const SizedBox.expand()),
+                AxonTransition(
+                  progress: t,
+                  surface: Colors.black,
+                  child: const AxonBody(child: SizedBox.expand(key: panel)),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final filter = find.descendant(
+        of: find.byType(AxonBackdrop),
+        matching: find.byType(ImageFiltered),
+      );
+      final viewport = tester.getRect(find.byType(Stack));
+      expect(tester.getRect(filter), viewport);
+      expect(tester.widget<ImageFiltered>(filter).enabled, t > 0);
+      if (t == 0) {
+        expect(find.byKey(panel), findsNothing);
+      } else {
+        expect(
+          tester.getTopLeft(find.byKey(panel)).dx,
+          closeTo(-viewport.width * .30 * (1 - t), .01),
+        );
+      }
     }
   });
 

@@ -78,7 +78,11 @@ class AxonContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return RepaintBoundary(child: _buildBody(context));
+    final body = _buildBody(context);
+    final selection =
+        MediaQuery.sizeOf(context).width < 800 &&
+        context.read<InboxViewModel>().isSelectionMode;
+    return RepaintBoundary(child: selection ? AxonBody(child: body) : body);
   }
 
   Widget _mobile(BuildContext context) {
@@ -188,10 +192,7 @@ class AxonContent extends StatelessWidget {
             mainAxisExtent: 78 + MediaQuery.textScalerOf(context).scale(14),
             mainAxisSpacing: 10,
             crossAxisSpacing: 10,
-            children: [
-              for (var i = 0; i < actions.length; i++)
-                AxonFooterAction(delay: .04 * i, child: shortcut(actions[i])),
-            ],
+            children: [for (final action in actions) shortcut(action)],
           ),
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 30, 4, 4),
@@ -215,43 +216,45 @@ class AxonContent extends StatelessWidget {
       ),
       child: Stack(
         children: [
-          Column(
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(18, 12, 18, 4),
-                child: AnimatedBuilder(
-                  animation: searchModeAnimation,
-                  builder: (context, _) {
-                    final t = Curves.easeInOutCubic.transform(
-                      searchModeAnimation.value,
-                    );
-                    return LayoutBuilder(
-                      builder: (context, box) => SizedBox(
-                        height: 48,
-                        child: Stack(
-                          alignment: Alignment.centerRight,
-                          children: [
-                            Align(
-                              alignment: Alignment.centerLeft,
-                              child: IgnorePointer(
-                                ignoring: isSearchActive,
-                                child: Opacity(
-                                  opacity: (1 - t * 2).clamp(0, 1),
-                                  child: Semantics(
-                                    button: true,
-                                    label: MaterialLocalizations.of(context)
-                                        .closeButtonTooltip,
-                                    child: GestureDetector(
-                                      onTap: onCloseAxon,
-                                      behavior: HitTestBehavior.opaque,
-                                      child: Padding(
-                                        padding: const EdgeInsets.all(4),
-                                        child: SvgPicture.asset(
-                                          'assets/cortext.svg',
-                                          height: 26,
-                                          colorFilter: ColorFilter.mode(
-                                            ink,
-                                            BlendMode.srcIn,
+          AxonBody(
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 12, 18, 4),
+                  child: AnimatedBuilder(
+                    animation: searchModeAnimation,
+                    builder: (context, _) {
+                      final t = Curves.easeInOutCubic.transform(
+                        searchModeAnimation.value,
+                      );
+                      return LayoutBuilder(
+                        builder: (context, box) => SizedBox(
+                          height: 48,
+                          child: Stack(
+                            alignment: Alignment.centerRight,
+                            children: [
+                              Align(
+                                alignment: Alignment.centerLeft,
+                                child: IgnorePointer(
+                                  ignoring: isSearchActive,
+                                  child: Opacity(
+                                    opacity: (1 - t * 2).clamp(0, 1),
+                                    child: Semantics(
+                                      button: true,
+                                      label: MaterialLocalizations.of(context)
+                                          .closeButtonTooltip,
+                                      child: GestureDetector(
+                                        onTap: onCloseAxon,
+                                        behavior: HitTestBehavior.opaque,
+                                        child: Padding(
+                                          padding: const EdgeInsets.all(4),
+                                          child: SvgPicture.asset(
+                                            'assets/cortext.svg',
+                                            height: 26,
+                                            colorFilter: ColorFilter.mode(
+                                              ink,
+                                              BlendMode.srcIn,
+                                            ),
                                           ),
                                         ),
                                       ),
@@ -259,124 +262,125 @@ class AxonContent extends StatelessWidget {
                                   ),
                                 ),
                               ),
-                            ),
-                            SizedBox(
-                              width: 48 + (box.maxWidth - 48) * t,
-                              child: glassPill(
-                                child: Row(
-                                  children: [
-                                    Expanded(
-                                      child: ClipRect(
-                                        child: OverflowBox(
-                                          alignment: Alignment.centerRight,
-                                          minWidth: box.maxWidth - 48,
-                                          maxWidth: box.maxWidth - 48,
-                                          child: Opacity(
-                                            opacity: t,
-                                            child: IgnorePointer(
-                                              ignoring: !isSearchActive,
-                                              child: TextField(
-                                                controller: searchController,
-                                                focusNode: searchFocusNode,
-                                                onChanged: onSearchChanged,
-                                                style: TextStyle(color: ink),
-                                                decoration: InputDecoration(
-                                                  filled: false,
-                                                  border: InputBorder.none,
-                                                  enabledBorder:
-                                                      InputBorder.none,
-                                                  focusedBorder:
-                                                      InputBorder.none,
-                                                  contentPadding:
-                                                      const EdgeInsets.symmetric(
-                                                        horizontal: 18,
-                                                      ),
-                                                  hintText: l.searchHint,
+                              SizedBox(
+                                width: 48 + (box.maxWidth - 48) * t,
+                                child: glassPill(
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: ClipRect(
+                                          child: OverflowBox(
+                                            alignment: Alignment.centerRight,
+                                            minWidth: box.maxWidth - 48,
+                                            maxWidth: box.maxWidth - 48,
+                                            child: Opacity(
+                                              opacity: t,
+                                              child: IgnorePointer(
+                                                ignoring: !isSearchActive,
+                                                child: TextField(
+                                                  controller: searchController,
+                                                  focusNode: searchFocusNode,
+                                                  onChanged: onSearchChanged,
+                                                  style: TextStyle(color: ink),
+                                                  decoration: InputDecoration(
+                                                    filled: false,
+                                                    border: InputBorder.none,
+                                                    enabledBorder:
+                                                        InputBorder.none,
+                                                    focusedBorder:
+                                                        InputBorder.none,
+                                                    contentPadding:
+                                                        const EdgeInsets.symmetric(
+                                                          horizontal: 18,
+                                                        ),
+                                                    hintText: l.searchHint,
+                                                  ),
                                                 ),
                                               ),
                                             ),
                                           ),
                                         ),
                                       ),
-                                    ),
-                                    SizedBox.square(
-                                      dimension: 48,
-                                      child: IconButton(
-                                        tooltip: isSearchActive
-                                            ? MaterialLocalizations.of(context)
-                                                  .closeButtonTooltip
-                                            : l.searchHint,
-                                        onPressed: isSearchActive
-                                            ? onExitSearchTap
-                                            : searchFocusNode.requestFocus,
-                                        icon: AnimatedSwitcher(
-                                          duration: const Duration(
-                                            milliseconds: 200,
-                                          ),
-                                          transitionBuilder: (child, a) =>
-                                              FadeTransition(
-                                                opacity: a,
-                                                child: RotationTransition(
-                                                  turns: Tween<double>(
-                                                    begin: -.125,
-                                                    end: 0,
-                                                  ).animate(a),
-                                                  child: child,
+                                      SizedBox.square(
+                                        dimension: 48,
+                                        child: IconButton(
+                                          tooltip: isSearchActive
+                                              ? MaterialLocalizations.of(
+                                                  context,
+                                                ).closeButtonTooltip
+                                              : l.searchHint,
+                                          onPressed: isSearchActive
+                                              ? onExitSearchTap
+                                              : searchFocusNode.requestFocus,
+                                          icon: AnimatedSwitcher(
+                                            duration: const Duration(
+                                              milliseconds: 200,
+                                            ),
+                                            transitionBuilder: (child, a) =>
+                                                FadeTransition(
+                                                  opacity: a,
+                                                  child: RotationTransition(
+                                                    turns: Tween<double>(
+                                                      begin: -.125,
+                                                      end: 0,
+                                                    ).animate(a),
+                                                    child: child,
+                                                  ),
                                                 ),
-                                              ),
-                                          child: VertexIcon(
-                                            isSearchActive
-                                                ? Icons.close
-                                                : Icons.search_rounded,
-                                            key: ValueKey(isSearchActive),
-                                            size: 22,
-                                            color: ink,
+                                            child: VertexIcon(
+                                              isSearchActive
+                                                  ? Icons.close
+                                                  : Icons.search_rounded,
+                                              key: ValueKey(isSearchActive),
+                                              size: 22,
+                                              color: ink,
+                                            ),
                                           ),
                                         ),
                                       ),
-                                    ),
-                                  ],
+                                    ],
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
-              Expanded(
-                child: AxonConversationList(
-                  header: AnimatedBuilder(
-                    animation: searchModeAnimation,
-                    child: header,
-                    builder: (context, child) {
-                      final t =
-                          1 -
-                          Curves.easeInOutCubic.transform(
-                            searchModeAnimation.value,
-                          );
-                      return ClipRect(
-                        child: Align(
-                          heightFactor: t,
-                          alignment: Alignment.bottomCenter,
-                          child: IgnorePointer(
-                            ignoring: isSearchActive,
-                            child: Opacity(opacity: t, child: child),
+                            ],
                           ),
                         ),
                       );
                     },
                   ),
-                  referenceWidth: referenceWidth,
-                  screenHeight: MediaQuery.sizeOf(context).height,
-                  scrollController: scrollController,
-                  isSearchActive: isSearchActive,
-                  searchController: searchController,
                 ),
-              ),
-            ],
+                Expanded(
+                  child: AxonConversationList(
+                    header: AnimatedBuilder(
+                      animation: searchModeAnimation,
+                      child: header,
+                      builder: (context, child) {
+                        final t =
+                            1 -
+                            Curves.easeInOutCubic.transform(
+                              searchModeAnimation.value,
+                            );
+                        return ClipRect(
+                          child: Align(
+                            heightFactor: t,
+                            alignment: Alignment.bottomCenter,
+                            child: IgnorePointer(
+                              ignoring: isSearchActive,
+                              child: Opacity(opacity: t, child: child),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                    referenceWidth: referenceWidth,
+                    screenHeight: MediaQuery.sizeOf(context).height,
+                    scrollController: scrollController,
+                    isSearchActive: isSearchActive,
+                    searchController: searchController,
+                  ),
+                ),
+              ],
+            ),
           ),
           ...[
             Positioned(
@@ -384,19 +388,21 @@ class AxonContent extends StatelessWidget {
               right: 0,
               bottom: 0,
               height: 94,
-              child: IgnorePointer(
-                child: FadeTransition(
-                  opacity: ReverseAnimation(searchModeAnimation),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          surface.withValues(alpha: 0),
-                          surface.withValues(alpha: 0.48),
-                          surface.withValues(alpha: 0.75),
-                        ],
+              child: AxonFooterAction(
+                child: IgnorePointer(
+                  child: FadeTransition(
+                    opacity: ReverseAnimation(searchModeAnimation),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            surface.withValues(alpha: 0),
+                            surface.withValues(alpha: 0.48),
+                            surface.withValues(alpha: 0.75),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -444,7 +450,6 @@ class AxonContent extends StatelessWidget {
                       const SizedBox(width: 12),
                       Flexible(
                         child: AxonFooterAction(
-                          delay: .55,
                           child: glassPill(
                             primary: true,
                             child: InkWell(
