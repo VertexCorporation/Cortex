@@ -269,12 +269,6 @@ class ModelService with ChangeNotifier {
           .compareTo(b.displayTitle.toLowerCase());
     });
     finalEntities = [...otherModels, ...offlineModels];
-    final neuroIndex = finalEntities.indexWhere((model) => model.id == 'neuro');
-    if (neuroIndex != -1) {
-      final neuroModel = finalEntities.removeAt(neuroIndex);
-      finalEntities.insert(0, neuroModel);
-    }
-
     return finalEntities;
   }
 
@@ -325,12 +319,6 @@ class ModelService with ChangeNotifier {
           .compareTo(b.displayTitle.toLowerCase());
     });
     finalEntities = [...otherModels, ...offlineModels];
-    final neuroIndex = finalEntities.indexWhere((model) => model.id == 'neuro');
-    if (neuroIndex != -1) {
-      final neuroModel = finalEntities.removeAt(neuroIndex);
-      finalEntities.insert(0, neuroModel);
-    }
-
     return finalEntities;
   }
 

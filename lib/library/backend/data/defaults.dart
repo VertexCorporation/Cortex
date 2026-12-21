@@ -285,7 +285,6 @@ class ModelDefaults {
   static final Map<String, String> localAssetImageMap = {
     // --- PRIORITY 1: EXACT MODEL IDS ---
     // Use this for specific models that need a unique image, overriding any family/producer rule.
-    'neuro': 'assets/characters/neuro.webp',
     'ally': 'assets/characters/ally.webp',
     'jannano128k': 'assets/models/jannano128k.webp',
     'gptneox': 'assets/models/gptneox.webp',

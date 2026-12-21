@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="ask_cortex_selection">Ask Cortex</string>
     <string name="widget_title">Cortex AI</string>
     <string name="widget_description">Ask Cortex AI anything directly from your home screen</string>
     <string name="widget_ask_hint">Ask Cortex anything…</string>
