@@ -8,7 +8,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:cortex/l10n/app_localizations.dart';
 import 'package:cortex/theme.dart';
-import 'package:cortex/sheet.dart';
 
 class EditPanelWidget extends StatelessWidget {
   final Animation<Offset> slideAnimation;
@@ -27,6 +26,7 @@ class EditPanelWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppColors.watch(context);
     final screenWidth = MediaQuery.sizeOf(context).width;
     final screenHeight = MediaQuery.sizeOf(context).height;
     final bool isTablet = screenWidth >= CortexDesign.medium;
@@ -77,13 +77,8 @@ class EditPanelWidget extends StatelessWidget {
         child: SlideTransition(
           position: slideAnimation,
           child: FadeTransition(
-            // Keyed for tests: LiquidGlassPanel hides its own dismissed
-            // FadeTransitions deeper in, and traversal order must not decide
-            // which fade the suite is reading.
             key: const ValueKey('edit_banner_fade'),
             opacity: fadeAnimation,
-            child: LiquidGlassPanel(
-            borderRadius: BorderRadius.circular(radius),
             child: Container(
               key: const ValueKey('edit_banner'),
               width: bannerWidth,
@@ -133,7 +128,6 @@ class EditPanelWidget extends StatelessWidget {
                 ],
               ),
             ),
-          ),
           ),
         ),
       ),
