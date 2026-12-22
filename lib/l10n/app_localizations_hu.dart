@@ -10,6 +10,12 @@ class AppLocalizationsHu extends AppLocalizations {
   AppLocalizationsHu([String locale = 'hu']) : super(locale);
 
   @override
+  String get characterColors => 'Karakter színei';
+
+  @override
+  String get selectedChats => 'Kijelölt beszélgetések';
+
+  @override
   String get duplicateTurn =>
       'A kérés már beérkezett, ezért nem küldtük el újra.';
 
@@ -554,7 +560,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get modelLabel => 'Modell';
 
   @override
-  String get editConversationTitle => 'Átnevezés';
+  String get editConversationTitle => 'Cím módosítása';
 
   @override
   String get newTitle => 'Új cím';
@@ -572,20 +578,19 @@ class AppLocalizationsHu extends AppLocalizations {
   String get noChats => 'Nincs csevegés';
 
   @override
-  String get noStarredChats => 'Nincsenek csillagozott csevegések';
+  String get noStarredChats => 'Rögzített beszélgetések';
 
   @override
-  String get noStarredChatsMessage =>
-      'Még nem jelöltél meg csillaggal egy csevegést.';
+  String get noStarredChatsMessage => 'Még nincs rögzített beszélgetés';
 
   @override
-  String get starConversation => 'Csillag';
+  String get starConversation => 'Rögzítés';
 
   @override
-  String get unstarConversation => 'Csillag eltávolítása';
+  String get unstarConversation => 'Rögzítés feloldása';
 
   @override
-  String get renameConversation => 'Tárgyalások átnevezése';
+  String get renameConversation => 'Cím módosítása';
 
   @override
   String get conversationName => 'Beszélgetés neve';
@@ -2475,7 +2480,7 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get pinLimitReached => 'Legfeljebb 3 csevegést rögzíthet.';
+  String get pinLimitReached => 'Legfeljebb 10 csevegést rögzíthet.';
 
   @override
   String get categoryAll => 'Mind';

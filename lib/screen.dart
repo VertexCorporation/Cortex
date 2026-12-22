@@ -1,3 +1,5 @@
+import 'package:cortex/sheet.dart';
+import 'package:cortex/glass.dart';
 import 'package:cortex/space/view.dart';
 import 'package:cortex/plugins/client.dart';
 import 'package:cortex/plugins/catalog.dart';
@@ -89,6 +91,7 @@ class MainScreenState extends State<MainScreen>
   final GlobalKey<LibraryScreenState> libraryScreenKey =
       GlobalKey<LibraryScreenState>();
 
+  bool get chatVisible=>_currentView==MainScreenView.chat;
   MainScreenView _currentView = MainScreenView.chat;
 
   Animation<double> get axonAnimation => _axonController;
@@ -200,6 +203,9 @@ class MainScreenState extends State<MainScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_){
+      if(mounted && _currentView!=MainScreenView.plugins)warmPluginCatalog(Localizations.localeOf(context).languageCode);
+    });
     if (defaultTargetPlatform == TargetPlatform.android) {
       _widgetChannel.setMethodCallHandler((call) async {
         if (call.method == 'onWidgetContinue' && call.arguments is Map) {
@@ -888,6 +894,7 @@ class MainScreenState extends State<MainScreen>
     // Mount each tab on demand. Keep visited tabs alive across transitions.
     return FadeIndexedStack(
       key: _tabsKey,
+      cover:_axonController, transient:const {8,9},
       index: _getCurrentViewIndex(),
       children: [
         // Index 0: Chat
@@ -917,7 +924,7 @@ class MainScreenState extends State<MainScreen>
         const RepaintBoundary(child: DocumentLibraryScreen()),
         // Index 7: Tasks and local reminders
         const RepaintBoundary(child: TasksScreen()),
-        if (_currentView == MainScreenView.plugins && _pluginUid != null)
+        if (_pluginUid != null)
           RepaintBoundary(
             child: PluginPage(
               key: ValueKey(_pluginUid),
@@ -926,10 +933,7 @@ class MainScreenState extends State<MainScreen>
           )
         else
           const SizedBox.shrink(),
-        if (_currentView == MainScreenView.space)
-          const RepaintBoundary(child: SpacePage())
-        else
-          const SizedBox.shrink(),
+        const RepaintBoundary(child: SpacePage()),
       ],
     );
   }

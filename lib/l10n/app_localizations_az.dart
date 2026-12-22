@@ -10,6 +10,12 @@ class AppLocalizationsAz extends AppLocalizations {
   AppLocalizationsAz([String locale = 'az']) : super(locale);
 
   @override
+  String get characterColors => 'Personaj rəngləri';
+
+  @override
+  String get selectedChats => 'Seçilmiş söhbətlər';
+
+  @override
   String get duplicateTurn =>
       'Bu sorğu artıq qəbul edilib. Təkrar göndərilmədi.';
 
@@ -551,7 +557,7 @@ class AppLocalizationsAz extends AppLocalizations {
   String get modelLabel => 'Model';
 
   @override
-  String get editConversationTitle => 'Adını dəyiş';
+  String get editConversationTitle => 'Başlığı dəyiş';
 
   @override
   String get newTitle => 'Yeni Başlıq';
@@ -569,19 +575,19 @@ class AppLocalizationsAz extends AppLocalizations {
   String get noChats => 'Söhbət Yoxdur';
 
   @override
-  String get noStarredChats => 'Ulduzlu Söhbət Yoxdur';
+  String get noStarredChats => 'Sabitlənmiş söhbətlər';
 
   @override
-  String get noStarredChatsMessage => 'Hələ heç bir söhbəti ulduzlamamısınız.';
+  String get noStarredChatsMessage => 'Hələ sabitlənmiş söhbət yoxdur';
 
   @override
-  String get starConversation => 'Ulduzla';
+  String get starConversation => 'Sabitlə';
 
   @override
-  String get unstarConversation => 'Ulduzdan silin';
+  String get unstarConversation => 'Sabitləməni ləğv et';
 
   @override
-  String get renameConversation => 'Söhbəti Yenidən Adlandır';
+  String get renameConversation => 'Başlığı dəyiş';
 
   @override
   String get conversationName => 'Söhbət Adı';
@@ -2468,7 +2474,7 @@ class AppLocalizationsAz extends AppLocalizations {
   }
 
   @override
-  String get pinLimitReached => 'Maksimum 3 söhbəti sancaqlaya bilərsiniz.';
+  String get pinLimitReached => 'Maksimum 10 söhbəti sancaqlaya bilərsiniz.';
 
   @override
   String get categoryAll => 'Hamısı';

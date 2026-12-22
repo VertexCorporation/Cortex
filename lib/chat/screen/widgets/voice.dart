@@ -623,7 +623,7 @@ class _VoiceStatusIndicator extends StatelessWidget {
                           label,
                           maxLines: 2,
                           softWrap: true,
-                          overflow: TextOverflow.ellipsis,
+                          overflow: TextOverflow.fade,
                           style: Theme.of(context).textTheme.labelMedium
                               ?.copyWith(
                                 color: foreground,

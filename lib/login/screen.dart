@@ -1,3 +1,4 @@
+import 'package:cortex/overflow.dart';
 import 'view/fields.dart';
 import 'package:cortex/glass.dart';
 import 'package:cortex/settings/preferences.dart';
@@ -361,13 +362,12 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
-                child: Text(
-                  l10n.iHaveReadAndAgree,
+                child: OverflowText(
+                  text: l10n.iHaveReadAndAgree,
                   style: TextStyle(
                       color: Theme.of(context).textTheme.bodyLarge?.color,
                       fontSize: 12.6 * fontScale),
                   maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ),

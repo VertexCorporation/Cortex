@@ -29,9 +29,9 @@ extension _SystemDispatch on MainScreenState {
       return;
     }
     if (hasDraft) {
-      final replace = await showDialog<bool>(
+      final replace = await showCortexDialog<bool>(
         context: context,
-        builder: (dialog) => AlertDialog(
+        builder: (dialog) => AlertDialog(shape:CortexGlass.shape,backgroundColor:CortexGlass.dialog,
           title: Text(strings.replaceSystemDraft),
           actions: [
             TextButton(
@@ -133,7 +133,6 @@ extension _SystemDispatch on MainScreenState {
   }
 
   void _actionFailed(AppLocalizations strings) {
-    ScaffoldMessenger.maybeOf(context)
-        ?.showSnackBar(SnackBar(content: Text(strings.requestFailed)));
+    IntrovertNotificationService.show(context,strings.requestFailed,type:NotificationType.error);
   }
 }

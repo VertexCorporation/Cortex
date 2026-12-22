@@ -1,3 +1,5 @@
+import 'package:cortex/overflow.dart';
+import 'package:cortex/chat/screen/widgets/playback_slider.dart';
 import 'package:cortex/loading.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/settings/preferences.dart';
@@ -228,10 +230,9 @@ class PhotoViewerState extends State<PhotoViewer>
               child: VertexIcon(icon, size: 21, color: Colors.white),
             ),
             const SizedBox(height: 6),
-            Text(
-              label,
+            OverflowText(
+              text: label,
               maxLines: 1,
-              overflow: TextOverflow.ellipsis,
               style: const TextStyle(color: Colors.white, fontSize: 12),
             ),
           ],
@@ -690,7 +691,7 @@ class _VideoViewerState extends State<VideoViewer>
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Slider(
+                              PlaybackSlider(playing:v.isPlaying&&!v.isBuffering,unitsPerSecond:1000*v.playbackSpeed,
                                 value: v.position.inMilliseconds
                                     .clamp(0, v.duration.inMilliseconds)
                                     .toDouble(),
@@ -852,13 +853,11 @@ class _AudioViewerState extends State<AudioViewer> {
       notificationService.showNotification(
         message: localizations.downloadSuccess,
         type: NotificationType.success,
-        bottomOffset: 0.1,
       );
     } catch (_) {
       notificationService.showNotification(
         message: localizations.downloadFailed,
         type: NotificationType.error,
-        bottomOffset: 0.1,
       );
     }
   }

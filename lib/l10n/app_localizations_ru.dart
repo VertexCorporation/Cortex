@@ -10,6 +10,12 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get characterColors => 'Цвета персонажа';
+
+  @override
+  String get selectedChats => 'Выбранные чаты';
+
+  @override
   String get duplicateTurn => 'Запрос уже принят и не был отправлен повторно.';
 
   @override
@@ -553,7 +559,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get modelLabel => 'Модель';
 
   @override
-  String get editConversationTitle => 'Переименовать';
+  String get editConversationTitle => 'Изменить заголовок';
 
   @override
   String get newTitle => 'New Title';
@@ -571,19 +577,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get noChats => 'Нет чатов';
 
   @override
-  String get noStarredChats => 'Нет помеченных чатов';
+  String get noStarredChats => 'Закреплённые чаты';
 
   @override
-  String get noStarredChatsMessage => 'Вы еще не пометили чат.';
+  String get noStarredChatsMessage => 'Пока нет закреплённых чатов';
 
   @override
-  String get starConversation => 'Звезда';
+  String get starConversation => 'Закрепить';
 
   @override
-  String get unstarConversation => 'Снять звездочку';
+  String get unstarConversation => 'Открепить';
 
   @override
-  String get renameConversation => 'Переименовать разговор';
+  String get renameConversation => 'Изменить заголовок';
 
   @override
   String get conversationName => 'Название беседы';
@@ -2477,7 +2483,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get pinLimitReached => 'Вы можете закрепить до 3 чатов.';
+  String get pinLimitReached => 'Вы можете закрепить до 10 чатов.';
 
   @override
   String get categoryAll => 'All';

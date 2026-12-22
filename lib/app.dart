@@ -1,3 +1,4 @@
+import 'package:cortex/notifications/introvert.dart' show NoticeRoutes;
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:cortex/fog.dart';
 import 'package:cortex/settings/preferences.dart';
@@ -246,6 +247,7 @@ class Cortex extends StatelessWidget {
           navigatorObservers: <NavigatorObserver>[
             AnalyticsService().observer,
             ?sheetObserver,
+            NoticeRoutes.instance,
           ],
           themeAnimationDuration: Duration.zero,
           theme: themeFor(themeProvider.currentTheme),

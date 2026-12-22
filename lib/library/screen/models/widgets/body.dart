@@ -149,13 +149,7 @@ class ModelsBody extends StatelessWidget {
               color: CortexGlass.dialog,
               borderRadius: BorderRadius.circular(24),
               border: Border.all(color: CortexGlass.line),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.15),
-                  blurRadius: 8,
-                  offset: const Offset(0, 4),
-                )
-              ],
+
             ),
             child: Row(
               children: [

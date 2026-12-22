@@ -1,3 +1,4 @@
+import 'package:cortex/overflow.dart';
 import 'package:cortex/design.dart';
 import "package:cortex/app.dart";
 import 'package:flutter/material.dart';
@@ -64,15 +65,14 @@ class SearchHitTile extends StatelessWidget {
                 ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(
-                    hit.title,
+                  child: OverflowText(
+                    text: hit.title,
                     style: TextStyle(
                       color: AppColors.primaryColor.inverted,
                       fontWeight: FontWeight.w600,
                       fontSize: 14,
                     ),
                     maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 Text(
@@ -88,7 +88,7 @@ class SearchHitTile extends StatelessWidget {
             const SizedBox(height: 6),
             RichText(
               maxLines: 2,
-              overflow: TextOverflow.ellipsis,
+              overflow: TextOverflow.fade,
               text: TextSpan(
                 style: TextStyle(
                   color: AppColors.primaryColor.inverted.withValues(alpha: 0.5),

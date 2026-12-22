@@ -10,6 +10,12 @@ class AppLocalizationsId extends AppLocalizations {
   AppLocalizationsId([String locale = 'id']) : super(locale);
 
   @override
+  String get characterColors => 'Warna karakter';
+
+  @override
+  String get selectedChats => 'Obrolan terpilih';
+
+  @override
   String get duplicateTurn =>
       'Permintaan sudah diterima dan tidak dikirim ulang.';
 
@@ -554,7 +560,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get modelLabel => 'Model';
 
   @override
-  String get editConversationTitle => 'Ganti Nama';
+  String get editConversationTitle => 'Ubah judul';
 
   @override
   String get newTitle => 'Judul Baru';
@@ -573,20 +579,19 @@ class AppLocalizationsId extends AppLocalizations {
   String get noChats => 'Tidak Ada Obrolan';
 
   @override
-  String get noStarredChats => 'Tidak Ada Obrolan Berbintang';
+  String get noStarredChats => 'Obrolan disematkan';
 
   @override
-  String get noStarredChatsMessage =>
-      'Anda belum menandai obrolan dengan bintang.';
+  String get noStarredChatsMessage => 'Belum ada obrolan yang disematkan';
 
   @override
-  String get starConversation => 'Bintangi';
+  String get starConversation => 'Sematkan';
 
   @override
-  String get unstarConversation => 'Unstar';
+  String get unstarConversation => 'Lepas sematan';
 
   @override
-  String get renameConversation => 'Ubah Nama Percakapan';
+  String get renameConversation => 'Ubah judul';
 
   @override
   String get conversationName => 'Nama percakapan';
@@ -2475,7 +2480,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get pinLimitReached => 'Anda dapat menyematkan hingga 3 obrolan.';
+  String get pinLimitReached => 'Anda dapat menyematkan hingga 10 obrolan.';
 
   @override
   String get categoryAll => 'All';

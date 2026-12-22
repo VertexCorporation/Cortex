@@ -71,6 +71,18 @@ class TtsService with ChangeNotifier {
 
   double _progress = 0.0;
   double get progress => _progress;
+  double get progressRate {
+    if (_originalText.isEmpty) return 0;
+    final ms = _remoteDurationCache?.inMilliseconds ?? 0;
+    if (_engine == _TtsEngine.remote) {
+      if (ms <= 0 || _playingPiece < 0 || _playingPiece >= _chunks.length) {
+        return 0;
+      }
+      return 1000 * _chunks[_playingPiece].length / ms / _originalText.length;
+    }
+    // Native speech exposes word boundaries, not a media duration.
+    return 13 / _originalText.length;
+  }
 
   bool _isInitialized = false;
 

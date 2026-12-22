@@ -118,18 +118,25 @@ class CortexSwap extends StatelessWidget {
       child: AnimatedSwitcher(
         duration: duration,
         child: child,
-        layoutBuilder: (current, previous) => Stack(
-          alignment: Alignment.topCenter,
-          children: [
-            for (final old in previous)
-              Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                child: IgnorePointer(child: old),
-              ),
-            ?current,
-          ],
+        layoutBuilder: (current, previous) => LayoutBuilder(
+          builder: (_, constraints) => Stack(
+            alignment: Alignment.topCenter,
+            children: [
+              for (final old in previous)
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxHeight: constraints.maxHeight,
+                    ),
+                    child: IgnorePointer(child: old),
+                  ),
+                ),
+              ?current,
+            ],
+          ),
         ),
       ),
     );
@@ -168,25 +175,60 @@ abstract final class CortexMotion {
 
 /// Consume the native IME inset exactly once while retaining its visibility
 /// for the welcome animation and compact auth headings.
-class KeyboardInset extends StatelessWidget {
-  const KeyboardInset({super.key, required this.child});
+class KeyboardInset extends StatefulWidget {
+  const KeyboardInset({
+    super.key,
+    required this.child,
+    this.smoothJumps = false,
+  });
+  final bool smoothJumps;
   final Widget child;
   static double heightOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_ConsumedInset>()?.height ??
       MediaQuery.viewInsetsOf(context).bottom;
-
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-    child: _ConsumedInset(
-      height: heightOf(context),
-      child: MediaQuery.removeViewInsets(
-        context: context,
-        removeBottom: true,
-        child: child,
-      ),
-    ),
-  );
+  State<KeyboardInset> createState() => _KeyboardInsetState();
+}
+
+class _KeyboardInsetState extends State<KeyboardInset> {
+  double? _last;
+  Duration _duration = Duration.zero;
+  @override
+  Widget build(BuildContext context) {
+    final inset = MediaQuery.viewInsetsOf(context).bottom;
+    final previous = _last;
+    if (inset != previous) {
+      // Keep OS animation frames exact. Only bridge single-step IME changes.
+      _duration =
+          widget.smoothJumps &&
+              previous != null &&
+              (inset - previous).abs() > 160 &&
+              (previous == 0 || inset == 0) &&
+              !MediaQuery.disableAnimationsOf(context)
+          ? const Duration(milliseconds: 220)
+          : Duration.zero;
+      _last = inset;
+    }
+    final inherited = context
+        .dependOnInheritedWidgetOfExactType<_ConsumedInset>();
+    final child = MediaQuery.removeViewInsets(
+      context: context,
+      removeBottom: true,
+      child: widget.child,
+    );
+    Widget padded(double bottom, Widget? body) => Padding(
+      padding: EdgeInsets.only(bottom: bottom),
+      child: _ConsumedInset(height: inherited?.height ?? bottom, child: body!),
+    );
+    if (!widget.smoothJumps) return padded(inset, child);
+    return TweenAnimationBuilder<double>(
+      duration: _duration,
+      tween: Tween(end: inset),
+      curve: Curves.easeOutCubic,
+      child: child,
+      builder: (_, v, c) => padded(v, c),
+    );
+  }
 }
 
 class _ConsumedInset extends InheritedWidget {

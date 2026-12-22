@@ -1,13 +1,16 @@
+import 'package:cortex/sheet.dart';
 import 'package:cortex/design.dart';
 // variants.dart
 
 import 'dart:async';
+
 import 'package:cortex/app.dart';
 import 'package:cortex/library/backend/data/service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cortex/theme.dart';
+
 import 'library/backend/data/entity.dart';
 
 /// Manages the UI and data for model variants (variants of a base model).
@@ -109,7 +112,9 @@ class Variants {
   }
 
   static Future<void> setLastSelectedVariant(
-      String mainId, String variantFullId) async {
+    String mainId,
+    String variantFullId,
+  ) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString("last_variant_$mainId", variantFullId);
   }
@@ -127,8 +132,10 @@ class Variants {
     const String logPrefix = "[Variants.showVariantPanel]";
 
     final langCode = Localizations.localeOf(context).languageCode;
-    final modelSeriesEntity =
-        modelService.getPreciseModelData(currentBaseSeries, langCode: langCode);
+    final modelSeriesEntity = modelService.getPreciseModelData(
+      currentBaseSeries,
+      langCode: langCode,
+    );
     final variantsMap = modelSeriesEntity.variants ?? {};
     final seriesTitle = modelSeriesEntity.displayTitle.trim();
 
@@ -136,7 +143,8 @@ class Variants {
       if (variantsMap.containsKey(extId) &&
           variantsMap[extId] is Map<String, dynamic>) {
         final option = Map<String, dynamic>.from(
-            variantsMap[extId] as Map<String, dynamic>);
+          variantsMap[extId] as Map<String, dynamic>,
+        );
         option['id'] = option['id'] ?? extId;
         option['displayTitle'] = _composeVariantDisplayTitle(
           seriesTitle: seriesTitle,
@@ -158,80 +166,85 @@ class Variants {
     final RenderBox? renderBox =
         variantKey.currentContext?.findRenderObject() as RenderBox?;
     if (renderBox == null) return;
-    final Offset offset =
-        renderBox.localToGlobal(Offset(0, renderBox.size.height + 12));
+    final Offset offset = renderBox.localToGlobal(
+      Offset(0, renderBox.size.height + 12),
+    );
 
-    _overlayEntry = OverlayEntry(builder: (BuildContext context) {
-      return StatefulBuilder(
-        builder: (BuildContext context, StateSetter setState) {
-          return Stack(
-            children: [
-              Positioned.fill(
-                child: GestureDetector(
-                  behavior: HitTestBehavior.translucent,
-                  onTap: () {
-                    debugPrint(
-                        "$logPrefix Panel dismissed by tapping outside.");
-                    setState(() {
-                      _panelIsClosing = true;
-                    });
-                  },
-                  child: Container(color: Colors.transparent),
-                ),
-              ),
-              Positioned(
-                top: offset.dy,
-                left: 0,
-                right: 0,
-                child: TweenAnimationBuilder<double>(
-                  tween: Tween<double>(
-                    begin: _panelIsClosing ? 1.0 : 0.4,
-                    end: _panelIsClosing ? 0.4 : 1.0,
+    _overlayEntry = OverlayEntry(
+      builder: (BuildContext context) {
+        return StatefulBuilder(
+          builder: (BuildContext context, StateSetter setState) {
+            return Stack(
+              children: [
+                Positioned.fill(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.translucent,
+                    onTap: () {
+                      debugPrint(
+                        "$logPrefix Panel dismissed by tapping outside.",
+                      );
+                      setState(() {
+                        _panelIsClosing = true;
+                      });
+                    },
+                    child: Container(color: Colors.transparent),
                   ),
-                  duration: const Duration(milliseconds: 50),
-                  curve: Curves.easeOut,
-                  builder: (context, scale, child) {
-                    return Transform.scale(
-                      scale: scale,
+                ),
+                Positioned(
+                  top: offset.dy,
+                  left: 0,
+                  right: 0,
+                  child: TweenAnimationBuilder<double>(
+                    tween: Tween<double>(
+                      begin: _panelIsClosing ? 1.0 : 0.4,
+                      end: _panelIsClosing ? 0.4 : 1.0,
+                    ),
+                    duration: const Duration(milliseconds: 50),
+                    curve: Curves.easeOut,
+                    builder: (context, scale, child) {
+                      return Transform.scale(
+                        scale: scale,
+                        alignment: Alignment.topCenter,
+                        child: child,
+                      );
+                    },
+                    onEnd: () {
+                      if (_panelIsClosing) {
+                        removeVariantPanel();
+                        onPanelClosed();
+                      }
+                    },
+                    child: Align(
                       alignment: Alignment.topCenter,
-                      child: child,
-                    );
-                  },
-                  onEnd: () {
-                    if (_panelIsClosing) {
-                      removeVariantPanel();
-                      onPanelClosed();
-                    }
-                  },
-                  child: Align(
-                    alignment: Alignment.topCenter,
-                    child: Variants.buildVariantPanelWidget(
-                      context: context,
-                      options: options,
-                      selectedVariant: displayedVariantLabel,
-                      modelTitle: modelTitle,
-                      onDismiss: () {
-                        setState(() {
-                          _panelIsClosing = true;
-                        });
-                      },
-                      onSelect: (selectedOption) async {
-                        final selectedId = selectedOption['id'] as String;
-                        debugPrint(
-                            "$logPrefix User selected variant: '$selectedId'.");
-                        displayedVariantLabel = selectedId;
-                        await updateModelId(selectedId);
-                        closePanel();
-                      },
+                      child: Variants.buildVariantPanelWidget(
+                        context: context,
+                        options: options,
+                        selectedVariant: displayedVariantLabel,
+                        modelTitle: modelTitle,
+                        onDismiss: () {
+                          setState(() {
+                            _panelIsClosing = true;
+                          });
+                        },
+                        onSelect: (selectedOption) async {
+                          final selectedId = selectedOption['id'] as String;
+                          debugPrint(
+                            "$logPrefix User selected variant: '$selectedId'.",
+                          );
+                          displayedVariantLabel = selectedId;
+                          await updateModelId(selectedId);
+                          closePanel();
+                        },
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
-          );
-        },
-      );
-    });
+              ],
+            );
+          },
+        );
+      },
+    );
 
     overlay.insert(_overlayEntry!);
   }
@@ -253,10 +266,7 @@ class Variants {
             fadeIn.status == AnimationStatus.reverse) {
           arrowOpacity = fadeIn.value;
         }
-        return Opacity(
-          opacity: arrowOpacity.clamp(0.0, 1.0),
-          child: child,
-        );
+        return Opacity(opacity: arrowOpacity.clamp(0.0, 1.0), child: child);
       },
       child: Transform.rotate(
         angle: 4.7124,
@@ -280,9 +290,7 @@ class Variants {
       onTap: onTap,
       child: Row(
         mainAxisSize: MainAxisSize.max,
-        children: [
-          buildAnimatedArrowIcon(fadeOut, fadeIn, color),
-        ],
+        children: [buildAnimatedArrowIcon(fadeOut, fadeIn, color)],
       ),
     );
   }
@@ -302,21 +310,25 @@ class Variants {
     // --- 1. DEFINE CONSTANTS (Scaled for Tablet/Phone) ---
     final double iconSize = isTablet ? screenWidth * 0.035 : screenWidth * 0.04;
     final double fontSize = isTablet ? screenWidth * 0.025 : screenWidth * 0.04;
-    final double horizontalPadding =
-        isTablet ? screenWidth * 0.03 : screenWidth * 0.04;
-    final double verticalPadding =
-        isTablet ? screenWidth * 0.02 : screenWidth * 0.02;
-    final double panelBorderRadius =
-        isTablet ? screenWidth * 0.015 : screenWidth * 0.02;
-    final double optionMinHeight =
-        isTablet ? screenWidth * 0.095 : screenWidth * 0.145;
+    final double horizontalPadding = isTablet
+        ? screenWidth * 0.03
+        : screenWidth * 0.04;
+    final double verticalPadding = isTablet
+        ? screenWidth * 0.02
+        : screenWidth * 0.02;
+    const double panelBorderRadius = 24;
+    final double optionMinHeight = isTablet
+        ? screenWidth * 0.095
+        : screenWidth * 0.145;
 
     // --- 2. CALCULATE DYNAMIC WIDTH ---
     // Constraints: Tablet Max 50%, Phone Max 90%.
-    final double maxAllowedWidth =
-        isTablet ? screenWidth * 0.6 : screenWidth * 0.9;
-    final double minAllowedWidth =
-        isTablet ? screenWidth * 0.25 : screenWidth * 0.5;
+    final double maxAllowedWidth = isTablet
+        ? screenWidth * 0.6
+        : screenWidth * 0.9;
+    final double minAllowedWidth = isTablet
+        ? screenWidth * 0.25
+        : screenWidth * 0.5;
 
     final TextStyle textStyle = TextStyle(
       color: AppColors.primaryColor.inverted,
@@ -325,8 +337,9 @@ class Variants {
 
     // Measure longest text
     double maxTextWidth = 0;
-    final TextStyle measureStyle =
-        textStyle.copyWith(fontWeight: FontWeight.w500);
+    final TextStyle measureStyle = textStyle.copyWith(
+      fontWeight: FontWeight.w500,
+    );
 
     for (var option in options.take(15)) {
       final text = _cleanVariantTitle(
@@ -346,7 +359,8 @@ class Variants {
     }
 
     // Calculate content width
-    double contentWidth = (horizontalPadding * 2) +
+    double contentWidth =
+        (horizontalPadding * 2) +
         iconSize +
         (horizontalPadding * 0.5) +
         maxTextWidth +
@@ -354,13 +368,17 @@ class Variants {
     contentWidth += (iconSize * 1.5); // Space for sparkle icon
 
     // Final Width
-    final double finalPanelWidth =
-        contentWidth.clamp(minAllowedWidth, maxAllowedWidth);
+    final double finalPanelWidth = contentWidth.clamp(
+      minAllowedWidth,
+      maxAllowedWidth,
+    );
 
     const int maxVisibleItems = 5;
     final double totalHeight = options.length * optionMinHeight;
-    final double constrainedHeight =
-        (maxVisibleItems * optionMinHeight).clamp(0, totalHeight);
+    final double constrainedHeight = (maxVisibleItems * optionMinHeight).clamp(
+      0,
+      totalHeight,
+    );
 
     Widget panelContent = SizedBox(
       height: constrainedHeight,
@@ -387,18 +405,9 @@ class Variants {
       ),
     );
 
-    return Material(
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(panelBorderRadius),
-      ),
-      clipBehavior: Clip.antiAlias,
-      elevation: 4.0,
-      shadowColor: Colors.black26,
-      color: AppColors.secondaryColor,
-      child: SizedBox(
-        width: finalPanelWidth,
-        child: panelContent,
-      ),
+    return LiquidGlassPanel(
+      borderRadius: BorderRadius.circular(panelBorderRadius),
+      child: SizedBox(width: finalPanelWidth, child: panelContent),
     );
   }
 
@@ -487,8 +496,10 @@ class Variants {
             border: showBottomBorder
                 ? Border(
                     bottom: BorderSide(
-                        color: AppColors.primaryColor.withValues(alpha: 0.1),
-                        width: 1.0))
+                      color: AppColors.primaryColor.withValues(alpha: 0.1),
+                      width: 1.0,
+                    ),
+                  )
                 : null,
           ),
           child: rowContent,
@@ -615,7 +626,9 @@ class Variants {
   }
 
   static Future<String> onVariantSelected(
-      String? modelId, String newVariant) async {
+    String? modelId,
+    String newVariant,
+  ) async {
     if (modelId == null || modelId.isEmpty) return '';
     await setLastSelectedVariant(modelId, newVariant);
     return newVariant;
@@ -625,7 +638,7 @@ class Variants {
     required String modelId,
     required String newVariant,
     required Future<void> Function(String newFullModelId)
-        updateConversationModelId,
+    updateConversationModelId,
     required Map<String, dynamic> Function(String mainId) getModelDataFromId,
     required Function(String mainId, String newVariant) initializeVariants,
   }) async {
@@ -665,8 +678,10 @@ class _ShineAnimationWrapperState extends State<_ShineAnimationWrapper>
       duration: const Duration(milliseconds: 2000),
     );
 
-    _shineAnimation = Tween<double>(begin: -2, end: 2).animate(
-        CurvedAnimation(parent: _shineController, curve: Curves.linear));
+    _shineAnimation = Tween<double>(
+      begin: -2,
+      end: 2,
+    ).animate(CurvedAnimation(parent: _shineController, curve: Curves.linear));
 
     _shineController.addStatusListener((status) {
       if (status == AnimationStatus.completed) {

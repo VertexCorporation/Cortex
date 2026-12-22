@@ -1,3 +1,4 @@
+import 'package:cortex/overflow.dart';
 import 'package:cortex/design.dart';
 // lib/library/screen/model/widgets/appbar.dart
 
@@ -305,15 +306,14 @@ class DetailAppBarState extends State<DetailAppBar>
     final double titleFontSize = isTablet ? 24.0 : screenWidth * 0.05;
     final double iconPadding = 8.0;
 
-    final titleText = Text(
-      provider.displayTitle,
+    final titleText = OverflowText(
+      text: provider.displayTitle,
       style: TextStyle(
           fontFamily: 'Inter',
           color: AppColors.primaryColor.inverted,
           fontSize: titleFontSize,
           fontWeight: FontWeight.bold),
       maxLines: 1,
-      overflow: TextOverflow.ellipsis,
     );
 
     if (!provider.isPluralModel) {

@@ -1,3 +1,6 @@
+import 'package:cortex/sheet_motion.dart';
+import 'package:cortex/axon/inbox/panel/view.dart';
+import 'package:cortex/main.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/glass.dart';
 import 'package:cortex/design.dart';
@@ -7,8 +10,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'package:cortex/server/user.dart';
-import 'package:cortex/funds/backend/service.dart';
 
 enum NotificationType { success, error, warning, neutral }
 
@@ -56,7 +57,47 @@ class _ActiveNotificationHandle {
   });
 }
 
+class NoticeRoutes extends NavigatorObserver {
+  static final instance = NoticeRoutes();
+  Route<dynamic>? top;
+  @override
+  void didChangeTop(Route<dynamic> topRoute, Route<dynamic>? previousTopRoute) {
+    top = topRoute;
+  }
+}
+
 class IntrovertNotificationService {
+  static final _panels = <Object>{};
+  static void registerPanel(Object panel) => _panels.add(panel);
+  static void unregisterPanel(Object panel) => _panels.remove(panel);
+  static final composer = GlobalKey(debugLabel: 'notice composer');
+  static final footer = GlobalKey(debugLabel: 'notice footer');
+
+  static ({bool sheet, bool drawer, Rect? bounds}) _placement() {
+    final route = NoticeRoutes.instance.top;
+    final sheet = route is ModalBottomSheetRoute || route is WelcomeRoute;
+    final main = mainScreenKey.currentState;
+    final drawer = main != null && main.axonAnimation.value > 0;
+    if (main == null ||
+        sheet ||
+        route is PopupRoute ||
+        ActionPanelController.visible ||
+        _panels.isNotEmpty ||
+        route?.isFirst == false) {
+      return (sheet: sheet, drawer: false, bounds: null);
+    }
+    final anchor = drawer
+        ? footer
+        : main.chatVisible
+        ? composer
+        : null;
+    final box = anchor?.currentContext?.findRenderObject();
+    final rect = box is RenderBox && box.attached && box.hasSize
+        ? box.localToGlobal(Offset.zero) & box.size
+        : null;
+    return (sheet: false, drawer: drawer, bounds: rect);
+  }
+
   final GlobalKey<NavigatorState> navigatorKey;
 
   IntrovertNotificationService({required this.navigatorKey});
@@ -99,10 +140,6 @@ class IntrovertNotificationService {
     VoidCallback? onTap,
     required Duration duration,
     bool oneLine = false,
-    bool isChatMode = false,
-    bool isAxonMode = false,
-    double axonWidth = 0,
-    double bottomOffset = .1,
   }) {
     if (message.trim().isEmpty || navigatorKey.currentState?.overlay == null) {
       return;
@@ -126,13 +163,10 @@ class IntrovertNotificationService {
         message: message,
         type: type,
         label: label,
-        bottomOffset: bottomOffset,
+
         duration: duration,
         oneLine: oneLine,
         onTap: onTap,
-        isAxonMode: isAxonMode,
-        axonWidth: axonWidth,
-        isChatMode: isChatMode,
       ),
     ));
     _next();
@@ -152,47 +186,50 @@ class IntrovertNotificationService {
   void showNotification({
     required String message,
     NotificationType type = NotificationType.neutral,
-    double bottomOffset = 0.1,
+
     double fontSize = 0.038,
     bool oneLine = false,
     Duration duration = const Duration(seconds: 3),
     VoidCallback? onTap,
-    bool isAxonMode = false,
-    double axonWidth = 0.0,
-    bool isChatMode = false,
   }) {
     _enqueue(
       message,
       type: type,
-      bottomOffset: bottomOffset,
 
       duration: duration,
       oneLine: oneLine,
       onTap: onTap,
-      isAxonMode: isAxonMode,
-      axonWidth: axonWidth,
-      isChatMode: isChatMode,
     );
   }
 
   void _showOverlayNotification({
     required String message,
     required NotificationType type,
-    required double bottomOffset,
+
     String? label,
     bool oneLine = false,
     required Duration duration,
     VoidCallback? onTap,
-    required bool isAxonMode,
-    required double axonWidth,
-    required bool isChatMode,
   }) {
     final overlay = navigatorKey.currentState?.overlay;
     if (overlay == null) return;
 
     final style = _NotificationStyle.fromType(type);
 
+    var placement = _placement();
     late final OverlayEntry entry;
+    // Observe only frames Flutter already scheduled, and only while visible.
+    void track(Duration _) {
+      if (!entry.mounted) return;
+      final next = _placement();
+      if (next != placement) {
+        placement = next;
+        entry.markNeedsBuild();
+      }
+      WidgetsBinding.instance.addPostFrameCallback(track);
+    }
+
+    WidgetsBinding.instance.addPostFrameCallback(track);
     entry = OverlayEntry(
       builder: (context) {
         final double screenH = MediaQuery.sizeOf(context).height;
@@ -200,92 +237,28 @@ class IntrovertNotificationService {
 
         return Builder(
           builder: (context) {
-            // --- POSITIONING LOGIC (Restored from your working code) ---
-            double? leftPos;
-            double? rightPos;
-            double? explicitWidth;
-            double bottomPosition;
-            double maxWidthConstraint;
-
-            bool centerInAxon = false;
-
-            if (isAxonMode && axonWidth > 0) {
-              // --- AXON MODE ---
-              // Left = 0, Width = AxonWidth, Right = NULL
-              leftPos = 0;
-              rightPos = null;
-              explicitWidth = axonWidth;
-
-              // Footer Height (~10.5%) + Banner Height
-              final double footerHeight = screenH * 0.08;
-              bottomPosition = footerHeight * (2 / 3);
-
-              // If the login button or an offer button is present, push notifications higher
-              try {
-                final isAnonymous = Provider.of<UserProvider>(
-                  context,
-                  listen: false,
-                ).isAnonymous;
-                final fundsBackend = Provider.of<FundsBackend>(
-                  context,
-                  listen: false,
-                );
-                final hasOfferButton =
-                    fundsBackend.hasFreeTrial ||
-                    fundsBackend.isSpecialOfferActive;
-
-                if (isAnonymous || hasOfferButton) {
-                  bottomPosition = screenH * 0.15;
-                  centerInAxon = true;
-                }
-              } catch (_) {}
-
-              maxWidthConstraint = axonWidth * 0.90;
-            } else {
-              // --- DEFAULT / CHAT MODE ---
-              // Left = 0 AND Right = 0. This forces the container to span the full screen.
-              leftPos = 0;
-              rightPos = 0;
-              explicitWidth = null;
-
-              final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
-              double baseOffset;
-
-              if (isChatMode) {
-                final double chatInputHeight = screenH * 0.11;
-                final double padding = screenH * 0.025;
-                baseOffset = chatInputHeight + padding;
-              } else {
-                baseOffset = bottomOffset * screenH;
-              }
-
-              bottomPosition = keyboardInset + baseOffset;
-              maxWidthConstraint = screenW * 0.95;
-            }
-
             final media = MediaQuery.of(context);
+            final top = placement.sheet;
+            final bounds = placement.bounds;
+            final isAxonMode = placement.drawer;
             final inset = media.viewInsets.bottom + media.padding.bottom;
-            bottomPosition =
-                (isAxonMode
-                        ? bottomPosition + inset
-                        : bottomPosition + media.padding.bottom)
-                    .clamp(0, screenH * .85)
-                    .toDouble();
+            final bottomPosition = top
+                ? inset
+                : (screenH - (bounds?.top ?? screenH)).clamp(inset, screenH) +
+                      10;
+            final maxWidthConstraint = (bounds?.width ?? screenW) * .94;
             return Stack(
               children: [
                 Positioned(
-                  bottom: bottomPosition,
-                  left: leftPos,
-                  right: rightPos,
-                  width: explicitWidth,
+                  top: top ? media.viewPadding.top + 10 : null,
+                  bottom: top ? null : bottomPosition,
+                  left: isAxonMode ? bounds?.left ?? 0 : 0,
+                  right: isAxonMode && bounds != null ? null : 0,
+                  width: isAxonMode ? bounds?.width : null,
                   child: Align(
-                    alignment: (isAxonMode && !centerInAxon)
-                        ? Alignment.centerLeft
-                        : Alignment.center,
+                    alignment: Alignment.center,
                     child: Padding(
-                      padding: (isAxonMode && !centerInAxon)
-                          ? const EdgeInsets.only(left: 16.0)
-                          : EdgeInsets.zero,
+                      padding: EdgeInsets.zero,
                       child: ConstrainedBox(
                         constraints: BoxConstraints(
                           maxWidth: maxWidthConstraint.clamp(0, 440).toDouble(),
@@ -297,6 +270,7 @@ class IntrovertNotificationService {
                         child: Semantics(
                           liveRegion: true,
                           child: _AnimatedNotification(
+                            fromTop: top,
                             label: label,
                             iconColor: type == NotificationType.neutral
                                 ? CortexGlass.ink
@@ -372,7 +346,9 @@ class _AnimatedNotification extends StatefulWidget {
   final VoidCallback onRemove;
   final VoidCallback onTap;
 
+  final bool fromTop;
   const _AnimatedNotification({
+    required this.fromTop,
     required this.message,
     required this.label,
     required this.iconColor,
@@ -404,13 +380,13 @@ class _AnimatedNotificationState extends State<_AnimatedNotification>
     super.initState();
 
     _controller = AnimationController(
-      duration: const Duration(milliseconds: 300),
+      duration: CortexMotion.crossFade,
       vsync: this,
     );
 
-    // Slide up animation (Same as Code 3)
+    // Mirror the entrance above an open bottom sheet.
     _slideAnimation = Tween<Offset>(
-      begin: const Offset(0, 0.5),
+      begin: Offset(0, widget.fromTop ? -.5 : .5),
       end: Offset.zero,
     ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutBack));
 
@@ -465,57 +441,58 @@ class _AnimatedNotificationState extends State<_AnimatedNotification>
               dismiss();
             }
           },
-          child: Material(
-            color: Colors.transparent,
-            elevation: 4.0,
-            shadowColor: Colors.black.withValues(alpha: 0.3),
-            borderRadius: BorderRadius.circular(borderRadius),
-            child: Container(
-              margin: const EdgeInsets.only(top: 4),
-              padding: const EdgeInsets.symmetric(
-                vertical: 12.0,
-                horizontal: 16.0,
-              ),
-              decoration: BoxDecoration(
-                color: widget.backgroundColor,
-                borderRadius: BorderRadius.circular(borderRadius),
-                border: Border.all(color: CortexGlass.line, width: 0.5),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min, // Wrap content width
-                children: [
-                  if (widget.icon != null) ...[
-                    VertexIcon(
-                      widget.icon,
-                      color: widget.iconColor,
-                      size: CortexDesign.icon,
-                    ),
-                    const SizedBox(width: gapSize),
-                  ],
-                  Flexible(
-                    child: SingleChildScrollView(
-                      primary: false,
-                      child: Text(
-                        widget.message,
-                        style: TextStyle(
-                          color: widget.textColor,
-                          fontSize: 13.5, // Fixed Style
-                          fontWeight: FontWeight.w500, // Fixed Style
-                          height: 1.2,
-                        ),
-                        maxLines: widget.oneLine ? 1 : null,
-                        overflow: widget.oneLine ? TextOverflow.ellipsis : null,
-                      ),
-                    ),
+          child: GlassClip(
+            radius: BorderRadius.circular(borderRadius),
+            child: Material(
+              type: MaterialType.transparency,
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  vertical: 12.0,
+                  horizontal: 16.0,
+                ),
+                decoration: BoxDecoration(
+                  color: widget.backgroundColor.withValues(
+                    alpha: MediaQuery.highContrastOf(context) ? 1 : .82,
                   ),
-                  if (widget.label != null)
+                  borderRadius: BorderRadius.circular(borderRadius),
+                  border: Border.all(color: CortexGlass.line, width: 0.5),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min, // Wrap content width
+                  children: [
+                    if (widget.icon != null) ...[
+                      VertexIcon(
+                        widget.icon,
+                        color: widget.iconColor,
+                        size: CortexDesign.icon,
+                      ),
+                      const SizedBox(width: gapSize),
+                    ],
                     Flexible(
-                      child: TextButton(
-                        onPressed: widget.onTap,
-                        child: Text(widget.label!),
+                      child: SingleChildScrollView(
+                        primary: false,
+                        child: Text(
+                          widget.message,
+                          style: TextStyle(
+                            color: widget.textColor,
+                            fontSize: 13.5, // Fixed Style
+                            fontWeight: FontWeight.w500, // Fixed Style
+                            height: 1.2,
+                          ),
+                          maxLines: widget.oneLine ? 1 : null,
+                          overflow: widget.oneLine ? TextOverflow.fade : null,
+                        ),
                       ),
                     ),
-                ],
+                    if (widget.label != null)
+                      Flexible(
+                        child: TextButton(
+                          onPressed: widget.onTap,
+                          child: Text(widget.label!),
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
           ),

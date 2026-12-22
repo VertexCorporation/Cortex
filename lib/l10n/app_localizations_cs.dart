@@ -10,6 +10,12 @@ class AppLocalizationsCs extends AppLocalizations {
   AppLocalizationsCs([String locale = 'cs']) : super(locale);
 
   @override
+  String get characterColors => 'Barvy postavy';
+
+  @override
+  String get selectedChats => 'Vybrané chaty';
+
+  @override
   String get duplicateTurn =>
       'Žádost již byla přijata a nebyla odeslána znovu.';
 
@@ -551,7 +557,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get modelLabel => 'Model';
 
   @override
-  String get editConversationTitle => 'Přejmenovat';
+  String get editConversationTitle => 'Změnit název';
 
   @override
   String get newTitle => 'Nový název';
@@ -569,19 +575,19 @@ class AppLocalizationsCs extends AppLocalizations {
   String get noChats => 'Žádné chaty';
 
   @override
-  String get noStarredChats => 'Žádné chaty s hvězdičkou';
+  String get noStarredChats => 'Připnuté chaty';
 
   @override
-  String get noStarredChatsMessage => 'Zatím jste chat neoznačili hvězdičkou.';
+  String get noStarredChatsMessage => 'Zatím nemáte připnuté chaty';
 
   @override
-  String get starConversation => 'Hvězda';
+  String get starConversation => 'Připnout';
 
   @override
-  String get unstarConversation => 'Odebrat hvězdičku';
+  String get unstarConversation => 'Odepnout';
 
   @override
-  String get renameConversation => 'Přejmenovat rozhovor';
+  String get renameConversation => 'Změnit název';
 
   @override
   String get conversationName => 'Název konverzace';
@@ -2460,7 +2466,7 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get pinLimitReached => 'Můžete připnout až 3 chaty.';
+  String get pinLimitReached => 'Můžete připnout až 10 chaty.';
 
   @override
   String get categoryAll => 'Vše';

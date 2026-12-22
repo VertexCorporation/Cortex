@@ -10,6 +10,12 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
+  String get characterColors => '캐릭터 색상';
+
+  @override
+  String get selectedChats => '선택한 채팅';
+
+  @override
   String get duplicateTurn => '이미 접수된 요청이므로 다시 보내지 않았습니다.';
 
   @override
@@ -539,7 +545,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get modelLabel => '모델';
 
   @override
-  String get editConversationTitle => '이름 변경';
+  String get editConversationTitle => '제목 변경';
 
   @override
   String get newTitle => '새 제목';
@@ -557,19 +563,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get noChats => '채팅 없음';
 
   @override
-  String get noStarredChats => '별표 표시된 채팅 없음';
+  String get noStarredChats => '고정된 채팅';
 
   @override
-  String get noStarredChatsMessage => '아직 별표 표시한 채팅이 없습니다.';
+  String get noStarredChatsMessage => '아직 고정된 채팅이 없습니다';
 
   @override
-  String get starConversation => '별표 표시';
+  String get starConversation => '고정';
 
   @override
-  String get unstarConversation => '언스타';
+  String get unstarConversation => '고정 해제';
 
   @override
-  String get renameConversation => '이름 대화';
+  String get renameConversation => '제목 변경';
 
   @override
   String get conversationName => '대화명';
@@ -2400,7 +2406,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get pinLimitReached => '최대 3개의 채팅을 고정할 수 있습니다.';
+  String get pinLimitReached => '최대 10개의 채팅을 고정할 수 있습니다.';
 
   @override
   String get categoryAll => 'All';

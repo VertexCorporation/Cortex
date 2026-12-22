@@ -538,7 +538,7 @@ class InputFieldState extends State<InputField> with TickerProviderStateMixin {
                         child: Opacity(
                           opacity: 1.0 - voiceT,
                           child: GlassClip(
-                            radius: BorderRadius.circular(radius),
+                            enabled:voiceT==0, radius: BorderRadius.circular(radius),
                             child: DecoratedBox(
                               key: const ValueKey('composer_capsule'),
                               decoration: BoxDecoration(

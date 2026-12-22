@@ -1,3 +1,4 @@
+import 'package:cortex/overflow.dart';
 import 'package:cortex/notifications/introvert.dart';
 import 'package:cortex/loading.dart';
 import 'package:cortex/brand/icon.dart';
@@ -257,10 +258,9 @@ class _DocumentArtifactCardState extends State<_DocumentArtifactCard> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      fileName,
+                    OverflowText(
+                      text: fileName,
                       maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         color: AppColors.primaryColor.inverted,
                         fontWeight: FontWeight.w600,

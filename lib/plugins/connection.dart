@@ -271,6 +271,11 @@ class _ConnectionState extends State<_Connection> with WidgetsBindingObserver {
           ),
         ],
       ] else if (!installed) ...[
+        Text(
+          'Cortex × ${plugin.name}',
+          style: TextStyle(color: _ink, fontWeight: FontWeight.w600),
+        ),
+        const SizedBox(height: 8),
         _hint(l.pluginsAccess),
         const SizedBox(height: 14),
         _button(failed ? l.retry : l.pluginsConnect, _connect),
@@ -423,12 +428,14 @@ Future<bool> confirmPluginAction(
         ),
       const SizedBox(height: 16),
       if (grants != null && tool['version'] != null)
-        StatefulBuilder(builder: (_, update) => CheckboxListTile(
-          value: remember,
-          title: Text(l.pluginsAllow),
-          subtitle: Text('${plugin.name} · ${tool['slug']}'),
-          onChanged: (value) => update(() => remember = value == true),
-        )),
+        StatefulBuilder(
+          builder: (_, update) => CheckboxListTile(
+            value: remember,
+            title: Text(l.pluginsAllow),
+            subtitle: Text('${plugin.name} · ${tool['slug']}'),
+            onChanged: (value) => update(() => remember = value == true),
+          ),
+        ),
       _button(l.pluginsRun, () => Navigator.pop(ctx, active())),
       TextButton(
         onPressed: () => Navigator.pop(ctx, false),

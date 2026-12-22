@@ -329,7 +329,7 @@ class _AttachmentItem extends StatelessWidget {
                   color: AppColors.primaryColor.inverted,
                 ),
                 maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                overflow: TextOverflow.fade,
               ),
             ),
           ],

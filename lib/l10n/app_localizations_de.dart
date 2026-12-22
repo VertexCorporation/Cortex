@@ -10,6 +10,12 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
+  String get characterColors => 'Figurenfarben';
+
+  @override
+  String get selectedChats => 'Ausgewählte Chats';
+
+  @override
   String get duplicateTurn =>
       'Diese Anfrage wurde bereits angenommen und nicht erneut gesendet.';
 
@@ -554,7 +560,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get modelLabel => 'Modell';
 
   @override
-  String get editConversationTitle => 'Umbenennen';
+  String get editConversationTitle => 'Titel ändern';
 
   @override
   String get newTitle => 'Neuer Titel';
@@ -573,19 +579,19 @@ class AppLocalizationsDe extends AppLocalizations {
   String get noChats => 'Keine Chats';
 
   @override
-  String get noStarredChats => 'Keine markierten Chats';
+  String get noStarredChats => 'Angeheftete Chats';
 
   @override
-  String get noStarredChatsMessage => 'Du hast noch keinen Chat markiert.';
+  String get noStarredChatsMessage => 'Noch keine angehefteten Chats';
 
   @override
-  String get starConversation => 'Markieren';
+  String get starConversation => 'Anheften';
 
   @override
-  String get unstarConversation => 'Unstar';
+  String get unstarConversation => 'Loslösen';
 
   @override
-  String get renameConversation => 'Umbenennung Konversation';
+  String get renameConversation => 'Titel ändern';
 
   @override
   String get conversationName => 'Name des Gesprächs';
@@ -2493,7 +2499,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get pinLimitReached => 'Sie können bis zu 3 Chats anheften.';
+  String get pinLimitReached => 'Sie können bis zu 10 Chats anheften.';
 
   @override
   String get categoryAll => 'All';

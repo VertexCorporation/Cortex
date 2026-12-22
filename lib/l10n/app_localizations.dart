@@ -96,7 +96,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -104,7 +105,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -130,6 +133,18 @@ abstract class AppLocalizations {
     Locale('sv'),
     Locale('zh'),
   ];
+
+  /// No description provided for @characterColors.
+  ///
+  /// In en, this message translates to:
+  /// **'Character colors'**
+  String get characterColors;
+
+  /// No description provided for @selectedChats.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected chats'**
+  String get selectedChats;
 
   /// No description provided for @duplicateTurn.
   ///
@@ -1166,7 +1181,7 @@ abstract class AppLocalizations {
   /// No description provided for @editConversationTitle.
   ///
   /// In en, this message translates to:
-  /// **'Rename'**
+  /// **'Change title'**
   String get editConversationTitle;
 
   /// No description provided for @newTitle.
@@ -1202,31 +1217,31 @@ abstract class AppLocalizations {
   /// No description provided for @noStarredChats.
   ///
   /// In en, this message translates to:
-  /// **'No Starred Chats'**
+  /// **'Pinned chats'**
   String get noStarredChats;
 
   /// No description provided for @noStarredChatsMessage.
   ///
   /// In en, this message translates to:
-  /// **'You didn\'t starred a chat yet.'**
+  /// **'No pinned chats yet'**
   String get noStarredChatsMessage;
 
   /// No description provided for @starConversation.
   ///
   /// In en, this message translates to:
-  /// **'Star'**
+  /// **'Pin'**
   String get starConversation;
 
   /// No description provided for @unstarConversation.
   ///
   /// In en, this message translates to:
-  /// **'Unstar'**
+  /// **'Unpin'**
   String get unstarConversation;
 
   /// No description provided for @renameConversation.
   ///
   /// In en, this message translates to:
-  /// **'Rename Conversation'**
+  /// **'Change title'**
   String get renameConversation;
 
   /// No description provided for @conversationName.
@@ -4566,7 +4581,7 @@ abstract class AppLocalizations {
   /// No description provided for @pinLimitReached.
   ///
   /// In en, this message translates to:
-  /// **'You can pin up to 3 chats.'**
+  /// **'You can pin up to 10 chats.'**
   String get pinLimitReached;
 
   /// No description provided for @categoryAll.

@@ -10,6 +10,12 @@ class AppLocalizationsPt extends AppLocalizations {
   AppLocalizationsPt([String locale = 'pt']) : super(locale);
 
   @override
+  String get characterColors => 'Cores do personagem';
+
+  @override
+  String get selectedChats => 'Conversas selecionadas';
+
+  @override
   String get duplicateTurn =>
       'Esta solicitação já foi aceita e não foi reenviada.';
 
@@ -556,7 +562,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get modelLabel => 'Modelo';
 
   @override
-  String get editConversationTitle => 'Renomear';
+  String get editConversationTitle => 'Alterar título';
 
   @override
   String get newTitle => 'Novo Título';
@@ -574,19 +580,19 @@ class AppLocalizationsPt extends AppLocalizations {
   String get noChats => 'Sem Chats';
 
   @override
-  String get noStarredChats => 'Sem Chats Favoritos';
+  String get noStarredChats => 'Conversas fixadas';
 
   @override
-  String get noStarredChatsMessage => 'Ainda não marcou um chat como favorito.';
+  String get noStarredChatsMessage => 'Nenhuma conversa fixada';
 
   @override
-  String get starConversation => 'Favorito';
+  String get starConversation => 'Fixar';
 
   @override
-  String get unstarConversation => 'Unstar';
+  String get unstarConversation => 'Desafixar';
 
   @override
-  String get renameConversation => 'Mudar o Nome da Conversa';
+  String get renameConversation => 'Alterar título';
 
   @override
   String get conversationName => 'Nome da conversação';
@@ -2482,7 +2488,7 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get pinLimitReached => 'Você pode fixar até 3 chats.';
+  String get pinLimitReached => 'Você pode fixar até 10 chats.';
 
   @override
   String get categoryAll => 'All';

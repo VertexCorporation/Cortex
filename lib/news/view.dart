@@ -184,7 +184,7 @@ class _NewsScreenState extends State<NewsScreen>
                 SliverToBoxAdapter(child: SizedBox(height: searchGap)),
 
                 // D. Content List
-                SearchResults.sliver(_searchQuery,
+                SearchResults.sliver((_searchQuery,newsService.state),
                     child: _buildContent(
                       newsService,
                       l10n,

@@ -343,12 +343,18 @@ class _AccountPanelState extends State<AccountPanel> {
             ],
           ),
           ListTile(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
             leading: const VertexIcon(Icons.person_outline, size: 20),
             title: Text(l.displayName),
             subtitle: Text(user.displayName ?? '—'),
             onTap: () => run(() => edit(false)),
           ),
           ListTile(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
             leading: const VertexIcon(Icons.mail_outline, size: 20),
             title: Text(l.email),
             subtitle: Text(user.email ?? '—'),
@@ -356,6 +362,9 @@ class _AccountPanelState extends State<AccountPanel> {
           ),
           if (created != null)
             ListTile(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
               leading: const VertexIcon(
                 Icons.calendar_today_outlined,
                 size: 20,
@@ -374,6 +383,9 @@ class _AccountPanelState extends State<AccountPanel> {
             if (methods.contains('password')) 'password',
           })
             ListTile(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
               title: Text(methodName(id)),
               trailing: IconButton(
                 icon: VertexIcon(
@@ -408,8 +420,7 @@ class _AccountPanelState extends State<AccountPanel> {
                           );
                           if (ok == true && context.mounted && active) {
                             if (!await RecentAuth.confirm(context, user.uid) ||
-                                !active)
-                              return;
+                                !active){return;}
                             await user.reload();
                             final current = FirebaseAuth.instance.currentUser;
                             if (active &&
@@ -439,6 +450,9 @@ class _AccountPanelState extends State<AccountPanel> {
           Text(l.switchUser),
           for (final email in emails)
             ListTile(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
               leading: CircleAvatar(
                 foregroundImage: switch (profiles[email]?['photo']) {
                   final String url when url.startsWith('https://') =>
@@ -461,6 +475,9 @@ class _AccountPanelState extends State<AccountPanel> {
                     ),
             ),
           ListTile(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
             leading: const VertexIcon(Icons.person_add_outlined),
             title: Text(l.add),
             onTap: () => switchTo(null),

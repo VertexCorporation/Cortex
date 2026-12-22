@@ -10,6 +10,12 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
+  String get characterColors => 'Karakter renkleri';
+
+  @override
+  String get selectedChats => 'Seçilen sohbetler';
+
+  @override
   String get duplicateTurn => 'Bu istek daha önce alındı. Tekrar gönderilmedi.';
 
   @override
@@ -550,7 +556,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get modelLabel => 'Zekâ';
 
   @override
-  String get editConversationTitle => 'Yeniden Adlandır';
+  String get editConversationTitle => 'Başlığı değiştir';
 
   @override
   String get newTitle => 'Yeni Başlık';
@@ -568,19 +574,19 @@ class AppLocalizationsTr extends AppLocalizations {
   String get noChats => 'Sohbet Yok';
 
   @override
-  String get noStarredChats => 'Yıldızlı Sohbet Yok';
+  String get noStarredChats => 'Sabitlenen sohbetler';
 
   @override
-  String get noStarredChatsMessage => 'Henüz bir sohbeti yıldızlamadınız.';
+  String get noStarredChatsMessage => 'Henüz sabitlenmiş sohbet yok';
 
   @override
-  String get starConversation => 'Yıldızla';
+  String get starConversation => 'Sabitle';
 
   @override
-  String get unstarConversation => 'Unstar';
+  String get unstarConversation => 'Sabitlemeyi kaldır';
 
   @override
-  String get renameConversation => 'Sohbeti Yeniden Adlandır';
+  String get renameConversation => 'Başlığı değiştir';
 
   @override
   String get conversationName => 'Sohbet Adı';
@@ -2460,7 +2466,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get pinLimitReached => 'En fazla 3 sohbeti sabitleyebilirsiniz.';
+  String get pinLimitReached => 'En fazla 10 sohbeti sabitleyebilirsiniz.';
 
   @override
   String get categoryAll => 'Tümü';

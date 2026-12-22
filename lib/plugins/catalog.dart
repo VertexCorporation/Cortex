@@ -1,3 +1,7 @@
+import 'package:cortex/overflow.dart';
+
+import 'dart:ui' as ui;
+
 import 'package:cortex/search_results.dart';
 import 'package:cortex/notifications/introvert.dart';
 import 'package:cortex/search_bar.dart';
@@ -44,7 +48,70 @@ Future<void> _login(BuildContext context) => openLoginSheet(context);
 
 // Store only public logo bytes, never account data or authentication headers.
 class _Logo {
-  _Logo(this.bytes, this.vector);
+  _Logo(this.bytes, this.vector, this.luminance);
+  final double? luminance;
+  Color? tint(Color surface) {
+    final l = luminance;
+    if (l == null) return null;
+    final bg = surface.computeLuminance();
+    if ((math.max(l, bg) + .05) / (math.min(l, bg) + .05) >= 3) return null;
+    return bg < .45 ? Colors.white : Colors.black;
+  }
+
+  static Future<double?> _sample(Uint8List bytes, bool svgImage) async {
+    ui.Image? thumb;
+    try {
+      if (svgImage) {
+        final p = await vg.loadPicture(SvgBytesLoader(bytes), null);
+        try {
+          final recorder = ui.PictureRecorder();
+          ui.Canvas(recorder)
+            ..scale(16 / p.size.width, 16 / p.size.height)
+            ..drawPicture(p.picture);
+          final picture = recorder.endRecording();
+          try {
+            thumb = await picture.toImage(16, 16);
+          } finally {
+            picture.dispose();
+          }
+        } finally {
+          p.picture.dispose();
+        }
+      } else {
+        final codec = await ui.instantiateImageCodec(
+          bytes,
+          targetWidth: 16,
+          targetHeight: 16,
+        );
+        try {
+          thumb = (await codec.getNextFrame()).image;
+        } finally {
+          codec.dispose();
+        }
+      }
+      final data = await thumb.toByteData(
+        format: ui.ImageByteFormat.rawStraightRgba,
+      );
+      if (data == null) return null;
+      var sum = 0.0, count = 0;
+      for (int i = 0; i < data.lengthInBytes; i += 4) {
+        if (data.getUint8(i + 3) < 128) continue;
+        sum += Color.fromARGB(
+          255,
+          data.getUint8(i),
+          data.getUint8(i + 1),
+          data.getUint8(i + 2),
+        ).computeLuminance();
+        count++;
+      }
+      return count == 0 ? null : sum / count;
+    } catch (_) {
+      return null;
+    } finally {
+      thumb?.dispose();
+    }
+  }
+
   final Uint8List bytes;
   final bool vector;
   static final _failed = <String>{};
@@ -131,7 +198,7 @@ class _Logo {
           stream.removeListener(listener);
         }
       }
-      return _Logo(bytes, vector);
+      return _Logo(bytes, vector, await _sample(bytes, vector));
     } catch (_) {
       return null;
     }
@@ -157,7 +224,7 @@ class _Logo {
     for (final url in urls) {
       if (_failed.remove(url)) _pending.remove(url);
     }
-    await Future.wait(urls.map(load));
+    await Future.wait(urls.take(6).map(load));
   }
 }
 
@@ -197,13 +264,19 @@ class PluginIcon extends StatelessWidget {
               builder: (context, result) {
                 final image = result.data;
                 if (image == null) return fallback;
+                final tint = image.tint(CortexGlass.raised);
                 return image.vector
                     ? SvgPicture.memory(
                         image.bytes,
+                        colorFilter: tint == null
+                            ? null
+                            : ColorFilter.mode(tint, BlendMode.srcIn),
                         errorBuilder: (_, _, _) => fallback,
                       )
                     : Image.memory(
                         image.bytes,
+                        color: tint,
+                        colorBlendMode: BlendMode.srcIn,
                         cacheWidth: 192,
                         fit: BoxFit.contain,
                         errorBuilder: (_, _, _) => fallback,
@@ -251,6 +324,35 @@ class PluginPage extends StatefulWidget {
   State<PluginPage> createState() => _PluginPageState();
 }
 
+// Keep one short-lived catalog in memory, tied to the live account.
+PluginCatalog? _warm;
+Timer? _expiry;
+StreamSubscription<bool>? _warmSession;
+void _releaseWarm({bool dispose = true}) {
+  _expiry?.cancel();
+  _warmSession?.cancel();
+  if (dispose) _warm?.dispose();
+  _warm = null;
+}
+
+void _remember(PluginCatalog model) {
+  _releaseWarm();
+  _warm = model;
+  _expiry = Timer(const Duration(minutes: 3), _releaseWarm);
+  _warmSession = model.api.session.listen((valid) {
+    if (!valid && identical(_warm, model)) _releaseWarm();
+  });
+}
+
+void warmPluginCatalog(String language) {
+  final uid = PluginClient.signedIn;
+  if (uid == null || _warm != null) return;
+  final api = PluginClient(uid);
+  final model = PluginCatalog(api, language, prepare: _Logo.prepare);
+  _remember(model);
+  unawaited(model.load());
+}
+
 class _PluginPageState extends State<PluginPage> {
   late final PluginCatalog catalog;
   late final StreamSubscription<bool> session;
@@ -264,11 +366,22 @@ class _PluginPageState extends State<PluginPage> {
     super.didChangeDependencies();
     if (initialized) return;
     initialized = true;
-    catalog = PluginCatalog(
-      widget.api,
-      Localizations.localeOf(context).languageCode,
-      prepare: _Logo.prepare,
-    )..load();
+    final lang = Localizations.localeOf(context).languageCode;
+    final warm = _warm;
+    if (widget.api is PluginClient &&
+        warm != null &&
+        warm.language == lang &&
+        warm.api.uid == widget.api.uid &&
+        warm.api.current &&
+        !warm.failed) {
+      catalog = warm;
+      _releaseWarm(dispose: false);
+      if (catalog.search.isNotEmpty || catalog.category.isNotEmpty) {
+        unawaited(catalog.load(query: '', filter: ''));
+      }
+    } else {
+      catalog = PluginCatalog(widget.api, lang, prepare: _Logo.prepare)..load();
+    }
     session = widget.api.session.listen((current) {
       if (mounted && !current) setState(() => ended = true);
     });
@@ -278,7 +391,16 @@ class _PluginPageState extends State<PluginPage> {
   void dispose() {
     session.cancel();
     debounce?.cancel();
-    catalog.dispose();
+    if (widget.api is PluginClient &&
+        !ended &&
+        catalog.ready &&
+        !catalog.loading &&
+        !catalog.failed &&
+        widget.api.current) {
+      _remember(catalog);
+    } else {
+      catalog.dispose();
+    }
     search.dispose();
     scroll.dispose();
     super.dispose();
@@ -286,11 +408,22 @@ class _PluginPageState extends State<PluginPage> {
 
   void _filter({String category = '', bool typing = false}) {
     debounce?.cancel();
-    if (scroll.hasClients) scroll.jumpTo(0);
+    if (scroll.hasClients && scroll.offset > 0) {
+      scroll.animateTo(
+        0,
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOut,
+      );
+    }
 
+    if (catalog.loading &&
+        catalog.search == search.text.trim() &&
+        catalog.category == category) {
+      return;
+    }
     if (!catalog.loading &&
         !catalog.failed &&
-        catalog.items.isNotEmpty &&
+        catalog.ready &&
         catalog.displayedQuery == search.text.trim() &&
         catalog.displayedCategory == category) {
       return;
@@ -374,10 +507,10 @@ class _PluginPageState extends State<PluginPage> {
                     Row(
                       children: [
                         Expanded(
-                          child: Text(
-                            plugin.name,
+                          child: OverflowText(
+                            text: plugin.name,
                             maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+
                             style: TextStyle(
                               color: _ink,
                               fontWeight: FontWeight.w600,
@@ -394,20 +527,21 @@ class _PluginPageState extends State<PluginPage> {
                       ],
                     ),
                     const SizedBox(height: 4),
-                    Text(
-                      status,
+                    OverflowText(
+                      text: status,
                       maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
                         color: _muted,
                       ),
                     ),
-                    Text(
-                      '${plugin.description.isEmpty ? plugin.categories.values.map((v) => pluginCategoryLabel(_l(context), v)).join(' · ') : plugin.description}\n\n',
+                    OverflowText(
+                      text:
+                          '${plugin.description.isEmpty ? plugin.categories.values.map((v) => pluginCategoryLabel(_l(context), v)).join(' · ') : plugin.description}\n\n',
                       maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
+
                       style: TextStyle(
                         color: _muted,
                         fontSize: compact ? 12 : 13,
@@ -456,14 +590,11 @@ class _PluginPageState extends State<PluginPage> {
                 builder: (context, _) {
                   final gutter = CortexDesign.gutter(constraints.maxWidth);
                   final width = constraints.maxWidth - gutter * 2;
-                  final plugins = <String, Plugin>{
-                    if (catalog.displayedCategory.isEmpty &&
-                        catalog.displayedQuery.isEmpty)
-                      ...catalog.installed,
-                    ...catalog.items,
-                  }.values.toList();
-                  final skeleton = catalog.loading && plugins.isEmpty;
+                  final plugins = catalog.items.values.toList();
+                  final skeleton =
+                      catalog.loading && !catalog.ready && plugins.isEmpty;
                   final revision = (
+                    plugins.length,
                     catalog.displayedQuery,
                     catalog.displayedCategory,
                     skeleton,
@@ -540,15 +671,21 @@ class _PluginPageState extends State<PluginPage> {
                                 ),
                                 sliver: SearchResults.sliver(
                                   revision,
-                                  child:
-                                      plugins.isEmpty &&
-                                          !skeleton &&
-                                          !catalog.failed
+                                  child: plugins.isEmpty && !skeleton
                                       ? SliverToBoxAdapter(
-                                          child: Padding(
-                                            padding: const EdgeInsets.all(24),
+                                          child: SizedBox(
+                                            height: constraints.maxHeight * .53,
                                             child: Center(
-                                              child: Text(l.pluginsEmpty),
+                                              child: Semantics(
+                                                label: l.pluginsEmpty,
+                                                child: VertexIcon(
+                                                  Icons.extension_outlined,
+                                                  size: 82,
+                                                  color: _ink.withValues(
+                                                    alpha: .15,
+                                                  ),
+                                                ),
+                                              ),
                                             ),
                                           ),
                                         )
@@ -599,35 +736,46 @@ class _PluginPageState extends State<PluginPage> {
                                     22,
                                     115,
                                   ),
-                                  child: Center(
-                                    child: skeleton
-                                        ? null
-                                        : catalog.loading
-                                        ? const SizedBox(
-                                            height: 128,
-                                            child: CortexSkeleton(
-                                              LoadingLayout.picker,
-                                            ),
-                                          )
-                                        : catalog.failed
-                                        ? Column(
-                                            children: [
-                                              Text(l.pluginsError),
-                                              TextButton(
-                                                onPressed: () => catalog.load(
-                                                  more: catalog.cursor != null,
-                                                ),
-                                                child: Text(l.retry),
+                                  child: CortexSwap(
+                                    child: Center(
+                                      key: ValueKey((
+                                        skeleton,
+                                        catalog.moreLoading,
+                                        catalog.failed,
+                                        catalog.cursor,
+                                      )),
+                                      child: skeleton
+                                          ? null
+                                          : catalog.moreLoading
+                                          ? SizedBox(
+                                              height: 180,
+                                              child: CortexSkeleton(
+                                                LoadingLayout.plugins,
+                                                columns: cols,
+                                                showHeader: false,
                                               ),
-                                            ],
-                                          )
-                                        : catalog.cursor != null
-                                        ? TextButton(
-                                            onPressed: () =>
-                                                catalog.load(more: true),
-                                            child: Text(l.pluginsMore),
-                                          )
-                                        : null,
+                                            )
+                                          : catalog.failed
+                                          ? Column(
+                                              children: [
+                                                Text(l.pluginsError),
+                                                TextButton(
+                                                  onPressed: () => catalog.load(
+                                                    more:
+                                                        catalog.cursor != null,
+                                                  ),
+                                                  child: Text(l.retry),
+                                                ),
+                                              ],
+                                            )
+                                          : catalog.cursor != null
+                                          ? TextButton(
+                                              onPressed: () =>
+                                                  catalog.load(more: true),
+                                              child: Text(l.pluginsMore),
+                                            )
+                                          : null,
+                                    ),
                                   ),
                                 ),
                               ),

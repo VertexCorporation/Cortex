@@ -1,3 +1,4 @@
+import 'package:cortex/overflow.dart';
 import 'package:cortex/search_results.dart';
 import 'package:cortex/search_bar.dart';
 import 'package:cortex/l10n/app_localizations.dart';
@@ -486,8 +487,8 @@ class _CharacterCard extends StatelessWidget {
                 const SizedBox(height: 8),
 
                 // Name
-                Text(
-                  character.name,
+                OverflowText(
+                  text: character.name,
                   style: const TextStyle(
                     fontFamily: 'Inter',
                     color: Colors.white,
@@ -495,14 +496,13 @@ class _CharacterCard extends StatelessWidget {
                     fontWeight: FontWeight.w700,
                   ),
                   maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
 
                 const SizedBox(height: 2),
 
                 // Tagline
-                Text(
-                  character.tagline,
+                OverflowText(
+                  text: character.tagline,
                   style: TextStyle(
                     fontFamily: 'Inter',
                     color: Colors.white.withValues(alpha: 0.8),
@@ -510,7 +510,6 @@ class _CharacterCard extends StatelessWidget {
                     fontWeight: FontWeight.w500,
                   ),
                   maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
                 ),
 
                 const Spacer(),
@@ -777,15 +776,14 @@ class _UserBotTile extends StatelessWidget {
                     fontSize: 15,
                   ),
                 ),
-                Text(
-                  character.tagline,
+                OverflowText(
+                  text: character.tagline,
                   style: TextStyle(
                     fontFamily: 'Inter',
                     color: AppColors.tertiaryColor,
                     fontSize: 12,
                   ),
                   maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),

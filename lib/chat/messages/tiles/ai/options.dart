@@ -70,9 +70,7 @@ class _InlineOptionsRowState extends State<_InlineOptionsRow>
           Provider.of<IntrovertNotificationService>(context, listen: false)
               .showNotification(
                   message: localizations.messageCopied,
-                  type: NotificationType.success,
-                  bottomOffset: 0.07,
-                  isChatMode: true);
+                  type: NotificationType.success);
         } else {
           _saveFirstMediaToGallery(message, localizations);
         }
@@ -87,9 +85,7 @@ class _InlineOptionsRowState extends State<_InlineOptionsRow>
     Provider.of<IntrovertNotificationService>(context, listen: false)
         .showNotification(
             message: localizations.messageCopied,
-            type: NotificationType.success,
-            bottomOffset: 0.07,
-            isChatMode: true);
+            type: NotificationType.success);
   }
 
   Future<void> _saveFirstMediaToGallery(
@@ -114,15 +110,11 @@ class _InlineOptionsRowState extends State<_InlineOptionsRow>
             : localizations.downloadFailed,
         type:
             success == true ? NotificationType.success : NotificationType.error,
-        bottomOffset: 0.07,
-        isChatMode: true,
       );
     } catch (_) {
       notificationService.showNotification(
         message: localizations.downloadFailed,
         type: NotificationType.error,
-        bottomOffset: 0.07,
-        isChatMode: true,
       );
     }
   }

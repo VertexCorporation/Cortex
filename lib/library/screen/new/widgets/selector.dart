@@ -1,3 +1,4 @@
+import 'package:cortex/overflow.dart';
 import 'package:cortex/search_results.dart';
 import 'package:cortex/search_bar.dart';
 import 'package:cortex/brand/icon.dart';
@@ -158,14 +159,13 @@ class _BaseModelSelectorState extends State<BaseModelSelector> {
             child: Row(
               children: [
                 Expanded(
-                  child: Text(
-                    widget.selectedBaseModelDisplayTitle ??
+                  child: OverflowText(
+                    text: widget.selectedBaseModelDisplayTitle ??
                         localizations.selectBaseModel,
                     style: TextStyle(
                         color: AppColors.primaryColor.inverted
                             .withValues(alpha: 0.5),
                         fontSize: textSize),
-                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
                 if (isCurrentlySelectedPremium)

@@ -1,3 +1,4 @@
+import 'package:cortex/overflow.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/glass.dart';
 import 'package:flutter/material.dart';
@@ -54,11 +55,13 @@ class SettingsGroupedRow extends StatelessWidget {
     return Border(
       left: side,
       right: side,
-      top: position == SettingsRowPosition.first ||
+      top:
+          position == SettingsRowPosition.first ||
               position == SettingsRowPosition.standalone
           ? side
           : BorderSide.none,
-      bottom: position == SettingsRowPosition.last ||
+      bottom:
+          position == SettingsRowPosition.last ||
               position == SettingsRowPosition.standalone
           ? side
           : BorderSide.none,
@@ -115,20 +118,28 @@ class SettingsGroupedColumn extends StatelessWidget {
   Widget build(BuildContext context) {
     Theme.of(context);
     final radius = BorderRadius.circular(22 * scale);
-    return ClipRRect(borderRadius:radius,
-      child:Column(mainAxisSize:MainAxisSize.min,children:children));
+    return Material(
+      clipBehavior: Clip.antiAlias,
+      color: CortexGlass.fill,
+      shape: RoundedRectangleBorder(
+        borderRadius: radius,
+        side: BorderSide(color: borderColor ?? CortexGlass.line),
+      ),
+      child: Column(mainAxisSize: MainAxisSize.min, children: children),
+    );
   }
 }
 
 /// Shared standalone action used by language, profile, plan and destructive rows.
 class SettingsActionRow extends StatelessWidget {
-  const SettingsActionRow(
-      {super.key,
-      required this.label,
-      required this.onTap,
-      this.enabled = true,
-      this.backgroundColor,
-      this.borderColor});
+  const SettingsActionRow({
+    super.key,
+    required this.label,
+    required this.onTap,
+    this.enabled = true,
+    this.backgroundColor,
+    this.borderColor,
+  });
   final String label;
   final VoidCallback onTap;
   final bool enabled;
@@ -147,19 +158,27 @@ class SettingsActionRow extends StatelessWidget {
         backgroundColor: backgroundColor,
         borderColor: borderColor,
         onTap: enabled ? onTap : null,
-        child: Row(children: [
-          Expanded(
-              child: Text(label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                      color: AppColors.primaryColor.inverted,
-                      fontSize: width * 0.041,
-                      fontWeight: FontWeight.w500))),
-          VertexIcon(Icons.arrow_forward_ios,
+        child: Row(
+          children: [
+            Expanded(
+              child: OverflowText(
+                text: label,
+                maxLines: 1,
+
+                style: TextStyle(
+                  color: AppColors.primaryColor.inverted,
+                  fontSize: width * 0.041,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+            VertexIcon(
+              Icons.arrow_forward_ios,
               color: AppColors.primaryColor.inverted,
-              size: CortexDesign.iconSize(width, tier: 1)),
-        ]),
+              size: CortexDesign.iconSize(width, tier: 1),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -10,6 +10,12 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
+  String get characterColors => 'पात्र के रंग';
+
+  @override
+  String get selectedChats => 'चुनी गई चैट';
+
+  @override
   String get duplicateTurn =>
       'अनुरोध पहले ही स्वीकार हो चुका है। इसे दोबारा नहीं भेजा गया।';
 
@@ -552,7 +558,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get modelLabel => 'मॉडल';
 
   @override
-  String get editConversationTitle => 'नाम बदलें';
+  String get editConversationTitle => 'शीर्षक बदलें';
 
   @override
   String get newTitle => 'नया शीर्षक';
@@ -570,20 +576,19 @@ class AppLocalizationsHi extends AppLocalizations {
   String get noChats => 'कोई चैट नहीं';
 
   @override
-  String get noStarredChats => 'कोई तारांकित चैट नहीं';
+  String get noStarredChats => 'पिन की गई चैट';
 
   @override
-  String get noStarredChatsMessage =>
-      'आपने अभी तक किसी चैट को तारांकित नहीं किया है।';
+  String get noStarredChatsMessage => 'अभी कोई चैट पिन नहीं की गई है';
 
   @override
-  String get starConversation => 'तारांकित करें';
+  String get starConversation => 'पिन करें';
 
   @override
-  String get unstarConversation => 'अतारांकित';
+  String get unstarConversation => 'पिन हटाएँ';
 
   @override
-  String get renameConversation => 'नाम बदलने';
+  String get renameConversation => 'शीर्षक बदलें';
 
   @override
   String get conversationName => 'वार्तालाप का नाम';
@@ -2464,7 +2469,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get pinLimitReached => 'आप अधिकतम 3 चैट पिन कर सकते हैं।';
+  String get pinLimitReached => 'आप अधिकतम 10 चैट पिन कर सकते हैं।';
 
   @override
   String get categoryAll => 'All';

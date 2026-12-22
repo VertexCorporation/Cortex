@@ -1,3 +1,6 @@
+import 'package:cortex/notifications/introvert.dart';
+import 'package:cortex/sheet.dart';
+import 'package:cortex/brand/icon.dart';
 // lib/settings/data_sync/screen.dart
 //
 // Settings > Data & Sync: cloud sync switches, status, storage usage, export
@@ -61,11 +64,8 @@ class _DataSyncPanelState extends State<DataSyncPanel> {
       SyncPanel.sync => Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _Description(
-            text: SyncController.cloudAvailable
-                ? l10n.dataSyncDescription
-                : l10n.notAvailable,
-          ),
+          if (!SyncController.cloudAvailable)
+            _Description(text: l10n.notAvailable),
           _syncGroup(context, l10n, sync, scale, isAnonymous),
         ],
       ),
@@ -134,7 +134,7 @@ class _DataSyncPanelState extends State<DataSyncPanel> {
     final sync = context.read<SyncController>();
     final account = context.read<AuthService>().currentUser;
     if (account == null || account.isAnonymous) return;
-    final ok = await showDialog<bool>(
+    final ok = await showCortexDialog<bool>(
       context: context,
       builder: (ctx) => _CortexDialog(
         title: l10n.dataSyncEnableTitle,
@@ -174,7 +174,7 @@ class _DataSyncPanelState extends State<DataSyncPanel> {
     final l10n = AppLocalizations.of(context)!;
     final sync = context.read<SyncController>();
     final uid = context.read<AuthService>().currentUser?.uid;
-    final choice = await showDialog<String>(
+    final choice = await showCortexDialog<String>(
       context: context,
       builder: (ctx) => _CortexDialog(
         title: l10n.dataSyncDisableTitle,
@@ -337,9 +337,14 @@ class _DataSyncPanelState extends State<DataSyncPanel> {
             ),
             _NavRow(
               title: l10n.dataSyncManageDownloads,
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const DownloadedFilesScreen(),
+              onTap: () => showCortexSheet<void>(
+                context: context,
+                useSafeArea: true,
+                isScrollControlled: true,
+                showDragHandle: true,
+                builder: (ctx) => SizedBox(
+                  height: MediaQuery.sizeOf(ctx).height * .78,
+                  child: const DownloadedFilesScreen(),
                 ),
               ),
             ),
@@ -426,7 +431,7 @@ class _DataSyncPanelState extends State<DataSyncPanel> {
   }) async {
     final l10n = AppLocalizations.of(context)!;
     final uid = context.read<AuthService>().currentUser?.uid;
-    final ok = await showDialog<bool>(
+    final ok = await showCortexDialog<bool>(
       context: context,
       builder: (ctx) => _CortexDialog(
         title: title,
@@ -481,9 +486,7 @@ class _DataSyncPanelState extends State<DataSyncPanel> {
   }
 
   void _toast(BuildContext context, String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+    IntrovertNotificationService.show(context, message);
   }
 }
 
@@ -544,65 +547,77 @@ class _StatusCard extends StatelessWidget {
         : DateFormat.yMMMd(locale).add_Hm().format(last);
     final canSync = sync.enabled && sync.syncChats && !sync.isBusy;
 
-    return SettingsGroupedColumn(
-      scale: scale,
-      children: [
-        _Padded(
-          scale: scale,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Icon(icon, color: color, size: CortexDesign.iconSize(width)),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _RowLabel(l10n.dataSyncStatus, muted: true),
-                        const SizedBox(height: 2),
-                        Text(
-                          label,
-                          style: TextStyle(
-                            color: AppColors.primaryColor.inverted,
-                            fontSize: width * 0.04,
-                            fontWeight: FontWeight.w600,
+    return CortexSwap(
+      child: SettingsGroupedColumn(
+        key: ValueKey((sync.phase, canSync, last, sync.enabled)),
+        scale: scale,
+        children: [
+          _Padded(
+            scale: scale,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    VertexIcon(
+                      icon,
+                      color: color,
+                      size: CortexDesign.iconSize(width),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Wrap(
+                            spacing: 8,
+                            children: [
+                              _RowLabel(l10n.dataSyncStatus, muted: true),
+                              _DialogText(
+                                '${l10n.dataSyncLastSuccess}: $lastText',
+                                muted: true,
+                              ),
+                            ],
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 2),
+                          Text(
+                            label,
+                            style: TextStyle(
+                              color: AppColors.primaryColor.inverted,
+                              fontSize: width * 0.04,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  if (sync.phase == SyncPhase.syncing)
-                    const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
-                ],
-              ),
-              if (sync.enabled && sync.pendingChanges > 0) ...[
-                const SizedBox(height: 8),
-                _DialogText(
-                  l10n.dataSyncPending(sync.pendingChanges),
-                  muted: true,
+                    if (sync.phase == SyncPhase.syncing)
+                      const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                  ],
                 ),
+                if (sync.enabled && sync.pendingChanges > 0) ...[
+                  const SizedBox(height: 8),
+                  _DialogText(
+                    l10n.dataSyncPending(sync.pendingChanges),
+                    muted: true,
+                  ),
+                ],
               ],
-              const SizedBox(height: 8),
-              _DialogText(
-                '${l10n.dataSyncLastSuccess}: $lastText',
-                muted: true,
-              ),
-            ],
+            ),
           ),
-        ),
-        _NavRow(
-          title: l10n.dataSyncNow,
-          icon: Icons.sync,
-          enabled: canSync,
-          onTap: () => unawaited(sync.syncNow(manual: true)),
-        ),
-      ],
+          const SizedBox(height: 6),
+          _NavRow(
+            title: l10n.dataSyncNow,
+            icon: Icons.sync,
+            enabled: canSync,
+            onTap: () => unawaited(sync.syncNow(manual: true)),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -671,6 +686,7 @@ class _SwitchRow extends StatelessWidget {
     return Opacity(
       opacity: enabled ? 1 : 0.5,
       child: InkWell(
+        borderRadius: BorderRadius.circular(22),
         onTap: enabled ? () => onChanged!(!value) : null,
         child: Padding(
           padding: EdgeInsets.symmetric(
@@ -735,6 +751,7 @@ class _NavRow extends StatelessWidget {
     return Opacity(
       opacity: enabled ? 1 : 0.5,
       child: InkWell(
+        borderRadius: BorderRadius.circular(22),
         onTap: enabled
             ? () {
                 HapticFeedback.lightImpact();
@@ -749,7 +766,11 @@ class _NavRow extends StatelessWidget {
           child: Row(
             children: [
               if (icon != null) ...[
-                Icon(icon, color: color, size: CortexDesign.iconSize(width)),
+                VertexIcon(
+                  icon,
+                  color: color,
+                  size: CortexDesign.iconSize(width),
+                ),
                 const SizedBox(width: 12),
               ],
               Expanded(
@@ -773,7 +794,7 @@ class _NavRow extends StatelessWidget {
                     ),
                   ),
                 ),
-              Icon(
+              VertexIcon(
                 Icons.arrow_forward_ios,
                 color: AppColors.quinaryColor,
                 size: CortexDesign.iconSize(width, tier: 1),
@@ -803,65 +824,50 @@ class _CortexDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
     return Dialog(
-      backgroundColor: AppColors.background,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 460),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(
-                width * 0.05,
-                width * 0.05,
-                width * 0.05,
-                width * 0.03,
-              ),
-              child: Text(
-                title,
-                style: TextStyle(
-                  color: AppColors.primaryColor.inverted,
-                  fontSize: width * 0.046,
-                  fontWeight: FontWeight.w700,
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      child: LiquidGlassPanel(
+        borderRadius: BorderRadius.circular(28),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 460),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  width * 0.05,
+                  width * 0.05,
+                  width * 0.05,
+                  width * 0.03,
+                ),
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    color: AppColors.primaryColor.inverted,
+                    fontSize: width * 0.046,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
-            ),
-            Flexible(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.symmetric(horizontal: width * 0.05),
-                child: body,
+              Flexible(
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.symmetric(horizontal: width * 0.05),
+                  child: body,
+                ),
               ),
-            ),
-            const SizedBox(height: 16),
-            Divider(color: AppColors.quinaryColor, thickness: 0.5, height: 1),
-            if (vertical) ...[
-              for (var i = 0; i < actions.length; i++) ...[
-                actions[i],
-                if (i < actions.length - 1)
-                  Divider(
-                    color: AppColors.quinaryColor,
-                    thickness: 0.5,
-                    height: 1,
-                  ),
-              ],
-            ] else
-              IntrinsicHeight(
-                child: Row(
+              const SizedBox(height: 16),
+              if (vertical)
+                ...actions
+              else
+                Row(
                   children: [
-                    for (var i = 0; i < actions.length; i++) ...[
-                      Expanded(child: actions[i]),
-                      if (i < actions.length - 1)
-                        VerticalDivider(
-                          width: 1,
-                          thickness: 0.5,
-                          color: AppColors.quinaryColor,
-                        ),
-                    ],
+                    for (final action in actions) Expanded(child: action),
                   ],
                 ),
-              ),
-          ],
+              const SizedBox(height: 8),
+            ],
+          ),
         ),
       ),
     );
@@ -890,6 +896,7 @@ class _DialogAction extends StatelessWidget {
         ? AppColors.senaryColor
         : AppColors.septenaryColor;
     return InkWell(
+      borderRadius: BorderRadius.circular(22),
       onTap: () {
         HapticFeedback.lightImpact();
         onTap();

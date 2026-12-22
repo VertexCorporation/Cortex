@@ -10,6 +10,12 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get characterColors => '角色颜色';
+
+  @override
+  String get selectedChats => '已选对话';
+
+  @override
   String get duplicateTurn => '该请求已受理，未重复发送。';
 
   @override
@@ -535,7 +541,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get modelLabel => '模型';
 
   @override
-  String get editConversationTitle => '重命名';
+  String get editConversationTitle => '更改标题';
 
   @override
   String get newTitle => '新标题';
@@ -553,19 +559,19 @@ class AppLocalizationsZh extends AppLocalizations {
   String get noChats => '无聊天';
 
   @override
-  String get noStarredChats => '无已收藏的聊天';
+  String get noStarredChats => '置顶对话';
 
   @override
-  String get noStarredChatsMessage => '您还没有收藏任何聊天。';
+  String get noStarredChatsMessage => '暂无置顶对话';
 
   @override
-  String get starConversation => '收藏';
+  String get starConversation => '置顶';
 
   @override
-  String get unstarConversation => '不星';
+  String get unstarConversation => '取消置顶';
 
   @override
-  String get renameConversation => '重命名对话';
+  String get renameConversation => '更改标题';
 
   @override
   String get conversationName => '对话名称';
@@ -2338,7 +2344,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get pinLimitReached => '您最多可以固定 3 个聊天。';
+  String get pinLimitReached => '您最多可以固定 10 个聊天。';
 
   @override
   String get categoryAll => 'All';

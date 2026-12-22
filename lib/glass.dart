@@ -43,7 +43,8 @@ abstract final class CortexGlass {
 }
 
 class GlassClip extends StatelessWidget {
-  const GlassClip({super.key, required this.radius, required this.child});
+  const GlassClip({super.key, required this.radius, required this.child,this.enabled=true});
+ final bool enabled;
   final BorderRadius radius;
   final Widget child;
 
@@ -51,8 +52,8 @@ class GlassClip extends StatelessWidget {
   Widget build(BuildContext context) => ClipRRect(
     borderRadius: radius,
     child: BackdropFilter(
-      filter: CortexGlass.blur,
-      blendMode: BlendMode.src,
+      enabled:enabled,      filter: CortexGlass.blur,
+      blendMode: BlendMode.srcOver,
       child: child,
     ),
   );

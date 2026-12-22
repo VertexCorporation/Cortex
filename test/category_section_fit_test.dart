@@ -112,6 +112,18 @@ void main() {
     await tester.pump(const Duration(milliseconds: 150));
     expect(search!.query.value, isEmpty);
     expect(find.byKey(const ValueKey('search-results-list')), findsNothing);
+    final family = _framedModel('series').copyWith(
+      type: 'online', series: 'Atlas', displayTitle: 'Atlas',
+      variants: {'atlas-xl': {'title': 'Atlas Brilliant XL'}},
+    );
+    final local = _framedModel('local').copyWith(
+      series: 'Atlas', displayTitle: 'Atlas Brilliant XL',
+    );
+    search!.downloadedFileStates = {'local': true};
+    search!.updateModels([local, family]);
+    expect(search!.matchingFamilies('brilliant'), [family]);
+    expect(search!.matchingFamilies('atlas-xl'), [family]);
+    expect(search!.matchingFamilies('Atlas'), [family]);
   });
 
   test('calculateCategoryHeight covers ModelTile fixed-pixel floor', () {

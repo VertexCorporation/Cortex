@@ -10,6 +10,12 @@ class AppLocalizationsNl extends AppLocalizations {
   AppLocalizationsNl([String locale = 'nl']) : super(locale);
 
   @override
+  String get characterColors => 'Personagekleuren';
+
+  @override
+  String get selectedChats => 'Geselecteerde chats';
+
+  @override
   String get duplicateTurn =>
       'Dit verzoek is al geaccepteerd en niet opnieuw verzonden.';
 
@@ -553,7 +559,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get modelLabel => 'Model';
 
   @override
-  String get editConversationTitle => 'Hernoemen';
+  String get editConversationTitle => 'Titel wijzigen';
 
   @override
   String get newTitle => 'Nieuwe Titel';
@@ -571,19 +577,19 @@ class AppLocalizationsNl extends AppLocalizations {
   String get noChats => 'Geen Chats';
 
   @override
-  String get noStarredChats => 'Geen Chats met Ster';
+  String get noStarredChats => 'Vastgezette chats';
 
   @override
-  String get noStarredChatsMessage => 'Je hebt nog geen chat een ster gegeven.';
+  String get noStarredChatsMessage => 'Nog geen vastgezette chats';
 
   @override
-  String get starConversation => 'Ster geven';
+  String get starConversation => 'Vastzetten';
 
   @override
-  String get unstarConversation => 'Unstar';
+  String get unstarConversation => 'Losmaken';
 
   @override
-  String get renameConversation => 'Gesprek hernoemen';
+  String get renameConversation => 'Titel wijzigen';
 
   @override
   String get conversationName => 'Gespreksnaam';
@@ -2478,7 +2484,7 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get pinLimitReached => 'Je kunt maximaal 3 chats vastzetten.';
+  String get pinLimitReached => 'Je kunt maximaal 10 chats vastzetten.';
 
   @override
   String get categoryAll => 'All';

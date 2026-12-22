@@ -1,5 +1,5 @@
+import 'package:cortex/overflow.dart';
 import 'package:cortex/brand/icon.dart';
-import 'package:cortex/design.dart';
 
 import '../../login/upgrade.dart';
 import '../../navigation.dart';
@@ -156,16 +156,12 @@ class _ProfileHeaderSectionState extends State<ProfileHeaderSection>
       ),
       decoration: BoxDecoration(
         color: AppColors.background.withValues(alpha: 0.8),
-        borderRadius: BorderRadius.circular(8.0),
+        borderRadius: BorderRadius.circular(18.0),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          VertexIcon(
-            icon,
-            color: AppColors.primaryColor.inverted,
-            size: CortexDesign.icon,
-          ),
+          VertexIcon(icon, color: AppColors.primaryColor.inverted, size: 16),
           SizedBox(width: screenWidth * 0.015),
           Text(
             label,
@@ -276,10 +272,9 @@ class _ProfileHeaderSectionState extends State<ProfileHeaderSection>
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    displayName,
+                  OverflowText(
+                    text: displayName,
                     maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: AppColors.primaryColor.inverted,
                       fontSize: 18,
@@ -287,10 +282,9 @@ class _ProfileHeaderSectionState extends State<ProfileHeaderSection>
                       letterSpacing: -.4,
                     ),
                   ),
-                  Text(
-                    email,
+                  OverflowText(
+                    text: email,
                     maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: AppColors.quinaryColor,
                       fontSize: 13,

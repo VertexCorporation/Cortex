@@ -1,3 +1,4 @@
+import 'package:cortex/overflow.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/axon/item.dart
@@ -103,15 +104,14 @@ class AxonItem extends StatelessWidget {
 
                   // Label Area
                   Flexible(
-                    child: Text(
-                      label,
+                    child: OverflowText(
+                      text: label,
                       style: TextStyle(
                         fontFamily: 'Inter',
                         color: textColor,
                         fontSize: fontSize,
                         fontWeight: fontWeight,
                       ),
-                      overflow: TextOverflow.ellipsis,
                       maxLines: 1,
                     ),
                   ),

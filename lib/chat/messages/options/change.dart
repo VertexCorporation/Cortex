@@ -456,7 +456,7 @@ class _ModelSelectionDialogContentState
                           item['name'] as String,
                           maxLines: 2,
                           softWrap: true,
-                          overflow: TextOverflow.ellipsis,
+                          overflow: TextOverflow.fade,
                           style: TextStyle(
                             fontSize:
                                 screenWidth * _UIFactors.itemFontSizeFactor,

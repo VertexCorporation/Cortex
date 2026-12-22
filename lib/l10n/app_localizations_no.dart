@@ -10,6 +10,12 @@ class AppLocalizationsNo extends AppLocalizations {
   AppLocalizationsNo([String locale = 'no']) : super(locale);
 
   @override
+  String get characterColors => 'Figurfarger';
+
+  @override
+  String get selectedChats => 'Valgte samtaler';
+
+  @override
   String get duplicateTurn =>
       'Forespørselen er allerede mottatt og ble ikke sendt på nytt.';
 
@@ -545,7 +551,7 @@ class AppLocalizationsNo extends AppLocalizations {
   String get modelLabel => 'Modell';
 
   @override
-  String get editConversationTitle => 'Gi nytt navn';
+  String get editConversationTitle => 'Endre tittel';
 
   @override
   String get newTitle => 'Ny tittel';
@@ -563,19 +569,19 @@ class AppLocalizationsNo extends AppLocalizations {
   String get noChats => 'Ingen chatter';
 
   @override
-  String get noStarredChats => 'Ingen stjernenettprat';
+  String get noStarredChats => 'Festede samtaler';
 
   @override
-  String get noStarredChatsMessage => 'Du har ikke stjernemerket en chat ennå.';
+  String get noStarredChatsMessage => 'Ingen festede samtaler ennå';
 
   @override
-  String get starConversation => 'Stjerne';
+  String get starConversation => 'Fest';
 
   @override
-  String get unstarConversation => 'Fjern stjerne';
+  String get unstarConversation => 'Løsne';
 
   @override
-  String get renameConversation => 'Gi samtalen nytt navn';
+  String get renameConversation => 'Endre tittel';
 
   @override
   String get conversationName => 'Samtalenavn';
@@ -2452,7 +2458,7 @@ class AppLocalizationsNo extends AppLocalizations {
   }
 
   @override
-  String get pinLimitReached => 'Du kan feste opptil 3 chatter.';
+  String get pinLimitReached => 'Du kan feste opptil 10 chatter.';
 
   @override
   String get categoryAll => 'Alle';

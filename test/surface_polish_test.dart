@@ -80,7 +80,7 @@ void main() {
       'Yapay Zekâ Ajanları',
     );
   });
-  test('catalog waits for icons before publishing text', () async {
+  test('catalog publishes text without waiting for icons', () async {
     final ready = Completer<void>();
     final model = PluginCatalog(
       FakeApi(),
@@ -93,8 +93,8 @@ void main() {
     addTearDown(model.dispose);
     final load = model.load();
     await Future<void>.delayed(Duration.zero);
-    expect(model.loading, isTrue);
-    expect(model.items, isEmpty);
+    expect(model.loading, isFalse);
+    expect(model.items.keys, contains('gmail'));
     ready.complete();
     await load;
     expect(model.loading, isFalse);

@@ -1,3 +1,4 @@
+import 'package:cortex/overflow.dart';
 import 'package:cortex/search_results.dart';
 import 'package:cortex/notifications/introvert.dart';
 import 'package:cortex/search_bar.dart';
@@ -361,7 +362,7 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
                 children: [
                   Expanded(
                     child: SearchResults(
-                      _search.text,
+                      (_search.text,_store==null,_failed),
                       child: _failed
                           ? Center(
                               child: TextButton(
@@ -595,10 +596,9 @@ class _Tile extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        file.name,
+                      OverflowText(
+                        text: file.name,
                         maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 15,
                           color: ink,
@@ -606,12 +606,11 @@ class _Tile extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 4),
-                      Text(
-                        file.extension.isEmpty
+                      OverflowText(
+                        text: file.extension.isEmpty
                             ? AppLocalizations.of(context)!.actionFile
                             : file.extension.substring(1).toUpperCase(),
                         maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: ink.withValues(alpha: .68),
                           fontSize: 12,

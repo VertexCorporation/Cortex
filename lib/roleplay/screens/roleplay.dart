@@ -89,9 +89,9 @@ class _RoleplayChatScreenState extends State<RoleplayChatScreen>
         children: [
           _buildAppBar(char),
           Expanded(
-            child: _isInitializing
+            child:CortexSwap(child: _isInitializing
                 ? const CortexSkeleton(LoadingLayout.rows)
-                : _buildMessageArea(char),
+                : _buildMessageArea(char),),
           ),
           _buildInputBar(char),
         ],

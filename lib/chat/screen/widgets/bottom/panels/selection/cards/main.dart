@@ -115,7 +115,7 @@ class ModelCard extends StatelessWidget {
                             width: iconBoxSize,
                             height: iconBoxSize,
                             padding: imagePath.endsWith('.svg')
-                                ? EdgeInsets.all(iconBoxSize * 0.22)
+                                ? EdgeInsets.all(iconBoxSize * (imagePath=='assets/cortex.svg' ? .28 : .22))
                                 : EdgeInsets.zero,
                             decoration: BoxDecoration(
                               borderRadius:
