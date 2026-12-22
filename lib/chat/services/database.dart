@@ -18,7 +18,7 @@ class DbHelper {
 
   Database? _db;
   Future<Database>? _openingDb;
-  static const int _latestVersion = 14; // Define the latest version here
+  static const int _latestVersion = 15; // Define the latest version here
 
   // ---------------------------------------------------------------------------
   // Per-account isolation
@@ -189,6 +189,7 @@ class DbHelper {
         starredDate     INTEGER DEFAULT 0,
         lastMessageDate INTEGER DEFAULT 0,
         isArchived      INTEGER DEFAULT 0,
+        ownerUid        TEXT,
         ${SyncSchema.conversationColumnsV14}
       );
     ''');
@@ -258,7 +259,46 @@ class DbHelper {
       CREATE INDEX IF NOT EXISTS idx_rag_chunks_doc
       ON rag_chunks(documentId);
     ''');
+    for (final statement in _ownerIndexStatements) {
+      await d.execute(statement);
+    }
     for (final statement in SyncSchema.createStatements()) {
+      await d.execute(statement);
+    }
+  }
+
+  static const List<String> _ownerIndexStatements = [
+    'CREATE INDEX IF NOT EXISTS idx_messages_ts ON messages(ts DESC);',
+    '''
+      CREATE INDEX IF NOT EXISTS idx_conversations_owner
+      ON conversations(ownerUid);
+    ''',
+  ];
+
+  /// Brings any database at v13 or v14 to the v15 schema.
+  ///
+  /// Two different schemas were built as version 14: one added
+  /// `conversations.ownerUid`, the other the sync tables. The version number
+  /// therefore says nothing about which parts exist, so each part is checked.
+  /// Existing chats without an owner keep a NULL `ownerUid`: nothing in the
+  /// database says which account wrote them.
+  Future<void> _migrateTo15(Database d) async {
+    final info = await d.rawQuery('PRAGMA table_info(conversations)');
+    final columns = {for (final column in info) column['name'] as String};
+    if (!columns.contains('ownerUid')) {
+      await d.execute('ALTER TABLE conversations ADD COLUMN ownerUid TEXT;');
+    }
+    for (final statement in _ownerIndexStatements) {
+      await d.execute(statement);
+    }
+    final metaTable = await d.rawQuery(
+      "SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'message_meta'",
+    );
+    // Cloud sync stays OFF for every user who has not enabled it.
+    for (final statement in SyncSchema.migrationStatements(
+      conversationColumns: columns,
+      hasSyncTables: metaTable.isNotEmpty,
+    )) {
       await d.execute(statement);
     }
   }
@@ -377,16 +417,13 @@ class DbHelper {
             'ALTER TABLE messages ADD COLUMN flowParticipant TEXT;',
           );
           break;
-        case 14:
-          // Cloud sync: stable ids/ordering, change capture and queues.
-          // Sync stays OFF for every existing user until they enable it.
-          for (final statement in SyncSchema.migrateTo14Statements()) {
-            batch.execute(statement);
-          }
-          break;
+        // 14 is handled by _migrateTo15: two different schemas used it.
       }
     }
     await batch.commit();
+    // Not batched: it has to read the current schema first. sqflite runs
+    // onUpgrade in one transaction, so a failure rolls everything back.
+    if (oldV < 15) await _migrateTo15(d);
     debugPrint("[Database] onUpgrade: All migrations successfully applied.");
   }
 

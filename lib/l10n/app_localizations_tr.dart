@@ -3119,6 +3119,20 @@ class AppLocalizationsTr extends AppLocalizations {
   String get dataSyncDeleteAllDownloads => 'Tümünü sil';
 
   @override
+  String get dataSyncUnusedFiles => 'Kullanılmayan dosyalar';
+
+  @override
+  String get dataSyncDeleteFileTitle => 'Bu cihazdan silinsin mi?';
+
+  @override
+  String get dataSyncDeleteModelBody =>
+      'Daha sonra yeniden indirebilirsin. Sohbetlerin silinmez.';
+
+  @override
+  String get dataSyncDeleteDocumentBody =>
+      'Bu belge geri getirilemez. Sohbetlerin silinmez.';
+
+  @override
   String get dataSyncSectionData => 'Verilerin';
 
   @override
@@ -3176,6 +3190,25 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get dataSyncEnableConfirm => 'Aç';
+
+  @override
+  String get dataSyncUnownedTitle => 'Eski sohbetler de yüklensin mi?';
+
+  @override
+  String dataSyncUnownedBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bu cihazdaki $count sohbeti hangi hesabın yazdığı bilinmiyor.',
+    );
+    return '$_temp0 Cortex\'i bu cihazda başkası da kullandıysa bazıları ona ait olabilir.\n\nYüklemediğin sohbetler bu cihazda kalır; onlara yazacağın yeni mesajlar da senkronize edilmez.';
+  }
+
+  @override
+  String get dataSyncUnownedInclude => 'Yükle';
+
+  @override
+  String get dataSyncUnownedExclude => 'Yükleme';
 
   @override
   String get dataSyncDisableTitle => 'Bulut senkronizasyonu kapatılsın mı?';

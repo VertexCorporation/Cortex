@@ -420,5 +420,5 @@ Use this document to locate code: when you know a symbol but not its file, searc
 - **`lib/sync/open_conversation.dart`** — Chat currently on screen. Declarations: `OpenConversationTracker`.
 - **`lib/sync/preferences.dart`** — Per-account sync settings and cursors. Declarations: `SyncPreferences, SyncCursor`.
 - **`lib/sync/remote.dart`** — Firestore/Storage remote. Declarations: `SyncRemote, FirestoreSyncRemote, RemoteDoc, RemotePage, RemoteState, RemoteWrite, SyncPermanentError`.
-- **`lib/sync/schema.dart`** — v14 sync tables, triggers and migration. Declarations: `SyncSchema`.
+- **`lib/sync/schema.dart`** — Sync tables, triggers and their part of the v15 migration. Declarations: `SyncSchema`.
 - **`lib/sync/storage_usage.dart`** — Device storage breakdown, cache clear, downloads. Declarations: `StorageUsageService, StorageUsage, StorageCategory, DownloadedFile`.
