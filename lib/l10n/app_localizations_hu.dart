@@ -10,6 +10,13 @@ class AppLocalizationsHu extends AppLocalizations {
   AppLocalizationsHu([String locale = 'hu']) : super(locale);
 
   @override
+  String get chatNotificationReply => 'Válasz';
+
+  @override
+  String get replaceSystemDraft =>
+      'Lecseréled a jelenlegi piszkozatot és a mellékleteket?';
+
+  @override
   String get cortexCalls => 'Cortex-hívások';
 
   @override

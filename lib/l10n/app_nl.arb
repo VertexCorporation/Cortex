@@ -1,4 +1,6 @@
 {
+  "chatNotificationReply": "Antwoorden",
+  "replaceSystemDraft": "Huidig concept en bijlagen vervangen?",
   "cortexCalls": "Oproepen van Cortex",
   "cortexCallsHint": "In de app op dit apparaat maximaal één keer per week tussen 10 en 20 uur, buiten stille uren. Cortex kan naar je doelen vragen.",
   "callIncoming": "Inkomende spraakoproep",

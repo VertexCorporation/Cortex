@@ -134,6 +134,18 @@ abstract class AppLocalizations {
     Locale('zh'),
   ];
 
+  /// No description provided for @chatNotificationReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get chatNotificationReply;
+
+  /// No description provided for @replaceSystemDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace your current draft and attachments?'**
+  String get replaceSystemDraft;
+
   /// No description provided for @cortexCalls.
   ///
   /// In en, this message translates to:

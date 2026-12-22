@@ -1,4 +1,6 @@
 {
+  "chatNotificationReply": "Responder",
+  "replaceSystemDraft": "¿Reemplazar el borrador actual y los archivos adjuntos?",
   "cortexCalls": "Llamadas de Cortex",
   "cortexCallsHint": "En la app en este dispositivo, como máximo una vez por semana de 10 a 20 h. Respeta el horario de silencio. Puede preguntar por tus metas.",
   "callIncoming": "Llamada entrante",

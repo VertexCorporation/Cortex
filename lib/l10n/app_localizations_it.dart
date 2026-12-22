@@ -10,6 +10,13 @@ class AppLocalizationsIt extends AppLocalizations {
   AppLocalizationsIt([String locale = 'it']) : super(locale);
 
   @override
+  String get chatNotificationReply => 'Rispondi';
+
+  @override
+  String get replaceSystemDraft =>
+      'Sostituire la bozza attuale e gli allegati?';
+
+  @override
   String get cortexCalls => 'Chiamate da Cortex';
 
   @override

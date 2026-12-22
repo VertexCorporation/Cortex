@@ -1,4 +1,6 @@
 {
+  "chatNotificationReply": "답장",
+  "replaceSystemDraft": "현재 초안과 첨부 파일을 바꿀까요?",
   "cortexCalls": "Cortex 전화",
   "cortexCallsHint": "이 기기의 앱에서 오전 10시부터 오후 8시까지 주 1회 이내로 전화합니다. 방해 금지 시간은 제외하며 목표에 관해 물어볼 수 있어요.",
   "callIncoming": "음성 전화 수신",

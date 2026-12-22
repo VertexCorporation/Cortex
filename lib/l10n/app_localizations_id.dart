@@ -10,6 +10,12 @@ class AppLocalizationsId extends AppLocalizations {
   AppLocalizationsId([String locale = 'id']) : super(locale);
 
   @override
+  String get chatNotificationReply => 'Balas';
+
+  @override
+  String get replaceSystemDraft => 'Ganti draf dan lampiran saat ini?';
+
+  @override
   String get cortexCalls => 'Panggilan dari Cortex';
 
   @override

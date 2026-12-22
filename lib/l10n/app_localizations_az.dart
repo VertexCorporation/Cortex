@@ -10,6 +10,12 @@ class AppLocalizationsAz extends AppLocalizations {
   AppLocalizationsAz([String locale = 'az']) : super(locale);
 
   @override
+  String get chatNotificationReply => 'Cavab ver';
+
+  @override
+  String get replaceSystemDraft => 'Cari qaralama və qoşmalar əvəz edilsin?';
+
+  @override
   String get cortexCalls => 'Cortex zəngləri';
 
   @override

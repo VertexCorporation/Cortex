@@ -1,4 +1,6 @@
 {
+  "chatNotificationReply": "Odpovědět",
+  "replaceSystemDraft": "Nahradit aktuální koncept a přílohy?",
   "cortexCalls": "Hovory od Cortexu",
   "cortexCallsHint": "V aplikaci na tomto zařízení nejvýše jednou týdně mezi 10 a 20 h mimo dobu klidu. Může se zeptat na tvé cíle.",
   "callIncoming": "Příchozí hovor",

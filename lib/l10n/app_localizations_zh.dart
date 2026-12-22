@@ -10,6 +10,12 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get chatNotificationReply => '回复';
+
+  @override
+  String get replaceSystemDraft => '替换当前草稿和附件吗？';
+
+  @override
   String get cortexCalls => 'Cortex 来电';
 
   @override

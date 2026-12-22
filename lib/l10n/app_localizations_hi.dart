@@ -10,6 +10,12 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
+  String get chatNotificationReply => 'जवाब दें';
+
+  @override
+  String get replaceSystemDraft => 'मौजूदा ड्राफ़्ट और अटैचमेंट बदलें?';
+
+  @override
   String get cortexCalls => 'Cortex की कॉल';
 
   @override

@@ -10,6 +10,13 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get chatNotificationReply => 'Reply';
+
+  @override
+  String get replaceSystemDraft =>
+      'Replace your current draft and attachments?';
+
+  @override
   String get cortexCalls => 'Calls from Cortex';
 
   @override

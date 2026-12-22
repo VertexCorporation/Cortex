@@ -1,3 +1,4 @@
+import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuth;
 import 'package:cortex/plugins/catalog.dart';
 import 'package:cortex/plugins/client.dart';
 import 'package:cortex/plugins/model.dart' show Plugin;
@@ -301,6 +302,7 @@ class SendService {
     bool isContinue = false,
   }) async {
     final sessionProvider = context.read<ChatSessionProvider>();
+    final notificationOwner = FirebaseAuth.instance.currentUser?.uid;
     final pluginOwner = selectedPlugins.isEmpty ? null : PluginClient.signedIn;
     final cancelEpoch = _apiService.cancelEpoch;
 
@@ -1334,6 +1336,7 @@ class SendService {
         final chatTitle = await _getChatTitleForNotification(targetConvId);
         _backgroundTaskService.markComplete(targetConvId);
         _sendBackgroundCompletionNotification(
+          notificationOwner,
           targetConvId,
           chatTitle,
           localizations,
@@ -2868,10 +2871,12 @@ class SendService {
 
   /// Sends a local push notification when a background chat finishes.
   void _sendBackgroundCompletionNotification(
+    String? owner,
     String convId,
     String chatTitle,
     AppLocalizations localizations,
   ) => BackgroundNotifier.sendCompletionNotification(
+    owner: owner,
     convId: convId,
     chatTitle: chatTitle,
     localizations: localizations,

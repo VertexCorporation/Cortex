@@ -1,4 +1,6 @@
 {
+  "chatNotificationReply": "Reply",
+  "replaceSystemDraft": "Replace your current draft and attachments?",
   "cortexCalls": "Calls from Cortex",
   "cortexCallsHint": "In the app on this device, at most once a week between 10 AM and 8 PM. Quiet hours apply. Cortex can ask about your profile goals.",
   "callIncoming": "Incoming voice call",

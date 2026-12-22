@@ -10,6 +10,12 @@ class AppLocalizationsSv extends AppLocalizations {
   AppLocalizationsSv([String locale = 'sv']) : super(locale);
 
   @override
+  String get chatNotificationReply => 'Svara';
+
+  @override
+  String get replaceSystemDraft => 'Ersätt aktuellt utkast och bilagor?';
+
+  @override
   String get cortexCalls => 'Samtal från Cortex';
 
   @override

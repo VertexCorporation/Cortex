@@ -1,4 +1,6 @@
 {
+  "chatNotificationReply": "Cavab ver",
+  "replaceSystemDraft": "Cari qaralama və qoşmalar əvəz edilsin?",
   "cortexCalls": "Cortex zəngləri",
   "cortexCallsHint": "Bu cihazda tətbiq açıq olanda 10:00–20:00 arası həftədə ən çox bir dəfə. Sakit saatlara riayət edir. Hədəflərini soruşa bilər.",
   "callIncoming": "Gələn səsli zəng",

@@ -1,4 +1,6 @@
 {
+  "chatNotificationReply": "Antworten",
+  "replaceSystemDraft": "Aktuellen Entwurf und Anhänge ersetzen?",
   "cortexCalls": "Anrufe von Cortex",
   "cortexCallsHint": "In der App auf diesem Gerät höchstens einmal pro Woche von 10 bis 20 Uhr. Ruhezeiten gelten. Cortex kann nach deinen Zielen fragen.",
   "callIncoming": "Eingehender Sprachanruf",

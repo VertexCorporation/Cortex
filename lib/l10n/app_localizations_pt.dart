@@ -10,6 +10,12 @@ class AppLocalizationsPt extends AppLocalizations {
   AppLocalizationsPt([String locale = 'pt']) : super(locale);
 
   @override
+  String get chatNotificationReply => 'Responder';
+
+  @override
+  String get replaceSystemDraft => 'Substituir o rascunho atual e os anexos?';
+
+  @override
   String get cortexCalls => 'Chamadas do Cortex';
 
   @override
