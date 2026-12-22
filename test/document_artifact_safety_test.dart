@@ -48,9 +48,26 @@ void main() {
         throwsArgumentError,
       );
       final link = Link('${File(artifact['path']).parent.path}/link.txt');
-      await link.create(private.path);
+      var linkedPath = link.path;
+      try {
+        await link.create(private.path);
+      } on FileSystemException catch (error) {
+        // Windows without file symlink privileges can still follow junctions.
+        if (!Platform.isWindows || error.osError?.errorCode != 1314) rethrow;
+        final outside = await root.createTemp('outside');
+        await private.copy('${outside.path}/private.txt');
+        final result = await Process.run('powershell.exe', [
+          '-NoProfile',
+          '-NonInteractive',
+          '-Command',
+          r'New-Item -ItemType Junction -Path $env:LINK_PATH -Target $env:LINK_TARGET -ErrorAction Stop',
+        ], environment: {'LINK_PATH': link.path, 'LINK_TARGET': outside.path});
+        expect(result.exitCode, 0, reason: result.stderr.toString());
+        linkedPath = '${link.path}/private.txt';
+        expect(await File(linkedPath).readAsString(), 'private');
+      }
       await expectLater(
-        DocumentArtifactService.resolveShareableArtifact(link.path),
+        DocumentArtifactService.resolveShareableArtifact(linkedPath),
         throwsArgumentError,
       );
       expect(

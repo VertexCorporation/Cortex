@@ -3,3 +3,4 @@
 "NSPhotoLibraryAddUsageDescription" = "Cortex, yapay zeka tarafından oluşturulan görselleri ve sohbet dışa aktarımlarını indirmeyi seçtiğinizde galerinize kaydeder.";
 "NSMicrophoneUsageDescription" = "Cortex, yapay zeka ile sesli sohbet etmenizi sağlar. Sesiniz, sorularınızı anlamak ve gerçek zamanlı yanıtlar vermek için işlenir.";
 "NSSpeechRecognitionUsageDescription" = "Cortex, konuşma tanıma özelliğiyle söylediklerinizi metne dönüştürerek yapay zeka ile eller serbest sohbet etmenizi sağlar. Ses verileri doğru çeviri için güvenli şekilde işlenir.";
+"NSFaceIDUsageDescription" = "Cortex, uygulama kilidini açmak ve sohbetlerini korumak için Face ID kullanır.";

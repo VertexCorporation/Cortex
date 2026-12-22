@@ -24,7 +24,7 @@ Cortex 0386633e (8.9.7+916) ve Fulcrum 739388a üzerine hazırlanmış iki ayrı
 
 - Türkiye için [Identity Platform fiyat listesinde](https://cloud.google.com/identity-platform/pricing) SMS başına 0,01 USD ve günde ilk 10 ücretsiz gönderim belirtiliyor. Yalnızca Türkiye'ye, 30 gün boyunca günde 1.000 SMS örneğinde (1.000 − 10) × 30 × 0,01 = 297 USD. MAU ücretleri, vergiler ve ek denemeler hariç. TOTP için SMS gönderimi gerekmediğinden ilk sürümde SMS açılmadı.
 - [Passkey](https://developers.google.com/identity/passkeys/developer-guides) için sabit alan adı, Android imza eşlemesi, iOS Associated Domains, sunucuda tek kullanımlık challenge, kullanıcı doğrulaması, kayıtlı açık anahtar yönetimi ve mevcut MFA politikasına uyum gerekir. Kayıt, listeleme, kaldırma ve giriş uygulandı. Sunucu yapılandırılana kadar giriş düğmesi gösterilmez. Cihaz kilidi yalnızca yerel erişimi denetler.
-- Firebase SDK'larının TLS bağlantıları ve yönetilen saklama korumaları kullanılır. SQLite ve yerel medya bu yamayla ayrıca şifrelenmedi. Üretim öncesi yedeklemeler, cihazın dosya koruması, önbellek ve anahtar rotasyonu denetlenmeli.
+- Firebase SDK'larının TLS bağlantıları ve yönetilen saklama korumaları kullanılır. Mobil sohbet veritabanı ve yönetilen medya için aşağıdaki korumalar eklenmiştir. Üretim öncesi yedeklemeler, cihazın dosya koruması, önbellek ve anahtar rotasyonu denetlenmeli.
 
 ## Geçiş anahtarları ve giriş olayları
 
@@ -63,7 +63,7 @@ Mobil FCM belirteci ilk okumada güvenli depoya taşınır. Cihazda hesap deği�
 
 Android ve iOS üzerinde DbHelper, [SQLCipher](https://www.zetetic.net/sqlcipher/sqlcipher-api/) kullanır. Anahtarlar hesap dosyasına özeldir ve Flutter Secure Storage üzerinden saklanır. Yeni bir cihaz veya yedek geri yüklemesinde anahtar yoksa uygulama şifreli veritabanını silmez ve yerine boş bir tane oluşturmaz. Bu durumda yalnızca doğrulanmış yedekten kurtarma mümkündür. Hesap değiştirme ve çevrim dışı kullanım için anahtar çıkışta silinmez.
 
-Eski düz metin dosyası için aynı diskte geçici kopya açılır. Şema sürümü aktarılır. Şifreli kopya yeniden açılıp bütünlüğü ve tablo satır sayıları doğrulandıktan sonra asıl dosyanın yerine geçer. Ek boş alan gerekir. Eski bir uygulama sürümü dönüştürülmüş dosyayı okuyamaz. Kullanıcı verisiyle denemeden önce test hesabıyla yükseltme, kesinti, eksik anahtar, yetersiz alan ve geri yükleme senaryolarını kontrol edin. Cihazdaki diğer dosyalar, medya, önbellek ve web IndexedDB bu kapsamda değildir. Bu özellik uçtan uca şifreleme sağlamaz.
+Eski düz metin dosyası için aynı diskte geçici kopya açılır. Şema sürümü aktarılır. Şifreli kopya yeniden açılıp bütünlüğü ve tablo satır sayıları doğrulandıktan sonra asıl dosyanın yerine geçer. Ek boş alan gerekir. Eski bir uygulama sürümü dönüştürülmüş dosyayı okuyamaz. Kullanıcı verisiyle denemeden önce test hesabıyla yükseltme, kesinti, eksik anahtar, yetersiz alan ve geri yükleme senaryolarını kontrol edin. SQLCipher dosya eklerini, önbelleği ve web IndexedDB verilerini kapsamaz. Bu özellik uçtan uca şifreleme sağlamaz.
 
 Temiz bir test cihazında `flutter run -t test/chat_vault_mobile.dart` ile geçici SQLite kaydı oluşturun. Başarı işareti `CORTEX_VAULT_CHECK_OK` olmalı. Normal paket için giriş noktası lib/main.dart olmalı. iOS CocoaPods bağımlılıklarını Mac üzerinde çözün. Android küçültme kurallarını imzalı derlemede doğrulayın.
 
@@ -74,3 +74,9 @@ Hesap ve bulut silme çağrılarında [App Check](https://firebase.google.com/do
 - Android API 37 x86_64 emülatöründe geçici bir SQLite dosyasıyla yapılan denemede ilk geçiş kalıcı günlük dosyası yüzünden durdu. Bekleyen WAL veya sıfırlanmamış günlük varsa geçiş artık dosyayı koruyarak durur. Düzeltme sonrasında şifreli kopya, sürüm yükseltme ve tekrar açma testi geçti. Bu deneme gerçek kullanıcı verisi içermedi.
 - Flutter testleri cihaz kilidi, oturum değişimi, güvenli bildirim önbelleği, anahtar kaybı, veritabanı günlüğü ve dar/geniş ekranlarda Türkçe/İngilizce cihaz özetini kapsar. Sunucu testlerinde Firestore emülatörü ile kimlik ve e-posta taklitleri kullanıldı.
 - TestFlight, gerçek donanımda biyometri ve geçiş anahtarı kaydı, bildirim teslimi, eski hesaplardan geçiş ve imzalı paket henüz doğrulanmadı. Önce test ortamında deneyin.
+
+## Mobil medya
+
+Android ve iOS üzerinde yeni sohbet ekleri, üretilen belgeler ve indirilen senkronizasyon dosyaları hesap bazlı anahtarla AES-256-GCM kullanılarak saklanır. Uygulamanın kendi UUID adlı eski ekleri ilk okumada dönüştürülür. Kullanıcının özgün dosyalarına dokunulmaz. Anahtar kaybında şifreli kopyalar kurtarılamayabilir.
+
+Önizleme ve paylaşım için uygulama önbelleğinde açık kopyalar bulunur. Uygulama açılışında ve hesap değişiminde temizlenir. Dışa aktarılan dosyalar bu korumanın dışındadır. Medya senkronizasyonu açıksa sunucuya diğer cihazların okuyabileceği içerik aktarılır. Bu özellik uçtan uca şifreleme sağlamaz.

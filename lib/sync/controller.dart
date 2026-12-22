@@ -12,6 +12,7 @@
 // There are no Firestore listeners; between those moments the app costs
 // nothing in reads.
 
+import 'package:cortex/security/media_vault.dart';
 import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -168,6 +169,7 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
     _uid = uid;
 
     // Each account has its own SQLite file (see DbHelper.bindAccount).
+    await MediaVault.clear();
     await DbHelper().bindAccount(uid);
     if (switching) {
       ChatStorageService.notifyExternalChange(const {}, clearFirst: true);
@@ -189,7 +191,7 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
       remote: _remote!,
       prefs: _prefs,
       database: () => DbHelper().db,
-      mediaDirectory: StorageUsageService.syncedMediaDirectory,
+      mediaDirectory: () => StorageUsageService.syncedMediaDirectory(uid),
       onLocalDataChanged: (ids, {bool reset = false}) {
         ChatStorageService.notifyExternalChange(ids);
       },

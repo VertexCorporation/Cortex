@@ -1,3 +1,4 @@
+import 'package:cortex/security/media_vault.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -43,6 +44,7 @@ class DocumentArtifactService {
 
   static Future<Map<String, dynamic>> create(Map<String, dynamic> args) async {
     _guardToolPayload(args);
+    final account = MediaVault.owner;
 
     final format = (args['format'] ?? 'pdf').toString().toLowerCase().trim();
     if (!supportedCreateFormats.contains(format)) {
@@ -84,6 +86,7 @@ class DocumentArtifactService {
         break;
     }
 
+    await MediaVault.sealArtifact(output, account);
     return _artifactMetadata(
       output,
       format: format,
@@ -97,8 +100,9 @@ class DocumentArtifactService {
     required String sourcePath,
   }) async {
     _guardToolPayload(args);
+    final account = MediaVault.owner;
 
-    final source = File(sourcePath);
+    final source = await MediaVault.open(File(sourcePath), expected: account);
     if (!await source.exists()) {
       throw ArgumentError('The source document no longer exists.');
     }
@@ -162,6 +166,7 @@ class DocumentArtifactService {
         break;
     }
 
+    await MediaVault.sealArtifact(output, account);
     return _artifactMetadata(
       output,
       format: extension,
@@ -228,7 +233,7 @@ class DocumentArtifactService {
         )) {
       throw ArgumentError('Not a Cortex document artifact.');
     }
-    return File(canonicalPath);
+    return MediaVault.open(File(canonicalPath));
   }
 
   static Map<String, dynamic> _artifactMetadata(

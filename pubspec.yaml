@@ -84,6 +84,7 @@ dependencies:
   # --- SECURITY & MISC ---
   flutter_secure_storage: ^9.2.4
   crypto: ^3.0.6
+  cryptography: ^2.7.0
   encrypt: ^5.0.3
   email_validator: ^3.0.0
   safe_text: ^1.0.7
@@ -115,6 +116,8 @@ dependencies:
   record: ^7.1.1
   sqflite_common_ffi_web: ^1.2.2
   local_auth: 3.0.0
+  local_auth_android: ^2.4.0
+  local_auth_darwin: ^2.2.0
   passkeys: ^2.24.2
 
 dev_dependencies:

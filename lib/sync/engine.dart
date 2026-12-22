@@ -22,6 +22,7 @@
 //   * Remote changes to the chat that is open on screen are parked in
 //     `sync_inbox` and applied after it closes.
 
+import 'package:cortex/security/media_vault.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -469,7 +470,7 @@ class SyncEngine {
         ? const <String>[]
         : SyncCodec.decodeAttachmentPaths(existing.first['photoPath']);
 
-    final urls = SyncCodec.urlsOf(payload);
+    final urls = prefs.syncMedia ? SyncCodec.urlsOf(payload) : const <String>[];
     final media = SyncCodec.mediaOf(payload);
     List<String> paths;
     if (urls.isEmpty && media.isEmpty) {
@@ -715,7 +716,9 @@ class SyncEngine {
         : (row['ts'] as num?)?.toInt() ?? _nowMs();
 
     final paths = SyncCodec.decodeAttachmentPaths(row['photoPath']);
-    final urls = paths.where(SyncCodec.isRemoteUrl).toList();
+    final urls = prefs.syncMedia
+        ? paths.where(SyncCodec.isRemoteUrl).toList()
+        : const <String>[];
     final media = <SyncMediaRef>[];
     var mediaAdded = 0;
     if (prefs.syncMedia) {
@@ -785,11 +788,11 @@ class SyncEngine {
     Database db,
     String localPath,
   ) async {
-    final file = File(localPath);
+    final file = await MediaVault.open(File(localPath), expected: uid);
     if (!await file.exists()) return null;
-    final stat = await file.stat();
-    final size = stat.size;
-    final modified = stat.modified.millisecondsSinceEpoch;
+    final size = await file.length();
+    final stored = File(MediaVault.persistent(localPath));
+    final modified = (await stored.lastModified()).millisecondsSinceEpoch;
     final mime = lookupMimeType(localPath) ?? 'application/octet-stream';
     final name = p.basename(localPath);
 
@@ -877,12 +880,14 @@ class SyncEngine {
     for (final r in pending) {
       if (_disposed) break;
       final sha = r['sha256'] as String;
+      if (r['remotePath'] != remote.mediaPathFor(sha)) continue;
+      if (!RegExp(r'^[a-f0-9]{64}$').hasMatch(sha)) continue;
       final mime = r['mime'] as String?;
       final ext = mime == null ? '' : (extensionFromMime(mime) ?? '');
       final dest = File(p.join(dir.path, ext.isEmpty ? sha : '$sha.$ext'));
       try {
         if (!await dest.exists()) {
-          await remote.downloadMedia(r['remotePath'] as String, dest);
+          await MediaVault.download(dest, uid, (file) => remote.downloadMedia(r['remotePath'] as String, file));
           count++;
         }
       } catch (e) {
@@ -1021,10 +1026,9 @@ class SyncEngine {
   Future<void> _deleteFiles(Iterable<String> paths) async {
     for (final path in paths) {
       try {
-        final f = File(path);
-        if (await f.exists()) await f.delete();
+        await MediaVault.remove(path);
       } catch (e) {
-        debugPrint('[Sync] could not delete $path: $e');
+        debugPrint('[Sync] media deletion failed');
       }
     }
   }

@@ -1,8 +1,8 @@
 // lib/chat/services/storage.dart
 
+import 'package:cortex/security/media_vault.dart';
 import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:cortex/cache.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -464,7 +464,7 @@ class ChatStorageService {
       // LOGIC UPDATE: Serialize attachment paths
       String? serializedAttachments;
       if (m.attachmentPaths.isNotEmpty) {
-        serializedAttachments = jsonEncode(m.attachmentPaths);
+        serializedAttachments = jsonEncode(MediaVault.paths(m.attachmentPaths));
       }
 
       await db.update(
@@ -515,7 +515,7 @@ class ChatStorageService {
         // LOGIC UPDATE: Serialize attachment paths
         String? serializedAttachments;
         if (m.attachmentPaths.isNotEmpty) {
-          serializedAttachments = jsonEncode(m.attachmentPaths);
+          serializedAttachments = jsonEncode(MediaVault.paths(m.attachmentPaths));
         }
 
         batch.insert('messages', {
@@ -617,7 +617,10 @@ class ChatStorageService {
   static Future<Message?> getMessageAtIndex(String convId, int idx) async {
     final row = await getMessageByIdx(convId, idx);
     if (row == null) return null;
-    return Message.fromMap(row);
+    final message = Message.fromMap(row);
+    if (!MediaVault.enabled || message.attachmentPaths.isEmpty) return message;
+    final paths = await Future.wait(message.attachmentPaths.map(MediaVault.display));
+    return message.copyWith(attachmentPaths: paths.whereType<String>().toList());
   }
 
   static Future<void> upsertMessage(String convId, int idx, Message m) async {
@@ -627,7 +630,7 @@ class ChatStorageService {
 
       String? serializedAttachments;
       if (m.attachmentPaths.isNotEmpty) {
-        serializedAttachments = jsonEncode(m.attachmentPaths);
+        serializedAttachments = jsonEncode(MediaVault.paths(m.attachmentPaths));
       }
 
       final messageData = {
@@ -952,10 +955,7 @@ class ChatStorageService {
       for (final path in paths) {
         if (path.isEmpty || path.startsWith('http')) continue;
         try {
-          final file = File(path);
-          if (await file.exists()) {
-            await file.delete();
-          }
+          await MediaVault.remove(path);
         } catch (e) {
           debugPrint("[ChatStorage] Error deleting media file: $e");
         }

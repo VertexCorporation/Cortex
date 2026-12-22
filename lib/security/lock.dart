@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:local_auth/local_auth.dart';
+import 'package:local_auth_android/local_auth_android.dart';
+import 'package:local_auth_darwin/local_auth_darwin.dart';
 
 import '../theme.dart';
 import '../glass.dart';
@@ -51,6 +53,24 @@ class DeviceLock extends ChangeNotifier {
           'Cortex için kimliğini doğrula',
           'Verify your identity for Cortex',
         ),
+        authMessages: [
+          AndroidAuthMessages(
+            signInTitle: securityText(c, 'Cortex kilidini aç', 'Unlock Cortex'),
+            signInHint: securityText(
+              c,
+              'Kimliğini doğrula',
+              'Verify your identity',
+            ),
+            cancelButton: securityText(c, 'Vazgeç', 'Cancel'),
+          ),
+          IOSAuthMessages(
+            localizedFallbackTitle: securityText(
+              c,
+              'Cihaz kodunu kullan',
+              'Use device passcode',
+            ),
+          ),
+        ],
         persistAcrossBackgrounding: true,
       );
     } catch (_) {

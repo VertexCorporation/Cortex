@@ -3,6 +3,7 @@
 // On-device storage breakdown for Settings > Data & Sync, cache cleanup and
 // management of files downloaded by cloud sync.
 
+import 'package:cortex/security/media_vault.dart';
 import 'dart:io';
 
 import 'package:flutter/painting.dart';
@@ -47,9 +48,11 @@ class StorageUsageService {
   const StorageUsageService._();
 
   /// Folder that holds media downloaded from the cloud copy.
-  static Future<Directory> syncedMediaDirectory() async {
+  static Future<Directory> syncedMediaDirectory([String? account]) async {
     final docs = await getApplicationDocumentsDirectory();
-    return Directory(p.join(docs.path, 'synced_media'));
+    return Directory(MediaVault.enabled
+        ? p.join(docs.path, 'synced_media', MediaVault.scope(account ?? MediaVault.owner))
+        : p.join(docs.path, 'synced_media'));
   }
 
   static StorageCategory categoryOf(String path) {
@@ -137,6 +140,7 @@ class StorageUsageService {
       final cutoff = DateTime.now().subtract(const Duration(minutes: 1));
       await for (final f in _files(tmp, maxDepth: 6)) {
         try {
+          if (MediaVault.inUse(f.path)) continue;
           final stat = await f.stat();
           if (stat.modified.isAfter(cutoff)) continue;
           await f.delete();
@@ -207,8 +211,7 @@ class StorageUsageService {
     });
     for (final path in paths) {
       try {
-        final f = File(path);
-        if (await f.exists()) await f.delete();
+        await MediaVault.remove(path);
       } catch (_) {}
     }
   }

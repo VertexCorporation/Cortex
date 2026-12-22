@@ -1,3 +1,4 @@
+import 'package:cortex/security/media_vault.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -390,7 +391,7 @@ class ToolRegistry {
 
     if (path == null || path.isEmpty) return null;
 
-    final file = File(path);
+    final file = await MediaVault.open(File(path));
     if (!await file.exists()) return null;
     if (await file.length() > DocumentArtifactService.maxSourceBytes) {
       throw ArgumentError('Document exceeds the 20 MB reading limit.');
@@ -411,7 +412,7 @@ class ToolRegistry {
       });
     }
 
-    final file = File(path);
+    final file = await MediaVault.open(File(path));
     if (!await file.exists()) {
       return jsonEncode({
         'summary': 'Document operation finished, but the output file is missing.'
@@ -560,7 +561,7 @@ class ToolRegistry {
       return 'Error: Document information is incomplete.';
     }
 
-    final file = File(path);
+    final file = await MediaVault.open(File(path));
     if (!await file.exists()) {
       return 'Error: The attached document is no longer available on this device.';
     }
@@ -571,7 +572,7 @@ class ToolRegistry {
     if (DocTextExtractor.supportsOnDevice(extension) ||
         DocTextExtractor.textExtensions.contains(extension)) {
       try {
-        final text = await DocTextExtractor().extractText(path);
+        final text = await DocTextExtractor().extractText(file.path);
         if (text == null || text.trim().isEmpty) {
           return 'The document could not be read. Scanned PDFs may need OCR, '
               'which is not available in the app yet.';

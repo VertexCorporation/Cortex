@@ -314,6 +314,18 @@ void main() {
     expect(await b.db.query('conversations'), isEmpty);
   });
 
+  test('media opt-out excludes signed attachment URLs from the cloud', () async {
+    final remote = FakeRemote();
+    final a = Device('a', remote);
+    await a.open();
+    await a.saveChat('c1', [('m1', 'a file')]);
+    await a.db.update('messages', {'photoPath': 'https://example.test/photo?secret=123'});
+    await a.engine.run();
+    final row = remote.cols[SyncRemote.messages]!['m1']!;
+    expect(row['urls'], isEmpty);
+    expect(row.toString(), isNot(contains('secret=123')));
+  });
+
   test('payload hash ignores key order', () {
     expect(
       SyncCodec.hashOf({'a': 1, 'b': [1, 2]}),

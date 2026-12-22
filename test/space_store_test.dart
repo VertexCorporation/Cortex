@@ -6,6 +6,7 @@ import 'package:cortex/space/source.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
@@ -24,8 +25,8 @@ void main() {
     await db.execute('CREATE TABLE messages(id INTEGER PRIMARY KEY, conversationId TEXT, photoPath TEXT, text TEXT, ts INTEGER, isUser INTEGER)');
     await db.execute("INSERT INTO conversations VALUES ('c','alice','Chat'), ('d','bob','Other')");
     root = await Directory.systemTemp.createTemp('space_test');
-    image = await File('${root.path}/image.png').writeAsString('original');
-    doc = await File('${root.path}/plan.pdf').writeAsString('plan');
+    image = await File(p.join(root.path, 'image.png')).writeAsString('original');
+    doc = await File(p.join(root.path, 'plan.pdf')).writeAsString('plan');
     SharedPreferences.setMockInitialValues({});
     prefs = await SharedPreferences.getInstance();
     store = SpaceStore(db, prefs, 'alice', (path) async {
@@ -87,7 +88,7 @@ void main() {
   });
 
   test('source deleted while both cached PDFs remain', () async {
-    final cached = await doc.copy('${root.path}/cached.pdf');
+    final cached = await doc.copy(p.join(root.path, 'cached.pdf'));
     final sources = <String>{};
     for (final f in [doc, cached]) {
       final uri = 'content://downloads/document/${f.uri.pathSegments.last}';

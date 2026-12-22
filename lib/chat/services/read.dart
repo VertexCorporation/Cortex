@@ -1,5 +1,6 @@
 // lib/chat/services/read.dart
 
+import 'package:cortex/security/media_vault.dart';
 import 'dart:async';
 import 'dart:io';
 import 'package:cortex/chat/providers/conversation.dart';
@@ -257,6 +258,7 @@ class ReadService {
       // the next full save persists the healed paths.
       final healedMessages = await _healAttachmentPaths(loadedMessages);
 
+      if (loadGeneration != _loadGeneration) return false;
       _conversationProvider.loadMessages(healedMessages);
 
       if (needsDbUpdate) {
@@ -295,13 +297,20 @@ class ReadService {
             continue;
           }
           if (File(path).existsSync()) {
-            newPaths.add(path);
+            final working = await MediaVault.display(path);
+            newPaths.add(working ?? path);
+            if (working != null && working != path) touched = true;
             continue;
           }
           final basename = path.split('/').last;
-          final candidate = '${docsDir.path}/$basename';
+          final folder = path.contains('/attachments/')
+              ? '/attachments'
+              : path.contains('/synced_media/')
+                  ? '/synced_media/${MediaVault.scope(MediaVault.owner)}'
+                  : '';
+          final candidate = '${docsDir.path}$folder/$basename';
           if (basename.isNotEmpty && File(candidate).existsSync()) {
-            newPaths.add(candidate);
+            newPaths.add(await MediaVault.display(candidate) ?? candidate);
             touched = true;
           } else {
             newPaths.add(path);

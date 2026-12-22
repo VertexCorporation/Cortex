@@ -1,3 +1,4 @@
+import 'package:cortex/security/media_vault.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -16,7 +17,7 @@ class SpaceFile {
   final int timestamp;
   String get name => p.basename(path);
   String get extension => p.extension(path).toLowerCase();
-  late final String key = sha256.convert(utf8.encode(source ?? path)).toString();
+  late final String key = sha256.convert(utf8.encode(source ?? MediaVault.persistent(path))).toString();
   bool get image => const {
     '.png', '.jpg', '.jpeg', '.webp', '.gif', '.heic', '.bmp', '.avif',
   }.contains(extension);
@@ -47,7 +48,7 @@ class SpaceStore {
   }
 
   SpaceFile _item(String path, String title, int time) =>
-      SpaceFile(path, title, time, source: SpaceSource.uri(prefs, path));
+      SpaceFile(path, title, time, source: SpaceSource.uri(prefs, MediaVault.persistent(path)));
 
   Future<bool> isVisible(SpaceFile file) async {
     if (!await available(file.path)) return false;
@@ -133,7 +134,8 @@ class SpaceStore {
       final title = row['title'] as String? ?? '';
       final timestamp = row['ts'] as int? ?? 0;
       for (final path in _attachments(row['photoPath'] as String? ?? '')) {
-        record(path, title, timestamp);
+        final shown = await MediaVault.display(path);
+        if (shown != null) record(shown, title, timestamp);
       }
       for (final match in _marker.allMatches(row['card'] as String? ?? '')) {
         try {
