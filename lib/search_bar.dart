@@ -14,6 +14,7 @@ class CortexSearchBar extends StatelessWidget {
     this.onClear,
     this.trailing,
     this.onClose,
+    this.embedded = false,
   });
 
   final TextEditingController controller;
@@ -24,60 +25,63 @@ class CortexSearchBar extends StatelessWidget {
   final Widget? trailing;
   final VoidCallback? onClose;
 
+  /// The parent supplies the surface and the trailing action.
+  final bool embedded;
+
   @override
   Widget build(BuildContext context) {
     final ink = CortexGlass.ink;
     final muted = ink.withValues(alpha: .65);
     final labels = MaterialLocalizations.of(context);
+    final field = TextField(
+      controller: controller,
+      focusNode: focusNode,
+      onChanged: onChanged,
+      textInputAction: TextInputAction.search,
+      style: TextStyle(color: ink, fontSize: 16),
+      cursorColor: ink,
+      textAlignVertical: TextAlignVertical.center,
+      decoration: InputDecoration(
+        hintText: hintText,
+        hintStyle: TextStyle(color: muted),
+        filled: false,
+        border: InputBorder.none,
+        enabledBorder: InputBorder.none,
+        focusedBorder: InputBorder.none,
+        contentPadding: const EdgeInsets.symmetric(vertical: 14),
+        prefixIcon: VertexIcon(Icons.search_rounded, color: muted, size: 21),
+        suffixIcon: embedded ? null : ValueListenableBuilder<TextEditingValue>(
+          valueListenable: controller,
+          builder: (context, value, _) => Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (onClose != null || value.text.isNotEmpty)
+                IconButton(
+                  tooltip: onClose == null
+                      ? labels.deleteButtonTooltip
+                      : labels.closeButtonTooltip,
+                  icon: VertexIcon(Icons.close, color: ink, size: 20),
+                  onPressed: onClose ?? () {
+                    controller.clear();
+                    if (onClear != null) {
+                      onClear!();
+                    } else {
+                      onChanged?.call('');
+                    }
+                  },
+                ),
+              ?trailing,
+            ],
+          ),
+        ),
+      ),
+    );
+    if (embedded) return field;
     return Center(
       heightFactor: 1,
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560, minHeight: 48),
-        child: GlassSearchSurface(
-          child: TextField(
-            controller: controller,
-            focusNode: focusNode,
-            onChanged: onChanged,
-            textInputAction: TextInputAction.search,
-            style: TextStyle(color: ink, fontSize: 16),
-            cursorColor: ink,
-            textAlignVertical: TextAlignVertical.center,
-            decoration: InputDecoration(
-              hintText: hintText,
-              hintStyle: TextStyle(color: muted),
-              filled: false,
-              border: InputBorder.none,
-              enabledBorder: InputBorder.none,
-              focusedBorder: InputBorder.none,
-              contentPadding: const EdgeInsets.symmetric(vertical: 14),
-              prefixIcon: VertexIcon(Icons.search_rounded, color: muted, size: 21),
-              suffixIcon: ValueListenableBuilder<TextEditingValue>(
-                valueListenable: controller,
-                builder: (context, value, _) => Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (onClose != null || value.text.isNotEmpty)
-                      IconButton(
-                        tooltip: onClose == null
-                            ? labels.deleteButtonTooltip
-                            : labels.closeButtonTooltip,
-                        icon: VertexIcon(Icons.close, color: ink, size: 20),
-                        onPressed: onClose ?? () {
-                          controller.clear();
-                          if (onClear != null) {
-                            onClear!();
-                          } else {
-                            onChanged?.call('');
-                          }
-                        },
-                      ),
-                    ?trailing,
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
+        child: GlassSearchSurface(child: field),
       ),
     );
   }
