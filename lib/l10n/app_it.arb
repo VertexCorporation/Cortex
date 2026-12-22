@@ -1156,5 +1156,9 @@
   "memoryBatchLimit": "Importa fino a 200 informazioni alla volta.",
   "restoreOldMemory": "Ripristina i ricordi precedenti",
   "restoreOldWarning": "Non si sa a chi appartengano i ricordi e le istruzioni su questo dispositivo. Aggiungili a {name} solo se sono tuoi. Non potrai trasferirli a un altro account.",
-  "memoryPrompt": "Riassumi i miei obiettivi, progetti e preferenze di risposta in ordine di importanza. Usa solo ciò che ti ho detto. Escludi ipotesi, dati sensibili e segreti. Scrivi in prima persona, senza titoli, un fatto per riga, in massimo {budget} caratteri."
+  "memoryPrompt": "Riassumi i miei obiettivi, progetti e preferenze di risposta in ordine di importanza. Usa solo ciò che ti ho detto. Escludi ipotesi, dati sensibili e segreti. Scrivi in prima persona, senza titoli, un fatto per riga, in massimo {budget} caratteri.",
+  "identity": "Identità",
+  "accessoryColors": "Colori degli accessori",
+  "voicesEmpty": "Nessuna voce disponibile.",
+  "unlinkExplanation": "Rimuovendo {method} non potrai più accedere con questo metodo. Potrai usare {remaining}."
 }

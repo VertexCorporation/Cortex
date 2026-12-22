@@ -1156,5 +1156,9 @@
   "memoryBatchLimit": "Importiere maximal 200 Angaben auf einmal.",
   "restoreOldMemory": "Frühere Erinnerungen wiederherstellen",
   "restoreOldWarning": "Es ist unklar, wem die alten Erinnerungen und Anweisungen auf diesem Gerät gehören. Füge sie nur zu {name} hinzu, wenn sie dir gehören. Ein späterer Kontowechsel ist dafür ausgeschlossen.",
-  "memoryPrompt": "Fasse meine Ziele, Projekte und Antwortpräferenzen nach Wichtigkeit zusammen. Nutze nur meine Angaben. Lass Vermutungen, sensible Daten und Geheimnisse weg. Schreibe in der Ichform ohne Überschriften, eine Angabe pro Zeile, maximal {budget} Zeichen."
+  "memoryPrompt": "Fasse meine Ziele, Projekte und Antwortpräferenzen nach Wichtigkeit zusammen. Nutze nur meine Angaben. Lass Vermutungen, sensible Daten und Geheimnisse weg. Schreibe in der Ichform ohne Überschriften, eine Angabe pro Zeile, maximal {budget} Zeichen.",
+  "identity": "Identität",
+  "accessoryColors": "Accessoirefarben",
+  "voicesEmpty": "Noch keine Stimmen verfügbar.",
+  "unlinkExplanation": "Nach dem Entfernen von {method} ist die Anmeldung damit nicht mehr möglich. Verfügbar bleiben: {remaining}."
 }

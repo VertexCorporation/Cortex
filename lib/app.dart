@@ -271,6 +271,13 @@ class Cortex extends StatelessWidget {
                     child: Theme(
                       data: base.copyWith(
                         colorScheme: base.colorScheme.copyWith(primary: accent),
+                        switchTheme: base.switchTheme.copyWith(
+                          trackColor: WidgetStateProperty.resolveWith((states) =>
+                            states.contains(WidgetState.selected) &&
+                            !states.contains(WidgetState.disabled)
+                              ? AppColors.accessory.withValues(alpha: .38)
+                              : base.switchTheme.trackColor?.resolve(states)),
+                        ),
                         dividerColor: AppColors.border,
                         textSelectionTheme: TextSelectionThemeData(
                           cursorColor: accent,

@@ -3222,4 +3222,18 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get dataSyncDisableDelete => 'Delete the cloud copy';
+
+  @override
+  String get identity => 'Identität';
+
+  @override
+  String get accessoryColors => 'Accessoirefarben';
+
+  @override
+  String get voicesEmpty => 'Noch keine Stimmen verfügbar.';
+
+  @override
+  String unlinkExplanation(String method, String remaining) {
+    return 'Nach dem Entfernen von $method ist die Anmeldung damit nicht mehr möglich. Verfügbar bleiben: $remaining.';
+  }
 }

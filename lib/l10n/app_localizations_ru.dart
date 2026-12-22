@@ -3208,4 +3208,18 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get dataSyncDisableDelete => 'Delete the cloud copy';
+
+  @override
+  String get identity => 'Идентичность';
+
+  @override
+  String get accessoryColors => 'Цвета аксессуаров';
+
+  @override
+  String get voicesEmpty => 'Пока нет доступных голосов.';
+
+  @override
+  String unlinkExplanation(String method, String remaining) {
+    return 'После удаления $method войти этим способом будет нельзя. Доступные способы входа: $remaining.';
+  }
 }

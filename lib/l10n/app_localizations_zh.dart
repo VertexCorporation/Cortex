@@ -3054,4 +3054,18 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get dataSyncDisableDelete => 'Delete the cloud copy';
+
+  @override
+  String get identity => '身份';
+
+  @override
+  String get accessoryColors => '配饰颜色';
+
+  @override
+  String get voicesEmpty => '暂无可用语音。';
+
+  @override
+  String unlinkExplanation(String method, String remaining) {
+    return '移除 $method 后将无法使用该方式登录。仍可使用以下方式登录：$remaining。';
+  }
 }

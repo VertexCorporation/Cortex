@@ -708,6 +708,7 @@ List<SingleChildWidget> _buildCoreProviders(
     // Published voice list plus this device's choice. Loaded eagerly so the
     // settings row and voice mode agree from the first frame.
     ChangeNotifierProvider<VoiceCatalogProvider>(
+      lazy: false,
       create: (_) => VoiceCatalogProvider()..load(),
     ),
 

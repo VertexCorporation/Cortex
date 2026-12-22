@@ -909,5 +909,9 @@
   "memoryBatchLimit": "Egyszerre legfeljebb 200 adatot importálhatsz.",
   "restoreOldMemory": "Korábbi emlékek visszaállítása",
   "restoreOldWarning": "Nem ismert, kié az eszközön lévő régi memória és utasítások. Csak a saját adataidat add a(z) {name} fiókhoz. Később másik fiókba nem vihetők át.",
-  "memoryPrompt": "Foglald össze céljaimat, projektjeimet és válaszadási preferenciáimat fontossági sorrendben. Csak az általam elmondottakat használd. Hagyd ki a feltételezéseket, érzékeny adatokat és titkokat. Írj egyes szám első személyben, címsorok nélkül, soronként egy tényt, legfeljebb {budget} karakterben."
+  "memoryPrompt": "Foglald össze céljaimat, projektjeimet és válaszadási preferenciáimat fontossági sorrendben. Csak az általam elmondottakat használd. Hagyd ki a feltételezéseket, érzékeny adatokat és titkokat. Írj egyes szám első személyben, címsorok nélkül, soronként egy tényt, legfeljebb {budget} karakterben.",
+  "identity": "Identitás",
+  "accessoryColors": "Kiegészítők színei",
+  "voicesEmpty": "Nincs elérhető hang.",
+  "unlinkExplanation": "A(z) {method} eltávolítása után ezzel a módszerrel nem jelentkezhet be. Továbbra is használható: {remaining}."
 }

@@ -909,5 +909,9 @@
   "memoryBatchLimit": "Importera högst 200 uppgifter åt gången.",
   "restoreOldMemory": "Återställ tidigare minnen",
   "restoreOldWarning": "Det är oklart vem som äger gamla minnen och instruktioner på enheten. Lägg bara till dem i {name} om de är dina. De kan inte flyttas till ett annat konto senare.",
-  "memoryPrompt": "Sammanfatta mina mål, projekt och svarspreferenser i prioritetsordning. Använd bara det jag har berättat. Utelämna gissningar, känsliga uppgifter och hemligheter. Skriv i jagform utan rubriker, en uppgift per rad, högst {budget} tecken."
+  "memoryPrompt": "Sammanfatta mina mål, projekt och svarspreferenser i prioritetsordning. Använd bara det jag har berättat. Utelämna gissningar, känsliga uppgifter och hemligheter. Skriv i jagform utan rubriker, en uppgift per rad, högst {budget} tecken.",
+  "identity": "Identitet",
+  "accessoryColors": "Tillbehörsfärger",
+  "voicesEmpty": "Inga röster tillgängliga.",
+  "unlinkExplanation": "Om du tar bort {method} kan du inte längre logga in med den metoden. Du kan använda {remaining}."
 }

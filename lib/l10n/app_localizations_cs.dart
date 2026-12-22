@@ -3189,4 +3189,18 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get dataSyncDisableDelete => 'Delete the cloud copy';
+
+  @override
+  String get identity => 'Identita';
+
+  @override
+  String get accessoryColors => 'Barvy doplňků';
+
+  @override
+  String get voicesEmpty => 'Nejsou dostupné žádné hlasy.';
+
+  @override
+  String unlinkExplanation(String method, String remaining) {
+    return 'Po odebrání metody $method se s ní již nepřihlásíte. Stále můžete použít $remaining.';
+  }
 }

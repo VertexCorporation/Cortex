@@ -3114,4 +3114,18 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dataSyncDisableDelete => 'Delete the cloud copy';
+
+  @override
+  String get identity => 'アイデンティティ';
+
+  @override
+  String get accessoryColors => 'アクセサリーの色';
+
+  @override
+  String get voicesEmpty => '利用できる音声はまだありません。';
+
+  @override
+  String unlinkExplanation(String method, String remaining) {
+    return '$method を削除すると、この方法でログインできなくなります。引き続き $remaining でログインできます。';
+  }
 }

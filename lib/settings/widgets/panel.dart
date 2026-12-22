@@ -1,5 +1,7 @@
+import 'package:cortex/notifications/introvert.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../design.dart';
 
@@ -54,6 +56,42 @@ class SettingLabel extends StatelessWidget {
   }
 }
 
+final _categoryIcons = {
+  Icons.chat_bubble_outline_rounded: 'chat',
+  Icons.help_outline_rounded: 'help',
+  Icons.badge_outlined: 'badge',
+  Icons.psychology_outlined: 'intelligence',
+  Icons.tune_rounded: 'tune',
+  Icons.text_fields_rounded: 'text',
+  Icons.dark_mode_outlined: 'moon',
+  Icons.storage_rounded: 'storage',
+  Icons.person_outline_rounded: 'self',
+  Icons.alternate_email: 'mail',
+  Icons.notifications_outlined: 'bell',
+  Icons.lock_outline_rounded: 'lock',
+  Icons.logout_rounded: 'exit',
+  Icons.translate_rounded: 'world',
+  Icons.graphic_eq_rounded: 'voice',
+  Icons.person_remove_outlined: 'remove',
+  Icons.delete_outline_rounded: 'delete',
+  Icons.delete_outline: 'delete',
+  Icons.cloud_outlined: 'cloud',
+  Icons.help: 'help',
+  Icons.article: 'news',
+  Icons.privacy_tip: 'shield',
+  Icons.redeem: 'star',
+};
+Widget settingIcon(IconData? icon, Color color, {double size = 21}) {
+  final name = _categoryIcons[icon];
+  if (name == null) return VertexIcon(icon, color: color, size: size);
+  return SvgPicture.asset(
+    'assets/icons/on/$name.svg',
+    width: size,
+    height: size,
+    colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+  );
+}
+
 class SettingRow extends StatelessWidget {
   const SettingRow(
     this.title,
@@ -82,58 +120,62 @@ class SettingRow extends StatelessWidget {
         : CortexGlass.ink;
     return Semantics(
       button: true,
-      child: InkWell(
+      child: Material(
+        type: MaterialType.transparency,
+        clipBehavior: Clip.antiAlias,
         borderRadius: BorderRadius.circular(20),
-        enableFeedback: false,
-        onTap: () {
-          CortexHaptics.selectionClick();
-          onTap();
-        },
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 53),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            child: Row(
-              children: [
-                if (leading != null || icon != null) ...[
-                  leading ?? VertexIcon(icon, size: 21, color: ink),
-                  const SizedBox(width: 13),
-                ],
-                Expanded(
-                  child: Text(
-                    title,
-                    style: TextStyle(
-                      color: ink,
-                      fontSize: 16,
-                      letterSpacing: -.25,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ),
-                if (value != null) ...[
-                  const SizedBox(width: 6),
+        child: InkWell(
+          enableFeedback: false,
+          onTap: () {
+            CortexHaptics.selectionClick();
+            onTap();
+          },
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 53),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              child: Row(
+                children: [
+                  if (leading != null || icon != null) ...[
+                    leading ?? settingIcon(icon, ink),
+                    const SizedBox(width: 13),
+                  ],
                   Expanded(
                     child: Text(
-                      value!,
-                      textAlign: TextAlign.end,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      title,
                       style: TextStyle(
-                        fontSize: 14,
-                        color: AppColors.quinaryColor,
+                        color: ink,
+                        fontSize: 16,
+                        letterSpacing: -.25,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ),
+                  if (value != null) ...[
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        value!,
+                        textAlign: TextAlign.end,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: AppColors.quinaryColor,
+                        ),
+                      ),
+                    ),
+                  ],
+                  if (trailing != null)
+                    trailing!
+                  else if (!danger)
+                    VertexIcon(
+                      Icons.chevron_right_rounded,
+                      size: 20,
+                      color: AppColors.quinaryColor,
+                    ),
                 ],
-                if (trailing != null)
-                  trailing!
-                else if (!danger)
-                  VertexIcon(
-                    Icons.chevron_right_rounded,
-                    size: 20,
-                    color: AppColors.quinaryColor,
-                  ),
-              ],
+              ),
             ),
           ),
         ),
@@ -183,6 +225,7 @@ const _groups = {
     Pref.font,
     Pref.leading,
     Pref.accent,
+    Pref.accessory,
     Pref.wrap,
     Pref.motion,
     Pref.contrast,
@@ -230,10 +273,23 @@ class _EditorState extends State<_Editor> {
   late final values = {for (final p in items) p: p.value};
   bool busy = false;
   int v(Pref p) => values[p] ?? p.value;
-  void set(Pref p, int value) {
+  void set(Pref p, int value) async {
     if (busy) return;
     setState(() => values[p] = value);
     if (v(Pref.haptics) == 1) CortexHaptics.selectionClick();
+    if (p == Pref.accessory) {
+      try {
+        await Preferences.instance.apply({p: value});
+      } catch (_) {
+        if (!mounted || v(p) != value) return;
+        setState(() => values[p] = p.value);
+        IntrovertNotificationService.show(
+          context,
+          AppLocalizations.of(context)!.requestFailed,
+          type: NotificationType.error,
+        );
+      }
+    }
   }
 
   Future<void> save() async {
@@ -247,8 +303,10 @@ class _EditorState extends State<_Editor> {
     } catch (_) {
       if (!mounted) return;
       setState(() => busy = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context)!.anErrorOccurred)),
+      IntrovertNotificationService.show(
+        context,
+        AppLocalizations.of(context)!.anErrorOccurred,
+        type: NotificationType.error,
       );
     }
   }
@@ -331,6 +389,10 @@ class _EditorState extends State<_Editor> {
     Pref.space => [l.spaceSuggested, l.spaceFavorites, l.prefAll],
     Pref.replyLanguage ||
     Pref.dictation => [l.prefAuto, ...languageNames.skip(1)],
+    Pref.accessory => List.generate(
+      p.count,
+      (i) => '${l.accessoryColors} ${i + 1}',
+    ),
     Pref.accent => [
       l.prefNeutral,
       l.prefBlue,
@@ -372,7 +434,7 @@ class _EditorState extends State<_Editor> {
         MediaQuery.textScalerOf(context).scale(14) <= 16 &&
         MediaQuery.sizeOf(context).width >= 360 &&
         names.every((s) => s.length <= 10);
-    if (p == Pref.accent) {
+    if (p == Pref.accent || p == Pref.accessory) {
       final dark = AppColors.background.computeLuminance() < .45;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -387,6 +449,8 @@ class _EditorState extends State<_Editor> {
                   label: names[j],
                   button: true,
                   child: InkResponse(
+                    containedInkWell: true,
+                    customBorder: const CircleBorder(),
                     onTap: () => set(p, j),
                     child: SizedBox.square(
                       dimension: 48,
@@ -396,7 +460,9 @@ class _EditorState extends State<_Editor> {
                           height: 36,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: Preferences.accent(CortexGlass.ink, j, dark),
+                            color: p == Pref.accessory
+                                ? AppColors.accessoryAt(j)
+                                : Preferences.accent(CortexGlass.ink, j, dark),
                           ),
                           child: AnimatedOpacity(
                             opacity: selected == j ? 1 : 0,
@@ -428,7 +494,7 @@ class _EditorState extends State<_Editor> {
                 names[i],
                 () => Navigator.pop(ctx, i),
                 trailing: i == selected
-                    ? VertexIcon(Icons.check, color: AppColors.action)
+                    ? VertexIcon(Icons.check, color: AppColors.accessory)
                     : const SizedBox.shrink(),
               ),
           ]),
@@ -443,6 +509,7 @@ class _EditorState extends State<_Editor> {
         Material(
           color: CortexGlass.fill,
           borderRadius: BorderRadius.circular(26),
+          clipBehavior: Clip.antiAlias,
           child: Padding(
             padding: const EdgeInsets.all(4),
             child: Row(
@@ -503,6 +570,7 @@ class _EditorState extends State<_Editor> {
       Pref.leading: l.prefLeading,
       Pref.wrap: l.prefWrap,
       Pref.accent: l.prefAccent,
+      Pref.accessory: l.accessoryColors,
       Pref.motion: l.prefMotion,
       Pref.contrast: l.prefContrast,
       Pref.keyboard: l.prefKeyboard,

@@ -1,3 +1,4 @@
+import 'package:cortex/notifications/introvert.dart';
 import 'package:cortex/loading.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/chat/services/document_artifacts.dart';
@@ -204,10 +205,10 @@ class _DocumentArtifactCardState extends State<_DocumentArtifactCard> {
       );
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Document file is unavailable or cannot be shared.'),
-          ),
+        IntrovertNotificationService.show(
+          context,
+          'Document file is unavailable or cannot be shared.',
+          type: NotificationType.error,
         );
       }
     } finally {
