@@ -110,9 +110,7 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
       // Keep the chain alive even if one bind fails.
       _bindTail = _bindTail
           .then((_) => _bindAccount(user?.uid))
-          .catchError(
-            (Object e) => debugPrint('[Sync] account bind failed: $e'),
-          );
+          .catchError((Object e) => debugPrint('[Sync] account bind failed'));
     });
     _netSub = _connectivity.onConnectivityChanged.listen((results) {
       final wasOnline = _isOnline(_network);
@@ -164,8 +162,19 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
+  int _epoch = 0;
+  bool _valid(int epoch) =>
+      !_disposed && _epoch == epoch && _auth.currentUser?.uid == _uid;
+
   Future<void> _bindAccount(String? uid) async {
+    if (_disposed || _auth.currentUser?.uid != uid) return;
     if (uid == _uid && _engine != null) return;
+    final epoch = ++_epoch;
+    _debounce?.cancel();
+    _pending = 0;
+    _lastError = null;
+    _busy = _loadingUsage = false;
+    _prefs = SyncPreferences.defaults();
     final switching = _uid != null && _uid != uid;
     _engine?.dispose();
     _engine = null;
@@ -176,6 +185,7 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
 
     // Each account has its own SQLite file (see DbHelper.bindAccount).
     await DbHelper().bindAccount(uid);
+    if (!_valid(epoch)) return;
     if (switching) {
       ChatStorageService.notifyExternalChange(const {}, clearFirst: true);
     }
@@ -188,26 +198,33 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
     }
 
     final prefs = await SyncPreferences.load(uid);
-    if (_uid != uid) return;
+    if (!_valid(epoch)) return;
     _prefs = prefs;
     if (!cloudAvailable) _prefs.enabled = false;
     final deviceId = await SyncPreferences.deviceId();
-    if (_uid != uid) return; // superseded while loading
+    if (!_valid(epoch)) return; // superseded while loading
     _remote = _remoteFactory(uid, deviceId);
     _engine = SyncEngine(
       uid: uid,
       remote: _remote!,
       prefs: _prefs,
-      database: () => DbHelper().db,
+      database: () async {
+        if (!_valid(epoch)) throw StateError('Inactive account');
+        final db = await DbHelper().db;
+        if (!_valid(epoch) || DbHelper().accountId != uid) {
+          throw StateError('Account changed');
+        }
+        return db;
+      },
       mediaDirectory: StorageUsageService.syncedMediaDirectory,
       onLocalDataChanged: (ids, {bool reset = false}) {
-        ChatStorageService.notifyExternalChange(ids);
+        if (_valid(epoch)) ChatStorageService.notifyExternalChange(ids);
       },
     );
     try {
       await _engine!.applyCaptureFlag();
     } catch (e) {
-      debugPrint('[Sync] could not apply capture flag: $e');
+      debugPrint('[Sync] could not apply capture flag');
     }
     await _updatePending();
     _refreshPhase();
@@ -234,7 +251,7 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
     if (previous != null && previous != _lastOpenConversation) {
       unawaited(
         _engine?.applyDeferred(previous).catchError((Object e) {
-          debugPrint('[Sync] applyDeferred failed: $e');
+          debugPrint('[Sync] applyDeferred failed');
         }),
       );
       _scheduleSoon(); // push what was written while the chat was open
@@ -253,7 +270,10 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
     final engine = _engine;
     if (engine == null || !_prefs.captureActive || _disposed) return false;
     if (_busy) return true;
-    _network = await _connectivity.checkConnectivity();
+    final epoch = _epoch;
+    final network = await _connectivity.checkConnectivity();
+    if (!_valid(epoch) || _busy || !_prefs.captureActive) return false;
+    _network = network;
     if (!_isOnline(_network)) {
       _setPhase(SyncPhase.offline);
       return false;
@@ -267,22 +287,27 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
     _setPhase(SyncPhase.syncing);
     try {
       await engine.run();
+      if (!_valid(epoch)) return false;
       _setPhase(SyncPhase.idle);
       return true;
-    } on SyncPermanentError catch (e) {
-      _lastError = e.message;
+    } on SyncPermanentError {
+      if (!_valid(epoch)) return false;
+      _lastError = 'sync-rejected';
       _setPhase(SyncPhase.error);
       return false;
     } catch (e) {
       // Network/transient: queued items already have a back-off; the next
       // trigger retries.
-      _lastError = e.toString();
+      if (!_valid(epoch)) return false;
+      _lastError = 'sync-failed';
       _setPhase(SyncPhase.error);
       return false;
     } finally {
-      _busy = false;
-      await _updatePending();
-      _notify();
+      if (_valid(epoch)) {
+        _busy = false;
+        await _updatePending();
+        _notify();
+      }
     }
   }
 
@@ -293,16 +318,17 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
     final uid = _uid;
     if (value && !cloudAvailable) return;
     if (engine == null || uid == null || value == _prefs.enabled) return;
+    final prefs = _prefs;
     await _runBusy(() async {
-      _prefs.enabled = value;
-      await _prefs.save(uid);
+      prefs.enabled = value;
+      await prefs.save(uid);
       if (value) {
         try {
           await engine.enable();
         } catch (_) {
           // e.g. offline while reading the server state: stay off.
-          _prefs.enabled = false;
-          await _prefs.save(uid);
+          prefs.enabled = false;
+          await prefs.save(uid);
           await engine.applyCaptureFlag();
           rethrow;
         }
@@ -356,31 +382,39 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
 
   Future<void> refreshUsage({bool includeCloud = true}) async {
     if (_loadingUsage) return;
+    final epoch = _epoch;
     _loadingUsage = true;
     _notify();
     try {
-      _localUsage = await StorageUsageService.scan();
+      final usage = await StorageUsageService.scan();
+      if (!_valid(epoch)) return;
+      _localUsage = usage;
       final remote = _remote;
       if (includeCloud && remote != null && _prefs.enabled) {
         try {
-          _cloudUsage = await remote.readState();
+          final usage = await remote.readState();
+          if (_valid(epoch)) _cloudUsage = usage;
         } catch (e) {
-          debugPrint('[Sync] cloud usage unavailable: $e');
+          debugPrint('[Sync] cloud usage unavailable');
         }
       }
     } finally {
-      _loadingUsage = false;
+      if (_epoch == epoch) _loadingUsage = false;
       _notify();
     }
   }
 
-  Future<int> clearCache() async {
-    final freed = await StorageUsageService.clearCache();
+  Future<int> clearCache({Iterable<String> keep = const []}) async {
+    final freed = await StorageUsageService.clearCache(keep: keep);
     unawaited(refreshUsage(includeCloud: false));
     return freed;
   }
 
-  Future<String> exportData() => ChatExportService.exportAll();
+  Future<String> exportData() async {
+    final epoch = _epoch;
+    if (!_valid(epoch)) throw StateError('Account changed');
+    return ChatExportService.exportAll(owner: _uid, active: () => _valid(epoch));
+  }
 
   // ------------------------------------------------------ destructive ops
 
@@ -412,15 +446,20 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
   // ---------------------------------------------------------------- utils
 
   Future<void> _runBusy(Future<void> Function() op) async {
+    final epoch = _epoch;
+    if (!_valid(epoch) || _busy) throw StateError('Inactive or busy account');
     _busy = true;
     _notify();
     try {
       await op();
+      if (!_valid(epoch)) throw StateError('Account changed');
       _lastError = null;
     } finally {
-      _busy = false;
-      await _updatePending();
-      _notify();
+      if (_valid(epoch)) {
+        _busy = false;
+        await _updatePending();
+        _notify();
+      }
     }
   }
 
