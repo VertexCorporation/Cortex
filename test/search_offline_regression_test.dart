@@ -75,8 +75,8 @@ void main() {
     expect(input.text, 'Keep me');
     await tester.tap(find.text('Gmail'));
     await tester.pumpAndSettle();
-    expect(input.text, 'Keep me @gmail ');
-    expect(find.byType(InputChip), findsOneWidget);
+    expect(input.text, 'Keep me @Gmail ');
+    expect(find.byType(InputChip), findsNothing);
     await tester.pumpWidget(const SizedBox());
     input.dispose();
     focus.dispose();
@@ -119,10 +119,10 @@ void main() {
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
-      expect(input.text, 'Draft @gmail ');
+      expect(input.text, 'Draft @Gmail ');
       expect(draft.snapshot('u', input.text).single.account, 'acct1');
       expect(focus.hasFocus, isTrue);
-      tester.widget<InputChip>(find.byType(InputChip)).onDeleted!();
+      await tester.enterText(find.byType(TextField), 'Draft ');
       await tester.pump();
       expect(draft.snapshot('u', input.text), isEmpty);
       expect(find.byType(InputChip), findsNothing);

@@ -1,3 +1,4 @@
+import 'package:cortex/chat/flux.dart';
 // lib/sync/export.dart
 //
 // "Export data": every chat of the signed-in account as JSON, plus the local
@@ -23,8 +24,9 @@ class ChatExportService {
     bool includeMedia = true,
   }) async {
     final db = await DbHelper().db;
-    if (!active() || DbHelper().accountId != owner)
+    if (!active() || DbHelper().accountId != owner) {
       throw StateError('Account changed');
+    }
     final conversations = await db.query(
       'conversations',
       where: 'ownerUid IS ?',
@@ -33,7 +35,7 @@ class ChatExportService {
     );
     final tmp = await getTemporaryDirectory();
     final stamp = DateTime.now().toIso8601String().replaceAll(':', '-');
-    final zipPath = p.join(tmp.path, 'cortex-export-${stamp}.zip');
+    final zipPath = p.join(tmp.path, 'cortex-export-$stamp.zip');
 
     final encoder = ZipFileEncoder();
     encoder.create(zipPath);
@@ -44,6 +46,7 @@ class ChatExportService {
       for (final c in conversations) {
         if (!active()) throw StateError('Account changed');
         final id = c['id'] as String;
+        if (isFluxId(id)) continue;
         final messages = await db.rawQuery(
           '''
         SELECT m.*, mm.createdAt AS metaCreatedAt FROM messages m

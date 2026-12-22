@@ -25,6 +25,9 @@ class AppLocalizationsKo extends AppLocalizations {
   String get cameraAccessNeeded => '설정에서 카메라 접근을 허용하세요.';
 
   @override
+  String get cameraFlash => '플래시';
+
+  @override
   String get cameraMissing => '카메라를 찾을 수 없습니다.';
 
   @override
@@ -1956,7 +1959,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get fluxChatTitle => '플럭스 채팅';
 
   @override
-  String get fluxChatDescription => 'Flux 채팅은 임시 채팅이며 기기에 저장되지 않습니다.';
+  String get fluxChatDescription => 'Flux 채팅은 기기나 서버의 채팅 기록에 저장되지 않습니다.';
 
   @override
   String get alwaysBest => '언제나 최고';

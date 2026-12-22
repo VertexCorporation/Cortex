@@ -1,3 +1,4 @@
+import 'package:cortex/chat/flux.dart';
 // lib/chat/services/storage.dart
 
 import 'dart:async';
@@ -80,7 +81,7 @@ class ChatStorageService {
     String? modelImagePath,
     bool isStarred = false,
   }) async {
-    if (isFluxMode) return null;
+    if (isFluxMode || isFluxId(id)) return null;
     try {
       final db = await DbHelper().db;
       final savedTitle = await db.transaction((txn) async {
@@ -390,7 +391,7 @@ class ChatStorageService {
     String convId,
     Database db,
   ) async {
-    if (isFluxMode) return;
+    if (isFluxMode || isFluxId(convId)) return;
     try {
       await db.update(
         'conversations',
@@ -409,7 +410,7 @@ class ChatStorageService {
     String? modelTitle,
     String? modelImagePath,
   }) async {
-    if (isFluxMode) return;
+    if (isFluxMode || isFluxId(id)) return;
     try {
       final db = await DbHelper().db;
       final updateData = <String, Object?>{'modelId': newModelId};
@@ -436,7 +437,7 @@ class ChatStorageService {
     required String modelTitle,
     required String modelImagePath,
   }) async {
-    if (isFluxMode) return;
+    if (isFluxMode || isFluxId(id)) return;
     try {
       final db = await DbHelper().db;
       await db.update(
@@ -457,7 +458,7 @@ class ChatStorageService {
     Message m,
     int idx,
   ) async {
-    if (isFluxMode || !m.isVisible) return;
+    if (isFluxMode || isFluxId(convId) || !m.isVisible) return;
     try {
       final db = await DbHelper().db;
 
@@ -500,7 +501,7 @@ class ChatStorageService {
     String convId,
     List<Message> msgs,
   ) async {
-    if (isFluxMode) return;
+    if (isFluxMode || isFluxId(convId)) return;
     // Filter out invisible messages from the batch save
     final visibleMsgs = msgs.where((m) => m.isVisible).toList();
 
@@ -629,7 +630,7 @@ class ChatStorageService {
   }
 
   static Future<void> upsertMessage(String convId, int idx, Message m) async {
-    if (isFluxMode || !m.isVisible) return;
+    if (isFluxMode || isFluxId(convId) || !m.isVisible) return;
     try {
       final db = await DbHelper().db;
 
@@ -731,21 +732,24 @@ class ChatStorageService {
     }
   }
 
-  static Future<void> deleteConversation(String id) async {
+  static Future<bool> deleteConversation(String id) async {
     try {
       final mediaPaths = await getMediaPathsForConversation(id);
-      await _deleteMediaFiles(mediaPaths);
-
       final db = await DbHelper().db;
-      await db.delete('messages', where: 'conversationId = ?', whereArgs: [id]);
-      await db.delete('conversations', where: 'id = ?', whereArgs: [id]);
+      await db.transaction((txn) async {
+        await txn.delete('messages', where: 'conversationId = ?', whereArgs: [id]);
+        await txn.delete('conversations', where: 'id = ?', whereArgs: [id]);
+      });
+      await _deleteMediaFiles(mediaPaths);
 
       CacheService.invalidateConversationCache();
       CacheService.invalidate(CacheKey.recentModels);
 
       AppDataState().markUserDataAsChanged();
+      return true;
     } catch (e) {
       _handleDiskError(e, 'deleteConversation');
+      return false;
     }
   }
 
@@ -821,6 +825,7 @@ class ChatStorageService {
     String source = 'unknown',
     String? expectedCurrentTitle,
   }) async {
+    if (isFluxId(id)) return null;
     final trimmedTitle = newTitle.trim();
     if (id.trim().isEmpty || trimmedTitle.isEmpty) {
       debugPrint(

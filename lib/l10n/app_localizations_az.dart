@@ -26,6 +26,9 @@ class AppLocalizationsAz extends AppLocalizations {
   String get cameraAccessNeeded => 'Parametrlərdə kameraya girişə icazə verin.';
 
   @override
+  String get cameraFlash => 'Flaş';
+
+  @override
   String get cameraMissing => 'Kamera tapılmadı.';
 
   @override
@@ -2008,7 +2011,7 @@ class AppLocalizationsAz extends AppLocalizations {
 
   @override
   String get fluxChatDescription =>
-      'Flux söhbətləri müvəqqəti söhbətlərdir və cihazınızda saxlanılmır.';
+      'Flux söhbətləri cihazınızda və ya serverimizdə söhbət tarixçəsinə yazılmır.';
 
   @override
   String get alwaysBest => 'Həmişə Ən Yaxşısı';

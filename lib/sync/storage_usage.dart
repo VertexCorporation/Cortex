@@ -331,8 +331,9 @@ class StorageUsageService {
         allowed = allowed || await inside(dir);
       }
     }
-    if (!allowed || account != DbHelper().accountId)
+    if (!allowed || account != DbHelper().accountId) {
       throw ArgumentError('Not a downloaded file.');
+    }
     await file.delete();
   }
 
@@ -363,8 +364,9 @@ class StorageUsageService {
     if (paths.isEmpty) return;
     final account = DbHelper().accountId;
     final available = (await downloadedFiles()).map((f) => f.path).toSet();
-    if (!paths.every(available.contains))
+    if (!paths.every(available.contains)) {
       throw ArgumentError('Invalid download');
+    }
     final db = await DbHelper().db;
     if (account != DbHelper().accountId) throw StateError('Account changed');
     await db.transaction((txn) async {

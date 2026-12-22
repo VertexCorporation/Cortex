@@ -295,20 +295,26 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
     _lastError = null;
     _setPhase(SyncPhase.syncing);
     try {
-      await engine.run();
+      await engine.run(manual: manual);
       if (!_valid(epoch)) return false;
       _setPhase(SyncPhase.idle);
       return true;
-    } on SyncPermanentError {
+    } on SyncPermanentError catch (e) {
       if (!_valid(epoch)) return false;
-      _lastError = 'sync-rejected';
+      _lastError = switch (e.message) {
+        'permission-denied' ||
+        'unauthenticated' ||
+        'invalid-argument' ||
+        'resource-exhausted' => e.message,
+        _ => 'sync-rejected',
+      };
       _setPhase(SyncPhase.error);
       return false;
     } catch (e) {
       // Network/transient: queued items already have a back-off; the next
       // trigger retries.
       if (!_valid(epoch)) return false;
-      _lastError = 'sync-failed';
+      _lastError = e is FirebaseException ? e.code : 'sync-failed';
       _setPhase(SyncPhase.error);
       return false;
     } finally {

@@ -4,6 +4,7 @@
   "duplicateTurn": "이미 접수된 요청이므로 다시 보내지 않았습니다.",
   "switchCamera": "카메라 전환",
   "cameraAccessNeeded": "설정에서 카메라 접근을 허용하세요.",
+  "cameraFlash": "플래시",
   "cameraMissing": "카메라를 찾을 수 없습니다.",
   "cameraBusy": "카메라를 사용하는 다른 앱을 닫고 다시 시도하세요.",
   "visionUnavailable": "현재 이 이미지를 읽을 수 있는 모델이 없습니다.",
@@ -546,7 +547,7 @@
     }
   },
   "flowModeDescription": "몰입 모드에서는 지능들이 서로 토론을 벌입니다. 당신은 가만히 앉아서 듣기만 하거나, 직접 토론에 참여할 수도 있습니다!",
-  "fluxChatDescription": "Flux 채팅은 임시 채팅이며 기기에 저장되지 않습니다.",
+  "fluxChatDescription": "Flux 채팅은 기기나 서버의 채팅 기록에 저장되지 않습니다.",
   "fluxChatTitle": "플럭스 채팅",
   "forgotPassword": "비밀번호를 잊으셨나요?",
   "freeOffer": "무료 제공",

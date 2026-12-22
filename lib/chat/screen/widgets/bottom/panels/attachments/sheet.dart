@@ -1,5 +1,3 @@
-import 'package:cortex/brand/icon.dart';
-
 import 'dart:async';
 import 'dart:typed_data';
 
@@ -70,8 +68,9 @@ class _CameraState extends State<AttachmentCamera> with WidgetsBindingObserver {
               generation != ticket ||
               !active ||
               !camera ||
-              photo != null)
+              photo != null) {
             return;
+          }
           CameraController? candidate;
           try {
             lenses = await widget.discover();
@@ -88,6 +87,13 @@ class _CameraState extends State<AttachmentCamera> with WidgetsBindingObserver {
               enableAudio: false,
             );
             await candidate.initialize();
+            if (!mounted || generation != ticket) return;
+            noFlash = false;
+            try {
+              await candidate.setFlashMode(FlashMode.off);
+            } on CameraException {
+              noFlash = true;
+            }
             if (!mounted || generation != ticket) return;
             controller = candidate;
             candidate = null;
@@ -147,11 +153,12 @@ class _CameraState extends State<AttachmentCamera> with WidgetsBindingObserver {
     } catch (_) {
       // Preserve the preview and the existing draft on storage failures.
     }
-    if (mounted)
+    if (mounted) {
       setState(() {
         busy = false;
         issue = 'save';
       });
+    }
   }
 
   void _show(bool value) {
@@ -192,119 +199,151 @@ class _CameraState extends State<AttachmentCamera> with WidgetsBindingObserver {
       onPopInvokedWithResult: (popped, _) {
         if (!popped && camera && !busy) _show(false);
       },
-      child: SafeArea(
-        top: false,
-        child: Center(
-          heightFactor: 1,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 600),
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 42,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).dividerColor,
-                      borderRadius: BorderRadius.circular(8),
+      child: Center(
+        heightFactor: 1,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 600),
+          child: AspectRatio(
+            aspectRatio: .75,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(44),
+              child: ColoredBox(
+                color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    _preview(l, duration),
+                    SafeArea(
+                      top: false,
+                      minimum: const EdgeInsets.fromLTRB(22, 0, 22, 16),
+                      child: Stack(
+                        children: [
+                          Align(
+                            alignment: Alignment.bottomLeft,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (widget.video && photo == null)
+                                  _control(
+                                    l.featureVideoShort,
+                                    Icons.videocam_outlined,
+                                    () async {
+                                      camera = false;
+                                      _changeCamera();
+                                      await pending;
+                                      if (mounted && !camera) {
+                                        _exit(widget.record);
+                                      }
+                                    },
+                                  ),
+                                _control(
+                                  MaterialLocalizations.of(context)
+                                      .backButtonTooltip,
+                                  Icons.arrow_back,
+                                  () => _show(false),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Align(
+                            alignment: Alignment.bottomRight,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (photo == null && controller != null) ...[
+                                  if (lens == CameraLensDirection.back &&
+                                      !noFlash)
+                                    Semantics(
+                                      toggled:
+                                          controller!.value.flashMode ==
+                                          FlashMode.always,
+                                      child: _control(
+                                        l.cameraFlash,
+                                        controller!.value.flashMode ==
+                                                FlashMode.always
+                                            ? Icons.flash_on
+                                            : Icons.flash_off,
+                                        _toggleFlash,
+                                      ),
+                                    ),
+                                  if (lenses
+                                          .map((d) => d.lensDirection)
+                                          .toSet()
+                                          .length >
+                                      1)
+                                    _control(
+                                      l.switchCamera,
+                                      Icons.cameraswitch_outlined,
+                                      () {
+                                        lens = lenses
+                                            .firstWhere(
+                                              (d) => d.lensDirection != lens,
+                                            )
+                                            .lensDirection;
+                                        _changeCamera();
+                                      },
+                                    ),
+                                ],
+                                _control(
+                                  l.cancel,
+                                  Icons.close,
+                                  () => Navigator.pop(context),
+                                ),
+                              ],
+                            ),
+                          ),
+                          Align(
+                            alignment: Alignment.bottomCenter,
+                            child: photo != null
+                                ? Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      if (issue == 'save')
+                                        Text(l.requestFailed),
+                                      _control(
+                                        l.retry,
+                                        Icons.refresh,
+                                        () => _show(true),
+                                      ),
+                                      _control(
+                                        l.confirm,
+                                        Icons.check,
+                                        _confirm,
+                                      ),
+                                    ],
+                                  )
+                                : widget.images
+                                ? Semantics(
+                                    button: true,
+                                    label: l.actionCamera,
+                                    child: Material(
+                                      color: Colors.black45,
+                                      shape: const CircleBorder(),
+                                      child: InkWell(
+                                        customBorder: const CircleBorder(),
+                                        onTap:
+                                            busy ||
+                                                controller == null ||
+                                                issue != null
+                                            ? null
+                                            : _capture,
+                                        child: const Padding(
+                                          padding: EdgeInsets.all(6),
+                                          child: CircleAvatar(
+                                            radius: 28,
+                                            backgroundColor: Colors.white,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  )
+                                : const SizedBox.shrink(),
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      BackButton(onPressed: busy ? () {} : () => _show(false)),
-                      Expanded(
-                        child: Text(
-                          l.actionCamera,
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                      IconButton(
-                        tooltip: l.cancel,
-                        icon: const VertexIcon(Icons.close),
-                        onPressed: busy ? null : () => Navigator.pop(context),
-                      ),
-                    ],
-                  ),
-                  SizedBox(
-                    height: (MediaQuery.sizeOf(context).height * .52)
-                        .clamp(150.0, 560.0)
-                        .toDouble(),
-                    width: double.infinity,
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(22),
-                      child: ColoredBox(
-                        color: Theme.of(context)
-                            .colorScheme
-                            .surfaceContainerHighest,
-                        child: _preview(l, duration),
-                      ),
-                    ),
-                  ),
-                  if (issue == 'save') Text(l.requestFailed),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 16,
-                    children: [
-                      if (photo != null) ...[
-                        TextButton(
-                          onPressed: busy ? null : () => _show(true),
-                          child: Text(l.retry),
-                        ),
-                        FilledButton(
-                          onPressed: busy ? null : _confirm,
-                          child: Text(l.confirm),
-                        ),
-                      ] else ...[
-                        if (widget.video)
-                          IconButton(
-                            tooltip: l.featureVideoShort,
-                            icon: const VertexIcon(Icons.videocam_outlined),
-                            onPressed: busy || !camera
-                                ? null
-                                : () async {
-                                    camera = false;
-                                    _changeCamera();
-                                    await pending;
-                                    if (mounted && !camera)
-                                      _exit(widget.record);
-                                  },
-                          ),
-                        if (widget.images)
-                          IconButton.filled(
-                            iconSize: 38,
-                            tooltip: l.actionCamera,
-                            onPressed:
-                                busy || controller == null || issue != null
-                                ? null
-                                : _capture,
-                            icon: const VertexIcon(Icons.camera_alt_outlined),
-                          ),
-                        if (camera &&
-                            lenses.map((d) => d.lensDirection).toSet().length >
-                                1)
-                          IconButton(
-                            tooltip: l.switchCamera,
-                            icon: const VertexIcon(Icons.cameraswitch_outlined),
-                            onPressed: busy
-                                ? null
-                                : () {
-                                    lens = lenses
-                                        .firstWhere(
-                                          (d) => d.lensDirection != lens,
-                                        )
-                                        .lensDirection;
-                                    _changeCamera();
-                                  },
-                          ),
-                      ],
-                    ],
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -313,9 +352,41 @@ class _CameraState extends State<AttachmentCamera> with WidgetsBindingObserver {
     );
   }
 
+  bool noFlash = false;
+  Future<void> _toggleFlash() async {
+    final current = controller;
+    if (current == null || busy) return;
+    setState(() => busy = true);
+    try {
+      await current.setFlashMode(
+        current.value.flashMode == FlashMode.always
+            ? FlashMode.off
+            : FlashMode.always,
+      );
+    } on CameraException {
+      if (controller == current) noFlash = true;
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Widget _control(String label, IconData icon, VoidCallback callback) =>
+      IconButton.filled(
+        tooltip: label,
+        icon: Icon(icon),
+        onPressed: busy ? null : callback,
+        style: IconButton.styleFrom(
+          backgroundColor: Colors.black45,
+          foregroundColor: Colors.white,
+          minimumSize: const Size.square(40),
+          tapTargetSize: MaterialTapTargetSize.padded,
+        ),
+      );
+
   Widget _preview(AppLocalizations l, Duration duration) {
-    if (bytes != null)
+    if (bytes != null) {
       return Image.memory(bytes!, fit: BoxFit.contain, cacheWidth: 1280);
+    }
     if (issue != null) {
       final denied = issue!.startsWith('CameraAccess');
       return Center(
@@ -346,14 +417,24 @@ class _CameraState extends State<AttachmentCamera> with WidgetsBindingObserver {
       );
     }
     final current = controller;
-    if (current == null)
+    if (current == null) {
       return const Center(child: CircularProgressIndicator());
+    }
     return TweenAnimationBuilder<double>(
       key: ObjectKey(current),
       tween: Tween(begin: 0.0, end: 1.0),
       duration: duration,
       builder: (_, opacity, child) => Opacity(opacity: opacity, child: child),
-      child: Center(child: CameraPreview(current)),
+      child: ClipRect(
+        child: FittedBox(
+          fit: BoxFit.cover,
+          child: SizedBox(
+            width: current.value.previewSize!.height,
+            height: current.value.previewSize!.width,
+            child: CameraPreview(current),
+          ),
+        ),
+      ),
     );
   }
 

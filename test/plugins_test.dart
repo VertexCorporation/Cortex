@@ -203,6 +203,41 @@ void main() {
       expect(draft.snapshot('u', '@gmail'), isEmpty);
     },
   );
+  test(
+    'a repeated picker open coalesces in-flight reads and reuses results',
+    () async {
+      final api = FakeApi();
+      final catalog = PluginCatalog(api, 'tr');
+      api.waits[''] = Completer<Json>();
+      final first = catalog.load(query: '');
+      await catalog.load(query: '');
+      api.waits['']!.complete({
+        'installed': [],
+        'items': [
+          {'slug': 'gmail', 'name': 'Gmail'},
+        ],
+      });
+      await first;
+      await catalog.load(query: '');
+      expect(api.calls.length, 1);
+      expect(catalog.items['gmail']?.name, 'Gmail');
+      catalog.dispose();
+    },
+  );
+
+  test('multiword mention has an exact range and no pasted authorization', () {
+    final draft = PluginDraft();
+    const app = Plugin('google_calendar', 'Google Calendar', account: 'test');
+    const text = 'Use @Google Calendar now';
+    expect(draft.snapshot('u', text), isEmpty);
+    draft.select('u', app);
+    expect(draft.snapshot('u', text), [app]);
+    final span = pluginSpan(text, draft.displayNames, null);
+    expect(span.toPlainText(), text);
+    expect(span.children![1].toPlainText(), '@Google Calendar');
+    expect(draft.snapshot('u', '@Google Calendarx'), isEmpty);
+  });
+
   test('stale search never overwrites a newer page', () async {
     final api = FakeApi();
     api.waits['old'] = Completer<Json>();
@@ -331,7 +366,7 @@ void main() {
     expect(find.text('Gmail'), findsOneWidget);
     await tester.tap(find.text('Gmail'));
     await tester.pumpAndSettle();
-    expect(controller.text, 'hi @gmail ');
+    expect(controller.text, 'hi @Gmail ');
     expect(draft.snapshot('u', controller.text).single.account, 'acct1');
     await tester.pumpWidget(const SizedBox());
     controller.dispose();

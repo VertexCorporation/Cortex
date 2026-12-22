@@ -27,6 +27,9 @@ class AppLocalizationsHu extends AppLocalizations {
       'Engedélyezd a kamera használatát a beállításokban.';
 
   @override
+  String get cameraFlash => 'Vaku';
+
+  @override
   String get cameraMissing => 'Nem található kamera.';
 
   @override
@@ -2014,7 +2017,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get fluxChatDescription =>
-      'A Flux chat ideiglenes csevegés, és nem menti őket az eszközre.';
+      'A Flux-beszélgetések sem az eszközödön, sem a szerverünkön nem kerülnek az előzményekbe.';
 
   @override
   String get alwaysBest => 'Mindig a legjobb';

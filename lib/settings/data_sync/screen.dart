@@ -536,7 +536,18 @@ class _StatusCard extends StatelessWidget {
         Icons.cloud_queue,
       ),
       SyncPhase.error => (
-        l10n.dataSyncStateError,
+        switch (sync.lastError) {
+          'unauthenticated' => l10n.dataSyncStateSignedOut,
+          'unavailable' ||
+          'network-request-failed' => l10n.dataSyncNeedsConnection,
+          'permission-denied' ||
+          'invalid-argument' ||
+          'resource-exhausted' ||
+          'unauthorized' ||
+          'failed-precondition' =>
+            '${l10n.dataSyncStateError} (${sync.lastError})',
+          _ => l10n.dataSyncStateError,
+        },
         StoragePalette.otherMedia,
         Icons.error_outline,
       ),
@@ -707,7 +718,7 @@ class _SwitchRow extends StatelessWidget {
                   ],
                 ),
               ),
-              Switch.adaptive(
+              Switch(
                 value: value,
                 onChanged: onChanged == null
                     ? null
@@ -857,14 +868,17 @@ class _CortexDialog extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
-              if (vertical)
-                ...actions
-              else
-                Row(
-                  children: [
-                    for (final action in actions) Expanded(child: action),
-                  ],
-                ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: vertical
+                    ? Column(spacing: 6, children: actions)
+                    : Row(
+                        spacing: 8,
+                        children: [
+                          for (final action in actions) Expanded(child: action),
+                        ],
+                      ),
+              ),
               const SizedBox(height: 8),
             ],
           ),
@@ -896,6 +910,8 @@ class _DialogAction extends StatelessWidget {
         ? AppColors.senaryColor
         : AppColors.septenaryColor;
     return InkWell(
+      splashColor: color.withValues(alpha: .1),
+      highlightColor: Colors.transparent,
       borderRadius: BorderRadius.circular(22),
       onTap: () {
         HapticFeedback.lightImpact();

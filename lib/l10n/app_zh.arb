@@ -4,6 +4,7 @@
   "duplicateTurn": "该请求已受理，未重复发送。",
   "switchCamera": "切换摄像头",
   "cameraAccessNeeded": "请在设置中允许使用相机。",
+  "cameraFlash": "闪光灯",
   "cameraMissing": "未找到相机。",
   "cameraBusy": "相机不可用。请关闭使用相机的其他应用后重试。",
   "visionUnavailable": "当前没有可读取此图片的模型。",
@@ -546,7 +547,7 @@
     }
   },
   "flowModeDescription": "在“心流”模式下，智能体之间会进行辩论；您可以坐下来倾听，也可以加入讨论！",
-  "fluxChatDescription": "Flux聊天记录是临时聊天记录，不会保存在您的设备上。",
+  "fluxChatDescription": "Flux 聊天不会保存到你的设备或我们服务器上的聊天记录中。",
   "fluxChatTitle": "Flux 聊天",
   "forgotPassword": "忘记密码？",
   "freeOffer": "免费优惠",

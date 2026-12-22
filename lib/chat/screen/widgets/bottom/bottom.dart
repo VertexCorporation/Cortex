@@ -1,4 +1,5 @@
 import 'package:cortex/plugins/client.dart';
+import 'package:cortex/plugins/model.dart' show PluginTextController;
 // lib/chat/parts/bottom.dart
 
 import 'dart:async';
@@ -51,7 +52,9 @@ class ChatInputPanel extends StatefulWidget {
 class _ChatInputPanelState extends State<ChatInputPanel>
     with TickerProviderStateMixin {
   // Local controllers for the InputField
-  final TextEditingController _textController = TextEditingController();
+  late final TextEditingController _textController = PluginTextController(
+    _inputProvider.pluginDraft,
+  );
   final FocusNode _focusNode = FocusNode();
   late final InputProvider _inputProvider;
 
@@ -362,7 +365,8 @@ class _ChatInputPanelState extends State<ChatInputPanel>
       localizations: localizations,
       messageText: messageText,
       selectedPlugins: inputProvider.pluginDraft.snapshot(
-        PluginClient.signedIn ?? '', messageText,
+        PluginClient.signedIn ?? '',
+        messageText,
       ),
     );
 

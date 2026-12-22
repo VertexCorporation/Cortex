@@ -25,6 +25,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get cameraAccessNeeded => '設定でカメラへのアクセスを許可してください。';
 
   @override
+  String get cameraFlash => 'フラッシュ';
+
+  @override
   String get cameraMissing => 'カメラが見つかりません。';
 
   @override
@@ -1952,7 +1955,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get fluxChatTitle => 'フラックスチャット';
 
   @override
-  String get fluxChatDescription => 'Flux チャットは一時的なチャットであり、デバイスに保存されません。';
+  String get fluxChatDescription => 'Flux チャットは端末にも当社のサーバーにもチャット履歴として保存されません。';
 
   @override
   String get alwaysBest => '常に最高';

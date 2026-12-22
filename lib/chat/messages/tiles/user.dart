@@ -1,4 +1,5 @@
 import 'package:cortex/design.dart';
+import 'package:cortex/plugins/model.dart' show pluginSpan, savedPluginNames;
 import 'package:cortex/settings/preferences.dart';
 // chat/messages/tiles/user.dart
 
@@ -38,7 +39,7 @@ class UserMessageTileState extends State<UserMessageTile>
     _fadeAnimation =
         Tween<double>(begin: 0.0, end: 1.0).animate(_fadeController);
 
-    if (widget.message.opacity == 1.0) {
+    if (widget.message.opacity == 1.0 && !widget.message.fromHistory) {
       _fadeController.forward(from: 0.0);
     } else {
       _fadeController.value = widget.message.opacity;
@@ -124,13 +125,13 @@ class UserMessageTileState extends State<UserMessageTile>
                       child: Column(
                         mainAxisSize: MainAxisSize.min,
                         crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [Text(
-                        widget.message.text,
-                        style: TextStyle(
+                        children: [Text.rich(pluginSpan(
+                        widget.message.text, savedPluginNames(widget.message.retryPlugins),
+                        TextStyle(
                           color: AppColors.primaryColor.inverted,
                           fontSize: 16 * scale * Preferences.instance.font,
                           height: Preferences.instance.leading,
-                        )),
+                        ))),
                         if (Pref.times.enabled && widget.message.sentAt != null)
                           MessageClock(widget.message.sentAt!),
                         ],

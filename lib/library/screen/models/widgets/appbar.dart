@@ -3,6 +3,7 @@ import 'package:cortex/design.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+
 import '../../../../app.dart';
 import '../../../../appbar.dart';
 
@@ -30,7 +31,7 @@ class ModelsAppBar extends StatelessWidget implements PreferredSizeWidget {
 
     return CortexAppBar(
       // Hide leading button on desktop since sidebar is fixed
-      leadingMode: isDesktop ? CortexLeadingMode.none : CortexLeadingMode.auto,
+      leadingMode: isDesktop ? CortexLeadingMode.none : CortexLeadingMode.axon,
 
       // Standard title with scroll listener (passed from controller)
       titleText: title,

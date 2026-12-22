@@ -31,7 +31,7 @@ class DataSyncSection extends StatelessWidget {
             l.dataSyncSectionStorage,
             Icons.storage_rounded,
           ),
-          entry(SyncPanel.data, l.dataSyncSectionData, Icons.folder_outlined),
+          entry(SyncPanel.data, l.dataSyncSectionData, Icons.folder),
         ]),
       ],
     );

@@ -283,7 +283,7 @@ class Cortex extends StatelessWidget {
                           trackColor: WidgetStateProperty.resolveWith((states) =>
                             states.contains(WidgetState.selected) &&
                             !states.contains(WidgetState.disabled)
-                              ? AppColors.accessory.withValues(alpha: .38)
+                              ? accent.withValues(alpha: .68)
                               : base.switchTheme.trackColor?.resolve(states)),
                         ),
                         dividerColor: AppColors.border,

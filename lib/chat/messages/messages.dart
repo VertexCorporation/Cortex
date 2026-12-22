@@ -64,6 +64,7 @@ class Message {
 
   /// Indicates that an AI response is currently being generated.
   final bool isThinking;
+  final bool fromHistory;
 
   /// Indicates that this message represents an error.
   final bool isError;
@@ -130,6 +131,7 @@ class Message {
     this.includeInContext = true,
     this.isReported = false,
     this.isThinking = false,
+    this.fromHistory = false,
     this.isError = false,
     this.errorCode,
     this.inputMode,
@@ -160,6 +162,7 @@ class Message {
     required this.includeInContext,
     required this.isReported,
     required this.isThinking,
+    required this.fromHistory,
     required this.isError,
     required this.errorCode,
     required this.inputMode,
@@ -241,6 +244,7 @@ class Message {
       includeInContext: includeInContext ?? this.includeInContext,
       isReported: isReported ?? this.isReported,
       isThinking: isThinking ?? this.isThinking,
+      fromHistory:fromHistory && !forceNewId,
       isError: isError ?? this.isError,
       errorCode: isError == false ? null : errorCode ?? this.errorCode,
       inputMode: inputMode ?? this.inputMode,
@@ -276,6 +280,7 @@ class Message {
       includeInContext: includeInContext,
       isReported: isReported,
       isThinking: isThinking,
+      fromHistory:fromHistory,
       isError: isError,
       errorCode: errorCode,
       inputMode: inputMode,
@@ -356,6 +361,7 @@ class Message {
       includeInContext: (map['includeInContext'] as int? ?? 1) == 1,
       isReported: (map['isReported'] as int? ?? 0) == 1,
       isThinking: (map['isThinking'] as int? ?? 0) == 1,
+      fromHistory:true,
       isError: (map['isError'] as int? ?? 0) == 1,
       errorCode: map['errorCode'] as String?,
       inputMode: map['inputMode'] as String?,

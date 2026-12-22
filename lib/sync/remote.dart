@@ -1,3 +1,4 @@
+import 'package:cortex/chat/flux.dart';
 // lib/sync/remote.dart
 //
 // Server side of cloud sync. The engine only talks to [SyncRemote], so the
@@ -160,6 +161,9 @@ class FirestoreSyncRemote implements SyncRemote {
     var current = <RemoteWrite>[];
     var currentBytes = 0;
     for (final w in writes) {
+      if (isFluxId(w.id) || isFluxId(w.data?['conversationId'] as String?)) {
+        throw SyncPermanentError('private-conversation');
+      }
       final size = w.data == null ? 64 : SyncCodec.approximateBytes(w.data!);
       if (current.isNotEmpty &&
           (current.length >= _batchLimit ||
@@ -273,7 +277,7 @@ class FirestoreSyncRemote implements SyncRemote {
           'syncDeleteCloudData',
           options: HttpsCallableOptions(timeout: const Duration(minutes: 9)),
         )
-        .call<dynamic>({'wipeEverywhere': wipeEverywhere,'expectedUid':uid});
+        .call<dynamic>({'wipeEverywhere': wipeEverywhere, 'expectedUid': uid});
     final data = result.data;
     if (data is! Map || data['ok'] != true) {
       throw StateError('Cloud deletion was not confirmed');
@@ -288,7 +292,7 @@ class FirestoreSyncRemote implements SyncRemote {
           e.code == 'unauthenticated' ||
           e.code == 'resource-exhausted' ||
           e.code == 'invalid-argument') {
-        throw SyncPermanentError('${e.code}: ${e.message}');
+        throw SyncPermanentError(e.code);
       }
       rethrow;
     }

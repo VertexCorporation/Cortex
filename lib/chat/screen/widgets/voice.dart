@@ -615,7 +615,10 @@ class _VoiceStatusIndicator extends StatelessWidget {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      icon,
+                      AnimatedSwitcher(
+                        duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds:180),
+                        child:KeyedSubtree(key:ValueKey(state),child:icon),
+                      ),
                       const SizedBox(width: 8),
                       ConstrainedBox(
                         constraints: BoxConstraints(maxWidth: maxLabelWidth),

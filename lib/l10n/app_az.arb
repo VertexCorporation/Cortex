@@ -4,6 +4,7 @@
   "duplicateTurn": "Bu sorğu artıq qəbul edilib. Təkrar göndərilmədi.",
   "switchCamera": "Kameranı dəyiş",
   "cameraAccessNeeded": "Parametrlərdə kameraya girişə icazə verin.",
+  "cameraFlash": "Flaş",
   "cameraMissing": "Kamera tapılmadı.",
   "cameraBusy": "Kamera açılmadı. Digər kamera tətbiqlərini bağlayıb yenidən cəhd edin.",
   "visionUnavailable": "Hazırda bu şəkli oxuya bilən model yoxdur.",
@@ -518,7 +519,7 @@
     }
   },
   "flowModeDescription": "Axın rejimində zəkalar öz aralarında mübahisə edirlər; ya arxayın oturub dinləyə, ya da müzakirəyə qoşula bilərsiniz!",
-  "fluxChatDescription": "Flux söhbətləri müvəqqəti söhbətlərdir və cihazınızda saxlanılmır.",
+  "fluxChatDescription": "Flux söhbətləri cihazınızda və ya serverimizdə söhbət tarixçəsinə yazılmır.",
   "fluxChatTitle": "Flux Chat",
   "forgotPassword": "Şifrəni unutmusunuz?",
   "freeOffer": "Pulsuz Təklif",

@@ -256,6 +256,44 @@ void main() {
     expect(await b.texts('c1'), ['hello', 'hi there']);
   });
 
+  test('first upload handles 18 writes and an oversized title', () async {
+    final remote = FakeRemote();
+    final a = Device('a', remote);
+    await a.open();
+    await a.saveChat(
+      'initial',
+      List.generate(17, (i) => ('m$i', 'text $i')),
+      title: 'x' * 1001,
+    );
+    await a.engine.run();
+    expect(remote.writes, 18);
+    expect(
+      remote.cols[SyncRemote.conversations]!['initial']!['title'],
+      'x' * 1000,
+    );
+    expect((await a.db.query('conversations')).single['title'], 'x' * 1001);
+    expect(SyncCodec.boundedText('a🔵b', 4), 'a');
+    expect(await a.engine.pendingCount(), 0);
+  });
+
+  test(
+    'Flux rows never leave the device, including after re-enabling sync',
+    () async {
+      final remote = FakeRemote();
+      final a = Device('a', remote);
+      await a.open();
+      await a.saveChat('flux:private', [('hidden', 'not for sync')]);
+      await a.saveChat('ordinary', [('normal', 'public')]);
+      await a.engine.run();
+      await a.engine.disable();
+      await a.engine.enable();
+      await a.engine.run();
+      expect(remote.cols[SyncRemote.conversations]!.keys, ['ordinary']);
+      expect(remote.cols[SyncRemote.messages]!.keys, ['normal']);
+      expect(await a.engine.pendingCount(), 0);
+    },
+  );
+
   test('concurrent appends from two devices interleave without loss', () async {
     final remote = FakeRemote();
     final a = Device('a', remote);

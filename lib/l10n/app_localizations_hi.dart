@@ -26,6 +26,9 @@ class AppLocalizationsHi extends AppLocalizations {
   String get cameraAccessNeeded => 'सेटिंग में कैमरे की अनुमति दें।';
 
   @override
+  String get cameraFlash => 'फ़्लैश';
+
+  @override
   String get cameraMissing => 'कैमरा नहीं मिला।';
 
   @override
@@ -2007,7 +2010,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get fluxChatDescription =>
-      'फ्लक्स चैट अस्थायी चैट होती हैं और आपके डिवाइस पर सेव नहीं होती हैं।';
+      'Flux चैट आपके डिवाइस या हमारे सर्वर पर चैट इतिहास में सेव नहीं होती हैं।';
 
   @override
   String get alwaysBest => 'हमेशा सर्वश्रेष्ठ';

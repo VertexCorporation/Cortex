@@ -1,3 +1,5 @@
+import 'package:intl/intl.dart';
+
 import '../services/recent_auth.dart';
 
 import 'package:cortex/login/view/fields.dart';
@@ -15,9 +17,11 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
-import '../../initialization.dart';
+import '../widgets/profile_photo.dart';
+
+import '../../glass.dart';
 import '../../l10n/app_localizations.dart';
-import '../../main.dart' show navigatorKey;
+
 import '../../navigation.dart';
 import '../../server/user.dart';
 import '../../sheet.dart';
@@ -35,6 +39,7 @@ class AccountPanel extends StatefulWidget {
 class _AccountPanelState extends State<AccountPanel> {
   final account = FirebaseAuth.instance.currentUser!;
   bool busy = false;
+  bool loading = true;
   String? status;
   List<String> emails = [];
   Map<String, dynamic> profiles = {};
@@ -49,7 +54,9 @@ class _AccountPanelState extends State<AccountPanel> {
   @override
   void initState() {
     super.initState();
-    remember();
+    remember().whenComplete(() {
+      if (mounted) setState(() => loading = false);
+    });
   }
 
   Future<void> remember() async {
@@ -273,26 +280,20 @@ class _AccountPanelState extends State<AccountPanel> {
   }
 
   Future<void> switchTo(String? email) async {
-    final l = AppLocalizations.of(context)!;
-    final yes = await showPreferencePanel<bool>(
-      context,
-      l.switchUser,
-      (ctx) => Column(
-        children: [
-          Text(l.logoutConfirmationTitle),
-          PanelButton(l.confirm, () => Navigator.pop(ctx, true)),
-        ],
-      ),
-    );
-    if (yes != true || !mounted || !active) return;
-    final init = context.read<AppInitializer>();
-    Navigator.of(context).popUntil((r) => r.isFirst);
-    await init.signOut();
-    final ctx = navigatorKey.currentContext;
-    if (ctx != null &&
-        ctx.mounted &&
-        FirebaseAuth.instance.currentUser?.isAnonymous != false) {
-      await openLoginSheet(ctx, email: email);
+    if (!active || busy || loading) return;
+    setState(() => busy = true);
+    try {
+      // Firebase replaces its active session only on successful authentication.
+      // Never persist credentials, or sign out before the login sheet succeeds.
+      await openLoginSheet(context, email: email);
+      if (!mounted) return;
+      if (!active) {
+        Navigator.of(context).popUntil((r) => r.isFirst);
+      } else {
+        await remember();
+      }
+    } finally {
+      if (mounted) setState(() => busy = false);
     }
   }
 
@@ -315,175 +316,287 @@ class _AccountPanelState extends State<AccountPanel> {
         children: [
           SheetBusy(busy),
           if (status != null) Text(status!),
-          CircleAvatar(
-            radius: 36,
-            foregroundImage: user.photoURL == null
+          ProfileHeader(
+            loading: loading,
+            photo: user.photoURL,
+            name: user.displayName ?? '—',
+            email: user.email ?? '—',
+            created: created,
+            onGallery: () => run(() => picture(ImageSource.gallery)),
+            onCamera: () => run(() => picture(ImageSource.camera)),
+            onRemove: user.photoURL == null
                 ? null
-                : NetworkImage(user.photoURL!),
-            child: const VertexIcon(Icons.person_outline),
+                : () => run(() => picture(null)),
+            onName: () => run(() => edit(false)),
+            onEmail: () => run(() => edit(true)),
           ),
-          Wrap(
-            children: [
-              IconButton(
-                tooltip: l.actionGallery,
-                onPressed: () => run(() => picture(ImageSource.gallery)),
-                icon: const VertexIcon(Icons.photo_library_outlined),
-              ),
-              IconButton(
-                tooltip: l.actionCamera,
-                onPressed: () => run(() => picture(ImageSource.camera)),
-                icon: const VertexIcon(Icons.camera_alt_outlined),
-              ),
-              if (user.photoURL != null)
-                IconButton(
-                  tooltip: l.remove,
-                  onPressed: () => run(() => picture(null)),
-                  icon: const VertexIcon(Icons.delete_outline),
+          SettingLabel(l.loginMethods),
+          SettingGroup([
+            for (final id in {
+              'google.com',
+              'apple.com',
+              ...methods.where((id) => id != 'password'),
+              if (methods.contains('password')) 'password',
+            })
+              ListTile(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
                 ),
-            ],
-          ),
-          ListTile(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
-            ),
-            leading: const VertexIcon(Icons.person_outline, size: 20),
-            title: Text(l.displayName),
-            subtitle: Text(user.displayName ?? '—'),
-            onTap: () => run(() => edit(false)),
-          ),
-          ListTile(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
-            ),
-            leading: const VertexIcon(Icons.mail_outline, size: 20),
-            title: Text(l.email),
-            subtitle: Text(user.email ?? '—'),
-            onTap: () => run(() => edit(true)),
-          ),
-          if (created != null)
-            ListTile(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
-              ),
-              leading: const VertexIcon(
-                Icons.calendar_today_outlined,
-                size: 20,
-              ),
-              title: Text(l.createdOn),
-              subtitle: Text(
-                MaterialLocalizations.of(context).formatFullDate(created),
-              ),
-            ),
-          const SizedBox(height: 20),
-          Text(l.loginMethods),
-          for (final id in {
-            'google.com',
-            'apple.com',
-            ...methods.where((id) => id != 'password'),
-            if (methods.contains('password')) 'password',
-          })
-            ListTile(
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(20),
-              ),
-              title: Text(methodName(id)),
-              trailing: IconButton(
-                icon: VertexIcon(
-                  methods.contains(id) ? Icons.link_off : Icons.link,
-                ),
-                onPressed: methods.contains(id) && methods.length < 2
-                    ? null
-                    : () => run(() async {
-                        if (methods.contains(id)) {
-                          final ok = await showPreferencePanel<bool>(
-                            context,
-                            methodName(id),
-                            (ctx) => Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  l.unlinkExplanation(
-                                    methodName(id),
-                                    methods
-                                        .where((m) => m != id)
-                                        .map(methodName)
-                                        .join(', '),
+                title: Text(methodName(id)),
+                trailing: IconButton(
+                  icon: VertexIcon(
+                    methods.contains(id) ? Icons.link_off : Icons.link,
+                  ),
+                  onPressed: methods.contains(id) && methods.length < 2
+                      ? null
+                      : () => run(() async {
+                          if (methods.contains(id)) {
+                            final ok = await showPreferencePanel<bool>(
+                              context,
+                              methodName(id),
+                              (ctx) => Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    l.unlinkExplanation(
+                                      methodName(id),
+                                      methods
+                                          .where((m) => m != id)
+                                          .map(methodName)
+                                          .join(', '),
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(height: 16),
-                                PanelButton(
-                                  l.remove,
-                                  () => Navigator.pop(ctx, true),
-                                ),
-                              ],
-                            ),
-                          );
-                          if (ok == true && context.mounted && active) {
-                            if (!await RecentAuth.confirm(context, user.uid) ||
-                                !active){return;}
-                            await user.reload();
-                            final current = FirebaseAuth.instance.currentUser;
-                            if (active &&
-                                current != null &&
-                                current.uid == user.uid &&
-                                current.providerData
-                                    .map((p) => p.providerId)
-                                    .toSet()
-                                    .containsAll(methods) &&
-                                methods.length > 1) {
-                              await current.unlink(id);
-                            } else if (active) {
-                              status = l.requestFailed;
+                                  const SizedBox(height: 16),
+                                  PanelButton(
+                                    l.remove,
+                                    () => Navigator.pop(ctx, true),
+                                  ),
+                                ],
+                              ),
+                            );
+                            if (ok == true && context.mounted && active) {
+                              if (!await RecentAuth.confirm(
+                                    context,
+                                    user.uid,
+                                  ) ||
+                                  !active) {
+                                return;
+                              }
+                              await user.reload();
+                              final current = FirebaseAuth.instance.currentUser;
+                              if (active &&
+                                  current != null &&
+                                  current.uid == user.uid &&
+                                  current.providerData
+                                      .map((p) => p.providerId)
+                                      .toSet()
+                                      .containsAll(methods) &&
+                                  methods.length > 1) {
+                                await current.unlink(id);
+                              } else if (active) {
+                                status = l.requestFailed;
+                              }
                             }
+                          } else {
+                            await user.linkWithProvider(
+                              id == 'google.com'
+                                  ? GoogleAuthProvider()
+                                  : AppleAuthProvider(),
+                            );
                           }
-                        } else {
-                          await user.linkWithProvider(
-                            id == 'google.com'
-                                ? GoogleAuthProvider()
-                                : AppleAuthProvider(),
-                          );
-                        }
-                      }),
+                        }),
+                ),
               ),
-            ),
-          const SizedBox(height: 20),
-          Text(l.switchUser),
-          for (final email in emails)
+          ]),
+          SettingLabel(l.switchUser),
+          SettingGroup([
+            for (final email in emails)
+              ListTile(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                leading: ProfilePhoto(
+                  url: profiles[email]?['photo'] as String?,
+                  size: 40,
+                ),
+                title: Text(
+                  profiles[email]?['name'] as String? ?? email,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                subtitle: profiles[email]?['name'] == null
+                    ? null
+                    : Text(email, maxLines: 1, overflow: TextOverflow.ellipsis),
+                onTap: email == user.email ? null : () => switchTo(email),
+                trailing: email == user.email
+                    ? const VertexIcon(Icons.check)
+                    : IconButton(
+                        icon: const VertexIcon(Icons.close),
+                        onPressed: () async {
+                          setState(() => emails.remove(email));
+                          await persistAccounts();
+                        },
+                      ),
+              ),
             ListTile(
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),
               ),
-              leading: CircleAvatar(
-                foregroundImage: switch (profiles[email]?['photo']) {
-                  final String url when url.startsWith('https://') =>
-                    NetworkImage(url),
-                  _ => null,
-                },
-                child: const VertexIcon(Icons.person_outline),
-              ),
-              title: Text(profiles[email]?['name'] as String? ?? email),
-              subtitle: profiles[email]?['name'] == null ? null : Text(email),
-              onTap: email == user.email ? null : () => switchTo(email),
-              trailing: email == user.email
-                  ? const VertexIcon(Icons.check)
-                  : IconButton(
-                      icon: const VertexIcon(Icons.close),
-                      onPressed: () async {
-                        setState(() => emails.remove(email));
-                        await persistAccounts();
-                      },
-                    ),
+              leading: const VertexIcon(Icons.person_add_outlined),
+              title: Text(l.add),
+              onTap: () => switchTo(null),
             ),
-          ListTile(
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
-            ),
-            leading: const VertexIcon(Icons.person_add_outlined),
-            title: Text(l.add),
-            onTap: () => switchTo(null),
-          ),
+          ]),
         ],
       ),
+    );
+  }
+}
+
+class ProfileHeader extends StatelessWidget {
+  const ProfileHeader({
+    super.key,
+    required this.name,
+    required this.email,
+    required this.photo,
+    required this.created,
+    required this.loading,
+    required this.onGallery,
+    required this.onCamera,
+    required this.onRemove,
+    required this.onName,
+    required this.onEmail,
+  });
+  final String name, email;
+  final String? photo;
+  final DateTime? created;
+  final bool loading;
+  final VoidCallback onGallery, onCamera, onName, onEmail;
+  final VoidCallback? onRemove;
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    final side = MediaQuery.sizeOf(context).width < 360 ? 108.0 : 120.0;
+    Widget action(String label, IconData icon, VoidCallback? tap) => Expanded(
+      child: IconButton(
+        tooltip: label,
+        onPressed: tap,
+        padding: EdgeInsets.zero,
+        icon: VertexIcon(icon, size: 19),
+      ),
+    );
+    Widget field(String label, String text, VoidCallback tap) => Expanded(
+      child: InkWell(
+        onTap: tap,
+        borderRadius: BorderRadius.circular(12),
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: CortexGlass.ink.withValues(alpha: .6),
+                  fontSize: 12,
+                ),
+              ),
+              const SizedBox(height: 2),
+              AnimatedSwitcher(
+                duration: profileFade(context),
+                child: loading
+                    ? const SizedBox(
+                        height: 18,
+                        width: 128,
+                        child: ProfileShimmer(),
+                      )
+                    : Text(
+                        text,
+                        key: ValueKey(text),
+                        maxLines: 1,
+                        softWrap: false,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: CortexGlass.ink,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    return Column(
+      children: [
+        SizedBox(
+          height: side,
+          child: Row(
+            children: [
+              AnimatedSwitcher(
+                duration: profileFade(context),
+                child: loading
+                    ? SizedBox.square(
+                        dimension: side,
+                        child: const ClipOval(child: ProfileShimmer()),
+                      )
+                    : ProfilePhoto(url: photo, size: side),
+              ),
+              const SizedBox(width: 4),
+              SizedBox(
+                width: 42,
+                child: Column(
+                  children: [
+                    action(
+                      l.actionGallery,
+                      Icons.photo_library_outlined,
+                      onGallery,
+                    ),
+                    action(l.actionCamera, Icons.camera_alt_outlined, onCamera),
+                    action(l.remove, Icons.delete_outline, onRemove),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Column(
+                  children: [
+                    field(l.displayName, name, onName),
+                    field(l.email, email, onEmail),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (created != null)
+          Padding(
+            padding: const EdgeInsets.only(top: 14),
+            child: Row(
+              children: [
+                VertexIcon(
+                  Icons.calendar_today_outlined,
+                  size: 16,
+                  color: CortexGlass.ink.withValues(alpha: .62),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    '${l.createdOn} · ${DateFormat.yMMMMd(Localizations.localeOf(context).toString()).format(created!)}',
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: CortexGlass.ink.withValues(alpha: .65),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
     );
   }
 }

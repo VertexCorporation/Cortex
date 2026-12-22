@@ -47,22 +47,30 @@ void main() {
     }
   });
 
-  testWidgets('pin is visible and reversible even on a long active title', (tester) async {
+  testWidgets('pin is visible and reversible even on a long active title', (
+    tester,
+  ) async {
     for (final starred in [false, true, false]) {
-      await tester.pumpWidget(MaterialApp(
-        home: Center(
-          child: SizedBox(
-            width: 120,
-            child: AxonMobileTitle(
-              title: 'A very long conversation title',
-              active: true,
-              starred: starred,
-              color: Colors.black,
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Center(
+            child: SizedBox(
+              width: 120,
+              child: AxonMobileTitle(
+                title: 'A very long conversation title',
+                active: true,
+                starred: starred,
+                color: Colors.black,
+              ),
             ),
           ),
         ),
-      ));
-      expect(find.byIcon(Icons.push_pin), starred ? findsOneWidget : findsNothing);
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byIcon(Icons.push_pin),
+        starred ? findsOneWidget : findsNothing,
+      );
       expect(tester.takeException(), isNull);
     }
   });

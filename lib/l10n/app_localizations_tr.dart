@@ -25,6 +25,9 @@ class AppLocalizationsTr extends AppLocalizations {
   String get cameraAccessNeeded => 'Ayarlardan kamera erişimine izin ver.';
 
   @override
+  String get cameraFlash => 'Flaş';
+
+  @override
   String get cameraMissing => 'Kamera bulunamadı.';
 
   @override
@@ -943,7 +946,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get help => 'Yardım';
 
   @override
-  String get supportCreator => 'Bir Yaratıcıyı Destekleyin';
+  String get supportCreator => 'Bir yaratıcıyı destekle';
 
   @override
   String get enterYourTag =>
@@ -2004,7 +2007,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get fluxChatDescription =>
-      'Flux sohbetler geçici sohbetlerdir ve cihazınıza kaydedilmez.';
+      'Flux sohbetleri cihazınıza veya sunucumuza sohbet geçmişi olarak kaydedilmez.';
 
   @override
   String get alwaysBest => 'Her zaman en iyisi';

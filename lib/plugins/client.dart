@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cortex/network/fulcrum_http.dart';
 import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -57,8 +59,68 @@ class PluginClient implements PluginApi {
           ),
         );
 
+  // The startup warmup, catalog and picker can ask for the same page before
+  // any one of them has finished. Scope the shared first read to a session.
+  static final _pages = <(String, String), ({Json data, DateTime expires})>{};
+  static final _initial = <(String, String), Future<Json>>{};
+  static StreamSubscription<User?>? _session;
+  static String? _owner;
+  static void clearCatalog() {
+    _initial.clear();
+    _pages.clear();
+  }
+
   @override
   Future<Json> request(
+    String endpoint, {
+    Json? query,
+    Json? body,
+    bool Function()? active,
+  }) async {
+    if (!current) throw const PluginFailure('cancelled');
+    if (_owner != uid) {
+      clearCatalog();
+      _owner = uid;
+      unawaited(_session?.cancel());
+      if (!current) throw const PluginFailure('cancelled');
+      _session = FirebaseAuth.instance.authStateChanges().listen((user) {
+        if (user?.uid != _owner) clearCatalog();
+      });
+    }
+    if (body != null || query?['installedOnly'] != null) clearCatalog();
+    if (endpoint != 'getIntegrations' ||
+        body != null ||
+        active != null ||
+        query?['limit'] != 40 ||
+        query?['compact'] != 1 ||
+        query?['search'] != '' ||
+        query?['category'] != '' ||
+        query?['cursor'] != null) {
+      return _request(endpoint, query: query, body: body, active: active);
+    }
+    final key = (uid, query!['lang'] as String);
+    final page = _pages[key];
+    if (page != null && page.expires.isAfter(DateTime.now())) return page.data;
+    final pending = _initial.putIfAbsent(
+      key,
+      () => _request(endpoint, query: query),
+    );
+    try {
+      final result = await pending;
+      if (!current) throw const PluginFailure('cancelled');
+      if (identical(_initial[key], pending) && result['items'] is List) {
+        _pages[key] = (
+          data: result,
+          expires: DateTime.now().add(const Duration(minutes: 3)),
+        );
+      }
+      return result;
+    } finally {
+      if (identical(_initial[key], pending)) _initial.remove(key);
+    }
+  }
+
+  Future<Json> _request(
     String endpoint, {
     Json? query,
     Json? body,

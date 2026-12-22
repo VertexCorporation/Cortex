@@ -25,6 +25,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get cameraAccessNeeded => '请在设置中允许使用相机。';
 
   @override
+  String get cameraFlash => '闪光灯';
+
+  @override
   String get cameraMissing => '未找到相机。';
 
   @override
@@ -1904,7 +1907,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get fluxChatTitle => 'Flux 聊天';
 
   @override
-  String get fluxChatDescription => 'Flux聊天记录是临时聊天记录，不会保存在您的设备上。';
+  String get fluxChatDescription => 'Flux 聊天不会保存到你的设备或我们服务器上的聊天记录中。';
 
   @override
   String get alwaysBest => '永远最好';

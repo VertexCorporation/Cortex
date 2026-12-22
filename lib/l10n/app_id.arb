@@ -4,6 +4,7 @@
   "duplicateTurn": "Permintaan sudah diterima dan tidak dikirim ulang.",
   "switchCamera": "Ganti kamera",
   "cameraAccessNeeded": "Izinkan akses kamera di pengaturan.",
+  "cameraFlash": "Lampu kilat",
   "cameraMissing": "Kamera tidak ditemukan.",
   "cameraBusy": "Kamera tidak tersedia. Tutup aplikasi kamera lain dan coba lagi.",
   "visionUnavailable": "Tidak ada model yang tersedia untuk membaca gambar ini.",
@@ -546,7 +547,7 @@
     }
   },
   "flowModeDescription": "Dalam mode Flow, kecerdasan-kecerdasan berdebat di antara mereka sendiri; Anda dapat duduk santai dan mendengarkan atau ikut serta dan bergabung dalam diskusi!",
-  "fluxChatDescription": "Obrolan Flux bersifat sementara dan tidak tersimpan di perangkat Anda.",
+  "fluxChatDescription": "Obrolan Flux tidak disimpan dalam riwayat obrolan di perangkat Anda atau server kami.",
   "fluxChatTitle": "Obrolan Flux",
   "forgotPassword": "Lupa Kata Sandi?",
   "freeOffer": "Penawaran Gratis",

@@ -527,7 +527,7 @@ class _EditorState extends State<_Editor> {
                 names[i],
                 () => Navigator.pop(ctx, i),
                 trailing: i == selected
-                    ? VertexIcon(Icons.check, color: AppColors.accessory)
+                    ? VertexIcon(Icons.check, color: AppColors.action)
                     : const SizedBox.shrink(),
               ),
           ]),

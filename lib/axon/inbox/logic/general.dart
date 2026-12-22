@@ -651,9 +651,15 @@ class InboxViewModel extends ChangeNotifier {
       manager.dispose();
 
       // 3a. Clean up media files from disk (fire-and-forget)
-      _cleanupMediaFiles(conversationID);
-
-      await ChatStorageService.deleteConversation(conversationID);
+      final deleted = await ChatStorageService.deleteConversation(conversationID);
+      final host = mainScreenKey.currentContext;
+      if (host != null && host.mounted) {
+        final l=AppLocalizations.of(host)!;
+        _notificationService.showNotification(
+          message: deleted ? l.conversationDeleted : l.requestFailed,
+          type: deleted ? NotificationType.success : NotificationType.error,
+        );
+      }
       _updateConversationCache();
 
       // FIX: Refresh Arts gallery to remove media from deleted conversation

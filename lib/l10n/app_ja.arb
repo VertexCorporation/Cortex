@@ -4,6 +4,7 @@
   "duplicateTurn": "このリクエストは受付済みのため、再送信しませんでした。",
   "switchCamera": "カメラを切り替える",
   "cameraAccessNeeded": "設定でカメラへのアクセスを許可してください。",
+  "cameraFlash": "フラッシュ",
   "cameraMissing": "カメラが見つかりません。",
   "cameraBusy": "カメラを使用中の他のアプリを閉じて再試行してください。",
   "visionUnavailable": "この画像を読み取れるモデルがありません。",
@@ -546,7 +547,7 @@
     }
   },
   "flowModeDescription": "流れモードでは、インテリジェンスが互いに議論します。座って聞くことも、飛び込んで議論に参加することもできます。",
-  "fluxChatDescription": "Flux チャットは一時的なチャットであり、デバイスに保存されません。",
+  "fluxChatDescription": "Flux チャットは端末にも当社のサーバーにもチャット履歴として保存されません。",
   "fluxChatTitle": "フラックスチャット",
   "forgotPassword": "パスワードをお忘れですか？",
   "freeOffer": "無料オファー",

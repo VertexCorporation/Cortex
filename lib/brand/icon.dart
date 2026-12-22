@@ -108,6 +108,7 @@ class VertexIcon extends Icon {
     Icons.cloud_queue: 'assets/icons/cloud.svg',
     Icons.delete_forever: 'assets/icons/delete.svg',
     Icons.error_outline: 'assets/icons/warning.svg',
+    Icons.folder: 'assets/icons/on/folder.svg',
     Icons.folder_outlined: 'assets/icons/off/folder.svg',
     Icons.graphic_eq: 'assets/icons/voice.svg',
     Icons.image_outlined: 'assets/icons/gallery.svg',

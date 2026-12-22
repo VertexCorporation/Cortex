@@ -15,7 +15,7 @@ import 'package:provider/provider.dart';
 import '../../app.dart';
 import '../../chat/providers/session.dart';
 import '../../chat/services/offline.dart';
-import '../../design.dart';
+
 import '../../l10n/app_localizations.dart';
 import '../../library/providers/local.dart';
 import '../../sheet.dart';
@@ -224,14 +224,7 @@ class _DownloadedFilesScreenState extends State<DownloadedFilesScreen> {
         backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        leading: IconButton(
-          icon: VertexIcon(
-            Icons.close,
-            color: AppColors.primaryColor.inverted,
-            size: CortexDesign.iconSize(width, tier: 1),
-          ),
-          onPressed: () => Navigator.of(context).maybePop(),
-        ),
+        automaticallyImplyLeading: false,
         title: Text(
           l10n.dataSyncManageDownloads,
           style: TextStyle(

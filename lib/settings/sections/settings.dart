@@ -212,7 +212,7 @@ class _SettingsSectionState extends State<SettingsSection>
       },
       {
         'key': 'redeemCode',
-        'icon': Icons.redeem,
+        'icon': Icons.volunteer_activism_rounded,
         'action': () => _showRedeemCodeDialog(context),
       },
       {

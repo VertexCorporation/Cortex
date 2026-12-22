@@ -83,7 +83,7 @@ class FeaturesSheetButton extends StatelessWidget {
             boxShadow: isSelected
                 ? [
                     BoxShadow(
-                      color: AppColors.accessory.withValues(alpha: .09),
+                      color: AppColors.action.withValues(alpha: .09),
                       blurRadius: 12,
                     ),
                   ]

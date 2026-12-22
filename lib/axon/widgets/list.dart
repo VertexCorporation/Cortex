@@ -54,7 +54,7 @@ class _AxonConversationListState extends State<AxonConversationList>
   late final _move =
       AnimationController(
         vsync: this,
-        duration: const Duration(milliseconds: 500),
+        duration: const Duration(milliseconds: 200),
       )..addStatusListener((status) {
         if (status == AnimationStatus.completed && mounted) {
           setState(() {
@@ -116,7 +116,14 @@ class _AxonConversationListState extends State<AxonConversationList>
   ) {
     if (_rows.isEmpty) return _conversation(context, index, vm, l);
     final r = _rows[index];
-    final child = _conversation(context, index, vm, l, rowId: r.id);
+    final child = _conversation(
+      context,
+      index,
+      vm,
+      l,
+      rowId: r.id,
+      wasStarred: r.moving ? !r.pinned : null,
+    );
     if (!r.moving) return child;
     return IgnorePointer(
       key: ValueKey((r.id, r.outgoing)),
@@ -127,20 +134,15 @@ class _AxonConversationListState extends State<AxonConversationList>
           final t = _move.value;
           final h = Curves.easeInOutCubic.transform(t);
           final fade = (r.outgoing ? 1 - t * 2 : t * 2 - 1).clamp(0.0, 1.0);
-          return ClipRect(
-            child: Align(
-              heightFactor: r.outgoing ? 1 - h : h,
-              alignment: Alignment.topCenter,
-              child: FractionalTranslation(
-                translation: Offset(
-                  0,
-                  (r.pinned ? -1 : 1) *
-                      (r.outgoing ? 1 : -1) *
-                      .32 *
-                      (1 - fade),
-                ),
-                child: Opacity(opacity: fade, child: c),
+          return Align(
+            heightFactor: r.outgoing ? 1 - h : h,
+            alignment: Alignment.topCenter,
+            child: FractionalTranslation(
+              translation: Offset(
+                0,
+                (r.pinned ? -1 : 1) * (r.outgoing ? 1 : -1) * .32 * (1 - fade),
               ),
+              child: Opacity(opacity: fade, child: c),
             ),
           );
         },
@@ -451,6 +453,7 @@ class _AxonConversationListState extends State<AxonConversationList>
     InboxViewModel inboxViewModel,
     AppLocalizations localizations, {
     String? rowId,
+    bool? wasStarred,
   }) {
     if (rowId == null && index >= _displayedIds.length) {
       return const SizedBox.shrink();
@@ -463,6 +466,7 @@ class _AxonConversationListState extends State<AxonConversationList>
     return AxonConversationTile(
       key: ValueKey(id),
       manager: manager,
+      wasStarred: wasStarred,
       onDelete: () {
         inboxViewModel.deleteConversation(id);
       },

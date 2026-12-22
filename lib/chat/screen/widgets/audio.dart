@@ -257,13 +257,15 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
                       shape: BoxShape.circle,
                     ),
                     child: Center(
-                      child: VertexIcon(
+                      child: AnimatedSwitcher(
+                        duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds:180),
+                        child: VertexIcon(
                         _isPlaying
                             ? Icons.pause_rounded
                             : Icons.play_arrow_rounded,
-                        color: AppColors.primaryColor,
+                        key:ValueKey(_isPlaying),color: AppColors.primaryColor,
                         size: CortexDesign.icon,
-                      ),
+                      )),
                     ),
                   ),
                 ),

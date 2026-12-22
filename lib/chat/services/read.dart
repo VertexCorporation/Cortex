@@ -230,7 +230,8 @@ class ReadService {
       final List<Message> loadedMessages = rows.map((r) {
         if (r['uuid'] == null) needsDbUpdate = true;
         // Message.fromMap handles the migration from 'photoPath' to 'attachmentPaths'
-        return Message.fromMap(r);
+        // Persisted rows are snapshots. Only the live stream below may resume typing.
+        return Message.fromMap(r).copyWith(isThinking:false);
       }).toList();
 
       if (loadGeneration != _loadGeneration) {
