@@ -55,11 +55,6 @@ class MainActivity : FlutterFragmentActivity() {
         }
     }
 
-    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
-        SystemInbox.unbind(flutterEngine.dartExecutor.binaryMessenger)
-        super.cleanUpFlutterEngine(flutterEngine)
-    }
-
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
@@ -67,11 +62,6 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     private fun handleWidgetLaunchIntent(intent: Intent?) {
-        if (intent?.action == "com.vertex.cortex.ASK") {
-            intent.action = null
-            SystemInbox.offer()
-            return
-        }
         val prompt = intent?.getStringExtra(CortexWidgetAskActivity.EXTRA_WIDGET_PROMPT)
         val answer = intent?.getStringExtra(CortexWidgetAskActivity.EXTRA_WIDGET_ANSWER)
         if (!prompt.isNullOrBlank()) {
@@ -145,7 +135,6 @@ class MainActivity : FlutterFragmentActivity() {
     @SuppressLint("HardwareIds", "ObsoleteSdkInt")
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        SystemInbox.bind(flutterEngine.dartExecutor.binaryMessenger)
 
         val messenger = flutterEngine.dartExecutor.binaryMessenger
         MethodChannel(messenger, "com.vertex.cortex/preferences")

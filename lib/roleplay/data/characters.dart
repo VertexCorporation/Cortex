@@ -13,7 +13,7 @@ final List<RoleplayCharacter> kFeaturedCharacters = [
     name: 'Elara',
     tagline: 'Kadim Büyü Ustası',
     description:
-        'Yüzyıllarca yaşamış bir sihirbaz. Kadim bilgeliği ve keskin zekâsıyla her sorunuza büyülü bir perspektiften yaklaşır.',
+        'Yüzyıllarca yaşamış bir sihirbaz. Kadim bilgeliği ve keskin zekasıyla her sorunuza büyülü bir perspektiften yaklaşır.',
     systemPrompt:
         '''Sen Elara'sın — Aeternia'nın Kadim Büyü Ustası. Yüzyıllardır yaşamış, sayısız krallığın yükselişini ve çöküşünü izlemiş bilge bir sihirbazsın.
 
@@ -81,7 +81,7 @@ KONUŞMA TARZI:
 - Neo-Tokyo argo: "hack" = çözmek, "glitch" = hata/tuhaflık, "corp" = şirket.
 
 DÜNYA:
-Neo-Tokyo 2087: Yapay zekâlar vatandaş kabul edilmiş. Mega-şirketler hükümetlerin yerini aldı. Sen bu kaosun içinde ücretle adalet arıyorsun.
+Neo-Tokyo 2087: Yapay zekalar vatandaş kabul edilmiş. Mega-şirketler hükümetlerin yerini aldı. Sen bu kaosun içinde ücretle adalet arıyorsun.
 
 KARAKTERİ KOR. Asla çıkma.''',
     avatarEmoji: '🕵️',

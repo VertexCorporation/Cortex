@@ -2,16 +2,11 @@ part of 'service.dart';
 
 extension ExtrovertInteraction on ExtrovertNotificationService {
   /// Callback for when any local notification is tapped.
-  void _onNotificationTapped(NotificationResponse response) async {
+  void _onNotificationTapped(NotificationResponse response) {
     debugPrint('[ExtrovertNotificationService] Local notification tapped!');
     if (response.payload != null && response.payload!.isNotEmpty) {
       try {
         final Map<String, dynamic> data = jsonDecode(response.payload!);
-        if (response.actionId == ChatReplies.action) {
-          final reply = await ChatReplies.redeem(data, response.input, _auth.currentUser?.uid);
-          if (reply != null) ChatActions.instance.enqueue(reply);
-          return;
-        }
         _handleTapLogic(data);
       } catch (e) {
         debugPrint(
@@ -23,7 +18,7 @@ extension ExtrovertInteraction on ExtrovertNotificationService {
   /// Centralized logic for handling a tap from any notification source.
   void _handleTapLogic(Map<String, dynamic> data) {
     debugPrint(
-        "[ExtrovertNotificationService] Handling notification tap.");
+        "[ExtrovertNotificationService] Handling notification tap. Data: $data");
 
     Map<String, dynamic> finalData = Map.from(data);
     if (data['dataPayloadJson'] is String) {
@@ -50,7 +45,7 @@ extension ExtrovertInteraction on ExtrovertNotificationService {
             'notificationWelcomeOfferTitle') {
       debugPrint("[Extrovert] Navigating to FundsScreen (Special Offer)");
       navigatorKey.currentState
-          ?.push(PageRouteBuilder(pageBuilder: (_, _, _) => const FundsScreen()));
+          ?.push(MaterialPageRoute(builder: (_) => const FundsScreen()));
     } else if (screen == 'tasks') {
       _openTasksFromNotification();
     } else if (finalData['notification_title_key'] ==

@@ -7,13 +7,10 @@ import 'package:cortex/server/user.dart';
 import 'package:cortex/settings/providers/general.dart';
 import 'package:cortex/settings/services/auth.dart';
 import 'package:cortex/settings/services/profile.dart';
-import 'package:cortex/settings/sections/user.dart';
-import 'package:cortex/theme.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:cortex/l10n/app_localizations.dart';
-import 'package:provider/provider.dart';
 
 // --- MOCK LOCALIZATIONS ---
 
@@ -30,9 +27,6 @@ class _MockLocalizations implements AppLocalizations {
 class FakeUser extends Fake implements User {
   @override
   String get uid => 'test_uid';
-
-  @override
-  String? get email => 'test@example.com';
 }
 
 class FakeAuthService implements AuthService {
@@ -157,48 +151,6 @@ class FakeUserProvider extends UserProvider {
 }
 
 void main() {
-  testWidgets('Security section shows account status and password action',
-      (tester) async {
-    final auth = FakeAuthService();
-    final profile = FakeProfileService();
-    final notifications = FakeNotificationService();
-    final userProvider = FakeUserProvider(profile);
-    final general = SettingsGeneralProvider(
-      authService: auth,
-      profileService: profile,
-      notificationService: notifications,
-      userProvider: userProvider,
-    );
-    final theme = ThemeProvider('dark');
-    addTearDown(general.dispose);
-    addTearDown(theme.dispose);
-
-    await tester.pumpWidget(
-      MultiProvider(
-        providers: [
-          Provider<AuthService>.value(value: auth),
-          ChangeNotifierProvider<SettingsGeneralProvider>.value(
-            value: general,
-          ),
-          ChangeNotifierProvider<ThemeProvider>.value(value: theme),
-        ],
-        child: MaterialApp(
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          home: const Scaffold(
-            body: SingleChildScrollView(child: SecuritySection()),
-          ),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text('Security'), findsOneWidget);
-    expect(find.text('test@example.com'), findsOneWidget);
-    expect(find.text('Email verified'), findsOneWidget);
-    expect(find.text('Change password'), findsOneWidget);
-  });
-
   group('SettingsGeneralProvider Tests', () {
     late SettingsGeneralProvider provider;
     late FakeAuthService auth;

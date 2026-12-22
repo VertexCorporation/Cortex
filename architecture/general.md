@@ -11,8 +11,6 @@ This is the entry point for all architecture documentation. **Read this file fir
 | `cortex/rag.md` | Document ingestion, BM25 retrieval, context injection |
 | `cortex/library.md` | Model catalog, downloads, custom GGUF models |
 | `cortex/auth.md` | Login/registration, anonymous accounts, sessions, onboarding gates |
-| `cortex/sync.md` | Cloud sync, per-account chat database, Data & Sync settings |
-| `cortex/sync.md` | Optional cloud sync, local data migration, storage breakdown, data export/deletion |
 | `cortex/payments.md` | Subscriptions, in-app purchases, credits, entitlements |
 | `cortex/file-map.md` | Locating any of the 304 Dart files (declarations + responsibility) |
 | `fulcrum/overview.md` | Firebase Functions backend layout and trust boundary |

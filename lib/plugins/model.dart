@@ -57,18 +57,9 @@ class PluginCatalog extends ChangeNotifier {
   final String language;
   final items = <String, Plugin>{};
   final installed = <String, Plugin>{};
-  final disconnected = <String>{};
   final categories = <String, String>{};
   String search = '', category = '';
-  String displayedQuery = '';
-  String displayedCategory = '';
   String? cursor;
-  void invalidateSearch() {
-    _generation++;
-    loading = false;
-    cursor = null;
-  }
-
   bool loading = false, failed = false;
   int _generation = 0, _accounts = 0;
   bool _closed = false;
@@ -79,7 +70,6 @@ class PluginCatalog extends ChangeNotifier {
       .where((p) => RegExp(r'^[a-z0-9][a-z0-9_-]{0,79}$').hasMatch(p.slug));
 
   void _updateInstalled(Json data) {
-    disconnected.addAll(installed.keys);
     installed
       ..clear()
       ..addEntries(
@@ -87,7 +77,6 @@ class PluginCatalog extends ChangeNotifier {
             .where((p) => p.connected)
             .map((p) => MapEntry(p.slug, p)),
       );
-    disconnected.removeAll(installed.keys);
   }
 
   Future<void> load({String? query, String? filter, bool more = false}) async {
@@ -97,7 +86,7 @@ class PluginCatalog extends ChangeNotifier {
     if (query != null) search = query;
     if (filter != null) category = filter;
     if (!more) {
-      // Keep the current page until the response has passed the generation check.
+      items.clear();
       cursor = null;
     }
     loading = true;
@@ -121,21 +110,13 @@ class PluginCatalog extends ChangeNotifier {
       }
       if (_closed || version != _generation || !api.current) return;
       if (accounts == _accounts) _updateInstalled(data);
-      if (!more) items.clear();
-      displayedQuery = search;
-      displayedCategory = category;
       for (final p in page) {
         items[p.slug] = p;
         categories.addAll(p.categories);
       }
       cursor = cursor == data['nextCursor'] ? null : data['nextCursor'];
     } catch (_) {
-      if (version == _generation) {
-        failed = true;
-        if (!more) items.clear();
-        displayedQuery = search;
-        displayedCategory = category;
-      }
+      if (version == _generation) failed = true;
     } finally {
       if (!_closed && version == _generation) {
         loading = false;
@@ -211,9 +192,6 @@ class PluginDraft {
     _selected[plugin.slug] = plugin;
   }
 
-  List<Plugin> active(String uid) =>
-      _uid == uid ? List.unmodifiable(_selected.values) : const [];
-  void remove(String slug) => _selected.remove(slug);
   void retain(String text) {
     if (_selected.isEmpty) return;
     final tokens = RegExp(r'(?:^|[\s(\[{])@([a-z0-9_-]+)(?=$|[\s,.!?;:)\]}])')

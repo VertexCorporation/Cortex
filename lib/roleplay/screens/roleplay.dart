@@ -1,4 +1,3 @@
-import 'package:cortex/notifications/introvert.dart';
 import 'package:cortex/loading.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/sheet.dart';
@@ -583,10 +582,13 @@ class _RoleplayChatScreenState extends State<RoleplayChatScreen>
   void _copyMessage(String text) {
     Clipboard.setData(ClipboardData(text: Preferences.copyText(text)));
     CortexHaptics.mediumImpact();
-    IntrovertNotificationService.show(
-      context,
-      'Kopyalandı',
-      type: NotificationType.success,
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: const Text('Kopyalandı'),
+        duration: const Duration(seconds: 1),
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: AppColors.secondaryColor,
+      ),
     );
   }
 

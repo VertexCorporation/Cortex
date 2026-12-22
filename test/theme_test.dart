@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  const lightSurface = Color(0xFFFFFFFF);
+  const lightSurface = Color(0xFFF9F9F9);
   const darkSurface = Color(0xFF0A0A0A);
 
   group('Theme System Tests', () {

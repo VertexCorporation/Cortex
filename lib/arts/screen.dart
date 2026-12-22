@@ -57,7 +57,7 @@ class _ArtsScreenState extends State<ArtsScreen>
     final Size screenSize = MediaQuery.sizeOf(context);
     final double screenHeight = screenSize.height;
     final double screenWidth = screenSize.width;
-    final bool isDesktop = SidebarPane.present(context);
+    final bool isDesktop = screenWidth >= 800;
     final double topSafeArea = MediaQuery.paddingOf(context).top;
 
     return Scaffold(

@@ -1,5 +1,3 @@
-import 'package:cortex/notifications/introvert.dart';
-
 import '../../sheet.dart';
 
 import 'package:flutter/material.dart';
@@ -65,10 +63,8 @@ class _EditorState extends State<_Editor> {
     } catch (_) {
       if (!mounted) return;
       setState(() => saving = false);
-      IntrovertNotificationService.show(
-        context,
-        AppLocalizations.of(context)!.requestFailed,
-        type: NotificationType.error,
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context)!.requestFailed)),
       );
     }
   }
@@ -78,84 +74,7 @@ class _EditorState extends State<_Editor> {
     final l = AppLocalizations.of(context)!;
     final tabs = [l.lookEyes, l.lookFrames, l.lookExtras, l.lookColor];
     final ink = CortexGlass.ink;
-    final accent = AppColors.accessory;
-    Widget grid(Pref p) => GridView.builder(
-      shrinkWrap: true,
-      primary: false,
-      physics: const NeverScrollableScrollPhysics(),
-      padding: const EdgeInsets.fromLTRB(27, 10, 27, 10),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 3,
-        mainAxisSpacing: 10,
-        crossAxisSpacing: 10,
-      ),
-      itemCount: p.count,
-      itemBuilder: (context, i) {
-        final extra = p == Pref.accessory;
-        final selected = (extra ? Pref.accessory.value : draft[p]) == i;
-        return Semantics(
-          selected: selected,
-          button: true,
-          label:
-              '${extra ? l.accessoryColors : tabs[keys.indexOf(p)]} ${i + 1}',
-          child: AnimatedContainer(
-            duration: MediaQuery.disableAnimationsOf(context)
-                ? Duration.zero
-                : const Duration(milliseconds: 180),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(22),
-              color: ink.withValues(alpha: selected ? .1 : .035),
-            ),
-            child: Material(
-              color: Colors.transparent,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(22),
-                side: BorderSide(
-                  color: selected ? accent : Colors.transparent,
-                  width: 1.7,
-                ),
-              ),
-              clipBehavior: Clip.antiAlias,
-              child: InkWell(
-                onTap: saving
-                    ? null
-                    : () async {
-                        if (!extra) {
-                          setState(() => draft[p] = i);
-                          return;
-                        }
-                        try {
-                          await Preferences.instance.apply({Pref.accessory: i});
-                          if (mounted) setState(() {});
-                        } catch (_) {
-                          if (context.mounted) {
-                            IntrovertNotificationService.show(
-                              context,
-                              l.requestFailed,
-                              type: NotificationType.error,
-                            );
-                          }
-                        }
-                      },
-                child: FractionallySizedBox(
-                  widthFactor: .73,
-                  heightFactor: .73,
-                  child: LookPreview(
-                    accessory: extra ? AppColors.accessoryAt(i) : null,
-                    look: extra && draft[Pref.cortexHat] == 0
-                        ? variant(Pref.cortexHat, 1)
-                        : variant(p, i),
-                    size: 90,
-                    ink: ink,
-                    animate: false,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        );
-      },
-    );
+    final accent = AppColors.action;
     return PopScope(
       canPop: !saving,
       child: DefaultTabController(
@@ -236,15 +155,54 @@ class _EditorState extends State<_Editor> {
                   child: TabBarView(
                     children: [
                       for (final p in keys)
-                        ListView(
+                        GridView.builder(
                           key: PageStorageKey(p),
-                          children: [
-                            grid(p),
-                            if (p == Pref.cortexColor) ...[
-                              SettingLabel(l.accessoryColors),
-                              grid(Pref.accessory),
-                            ],
-                          ],
+                          padding: const EdgeInsets.fromLTRB(27, 10, 27, 10),
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                                crossAxisCount: 3,
+                                mainAxisSpacing: 10,
+                                crossAxisSpacing: 10,
+                              ),
+                          itemCount: p.count,
+                          itemBuilder: (context, i) {
+                            final selected = draft[p] == i;
+                            return Semantics(
+                              selected: selected,
+                              button: true,
+                              label: '${tabs[keys.indexOf(p)]} ${i + 1}',
+                              child: Material(
+                                color: ink.withValues(
+                                  alpha: selected ? .10 : .035,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(22),
+                                  side: BorderSide(
+                                    color: selected
+                                        ? accent
+                                        : Colors.transparent,
+                                    width: 1.7,
+                                  ),
+                                ),
+                                clipBehavior: Clip.antiAlias,
+                                child: InkWell(
+                                  onTap: saving
+                                      ? null
+                                      : () => setState(() => draft[p] = i),
+                                  child: FractionallySizedBox(
+                                    widthFactor: .73,
+                                    heightFactor: .73,
+                                    child: LookPreview(
+                                      look: variant(p, i),
+                                      size: 90,
+                                      ink: ink,
+                                      animate: false,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
                         ),
                     ],
                   ),

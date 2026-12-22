@@ -79,8 +79,8 @@ class _GuestLimitSheetContentState extends State<_GuestLimitSheetContent>
     fontScale = fontScale.clamp(0.85, 1.35);
 
     final double topRadius = sw * 0.07;
-    final double titleSize = sw >= CortexDesign.medium ? 21.0 : sw * 0.055;
-    final double descriptionSize = sw >= CortexDesign.medium ? 15.0 : sw * 0.035;
+    final double titleSize = sw > 600 ? sw * 0.035 : sw * 0.055;
+    final double descriptionSize = sw > 600 ? sw * 0.02 : sw * 0.035;
 
     final buttonPadding = EdgeInsets.symmetric(vertical: 14 * fontScale);
     final buttonShape = RoundedRectangleBorder(

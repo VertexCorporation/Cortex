@@ -10,8 +10,7 @@ import '../../../../../theme.dart';
 import '../../../backend/utils.dart';
 import '../../../providers/details.dart';
 import '../../../providers/local.dart';
-import 'package:cortex/design.dart';
-import '../../../backend/security.dart';
+import '../../models/widgets/cancel.dart';
 import '../../../../../server/user.dart';
 import '../../models/widgets/sheet.dart';
 
@@ -56,7 +55,7 @@ class BottomActionButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.sizeOf(context).width.clamp(320.0, 460.0);
+    final screenWidth = MediaQuery.sizeOf(context).width;
     final screenHeight = MediaQuery.sizeOf(context).height;
     final localizations = AppLocalizations.of(context)!;
     final provider = context.watch<ModelDetailProvider>();
@@ -68,16 +67,14 @@ class BottomActionButtons extends StatelessWidget {
 
     // --- UNIFIED HEIGHT CONSTANT ---
     // All button widgets will be constrained to this height.
-    final buttonHeight =
-        MediaQuery.textScalerOf(context).scale(16).clamp(16.0, 32.0) + 36;
+    final double buttonHeight = screenWidth * 0.125;
 
     Widget buildContainer(Widget child) {
       return SafeArea(
         top: false,
         child: Container(
           padding: EdgeInsets.symmetric(
-            horizontal:
-                CortexDesign.readingInset(MediaQuery.sizeOf(context).width),
+            horizontal: screenWidth * 0.04,
             vertical: screenHeight * 0.01,
           ),
           decoration: BoxDecoration(
@@ -134,7 +131,7 @@ class BottomActionButtons extends StatelessWidget {
     ModelDetailProvider provider,
     AppLocalizations localizations,
   ) {
-    final screenWidth = MediaQuery.sizeOf(context).width.clamp(320.0, 460.0);
+    final screenWidth = MediaQuery.sizeOf(context).width;
     return Container(
       key: const ValueKey('removeAndChat'),
       decoration: BoxDecoration(
@@ -225,7 +222,7 @@ class BottomActionButtons extends StatelessWidget {
     // Accept buttonHeight as a parameter for consistent sizing.
     double buttonHeight,
   ) {
-    final screenWidth = MediaQuery.sizeOf(context).width.clamp(320.0, 460.0);
+    final screenWidth = MediaQuery.sizeOf(context).width;
     final localProvider = context.read<ModelLocalStateProvider>();
 
     // For offline series, target the selected variant ID.
@@ -240,74 +237,37 @@ class BottomActionButtons extends StatelessWidget {
         : provider.mainModel!.size;
 
     if (provider.isDownloading || provider.isPaused) {
-      final manager = localProvider.downloadManagers[targetId];
-      if (manager == null) return const SizedBox.shrink();
-      return ListenableBuilder(
-          listenable: manager,
-          builder: (context, _) {
-            final paused = manager.isPaused;
-            final percent = manager.progress.clamp(0.0, 100.0);
-            return Row(children: [
-              IconButton(
-                  tooltip:
-                      paused ? localizations.resume : localizations.pauseSpeech,
-                  icon: Icon(
-                      paused ? Icons.play_arrow_rounded : Icons.pause_rounded),
-                  onPressed: () => paused
-                      ? localProvider.resumeDownload(targetId)
-                      : localProvider.pauseDownload(targetId)),
-              Expanded(
-                  child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                    Flexible(
-                        child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                                localizations.downloaded(percent.round())))),
-                    const SizedBox(height: 5),
-                    LinearProgressIndicator(
-                        value: percent / 100,
-                        borderRadius: BorderRadius.circular(4)),
-                  ])),
-              IconButton(
-                  tooltip: localizations.cancel,
-                  onPressed: () => localProvider.cancelDownload(targetId),
-                  icon: const Icon(Icons.close_rounded)),
-            ]);
-          });
+      return AnimatedCancelButton(
+          key: const ValueKey('cancelButton'),
+          onPressed: () => localProvider.cancelDownload(targetId),
+          width: double.infinity,
+          height: buttonHeight,
+          borderRadius: screenWidth * 0.03,
+          borderColor: AppColors.primaryColor.inverted,
+          text: localizations.cancel,
+          fontSize: screenWidth * 0.04,
+          strokeFactor: 0.004);
     }
 
     // Use Provider to listen to the centralized InternetProvider, which supports forceOffline.
     final internetProvider = Provider.of<InternetProvider>(context);
     final bool hasInternet = internetProvider.isConnected;
 
-    final compatibility = localProvider.getCompatibilityStatus(targetSize,
-        ram: provider.currentCapabilitiesSource?.ram);
+    final compatibility = localProvider.getCompatibilityStatus(targetSize);
     final isCompatible = compatibility == CompatibilityStatus.compatible;
 
-    bool valid = true;
-    try {
-      ModelSecurity.requireTrustedDownloadUri(targetUrl ?? '');
-    } on FormatException {
-      valid = false;
-    }
     String buttonText;
-    if (!valid) {
-      buttonText = localizations.notAvailable;
-    } else if (!hasInternet) {
+    if (!hasInternet) {
       buttonText = localizations.noInternetConnection;
     } else if (!isCompatible) {
       buttonText = compatibility == CompatibilityStatus.insufficientRAM
           ? localizations.insufficientRAM
           : localizations.insufficientStorage;
     } else {
-      buttonText = localProvider.downloadManagers[targetId]?.failed == true
-          ? localizations.retry
-          : localizations.download;
+      buttonText = localizations.download;
     }
 
-    final isButtonEnabled = valid && hasInternet && isCompatible;
+    final isButtonEnabled = hasInternet && isCompatible;
 
     return SizedBox(
       width: double.infinity,
@@ -348,7 +308,7 @@ class BottomActionButtons extends StatelessWidget {
     ModelDetailProvider provider,
     AppLocalizations localizations,
   ) {
-    final screenWidth = MediaQuery.sizeOf(context).width.clamp(320.0, 460.0);
+    final screenWidth = MediaQuery.sizeOf(context).width;
 
     return Container(
       key: const ValueKey('chatOnly'),

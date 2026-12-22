@@ -32,7 +32,7 @@ class AxonItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    AppColors.watch(context);
+    // Colors & Styles
     // Pre-calculating these avoids logic inside the widget tree construction
     final Color textColor = AppColors.primaryColor.inverted;
     final Color iconColor = AppColors.primaryColor.inverted;

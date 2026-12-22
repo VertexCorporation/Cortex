@@ -11,8 +11,4 @@
     <string name="flutter_downloader_notification_failed">Download failed</string>
     <string name="flutter_downloader_notification_complete">Download complete</string>
     <string name="flutter_downloader_notification_paused">Download paused</string>
-    <string name="ask_cortex">Ask Cortex</string>
-    <string name="ask_screen">Ask about this screen</string>
-    <string name="screen_unavailable">Screen unavailable. Check assistant permissions or share a screenshot.</string>
-    <string name="import_failed">Could not import this item. Try sharing a smaller image.</string>
 </resources>

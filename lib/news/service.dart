@@ -84,9 +84,7 @@ class NewsService with ChangeNotifier {
     if (_pending != null) return _pending!;
     final last = _lastCheck;
     if (!force && last != null && DateTime.now().difference(last).abs() <
-        const Duration(minutes: 1)) {
-      return Future.value();
-    }
+        const Duration(minutes: 1)) return Future.value();
     return _pending = Future<void>.microtask(_refresh)
         .whenComplete(() { _pending = null; });
   }

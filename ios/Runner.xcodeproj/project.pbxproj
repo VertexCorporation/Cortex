@@ -14,7 +14,6 @@
 		051A5D152EDB40520098915E /* llama.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 051A5D112EDB3FD30098915E /* llama.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		051A5D172EDB4BB80098915E /* StoreKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 051A5D162EDB4BB80098915E /* StoreKit.framework */; };
 		05BBAC4C2ED8CFC900E38C5F /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 05BBAC4B2ED8CFC900E38C5F /* GoogleService-Info.plist */; };
-		05BBAC5C2ED9010000E38C5F /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 05BBAC5D2ED9010000E38C5F /* PrivacyInfo.xcprivacy */; };
 		05BBAC4F2ED8D4A000E38C5F /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
 		05BBAC502ED8D56400E38C5F /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 		05BBAC512ED8D67D00E38C5F /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 05BBAC4B2ED8CFC900E38C5F /* GoogleService-Info.plist */; };
@@ -74,11 +73,6 @@
 		738BB0B49882A955168A4DD6 /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9B406119AF84E1FC98414BAF /* SwiftUI.framework */; };
 		0C5D5C6C9A0078E7C002D73E /* Widget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78F5869BFC146F741763E2E1 /* Widget.swift */; };
 		0B13DC6C1D213C27AEA86F56 /* WidgetBundle.swift in Sources */ = {isa = PBXBuildFile; fileRef = 38187AD374B323545EBCBB89 /* WidgetBundle.swift */; };
-		C07E00000000000000000007 /* SystemActions in Sources */ = {isa = PBXBuildFile; fileRef = C07E00000000000000000001; };
-		C07E00000000000000000008 /* SharedDraft in Sources */ = {isa = PBXBuildFile; fileRef = C07E00000000000000000002; };
-		C07E00000000000000000009 /* SharedDraft in Sources */ = {isa = PBXBuildFile; fileRef = C07E00000000000000000002; };
-		C07E0000000000000000000A /* ShareViewController in Sources */ = {isa = PBXBuildFile; fileRef = C07E00000000000000000003; };
-		C07E0000000000000000000B /* Embed CortexShare */ = {isa = PBXBuildFile; fileRef = C07E00000000000000000006; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -103,7 +97,6 @@
 			remoteGlobalIDString = 075DF7943524706B48042FDA;
 			remoteInfo = CortexTasksSchemaHomeWidget;
 		};
-		C07E00000000000000000013 /* PBXContainerItemProxy */ = {isa = PBXContainerItemProxy; containerPortal = 97C146E61CF9000F007C117D; proxyType = 1; remoteGlobalIDString = C07E0000000000000000000E; remoteInfo = CortexShare; };
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -125,7 +118,6 @@
 			dstSubfolderSpec = 13;
 			files = (
 				F8BFF1132895BEE21E934725 /* CortexQuickChatSchemaHomeWidget.appex in Embed Foundation Extensions */,
-				C07E0000000000000000000B /* CortexShare.appex in Embed Foundation Extensions */,
 			);
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -147,7 +139,6 @@
 		051A5D112EDB3FD30098915E /* llama.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; path = llama.xcframework; sourceTree = "<group>"; };
 		051A5D162EDB4BB80098915E /* StoreKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = StoreKit.framework; path = System/Library/Frameworks/StoreKit.framework; sourceTree = SDKROOT; };
 		05BBAC4B2ED8CFC900E38C5F /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
-		05BBAC5D2ED9010000E38C5F /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		05BBAC4E2ED8D0BA00E38C5F /* Runner.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Runner.entitlements; sourceTree = "<group>"; };
 		05CA18322EE0523B00FCE005 /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ar; path = InfoPlist.strings; sourceTree = "<group>"; };
 		05CA18352EE0523B00FCE005 /* az */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = az; path = InfoPlist.strings; sourceTree = "<group>"; };
@@ -208,12 +199,6 @@
 		78F5869BFC146F741763E2E1 /* Widget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Widget.swift; sourceTree = "<group>"; };
 		38187AD374B323545EBCBB89 /* WidgetBundle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetBundle.swift; sourceTree = "<group>"; };
 		3C5F60B05E9CF45FB6789252 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		C07E00000000000000000001 /* SystemActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemActions.swift; sourceTree = "<group>"; };
-		C07E00000000000000000002 /* SharedDraft.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedDraft.swift; sourceTree = "<group>"; };
-		C07E00000000000000000003 /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
-		C07E00000000000000000004 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		C07E00000000000000000005 /* CortexShare.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = CortexShare.entitlements; sourceTree = "<group>"; };
-		C07E00000000000000000006 /* CortexShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CortexShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -465,7 +450,6 @@
 			isa = PBXGroup;
 			children = (
 				05BBAC4B2ED8CFC900E38C5F /* GoogleService-Info.plist */,
-				05BBAC5D2ED9010000E38C5F /* PrivacyInfo.xcprivacy */,
 				05CA18342EE0523B00FCE005 /* ar.lproj */,
 				05CA18372EE0523B00FCE005 /* az.lproj */,
 				05CA183C2EE0523B00FCE005 /* Base.lproj */,
@@ -493,7 +477,6 @@
 				C1C25F44EE9A97D5A7A98927 /* Pods */,
 				770145C9BB837D7E50BA4AD3 /* CortexQuickChatSchemaHomeWidget.entitlements */,
 				D7B57BC11A97B2E0E363C437 /* CortexQuickChatSchemaHomeWidget */,
-				C07E0000000000000000000C,
 				B4F145766C94984D084D9630 /* CortexTasksSchemaHomeWidget.entitlements */,
 				357387EEB235933F2E94110C /* CortexTasksSchemaHomeWidget */,
 			);
@@ -505,7 +488,6 @@
 				97C146EE1CF9000F007C117D /* Runner.app */,
 				331C8081294A63A400263BE5 /* RunnerTests.xctest */,
 				3B37E93C5C13F77D7D745CCA /* CortexQuickChatSchemaHomeWidget.appex */,
-				C07E00000000000000000006,
 				9F5D45A3868801226C78C181 /* CortexTasksSchemaHomeWidget.appex */,
 			);
 			name = Products;
@@ -522,7 +504,6 @@
 				1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */,
 				1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */,
 				74858FAE1ED2DC5600515810 /* AppDelegate.swift */,
-				C07E00000000000000000001,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 			);
 			path = Runner;
@@ -561,7 +542,6 @@
 			path = CortexTasksSchemaHomeWidget;
 			sourceTree = "<group>";
 		};
-		C07E0000000000000000000C /* CortexShare */ = {isa = PBXGroup; children = (C07E00000000000000000002, C07E00000000000000000003, C07E00000000000000000004, C07E00000000000000000005, ); path = CortexShare; sourceTree = "<group>"; };
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -606,7 +586,6 @@
 			);
 			dependencies = (
 				9BC81B93B988AAAAACEA99FD /* PBXTargetDependency */,
-				C07E00000000000000000014 /* PBXTargetDependency */,
 				C246D0F04C4EF5A1C2A17BA2 /* PBXTargetDependency */,
 			);
 			name = Runner;
@@ -646,16 +625,6 @@
 			name = CortexTasksSchemaHomeWidget;
 			productName = CortexTasksSchemaHomeWidget;
 			productReference = 9F5D45A3868801226C78C181 /* CortexTasksSchemaHomeWidget.appex */;
-			productType = "com.apple.product-type.app-extension";
-		};
-		C07E0000000000000000000E /* CortexShare */ = {isa = PBXNativeTarget;
-			buildConfigurationList = C07E0000000000000000000F;
-			buildPhases = (C07E0000000000000000000D, );
-			buildRules = ();
-			dependencies = ();
-			name = CortexShare;
-			productName = CortexShare;
-			productReference = C07E00000000000000000006;
 			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
@@ -711,7 +680,6 @@
 				97C146ED1CF9000F007C117D /* Runner */,
 				331C8080294A63A400263BE5 /* RunnerTests */,
 				2BCFA55FBB067CC49BC511B5 /* CortexQuickChatSchemaHomeWidget */,
-				C07E0000000000000000000E,
 				075DF7943524706B48042FDA /* CortexTasksSchemaHomeWidget */,
 			);
 		};
@@ -750,7 +718,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				05BBAC512ED8D67D00E38C5F /* GoogleService-Info.plist in Resources */,
-				05BBAC5C2ED9010000E38C5F /* PrivacyInfo.xcprivacy in Resources */,
 				05BBAC502ED8D56400E38C5F /* Main.storyboard in Resources */,
 				05BBAC4F2ED8D4A000E38C5F /* LaunchScreen.storyboard in Resources */,
 				97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */,
@@ -953,8 +920,6 @@
 			files = (
 				051A5CFA2EDB1EB40098915E /* GeneratedPluginRegistrant.m in Sources */,
 				051A5CF92EDB1EA90098915E /* AppDelegate.swift in Sources */,
-				C07E00000000000000000008,
-				C07E00000000000000000007,
 				05CA186D2EE0523B00FCE005 /* LlamaService.swift in Sources */,
 				05CA186E2EE0523B00FCE005 /* LibLlama.swift in Sources */,
 			);
@@ -988,7 +953,6 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		C07E0000000000000000000D /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (C07E00000000000000000009, C07E0000000000000000000A, ); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -1007,7 +971,6 @@
 			target = 075DF7943524706B48042FDA /* CortexTasksSchemaHomeWidget */;
 			targetProxy = 5E5DEE11D7FD4D94B219A943 /* PBXContainerItemProxy */;
 		};
-		C07E00000000000000000014 /* PBXTargetDependency */ = {isa = PBXTargetDependency; target = C07E0000000000000000000E /* CortexShare */; targetProxy = C07E00000000000000000013; };
 /* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
@@ -1755,102 +1718,6 @@
 			};
 			name = Profile;
 		};
-		C07E00000000000000000010 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			baseConfigurationReference = 68EC8D0B1D2F26069F27AD05 /* HomeWidget.xcconfig */;
-			buildSettings = {
-				APPLICATION_EXTENSION_API_ONLY = YES;
-				CODE_SIGN_ENTITLEMENTS = CortexShare/CortexShare.entitlements;
-				CODE_SIGN_IDENTITY = "Apple Development";
-				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
-				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
-				DEVELOPMENT_TEAM = "";
-				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = ZTGTV53AJ7;
-				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
-				INFOPLIST_FILE = CortexShare/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Cortex;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@executable_path/../../Frameworks",
-				);
-				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
-				PRODUCT_BUNDLE_IDENTIFIER = com.vertex.cortex.CortexShare;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				PROVISIONING_PROFILE_SPECIFIER = "";
-				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = "Cortex Distribution CortexShare";
-				SKIP_INSTALL = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Debug;
-		};
-		C07E00000000000000000011 /* Release */ = {
-			isa = XCBuildConfiguration;
-			baseConfigurationReference = 68EC8D0B1D2F26069F27AD05 /* HomeWidget.xcconfig */;
-			buildSettings = {
-				APPLICATION_EXTENSION_API_ONLY = YES;
-				CODE_SIGN_ENTITLEMENTS = CortexShare/CortexShare.entitlements;
-				CODE_SIGN_IDENTITY = "Apple Development";
-				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
-				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
-				DEVELOPMENT_TEAM = "";
-				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = ZTGTV53AJ7;
-				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
-				INFOPLIST_FILE = CortexShare/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Cortex;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@executable_path/../../Frameworks",
-				);
-				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
-				PRODUCT_BUNDLE_IDENTIFIER = com.vertex.cortex.CortexShare;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				PROVISIONING_PROFILE_SPECIFIER = "";
-				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = "Cortex Distribution CortexShare";
-				SKIP_INSTALL = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Release;
-		};
-		C07E00000000000000000012 /* Profile */ = {
-			isa = XCBuildConfiguration;
-			baseConfigurationReference = 68EC8D0B1D2F26069F27AD05 /* HomeWidget.xcconfig */;
-			buildSettings = {
-				APPLICATION_EXTENSION_API_ONLY = YES;
-				CODE_SIGN_ENTITLEMENTS = CortexShare/CortexShare.entitlements;
-				CODE_SIGN_IDENTITY = "Apple Development";
-				"CODE_SIGN_IDENTITY[sdk=iphoneos*]" = "iPhone Distribution";
-				CODE_SIGN_STYLE = Manual;
-				CURRENT_PROJECT_VERSION = "$(FLUTTER_BUILD_NUMBER)";
-				DEVELOPMENT_TEAM = "";
-				"DEVELOPMENT_TEAM[sdk=iphoneos*]" = ZTGTV53AJ7;
-				GENERATE_INFOPLIST_FILE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
-				INFOPLIST_FILE = CortexShare/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = Cortex;
-				LD_RUNPATH_SEARCH_PATHS = (
-					"$(inherited)",
-					"@executable_path/Frameworks",
-					"@executable_path/../../Frameworks",
-				);
-				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
-				PRODUCT_BUNDLE_IDENTIFIER = com.vertex.cortex.CortexShare;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				PROVISIONING_PROFILE_SPECIFIER = "";
-				"PROVISIONING_PROFILE_SPECIFIER[sdk=iphoneos*]" = "Cortex Distribution CortexShare";
-				SKIP_INSTALL = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = "1,2";
-			};
-			name = Profile;
-		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -1904,7 +1771,6 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		C07E0000000000000000000F /* CortexShare */ = {isa = XCConfigurationList; buildConfigurations = (C07E00000000000000000010, C07E00000000000000000011, C07E00000000000000000012, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 /* End XCConfigurationList section */
 	};
 	rootObject = 97C146E61CF9000F007C117D /* Project object */;

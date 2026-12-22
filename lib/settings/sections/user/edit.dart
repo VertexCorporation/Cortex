@@ -83,18 +83,13 @@ class _EditProfileDialogState extends State<_EditProfileDialog>
       children: [
         ShakeWidget(
           controller: _shakeController,
-          child: CountedField(
+          child: TextField(
             controller: _nameController,
-            limit: 20,
-            child: TextField(
-              controller: _nameController,
-              maxLength: 20,
-              enabled: !busy,
-              decoration: InputDecoration(
-                counterText: '',
-                hintText: l.username,
-                errorText: _errorText,
-              ),
+            maxLength: 20,
+            enabled: !busy,
+            decoration: InputDecoration(
+              labelText: l.username,
+              errorText: _errorText,
             ),
           ),
         ),

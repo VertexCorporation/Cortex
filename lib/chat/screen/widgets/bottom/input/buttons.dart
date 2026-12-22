@@ -195,7 +195,7 @@ class MicButton extends StatelessWidget {
     }
 
     return AnimatedSwitcher(
-      duration: CortexMotion.of(context, CortexMotion.crossFade),
+      duration: const Duration(milliseconds: 250),
       reverseDuration: const Duration(milliseconds: 200),
       switchInCurve: Curves.easeOutQuad,
       switchOutCurve: Curves.easeInQuad,
@@ -307,7 +307,7 @@ class ActionButtonWidget extends StatelessWidget {
     }
 
     final rightAction = AnimatedSwitcher(
-      duration: CortexMotion.of(context, CortexMotion.crossFade),
+      duration: const Duration(milliseconds: 300),
       switchInCurve: Curves.easeOutQuad,
       switchOutCurve: Curves.easeInQuad,
       transitionBuilder: (child, animation) =>
@@ -649,7 +649,6 @@ bool composerFeatureActive(
 // 2. ADD ATTACHMENT BUTTON (Refactored for Multi-file Support)
 // -----------------------------------------------------------------------------
 class AddPhotoButton extends StatefulWidget {
-  final VoidCallback? onPlugins;
   final bool isLimitExceeded;
   final bool isPhotoLoading;
   final AppLocalizations localizations;
@@ -664,7 +663,6 @@ class AddPhotoButton extends StatefulWidget {
   final bool isDimmed;
 
   const AddPhotoButton({
-    this.onPlugins,
     super.key,
     required this.isLimitExceeded,
     required this.isPhotoLoading,
@@ -768,7 +766,6 @@ class _AddPhotoButtonState extends State<AddPhotoButton> {
               CortexHaptics.lightImpact();
               if (mounted) setState(() => _isOpened = true);
               await showFeaturesSheet(
-                onPlugins: widget.onPlugins,
                 context: context,
                 controller: widget.controller,
               );
@@ -791,10 +788,10 @@ class _AddPhotoButtonState extends State<AddPhotoButton> {
         child: Center(
           child: AnimatedRotation(
             turns: _isOpened ? 1.375 : 0.0,
-            duration: CortexMotion.of(context, CortexMotion.rotation),
+            duration: const Duration(milliseconds: 350),
             curve: Curves.easeInOutCubic,
             child: AnimatedSwitcher(
-              duration: CortexMotion.of(context, CortexMotion.crossFade),
+              duration: const Duration(milliseconds: 200),
               switchInCurve: Curves.easeOutQuad,
               switchOutCurve: Curves.easeInQuad,
               transitionBuilder: (child, animation) =>
@@ -941,7 +938,7 @@ class ModelSelectButton extends StatelessWidget {
                   vertical: 8.0,
                 ),
                 child: AnimatedSize(
-                  duration: CortexMotion.of(context, CortexMotion.expansion),
+                  duration: const Duration(milliseconds: 300),
                   curve: Curves.easeOutCubic,
                   alignment: Alignment.centerLeft,
                   child: Row(
@@ -949,7 +946,7 @@ class ModelSelectButton extends StatelessWidget {
                     children: [
                       Flexible(
                         child: AnimatedSwitcher(
-                          duration: CortexMotion.of(context, CortexMotion.crossFade),
+                          duration: const Duration(milliseconds: 250),
                           transitionBuilder:
                               (Widget child, Animation<double> animation) {
                                 return FadeTransition(

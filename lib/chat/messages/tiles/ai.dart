@@ -27,7 +27,6 @@ import 'package:cortex/l10n/app_localizations.dart';
 
 import 'package:flutter/services.dart';
 import 'package:cortex/chat/providers/conversation.dart';
-import 'package:cortex/chat/services/chat_failure.dart';
 import 'package:cortex/chat/providers/session.dart';
 import 'package:cortex/internet.dart';
 import 'package:cortex/server/credits.dart';
@@ -538,9 +537,7 @@ class _AIMessageTileState extends State<AIMessageTile>
           crossFadeState: widget.message.isError
               ? CrossFadeState.showFirst
               : CrossFadeState.showSecond,
-          firstChild: widget.message.isError
-              ? _buildErrorOnlyTile()
-              : const SizedBox.shrink(),
+          firstChild: _buildErrorOnlyTile(context, scale),
           secondChild: _buildStandardTile(context, scale),
         );
         // ListView gives this tile a finite cross-axis width. Locking it here
@@ -553,14 +550,29 @@ class _AIMessageTileState extends State<AIMessageTile>
     );
   }
 
-  Widget _buildErrorOnlyTile() {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 2),
-      child: ChatFailureRow(
-        message: widget.message,
-        onRetry: widget.onRegenerate == null
-            ? null
-            : () => widget.onRegenerate!(),
+  Widget _buildErrorOnlyTile(BuildContext context, double scale) {
+    return FadeTransition(
+      opacity: _entryScaleAnim,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 6),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(6, 8, 6, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AnimatedSize(
+                duration: const Duration(milliseconds: 300),
+                curve: Curves.easeOutCubic,
+                alignment: Alignment.topLeft,
+                child: Padding(
+                  padding: EdgeInsets.only(top: 8 * scale),
+                  child: _AiErrorWidget(message: widget.message, scale: scale),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

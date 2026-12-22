@@ -35,8 +35,7 @@ enum Pref {
   cortexEyes(9),
   cortexFrames(9),
   cortexHat(9),
-  cortexColor(9),
-  accessory(9);
+  cortexColor(9);
 
   const Pref([this.count = 2, this.initial = 0]);
   final int count;
@@ -91,16 +90,7 @@ class Preferences extends ChangeNotifier {
   static const key = 'cortex.preferences.v1';
   final _values = <Pref, int>{};
 
-  int? _previewAccent;
-  int operator [](Pref p) =>
-      (p == Pref.accent ? _previewAccent : null) ?? _values[p] ?? p.initial;
-
-  // Preview is never serialized by another queued preference write.
-  void previewAccent(int? value) {
-    if (_previewAccent == value) return;
-    _previewAccent = value;
-    notifyListeners();
-  }
+  int operator [](Pref p) => _values[p] ?? p.initial;
   double get font => const [.9, 1.0, 1.16][Pref.font.value];
   double get leading => const [1.20, 1.38, 1.65][Pref.leading.value];
   double get rate => const [.8, 1.0, 1.2][Pref.rate.value];

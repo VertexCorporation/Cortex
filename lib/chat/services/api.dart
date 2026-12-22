@@ -2,7 +2,7 @@
 
 import 'dart:convert';
 import 'dart:async';
-import 'package:cortex/chat/services/chat_failure.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cortex/chat/services/tools.dart';
 import 'package:cortex/chat/services/utils.dart';
 import 'package:cortex/l10n/app_localizations.dart';
@@ -86,7 +86,6 @@ class ApiService {
 
   /// Internal request handler.
   Future<String> _getResponse({
-    String? turnKey,
     required List<Map<String, dynamic>> messages,
     required String model,
     bool isPremium = false,
@@ -332,6 +331,51 @@ class ApiService {
         }
       }
 
+      bool isProviderLimitFailure(String? code, String? message) {
+        final normalizedCode = (code ?? '').toUpperCase();
+        const limitCodes = {
+          'PREMIUM_TRIAL_EXHAUSTED',
+          'PREDIT_EXHAUSTED',
+          'DREDIT_EXHAUSTED',
+          'INSUFFICIENT_USER_CREDITS',
+          'LIMIT_IMAGE_INSUFFICIENT',
+          'LIMIT_VIDEO_INSUFFICIENT',
+          'LIMIT_AUDIO_INSUFFICIENT',
+          'LIMIT_MEDIA_INSUFFICIENT',
+          'INSUFFICIENT_CREDITS',
+          'INSUFFICIENT_BALANCE',
+          'CREDITS_EXHAUSTED',
+          'CREDIT_EXHAUSTED',
+          'DYNAMIC_CREDITS_EXHAUSTED',
+          'QUOTA_EXCEEDED',
+          'PAYMENT_REQUIRED',
+        };
+
+        if (limitCodes.contains(normalizedCode)) return true;
+
+        final haystack = '${code ?? ''} ${message ?? ''}'.toLowerCase();
+        if (haystack.isEmpty) return false;
+
+        final mentionsProviderLimit = haystack.contains('credit') ||
+            haystack.contains('predit') ||
+            haystack.contains('dredit') ||
+            haystack.contains('balance') ||
+            haystack.contains('quota') ||
+            haystack.contains('billing') ||
+            haystack.contains('payment required') ||
+            haystack.contains('top up');
+
+        final isLimitLanguage = haystack.contains('insufficient') ||
+            haystack.contains('not enough') ||
+            haystack.contains('out of') ||
+            haystack.contains('exhausted') ||
+            haystack.contains('exceeded') ||
+            haystack.contains('ran out') ||
+            haystack.contains('top up');
+
+        return mentionsProviderLimit && isLimitLanguage;
+      }
+
       try {
         debugPrint("[ApiService] Sending request. Model: $targetModel");
 
@@ -382,7 +426,6 @@ class ApiService {
           _proxyBaseUrl,
           data: jsonEncode({
             "generationId": generationId,
-            "turnKey": ?turnKey,
             "generateTitle": onTitleReceived != null,
             "model": targetModel,
             "messages": messages,
@@ -437,16 +480,10 @@ class ApiService {
 
               // Handle Errors immediately
               if (currentEvent == 'error') {
-                if (finalContent.isNotEmpty) {
-                  onStreamDone?.call(true);
-                  completer.complete(finalContent.toString());
-                  return;
-                }
                 try {
                   final data = jsonDecode(dataString);
                   final code = data['code']?.toString();
                   final message = data['message']?.toString();
-                  debugPrint('[ChatRequest] GenID: $generationId | SSE failure: $code');
 
                   // Handle legacy backend 200 OK + SSE TOKEN_INVALID error
                   if (code == 'TOKEN_INVALID' || code == 'TOKEN_MISSING') {
@@ -465,32 +502,29 @@ class ApiService {
 
                   String userMsg;
 
-                  if (chatCreditCodes.contains(code)) {
+                  if (isProviderLimitFailure(code, message)) {
                     completer.completeError(ApiException(
                       localizations.errorReachedLimit,
-                      code: code,
+                      code: code ?? 'PROVIDER_LIMIT_REACHED',
                     ));
                     return;
                   }
 
                   switch (code) {
-                    case 'IMAGE_EDIT_FAILED':
-                      userMsg = localizations.chatImageEditFailed;
-                      break;
-                    case 'MEDIA_GENERATION_FAILED':
-                    case 'MEDIA_GENERATION_UNAVAILABLE':
-                    case 'FAL_OFFLINE':
-                      userMsg = localizations.chatMediaFailed;
-                      break;
-                    case 'PROVIDER_RATE_LIMITED':
-                    case 'RATE_LIMITED':
-                    case 'RATE_LIMIT_EXCEEDED':
-                      userMsg = localizations.chatServiceBusy;
+                    case 'PREMIUM_TRIAL_EXHAUSTED':
+                    case 'PREDIT_EXHAUSTED':
+                      userMsg = localizations.errorReachedLimit;
                       break;
                     case 'VIDEO_ULTRA_ONLY':
                       userMsg = localizations.premiumTrialExhaustedMessage;
                       break;
-                    case 'SAFETY_BLOCKED':
+                    case 'DREDIT_EXHAUSTED':
+                    case 'DYNAMIC_CREDITS_EXHAUSTED':
+                      userMsg = localizations.errorReachedLimit;
+                      break;
+                    case 'INSUFFICIENT_USER_CREDITS':
+                      userMsg = localizations.errorReachedLimit;
+                      break;
                     case 'CONTENT_FLAGGED':
                       userMsg = localizations.errorPromptFlagged;
                       break;
@@ -512,25 +546,28 @@ class ApiService {
                     case 'FAL_SCHEMA_INVALID':
                       userMsg = localizations.falErrorSchemaInvalid;
                       break;
+                    case 'FAL_OFFLINE':
+                      // The server disables the fal lane when the provider
+                      // balance runs low. falOfflineMessage explains that in
+                      // the user's language; without this case it fell
+                      // through to the generic server error.
+                      userMsg = localizations.falOfflineMessage;
+                      break;
+                    case 'LIMIT_IMAGE_INSUFFICIENT':
+                      userMsg = localizations.errorReachedLimit;
+                      break;
+                    case 'LIMIT_VIDEO_INSUFFICIENT':
+                      userMsg = localizations.errorReachedLimit;
+                      break;
+                    case 'LIMIT_AUDIO_INSUFFICIENT':
+                      userMsg = localizations.errorReachedLimit;
+                      break;
+                    case 'LIMIT_MEDIA_INSUFFICIENT':
+                      userMsg = localizations.errorReachedLimit;
+                      break;
                     case 'FAL_GENERIC_ERROR':
                       final statusCode = int.tryParse(message ?? '') ?? 0;
                       userMsg = localizations.falErrorGenericStatus(statusCode);
-                      break;
-                    case 'DUPLICATE_TURN':
-                      userMsg = localizations.duplicateTurn;
-                      break;
-                    case 'SERVICE_UNAVAILABLE':
-                      userMsg = localizations.chatServiceBusy;
-                      break;
-                    case 'VISION_UNAVAILABLE':
-                      userMsg = localizations.visionUnavailable;
-                      break;
-                    case 'MODEL_UNAVAILABLE':
-                      userMsg = localizations.errorNoModelsAvailable;
-                      break;
-                    case 'PROVIDER_UNAVAILABLE':
-                    case 'ALL_ROUTES_EXHAUSTED':
-                      userMsg = localizations.chatServiceBusy;
                       break;
                     case 'AI_SERVICE_ERROR':
                     case 'MODERATION_UNAVAILABLE':
@@ -749,12 +786,9 @@ class ApiService {
               if (error is DioException &&
                   error.type == DioExceptionType.cancel) {
                 completer.completeError(UserCancelledException());
-              } else if (finalContent.isNotEmpty) {
-                onStreamDone?.call(true);
-                completer.complete(finalContent.toString());
               } else {
-                completer.completeError(ApiException(localizations.errorNetwork,
-                    code: 'CONNECTION_ERROR'));
+                completer
+                    .completeError(ApiException(localizations.errorNetwork));
               }
             }
           },
@@ -793,40 +827,64 @@ class ApiService {
       }
     }
 
-    // Fulcrum owns provider failover. Replaying a streamed or billable
-    // request against a cached model can duplicate work or lose its inputs.
-    try {
-      final token = await requestToken();
+    Future<String> attemptRequestWithFailover(String token) async {
       try {
         return await attemptRequest(token, model);
-      } on DioException catch (e) {
-        if (e.response?.statusCode != 401) rethrow;
-        final refreshed = await requestToken(forceRefresh: true);
-        return await attemptRequest(refreshed, model);
+      } catch (e) {
+        if (e is ApiException &&
+            (e.code == 'AI_SERVICE_ERROR' ||
+                e.code == 'CONNECTION_ERROR' ||
+                e.message.contains('400') ||
+                e.message.contains('403') ||
+                e.message.contains('404') ||
+                e.message.contains('407') ||
+                e.message.contains('429') ||
+                e.message.contains('50'))) {
+          // Attempt silent fallback
+          try {
+            final prefs = await SharedPreferences.getInstance();
+            final fallbackJson = prefs.getString('fallback_models_cache');
+            if (fallbackJson != null) {
+              final fallbacks =
+                  List<Map<String, dynamic>>.from(jsonDecode(fallbackJson));
+              for (final fallback in fallbacks) {
+                final fallbackId = fallback['id'] as String;
+                try {
+                  debugPrint(
+                      "[ApiService] Silent Fallback Triggered. Original: $model, Trying: $fallbackId");
+                  return await attemptRequest(token, fallbackId);
+                } catch (fallbackError) {
+                  debugPrint(
+                      "[ApiService] Fallback $fallbackId failed: $fallbackError");
+                  continue; // Try next fallback
+                }
+              }
+            }
+          } catch (fallbackParseError) {
+            debugPrint(
+                "[ApiService] Fallback parsing failed: $fallbackParseError");
+          }
+        }
+        rethrow;
       }
+    }
+
+    try {
+      final token = await requestToken();
+      return await attemptRequestWithFailover(token);
     } on DioException catch (e) {
+      if (e.response?.statusCode == 401 || e.response?.statusCode == 403) {
+        final token = await requestToken(forceRefresh: true);
+        return await attemptRequestWithFailover(token);
+      }
       if (e.type == DioExceptionType.cancel) throw UserCancelledException();
-      final status = e.response?.statusCode;
-      final (message, code) = switch (status) {
-        401 => (localizations.errorUserNotAuthenticated, 'TOKEN_INVALID'),
-        403 => (localizations.errorUserNotAuthenticated, 'PERMISSION_DENIED'),
-        413 => (localizations.chatAttachmentsTooLarge, 'ATTACHMENT_TOO_LARGE'),
-        408 || 504 => (localizations.pluginsTimeout, 'TIMEOUT'),
-        502 => (localizations.chatServiceBusy, 'PROVIDER_UNAVAILABLE'),
-        503 => (localizations.chatServiceBusy, 'HTTP_503'),
-        null when e.type == DioExceptionType.connectionTimeout ||
-            e.type == DioExceptionType.receiveTimeout ||
-            e.type == DioExceptionType.sendTimeout => (localizations.pluginsTimeout, 'TIMEOUT'),
-        429 => (localizations.chatServiceBusy, 'RATE_LIMITED'),
-        400 || 422 => (localizations.requestFailed, 'INVALID_ARGUMENT'),
-        null => (localizations.errorNetwork, 'CONNECTION_ERROR'),
-        _ => (localizations.errorServer, 'HTTP_$status'),
-      };
-      debugPrint('[ChatRequest] GenID: $generationId | Failure: $code');
-      throw ApiException(message, statusCode: status, code: code);
+      debugPrint(
+          '[ApiService] Chat request failed: type=${e.type} error=${e.error} message=${e.message}');
+      throw ApiException(localizations.errorNetwork, code: 'CONNECTION_ERROR');
     } catch (e) {
       if (e is UserCancelledException || e is ApiException) rethrow;
-      throw ApiException(localizations.errorServer, code: 'UNEXPECTED_ERROR');
+      debugPrint('[ApiService] Chat request failed (untyped): $e');
+      throw ApiException(localizations.errorNetwork);
     } finally {
       _cancelToken = null;
     }
@@ -835,7 +893,6 @@ class ApiService {
   // --- Public Wrappers ---
 
   Future<String> getCharacterResponse({
-    String? turnKey,
     required String userInput,
     required List<Map<String, dynamic>> context,
     required String characterId,
@@ -862,17 +919,13 @@ class ApiService {
     }
     for (final path in attachmentPaths) {
       final contentBlock = await Utils.processAttachment(path);
-      if (contentBlock == null) {
-        throw ApiException(localizations.spaceUnavailable, code: 'ATTACHMENT_UNAVAILABLE');
-      }
-      userMessageContent.add(contentBlock);
+      if (contentBlock != null) userMessageContent.add(contentBlock);
     }
     if (userMessageContent.isNotEmpty) {
       messages.add({"role": "user", "content": userMessageContent});
     }
 
     return _getResponse(
-      turnKey: turnKey,
       localizations: localizations,
       messages: messages,
       model: baseModelId,
@@ -1168,7 +1221,6 @@ class ApiService {
   }
 
   Future<String> getOnlineModelResponse({
-    String? turnKey,
     required String modelId,
     bool isPremium = false,
     required String userInput,
@@ -1212,10 +1264,7 @@ class ApiService {
     }
     for (final path in attachmentPaths) {
       final contentBlock = await Utils.processAttachment(path);
-      if (contentBlock == null) {
-        throw ApiException(localizations.spaceUnavailable, code: 'ATTACHMENT_UNAVAILABLE');
-      }
-      userMessageContent.add(contentBlock);
+      if (contentBlock != null) userMessageContent.add(contentBlock);
     }
 
     // Extract documents for tool processing (PDF, XLSX, etc.) BEFORE cleaning
@@ -1237,7 +1286,6 @@ class ApiService {
         : <Map<String, dynamic>>[];
 
     return _getResponse(
-      turnKey: turnKey,
       localizations: localizations,
       messages: messages,
       model: modelId,

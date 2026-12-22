@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:cortex/l10n/app_localizations.dart';
 import 'package:cortex/theme.dart';
+import 'package:cortex/sheet.dart';
 
 class EditPanelWidget extends StatelessWidget {
   final Animation<Offset> slideAnimation;
@@ -26,10 +27,9 @@ class EditPanelWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    AppColors.watch(context);
     final screenWidth = MediaQuery.sizeOf(context).width;
     final screenHeight = MediaQuery.sizeOf(context).height;
-    final bool isTablet = screenWidth >= CortexDesign.medium;
+    final bool isTablet = screenWidth >= 600;
     final localizations = AppLocalizations.of(context)!;
 
     // The banner hugs the composer capsule exactly: the same reading-band
@@ -44,14 +44,14 @@ class EditPanelWidget extends StatelessWidget {
     // Using screenWidth for height calculations on tablet to maintain proportions
 
     // Height: Tablet 6% of width. Phone 5% of height.
-    final double height = isTablet ? 48.0 : screenHeight * 0.05;
+    final double height = isTablet ? screenWidth * 0.06 : screenHeight * 0.05;
 
     // Icon: Tablet 3% of width. Phone 5%.
     final double iconSize = CortexDesign.icon;
 
     // Text: Tablet 2.2% of width. Phone 3.5%.
     final double fontSize =
-        isTablet ? 16.0 : screenWidth * 0.035;
+        isTablet ? screenWidth * 0.022 : screenWidth * 0.035;
 
     // Radius: match the composer capsule (CortexDesign.cardRadius) so the
     // banner reads as the capsule growing an extra story, not a detached
@@ -62,7 +62,7 @@ class EditPanelWidget extends StatelessWidget {
     // same tablet-from-width / phone-from-height convention as every other
     // dimension above.
     final double bottomGap =
-        isTablet ? 12.0 : screenHeight * 0.015;
+        isTablet ? screenWidth * 0.015 : screenHeight * 0.015;
 
     // The capsule-width banner must float exactly over the composer capsule.
     // SizeTransition's vertical-axis default alignment presses any child
@@ -77,8 +77,13 @@ class EditPanelWidget extends StatelessWidget {
         child: SlideTransition(
           position: slideAnimation,
           child: FadeTransition(
+            // Keyed for tests: LiquidGlassPanel hides its own dismissed
+            // FadeTransitions deeper in, and traversal order must not decide
+            // which fade the suite is reading.
             key: const ValueKey('edit_banner_fade'),
             opacity: fadeAnimation,
+            child: LiquidGlassPanel(
+            borderRadius: BorderRadius.circular(radius),
             child: Container(
               key: const ValueKey('edit_banner'),
               width: bannerWidth,
@@ -128,6 +133,7 @@ class EditPanelWidget extends StatelessWidget {
                 ],
               ),
             ),
+          ),
           ),
         ),
       ),

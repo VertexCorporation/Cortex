@@ -43,7 +43,7 @@ class ActionPanelButton extends StatelessWidget {
     final screenWidth = MediaQuery.sizeOf(context).width;
 
     // Tablet detection
-    final bool isTablet = screenWidth >= CortexDesign.medium;
+    final bool isTablet = screenWidth > 600;
 
     // Define a consistent container size for the icon to ensure all buttons have the same alignment.
     // Use fixed sizes for tablet to prevent buttons from being too large

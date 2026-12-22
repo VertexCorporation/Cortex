@@ -1,4 +1,3 @@
-import 'package:cortex/design.dart';
 // lib/chat/view.dart
 
 import 'package:cortex/chat/screen/widgets/bottom/bottom.dart';
@@ -66,8 +65,10 @@ class ChatViewState extends State<ChatView>
 
   // Constants
   static const double _briefingBottomOffset = 8.0;
+  static const Duration _keyboardRetryDelay = Duration(milliseconds: 240);
 
   String? _lastActiveOfflineModelId;
+  int _keyboardFocusGeneration = 0;
 
   // Cached references for dispose cleanup (avoid context.read in dispose)
   late final InputProvider _inputProvider;
@@ -247,20 +248,88 @@ class ChatViewState extends State<ChatView>
 
   /// Requests keyboard focus on the chat input field.
   /// Uses EditService's focus node which is always synced with ChatInputPanel's.
-  void requestKeyboardFocus() {
-    if (!mounted ||
-        _inputProvider.isVoiceModeActive ||
-        editService.hasFocus ||
-        ModalRoute.isCurrentOf(context) == false ||
-        View.of(context).viewInsets.bottom > 0) {
+  void requestKeyboardFocus({
+    int delayMs = 150,
+    int maxRetries = 8,
+    int? retryDelayMs,
+  }) {
+    if (!mounted) return;
+
+    // Voice Mode owns the screen: no keyboard-focus chain may open the
+    // composer over the voice overlay. Bumping the generation kills any
+    // retry chain this call would start, and the per-attempt check below
+    // aborts chains scheduled before the overlay appeared.
+    if (_inputProvider.isVoiceModeActive) {
+      _keyboardFocusGeneration++;
       return;
     }
-    editService.requestFocus();
+
+    final int generation = ++_keyboardFocusGeneration;
+    final Duration initialDelay = Duration(milliseconds: delayMs);
+    final Duration retryDelay = retryDelayMs == null
+        ? _keyboardRetryDelay
+        : Duration(milliseconds: retryDelayMs);
+
+    void attemptFocus(int attempt) {
+      if (!mounted || generation != _keyboardFocusGeneration) return;
+
+      // A voice session may have started after this chain was scheduled —
+      // abort instead of fighting the voice overlay for the keyboard.
+      if (_inputProvider.isVoiceModeActive) {
+        debugPrint("[KeyboardFocus] Aborted: voice mode is active.");
+        return;
+      }
+
+      // Akıllı iptal mekanizması: Eğer klavye zaten açıksa (viewInsets.bottom > 0),
+      // daha fazla denemeyi durdur. Bu, kullanıcının klavyeyi bilerek kapattığı
+      // durumlarda klavyenin inatla geri açılmasını engeller.
+      try {
+        final double keyboardHeight = View.of(context).viewInsets.bottom;
+        if (keyboardHeight > 0) {
+          debugPrint(
+            "[KeyboardFocus] Success! Keyboard is open on attempt $attempt.",
+          );
+          return;
+        }
+      } catch (_) {}
+
+      debugPrint("[KeyboardFocus] Attempt $attempt to show keyboard.");
+      editService.requestFocus();
+
+      // Tekrarlar yalnızca istek hiç oturmamışken (alan henüz hazır değil,
+      // odak hiç verilmedi) için var. Odak bir kez verildiyse işimiz bitti:
+      // klavye o noktadan sonra kapalıysa bunu kullanıcı (veya sistem)
+      // yapmıştır ve yeni bir istek klavyeyi tam olarak zorla geri açar —
+      // kullanıcıya direniyormuş gibi görünen davranış budur. Tek bir
+      // başarılı istek zinciri bitirmek için yeterlidir.
+      if (editService.hasFocus) {
+        debugPrint("[KeyboardFocus] Focus granted on attempt $attempt; done.");
+        return;
+      }
+
+      if (attempt < maxRetries) {
+        Future.delayed(retryDelay, () {
+          attemptFocus(attempt + 1);
+        });
+      }
+    }
+
+    // İlk denemeyi başlat
+    Future.delayed(initialDelay, () {
+      attemptFocus(1);
+    });
+  }
+
+  /// Cancels delayed focus retries when the main navigator switches away from
+  /// chat. The chat screen stays mounted inside FadeIndexedStack, so relying
+  /// on dispose() is insufficient and can make an offstage input request focus
+  /// while another screen is laying out.
+  void cancelPendingKeyboardFocus() {
+    _keyboardFocusGeneration++;
   }
 
   @override
   Widget build(BuildContext context) {
-    AppColors.watch(context);
     // We isolate rebuilds by using context.select instead of context.watch
     final isLoadingMessages = context.select<ConversationProvider, bool>(
       (c) => c.isLoadingMessages,
@@ -295,6 +364,12 @@ class ChatViewState extends State<ChatView>
     final screenHeight = screenSize.height;
     final bottomSafe = MediaQuery.paddingOf(context).bottom;
 
+    // By reading viewInsets.bottom, we get the exact keyboard height.
+    // Without native Edge-to-Edge window animation, this updates instantly.
+    // We then smoothly animate this change via AnimatedPadding.
+    // PERFORMANCE: To prevent the ENTIRE ChatView from rebuilding 60fps
+    // during the keyboard animation, we ONLY read viewInsets inside a Builder.
+
     // Voice Mode's fullscreen expansion is watched granularly: the chat
     // content dims behind the orb stage, but in COMPACT mode the
     // conversation stays fully visible — Voice Mode V2 is an overlay over
@@ -314,6 +389,7 @@ class ChatViewState extends State<ChatView>
           ),
         ),
         const Positioned(top: 0, left: 0, right: 0, child: TtsPlayerOverlay()),
+        _buildBottomFog(screenHeight),
         _buildBottomPanel(bottomSafe),
         _buildBriefingOverlay(bottomSafe, isVoiceModeActive),
         _buildScrollDownButton(
@@ -339,7 +415,17 @@ class ChatViewState extends State<ChatView>
       child: Scaffold(
         backgroundColor: Colors.transparent,
         resizeToAvoidBottomInset: false,
-        body: KeyboardInset(child: mainStack),
+        body: Builder(
+          builder: (context) {
+            final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+            return AnimatedPadding(
+              duration: const Duration(milliseconds: 260),
+              curve: Curves.easeOutCubic,
+              padding: EdgeInsets.only(bottom: bottomInset),
+              child: mainStack,
+            );
+          },
+        ),
       ),
     );
   }
@@ -376,21 +462,9 @@ class ChatViewState extends State<ChatView>
               return const MessageListSkeleton(key: ValueKey('skeleton'));
             }
             if (isEmpty) {
-              return Builder(
-                builder: (context) {
-                  final typing = KeyboardInset.heightOf(context) > 0;
-                  return IgnorePointer(
-                    ignoring: typing,
-                    child: AnimatedOpacity(
-                      opacity: typing ? 0 : 1,
-                      duration: CortexMotion.of(context, CortexMotion.fade),
-                      child: ChatEmptyState(
-                        key: const ValueKey('empty'),
-                        bottomPadding: bottomPadding,
-                      ),
-                    ),
-                  );
-                },
+              return ChatEmptyState(
+                key: const ValueKey('empty'),
+                bottomPadding: bottomPadding,
               );
             }
             return ChatMessageList(
@@ -400,6 +474,31 @@ class ChatViewState extends State<ChatView>
               bottomPadding: bottomPadding,
             );
           },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildBottomFog(double screenHeight) {
+    return Positioned(
+      left: 0,
+      right: 0,
+      bottom: 0,
+      child: IgnorePointer(
+        child: Container(
+          height: screenHeight * 0.05,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.bottomCenter,
+              end: Alignment.topCenter,
+              colors: [
+                AppColors.background,
+                AppColors.background.withValues(alpha: 0.8),
+                AppColors.background.withValues(alpha: 0.0),
+              ],
+              stops: const [0.0, 0.5, 1.0],
+            ),
+          ),
         ),
       ),
     );
@@ -460,8 +559,8 @@ class ChatViewState extends State<ChatView>
       animation: bottomPanelHeightNotifier,
       builder: (context, _) {
         return Positioned(
-          left: CortexDesign.readingInset(MediaQuery.sizeOf(context).width),
-          right: CortexDesign.readingInset(MediaQuery.sizeOf(context).width),
+          left: 16,
+          right: 16,
           bottom:
               bottomPanelHeightNotifier.value +
               bottomSafe +
@@ -562,7 +661,6 @@ class _VoiceOverlayHostState extends State<_VoiceOverlayHost> {
 
   @override
   Widget build(BuildContext context) {
-    AppColors.watch(context);
     if (!_shown) return const SizedBox.shrink();
     return VoiceSessionOverlay(
       active: widget.active,
@@ -593,7 +691,6 @@ class _BriefingOverlayWrapper extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    AppColors.watch(context);
     final creditsManager = context.read<CreditsManager>();
     final modelService = context.read<ModelService>();
     final session = context.watch<ChatSessionProvider>();

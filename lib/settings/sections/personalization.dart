@@ -1,7 +1,4 @@
-import 'package:cortex/counted_field.dart';
-
 import 'cortex_editor.dart';
-
 import 'package:cortex/brand/icon.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -32,10 +29,10 @@ class PersonalizationSection extends StatelessWidget {
     return SettingGroup([
       if (memory.canRestore) LegacyRestore(memory),
       SettingRow(
-        l.identity,
+        l.profile,
         () => showPreferencePanel<void>(
           context,
-          l.identity,
+          l.profile,
           (_) => PersonalProfile(memory),
         ),
         icon: Icons.badge_outlined,
@@ -300,38 +297,29 @@ class _TextEditorState extends State<_TextEditor> {
             label: Text(l.memoryChatSource),
             icon: const VertexIcon(Icons.open_in_new),
           ),
-        CountedField(
+        TextField(
           controller: controller,
-          limit: widget.custom ? null : UserMemoryProvider.memoryCharLimit,
-          child: TextField(
-            controller: controller,
-            minLines: 4,
-            maxLines: 8,
-            maxLength: widget.custom
-                ? null
-                : UserMemoryProvider.memoryCharLimit,
-            onChanged: (_) => setState(() => error = null),
-            decoration: InputDecoration(
-              counterText: '',
-              filled: true,
-              fillColor: Theme.of(context).inputDecorationTheme.fillColor,
-              errorText: error,
-              hintText: widget.custom
-                  ? l.prefExampleCustom
-                  : l.prefExampleMemory,
-              hintMaxLines: 4,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(20),
-                borderSide: BorderSide.none,
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(20),
-                borderSide: BorderSide(color: CortexGlass.line),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(20),
-                borderSide: BorderSide(color: AppColors.action),
-              ),
+          minLines: 4,
+          maxLines: 8,
+          maxLength: widget.custom ? null : UserMemoryProvider.memoryCharLimit,
+          onChanged: (_) => setState(() => error = null),
+          decoration: InputDecoration(
+            filled: true,
+            fillColor: Theme.of(context).inputDecorationTheme.fillColor,
+            errorText: error,
+            hintText: widget.custom ? l.prefExampleCustom : l.prefExampleMemory,
+            hintMaxLines: 4,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(20),
+              borderSide: BorderSide.none,
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(20),
+              borderSide: BorderSide(color: CortexGlass.line),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(20),
+              borderSide: BorderSide(color: AppColors.action),
             ),
           ),
         ),

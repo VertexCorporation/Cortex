@@ -93,7 +93,6 @@ import 'news/service.dart';
 import 'notifications/extrovert.dart';
 import 'notifications/introvert.dart';
 import 'theme.dart';
-import 'sync/controller.dart';
 import 'chat/services/tools.dart';
 
 /// Global keys used across the app.
@@ -308,7 +307,10 @@ class AppBootstrap {
 
     // 6. Determine Theme.
     final savedTheme = activePrefs.getString('selectedTheme');
-    final String initialTheme = savedTheme ?? 'system';
+    final String initialTheme = savedTheme ??
+        (PlatformDispatcher.instance.platformBrightness == Brightness.dark
+            ? 'dark'
+            : 'light');
 
     final String? savedLanguage = activePrefs.getString('language_code');
 
@@ -705,7 +707,6 @@ List<SingleChildWidget> _buildCoreProviders(
     // Published voice list plus this device's choice. Loaded eagerly so the
     // settings row and voice mode agree from the first frame.
     ChangeNotifierProvider<VoiceCatalogProvider>(
-      lazy: false,
       create: (_) => VoiceCatalogProvider()..load(),
     ),
 
@@ -962,13 +963,6 @@ List<SingleChildWidget> _buildChatAndLibraryProviders(String initialModelId,
         }
         return session;
       },
-    ),
-
-    // Cloud sync: binds the per-account chat database on every auth change
-    // and runs delta syncs. Created eagerly so the binding happens at startup.
-    ChangeNotifierProvider<SyncController>(
-      create: (_) => SyncController()..start(),
-      lazy: false,
     ),
 
     // Conversation + input.

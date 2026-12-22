@@ -23,8 +23,8 @@ class ModelsAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     final double screenWidth = MediaQuery.sizeOf(context).width;
-    final bool isTablet = screenWidth >= CortexDesign.medium;
-    final bool isDesktop = SidebarPane.present(context);
+    final bool isTablet = screenWidth >= 600;
+    final bool isDesktop = screenWidth >= 800;
 
     final double buttonSize = isTablet ? 48.0 : 42.0;
 

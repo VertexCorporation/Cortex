@@ -66,8 +66,6 @@ class ModelEntity {
 
   /// The source/provider of the model (e.g., 'openrouter', 'fal', 'huggingface').
   final String source;
-  final bool hasDeclaredSource;
-  final bool ramEstimated;
 
   /// The category of the model (e.g., 'roleplay', 'self', 'assistant').
   final String category;
@@ -132,8 +130,6 @@ class ModelEntity {
     required this.producer,
     required this.type,
     required this.source,
-    this.hasDeclaredSource = true,
-    this.ramEstimated = false,
     required this.category,
     this.role,
     required this.displaySummary,
@@ -239,8 +235,6 @@ class ModelEntity {
           ? formatName(getStringOrLocalized(map['producer']))
           : 'Unknown',
       type: getStringOrLocalized(map['type']) ?? 'online',
-      hasDeclaredSource:
-          getStringOrLocalized(map['source'])?.trim().isNotEmpty == true,
       source: getStringOrLocalized(map['source']) ?? 'openrouter',
       category: getStringOrLocalized(map['category']) ?? 'online',
       role: map['role'] is String
@@ -260,7 +254,6 @@ class ModelEntity {
       tier: getStringOrLocalized(map['tier']) ?? 'free',
       size: int.tryParse(map['size']?.toString() ?? ''),
       ram: int.tryParse(map['ram']?.toString() ?? ''),
-      ramEstimated: map['ramEstimated'] == true,
       modalities: aggregateModalities(),
       outputs: _safeStringKeyMap(map['outputs']),
       toolUse: map['toolUse'] == true,
@@ -338,7 +331,6 @@ class ModelEntity {
       producer: producer ?? this.producer,
       type: type ?? this.type,
       source: source ?? this.source,
-      hasDeclaredSource: source != null || hasDeclaredSource,
       category: category ?? this.category,
       role: role ?? this.role,
       displaySummary: displaySummary ?? this.displaySummary,
@@ -349,7 +341,6 @@ class ModelEntity {
       tier: tier ?? this.tier,
       size: size ?? this.size,
       ram: ram ?? this.ram,
-      ramEstimated: ramEstimated,
       modalities: modalities ?? this.modalities,
       outputs: outputs ?? this.outputs,
       toolUse: toolUse ?? this.toolUse,
@@ -369,7 +360,6 @@ class ModelEntity {
       'series': series,
       'producer': producer,
       'type': type,
-      if (hasDeclaredSource) 'source': source,
       'category': category,
       'role': role,
       'summary': displaySummary,
@@ -380,7 +370,6 @@ class ModelEntity {
       'tier': tier,
       'size': size,
       'ram': ram,
-      if (ramEstimated) 'ramEstimated': true,
       'modalities': modalities,
       'outputs': outputs,
       'toolUse': toolUse,

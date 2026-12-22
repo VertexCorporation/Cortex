@@ -1,4 +1,3 @@
-import 'package:cortex/search_results.dart';
 import 'package:cortex/search_bar.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/settings/preferences.dart';
@@ -90,7 +89,7 @@ class _BaseModelSelectorState extends State<BaseModelSelector> {
     final screenWidth = MediaQuery.of(context).size.width;
     final localizations = AppLocalizations.of(context)!;
     final modelService = context.read<ModelService>();
-    final bool isTablet = screenWidth >= CortexDesign.medium;
+    final bool isTablet = screenWidth >= 600;
 
     // --- DYNAMIC DIMENSIONS ---
     final double titleSize = isTablet ? 26.0 : screenWidth * 0.05;
@@ -338,55 +337,51 @@ class _BaseModelSelectorState extends State<BaseModelSelector> {
               ),
             ),
             // Results list
-            SearchResults(_searchQuery,
-                child: filteredModels.isEmpty
-                    ? Padding(
-                        padding: EdgeInsets.all(itemHorizontalPadding),
-                        child: Text(
-                          localizations.noMatchingModels,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                              color: AppColors.quinaryColor,
-                              fontSize: textSize),
-                        ),
-                      )
-                    : SizedBox(
-                        height: listHeight,
-                        child: ListView(
-                          padding: EdgeInsets.zero,
-                          children: filteredModels.expand<Widget>((series) {
-                            final Map<String, dynamic> variants =
-                                series.variants ?? const {};
+            if (filteredModels.isEmpty)
+              Padding(
+                padding: EdgeInsets.all(itemHorizontalPadding),
+                child: Text(
+                  localizations.noMatchingModels,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                      color: AppColors.quinaryColor, fontSize: textSize),
+                ),
+              )
+            else
+              SizedBox(
+                height: listHeight,
+                child: ListView(
+                  padding: EdgeInsets.zero,
+                  children: filteredModels.expand<Widget>((series) {
+                    final Map<String, dynamic> variants =
+                        series.variants ?? const {};
 
-                            if (variants.isNotEmpty) {
-                              return variants.entries.map((ext) {
-                                final modelId = ext.key;
-                                final variantData =
-                                    ext.value as Map<String, dynamic>? ?? {};
-                                var modelTitle =
-                                    variantData['title'] as String? ?? modelId;
-                                modelTitle =
-                                    ModelDataUtils.cleanTitle(modelTitle);
-                                final isVariantPremium =
-                                    (variantData['tier'] as String? ??
-                                            'free') ==
-                                        'premium';
-                                return buildListItem(series, modelId,
-                                    modelTitle, isVariantPremium);
-                              }).toList();
-                            } else {
-                              final modelId = series.id;
-                              final modelTitle = ModelDataUtils.cleanTitle(
-                                  series.displayTitle);
-                              final isPremium = series.tier == 'premium';
-                              return [
-                                buildListItem(
-                                    series, modelId, modelTitle, isPremium)
-                              ];
-                            }
-                          }).toList(),
-                        ),
-                      )),
+                    if (variants.isNotEmpty) {
+                      return variants.entries.map((ext) {
+                        final modelId = ext.key;
+                        final variantData =
+                            ext.value as Map<String, dynamic>? ?? {};
+                        var modelTitle =
+                            variantData['title'] as String? ?? modelId;
+                        modelTitle = ModelDataUtils.cleanTitle(modelTitle);
+                        final isVariantPremium =
+                            (variantData['tier'] as String? ?? 'free') ==
+                                'premium';
+                        return buildListItem(
+                            series, modelId, modelTitle, isVariantPremium);
+                      }).toList();
+                    } else {
+                      final modelId = series.id;
+                      final modelTitle =
+                          ModelDataUtils.cleanTitle(series.displayTitle);
+                      final isPremium = series.tier == 'premium';
+                      return [
+                        buildListItem(series, modelId, modelTitle, isPremium)
+                      ];
+                    }
+                  }).toList(),
+                ),
+              ),
           ],
         ),
       ),

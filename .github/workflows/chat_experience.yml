@@ -31,28 +31,16 @@ jobs:
       - run: flutter gen-l10n
       - name: Analyze the application
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
-      - name: Adaptive layout, fog, composer and theme regressions
-        run: >-
-          flutter test test/adaptive_surface_test.dart
-          test/composer_recording_animation_test.dart test/theme_test.dart
       - name: Account panels, search and Axon regressions
         run: >-
           flutter test test/account_search_test.dart test/welcome_test.dart
           test/axon_transition_test.dart test/fade_indexed_stack_test.dart
           test/category_section_fit_test.dart
-      - name: Plugin, search and offline catalog regressions
-        run: >-
-          flutter test test/plugins_test.dart test/search_offline_regression_test.dart
-          test/catalog_sync_rules_test.dart test/catalog_persistence_granularity_test.dart
-          test/offline_catalog_grouping_test.dart
       - name: News snapshot regression
         run: flutter test test/news_version_test.dart
       - name: Voice, Flow, offline setup and music regression tests
         run: >-
           flutter test test/offline_setup_test.dart test/offline_setup_sheet_test.dart
-          test/offline_prompt_and_tokens_test.dart
-          test/chat_retry_test.dart test/chat_failure_row_test.dart test/api_auth_test.dart
-          test/visual_attachment_evidence_test.dart test/chat_db_schema_v15_test.dart
           test/music_generation_test.dart test/generation_test.dart
           test/flow_mode_test.dart test/voice_test.dart
           test/voice_turn_test.dart test/voice_barge_in_test.dart
@@ -66,8 +54,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           submodules: recursive
-      - name: Prefer the Google Cloud Maven Central mirror on shared runners
-        run: bash scripts/ci/maven_mirror.sh
       - uses: actions/setup-java@v4
         with:
           distribution: zulu
@@ -80,32 +66,3 @@ jobs:
       - run: flutter pub get
       - run: flutter gen-l10n
       - run: flutter build apk --debug --target-platform android-arm64
-
-  full-suite:
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@v4
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.47.2'
-          channel: stable
-          cache: true
-      - run: flutter pub get
-      - run: flutter gen-l10n
-      - run: flutter test --no-pub --concurrency=4
-  ios-unsigned:
-    runs-on: macos-latest
-    timeout-minutes: 55
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          submodules: recursive
-      - uses: subosito/flutter-action@v2
-        with:
-          flutter-version: '3.47.2'
-          channel: stable
-          cache: true
-      - run: flutter pub get
-      - run: flutter gen-l10n
-      - run: flutter build ios --release --no-codesign

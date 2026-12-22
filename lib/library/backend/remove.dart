@@ -6,7 +6,6 @@ import 'package:cloud_functions/cloud_functions.dart';
 import 'package:cortex/library/backend/utils.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_downloader/flutter_downloader.dart';
-import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../l10n/app_localizations.dart';
 // import '../../chat/services/storage.dart';
@@ -206,21 +205,6 @@ class ModelRemoveService {
       } else {
         dev.log('[Cleanup] Canonical file at $canonicalPath does not exist.',
             name: logName);
-      }
-
-      // RECORDED PATH: Android downloads to external storage, not the support
-      // directory above. The file name must match so a corrupt record can
-      // never point the deletion at an unrelated file.
-      final recorded = (await UserModels.loadDownloadedModelPaths())[modelId];
-      if (recorded != null &&
-          p.basename(recorded) == p.basename(canonicalPath)) {
-        final recordedFile = File(recorded);
-        if (await recordedFile.exists()) {
-          await recordedFile.delete();
-          deletedCanonical = true;
-          dev.log('[Cleanup] Deleted recorded file at: $recorded',
-              name: logName);
-        }
       }
 
       // FALLBACK PATH: Try legacy title-based path (for older downloads)

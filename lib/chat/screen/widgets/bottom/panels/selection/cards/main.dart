@@ -38,7 +38,7 @@ class ModelCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
 
     final screenWidth = MediaQuery.sizeOf(context).width;
-    final bool isTablet = screenWidth >= CortexDesign.medium;
+    final bool isTablet = screenWidth >= 600;
 
     // --- DYNAMIC SIZES ---
     final double iconBoxSize = isTablet ? 48.0 : screenWidth * 0.11;

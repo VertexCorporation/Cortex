@@ -152,8 +152,7 @@ class _WelcomeAccountState extends State<WelcomeAccount>
                 invalidEmail: l.invalidEmail,
                 emptyPassword: l.passwordRequired,
                 busy: busy,
-                emailError: _auth.loginEmailError,
-                error: _auth.loginPasswordError,
+                error: _auth.loginEmailError ?? _auth.loginPasswordError,
                 submit: (email, password) =>
                     _auth.submitLogin(context, email, password, false),
                 reset: () => _auth.launchResetPasswordURL(context),

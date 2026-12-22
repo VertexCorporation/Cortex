@@ -3,8 +3,6 @@ package com.vertex.cortex
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
-import android.appwidget.AppWidgetProviderInfo
-import android.os.Bundle
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -66,15 +64,6 @@ open class CortexAppWidgetProvider : AppWidgetProvider() {
             views.setOnClickPendingIntent(R.id.widget_search_bar, askPendingIntent)
             views.setOnClickPendingIntent(R.id.widget_voice_btn, voicePendingIntent)
 
-            // Never place past conversations in the lock-screen RemoteViews.
-            val category = appWidgetManager.getAppWidgetOptions(appWidgetId)
-                .getInt(AppWidgetManager.OPTION_APPWIDGET_HOST_CATEGORY)
-            if (category != AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN) {
-                views.setViewVisibility(R.id.widget_last_qa_container, View.GONE)
-                appWidgetManager.updateAppWidget(appWidgetId, views)
-                return
-            }
-
             // Load recent widget Q&A if available
             val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             val lastQuestion = prefs.getString(KEY_LAST_QUESTION, null)
@@ -91,12 +80,6 @@ open class CortexAppWidgetProvider : AppWidgetProvider() {
 
             appWidgetManager.updateAppWidget(appWidgetId, views)
         }
-    }
-
-    override fun onAppWidgetOptionsChanged(
-        context: Context, manager: AppWidgetManager, id: Int, options: Bundle
-    ) {
-        updateAppWidget(context, manager, id)
     }
 
     override fun onUpdate(

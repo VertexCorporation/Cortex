@@ -5,6 +5,7 @@ import 'package:cortex/sheet.dart';
 
 import 'dart:async';
 import 'package:cortex/app.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -39,29 +40,6 @@ class ModelCatalogProvider extends ChangeNotifier {
   late ModelService _modelService;
   late LocaleProvider _localeProvider;
   bool _isInitialized = false;
-  InternetProvider? _internet;
-  bool _online = true;
-  bool _pendingRefresh = false;
-  bool _fetching = false;
-  bool _disposed = false;
-  Timer? _retry;
-  void _networkChanged() {
-    final online = _internet?.isConnected ?? true;
-    if (_online == online) return;
-    _online = online;
-    _retry?.cancel();
-    if (online) _retry = Timer(const Duration(milliseconds: 750), _recover);
-  }
-
-  void _recover() {
-    if (_disposed || !_online) return;
-    if (_fetching) {
-      _pendingRefresh = true;
-      return;
-    }
-    _modelService.clearAllCache(forceSync: true);
-    _loadCatalogData();
-  }
 
   //================================================================================
   // Private State Properties
@@ -96,9 +74,6 @@ class ModelCatalogProvider extends ChangeNotifier {
     _modelService = context.read<ModelService>();
     _localeProvider = context.read<LocaleProvider>();
 
-    _internet = context.read<InternetProvider?>();
-    _online = _internet?.isConnected ?? true;
-    _internet?.addListener(_networkChanged);
     _isInitialized = true;
 
     debugPrint(
@@ -110,9 +85,7 @@ class ModelCatalogProvider extends ChangeNotifier {
 
   @override
   void dispose() {
-    _disposed = true;
-    _retry?.cancel();
-    _internet?.removeListener(_networkChanged);
+    // No listeners to remove.
     super.dispose();
   }
 
@@ -125,7 +98,7 @@ class ModelCatalogProvider extends ChangeNotifier {
   /// Forces a full refresh of the model catalog.
   /// This should be called on language change or when the user manually requests a refresh.
   void refreshCatalog() {
-    if (_isLoading || _fetching) {
+    if (_isLoading) {
       debugPrint(
           "[ModelCatalogProvider.refreshCatalog] A load is already in progress. Ignoring.");
       return;
@@ -158,11 +131,7 @@ class ModelCatalogProvider extends ChangeNotifier {
     _onDataSourceChanged();
   }
 
-  Future<bool> removeModel(BuildContext context, ModelEntity model,
-      {String? variantId}) async {
-    if (variantId != null && model.variants?.containsKey(variantId) != true) {
-      return false;
-    }
+  Future<bool> removeModel(BuildContext context, ModelEntity model) async {
     final localizations = AppLocalizations.of(context)!;
     final notificationService = context.read<IntrovertNotificationService>();
     final localStateProvider = context.read<ModelLocalStateProvider>();
@@ -171,9 +140,7 @@ class ModelCatalogProvider extends ChangeNotifier {
     // This releases the file handle, allowing the OS to reclaim storage immediately.
     try {
       final chatSession = context.read<ChatSessionProvider>();
-      if (chatSession.modelId == (variantId ?? model.id) ||
-          (variantId == null &&
-              model.variants?.containsKey(chatSession.modelId) == true)) {
+      if (chatSession.modelId == model.id) {
         debugPrint(
             "[ModelCatalogProvider] Deleting currently active model ('${model.id}'). checking load state...");
         // Even if not "loaded" flag is true, we should try to release to be safe if it's the selected one.
@@ -210,10 +177,9 @@ class ModelCatalogProvider extends ChangeNotifier {
         );
       } else {
         // Collect all IDs to uninstall. For an offline series, this includes all variants.
-        final List<String> idsToUninstall = [variantId ?? model.id];
+        final List<String> idsToUninstall = [model.id];
 
-        if (variantId == null &&
-            !model.isServerSide &&
+        if (!model.isServerSide &&
             model.variants != null &&
             model.variants!.isNotEmpty) {
           // Add all variant IDs
@@ -348,7 +314,7 @@ class ModelCatalogProvider extends ChangeNotifier {
   /// The central callback that is triggered when any of the underlying
   /// data sources (like `ModelService` or `LocaleProvider`) change.
   void _onDataSourceChanged() {
-    if (_isLoading || _fetching) {
+    if (_isLoading) {
       debugPrint(
           "[ModelCatalogProvider] A data source changed, but a reload is already in progress. Ignoring.");
       return;
@@ -359,40 +325,40 @@ class ModelCatalogProvider extends ChangeNotifier {
     // we don't need to trigger a full network reload. We can just sync our state.
     final modelsFromServiceCache = _modelService.getCachedModelsSync();
 
-    if (modelsFromServiceCache.isEmpty) {
+    // If the cached list from the service is not empty and is different from our current list,
+    // we update our list. This avoids a full, expensive reload cycle.
+    if (modelsFromServiceCache.isNotEmpty &&
+        !listEquals(_allModels, modelsFromServiceCache)) {
+      debugPrint(
+          "[ModelCatalogProvider] Detected change in ModelService cache. Performing a lightweight refresh.");
+      _allModels = modelsFromServiceCache;
+      notifyListeners(); // This is safe now because it doesn't trigger a reload loop.
+    } else {
+      debugPrint(
+          "[ModelCatalogProvider] Data source changed, but no new data in service cache. Likely a language change. Triggering full reload.");
+      // This will now only be called for language changes or retries, breaking the loop.
       retryLoad();
-      return;
     }
-    if (identical(_allModels, modelsFromServiceCache)) return;
-    _allModels = modelsFromServiceCache;
-    notifyListeners();
   }
 
   /// The core data fetching method. This is now the ONLY way data is loaded.
   Future<void> _loadCatalogData() async {
-    if (_disposed || _fetching) return;
-    _fetching = true;
-    final language = _localeProvider.locale.languageCode;
-    try {
-      final models = await _modelService.getModels(langCode: language);
-      if (_disposed) return;
-      if (models != null && models.isNotEmpty) _allModels = models;
-      _loadError = _allModels.isEmpty;
-    } catch (error) {
-      debugPrint('Catalog refresh failed: $error');
-      _loadError = _allModels.isEmpty;
-    } finally {
-      _fetching = false;
-      if (!_disposed) {
-        _isLoading = false;
-        notifyListeners();
-        if (_pendingRefresh ||
-            language != _localeProvider.locale.languageCode) {
-          _pendingRefresh = false;
-          _recover();
-        }
-      }
+    final langCode = _localeProvider.locale.languageCode;
+
+    // We fetch the models from the service.
+    final modelsFromData = await _modelService.getModels(langCode: langCode);
+
+    if (modelsFromData == null) {
+      _loadError = true;
+    } else {
+      _allModels = modelsFromData;
+      _loadError = false;
     }
+
+    _isLoading = false;
+
+    // Notify listeners that the loading process is complete (either with data or an error).
+    notifyListeners();
   }
 
   /// Displays a modern, centralized dialog to confirm model deletion.
@@ -473,6 +439,7 @@ class ModelCatalogProvider extends ChangeNotifier {
                               ),
                             ),
                           ),
+
                           Expanded(
                             child: Material(
                               color: Colors.transparent,

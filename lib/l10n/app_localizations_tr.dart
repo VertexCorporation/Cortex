@@ -10,33 +10,6 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
-  String get duplicateTurn => 'Bu istek daha önce alındı. Tekrar gönderilmedi.';
-
-  @override
-  String get switchCamera => 'Kamerayı değiştir';
-
-  @override
-  String get cameraAccessNeeded => 'Ayarlardan kamera erişimine izin ver.';
-
-  @override
-  String get cameraMissing => 'Kamera bulunamadı.';
-
-  @override
-  String get cameraBusy =>
-      'Kamera açılamadı. Kamerayı kullanan diğer uygulamaları kapatıp tekrar dene.';
-
-  @override
-  String get visionUnavailable =>
-      'Şu anda bu görseli okuyabilecek bir model yok.';
-
-  @override
-  String get chatNotificationReply => 'Yanıtla';
-
-  @override
-  String get replaceSystemDraft =>
-      'Mevcut taslağın ve eklerin değiştirilsin mi?';
-
-  @override
   String get cortexCalls => 'Cortex aramaları';
 
   @override
@@ -70,19 +43,6 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get axonComingSoon => 'Yakında';
-
-  @override
-  String get chatImageEditFailed => 'Görsel düzenlenemedi.';
-
-  @override
-  String get chatMediaFailed => 'Medya oluşturulamadı.';
-
-  @override
-  String get chatServiceBusy => 'Hizmet şu an meşgul. Biraz sonra tekrar dene.';
-
-  @override
-  String get chatAttachmentsTooLarge =>
-      'Ekler çok büyük. Daha küçük dosyalar seç.';
 
   @override
   String get prefGeneral => 'Genel';
@@ -1288,7 +1248,8 @@ class AppLocalizationsTr extends AppLocalizations {
       'Limitinize ulaştınız, daha fazlasının kilidini açmak ve sohbete devam etmek için yükseltme yapın.';
 
   @override
-  String get errorServer => 'Sunucu yanıt veremedi. Biraz sonra tekrar dene.';
+  String get errorServer =>
+      'Beklenmedik bir sunucu hatası oluştu. Lütfen daha sonra tekrar deneyin.';
 
   @override
   String get errorNetwork =>
@@ -1310,7 +1271,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get falErrorImageRequired =>
-      'Bu yapay zekâ bir referans görseli gerektiriyor, lütfen bir görsel ekleyip tekrar deneyin.';
+      'Bu yapay zeka bir referans görseli gerektiriyor, lütfen bir görsel ekleyip tekrar deneyin.';
 
   @override
   String get falErrorAudioRequired =>
@@ -2487,7 +2448,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get categoryInanimate => 'Cansız';
 
   @override
-  String get voiceSelection => 'Yapay Zekâ Sesi';
+  String get voiceSelection => 'Yapay Zeka Sesi';
 
   @override
   String get voiceSelectionDescription =>
@@ -2989,289 +2950,5 @@ class AppLocalizationsTr extends AppLocalizations {
   @override
   String memoryPrompt(int budget) {
     return 'Bana dair hatırladığın hedefleri, projeleri ve yanıt tercihlerini önem sırasına göre özetle. Yalnızca sana söylediklerimi kullan. Tahminleri, hassas bilgileri ve sırları çıkar. Birinci tekil şahısla, başlıksız, her satırda tek bilgi olacak şekilde en fazla $budget karakter yaz.';
-  }
-
-  @override
-  String get emailVerified => 'E-posta doğrulandı';
-
-  @override
-  String get security => 'Güvenlik';
-
-  @override
-  String get securityDescription =>
-      'Hesap doğrulamanızı ve oturum açma seçeneklerinizi gözden geçirin.';
-
-  @override
-  String get restoringPurchases => 'Satın alımlar kontrol ediliyor…';
-
-  @override
-  String get restorePurchasesSignInRequired =>
-      'Satın alımları geri yüklemek için önce Cortex hesabınıza giriş yapın.';
-
-  @override
-  String get restorePurchasesNoResults =>
-      'Bu mağaza hesabında geri yüklenecek bir satın alım bulunamadı.';
-
-  @override
-  String get dataSyncTitle => 'Veriler ve Senkronizasyon';
-
-  @override
-  String get dataSyncDescription =>
-      'Sohbetlerini yedekle ve diğer cihazlarında kaldığın yerden devam et.';
-
-  @override
-  String get dataSyncSectionSync => 'Senkronizasyon';
-
-  @override
-  String get dataSyncCloudSync => 'Bulut senkronizasyonu';
-
-  @override
-  String get dataSyncCloudSyncSubtitle =>
-      'Varsayılan olarak kapalıdır. Açmadığın sürece sohbetlerin yalnızca bu cihazda kalır.';
-
-  @override
-  String get dataSyncAnonymousNote =>
-      'Diğer cihazlarında giriş yapabilmen için bulut senkronizasyonu kayıtlı bir hesap gerektirir.';
-
-  @override
-  String get dataSyncWifiOnly => 'Yalnızca Wi-Fi ile senkronize et';
-
-  @override
-  String get dataSyncChats => 'Sohbet geçmişini senkronize et';
-
-  @override
-  String get dataSyncMedia => 'Görselleri, belgeleri ve medyayı senkronize et';
-
-  @override
-  String get dataSyncMediaSubtitle =>
-      'Daha fazla depolama ve veri kullanır. Dosyalar bir kez yüklenir, diğer cihazlarına indirilir.';
-
-  @override
-  String get dataSyncStatus => 'Durum';
-
-  @override
-  String get dataSyncLastSuccess => 'Son başarılı senkronizasyon';
-
-  @override
-  String get dataSyncNever => 'Hiç yapılmadı';
-
-  @override
-  String get dataSyncNow => 'Şimdi senkronize et';
-
-  @override
-  String get dataSyncStateDisabled => 'Kapalı';
-
-  @override
-  String get dataSyncStateIdle => 'Güncel';
-
-  @override
-  String get dataSyncStateSyncing => 'Senkronize ediliyor…';
-
-  @override
-  String get dataSyncStateWaitingWifi => 'Wi-Fi bekleniyor';
-
-  @override
-  String get dataSyncStateOffline =>
-      'Çevrimdışı. Değişiklikler bağlantı gelince senkronize edilecek.';
-
-  @override
-  String get dataSyncStateError =>
-      'Senkronizasyon başarısız oldu. Otomatik olarak yeniden denenecek.';
-
-  @override
-  String get dataSyncStateSignedOut => 'Bulut senkronizasyonu için giriş yap';
-
-  @override
-  String dataSyncPending(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count değişiklik senkronizasyon bekliyor',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get dataSyncSectionStorage => 'Depolama';
-
-  @override
-  String get dataSyncDeviceStorage => 'Bu cihazda';
-
-  @override
-  String get dataSyncCloudStorage => 'Bulutta';
-
-  @override
-  String get dataSyncCloudStorageOff =>
-      'Bulut kullanımını görmek için bulut senkronizasyonunu aç.';
-
-  @override
-  String dataSyncTotalUsed(String size) {
-    return '$size kullanılıyor';
-  }
-
-  @override
-  String get dataSyncCatChats => 'Sohbetler';
-
-  @override
-  String get dataSyncCatImages => 'Görseller';
-
-  @override
-  String get dataSyncCatDocuments => 'Belgeler';
-
-  @override
-  String get dataSyncCatAudio => 'Ses kayıtları';
-
-  @override
-  String get dataSyncCatOtherMedia => 'Diğer medya';
-
-  @override
-  String get dataSyncCatModels => 'İndirilen modeller';
-
-  @override
-  String get dataSyncCatCache => 'Önbellek';
-
-  @override
-  String get dataSyncCatCloudChats => 'Sohbet geçmişi';
-
-  @override
-  String get dataSyncCatCloudMedia => 'Medya dosyaları';
-
-  @override
-  String get dataSyncClearCache => 'Önbelleği temizle';
-
-  @override
-  String dataSyncCacheCleared(String size) {
-    return '$size boşaltıldı';
-  }
-
-  @override
-  String get dataSyncManageDownloads => 'İndirilen dosyaları yönet';
-
-  @override
-  String get dataSyncDownloadsDescription =>
-      'Bulut kopyandan indirilen dosyalar. Silmek yer açar; dosyalar yeniden indirilebilir.';
-
-  @override
-  String get dataSyncNoDownloads => 'İndirilen dosya yok';
-
-  @override
-  String get dataSyncDeleteAllDownloads => 'Tümünü sil';
-
-  @override
-  String get dataSyncUnusedFiles => 'Kullanılmayan dosyalar';
-
-  @override
-  String get dataSyncDeleteFileTitle => 'Bu cihazdan silinsin mi?';
-
-  @override
-  String get dataSyncDeleteModelBody =>
-      'Daha sonra yeniden indirebilirsin. Sohbetlerin silinmez.';
-
-  @override
-  String get dataSyncDeleteDocumentBody =>
-      'Bu belge geri getirilemez. Sohbetlerin silinmez.';
-
-  @override
-  String get dataSyncSectionData => 'Verilerin';
-
-  @override
-  String get dataSyncExport => 'Verileri dışa aktar';
-
-  @override
-  String get dataSyncExportPreparing => 'Dışa aktarma hazırlanıyor…';
-
-  @override
-  String get dataSyncDeleteLocal => 'Yalnızca bu cihazdaki verileri sil';
-
-  @override
-  String get dataSyncDeleteLocalBody =>
-      'Sohbetler ve Cortex\'in onlarla kaydettiği dosyalar bu cihazdan silinir. Bulut kopyan etkilenmez; bulut senkronizasyonu açıksa sohbetlerin yeniden indirilir.';
-
-  @override
-  String get dataSyncDeleteCloud => 'Yalnızca buluttaki verileri sil';
-
-  @override
-  String get dataSyncDeleteCloudBody =>
-      'Senkronize edilen sohbetlerin ve medyan Cortex sunucularından silinir ve bulut senkronizasyonu kapatılır. Bu cihazdaki sohbetler korunur.';
-
-  @override
-  String get dataSyncDeleteEverywhere =>
-      'Tüm sohbet geçmişini bütün cihazlardan sil';
-
-  @override
-  String get dataSyncDeleteEverywhereBody =>
-      'Sohbet geçmişin buluttan, bu cihazdan ve hesabınla giriş yapılmış diğer tüm cihazlardan (bir sonraki senkronizasyonlarında) silinir. Bu işlem geri alınamaz.';
-
-  @override
-  String get dataSyncNeedsConnection =>
-      'Bu işlem için internet bağlantısı gerekiyor.';
-
-  @override
-  String get dataSyncEnableTitle => 'Bulut senkronizasyonu açılsın mı?';
-
-  @override
-  String get dataSyncEnableStored => 'Cortex sunucularında saklananlar';
-
-  @override
-  String get dataSyncEnableStoredItems =>
-      '• Sohbetlerin: başlıklar, mesajlar ve kullanılan model\n• Görseller, belgeler ve ses kayıtları; yalnızca medya senkronizasyonunu da açarsan';
-
-  @override
-  String get dataSyncEnableNotStored => 'Saklanmayanlar';
-
-  @override
-  String get dataSyncEnableNotStoredItems =>
-      '• İndirilen modeller, önbellek ve uygulama ayarları';
-
-  @override
-  String get dataSyncEnableProtection =>
-      'Bulut kopyan hesabına bağlıdır ve erişim kurallarıyla korunur; diğer kullanıcılar okuyamaz. Senkronizasyonu istediğin zaman bu ekrandan kapatabilir veya bulut kopyanı silebilirsin.';
-
-  @override
-  String get dataSyncEnableConfirm => 'Aç';
-
-  @override
-  String get dataSyncUnownedTitle => 'Eski sohbetler de yüklensin mi?';
-
-  @override
-  String dataSyncUnownedBody(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Bu cihazdaki $count sohbeti hangi hesabın yazdığı bilinmiyor.',
-    );
-    return '$_temp0 Cortex\'i bu cihazda başkası da kullandıysa bazıları ona ait olabilir.\n\nYüklemediğin sohbetler bu cihazda kalır; onlara yazacağın yeni mesajlar da senkronize edilmez.';
-  }
-
-  @override
-  String get dataSyncUnownedInclude => 'Yükle';
-
-  @override
-  String get dataSyncUnownedExclude => 'Yükleme';
-
-  @override
-  String get dataSyncDisableTitle => 'Bulut senkronizasyonu kapatılsın mı?';
-
-  @override
-  String get dataSyncDisableBody => 'Bulutta saklanan sohbetlere ne olsun?';
-
-  @override
-  String get dataSyncDisableKeep => 'Buluttaki kopyayı sakla';
-
-  @override
-  String get dataSyncDisableDelete => 'Buluttaki kopyayı sil';
-
-  @override
-  String get identity => 'Kimlik';
-
-  @override
-  String get accessoryColors => 'Aksesuar Renkleri';
-
-  @override
-  String get voicesEmpty => 'Henüz kullanılabilir ses yok.';
-
-  @override
-  String unlinkExplanation(String method, String remaining) {
-    return '$method yöntemini kaldırırsanız bu yöntemle giriş yapamazsınız. Giriş için kullanabileceğiniz diğer yöntemler: $remaining.';
   }
 }

@@ -25,7 +25,7 @@ class ModelVariantCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
-    final bool isTablet = screenWidth >= CortexDesign.medium;
+    final bool isTablet = screenWidth >= 600;
 
     // Constants
     final double fontSize = isTablet ? 14 : 13;

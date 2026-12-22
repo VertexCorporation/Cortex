@@ -37,7 +37,7 @@ void main() {
           jsonDecode(f.readAsStringSync()) as Map<String, dynamic>;
       final en = read(File('lib/l10n/app_en.arb'));
       Set<String> args(String s) =>
-          RegExp(r'\{[A-Za-z_]\w*\}').allMatches(s).map((m) => m[0]!).toSet();
+          RegExp(r'\{\w+\}').allMatches(s).map((m) => m[0]!).toSet();
       for (final file in Directory(
         'lib/l10n',
       ).listSync().whereType<File>().where((f) => f.path.endsWith('.arb'))) {

@@ -1,4 +1,3 @@
-import 'package:cortex/notifications/introvert.dart';
 import 'package:cortex/brand/icon.dart';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -171,10 +170,8 @@ class _MarkupCanvasState extends State<MarkupCanvas> {
       if (mounted) widget.onChange(copy);
     } catch (_) {
       if (mounted) {
-        IntrovertNotificationService.show(
-          context,
-          AppLocalizations.of(context)!.requestFailed,
-          type: NotificationType.error,
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context)!.requestFailed)),
         );
       }
     } finally {

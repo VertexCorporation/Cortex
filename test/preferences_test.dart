@@ -23,7 +23,7 @@ void main() {
   });
 
   test('neutral profile changes no prompt and keeps existing behavior', () {
-    expect(Pref.values.length, 31);
+    expect(Pref.values.length, 30);
     expect(prefs.instruction, '');
     expect(
       Pref.keyboard.enabled && Pref.read.enabled && Pref.follow.enabled,

@@ -190,7 +190,7 @@ class _SettingsSectionState extends State<SettingsSection>
       },
       {
         'key': 'shareApp',
-        'icon': 'assets/icons/on/world.svg',
+        'icon': 'assets/icons/world.svg',
         'action': () => InviteService().createAndShareReferralLink(context),
       },
       {
@@ -305,7 +305,9 @@ class _SettingsSectionState extends State<SettingsSection>
             final iconData = item['icon'];
             Widget iconWidget;
             if (iconData is IconData) {
-              iconWidget = settingIcon(iconData, AppColors.primaryColor.inverted,
+              iconWidget = VertexIcon(
+                iconData,
+                color: AppColors.primaryColor.inverted,
                 size: CortexDesign.iconSize(screenWidth, tier: 2),
               );
             } else if (iconData is String && iconData.endsWith('.svg')) {

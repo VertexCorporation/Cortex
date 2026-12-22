@@ -60,7 +60,7 @@ class _ModelCreationHostState extends State<ModelCreationHost>
     final localeName = localizations.localeName;
 
     final screenWidth = MediaQuery.of(context).size.width;
-    final bool isTablet = screenWidth >= CortexDesign.medium;
+    final bool isTablet = screenWidth >= 600;
 
     final double titleFontSize = isTablet ? 20.0 : 18.0;
 
@@ -97,8 +97,12 @@ class _ModelCreationHostState extends State<ModelCreationHost>
           return AbsorbPointer(
             absorbing: provider.isSaving,
             child: Builder(builder: (context) {
-              return KeyboardInset(
-              child: Scaffold(
+              final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+              return AnimatedPadding(
+                padding: EdgeInsets.only(bottom: bottomInset),
+                duration: const Duration(milliseconds: 250),
+                curve: Curves.easeOutCubic,
+                child: Scaffold(
                   resizeToAvoidBottomInset: false,
                   backgroundColor: AppColors.background,
                   extendBodyBehindAppBar: true,

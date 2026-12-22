@@ -11,8 +11,4 @@
     <string name="flutter_downloader_notification_failed">İndirme başarısız oldu</string>
     <string name="flutter_downloader_notification_complete">İndirme tamamlandı</string>
     <string name="flutter_downloader_notification_paused">İndirme duraklatıldı</string>
-    <string name="ask_cortex">Cortex\'e sor</string>
-    <string name="ask_screen">Bu ekranı sor</string>
-    <string name="screen_unavailable">Ekran alınamadı. Asistan izinlerini kontrol et veya ekran görüntüsü paylaş.</string>
-    <string name="import_failed">İçerik alınamadı. Daha küçük bir görsel paylaşmayı dene.</string>
 </resources>

@@ -1,4 +1,3 @@
-import 'package:cortex/search_results.dart';
 import 'package:cortex/glass.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
@@ -121,7 +120,7 @@ class ModelsBody extends StatelessWidget {
         ? _kWarningPanelVisibleBottom
         : _kWarningPanelHiddenBottom;
     final screenWidth = MediaQuery.sizeOf(context).width;
-    final bool isTablet = screenWidth >= CortexDesign.medium;
+    final bool isTablet = screenWidth >= 600;
 
     // --- DYNAMIC WIDTH FOR TABLET ---
     // Tablet: 5% margin (90% width). Phone: 4% margin (92% width).
@@ -148,7 +147,8 @@ class ModelsBody extends StatelessWidget {
             decoration: BoxDecoration(
               color: CortexGlass.dialog,
               borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: CortexGlass.line),
+              border:
+                  Border.all(color: CortexGlass.line),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black.withValues(alpha: 0.15),
@@ -217,10 +217,10 @@ class ModelsBody extends StatelessWidget {
         slivers: [
           SliverToBoxAdapter(child: SizedBox(height: topPadding)),
           SliverToBoxAdapter(child: searchController.buildSearchBar()),
-          SearchResults.sliver(searchController.query.value,
-              child: isSearching
-                  ? searchController.buildResultsSliver(screenWidth)
-                  : SliverToBoxAdapter(child: _buildDefaultModelList(context))),
+          if (isSearching)
+            searchController.buildResultsSliver(screenWidth)
+          else
+            SliverToBoxAdapter(child: _buildDefaultModelList(context)),
         ],
       ),
     );
@@ -230,7 +230,7 @@ class ModelsBody extends StatelessWidget {
     final loc = AppLocalizations.of(context)!;
     final screenWidth = MediaQuery.sizeOf(context).width;
     final screenHeight = MediaQuery.sizeOf(context).height;
-    final bool isTablet = screenWidth >= CortexDesign.medium;
+    final bool isTablet = screenWidth >= 600;
 
     final self = allModels.where((model) => model.category == 'self').toList();
     final local = allModels

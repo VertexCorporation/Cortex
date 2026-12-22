@@ -1,4 +1,3 @@
-import 'package:cortex/design.dart';
 // lib/stack.dart
 
 import 'package:flutter/material.dart';
@@ -12,7 +11,7 @@ class FadeIndexedStack extends StatefulWidget {
     super.key,
     required this.index,
     required this.children,
-    this.duration = CortexMotion.crossFade,
+    this.duration = const Duration(milliseconds: 100),
   });
 
   @override
@@ -51,7 +50,6 @@ class _FadeIndexedStackState extends State<FadeIndexedStack> {
         return IgnorePointer(
           ignoring: !isActive,
           child: AnimatedOpacity(
-            curve: CortexMotion.dissolve,
             opacity: isActive ? 1.0 : 0.0,
             duration: media.disableAnimations ? Duration.zero : widget.duration,
             child: TickerMode(

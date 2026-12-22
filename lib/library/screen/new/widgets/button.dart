@@ -1,4 +1,3 @@
-import 'package:cortex/design.dart';
 import 'package:cortex/loading.dart';
 import 'package:cortex/settings/preferences.dart';
 // lib/screens/models/screen/new/widgets/button.dart
@@ -27,7 +26,7 @@ class CreationSaveButton extends StatelessWidget {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
     final localizations = AppLocalizations.of(context)!;
-    final bool isTablet = screenWidth >= CortexDesign.medium;
+    final bool isTablet = screenWidth >= 600;
 
     // --- TABLET OPTIMIZATIONS ---
     final double fontSize = isTablet ? 22.0 : screenWidth * 0.04;

@@ -1,8 +1,10 @@
-import 'package:cortex/notifications/introvert.dart';
+import 'package:cortex/brand/icon.dart';
+import 'package:cortex/design.dart';
 // lib/chat/services/send/circuit.dart
 
 import 'package:flutter/material.dart';
 import 'package:cortex/l10n/app_localizations.dart';
+import 'package:cortex/theme.dart';
 
 /// Circuit breaker and fallback notice coordinator for model execution failures.
 class CircuitBreaker {
@@ -26,10 +28,38 @@ class CircuitBreaker {
   ) {
     if (context == null || !context.mounted) return;
 
-    IntrovertNotificationService.show(
-      context,
-      localizations.fallbackInfoPanelText,
-      type: NotificationType.warning,
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    if (messenger == null) return;
+
+    messenger.clearSnackBars();
+    messenger.showSnackBar(
+      SnackBar(
+        behavior: SnackBarBehavior.floating,
+        margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        backgroundColor: const Color(0xFF1E1E24),
+        duration: const Duration(seconds: 4),
+        content: Row(
+          children: [
+            VertexIcon(
+              Icons.bolt_rounded,
+              color: AppColors.septenaryColor,
+              size: CortexDesign.icon,
+            ),
+            const SizedBox(width: 10),
+            const Expanded(
+              child: Text(
+                "Seçilen model yanıt veremedi, akıllı yedek modele geçildi.",
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
