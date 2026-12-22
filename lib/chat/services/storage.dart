@@ -176,7 +176,7 @@ class ChatStorageService {
         };
       }).toList();
     } catch (error) {
-      debugPrint('[Storage] Past-chat recall skipped: $error');
+      debugPrint('[Storage] Past-chat recall skipped');
       return const [];
     }
   }
@@ -200,7 +200,7 @@ class ChatStorageService {
 
       return results.map((row) => row['conversationId'] as String).toList();
     } catch (e) {
-      debugPrint("[Storage] Error searching conversations: $e");
+      debugPrint("[Storage] Error searching conversations");
       return [];
     }
   }
@@ -243,7 +243,7 @@ class ChatStorageService {
         );
       }).toList();
     } catch (e) {
-      debugPrint("[Storage] Error deep searching messages: $e");
+      debugPrint("[Storage] Error deep searching messages");
       return [];
     }
   }
@@ -289,7 +289,7 @@ class ChatStorageService {
       ''');
       return results;
     } catch (e) {
-      debugPrint("[Storage] Error fetching optimized conversations: $e");
+      debugPrint("[Storage] Error fetching optimized conversations");
       return [];
     }
   }
@@ -701,7 +701,7 @@ class ChatStorageService {
       ''');
       return rows;
     } catch (e) {
-      debugPrint("[ChatStorage] Error fetching all generated media: $e");
+      debugPrint("[ChatStorage] Error fetching all generated media");
       return [];
     }
   }
@@ -969,7 +969,7 @@ class ChatStorageService {
             await file.delete();
           }
         } catch (e) {
-          debugPrint("[ChatStorage] Error deleting media file: $e");
+          debugPrint("[ChatStorage] Error deleting media file");
         }
       }
     }

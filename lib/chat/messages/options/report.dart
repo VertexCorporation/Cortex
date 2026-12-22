@@ -148,7 +148,7 @@ class _ReportDialogState extends State<ReportDialog> {
       );
     } catch (e) {
       if (kDebugMode) {
-        debugPrint("$logPrefix An error occurred during submission: $e");
+        debugPrint("$logPrefix An error occurred during submission");
       }
       if (mounted) {
         setState(() {
@@ -182,7 +182,7 @@ class _ReportDialogState extends State<ReportDialog> {
     };
 
     if (kDebugMode) {
-      debugPrint("[ReportDialog] Submitting report to Firestore: $reportData");
+      debugPrint("[ReportDialog] Submitting report to Firestore");
     }
     await FirebaseFirestore.instance.collection('reports').add(reportData);
 

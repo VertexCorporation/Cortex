@@ -382,9 +382,9 @@ InlineSpan processInlineMatch(BuildContext context, MatchRange match,
       default:
         return TextSpan(text: matchText, style: baseStyle);
     }
-  } catch (e, s) {
+  } catch (_) {
     if (kDebugMode) {
-      print('Error processing inline match: ${match.text}, Error: $e\n$s');
+      debugPrint('[Markdown] inline fallback');
     }
     return TextSpan(
         text: match.text,

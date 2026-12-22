@@ -242,9 +242,9 @@ List<InlineSpan> parseText(BuildContext context, String text,
     }
 
     return spans;
-  } catch (e, s) {
+  } catch (_) {
     if (kDebugMode) {
-      print('parseText unexpected error: $e\n$s');
+      debugPrint('[Markdown] parser fallback');
     }
     return [
       TextSpan(

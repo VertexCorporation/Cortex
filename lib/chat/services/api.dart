@@ -146,9 +146,9 @@ class ApiService {
             .timeout(const Duration(seconds: 8));
         candidate = credential.user;
         debugPrint(
-            '[ApiService] Debug anonymous session established: ${candidate?.uid}');
+            '[ApiService] Debug anonymous session established');
       } catch (e) {
-        debugPrint('[ApiService] Debug anonymous sign-in failed: $e');
+        debugPrint('[ApiService] Debug anonymous sign-in failed');
       }
     }
     if (candidate == null) {
@@ -202,7 +202,7 @@ class ApiService {
           pendingEventTasks.add(
             callbackResult.then((_) {}).catchError((e) {
               if (kDebugMode) {
-                debugPrint("[SSE] Media callback error: $e");
+                debugPrint("[SSE] Media callback error");
               }
             }),
           );
@@ -738,7 +738,7 @@ class ApiService {
               } catch (e) {
                 // JSON parse error - likely incomplete chunk, will be handled next
                 if (kDebugMode) {
-                  debugPrint("[SSE] JSON parse error: $e");
+                  debugPrint("[SSE] JSON parse error");
                 }
               }
               currentEvent = '';
@@ -937,7 +937,7 @@ class ApiService {
         }
       }
     } catch (e) {
-      debugPrint('[PromptOpt] Error: $e');
+      debugPrint('[PromptOpt] Error');
     }
     return null;
   }
@@ -1002,10 +1002,10 @@ class ApiService {
         return generateChatTitle(userInput, systemPrompt, criticalInstruction,
             langCode: langCode, isRetry: true);
       } else {
-        debugPrint('[TitleGen] DioException generating title: $e');
+        debugPrint('[TitleGen] DioException generating title');
       }
     } catch (e) {
-      debugPrint('[TitleGen] Error generating title: $e');
+      debugPrint('[TitleGen] Error generating title');
     }
     return null;
   }
@@ -1098,7 +1098,7 @@ class ApiService {
         }
       }
     } catch (e) {
-      debugPrint('[CreditRecovery] Natural reply composition failed: $e');
+      debugPrint('[CreditRecovery] Natural reply composition failed');
     }
     return null;
   }
@@ -1159,10 +1159,10 @@ class ApiService {
         debugPrint(
             '[MemoryExtraction] Unexpected payload (not a JSON array); extraction failed.');
       } else {
-        debugPrint('[MemoryExtraction] Response missing title field: $data');
+        debugPrint('[MemoryExtraction] Response missing title field');
       }
     } catch (e) {
-      debugPrint('[MemoryExtraction] Error extracting memory: $e');
+      debugPrint('[MemoryExtraction] Error extracting memory');
     }
     return null;
   }

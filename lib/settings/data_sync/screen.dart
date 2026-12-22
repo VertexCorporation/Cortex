@@ -20,6 +20,8 @@ import '../../sync/controller.dart';
 import '../../sync/storage_usage.dart';
 import '../../theme.dart';
 import '../providers/general.dart';
+import '../services/recent_auth.dart';
+import '../services/auth.dart';
 import '../widgets/grouped_button.dart';
 import 'downloads.dart';
 import 'storage_bar.dart';
@@ -168,6 +170,7 @@ class _DataSyncPanelState extends State<DataSyncPanel> {
   Future<void> _confirmDisable(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
     final sync = context.read<SyncController>();
+    final uid = context.read<AuthService>().currentUser?.uid;
     final choice = await showDialog<String>(
       context: context,
       builder: (ctx) => _CortexDialog(
@@ -194,10 +197,14 @@ class _DataSyncPanelState extends State<DataSyncPanel> {
       _toast(context, l10n.dataSyncNeedsConnection);
       return;
     }
-    await _guarded(
-      context,
-      () => sync.setEnabled(false, keepCloudData: choice == 'keep'),
-    );
+    await _guarded(context, () async {
+      if (choice == 'delete' && !await RecentAuth.confirm(context, uid)) return;
+      if (!context.mounted ||
+          uid == null ||
+          context.read<AuthService>().currentUser?.uid != uid)
+        return;
+      await sync.setEnabled(false, keepCloudData: choice == 'keep');
+    });
   }
 
   // ------------------------------------------------------------- storage
@@ -414,6 +421,7 @@ class _DataSyncPanelState extends State<DataSyncPanel> {
     required Future<void> Function() action,
   }) async {
     final l10n = AppLocalizations.of(context)!;
+    final uid = context.read<AuthService>().currentUser?.uid;
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => _CortexDialog(
@@ -435,7 +443,13 @@ class _DataSyncPanelState extends State<DataSyncPanel> {
       return;
     }
     HapticFeedback.mediumImpact();
-    await _guarded(context, action);
+    await _guarded(context, () async {
+      if (needsNetwork && !await RecentAuth.confirm(context, uid)) return;
+      if (!context.mounted ||
+          context.read<AuthService>().currentUser?.uid != uid)
+        return;
+      await action();
+    });
   }
 
   // --------------------------------------------------------------- utils

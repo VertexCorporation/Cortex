@@ -1,4 +1,6 @@
-import 'package:cortex/settings/widgets/account_field.dart';
+import '../services/recent_auth.dart';
+
+import 'package:cortex/login/view/fields.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/settings/widgets/panel.dart';
 
@@ -143,50 +145,10 @@ class _AccountPanelState extends State<AccountPanel> {
       ),
     );
 
-    if (result == null || !active) return;
+    if (result == null || !mounted || !active) return;
     if (email) {
-      try {
-        await account.verifyBeforeUpdateEmail(result);
-      } on FirebaseAuthException catch (e) {
-        if (e.code != 'requires-recent-login' || !mounted || !active) rethrow;
-        final methods = account.providerData.map((p) => p.providerId).toSet();
-        final currentEmail = account.email;
-        if (methods.contains('password') && currentEmail != null) {
-          String secret = '';
-          final ok = await showPreferencePanel<bool>(
-            context,
-            l.verifyAgain,
-            (ctx) => Column(
-              children: [
-                TextField(
-                  autofocus: true,
-                  obscureText: true,
-                  enableSuggestions: false,
-                  autocorrect: false,
-                  decoration: InputDecoration(labelText: l.password),
-                  onChanged: (text) => secret = text,
-                ),
-                PanelButton(l.confirm, () => Navigator.pop(ctx, true)),
-              ],
-            ),
-          );
-          if (ok != true || !active) return;
-          await account.reauthenticateWithCredential(
-            EmailAuthProvider.credential(email: currentEmail, password: secret),
-          );
-        } else if (methods.contains('google.com') ||
-            methods.contains('apple.com')) {
-          await account.reauthenticateWithProvider(
-            methods.contains('google.com')
-                ? GoogleAuthProvider()
-                : AppleAuthProvider(),
-          );
-        } else {
-          rethrow;
-        }
-        if (!active) return;
-        await account.verifyBeforeUpdateEmail(result);
-      }
+      if (!await RecentAuth.confirm(context, account.uid) || !active) return;
+      await account.verifyBeforeUpdateEmail(result);
       status = l.pleaseCheckYourEmail;
     } else {
       await account.updateDisplayName(result);
@@ -444,7 +406,10 @@ class _AccountPanelState extends State<AccountPanel> {
                               ],
                             ),
                           );
-                          if (ok == true && active) {
+                          if (ok == true && context.mounted && active) {
+                            if (!await RecentAuth.confirm(context, user.uid) ||
+                                !active)
+                              return;
                             await user.reload();
                             final current = FirebaseAuth.instance.currentUser;
                             if (active &&

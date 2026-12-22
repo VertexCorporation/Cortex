@@ -513,8 +513,9 @@ class RemoteSttService {
     return gathered;
   }
 
+  // Failure codes can be sent to the server. Never include response or socket details.
   void _fail(String code, [Object? detail]) {
-    _lastFailure = detail == null ? code : "$code: $detail";
+    _lastFailure = code;
     debugPrint("[RemoteStt] $_lastFailure");
   }
 
@@ -554,7 +555,7 @@ class RemoteSttService {
         ),
       );
     } catch (e) {
-      debugPrint("[RemoteStt] Could not report failure: $e");
+      debugPrint("[RemoteStt] Could not report failure");
     }
   }
 
@@ -690,7 +691,7 @@ class RemoteSttService {
       );
     } catch (e) {
       _fail("DEEPGRAM_MINT_REQUEST_FAILED", e);
-      debugPrint("[RemoteStt] Token request failed: $e");
+      debugPrint("[RemoteStt] Token request failed");
       return null;
     }
   }
@@ -842,7 +843,7 @@ class RemoteSttService {
       );
     } catch (e) {
       _fail("ASSEMBLY_MINT_REQUEST_FAILED", e);
-      debugPrint("[RemoteStt] AssemblyAI token request failed: $e");
+      debugPrint("[RemoteStt] AssemblyAI token request failed");
       return null;
     }
   }
@@ -877,7 +878,7 @@ class RemoteSttService {
       _socket = await WebSocket.connect(assemblyUrl.toString())
           .timeout(const Duration(seconds: 10));
     } catch (e) {
-      debugPrint("[RemoteStt] AssemblyAI connect failed: $e");
+      debugPrint("[RemoteStt] AssemblyAI connect failed");
       _socket = null;
       return false;
     }
@@ -898,7 +899,7 @@ class RemoteSttService {
       },
       onError: (Object e) {
         if (epoch != _epoch || socketGen != _socketGen) return;
-        debugPrint("[RemoteStt] AssemblyAI socket error: $e");
+        debugPrint("[RemoteStt] AssemblyAI socket error");
         final socket = _socket;
         _handleUnexpectedSocketDeath(
           epoch,
@@ -1531,7 +1532,7 @@ class RemoteSttService {
           "${keepAliveInterval.inSeconds}s).",
         );
       } catch (e) {
-        debugPrint("[RemoteStt] KeepAlive failed: $e");
+        debugPrint("[RemoteStt] KeepAlive failed");
       }
     });
   }
@@ -1564,7 +1565,7 @@ class RemoteSttService {
       }
       return devices.isEmpty ? null : devices.first;
     } catch (e) {
-      debugPrint("[RemoteStt] Input device list failed: $e");
+      debugPrint("[RemoteStt] Input device list failed");
       return null;
     }
   }
@@ -1587,13 +1588,13 @@ class RemoteSttService {
           }
         },
         onError: (Object e) {
-          debugPrint("[RemoteStt] Recorder state stream error: $e");
+          debugPrint("[RemoteStt] Recorder state stream error");
         },
       );
     } catch (e) {
       // Some platform builds do not expose a state stream; the frame watchdog
       // below still covers the failure mode.
-      debugPrint("[RemoteStt] Recorder state stream unavailable: $e");
+      debugPrint("[RemoteStt] Recorder state stream unavailable");
     }
   }
 
@@ -2227,7 +2228,7 @@ class RemoteSttService {
     try {
       await _recorder?.stop();
     } catch (e) {
-      debugPrint("[RemoteStt] Recorder stop failed: $e");
+      debugPrint("[RemoteStt] Recorder stop failed");
     }
     try {
       await _recorder?.dispose();
@@ -2262,7 +2263,7 @@ class RemoteSttService {
         }
         await socket.close();
       } catch (e) {
-        debugPrint("[RemoteStt] Socket close failed: $e");
+        debugPrint("[RemoteStt] Socket close failed");
       }
     }
     await _settleUsage(
@@ -2316,7 +2317,7 @@ class RemoteSttService {
       );
       return response.statusCode == 200;
     } catch (e) {
-      debugPrint('[RemoteStt] Usage settlement failed: $e');
+      debugPrint('[RemoteStt] Usage settlement failed');
       return false;
     }
   }
@@ -2440,7 +2441,7 @@ class RemoteSttService {
             : null,
       );
     } catch (e) {
-      debugPrint("[RemoteStt] Could not parse message: $e");
+      debugPrint("[RemoteStt] Could not parse message");
       return null;
     }
   }
@@ -2505,7 +2506,7 @@ class RemoteSttService {
             : null,
       );
     } catch (e) {
-      debugPrint("[RemoteStt] Could not parse AssemblyAI message: $e");
+      debugPrint("[RemoteStt] Could not parse AssemblyAI message");
       return null;
     }
   }
@@ -2535,7 +2536,7 @@ class RemoteSttService {
             : null,
       );
     } catch (error) {
-      debugPrint('[RemoteStt] Could not parse ElevenLabs message: $error');
+      debugPrint('[RemoteStt] Could not parse ElevenLabs message');
       return null;
     }
   }

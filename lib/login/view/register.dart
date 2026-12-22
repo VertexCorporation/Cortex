@@ -1,13 +1,16 @@
 import 'package:cortex/settings/preferences.dart';
+
 import 'fields.dart';
+
 import 'package:cortex/l10n/app_localizations.dart';
 import 'package:email_validator/email_validator.dart';
 import 'package:flutter/material.dart';
+
 import '../../shake.dart';
 
 class RegisterForm extends StatefulWidget {
   final Future<void> Function(String username, String email, String password)
-      onSubmit;
+  onSubmit;
   final VoidCallback onInputChanged;
   final bool isLoading;
   final bool agreeToTerms;
@@ -43,7 +46,7 @@ class RegisterForm extends StatefulWidget {
 class _RegisterFormState extends State<RegisterForm> {
   final _email = TextEditingController();
   final _password = TextEditingController();
-  String? _problem;
+  final _issues = <String, String>{};
   final _username = TextEditingController();
   static final _validUsername = RegExp(
     r'^[a-z0-9çğıöşü._-]{3,20}$',
@@ -65,7 +68,7 @@ class _RegisterFormState extends State<RegisterForm> {
   }
 
   void _changed() {
-    if (_problem != null) setState(() => _problem = null);
+    if (_issues.isNotEmpty) setState(_issues.clear);
     widget.onInputChanged();
   }
 
@@ -75,19 +78,23 @@ class _RegisterFormState extends State<RegisterForm> {
     final l = AppLocalizations.of(context)!;
     final email = _email.text.trim();
     final password = _password.text;
-    String? error;
+    final issues = <String, String>{};
     final username = _username.text.trim();
     if (username.length < 3) {
-      error = l.usernameTooShort;
+      issues['username'] = l.usernameTooShort;
     } else if (username.length > 20) {
-      error = l.usernameTooLong;
+      issues['username'] = l.usernameTooLong;
     } else if (!_validUsername.hasMatch(username)) {
-      error = l.invalidUsernameCharacters;
+      issues['username'] = l.invalidUsernameCharacters;
     }
-    if (!EmailValidator.validate(email)) error ??= l.invalidEmail;
-    if (password.length < 6) error ??= l.invalidPassword;
-    if (error != null) {
-      setState(() => _problem = error);
+    if (!EmailValidator.validate(email)) issues['email'] = l.invalidEmail;
+    if (password.length < 6) issues['password'] = l.invalidPassword;
+    if (issues.isNotEmpty) {
+      setState(() {
+        _issues
+          ..clear()
+          ..addAll(issues);
+      });
       return;
     }
     CortexHaptics.lightImpact();
@@ -108,6 +115,7 @@ class _RegisterFormState extends State<RegisterForm> {
             child: AccountField(
               controller: _username,
               kind: AccountFieldKind.username,
+              error: _issues['username'] ?? widget.usernameError,
               label: l.username,
               enabled: !widget.isLoading,
               changed: _changed,
@@ -115,12 +123,14 @@ class _RegisterFormState extends State<RegisterForm> {
               maxLength: 20,
             ),
           ),
+          AccountError(_issues['username'] ?? widget.usernameError),
           const SizedBox(height: 10),
           ShakeWidget(
             controller: widget.emailShakeController,
             child: AccountField(
               controller: _email,
               kind: AccountFieldKind.email,
+              error: _issues['email'] ?? widget.emailError,
               label: l.email,
               enabled: !widget.isLoading,
               changed: () {
@@ -130,12 +140,14 @@ class _RegisterFormState extends State<RegisterForm> {
               registering: true,
             ),
           ),
+          AccountError(_issues['email'] ?? widget.emailError),
           const SizedBox(height: 10),
           ShakeWidget(
             controller: widget.passwordShakeController,
             child: AccountField(
               controller: _password,
               kind: AccountFieldKind.password,
+              error: _issues['password'] ?? widget.passwordError,
               label: l.password,
               enabled: !widget.isLoading,
               changed: _changed,
@@ -144,9 +156,7 @@ class _RegisterFormState extends State<RegisterForm> {
               maxLength: 64,
             ),
           ),
-          AccountError(
-            _problem ?? widget.usernameError ?? widget.emailError ?? widget.passwordError,
-          ),
+          AccountError(_issues['password'] ?? widget.passwordError),
           const SizedBox(height: 14),
           AccountSubmit(l.signUp, disabled ? null : _submit),
         ],

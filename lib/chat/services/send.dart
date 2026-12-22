@@ -320,7 +320,7 @@ class SendService {
         (_inputProvider.isVoiceModeActive || _voiceService.isFlowActive)) {
       VoiceTelemetry.mark('SendService invoked');
       debugPrint(
-        '[VoiceLoop] SendService.sendMessage text="${messageText.length > 48 ? messageText.substring(0, 48) : messageText}" hidden=$isHidden flow=$flowMode',
+        '[VoiceLoop] SendService.sendMessage hidden=$isHidden flow=$flowMode',
       );
     }
 
@@ -805,7 +805,7 @@ class SendService {
         // in the conversation — the boundary right before the AI request.
         if (kDebugMode &&
             (_inputProvider.isVoiceModeActive || _voiceService.isFlowActive)) {
-          debugPrint('[SendService] user message inserted text="$displayText"');
+          debugPrint('[SendService] user message inserted');
         }
       }
 
@@ -885,7 +885,7 @@ class SendService {
               }
             })
             .catchError((e) {
-              debugPrint("MemoryExtraction error: $e");
+              debugPrint("MemoryExtraction error");
             });
       }
 
@@ -920,7 +920,7 @@ class SendService {
             );
       if (firewallVerdict.action != FirewallAction.allow) {
         // Signal ids and score only — never message contents.
-        debugPrint('[PromptFirewall] $firewallVerdict');
+        debugPrint('[PromptFirewall] request checked');
       }
       if (firewallVerdict.isBlocked) {
         throw ApiException(
@@ -1378,7 +1378,7 @@ class SendService {
               .ignore();
         } catch (e) {
           debugPrint(
-            '[SendService] Notification permission prompt scheduling skipped: $e',
+            '[SendService] Notification permission prompt scheduling skipped',
           );
         }
       }
@@ -1430,7 +1430,7 @@ class SendService {
           );
         }
         debugPrint(
-          '[SendService] Background error for $targetConvId (suppressed): $e',
+          '[SendService] Background error for $targetConvId (suppressed)',
         );
       }
       return false;
@@ -1829,7 +1829,7 @@ class SendService {
             targetConvId: targetConvId,
           );
         } catch (e) {
-          debugPrint("Image parse/save error: $e");
+          debugPrint("Image parse/save error");
         }
       }
 
@@ -1870,7 +1870,7 @@ class SendService {
             targetConvId: targetConvId,
           );
         } catch (e) {
-          debugPrint("Audio parse/save error: $e");
+          debugPrint("Audio parse/save error");
         }
       }
 
@@ -1904,7 +1904,7 @@ class SendService {
             targetConvId: targetConvId,
           );
         } catch (e) {
-          debugPrint("Video parse/save error: $e");
+          debugPrint("Video parse/save error");
         }
       }
 
@@ -2035,7 +2035,7 @@ class SendService {
                 originalText,
               );
               if (optimizedPrompt != null && optimizedPrompt.isNotEmpty) {
-                debugPrint("[SendService] Optimized Prompt: $optimizedPrompt");
+                debugPrint('[SendService] prompt optimized');
 
                 if (content is String) {
                   contextMessages.last['content'] = optimizedPrompt;
@@ -2252,7 +2252,7 @@ class SendService {
                 result = summaryForContext;
               }
             } catch (e) {
-              result = "Error executing tool '$name': $e";
+              result = "Error executing tool '$name'";
             }
           } else {
             result = "Tool not found.";
@@ -2613,7 +2613,7 @@ class SendService {
           '[SendService] Background media persisted for $targetConvId: $mediaPath',
         );
       } catch (e) {
-        debugPrint('[SendService] Error persisting background media: $e');
+        debugPrint('[SendService] Error persisting background media');
       }
     }
   }
@@ -2859,7 +2859,7 @@ class SendService {
         '(${finalText.length} chars, ${mergedAttachments.length} media).',
       );
     } catch (e) {
-      debugPrint('[SendService] Error persisting background completion: $e');
+      debugPrint('[SendService] Error persisting background completion');
     }
   }
 
@@ -2925,7 +2925,7 @@ class SendService {
       );
     } catch (persistError) {
       debugPrint(
-        '[SendService] Error persisting background failure for $convId: $persistError',
+        '[SendService] Error persisting background failure for $convId',
       );
     }
   }

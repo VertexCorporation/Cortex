@@ -36,6 +36,16 @@ void main() {
   test(
     'independent writes survive reload and all choices are bounded',
     () async {
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(Preferences.platform, (call) async {
+        expect(call.method, "maskPreview");
+        expect(call.arguments, true);
+        return null;
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(Preferences.platform, null),
+      );
       await Future.wait([
         for (final p in Pref.values) prefs.apply({p: p.count - 1}),
       ]);

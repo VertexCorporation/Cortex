@@ -120,7 +120,10 @@ class SettingsActionProvider with ChangeNotifier {
     required String newPassword,
   }) async {
     final localizations = AppLocalizations.of(context)!;
-    if (isChangingPassword || !_checkInternet(localizations)) return;
+    if (isChangingPassword) throw Exception(localizations.requestFailed);
+    if (!_checkInternet(localizations)) {
+      throw Exception(localizations.noInternetConnection);
+    }
 
     _isChangingPassword = true;
     notifyListeners();
@@ -197,7 +200,7 @@ class SettingsActionProvider with ChangeNotifier {
         }
       }
     } catch (e) {
-      debugPrint("SettingsActionProvider: An error occurred during logout: $e");
+      debugPrint("SettingsActionProvider: An error occurred during logout");
       _notificationService.showNotification(
           message: localizations.anErrorOccurred, type: NotificationType.error);
     } finally {
@@ -209,7 +212,8 @@ class SettingsActionProvider with ChangeNotifier {
     }
   }
 
-  Future<void> deleteAccount(BuildContext context) async {
+  Future<void> deleteAccount(BuildContext context,String expectedUid) async {
+    if (_authService.currentUser?.uid != expectedUid) throw AuthException("user-mismatch");
     final localizations = AppLocalizations.of(context)!;
     if (isDeletingAccount || !_checkInternet(localizations)) {
       throw Exception(localizations.noInternetConnection);
@@ -224,7 +228,8 @@ class SettingsActionProvider with ChangeNotifier {
     }
 
     try {
-      await _profileService.requestAccountDeletion();
+      await _profileService.requestAccountDeletion(expectedUid);
+      if (_authService.currentUser?.uid != expectedUid) return;
       _notificationService.showNotification(
           message: localizations.accountDeletionRequested,
           type: NotificationType.success);
