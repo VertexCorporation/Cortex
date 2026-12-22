@@ -10,6 +10,32 @@ class AppLocalizationsAz extends AppLocalizations {
   AppLocalizationsAz([String locale = 'az']) : super(locale);
 
   @override
+  String get duplicateTurn =>
+      'Bu sorğu artıq qəbul edilib. Təkrar göndərilmədi.';
+
+  @override
+  String get switchCamera => 'Kameranı dəyiş';
+
+  @override
+  String get cameraAccessNeeded => 'Parametrlərdə kameraya girişə icazə verin.';
+
+  @override
+  String get cameraMissing => 'Kamera tapılmadı.';
+
+  @override
+  String get cameraBusy =>
+      'Kamera açılmadı. Digər kamera tətbiqlərini bağlayıb yenidən cəhd edin.';
+
+  @override
+  String get visionUnavailable => 'Hazırda bu şəkli oxuya bilən model yoxdur.';
+
+  @override
+  String get chatNotificationReply => 'Cavab ver';
+
+  @override
+  String get replaceSystemDraft => 'Cari qaralama və qoşmalar əvəz edilsin?';
+
+  @override
   String get cortexCalls => 'Cortex zəngləri';
 
   @override
@@ -43,6 +69,20 @@ class AppLocalizationsAz extends AppLocalizations {
 
   @override
   String get axonComingSoon => 'Ətraflı';
+
+  @override
+  String get chatImageEditFailed => 'Şəkli redaktə etmək olmadı.';
+
+  @override
+  String get chatMediaFailed => 'Media yaradıla bilmədi.';
+
+  @override
+  String get chatServiceBusy =>
+      'Xidmət hazırda məşğuldur. Bir az sonra yenidən cəhd et.';
+
+  @override
+  String get chatAttachmentsTooLarge =>
+      'Əlavələr çox böyükdür. Daha kiçik fayllar seç.';
 
   @override
   String get prefGeneral => 'Ümumi';
@@ -3025,7 +3065,7 @@ class AppLocalizationsAz extends AppLocalizations {
   String get dataSyncNow => 'Sync now';
 
   @override
-  String get dataSyncStateDisabled => 'Off';
+  String get dataSyncStateDisabled => 'Bağlı';
 
   @override
   String get dataSyncStateIdle => 'Up to date';
@@ -3059,7 +3099,7 @@ class AppLocalizationsAz extends AppLocalizations {
   }
 
   @override
-  String get dataSyncSectionStorage => 'Storage';
+  String get dataSyncSectionStorage => 'Depolama';
 
   @override
   String get dataSyncDeviceStorage => 'On this device';
@@ -3083,7 +3123,7 @@ class AppLocalizationsAz extends AppLocalizations {
   String get dataSyncCatImages => 'Images';
 
   @override
-  String get dataSyncCatDocuments => 'Documents';
+  String get dataSyncCatDocuments => 'Sənədlər';
 
   @override
   String get dataSyncCatAudio => 'Voice recordings';
@@ -3123,6 +3163,20 @@ class AppLocalizationsAz extends AppLocalizations {
 
   @override
   String get dataSyncDeleteAllDownloads => 'Delete all';
+
+  @override
+  String get dataSyncUnusedFiles => 'Unused files';
+
+  @override
+  String get dataSyncDeleteFileTitle => 'Delete from this device?';
+
+  @override
+  String get dataSyncDeleteModelBody =>
+      'You can download it again later. Your chats are kept.';
+
+  @override
+  String get dataSyncDeleteDocumentBody =>
+      'This document can\'t be recovered. Your chats are kept.';
 
   @override
   String get dataSyncSectionData => 'Your data';
@@ -3183,6 +3237,27 @@ class AppLocalizationsAz extends AppLocalizations {
   String get dataSyncEnableConfirm => 'Turn on';
 
   @override
+  String get dataSyncUnownedTitle => 'Include older chats?';
+
+  @override
+  String dataSyncUnownedBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Cortex cannot tell which account wrote $count chats on this device.',
+      one: 'Cortex cannot tell which account wrote 1 chat on this device.',
+    );
+    return '$_temp0 If someone else has used Cortex here, some may be theirs.\n\nChats you leave out stay on this device, and new messages in them are not synced either.';
+  }
+
+  @override
+  String get dataSyncUnownedInclude => 'Include them';
+
+  @override
+  String get dataSyncUnownedExclude => 'Leave them out';
+
+  @override
   String get dataSyncDisableTitle => 'Turn off cloud sync?';
 
   @override
@@ -3194,4 +3269,18 @@ class AppLocalizationsAz extends AppLocalizations {
 
   @override
   String get dataSyncDisableDelete => 'Delete the cloud copy';
+
+  @override
+  String get identity => 'Kimlik';
+
+  @override
+  String get accessoryColors => 'Aksesuar rəngləri';
+
+  @override
+  String get voicesEmpty => 'Hələ səs yoxdur.';
+
+  @override
+  String unlinkExplanation(String method, String remaining) {
+    return '$method üsulunu silsəniz, bu üsulla daxil ola bilməyəcəksiniz. Qalan giriş üsulları: $remaining.';
+  }
 }

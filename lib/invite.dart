@@ -1,3 +1,4 @@
+import 'package:cortex/notifications/introvert.dart';
 // lib/invite.dart
 
 import 'package:firebase_auth/firebase_auth.dart';
@@ -15,9 +16,10 @@ class InviteService {
     // Check if the user is logged in before allowing them to invite others.
     if (user == null) {
       debugPrint('[InviteService] Error: User not logged in.');
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('You must be logged in to share invites.')),
+      IntrovertNotificationService.show(
+        context,
+        'You must be logged in to share invites.',
+        type: NotificationType.warning,
       );
       return;
     }

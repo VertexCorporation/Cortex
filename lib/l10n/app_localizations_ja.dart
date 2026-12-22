@@ -10,6 +10,30 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
+  String get duplicateTurn => 'このリクエストは受付済みのため、再送信しませんでした。';
+
+  @override
+  String get switchCamera => 'カメラを切り替える';
+
+  @override
+  String get cameraAccessNeeded => '設定でカメラへのアクセスを許可してください。';
+
+  @override
+  String get cameraMissing => 'カメラが見つかりません。';
+
+  @override
+  String get cameraBusy => 'カメラを使用中の他のアプリを閉じて再試行してください。';
+
+  @override
+  String get visionUnavailable => 'この画像を読み取れるモデルがありません。';
+
+  @override
+  String get chatNotificationReply => '返信';
+
+  @override
+  String get replaceSystemDraft => '現在の下書きと添付ファイルを置き換えますか？';
+
+  @override
   String get cortexCalls => 'Cortex からの通話';
 
   @override
@@ -43,6 +67,18 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get axonComingSoon => '近日公開予定';
+
+  @override
+  String get chatImageEditFailed => '画像を編集できませんでした。';
+
+  @override
+  String get chatMediaFailed => 'メディアを生成できませんでした。';
+
+  @override
+  String get chatServiceBusy => 'サービスが混み合っています。しばらくしてからもう一度お試しください。';
+
+  @override
+  String get chatAttachmentsTooLarge => '添付ファイルが大きすぎます。小さいファイルを選んでください。';
 
   @override
   String get prefGeneral => '総合案内';
@@ -2945,7 +2981,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dataSyncNow => 'Sync now';
 
   @override
-  String get dataSyncStateDisabled => 'Off';
+  String get dataSyncStateDisabled => 'オフ';
 
   @override
   String get dataSyncStateIdle => 'Up to date';
@@ -2979,7 +3015,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get dataSyncSectionStorage => 'Storage';
+  String get dataSyncSectionStorage => 'ストレージ';
 
   @override
   String get dataSyncDeviceStorage => 'On this device';
@@ -3003,7 +3039,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dataSyncCatImages => 'Images';
 
   @override
-  String get dataSyncCatDocuments => 'Documents';
+  String get dataSyncCatDocuments => 'ドキュメント';
 
   @override
   String get dataSyncCatAudio => 'Voice recordings';
@@ -3043,6 +3079,20 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dataSyncDeleteAllDownloads => 'Delete all';
+
+  @override
+  String get dataSyncUnusedFiles => 'Unused files';
+
+  @override
+  String get dataSyncDeleteFileTitle => 'Delete from this device?';
+
+  @override
+  String get dataSyncDeleteModelBody =>
+      'You can download it again later. Your chats are kept.';
+
+  @override
+  String get dataSyncDeleteDocumentBody =>
+      'This document can\'t be recovered. Your chats are kept.';
 
   @override
   String get dataSyncSectionData => 'Your data';
@@ -3103,6 +3153,27 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dataSyncEnableConfirm => 'Turn on';
 
   @override
+  String get dataSyncUnownedTitle => 'Include older chats?';
+
+  @override
+  String dataSyncUnownedBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Cortex cannot tell which account wrote $count chats on this device.',
+      one: 'Cortex cannot tell which account wrote 1 chat on this device.',
+    );
+    return '$_temp0 If someone else has used Cortex here, some may be theirs.\n\nChats you leave out stay on this device, and new messages in them are not synced either.';
+  }
+
+  @override
+  String get dataSyncUnownedInclude => 'Include them';
+
+  @override
+  String get dataSyncUnownedExclude => 'Leave them out';
+
+  @override
   String get dataSyncDisableTitle => 'Turn off cloud sync?';
 
   @override
@@ -3114,4 +3185,18 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dataSyncDisableDelete => 'Delete the cloud copy';
+
+  @override
+  String get identity => 'アイデンティティ';
+
+  @override
+  String get accessoryColors => 'アクセサリーの色';
+
+  @override
+  String get voicesEmpty => '利用できる音声はまだありません。';
+
+  @override
+  String unlinkExplanation(String method, String remaining) {
+    return '$method を削除すると、この方法でログインできなくなります。引き続き $remaining でログインできます。';
+  }
 }

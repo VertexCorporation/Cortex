@@ -1,3 +1,4 @@
+import '../utils.dart';
 // lib/library/providers/details.dart
 
 import 'package:flutter/material.dart';
@@ -127,7 +128,8 @@ class ModelDetailProvider extends ChangeNotifier {
     if (!isOfflineSeries || selectedVariantName == null) return _mainModel?.url;
     final variantData = _mainModel?.variants?[selectedVariantName];
     if (variantData is Map<String, dynamic>) {
-      return variantData['url'] as String?;
+      final url = variantData['url'];
+      return url is String ? url : null;
     }
     return _mainModel?.url;
   }
@@ -244,6 +246,19 @@ class ModelDetailProvider extends ChangeNotifier {
       }
 
       selectedVariantName = lowestVariantKey;
+      if (isOfflineSeries) {
+        final installed = _localStateProvider.downloadCompleted;
+        final managers = _localStateProvider.downloadManagers;
+        final ids = _mainModel!.variants!.keys;
+        selectedVariantName = ids.firstWhere((id) => installed[id] == true,
+            orElse: () => ids.firstWhere(
+                (id) =>
+                    managers[id]?.isDownloading == true ||
+                    managers[id]?.isPaused == true,
+                orElse: () =>
+                    ModelDataUtils.getOptimalVariantId(_mainModel!) ??
+                    lowestVariantKey));
+      }
     }
 
     availableBaseModels = _modelService.getCachedModelsSync().where((model) {
@@ -369,7 +384,8 @@ class ModelDetailProvider extends ChangeNotifier {
     bool success = false;
     try {
       final catalogProvider = context.read<ModelCatalogProvider>();
-      success = await catalogProvider.removeModel(context, _mainModel!);
+      success = await catalogProvider.removeModel(context, _mainModel!,
+          variantId: isOfflineSeries ? selectedVariantName : null);
     } catch (e) {
       dev.log("[ModelDetailProvider] Error during model removal call: $e",
           name: 'ModelDetail');
@@ -395,8 +411,12 @@ class ModelDetailProvider extends ChangeNotifier {
   //================================================================================
 
   /// Reactive listener for download state changes.
+  (bool, bool, bool)? _lastStatus;
   void _onDownloadStateChanged() {
     if (_isDisposed) return;
+    final status = (isDownloaded, isDownloading, isPaused);
+    if (_lastStatus == status) return;
+    _lastStatus = status;
     notifyListeners();
   }
 
@@ -501,10 +521,6 @@ class ModelDetailProvider extends ChangeNotifier {
       if (displayDescription.trim().isEmpty) {
         displayDescription = _mainModel!.displayDescription;
       }
-      if (displayDescription.trim().isEmpty) {
-        displayDescription =
-            localizations.defaultSeriesDescription(_mainModel!.displayTitle);
-      }
     } else if (isCharacterModel) {
       displaySummary = _mainModel!.displaySummary;
       if (displaySummary.trim().isEmpty) {
@@ -515,35 +531,20 @@ class ModelDetailProvider extends ChangeNotifier {
       if (displayDescription.trim().isEmpty) {
         displayDescription = selectedBaseModel?.displayDescription ?? '';
       }
-      if (displayDescription.trim().isEmpty) {
-        displayDescription =
-            localizations.defaultModelDescription(_mainModel!.displayTitle);
-      }
     } else {
       displaySummary = _mainModel!.displaySummary;
       displayDescription = _mainModel!.displayDescription;
-
-      if (displayDescription.trim().isEmpty) {
-        displayDescription =
-            localizations.defaultModelDescription(_mainModel!.displayTitle);
-      }
     }
 
     final dataEntity = _currentCapabilitiesSource ?? _mainModel;
 
-    if (dataEntity?.context != null) {
-      if (dataEntity!.context == '8192' || dataEntity.context == '0') {
-        displayContext = '≈ 8192';
-      } else {
-        displayContext = dataEntity.context!;
-      }
-    } else {
-      displayContext = '...';
-    }
-
-    displayModality = (dataEntity?.modalities['image'] == true)
+    final capacity = dataEntity?.context?.trim();
+    displayContext = capacity == null || capacity == '0' ? '' : capacity;
+    displayModality = dataEntity?.modalities['image'] == true
         ? localizations.multimodal
-        : localizations.text;
+        : dataEntity?.modalities['text'] == true
+            ? localizations.text
+            : '';
   }
 
   List<String> _parseFeaturesData() {

@@ -759,8 +759,9 @@ class ConversationProvider with ChangeNotifier {
   void setErrorMessage(
     int index,
     String errorMessage,
-    bool isContentFlagError,
-  ) {
+    bool isContentFlagError, {
+    String? errorCode,
+  }) {
     if (index < 0 || index >= _messages.length) return;
 
     final aiMessage = _messages[index];
@@ -794,9 +795,15 @@ class ConversationProvider with ChangeNotifier {
       text: errorMessage,
       isThinking: false,
       isError: true,
+      errorCode: errorCode,
+      pendingMediaType: MediaGenerationType.none,
       includeInContext: false,
       toolActivity: '',
     );
+
+    if (_conversationID != null && !_isEphemeral) {
+      ChatStorageService.upsertMessage(_conversationID!, index, _messages[index]);
+    }
 
     if (isContentFlagError && index > 0) {
       final userMessageIndex = index - 1;
@@ -823,10 +830,12 @@ class ConversationProvider with ChangeNotifier {
   void showSendError(
     Message userMessage,
     String errorMessage,
-    bool isContentFlagError,
-  ) {
+    bool isContentFlagError, {
+    String? errorCode,
+  }) {
     if (_messages.isNotEmpty && _messages.last.isThinking) {
-      setErrorMessage(_messages.length - 1, errorMessage, isContentFlagError);
+      setErrorMessage(_messages.length - 1, errorMessage, isContentFlagError,
+          errorCode: errorCode);
       return;
     }
 
@@ -837,6 +846,8 @@ class ConversationProvider with ChangeNotifier {
       text: errorMessage,
       isUserMessage: false,
       isError: true,
+      errorCode: errorCode,
+      pendingMediaType: MediaGenerationType.none,
       includeInContext: false,
     );
 
@@ -848,6 +859,9 @@ class ConversationProvider with ChangeNotifier {
         _conversationID!,
         _messages.length - 2,
         finalUserMessage,
+      );
+      ChatStorageService.upsertMessage(
+        _conversationID!, _messages.length - 1, errorAIMessage,
       );
     }
 

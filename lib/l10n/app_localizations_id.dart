@@ -10,6 +10,33 @@ class AppLocalizationsId extends AppLocalizations {
   AppLocalizationsId([String locale = 'id']) : super(locale);
 
   @override
+  String get duplicateTurn =>
+      'Permintaan sudah diterima dan tidak dikirim ulang.';
+
+  @override
+  String get switchCamera => 'Ganti kamera';
+
+  @override
+  String get cameraAccessNeeded => 'Izinkan akses kamera di pengaturan.';
+
+  @override
+  String get cameraMissing => 'Kamera tidak ditemukan.';
+
+  @override
+  String get cameraBusy =>
+      'Kamera tidak tersedia. Tutup aplikasi kamera lain dan coba lagi.';
+
+  @override
+  String get visionUnavailable =>
+      'Tidak ada model yang tersedia untuk membaca gambar ini.';
+
+  @override
+  String get chatNotificationReply => 'Balas';
+
+  @override
+  String get replaceSystemDraft => 'Ganti draf dan lampiran saat ini?';
+
+  @override
   String get cortexCalls => 'Panggilan dari Cortex';
 
   @override
@@ -43,6 +70,20 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get axonComingSoon => 'Segera datang.';
+
+  @override
+  String get chatImageEditFailed => 'Gambar tidak dapat diedit.';
+
+  @override
+  String get chatMediaFailed => 'Media tidak dapat dibuat.';
+
+  @override
+  String get chatServiceBusy =>
+      'Layanan sedang sibuk. Coba lagi sebentar lagi.';
+
+  @override
+  String get chatAttachmentsTooLarge =>
+      'Lampiran terlalu besar. Pilih file yang lebih kecil.';
 
   @override
   String get prefGeneral => 'Umum';
@@ -3032,7 +3073,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get dataSyncNow => 'Sync now';
 
   @override
-  String get dataSyncStateDisabled => 'Off';
+  String get dataSyncStateDisabled => 'Nonaktif';
 
   @override
   String get dataSyncStateIdle => 'Up to date';
@@ -3066,7 +3107,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get dataSyncSectionStorage => 'Storage';
+  String get dataSyncSectionStorage => 'Penyimpanan';
 
   @override
   String get dataSyncDeviceStorage => 'On this device';
@@ -3090,7 +3131,7 @@ class AppLocalizationsId extends AppLocalizations {
   String get dataSyncCatImages => 'Images';
 
   @override
-  String get dataSyncCatDocuments => 'Documents';
+  String get dataSyncCatDocuments => 'Dokumen';
 
   @override
   String get dataSyncCatAudio => 'Voice recordings';
@@ -3130,6 +3171,20 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get dataSyncDeleteAllDownloads => 'Delete all';
+
+  @override
+  String get dataSyncUnusedFiles => 'Unused files';
+
+  @override
+  String get dataSyncDeleteFileTitle => 'Delete from this device?';
+
+  @override
+  String get dataSyncDeleteModelBody =>
+      'You can download it again later. Your chats are kept.';
+
+  @override
+  String get dataSyncDeleteDocumentBody =>
+      'This document can\'t be recovered. Your chats are kept.';
 
   @override
   String get dataSyncSectionData => 'Your data';
@@ -3190,6 +3245,27 @@ class AppLocalizationsId extends AppLocalizations {
   String get dataSyncEnableConfirm => 'Turn on';
 
   @override
+  String get dataSyncUnownedTitle => 'Include older chats?';
+
+  @override
+  String dataSyncUnownedBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Cortex cannot tell which account wrote $count chats on this device.',
+      one: 'Cortex cannot tell which account wrote 1 chat on this device.',
+    );
+    return '$_temp0 If someone else has used Cortex here, some may be theirs.\n\nChats you leave out stay on this device, and new messages in them are not synced either.';
+  }
+
+  @override
+  String get dataSyncUnownedInclude => 'Include them';
+
+  @override
+  String get dataSyncUnownedExclude => 'Leave them out';
+
+  @override
   String get dataSyncDisableTitle => 'Turn off cloud sync?';
 
   @override
@@ -3201,4 +3277,18 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get dataSyncDisableDelete => 'Delete the cloud copy';
+
+  @override
+  String get identity => 'Identitas';
+
+  @override
+  String get accessoryColors => 'Warna aksesori';
+
+  @override
+  String get voicesEmpty => 'Belum ada suara yang tersedia.';
+
+  @override
+  String unlinkExplanation(String method, String remaining) {
+    return 'Jika $method dihapus, Anda tidak dapat masuk dengan metode ini lagi. Anda masih dapat menggunakan $remaining.';
+  }
 }

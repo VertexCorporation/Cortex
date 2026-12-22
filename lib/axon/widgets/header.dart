@@ -47,6 +47,7 @@ class AxonHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppColors.watch(context);
     final localizations = AppLocalizations.of(context)!;
 
     // --- User Data for Avatar ---
@@ -68,9 +69,9 @@ class AxonHeader extends StatelessWidget {
 
     // --- Layout Constants ---
     final double horizontalPadding = referenceWidth * 0.05;
-    final double iconHeight = screenHeight * 0.032;
+    final double iconHeight = (screenHeight * 0.032).clamp(20.0, 26.0);
 
-    final double bubbleHeight = screenHeight * 0.054;
+    final double bubbleHeight = (screenHeight * 0.054).clamp(44.0, 52.0);
 
     // Pill corner radius
     final double radius = bubbleHeight / 2;

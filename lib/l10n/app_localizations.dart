@@ -96,8 +96,7 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
-  /// and GlobalWidgetsLocalizations.delegate.
+  /// GlobalMaterialLocalizations.delegates.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -105,9 +104,7 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -133,6 +130,54 @@ abstract class AppLocalizations {
     Locale('sv'),
     Locale('zh'),
   ];
+
+  /// No description provided for @duplicateTurn.
+  ///
+  /// In en, this message translates to:
+  /// **'This request was already accepted. It wasn’t sent again.'**
+  String get duplicateTurn;
+
+  /// No description provided for @switchCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch camera'**
+  String get switchCamera;
+
+  /// No description provided for @cameraAccessNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow camera access in Settings.'**
+  String get cameraAccessNeeded;
+
+  /// No description provided for @cameraMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'No camera found.'**
+  String get cameraMissing;
+
+  /// No description provided for @cameraBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera unavailable. Close other camera apps and retry.'**
+  String get cameraBusy;
+
+  /// No description provided for @visionUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No available model can read this image.'**
+  String get visionUnavailable;
+
+  /// No description provided for @chatNotificationReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get chatNotificationReply;
+
+  /// No description provided for @replaceSystemDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace your current draft and attachments?'**
+  String get replaceSystemDraft;
 
   /// No description provided for @cortexCalls.
   ///
@@ -199,6 +244,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Coming soon'**
   String get axonComingSoon;
+
+  /// No description provided for @chatImageEditFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t edit the image.'**
+  String get chatImageEditFailed;
+
+  /// No description provided for @chatMediaFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t generate the media.'**
+  String get chatMediaFailed;
+
+  /// No description provided for @chatServiceBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'The service is busy. Try again shortly.'**
+  String get chatServiceBusy;
+
+  /// No description provided for @chatAttachmentsTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachments are too large. Choose smaller files.'**
+  String get chatAttachmentsTooLarge;
 
   /// No description provided for @prefGeneral.
   ///
@@ -5706,6 +5775,30 @@ abstract class AppLocalizations {
   /// **'Delete all'**
   String get dataSyncDeleteAllDownloads;
 
+  /// No description provided for @dataSyncUnusedFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Unused files'**
+  String get dataSyncUnusedFiles;
+
+  /// No description provided for @dataSyncDeleteFileTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete from this device?'**
+  String get dataSyncDeleteFileTitle;
+
+  /// No description provided for @dataSyncDeleteModelBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You can download it again later. Your chats are kept.'**
+  String get dataSyncDeleteModelBody;
+
+  /// No description provided for @dataSyncDeleteDocumentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This document can\'t be recovered. Your chats are kept.'**
+  String get dataSyncDeleteDocumentBody;
+
   /// No description provided for @dataSyncSectionData.
   ///
   /// In en, this message translates to:
@@ -5808,6 +5901,30 @@ abstract class AppLocalizations {
   /// **'Turn on'**
   String get dataSyncEnableConfirm;
 
+  /// No description provided for @dataSyncUnownedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Include older chats?'**
+  String get dataSyncUnownedTitle;
+
+  /// No description provided for @dataSyncUnownedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Cortex cannot tell which account wrote 1 chat on this device.} other{Cortex cannot tell which account wrote {count} chats on this device.}} If someone else has used Cortex here, some may be theirs.\n\nChats you leave out stay on this device, and new messages in them are not synced either.'**
+  String dataSyncUnownedBody(int count);
+
+  /// No description provided for @dataSyncUnownedInclude.
+  ///
+  /// In en, this message translates to:
+  /// **'Include them'**
+  String get dataSyncUnownedInclude;
+
+  /// No description provided for @dataSyncUnownedExclude.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave them out'**
+  String get dataSyncUnownedExclude;
+
   /// No description provided for @dataSyncDisableTitle.
   ///
   /// In en, this message translates to:
@@ -5831,6 +5948,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete the cloud copy'**
   String get dataSyncDisableDelete;
+
+  /// No description provided for @identity.
+  ///
+  /// In en, this message translates to:
+  /// **'Identity'**
+  String get identity;
+
+  /// No description provided for @accessoryColors.
+  ///
+  /// In en, this message translates to:
+  /// **'Accessory colors'**
+  String get accessoryColors;
+
+  /// No description provided for @voicesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No voices available yet.'**
+  String get voicesEmpty;
+
+  /// No description provided for @unlinkExplanation.
+  ///
+  /// In en, this message translates to:
+  /// **'Removing {method} disables sign-in with that method. You can still sign in using {remaining}.'**
+  String unlinkExplanation(String method, String remaining);
 }
 
 class _AppLocalizationsDelegate

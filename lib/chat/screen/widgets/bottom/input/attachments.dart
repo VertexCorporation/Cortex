@@ -206,8 +206,7 @@ class _AttachmentListWithFogState extends State<_AttachmentListWithFog>
   Widget build(BuildContext context) {
     // SizeTransition + FadeTransition on one clock: the strip rises and
     // dissolves in together — and collapses and dissolves out together — so
-    // it never pops or blinks at either end of the ride. The EdgeFogs below
-    // are static strips, so they simply ride along with this reveal.
+    // Edge visibility follows the AnimatedList scroll metrics.
     return SizeTransition(
       key: const ValueKey('attachment_strip_reveal'),
       sizeFactor: _reveal,
@@ -223,20 +222,14 @@ class _AttachmentListWithFogState extends State<_AttachmentListWithFog>
               ? widget.itemSize + (widget.padding * 2)
               : 0,
           width: double.infinity,
-          child: EdgeFog(
-            startFogWidth: 24.0,
-            endFogWidth: 24.0,
-            // Static edge fogs: the strip's far ends dissolve into the bar
-            // background even at rest, so a scrolled strip never reads as
-            // hard-cut at the screen edge. The composer subtree mounts other
-            // EdgeFogs with the shared default strip keys (the placeholder's,
-            // the dictation wave's) — the strip claims its own pair.
-            startStripKey: const ValueKey('attachment_fog_start'),
-            endStripKey: const ValueKey('attachment_fog_end'),
+          child: ScrollFogHorizontal(
+            scrollController: _scrollController,
+            startFogWidth: 24,
+            endFogWidth: 24,
             child: AnimatedList(
               key: _listKey,
               controller: _scrollController,
-              clipBehavior: Clip.none,
+              clipBehavior: Clip.hardEdge,
               scrollDirection: Axis.horizontal,
               padding: EdgeInsets.symmetric(
                 horizontal: widget.padding,

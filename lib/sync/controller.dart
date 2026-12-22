@@ -276,12 +276,24 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
 
   // --------------------------------------------------------------- settings
 
-  Future<void> setEnabled(bool value, {bool keepCloudData = true}) async {
+  /// Chats on this device whose owner is unknown; the user decides whether
+  /// they are uploaded before sync is turned on.
+  Future<int> unownedChatCount() async =>
+      await _engine?.unownedChatCount() ?? 0;
+
+  /// [includeUnowned] is the user's answer about [unownedChatCount]; it only
+  /// matters when turning sync on.
+  Future<void> setEnabled(
+    bool value, {
+    bool keepCloudData = true,
+    bool includeUnowned = false,
+  }) async {
     final engine = _engine;
     final uid = _uid;
     if (engine == null || uid == null || value == _prefs.enabled) return;
     await _runBusy(() async {
       _prefs.enabled = value;
+      if (value) _prefs.syncUnowned = includeUnowned;
       await _prefs.save(uid);
       if (value) {
         try {
@@ -361,8 +373,8 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
-  Future<int> clearCache() async {
-    final freed = await StorageUsageService.clearCache();
+  Future<int> clearCache({Iterable<String> keep = const []}) async {
+    final freed = await StorageUsageService.clearCache(keep: keep);
     unawaited(refreshUsage(includeCloud: false));
     return freed;
   }

@@ -1,3 +1,4 @@
+import 'package:cortex/notifications/introvert.dart';
 // lib/settings/data_sync/screen.dart
 //
 // Settings > Data & Sync: cloud sync switches, status, storage usage, export
@@ -12,6 +13,7 @@ import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../app.dart';
+import '../../chat/providers/input.dart';
 import '../../design.dart';
 import '../../internet.dart';
 import '../../l10n/app_localizations.dart';
@@ -178,7 +180,35 @@ class _DataSyncScreenState extends State<DataSyncScreen> {
       _toast(context, l10n.dataSyncNeedsConnection);
       return;
     }
-    await _guarded(context, () => sync.setEnabled(true));
+    await _guarded(context, () async {
+      final unowned = await sync.unownedChatCount();
+      if (!context.mounted) return;
+      final include =
+          unowned == 0 ? false : await _askUnowned(context, unowned);
+      if (include == null) return; // cancelled: sync stays off
+      await sync.setEnabled(true, includeUnowned: include);
+    });
+  }
+
+  /// Chats written before the app stored their owner may be someone else's on
+  /// a shared device. Returns null when the user backs out.
+  Future<bool?> _askUnowned(BuildContext context, int count) {
+    final l10n = AppLocalizations.of(context)!;
+    return showDialog<bool>(
+      context: context,
+      builder: (ctx) => _CortexDialog(
+        title: l10n.dataSyncUnownedTitle,
+        body: _DialogText(l10n.dataSyncUnownedBody(count)),
+        vertical: true,
+        actions: [
+          _DialogAction(
+              l10n.dataSyncUnownedInclude, () => Navigator.pop(ctx, true)),
+          _DialogAction(
+              l10n.dataSyncUnownedExclude, () => Navigator.pop(ctx, false)),
+          _DialogAction(l10n.cancel, () => Navigator.pop(ctx)),
+        ],
+      ),
+    );
   }
 
   Future<void> _confirmDisable(BuildContext context) async {
@@ -313,12 +343,15 @@ class _DataSyncScreenState extends State<DataSyncScreen> {
             _NavRow(
               title: l10n.dataSyncClearCache,
               trailing: formatBytes(u[StorageCategory.cache]),
-              onTap: () async {
-                final freed = await sync.clearCache();
+              onTap: () => _guarded(context, () async {
+                final drafts = context.read<InputProvider>().attachments;
+                final freed = await sync.clearCache(
+                  keep: [for (final a in drafts) a.file.path],
+                );
                 if (context.mounted) {
                   _toast(context, l10n.dataSyncCacheCleared(formatBytes(freed)));
                 }
-              },
+              }),
             ),
             _NavRow(
               title: l10n.dataSyncManageDownloads,
@@ -455,9 +488,11 @@ class _DataSyncScreenState extends State<DataSyncScreen> {
   }
 
   void _toast(BuildContext context, String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+    IntrovertNotificationService.show(
+      context,
+      message,
+      type: NotificationType.neutral,
+    );
   }
 }
 

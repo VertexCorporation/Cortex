@@ -136,7 +136,7 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final bool isTablet = widget.screenWidth >= 600;
+    final bool isTablet = widget.screenWidth >= CortexDesign.medium;
     final double playerWidth =
         isTablet ? widget.screenWidth * 0.5 : widget.screenWidth * 0.7;
     final double padding = isTablet ? widget.screenWidth * 0.015 : 14.0;

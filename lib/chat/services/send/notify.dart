@@ -1,6 +1,9 @@
 // lib/chat/services/send/notify.dart
 
 import 'dart:convert';
+
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cortex/system/replies.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:cortex/chat/services/storage.dart';
@@ -19,36 +22,53 @@ class BackgroundNotifier {
   }
 
   /// Sends a local push notification when a background chat finishes.
-  static void sendCompletionNotification({
+  static Future<void> sendCompletionNotification({
+    required String? owner,
     required String convId,
     required String chatTitle,
     required AppLocalizations localizations,
-  }) {
+  }) async {
     try {
+      if (owner == null || FirebaseAuth.instance.currentUser?.uid != owner) {
+        return;
+      }
+      final ticket = await ChatReplies.issue(owner, convId);
       final plugin = FlutterLocalNotificationsPlugin();
 
       final title = chatTitle;
       final body = localizations.backgroundChatNotificationTitle;
 
-      const androidDetails = AndroidNotificationDetails(
+      final androidDetails = AndroidNotificationDetails(
         'background_chat',
         'Background Chats',
         channelDescription:
             'Notifications when background chats finish generating.',
         importance: Importance.high,
         priority: Priority.high,
+        actions: [
+          AndroidNotificationAction(
+            ChatReplies.action,
+            localizations.chatNotificationReply,
+            showsUserInterface: true,
+            semanticAction: SemanticAction.reply,
+            inputs: [
+              AndroidNotificationActionInput(label: localizations.messageHint),
+            ],
+          ),
+        ],
       );
 
-      const platformDetails = NotificationDetails(
+      final platformDetails = NotificationDetails(
         android: androidDetails,
-        iOS: DarwinNotificationDetails(
+        iOS: const DarwinNotificationDetails(
+          categoryIdentifier: ChatReplies.category,
           presentAlert: true,
           presentBadge: true,
           presentSound: true,
         ),
       );
 
-      plugin.show(
+      await plugin.show(
         DateTime.now().millisecondsSinceEpoch.toSigned(31),
         title,
         body,
@@ -56,15 +76,14 @@ class BackgroundNotifier {
         payload: jsonEncode({
           'type': 'background_chat',
           'screen': 'chat',
+          'ticket': ticket,
           'conversation_id': convId,
         }),
       );
-
-      debugPrint(
-          '[BackgroundNotifier] Background notification sent for: $chatTitle');
     } catch (e) {
       debugPrint(
-          '[BackgroundNotifier] Failed to send background notification: $e');
+        '[BackgroundNotifier] Failed to send background notification: $e',
+      );
     }
   }
 }

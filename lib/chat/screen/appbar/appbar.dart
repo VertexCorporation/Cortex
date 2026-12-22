@@ -95,8 +95,8 @@ class AppbarState extends State<Appbar> {
 
     // Responsive Calcs
     final size = MediaQuery.of(context).size;
-    final bool isTablet = size.shortestSide > 600;
-    final bool isDesktop = size.width >= 800; // [NEW] Desktop breakpoint
+    final bool isTablet = size.width >= CortexDesign.medium;
+    final bool isDesktop = SidebarPane.present(context);
     final double buttonSize = isTablet ? 48.0 : 42.0;
 
     // State Checks

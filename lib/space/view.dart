@@ -1,3 +1,5 @@
+import 'package:cortex/search_results.dart';
+import 'package:cortex/notifications/introvert.dart';
 import 'package:cortex/search_bar.dart';
 import 'package:cortex/fog.dart';
 import 'package:cortex/loading.dart';
@@ -151,32 +153,12 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
   }
 
   void _notice(String message, {SnackBarAction? action}) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(22),
-          ),
-          backgroundColor: CortexGlass.panel,
-          content: Row(
-            children: [
-              VertexIcon(
-                action == null
-                    ? Icons.info_outline
-                    : Icons.remove_circle_outline,
-                color: CortexGlass.ink,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(message, style: TextStyle(color: CortexGlass.ink)),
-              ),
-            ],
-          ),
-          action: action,
-        ),
-      );
+    IntrovertNotificationService.show(
+      context,
+      message,
+      label: action?.label,
+      onPressed: action?.onPressed,
+    );
   }
 
   Future<void> _pick() => _run((store) async {
@@ -378,92 +360,100 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
               child: Column(
                 children: [
                   Expanded(
-                    child: _failed
-                        ? Center(
-                            child: TextButton(
-                              onPressed: _reload,
-                              child: Text(l.retry),
-                            ),
-                          )
-                        : _store == null
-                        ? const CortexSkeleton(LoadingLayout.files)
-                        : files.isEmpty
-                        ? Center(
-                            child: SingleChildScrollView(
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  SvgPicture.asset(
-                                    'assets/icons/off/space.svg',
-                                    width: 62,
-                                    height: 62,
-                                    colorFilter: ColorFilter.mode(
-                                      ink.withValues(alpha: .48),
-                                      BlendMode.srcIn,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 16),
-                                  Text(
-                                    _search.text.isNotEmpty
-                                        ? l.spaceNoMatches
-                                        : _tab == 1
-                                        ? l.spaceNoFavorites
-                                        : l.spaceEmpty,
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      color: ink.withValues(alpha: .72),
-                                      fontSize: 16,
-                                    ),
-                                  ),
-                                  if (_items.isEmpty && _search.text.isEmpty)
-                                    TextButton(
-                                      onPressed: _pick,
-                                      child: Text(l.add),
-                                    ),
-                                ],
+                    child: SearchResults(
+                      _search.text,
+                      child: _failed
+                          ? Center(
+                              child: TextButton(
+                                onPressed: _reload,
+                                child: Text(l.retry),
                               ),
-                            ),
-                          )
-                        : LayoutBuilder(
-                            builder: (context, size) => ScrollFog(
-                              scrollController: _scroll,
-                              topFogHeight: MediaQuery.sizeOf(context).height * .02,
-                              showBottom: false,
-                              child: RefreshIndicator(
-                                onRefresh: _reload,
-                                child: GridView.builder(
-                                  controller: _scroll,
-                                  keyboardDismissBehavior:
-                                      ScrollViewKeyboardDismissBehavior.onDrag,
-                                  physics: const AlwaysScrollableScrollPhysics(),
-                                  padding: EdgeInsets.only(
-                                    top: MediaQuery.paddingOf(context).top + 10,
-                                    bottom: 16,
-                                  ),
-                                  gridDelegate:
-                                      SliverGridDelegateWithFixedCrossAxisCount(
-                                        crossAxisCount: size.maxWidth > 700
-                                            ? 4
-                                            : size.maxWidth > 490
-                                            ? 3
-                                            : 2,
-                                        crossAxisSpacing: 14,
-                                        mainAxisSpacing: 14,
+                            )
+                          : _store == null
+                          ? const CortexSkeleton(LoadingLayout.files)
+                          : files.isEmpty
+                          ? Center(
+                              child: SingleChildScrollView(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    SvgPicture.asset(
+                                      'assets/icons/off/space.svg',
+                                      width: 62,
+                                      height: 62,
+                                      colorFilter: ColorFilter.mode(
+                                        ink.withValues(alpha: .48),
+                                        BlendMode.srcIn,
                                       ),
-                                  itemCount: files.length,
-                                  itemBuilder: (_, i) {
-                                    final file = files[i];
-                                    return _Tile(
-                                      file: file,
-                                      starred: _stars.contains(file.key),
-                                      open: () => _open(file),
-                                      options: () => _options(file),
-                                    );
-                                  },
+                                    ),
+                                    const SizedBox(height: 16),
+                                    Text(
+                                      _search.text.isNotEmpty
+                                          ? l.spaceNoMatches
+                                          : _tab == 1
+                                          ? l.spaceNoFavorites
+                                          : l.spaceEmpty,
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        color: ink.withValues(alpha: .72),
+                                        fontSize: 16,
+                                      ),
+                                    ),
+                                    if (_items.isEmpty && _search.text.isEmpty)
+                                      TextButton(
+                                        onPressed: _pick,
+                                        child: Text(l.add),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            )
+                          : LayoutBuilder(
+                              builder: (context, size) => ScrollFog(
+                                scrollController: _scroll,
+                                topFogHeight:
+                                    MediaQuery.sizeOf(context).height * .02,
+                                showBottom: false,
+                                child: RefreshIndicator(
+                                  onRefresh: _reload,
+                                  child: GridView.builder(
+                                    controller: _scroll,
+                                    keyboardDismissBehavior:
+                                        ScrollViewKeyboardDismissBehavior
+                                            .onDrag,
+                                    physics:
+                                        const AlwaysScrollableScrollPhysics(),
+                                    padding: EdgeInsets.only(
+                                      top:
+                                          MediaQuery.paddingOf(context).top +
+                                          10,
+                                      bottom: 16,
+                                    ),
+                                    gridDelegate:
+                                        SliverGridDelegateWithFixedCrossAxisCount(
+                                          crossAxisCount: size.maxWidth > 700
+                                              ? 4
+                                              : size.maxWidth > 490
+                                              ? 3
+                                              : 2,
+                                          crossAxisSpacing: 14,
+                                          mainAxisSpacing: 14,
+                                        ),
+                                    itemCount: files.length,
+                                    itemBuilder: (_, i) {
+                                      final file = files[i];
+                                      return _Tile(
+                                        file: file,
+                                        starred: _stars.contains(file.key),
+                                        open: () => _open(file),
+                                        options: () => _options(file),
+                                      );
+                                    },
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
+                    ),
                   ),
                   const SizedBox(height: 8),
                   CortexSearchBar(
@@ -507,10 +497,7 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
                           checked: _byName,
                           child: Text(l.spaceName),
                         ),
-                        PopupMenuItem(
-                          value: 5,
-                          child: Text(l.spaceRefresh),
-                        ),
+                        PopupMenuItem(value: 5, child: Text(l.spaceRefresh)),
                       ],
                     ),
                   ),

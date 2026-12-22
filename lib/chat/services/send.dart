@@ -1,6 +1,8 @@
+import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuth;
+import 'package:cortex/notifications/introvert.dart';
 import 'package:cortex/plugins/catalog.dart';
 import 'package:cortex/plugins/client.dart';
-import 'package:cortex/plugins/model.dart' show Plugin;
+import 'package:cortex/plugins/model.dart' show Plugin, PluginCatalog;
 import 'package:cortex/plugins/turn.dart';
 import 'package:cortex/settings/preferences.dart';
 // lib/chat/services/send.dart
@@ -16,6 +18,7 @@ import 'package:cortex/chat/providers/conversation.dart';
 import 'package:cortex/chat/providers/input.dart';
 import 'package:cortex/chat/providers/session.dart';
 import 'package:cortex/chat/services/api.dart';
+import 'package:cortex/chat/services/chat_failure.dart';
 import 'package:cortex/server/credits.dart';
 import 'package:cortex/chat/services/background.dart';
 import 'package:cortex/chat/services/context.dart';
@@ -288,6 +291,7 @@ class SendService {
     required String messageText,
     List<Plugin> selectedPlugins = const [],
     bool isRegenerate = false,
+    Message? retryUserMessage,
     int? regenerateAiIndex,
     String? overrideModelId,
     bool isHidden = false,
@@ -301,7 +305,12 @@ class SendService {
     bool isContinue = false,
   }) async {
     final sessionProvider = context.read<ChatSessionProvider>();
-    final pluginOwner = selectedPlugins.isEmpty ? null : PluginClient.signedIn;
+    final notificationOwner = FirebaseAuth.instance.currentUser?.uid;
+    final retryPlugins = retryUserMessage?.retryPlugins ??
+        (selectedPlugins.isEmpty ? null : jsonEncode({
+          for (final p in selectedPlugins) p.slug: p.account,
+        }));
+    final pluginOwner = retryPlugins == null ? null : PluginClient.signedIn;
     final cancelEpoch = _apiService.cancelEpoch;
 
     // [VoiceLoop] boundary evidence (debug-only): the committed voice turn
@@ -344,7 +353,16 @@ class SendService {
     final String displayText = text;
     List<String> currentAttachmentPaths = [];
 
-    if (isRegenerate) {
+    final startingConversation = _conversationProvider.conversationID;
+    final activeMode = retryUserMessage == null
+        ? _inputProvider.featureMode
+        : ChatInputMode.values.firstWhere(
+            (mode) => mode.name == retryUserMessage.inputMode,
+            orElse: () => ChatInputMode.none,
+          );
+    if (retryUserMessage != null) {
+      currentAttachmentPaths = List.of(retryUserMessage.attachmentPaths);
+    } else if (isRegenerate) {
       final messages = _conversationProvider.messages;
       final lastUserMessage = messages.reversed.firstWhere(
         (m) => m.isUserMessage,
@@ -397,7 +415,6 @@ class SendService {
       // -----------------------------------------------------------------------
       // 2. FEATURE MODES (Study, Quiz, etc.)
       // -----------------------------------------------------------------------
-      final activeMode = _inputProvider.featureMode;
       final bool enableThinkingMode =
           activeMode == ChatInputMode.featureReasoning;
       String textForApi = text;
@@ -435,8 +452,6 @@ class SendService {
       langCode = Localizations.localeOf(context).languageCode;
       // Read before the await below; the context must not be touched across it.
       final creditsManager = context.read<CreditsManager>();
-      final hasInternet = await InternetConnection().hasInternetAccess;
-
       var originalUiModelId =
           overrideModelId ??
           (sessionProvider.isDynamicChat
@@ -473,6 +488,40 @@ class SendService {
         langCode: langCode,
         modelService: _modelService,
       );
+      // Only local variants and optional remote title generation need
+      // a reachability hint. Cloud chat uses the gateway's actual response.
+      if (retryUserMessage != null && retryPlugins != null) {
+        if (pluginOwner == null) {
+          throw ApiException(localizations.errorUserNotAuthenticated, code: 'NO_USER');
+        }
+        final catalog = PluginCatalog(PluginClient(pluginOwner), langCode);
+        try {
+          await catalog.refreshAccounts();
+          final expected = jsonDecode(retryPlugins) as Map<String, dynamic>;
+          selectedPlugins = catalog.installed.values.where((p) =>
+              p.connected && expected[p.slug] == p.account && p.permission != 'off').toList();
+          if (selectedPlugins.length != expected.length) {
+            throw ApiException(localizations.pluginsPermission, code: 'PERMISSION_DENIED');
+          }
+        } finally {
+          catalog.dispose();
+        }
+      }
+      final hasVisualContent = (await Future.wait(
+        currentAttachmentPaths.map(Utils.isImageAttachmentPath),
+      )).contains(true);
+      final hasInternet = selectedModelIsServerSide ||
+          await InternetConnection().hasInternetAccess;
+      if (_conversationProvider.conversationID != startingConversation ||
+          !context.mounted ||
+          (retryUserMessage != null &&
+              !_conversationProvider.messages.contains(retryUserMessage))) {
+        return false;
+      }
+      if (startingConversation != null &&
+          _activeSendConversations.contains(startingConversation)) {
+        return false;
+      }
       if (lowCreditsForcesDynamicChat(
         canChooseModel: creditsManager.canChooseModel,
         selectedModelIsServerSide: selectedModelIsServerSide,
@@ -519,11 +568,14 @@ class SendService {
           langCode: langCode,
         );
 
+        if (hasVisualContent && entity.category == 'chat' &&
+            (entity.variants == null || entity.variants!.isEmpty) &&
+            entity.modalities['image'] != true) {
+          throw ApiException(localizations.visionUnavailable, code: 'VISION_UNAVAILABLE');
+        }
         if (entity.variants != null && entity.variants!.isNotEmpty) {
           final List<dynamic> variants = entity.variants!.values.toList();
-          final bool hasVisualContent = currentAttachmentPaths.any(
-            (path) => _mediaRouter.isImageFile(path),
-          );
+
 
           List<dynamic> getPreferredCandidates(List<dynamic> sourceList) {
             final filtered = sourceList.where((v) {
@@ -553,9 +605,10 @@ class SendService {
                   (v) => (v['modalities']?['image'] == true),
                   orElse: () => null,
                 );
-                apiModelIdForSend = visionModel != null
-                    ? visionModel['id']
-                    : getPreferredCandidates(downloadedVariants).first['id'];
+                if (visionModel == null) {
+                  throw ApiException(localizations.visionUnavailable, code: 'VISION_UNAVAILABLE');
+                }
+                apiModelIdForSend = visionModel['id'];
               } else {
                 apiModelIdForSend = getPreferredCandidates(downloadedVariants)
                     .first['id'];
@@ -568,9 +621,10 @@ class SendService {
                 (v) => (v['modalities']?['image'] == true),
                 orElse: () => null,
               );
-              apiModelIdForSend = visionModel != null
-                  ? visionModel['id']
-                  : getPreferredCandidates(variants).first['id'];
+              if (visionModel == null) {
+                throw ApiException(localizations.visionUnavailable, code: 'VISION_UNAVAILABLE');
+              }
+              apiModelIdForSend = visionModel['id'];
             } else {
               apiModelIdForSend = getPreferredCandidates(variants).first['id'];
             }
@@ -648,13 +702,14 @@ class SendService {
         selectedModelForSnapshot,
       );
 
-      if (isServerSide && !hasInternet) {
-        throw ApiException(localizations.checkYourInternet);
-      }
-
+      // Reachability probes can fail while Fulcrum is available. Use the
+      // actual request to distinguish HTTP errors from a lost connection.
       // Optimistic UI Message
       final userMessage = Message(
+        id: retryUserMessage?.id ?? _uuid.v4(),
         text: displayText,
+        inputMode: activeMode.name,
+        retryPlugins: retryPlugins,
         isUserMessage: true,
         attachmentPaths: currentAttachmentPaths,
         isAttachmentUploading: currentAttachmentPaths.isNotEmpty,
@@ -775,18 +830,14 @@ class SendService {
       }
       targetAiMessageIndex = aiMessageIndex;
 
-      // Guard: prevent duplicate sends for the same conversation.
-      if (targetConvId != null &&
-          _activeSendConversations.contains(targetConvId)) {
-        debugPrint("SendService: Already sending for $targetConvId. Ignored.");
-        return false;
-      }
       if (targetConvId != null) _activeSendConversations.add(targetConvId);
       if (targetConvId != null && isServerSide) {
         _backgroundTaskService.markActive(targetConvId);
       }
 
-      _inputProvider.clearAttachments();
+      if (retryUserMessage == null && !isRegenerate) {
+        _inputProvider.clearAttachments();
+      }
 
       final ownerGeneration = _userMemoryProvider.generation;
       final originChat = targetConvId;
@@ -825,24 +876,10 @@ class SendService {
                   }
                 }
                 if (memoryAdded && context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        langCode == 'tr'
-                            ? "Hafıza güncellendi"
-                            : "Memory updated",
-                        style: TextStyle(
-                          color: Color(0xFF131314).withValues(alpha: 0.9),
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      backgroundColor: Color(0xFFF1F3F4),
-                      behavior: SnackBarBehavior.floating,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      duration: const Duration(seconds: 2),
-                    ),
+                  IntrovertNotificationService.show(
+                    context,
+                    langCode == 'tr' ? 'Hafıza güncellendi' : 'Memory updated',
+                    type: NotificationType.success,
                   );
                 }
               }
@@ -913,7 +950,7 @@ class SendService {
         final String convId = targetConvId!;
         final pluginTurn =
             pluginOwner == null ||
-                isRegenerate ||
+                (isRegenerate && retryUserMessage == null) ||
                 isContinue ||
                 flowMode ||
                 isHidden ||
@@ -932,7 +969,7 @@ class SendService {
                     !_inputProvider.isVoiceModeActive &&
                     !_voiceService.isFlowActive,
                 (plugin, tool, args, active) =>
-                    confirmPluginAction(context, plugin, tool, args, active),
+                    confirmPluginAction(context, plugin, tool, args, active, uid: pluginOwner),
               );
         final String preFallbackModelId = apiModelIdForSend;
         int attempt = 0;
@@ -1025,6 +1062,7 @@ class SendService {
                 ? textForApi
                 : "$dynamicFallbackNotice\n\n$textForApi";
             await _sendServerSideMessageWithLoop(
+              turnId: userMessage.id!,
               initialText: requestText,
               pluginTurn: pluginTurn,
               pluginCancelEpoch: cancelEpoch,
@@ -1045,14 +1083,33 @@ class SendService {
                   ? _conversationProvider.messages[aiMessageIndex].text
                   : null,
               hardenUserTurn: firewallVerdict.needsHardening,
+              assistantOnly: flowParticipantTurn,
             );
             success = true;
           } catch (e) {
-            // Never replay a prompt after preview, rejection or a possible write.
-            if (pluginTurn?.started == true || e is UserCancelledException) {
+            if (e is UserCancelledException) rethrow;
+            if (pluginTurn?.started == true) {
+              throw ApiException(localizations.requestFailed, code: 'PLUGIN_ACTION_STARTED');
+            }
+            if (currentAttachmentPaths.isNotEmpty || retryUserMessage != null) rethrow;
+            if (e is ApiException &&
+                (!canRetryChatFailure(e.code) ||
+                    e.code == 'IMAGE_EDIT_FAILED' ||
+                    e.code == 'MEDIA_GENERATION_FAILED' ||
+                    e.code == 'MEDIA_GENERATION_UNAVAILABLE' ||
+                    e.code == 'PROVIDER_RATE_LIMITED' ||
+                    e.code == 'RATE_LIMIT_EXCEEDED' ||
+                    e.code == 'RATE_LIMITED' ||
+                    e.code == 'CONNECTION_ERROR' ||
+                    (currentAttachmentPaths.isNotEmpty &&
+                        (e.statusCode != null || e.code == 'FAL_OFFLINE')) ||
+                    e.code == 'MODERATION_UNAVAILABLE')) {
               rethrow;
             }
             if (e is ApiException && e.code == 'EMPTY_RESPONSE') {
+              if (generationTarget != null || currentAttachmentPaths.isNotEmpty) {
+                rethrow;
+              }
               if (attempt >= 3) {
                 if (!hasTriedDynamicServerFallback &&
                     _shouldFallbackServerErrorToDynamic(e, apiModelIdForSend)) {
@@ -1334,6 +1391,7 @@ class SendService {
         final chatTitle = await _getChatTitleForNotification(targetConvId);
         _backgroundTaskService.markComplete(targetConvId);
         _sendBackgroundCompletionNotification(
+          notificationOwner,
           targetConvId,
           chatTitle,
           localizations,
@@ -1350,8 +1408,14 @@ class SendService {
         _handleSendError(
           e,
           isRegenerate,
-          regenerateAiIndex,
+          targetAiMessageIndex ?? regenerateAiIndex,
           localizations,
+          failedUserText: displayText,
+          failedAttachmentPaths: currentAttachmentPaths,
+          failedMode: activeMode.name,
+          failedPlugins: retryPlugins,
+          failedModel: overrideModelId ?? (sessionProvider.isDynamicChat
+              ? 'cortex/auto' : sessionProvider.modelId),
           generationTarget: generationTarget,
           langCode: langCode,
         );
@@ -1422,6 +1486,7 @@ class SendService {
   /// 4. Executes Tools
   /// 5. Loops back to step 1 if tools were used.
   Future<void> _sendServerSideMessageWithLoop({
+    required String turnId,
     required String initialText,
     PluginTurn? pluginTurn,
     required int pluginCancelEpoch,
@@ -1440,6 +1505,7 @@ class SendService {
     String? continuationPartial,
     String? flowParticipant,
     bool hardenUserTurn = false,
+    bool assistantOnly = false,
   }) async {
     final memorySession = _userMemoryProvider.generation;
     // [VoiceLoop] boundary evidence (debug-only): the chat request left the
@@ -1467,7 +1533,7 @@ class SendService {
           // resumes the answer it gave to it). The partial answer itself is
           // appended manually below — it is marked `isThinking` for the UI and
           // therefore excluded from the provider history.
-          includeLastUser: !isContinue,
+          includeLastUser: isContinue || assistantOnly,
           includePastConversationRecall: !isContinue,
           targetModelId: modelId,
           langCode: langCode,
@@ -1520,7 +1586,10 @@ class SendService {
     }
     for (var path in attachments) {
       final block = await Utils.processAttachment(path);
-      if (block == null) continue;
+      if (block == null) {
+        throw ApiException(localizations.spaceUnavailable,
+            code: 'ATTACHMENT_UNAVAILABLE');
+      }
       // FIREWALL: inlined text files are untrusted as well.
       if (block["type"] == "text" &&
           block["text"] is String &&
@@ -1914,6 +1983,7 @@ class SendService {
         );
 
         await _apiService.getCharacterResponse(
+          turnKey: '$turnId:$loopCount',
           userInput: "",
           // Already in context
           context: contextMessages,
@@ -2024,6 +2094,7 @@ class SendService {
           offeredPlugins = pluginTurn.definitions;
         }
         await _apiService.getOnlineModelResponse(
+          turnKey: '$turnId:$loopCount',
           pluginTools: offeredPlugins,
           modelId: modelId,
           isPremium: isPremium,
@@ -2282,6 +2353,9 @@ class SendService {
     int? regenerateAiIndex,
     AppLocalizations localizations, {
     String? failedUserText,
+    String? failedMode,
+    String? failedModel,
+    String? failedPlugins,
     List<String>? failedAttachmentPaths,
     String? generationTarget,
     String? langCode,
@@ -2289,6 +2363,7 @@ class SendService {
     String errorMessage = error is ApiException
         ? error.message
         : localizations.anErrorOccurred;
+    final errorCode = error is ApiException ? error.code : null;
     final bool isContentFlagError =
         error is ApiException &&
         error.message == localizations.errorPromptFlagged;
@@ -2331,10 +2406,15 @@ class SendService {
         regenerateAiIndex,
         errorMessage,
         isContentFlagError,
+        errorCode: isContentFlagError ? 'CONTENT_FLAGGED' : errorCode,
       );
     } else {
       final userMessagePlaceholder = Message(
+        id: _uuid.v4(),
         text: failedUserText ?? "",
+        inputMode: failedMode,
+        retryPlugins: failedPlugins,
+        model: failedModel,
         isUserMessage: true,
         attachmentPaths:
             failedAttachmentPaths ??
@@ -2346,6 +2426,7 @@ class SendService {
         userMessagePlaceholder,
         errorMessage,
         isContentFlagError,
+        errorCode: isContentFlagError ? 'CONTENT_FLAGGED' : errorCode,
       );
     }
   }
@@ -2582,23 +2663,9 @@ class SendService {
     final code = error.code?.toUpperCase();
     if (code == null || code.isEmpty) return true;
 
-    const userFacingCodes = <String>{
-      'NO_USER',
-      'CONTENT_FLAGGED',
-      'MODERATION_UNAVAILABLE',
-      'PREMIUM_TRIAL_EXHAUSTED',
-      'PREDIT_EXHAUSTED',
-      'DREDIT_EXHAUSTED',
-      'INSUFFICIENT_USER_CREDITS',
-      'LIMIT_IMAGE_INSUFFICIENT',
-      'LIMIT_VIDEO_INSUFFICIENT',
-      'LIMIT_AUDIO_INSUFFICIENT',
-      'LIMIT_MEDIA_INSUFFICIENT',
-      'VIDEO_ULTRA_ONLY',
-      'PROMPT_FIREWALL_BLOCKED',
-    };
-
-    if (userFacingCodes.contains(code)) return false;
+    if (!canRetryChatFailure(code) || code == 'MODERATION_UNAVAILABLE') {
+      return false;
+    }
 
     // Provider-side/runtime failures should not leak as raw model failures.
     // Give Cortex dynamic chat one clean chance; if that also fails, the
@@ -2841,6 +2908,7 @@ class SendService {
       final errorMessage = Message(
         id: existingMsg?.id,
         text: errorText,
+        errorCode: error is ApiException ? error.code : null,
         isUserMessage: false,
         isThinking: false,
         isError: true,
@@ -2868,37 +2936,17 @@ class SendService {
 
   /// Sends a local push notification when a background chat finishes.
   void _sendBackgroundCompletionNotification(
+    String? owner,
     String convId,
     String chatTitle,
     AppLocalizations localizations,
   ) => BackgroundNotifier.sendCompletionNotification(
+    owner: owner,
     convId: convId,
     chatTitle: chatTitle,
     localizations: localizations,
   );
 }
-
-/// Typed server codes that mean a credit refusal. Mirrors the provider-limit
-/// set in `chat/services/api.dart` — that file decides that a failure *is* a
-/// credit refusal; this set decides how the refusal is worded. The two must
-/// stay in step.
-const Set<String> _creditRefusalCodes = {
-  'INSUFFICIENT_USER_CREDITS',
-  'PREDIT_EXHAUSTED',
-  'DREDIT_EXHAUSTED',
-  'PREMIUM_TRIAL_EXHAUSTED',
-  'DYNAMIC_CREDITS_EXHAUSTED',
-  'LIMIT_IMAGE_INSUFFICIENT',
-  'LIMIT_VIDEO_INSUFFICIENT',
-  'LIMIT_AUDIO_INSUFFICIENT',
-  'LIMIT_MEDIA_INSUFFICIENT',
-  'INSUFFICIENT_CREDITS',
-  'INSUFFICIENT_BALANCE',
-  'CREDITS_EXHAUSTED',
-  'CREDIT_EXHAUSTED',
-  'QUOTA_EXCEEDED',
-  'PAYMENT_REQUIRED',
-};
 
 /// Whether the unified credit engine forces this send onto Dynamic Chat.
 ///
@@ -2968,7 +3016,7 @@ String? creditRefusalRecoveryMessage({
   required AppLocalizations localizations,
 }) {
   final normalizedCode = code?.toUpperCase();
-  if (normalizedCode == null || !_creditRefusalCodes.contains(normalizedCode)) {
+  if (normalizedCode == null || !chatCreditCodes.contains(normalizedCode)) {
     return null;
   }
 

@@ -1,3 +1,4 @@
+import 'package:cortex/design.dart';
 // lifecycle.dart
 //
 // App-wide shell widgets that live directly under MaterialApp.
@@ -46,7 +47,6 @@ class _AppLifecycleManagerState extends State<AppLifecycleManager>
     with WidgetsBindingObserver {
   AppStatus? _previousStatus;
   bool _startupReported = false;
-  bool _firstLaunchConversationStarted = false;
   AppInitializer? _lastInitializer;
 
   @override
@@ -127,28 +127,15 @@ class _AppLifecycleManagerState extends State<AppLifecycleManager>
 
         _previousStatus = currentStatus;
 
-        if (!widget.startupVisible &&
-            !_firstLaunchConversationStarted &&
-            currentStatus == AppStatus.ready) {
-          _firstLaunchConversationStarted = true;
-
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            if (mounted) {
-              mainScreenKey.currentState?.startNewConversation(
-                autoFocus: true,
-                initialLaunch: true,
-                restoreDefaultModel: false,
-              );
-            }
-          });
-        }
-
-        return AnimatedSwitcher(
-          duration: const Duration(milliseconds: 500),
-          transitionBuilder: (Widget child, Animation<double> animation) {
-            return FadeTransition(opacity: animation, child: child);
-          },
-          child: _buildScreenForStatus(initializer),
+        return StartupVisibility(
+          covered: widget.startupVisible,
+          child: AnimatedSwitcher(
+            duration: CortexMotion.of(context, CortexMotion.crossFade),
+            transitionBuilder: (Widget child, Animation<double> animation) {
+              return FadeTransition(opacity: animation, child: child);
+            },
+            child: _buildScreenForStatus(initializer),
+          ),
         );
       },
     );

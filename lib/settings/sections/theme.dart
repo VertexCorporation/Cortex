@@ -18,6 +18,7 @@ class AppThemeSection extends StatelessWidget {
     String themeCode,
   ) {
     final Map<String, String> mapping = {
+      'system': localizations.prefAuto,
       'light': localizations.light,
       'dark': localizations.dark,
       'love': localizations.love,
@@ -37,6 +38,7 @@ class AppThemeSection extends StatelessWidget {
   /// Determines the minimum subscription level required to unlock a theme.
   int _getRequiredSubscriptionLevelForTheme(String themeCode) {
     switch (themeCode) {
+      case 'system':
       case 'light':
       case 'dark':
       case 'grayscale':
@@ -74,7 +76,7 @@ class AppThemeSection extends StatelessWidget {
       final String aName = a['name'] as String;
       final String bName = b['name'] as String;
 
-      const List<String> baseThemeOrder = ['light', 'dark', 'grayscale'];
+      const List<String> baseThemeOrder = ['system', 'light', 'dark', 'grayscale'];
       final int aBaseIndex = baseThemeOrder.indexOf(aCode);
       final int bBaseIndex = baseThemeOrder.indexOf(bCode);
 
@@ -111,7 +113,7 @@ class AppThemeSection extends StatelessWidget {
     final notificationService = context.read<IntrovertNotificationService>();
     final appLocalizations = AppLocalizations.of(context)!;
 
-    List<Map<String, dynamic>> themesList = AppColors.overlayStyles.keys.map((
+    List<Map<String, dynamic>> themesList = ['system', ...AppColors.overlayStyles.keys].map((
       code,
     ) {
       return {
@@ -122,7 +124,7 @@ class AppThemeSection extends StatelessWidget {
     }).toList();
     themesList = _sortThemes(themesList);
 
-    final selectedThemeCode = await showPreferencePanel<String>(
+    await showPreferencePanel<String>(
       context,
       appLocalizations.theme,
       (ctx) => SettingGroup([
@@ -137,11 +139,12 @@ class AppThemeSection extends StatelessWidget {
                 );
                 return;
               }
+              themeProvider.changeTheme(item['code'] as String);
               Navigator.pop(ctx, item['code'] as String);
             },
             trailing: item['enabled'] != true
                 ? const VertexIcon(Icons.lock_outline_rounded, size: 18)
-                : item['code'] == themeProvider.currentTheme
+                : item['code'] == themeProvider.selection
                 ? VertexIcon(Icons.check, color: AppColors.action)
                 : Container(
                     width: 20,
@@ -156,13 +159,6 @@ class AppThemeSection extends StatelessWidget {
           ),
       ]),
     );
-    if (!context.mounted) return;
-    if (selectedThemeCode == null ||
-        selectedThemeCode == themeProvider.currentTheme) {
-      return;
-    }
-
-    themeProvider.changeTheme(selectedThemeCode);
   }
 
   @override
@@ -172,7 +168,7 @@ class AppThemeSection extends StatelessWidget {
     final themeProvider = context.watch<ThemeProvider>();
     final currentThemeName = _getLocalizedThemeName(
       appLocalizations,
-      themeProvider.currentTheme,
+      themeProvider.selection,
     );
 
     return SettingRow(
@@ -183,7 +179,7 @@ class AppThemeSection extends StatelessWidget {
         appLocalizations.prefAppearance,
         first: Builder(
           builder: (ctx) {
-            final active = ctx.watch<ThemeProvider>().currentTheme;
+            final active = ctx.watch<ThemeProvider>().selection;
             return SettingRow(
               appLocalizations.theme,
               () => _showThemeSelectionDialog(context),
