@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'dart:convert';
 import 'dart:io';
 
@@ -22,11 +23,13 @@ class ModelSecurity {
         uri.scheme.toLowerCase() != 'https' ||
         uri.host.isEmpty ||
         uri.userInfo.isNotEmpty) {
-      throw const FormatException('Model download URL must be a valid HTTPS URL.');
+      throw const FormatException(
+          'Model download URL must be a valid HTTPS URL.');
     }
 
     if (_isBlockedHost(uri.host)) {
-      throw const FormatException('Model download URL points to a local or private host.');
+      throw const FormatException(
+          'Model download URL points to a local or private host.');
     }
 
     return uri;
@@ -56,11 +59,39 @@ class ModelSecurity {
       return candidate;
     }
 
-    final digest = sha256.convert(utf8.encode(modelId)).toString().substring(0, 32);
+    final digest =
+        sha256.convert(utf8.encode(modelId)).toString().substring(0, 32);
     return p.join(base, 'model_$digest.gguf');
   }
 
   /// Validates the GGUF magic header before the app marks a model downloaded.
+  static Future<bool> isUsableModel(File file, {int? completedBytes}) async {
+    try {
+      // Check the fixed GGUF header before trusting an installation record.
+      final length = await file.length();
+      if (length <= 24 || (completedBytes != null && length != completedBytes)) {
+        return false;
+      }
+      final handle = await file.open();
+      try {
+        final header = await handle.read(24);
+        if (header.length != 24) return false;
+        final bytes = ByteData.sublistView(header);
+        if (bytes.getUint32(0, Endian.big) != 0x47475546) return false;
+        final version = bytes.getUint32(4, Endian.little);
+        final tensors = bytes.getUint64(8, Endian.little);
+        return version >= 1 &&
+            version <= 3 &&
+            tensors > 0 &&
+            tensors < length ~/ 8;
+      } finally {
+        await handle.close();
+      }
+    } on FileSystemException {
+      return false;
+    }
+  }
+
   static Future<bool> isValidGgufFile(File file) async {
     try {
       if (!await file.exists() || await file.length() < _ggufMagic.length) {

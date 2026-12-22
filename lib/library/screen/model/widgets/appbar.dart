@@ -354,15 +354,11 @@ class DetailAppBarState extends State<DetailAppBar>
     final double fontSize = isTablet ? 14.0 : screenWidth * 0.03;
 
     String downloadStatus = '';
-    if (provider.isDownloading) {
-      downloadStatus = provider.downloadProgress >= 95
-          ? localizations.finalPreparation
-          : localizations
-              .downloaded(provider.downloadProgress.toStringAsFixed(0));
-    } else if (provider.isPaused) {
+    if (provider.isPaused) {
       downloadStatus = localizations.downloadPaused;
+    } else if (provider.isDownloading) {
+      downloadStatus = localizations.downloading;
     }
-
     final bool hasDownloadStatus = downloadStatus.isNotEmpty;
     final String displayText = hasDownloadStatus ? downloadStatus : ' ';
 

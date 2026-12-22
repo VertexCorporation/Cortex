@@ -649,6 +649,7 @@ bool composerFeatureActive(
 // 2. ADD ATTACHMENT BUTTON (Refactored for Multi-file Support)
 // -----------------------------------------------------------------------------
 class AddPhotoButton extends StatefulWidget {
+  final VoidCallback? onPlugins;
   final bool isLimitExceeded;
   final bool isPhotoLoading;
   final AppLocalizations localizations;
@@ -663,6 +664,7 @@ class AddPhotoButton extends StatefulWidget {
   final bool isDimmed;
 
   const AddPhotoButton({
+    this.onPlugins,
     super.key,
     required this.isLimitExceeded,
     required this.isPhotoLoading,
@@ -766,6 +768,7 @@ class _AddPhotoButtonState extends State<AddPhotoButton> {
               CortexHaptics.lightImpact();
               if (mounted) setState(() => _isOpened = true);
               await showFeaturesSheet(
+                onPlugins: widget.onPlugins,
                 context: context,
                 controller: widget.controller,
               );
