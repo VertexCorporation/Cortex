@@ -74,7 +74,7 @@ class _VariantOverlayPanelState extends State<_VariantOverlayPanel>
   @override
   Widget build(BuildContext context) {
     final screenW = MediaQuery.sizeOf(context).width;
-    final bool isTablet = screenW >= CortexDesign.medium;
+    final bool isTablet = screenW >= 600;
 
     // --- DYNAMIC TOP POSITIONING ---
     // Must match the logic in DetailAppBar to align perfectly.
@@ -143,8 +143,8 @@ class DetailAppBar extends StatefulWidget implements PreferredSizeWidget {
     required this.onBackPressed,
     required this.onVariantSelected,
     this.scrollController,
-  })  : _isTablet = MediaQuery.sizeOf(context).width >= CortexDesign.medium,
-        _toolbarHeight = MediaQuery.sizeOf(context).width >= CortexDesign.medium
+  })  : _isTablet = MediaQuery.sizeOf(context).width >= 600,
+        _toolbarHeight = MediaQuery.sizeOf(context).width >= 600
             ? MediaQuery.sizeOf(context).width * 0.14
             : kToolbarHeight;
 
@@ -354,11 +354,15 @@ class DetailAppBarState extends State<DetailAppBar>
     final double fontSize = isTablet ? 14.0 : screenWidth * 0.03;
 
     String downloadStatus = '';
-    if (provider.isPaused) {
+    if (provider.isDownloading) {
+      downloadStatus = provider.downloadProgress >= 95
+          ? localizations.finalPreparation
+          : localizations
+              .downloaded(provider.downloadProgress.toStringAsFixed(0));
+    } else if (provider.isPaused) {
       downloadStatus = localizations.downloadPaused;
-    } else if (provider.isDownloading) {
-      downloadStatus = localizations.downloading;
     }
+
     final bool hasDownloadStatus = downloadStatus.isNotEmpty;
     final String displayText = hasDownloadStatus ? downloadStatus : ' ';
 

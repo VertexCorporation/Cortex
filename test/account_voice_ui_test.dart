@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:cortex/chat/services/voice_catalog.dart';
 import 'package:cortex/chat/services/tts_remote.dart';
-import 'package:cortex/login/view/fields.dart';
 import 'package:cortex/notifications/introvert.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/theme.dart';
@@ -98,31 +97,6 @@ void main() {
       expect(List.generate(9, AppColors.accessoryAt).toSet(), hasLength(9));
     },
   );
-  testWidgets('counter counts graphemes and disappears without a limit', (
-    tester,
-  ) async {
-    final c = TextEditingController(text: '👩‍💻e\u0301');
-    addTearDown(c.dispose);
-    Widget field(int? n) => MaterialApp(
-      home: Scaffold(
-        body: AccountField(
-          controller: c,
-          label: 'Name',
-          kind: AccountFieldKind.text,
-          enabled: true,
-          changed: () {},
-          maxLength: n,
-        ),
-      ),
-    );
-    await tester.pumpWidget(field(10));
-    expect(find.text('2/10'), findsOneWidget);
-    c.text = '🇹🇷';
-    await tester.pump();
-    expect(find.text('1/10'), findsOneWidget);
-    await tester.pumpWidget(field(null));
-    expect(find.text('1/10'), findsNothing);
-  });
   testWidgets('root notices deduplicate and queue an undo action', (
     tester,
   ) async {

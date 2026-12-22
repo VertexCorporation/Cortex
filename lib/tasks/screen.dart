@@ -1,4 +1,3 @@
-import 'package:cortex/notifications/introvert.dart';
 import 'package:cortex/loading.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/glass.dart';
@@ -246,17 +245,12 @@ class _TasksScreenState extends State<TasksScreen> {
     );
     await _persist();
     if (reminder != null && !reminderScheduled && mounted) {
-      IntrovertNotificationService.show(
-        context,
-        l10n.taskReminderPermissionNeeded,
-        type: NotificationType.warning,
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.taskReminderPermissionNeeded)),
       );
     } else if (reminderMayBeDelayed && mounted) {
-      IntrovertNotificationService.show(
-        context,
-        l10n.taskReminderMayBeDelayed,
-        type: NotificationType.warning,
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.taskReminderMayBeDelayed)));
     }
   }
 

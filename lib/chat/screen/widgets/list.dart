@@ -1,5 +1,4 @@
 // lib/chat/screen/widgets/list.dart
-import 'package:cortex/theme.dart';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -7,6 +6,7 @@ import 'package:cortex/chat/providers/conversation.dart';
 import 'package:cortex/chat/providers/input.dart';
 import 'package:cortex/chat/providers/session.dart';
 import 'package:cortex/chat/services/edit.dart';
+import 'package:cortex/theme.dart';
 import 'package:cortex/chat/services/regenerate.dart';
 import 'package:cortex/chat/services/stop.dart';
 import 'package:cortex/chat/services/storage.dart';
@@ -111,6 +111,7 @@ class _ChatMessageListState extends State<ChatMessageList> {
         showTop: true,
         topFogHeight: MediaQuery.of(context).size.height * 0.05,
         bottomFogHeight: MediaQuery.of(context).size.height * 0.05,
+        color: AppColors.background,
         child: Tiles.buildMessagesList(
           context: context,
           messages: messages,

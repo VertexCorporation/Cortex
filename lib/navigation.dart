@@ -1,4 +1,3 @@
-import 'package:cortex/design.dart';
 // lib/navigation.dart
 
 import 'package:flutter/material.dart';
@@ -48,11 +47,11 @@ Future<T?> navigateToScreen<T extends Object?>(
   final slideTween = Tween<Offset>(
     begin: effectiveDirection,
     end: Offset.zero,
-  ).chain(CurveTween(curve: CortexMotion.travel));
+  ).chain(CurveTween(curve: Curves.easeOutCubic));
   final scaleTween = Tween<double>(
     begin: 0.95,
     end: 1.0,
-  ).chain(CurveTween(curve: CortexMotion.travel));
+  ).chain(CurveTween(curve: Curves.easeOutCubic));
   final fadeTween = Tween<double>(
     begin: 0.0,
     end: 1.0,
@@ -66,8 +65,8 @@ Future<T?> navigateToScreen<T extends Object?>(
     settings: RouteSettings(name: screen.runtimeType.toString()),
 
     // Snappy duration for smooth feel.
-    transitionDuration: CortexMotion.of(context, CortexMotion.slide),
-    reverseTransitionDuration: CortexMotion.of(context, CortexMotion.slide),
+    transitionDuration: const Duration(milliseconds: 250),
+    reverseTransitionDuration: const Duration(milliseconds: 250),
 
     // The core of the custom animation.
     transitionsBuilder: (_, animation, secondaryAnimation, child) {

@@ -1,4 +1,3 @@
-import 'package:cortex/search_results.dart';
 import 'package:cortex/loading.dart';
 import 'package:cortex/design.dart';
 // lib/axon/widgets/list.dart
@@ -138,18 +137,6 @@ class _AxonConversationListState extends State<AxonConversationList> {
 
   @override
   Widget build(BuildContext context) {
-    final (session, query) = context.select<InboxViewModel, (int, String)>(
-      (vm) => (vm.searchSession, vm.appliedQuery),
-    );
-    return SearchResults(
-      query,
-      key: ValueKey(session),
-      child: _results(context, query),
-    );
-  }
-
-  Widget _results(BuildContext context, String query) {
-    AppColors.watch(context);
     final localizations = AppLocalizations.of(context)!;
     // Use context.select to only rebuild when isLoading changes.
     final bool isLoading = context.select<InboxViewModel, bool>(
@@ -162,7 +149,7 @@ class _AxonConversationListState extends State<AxonConversationList> {
     // Keep shortcuts accessible even with an empty or loading inbox.
     final header = widget.header;
     if (header != null &&
-        !(widget.isSearchActive && query.isNotEmpty)) {
+        !(widget.isSearchActive && widget.searchController.text.isNotEmpty)) {
       final vm = context.watch<InboxViewModel>();
       return ScrollFog(
         scrollController: widget.scrollController,
@@ -239,11 +226,11 @@ class _AxonConversationListState extends State<AxonConversationList> {
     InboxViewModel inboxViewModel,
     double horizontalPadding,
   ) {
-    final bool hasSearchText = inboxViewModel.appliedQuery.isNotEmpty;
+    final bool hasSearchText = widget.searchController.text.trim().isNotEmpty;
     final bool isDeepSearch =
         widget.isSearchActive &&
         hasSearchText &&
-        inboxViewModel.appliedQuery.length >= 2;
+        widget.searchController.text.trim().length >= 2;
 
     final List<String> currentIds = inboxViewModel.conversations;
     final List<SearchHit> searchHits = inboxViewModel.searchHits;
@@ -384,10 +371,15 @@ class _AxonConversationListState extends State<AxonConversationList> {
     BuildContext context,
     AppLocalizations localizations,
   ) {
-    return Padding(
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+
+    return AnimatedPadding(
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOutCubic,
       key: const ValueKey('no_results'),
       padding: EdgeInsets.only(
         top: widget.screenHeight * 0.05,
+        bottom: bottomInset > 0 ? bottomInset * 0.8 : 0,
         left: widget.referenceWidth * 0.05,
         right: widget.referenceWidth * 0.05,
       ),
@@ -443,7 +435,6 @@ class _SkeletonTilePlain extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    AppColors.watch(context);
     // 1. Margins
     final double marginV = screenHeight * 0.003;
     final double marginH = referenceWidth * 0.01;

@@ -1,4 +1,3 @@
-import 'package:cortex/counted_field.dart';
 import 'package:cortex/dialog.dart';
 import 'package:cortex/brand/mascot.dart';
 import 'package:cortex/glass.dart';
@@ -61,7 +60,7 @@ class CreationProfileHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
-    final bool isTablet = screenWidth >= CortexDesign.medium;
+    final bool isTablet = screenWidth >= 600;
 
     // --- TABLET OPTIMIZATIONS ---
     // Make Avatar substantially larger on tablet (180px)
@@ -94,66 +93,20 @@ class CreationProfileHeader extends StatelessWidget {
                   height: (avatarSize - spacing) / 1.5,
                   child: ShakeWidget(
                     controller: nameShakeController,
-                    child: CountedField(
-                      controller: nameController,
-                      limit: 16,
-                      child: TextField(
-                        controller: nameController,
-                        maxLength: 16,
-                        inputFormatters: [
-                          FilteringTextInputFormatter.allow(
-                            RegExp(r'[a-zA-Z0-9çÇğĞıİöÖşŞüÜ\s]'),
-                          ),
-                        ],
-                        style: TextStyle(
-                          color: AppColors.primaryColor.inverted,
-                          fontSize: inputTextSize,
-                        ),
-                        decoration: InputDecoration(
-                          hintText: AppLocalizations.of(context)!.nameLabel,
-                          labelStyle: TextStyle(
-                            color: AppColors.primaryColor.inverted,
-                            fontSize: inputTextSize,
-                          ),
-                          filled: true,
-                          fillColor: Theme.of(context)
-                              .inputDecorationTheme
-                              .fillColor,
-                          counterText: '',
-                          contentPadding: EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: isTablet ? 16 : 8,
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderSide: BorderSide(color: AppColors.border),
-                            borderRadius: BorderRadius.circular(borderRadius),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderSide: BorderSide(
-                              color: AppColors.primaryColor.inverted,
-                            ),
-                            borderRadius: BorderRadius.circular(borderRadius),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-                SizedBox(height: spacing),
-                SizedBox(
-                  height: (avatarSize - spacing) / 1.5,
-                  child: CountedField(
-                    controller: summaryController,
-                    limit: 40,
                     child: TextField(
-                      controller: summaryController,
-                      maxLength: 40,
+                      controller: nameController,
+                      maxLength: 16,
+                      inputFormatters: [
+                        FilteringTextInputFormatter.allow(
+                          RegExp(r'[a-zA-Z0-9çÇğĞıİöÖşŞüÜ\s]'),
+                        ),
+                      ],
                       style: TextStyle(
                         color: AppColors.primaryColor.inverted,
                         fontSize: inputTextSize,
                       ),
                       decoration: InputDecoration(
-                        hintText: AppLocalizations.of(context)!.summaryLabel,
+                        labelText: AppLocalizations.of(context)!.nameLabel,
                         labelStyle: TextStyle(
                           color: AppColors.primaryColor.inverted,
                           fontSize: inputTextSize,
@@ -178,8 +131,46 @@ class CreationProfileHeader extends StatelessWidget {
                           borderRadius: BorderRadius.circular(borderRadius),
                         ),
                       ),
-                      maxLines: 1,
                     ),
+                  ),
+                ),
+                SizedBox(height: spacing),
+                SizedBox(
+                  height: (avatarSize - spacing) / 1.5,
+                  child: TextField(
+                    controller: summaryController,
+                    maxLength: 40,
+                    style: TextStyle(
+                      color: AppColors.primaryColor.inverted,
+                      fontSize: inputTextSize,
+                    ),
+                    decoration: InputDecoration(
+                      labelText: AppLocalizations.of(context)!.summaryLabel,
+                      labelStyle: TextStyle(
+                        color: AppColors.primaryColor.inverted,
+                        fontSize: inputTextSize,
+                      ),
+                      filled: true,
+                      fillColor: Theme.of(context)
+                          .inputDecorationTheme
+                          .fillColor,
+                      counterText: '',
+                      contentPadding: EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: isTablet ? 16 : 8,
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderSide: BorderSide(color: AppColors.border),
+                        borderRadius: BorderRadius.circular(borderRadius),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderSide: BorderSide(
+                          color: AppColors.primaryColor.inverted,
+                        ),
+                        borderRadius: BorderRadius.circular(borderRadius),
+                      ),
+                    ),
+                    maxLines: 1,
                   ),
                 ),
               ],
@@ -198,7 +189,7 @@ class CreationProfileHeader extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: Container(
-          width: MediaQuery.of(ctx).size.width >= CortexDesign.medium
+          width: MediaQuery.of(ctx).size.width >= 600
               ? 500
               : MediaQuery.of(ctx).size.width * 0.8,
           decoration: CortexGlass.decoration,

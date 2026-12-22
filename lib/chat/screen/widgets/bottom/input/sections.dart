@@ -1,5 +1,5 @@
-import 'package:cortex/counted_field.dart';
 import 'package:cortex/brand/icon.dart';
+import 'package:cortex/glass.dart';
 import 'package:cortex/design.dart';
 // lib/chat/screen/widgets/bottom/input/sections.dart
 //
@@ -12,13 +12,10 @@ import 'package:cortex/fog.dart';
 import 'package:cortex/internet.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
 import '../../../../../app.dart';
 import '../../../../../theme.dart';
-
 import 'package:cortex/l10n/app_localizations.dart';
 import 'package:flutter/services.dart';
-
 import '../../wave.dart';
 import 'buttons.dart';
 import 'input.dart';
@@ -30,13 +27,12 @@ class WaveformSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.sizeOf(context).width;
-    final bool isDesktop = screenWidth >= CortexDesign.expanded;
-    final bool isTablet = screenWidth >= CortexDesign.medium;
+    final bool isDesktop = screenWidth >= 800;
+    final bool isTablet = screenWidth >= 600;
 
     final double buttonSize = isDesktop ? 40.0 : (isTablet ? 40.0 : 36.0);
-    final double buttonPadding = isDesktop
-        ? 16.0
-        : (isTablet ? screenWidth * 0.02 : 16.0);
+    final double buttonPadding =
+        isDesktop ? 16.0 : (isTablet ? screenWidth * 0.02 : 16.0);
     final double rightPadding = buttonPadding + (buttonSize / 2);
 
     return Padding(
@@ -61,14 +57,12 @@ class AttachmentPreviewSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final inputProvider = context.watch<InputProvider>();
     final attachments = inputProvider.attachments;
-    final bool isDesktop = screenWidth >= CortexDesign.expanded;
+    final bool isDesktop = screenWidth >= 800;
 
-    final double itemSize = isDesktop
-        ? 80.0
-        : (isTablet ? screenWidth * 0.15 : screenWidth * 0.20);
-    final double padding = isDesktop
-        ? 12.0
-        : (isTablet ? screenWidth * 0.02 : 12.0);
+    final double itemSize =
+        isDesktop ? 80.0 : (isTablet ? screenWidth * 0.15 : screenWidth * 0.20);
+    final double padding =
+        isDesktop ? 12.0 : (isTablet ? screenWidth * 0.02 : 12.0);
 
     return AttachmentListWithFog(
       attachments: attachments,
@@ -153,19 +147,18 @@ class _AttachmentListWithFogState extends State<AttachmentListWithFog>
           );
 
           _syncController?.dispose();
-          _syncController =
-              AnimationController(
-                  vsync: this,
-                  duration: const Duration(milliseconds: 300),
-                )
-                ..addListener(() {
-                  if (mounted) {
-                    try {
-                      context.read<ScrollService>().updateButtonVisibility();
-                    } catch (_) {}
-                  }
-                })
-                ..forward();
+          _syncController = AnimationController(
+            vsync: this,
+            duration: const Duration(milliseconds: 300),
+          )
+            ..addListener(() {
+              if (mounted) {
+                try {
+                  context.read<ScrollService>().updateButtonVisibility();
+                } catch (_) {}
+              }
+            })
+            ..forward();
 
           if (newItems.length == _displayedItems.length) break;
           i--;
@@ -214,7 +207,7 @@ class _AttachmentListWithFogState extends State<AttachmentListWithFog>
                             color: Colors.black38,
                             blurRadius: 4,
                             offset: Offset(0, 1),
-                          ),
+                          )
                         ],
                       ),
                       child: const VertexIcon(
@@ -235,7 +228,7 @@ class _AttachmentListWithFogState extends State<AttachmentListWithFog>
   @override
   Widget build(BuildContext context) {
     return AnimatedSize(
-      duration: CortexMotion.of(context, CortexMotion.expansion),
+      duration: const Duration(milliseconds: 300),
       curve: Curves.easeOutCubic,
       alignment: Alignment.bottomCenter,
       child: SizedBox(
@@ -244,7 +237,7 @@ class _AttachmentListWithFogState extends State<AttachmentListWithFog>
             : 0,
         width: double.infinity,
         child: widget.attachments.isNotEmpty
-            ? ScrollFogHorizontal(
+            ? ScrollFogHorizontal(color:CortexGlass.panel,
                 scrollController: _scrollController,
                 child: AnimatedList(
                   key: _listKey,
@@ -292,10 +285,9 @@ class AttachmentItem extends StatelessWidget {
           height: size,
           fit: BoxFit.cover,
           errorBuilder: (ctx, err, stack) => VertexIcon(
-            size: CortexDesign.icon,
-            Icons.broken_image,
-            color: AppColors.tertiaryColor,
-          ),
+              size: CortexDesign.icon,
+              Icons.broken_image,
+              color: AppColors.tertiaryColor),
         ),
       );
     } else {
@@ -328,7 +320,7 @@ class AttachmentItem extends StatelessWidget {
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),
-            ),
+            )
           ],
         ),
       );
@@ -385,7 +377,7 @@ class TextFieldSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bool isDesktop = screenWidth >= CortexDesign.expanded;
+    final bool isDesktop = screenWidth >= 800;
 
     final double fontSize = isDesktop
         ? 16.0
@@ -414,42 +406,37 @@ class TextFieldSection extends StatelessWidget {
 
     return Padding(
       padding: EdgeInsets.symmetric(
-        horizontal: isDesktop ? 8.0 : screenWidth * 0.02,
-      ),
-      child: CountedField(
+          horizontal: isDesktop ? 8.0 : screenWidth * 0.02),
+      child: TextField(
+        key: const ValueKey('chat_input_field'),
+        focusNode: focusNode,
+        cursorColor: AppColors.primaryColor.inverted,
         controller: controller,
-        limit: 4000,
-        child: TextField(
-          key: const ValueKey('chat_input_field'),
-          focusNode: focusNode,
-          cursorColor: AppColors.primaryColor.inverted,
-          controller: controller,
-          maxLength: 4000,
-          maxLines: 1,
-          keyboardType: TextInputType.text,
-          textInputAction: TextInputAction.send,
-          decoration: InputDecoration(
-            filled: false,
-            isDense: true,
-            contentPadding: EdgeInsets.symmetric(
-              vertical: verticalPadding,
-              horizontal: horizontalPadding,
-            ),
-            hintText: showHintText ? localizations.messageHint : '',
-            hintStyle: TextStyle(color: Colors.grey[600], fontSize: fontSize),
-            border: InputBorder.none,
-            enabledBorder: InputBorder.none,
-            focusedBorder: InputBorder.none,
-            errorBorder: InputBorder.none,
-            disabledBorder: InputBorder.none,
-            counterText: '',
+        maxLength: 4000,
+        maxLines: 1,
+        keyboardType: TextInputType.text,
+        textInputAction: TextInputAction.send,
+        decoration: InputDecoration(
+          filled: false,
+          isDense: true,
+          contentPadding: EdgeInsets.symmetric(
+            vertical: verticalPadding,
+            horizontal: horizontalPadding,
           ),
-          style: TextStyle(
-            color: AppColors.primaryColor.inverted,
-            fontSize: fontSize,
-          ),
-          onSubmitted: (_) => onEnterPressed(),
+          hintText: showHintText ? localizations.messageHint : '',
+          hintStyle: TextStyle(color: Colors.grey[600], fontSize: fontSize),
+          border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
+          errorBorder: InputBorder.none,
+          disabledBorder: InputBorder.none,
+          counterText: '',
         ),
+        style: TextStyle(
+          color: AppColors.primaryColor.inverted,
+          fontSize: fontSize,
+        ),
+        onSubmitted: (_) => onEnterPressed(),
       ),
     );
   }
@@ -496,7 +483,7 @@ class SendButtonSection extends StatelessWidget {
       effectiveOnStop = widget.onStop;
     }
 
-    final bool isDesktop = screenWidth >= CortexDesign.expanded;
+    final bool isDesktop = screenWidth >= 800;
     return Padding(
       padding: EdgeInsetsDirectional.only(
         end: isDesktop ? 16.0 : (screenWidth * (isTablet ? 0.02 : 0.04)),

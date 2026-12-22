@@ -1,4 +1,3 @@
-import 'package:cortex/design.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/glass.dart';
 // lib/inbox/widgets/tiles/actions/panel.dart
@@ -38,15 +37,13 @@ ActionPanelController showActionPanel({
   required Offset touchPosition,
   required List<ActionPanelButton> buttons,
   VoidCallback? onClosed,
-  ValueChanged<double>? onProgress,
-  bool dismissOnBack = false,
 }) {
   final overlay = Overlay.of(context);
   final screenHeight = MediaQuery.sizeOf(context).height;
   final screenWidth = MediaQuery.sizeOf(context).width;
 
   // Tablet detection - wider panel for tablets to fit buttons properly
-  final bool isTablet = screenWidth >= CortexDesign.medium;
+  final bool isTablet = screenWidth > 600;
 
   // Dynamic panel width based on device type
   // Tablet needs wider panel because buttons have larger touch targets
@@ -82,9 +79,6 @@ ActionPanelController showActionPanel({
 
   final controller = ActionPanelController._(requestClose);
 
-  final history =
-      dismissOnBack ? LocalHistoryEntry(onRemove: controller.close) : null;
-  if (history != null) ModalRoute.of(context)?.addLocalHistoryEntry(history);
   entry = OverlayEntry(
     builder: (overlayContext) {
       return GestureDetector(
@@ -100,14 +94,12 @@ ActionPanelController showActionPanel({
               top: top,
               left: left,
               child: _AnimatedPanelContainer(
-                onProgress: onProgress,
                 openUpwards: openUpwards,
                 width: panelWidth,
                 buttons: buttons,
                 isClosing: isClosing,
                 onDismissed: () {
                   if (!closeCompleter.isCompleted) closeCompleter.complete();
-                  history?.remove();
                   entry.remove();
                   onClosed?.call();
                 },
@@ -133,14 +125,12 @@ class _AnimatedPanelContainer extends StatefulWidget {
   final List<ActionPanelButton> buttons;
   final ValueListenable<bool> isClosing;
   final VoidCallback onDismissed;
-  final ValueChanged<double>? onProgress;
 
   const _AnimatedPanelContainer({
     required this.openUpwards,
     required this.width,
     required this.buttons,
     required this.isClosing,
-    this.onProgress,
     required this.onDismissed,
   });
 
@@ -161,12 +151,7 @@ class _AnimatedPanelContainerState extends State<_AnimatedPanelContainer>
       duration: const Duration(milliseconds: 165),
       reverseDuration: const Duration(milliseconds: 135),
       vsync: this,
-    );
-    if (widget.onProgress != null) {
-      _animationController.addListener(() => widget.onProgress!(
-          Curves.easeOutCubic.transform(_animationController.value)));
-    }
-    _animationController.forward();
+    )..forward();
 
     widget.isClosing.addListener(_handleClosingChanged);
     _handleClosingChanged();

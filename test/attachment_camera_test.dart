@@ -59,8 +59,9 @@ void main() {
       var calls = 0;
       await tester.pumpWidget(
         host(() async {
-          if (++calls == 1)
+          if (++calls == 1) {
             throw CameraException('CameraAccessDeniedWithoutPrompt', null);
+          }
           return next.future;
         }, () {}),
       );

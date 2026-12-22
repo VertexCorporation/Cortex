@@ -215,7 +215,7 @@ class _ModelSheetContentState extends State<_ModelSheetContent>
     sp16 = sw * 0.04;
     sp12 = sw * 0.03;
     sp8 = sw * 0.02;
-    final bool isTablet = sw >= CortexDesign.medium;
+    final bool isTablet = sw >= 600;
     titleSize = isTablet ? sw * 0.035 : sw * 0.055;
     categoryTitleSize = isTablet ? sw * 0.025 : sw * 0.038;
     iconSize = isTablet ? sw * 0.03 : sw * 0.05;

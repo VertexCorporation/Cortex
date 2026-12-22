@@ -1,4 +1,3 @@
-import 'package:cortex/design.dart';
 import 'package:cortex/glass.dart';
 import 'package:cortex/sheet.dart';
 // lib/axon/view.dart
@@ -24,7 +23,6 @@ class Axon extends StatefulWidget {
   final VoidCallback onRoleplayTap;
   final VoidCallback onCloseAxon;
   final VoidCallback onOpenAxon;
-  final Animation<double> entranceAnimation;
   final double referenceWidth;
   final int activeTab;
   final bool isOpen;
@@ -41,7 +39,6 @@ class Axon extends StatefulWidget {
     required this.onNewsTap,
     required this.onCloseAxon,
     required this.onOpenAxon,
-    required this.entranceAnimation,
     required this.referenceWidth,
     required this.activeTab,
     required this.isOpen,
@@ -116,7 +113,7 @@ class _AxonState extends State<Axon> with SingleTickerProviderStateMixin {
     final screenWidth = MediaQuery.of(context).size.width;
 
     // For Desktop sizes, open Settings in a centered dialog.
-    if (screenWidth >= CortexDesign.expanded) {
+    if (screenWidth >= 800) {
       await showCortexDialog(
         context: context,
         builder: (context) {
@@ -157,11 +154,10 @@ class _AxonState extends State<Axon> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    AppColors.watch(context);
     return ExcludeFocus(
       excluding: !widget.isOpen,
       child: Material(
-        color: MediaQuery.sizeOf(context).width < CortexDesign.expanded
+        color: MediaQuery.sizeOf(context).width < 800
             ? Colors.transparent
             : AppColors.background,
         child: SafeArea(
@@ -171,7 +167,6 @@ class _AxonState extends State<Axon> with SingleTickerProviderStateMixin {
             searchController: _searchController,
             searchFocusNode: _searchFocusNode,
             searchModeAnimation: _searchModeController,
-            entranceAnimation: widget.entranceAnimation,
             isSearchActive: _isSearchActive,
             onNewChatTap: widget.onNewChatTap,
             onLibraryTap: widget.onLibraryTap,

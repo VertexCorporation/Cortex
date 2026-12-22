@@ -1,4 +1,3 @@
-import 'package:cortex/design.dart';
 import 'package:cortex/settings/preferences.dart';
 // chat/messages/tiles/user.dart
 
@@ -83,7 +82,7 @@ class UserMessageTileState extends State<UserMessageTile>
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.sizeOf(context).width;
-    final bool isDesktop = screenWidth >= CortexDesign.expanded;
+    final bool isDesktop = screenWidth >= 800;
     final scale = isDesktop ? 1.0 : (screenWidth / 400).clamp(0.8, 1.2);
 
     PreferenceScope.watch(context);

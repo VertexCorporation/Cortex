@@ -1,4 +1,3 @@
-import 'package:cortex/counted_field.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/plugins/catalog.dart';
 import 'package:cortex/arts/video_preview.dart';
@@ -73,7 +72,7 @@ double composerCapsuleInset(double viewportWidth, {required bool expanded}) {
             buttonSize * 2 +
             InputFieldState.buttonGap +
             InputFieldState.inputGap);
-    final double responsiveFont = screenWidth >= CortexDesign.medium
+    final double responsiveFont = screenWidth >= 600
         ? screenWidth * 0.025
         : screenWidth * 0.04;
     // A livable collapsed field: 1.2em of glyph room plus the field's
@@ -449,10 +448,9 @@ class InputFieldState extends State<InputField> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
-    AppColors.watch(context);
     final viewportWidth = MediaQuery.of(context).size.width;
     final screenWidth = viewportWidth.clamp(0.0, CortexDesign.readingWidth);
-    final bool isTablet = screenWidth >= CortexDesign.medium;
+    final bool isTablet = screenWidth >= 600;
 
     // Watched so provider flips (dictation, feature modes, VOICE MODE and
     // its activation) rebuild this subtree: the row reads the
@@ -775,56 +773,52 @@ class InputFieldState extends State<InputField> with TickerProviderStateMixin {
                     opacity: 1.0 - voiceT,
                     child: IgnorePointer(
                       ignoring: isVoiceMode,
-                      child: CountedField(
-                        controller: widget.controller,
-                        limit: 4000,
-                        child: Stack(
-                          children: [
-                            _TextFieldSection(
-                              key: const ValueKey('textfield'),
-                              controller: widget.controller,
-                              focusNode: widget.textFieldFocusNode,
-                              localizations: widget.localizations,
-                              screenWidth: screenWidth,
-                              isTablet: isTablet,
-                              showHintText: true,
-                              isComposerExpanded: isComposerExpanded,
-                              isDictating: isDictating,
-                              isVoiceLocked: isVoiceMode,
-                              onEnterPressed: () {
-                                if (isSendButtonEnabled) {
-                                  widget.onSend();
-                                }
-                              },
-                            ),
-                            // While dictation runs the field is covered by the
-                            // animated waveform — the takeover the retired
-                            // recording layout used to perform, now confined to
-                            // the field slot so the capsule, the dimmed "+" and
-                            // Stop all stay where they were. The switcher gives
-                            // the sheet its fade in/out; the wave itself
-                            // undulates with the detected sound level.
-                            Positioned.fill(
-                              child: AnimatedSwitcher(
-                                duration: const Duration(milliseconds: 250),
-                                switchInCurve: Curves.easeOutQuad,
-                                switchOutCurve: Curves.easeInQuad,
-                                transitionBuilder: (child, animation) =>
-                                    FadeTransition(
-                                      opacity: animation,
-                                      child: child,
+                      child: Stack(
+                        children: [
+                          _TextFieldSection(
+                            key: const ValueKey('textfield'),
+                            controller: widget.controller,
+                            focusNode: widget.textFieldFocusNode,
+                            localizations: widget.localizations,
+                            screenWidth: screenWidth,
+                            isTablet: isTablet,
+                            showHintText: true,
+                            isComposerExpanded: isComposerExpanded,
+                            isDictating: isDictating,
+                            isVoiceLocked: isVoiceMode,
+                            onEnterPressed: () {
+                              if (isSendButtonEnabled) {
+                                widget.onSend();
+                              }
+                            },
+                          ),
+                          // While dictation runs the field is covered by the
+                          // animated waveform — the takeover the retired
+                          // recording layout used to perform, now confined to
+                          // the field slot so the capsule, the dimmed "+" and
+                          // Stop all stay where they were. The switcher gives
+                          // the sheet its fade in/out; the wave itself
+                          // undulates with the detected sound level.
+                          Positioned.fill(
+                            child: AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 250),
+                              switchInCurve: Curves.easeOutQuad,
+                              switchOutCurve: Curves.easeInQuad,
+                              transitionBuilder: (child, animation) =>
+                                  FadeTransition(
+                                    opacity: animation,
+                                    child: child,
+                                  ),
+                              child: isDictating
+                                  ? const _DictationWave(
+                                      key: ValueKey('dictation_wave'),
+                                    )
+                                  : const SizedBox.shrink(
+                                      key: ValueKey('dictation_idle'),
                                     ),
-                                child: isDictating
-                                    ? const _DictationWave(
-                                        key: ValueKey('dictation_wave'),
-                                      )
-                                    : const SizedBox.shrink(
-                                        key: ValueKey('dictation_idle'),
-                                      ),
-                              ),
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     ),
                   ),

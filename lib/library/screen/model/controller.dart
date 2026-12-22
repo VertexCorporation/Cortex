@@ -1,4 +1,3 @@
-import 'package:cortex/design.dart';
 // lib/library/screen/model/controller.dart
 
 import 'package:cortex/analytics/service.dart';
@@ -146,14 +145,19 @@ class ModelDetailView extends StatelessWidget {
         final appBarState = appBarKey.currentState;
         if (appBarState != null && appBarState.isPanelOpen) {
           await appBarState.dismissVariantOverlay();
-          return;
+          if (!context.mounted) return;
+          handlePop();
         } else {
           handlePop();
         }
       },
       child: Builder(builder: (context) {
-        return KeyboardInset(
-              child: Scaffold(
+        final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+        return AnimatedPadding(
+          padding: EdgeInsets.only(bottom: bottomInset),
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOutCubic,
+          child: Scaffold(
             resizeToAvoidBottomInset: false,
             backgroundColor: AppColors.background,
             extendBodyBehindAppBar: true,

@@ -123,7 +123,23 @@ class ChatControllerState extends State<ChatController>
     return true; // Not handled, bubble up (Exit app or Go back)
   }
 
-  void requestKeyboardFocus() => chatViewKey.currentState?.requestKeyboardFocus();
+  /// Requests keyboard focus on the chat input field.
+  /// Called by MainScreen after startNewConversation completes to auto-open keyboard.
+  void requestKeyboardFocus({
+    int delayMs = 150,
+    int maxRetries = 8,
+    int? retryDelayMs,
+  }) {
+    chatViewKey.currentState?.requestKeyboardFocus(
+      delayMs: delayMs,
+      maxRetries: maxRetries,
+      retryDelayMs: retryDelayMs,
+    );
+  }
+
+  void cancelPendingKeyboardFocus() {
+    chatViewKey.currentState?.cancelPendingKeyboardFocus();
+  }
 
   Future<void> _performInitialAsyncSetup(String langCode) async {
     if (widget.conversationID != null) {
@@ -164,13 +180,12 @@ class ChatControllerState extends State<ChatController>
       // Logic for new chat
       context.read<InputProvider>().resetInputState();
       await _sessionProvider.initializeDefaultSession();
-      if (mounted) mainScreenKey.currentState?.sessionReady();
+      if (mounted) mainScreenKey.currentState?.focusInitialChat();
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    AppColors.watch(context);
     return Scaffold(
       key: _scaffoldKey,
       backgroundColor: AppColors.background,

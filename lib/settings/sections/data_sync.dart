@@ -1,4 +1,3 @@
-import '../widgets/panel.dart' show settingIcon;
 // lib/settings/sections/data_sync.dart
 
 import 'package:flutter/material.dart';
@@ -63,7 +62,9 @@ class DataSyncSection extends StatelessWidget {
           },
           child: Row(
             children: [
-              settingIcon(Icons.cloud_outlined,AppColors.primaryColor.inverted,
+              Icon(
+                sync.enabled ? Icons.cloud_done_outlined : Icons.cloud_outlined,
+                color: AppColors.primaryColor.inverted,
               ),
               const SizedBox(width: 12),
               Expanded(

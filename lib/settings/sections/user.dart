@@ -1,5 +1,3 @@
-import 'package:cortex/counted_field.dart';
-import 'package:cortex/login/view/fields.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/funds/backend.dart';
 import 'package:cortex/funds/funds.dart';

@@ -68,8 +68,9 @@ class _CameraState extends State<AttachmentCamera> with WidgetsBindingObserver {
               generation != ticket ||
               !active ||
               !camera ||
-              photo != null)
+              photo != null) {
             return;
+          }
           CameraController? candidate;
           try {
             lenses = await widget.discover();
@@ -145,11 +146,12 @@ class _CameraState extends State<AttachmentCamera> with WidgetsBindingObserver {
     } catch (_) {
       // Preserve the preview and the existing draft on storage failures.
     }
-    if (mounted)
+    if (mounted) {
       setState(() {
         busy = false;
         issue = 'save';
       });
+    }
   }
 
   void _show(bool value) {
@@ -268,8 +270,9 @@ class _CameraState extends State<AttachmentCamera> with WidgetsBindingObserver {
                                     camera = false;
                                     _changeCamera();
                                     await pending;
-                                    if (mounted && !camera)
+                                    if (mounted && !camera) {
                                       _exit(widget.record);
+                                    }
                                   },
                           ),
                         if (widget.images)
@@ -312,8 +315,9 @@ class _CameraState extends State<AttachmentCamera> with WidgetsBindingObserver {
   }
 
   Widget _preview(AppLocalizations l, Duration duration) {
-    if (bytes != null)
+    if (bytes != null) {
       return Image.memory(bytes!, fit: BoxFit.contain, cacheWidth: 1280);
+    }
     if (issue != null) {
       final denied = issue!.startsWith('CameraAccess');
       return Center(
@@ -344,8 +348,9 @@ class _CameraState extends State<AttachmentCamera> with WidgetsBindingObserver {
       );
     }
     final current = controller;
-    if (current == null)
+    if (current == null) {
       return const Center(child: CircularProgressIndicator());
+    }
     return TweenAnimationBuilder<double>(
       key: ObjectKey(current),
       tween: Tween(begin: 0.0, end: 1.0),

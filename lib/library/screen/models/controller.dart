@@ -1,4 +1,3 @@
-import 'package:cortex/design.dart';
 import 'package:cortex/settings/preferences.dart';
 // lib/library/screen/models/controller.dart
 
@@ -208,10 +207,8 @@ class LibraryScreenState extends State<LibraryScreen>
           }
           if (downloadedId != null) {
             await _catalogProvider!.startChatWithModel(downloadedId);
-          } else {
-            await _catalogProvider!.openModelDetail(context, id);
+            return;
           }
-          return;
         }
         final variants = model.variants!.values.toList();
         await _catalogProvider!.startChatWithModel(variants.first['id']);
@@ -294,7 +291,11 @@ class LibraryScreenState extends State<LibraryScreen>
                 () => _catalogProvider!.openCreateScreen(context)),
           ),
           body: Builder(builder: (context) {
-            return KeyboardInset(
+            final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
+            return AnimatedPadding(
+              padding: EdgeInsets.only(bottom: bottomInset),
+              duration: const Duration(milliseconds: 250),
+              curve: Curves.easeOutCubic,
               child: ModelsBody(
                 scrollController: _scrollController,
                 isLoading: state.isLoading,

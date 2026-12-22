@@ -1,4 +1,3 @@
-import 'package:cortex/fog.dart';
 import 'package:cortex/chat/screen/widgets/bottom/panels/features/button.dart';
 
 import 'dart:async';
@@ -60,14 +59,17 @@ void main() {
       ),
     );
     await tester.pump();
-    await tester.pumpAndSettle();
-    Offset edges() => tester.allRenderObjects
-        .whereType<RenderScrollFog>()
-        .toSet()
-        .single
-        .edgeWidths;
-    expect(edges().dx, greaterThan(0));
-    expect(edges().dy, 0);
+    final fog = find.byWidgetPredicate(
+      (w) =>
+          w is DecoratedBox &&
+          w.decoration is BoxDecoration &&
+          (w.decoration as BoxDecoration).gradient != null,
+    );
+    expect(fog, findsOneWidget);
+    expect(
+      tester.getTopLeft(fog).dx,
+      tester.getTopLeft(find.byType(SingleChildScrollView)).dx,
+    );
   });
 
   test('category labels use locale and preserve acronyms', () {
@@ -151,22 +153,19 @@ void main() {
       ),
     );
     await tester.pump();
-    await tester.pumpAndSettle();
-    Offset edges() => tester.allRenderObjects
-        .whereType<RenderScrollFog>()
-        .toSet()
-        .single
-        .edgeWidths;
-    expect(edges().dx, 0);
-    expect(edges().dy, greaterThan(0));
+    final fog = find.byWidgetPredicate(
+      (w) =>
+          w is DecoratedBox &&
+          w.decoration is BoxDecoration &&
+          (w.decoration as BoxDecoration).gradient != null,
+    );
+    expect(fog, findsOneWidget);
     c.jumpTo(50);
-    await tester.pumpAndSettle();
-    expect(edges().dx, greaterThan(0));
-    expect(edges().dy, greaterThan(0));
+    await tester.pump();
+    expect(fog, findsNWidgets(2));
     c.jumpTo(c.position.maxScrollExtent);
-    await tester.pumpAndSettle();
-    expect(edges().dx, greaterThan(0));
-    expect(edges().dy, 0);
+    await tester.pump();
+    expect(fog, findsOneWidget);
   });
   testWidgets('sheet progress only animates the grip while busy', (
     tester,

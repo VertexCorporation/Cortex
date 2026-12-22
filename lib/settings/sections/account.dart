@@ -1,4 +1,3 @@
-import 'package:cortex/login/view/fields.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/settings/widgets/panel.dart';
 
@@ -111,30 +110,22 @@ class _AccountPanelState extends State<AccountPanel> {
     }
   }
 
-  final input = TextEditingController();
-  @override
-  void dispose() {
-    input.dispose();
-    super.dispose();
-  }
-
   Future<void> edit(bool email) async {
     final l = AppLocalizations.of(context)!;
     String value = (email ? account.email : account.displayName) ?? '';
-    input.text = value;
     final result = await showPreferencePanel<String>(
       context,
       email ? l.email : l.displayName,
       (ctx) => Column(
         children: [
-          AccountField(
-            controller: input,
-            label: email ? l.email : l.displayName,
-            kind: email ? AccountFieldKind.email : AccountFieldKind.text,
-            enabled: true,
+          TextFormField(
+            initialValue: value,
             autofocus: true,
+            keyboardType: email
+                ? TextInputType.emailAddress
+                : TextInputType.name,
             maxLength: email ? 254 : 60,
-            changed: () => value = input.text.trim(),
+            onChanged: (v) => value = v.trim(),
           ),
           PanelButton(l.save, () {
             if (value.isNotEmpty) Navigator.pop(ctx, value);
@@ -142,7 +133,6 @@ class _AccountPanelState extends State<AccountPanel> {
         ],
       ),
     );
-
     if (result == null || !active) return;
     if (email) {
       try {
@@ -424,24 +414,9 @@ class _AccountPanelState extends State<AccountPanel> {
                           final ok = await showPreferencePanel<bool>(
                             context,
                             methodName(id),
-                            (ctx) => Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Text(
-                                  l.unlinkExplanation(
-                                    methodName(id),
-                                    methods
-                                        .where((m) => m != id)
-                                        .map(methodName)
-                                        .join(', '),
-                                  ),
-                                ),
-                                const SizedBox(height: 16),
-                                PanelButton(
-                                  l.remove,
-                                  () => Navigator.pop(ctx, true),
-                                ),
-                              ],
+                            (ctx) => PanelButton(
+                              l.remove,
+                              () => Navigator.pop(ctx, true),
                             ),
                           );
                           if (ok == true && active) {
@@ -449,15 +424,8 @@ class _AccountPanelState extends State<AccountPanel> {
                             final current = FirebaseAuth.instance.currentUser;
                             if (active &&
                                 current != null &&
-                                current.uid == user.uid &&
-                                current.providerData
-                                    .map((p) => p.providerId)
-                                    .toSet()
-                                    .containsAll(methods) &&
-                                methods.length > 1) {
+                                current.providerData.length > 1) {
                               await current.unlink(id);
-                            } else if (active) {
-                              status = l.requestFailed;
                             }
                           }
                         } else {

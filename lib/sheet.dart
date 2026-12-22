@@ -1,4 +1,3 @@
-import 'package:cortex/design.dart';
 import 'package:cortex/app.dart' show InvertedColor;
 import 'package:cortex/theme.dart';
 import 'package:shimmer/shimmer.dart';
@@ -32,16 +31,14 @@ Future<T?> showCortexSheet<T>({
     isDismissible: isDismissible,
     isScrollControlled: isScrollControlled,
     useSafeArea: useSafeArea,
-    constraints:
-        constraints ?? const BoxConstraints(maxWidth: CortexDesign.sheetWidth),
+    constraints: constraints,
     sheetAnimationStyle: reduced
         ? AnimationStyle.noAnimation
         : const AnimationStyle(
-            duration: CortexMotion.crossFade,
-            reverseDuration: CortexMotion.fade,
+            duration: Duration(milliseconds: 190),
+            reverseDuration: Duration(milliseconds: 165),
           ),
     builder: (ctx) {
-      Theme.of(ctx);
       final body = builder(ctx);
       if (body is ScaledBottomSheet) return body;
       return ScaledBottomSheet(
@@ -130,7 +127,6 @@ class PanelGrip extends StatelessWidget {
   final Color? ink;
   @override
   Widget build(BuildContext context) {
-    AppColors.watch(context);
     final state = context.findAncestorStateOfType<_SheetProgressState>();
     if (state == null) return _GripTrack(busy, ink);
     return ValueListenableBuilder<bool>(
@@ -146,7 +142,6 @@ class _GripTrack extends StatelessWidget {
   final Color? ink;
   @override
   Widget build(BuildContext context) {
-    AppColors.watch(context);
     final reduced = MediaQuery.disableAnimationsOf(context);
     final color = ink ?? CortexGlass.ink;
     return Center(
@@ -191,21 +186,23 @@ class LiquidGlassPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    AppColors.watch(context);
     final fill = CortexGlass.panel;
     return ClipRRect(
       borderRadius: borderRadius,
       child: BackdropFilter(
         filter: CortexGlass.blur,
-        child: FogSurface.framed(
-          color: fill.withValues(
-            alpha: MediaQuery.highContrastOf(context) ? 1 : .84,
-          ),
-          shape: RoundedRectangleBorder(
-            side: BorderSide(color: CortexGlass.line),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: fill.withValues(
+              alpha: MediaQuery.highContrastOf(context) ? 1 : .84,
+            ),
+            border: Border.all(color: CortexGlass.line),
             borderRadius: borderRadius,
           ),
-          child: Material(type: MaterialType.transparency, child: child),
+          child: FogSurface(
+            color: fill,
+            child: Material(type: MaterialType.transparency, child: child),
+          ),
         ),
       ),
     );
@@ -218,7 +215,6 @@ class ScaledBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    AppColors.watch(context);
     final animation = ModalRoute.of(context)?.animation;
     final panel = _SheetProgress(child: LiquidGlassPanel(child: child));
     if (animation == null || MediaQuery.disableAnimationsOf(context)) {
@@ -253,7 +249,8 @@ Future<T?> showPreferencePanel<T>(
     context: context,
     useSafeArea: true,
     isScrollControlled: true,
-    builder: (ctx) => KeyboardInset(
+    builder: (ctx) => Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(ctx).bottom),
       child: SafeArea(
         top: false,
         child: Column(
@@ -311,7 +308,7 @@ Future<T?> showCortexDialog<T>({
   WidgetBuilder? builder,
   RoutePageBuilder? pageBuilder,
   RouteTransitionsBuilder? transitionBuilder,
-  Duration transitionDuration = CortexMotion.crossFade,
+  Duration transitionDuration = const Duration(milliseconds: 220),
   String? barrierLabel,
   bool barrierDismissible = true,
   Color? barrierColor,
@@ -326,21 +323,9 @@ Future<T?> showCortexDialog<T>({
         MaterialLocalizations.of(context).modalBarrierDismissLabel,
     barrierColor: barrierColor ?? Colors.black.withValues(alpha: .33),
     transitionDuration: reduce ? Duration.zero : transitionDuration,
-    pageBuilder: (ctx, animation, secondary) => Builder(
-      builder: (context) {
-        AppColors.watch(context);
-        return builder != null
-            ? SafeArea(
-                child: Builder(
-                  builder: (inner) {
-                    AppColors.watch(inner);
-                    return builder(inner);
-                  },
-                ),
-              )
-            : pageBuilder!(context, animation, secondary);
-      },
-    ),
+    pageBuilder: (ctx, animation, secondary) => builder != null
+        ? SafeArea(child: Builder(builder: builder))
+        : pageBuilder!(ctx, animation, secondary),
     transitionBuilder: (ctx, animation, secondary, child) {
       final sigma = 5.0 * animation.value;
       return BackdropFilter(

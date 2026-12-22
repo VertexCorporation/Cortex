@@ -347,7 +347,6 @@ class WelcomeFields extends StatefulWidget {
     required this.reset,
     required this.changed,
     required this.error,
-    this.emailError,
     required this.busy,
     required this.invalidEmail,
     required this.emptyPassword,
@@ -359,7 +358,7 @@ class WelcomeFields extends StatefulWidget {
       login,
       invalidEmail,
       emptyPassword;
-  final String? error, emailError;
+  final String? error;
   final bool busy;
   final VoidCallback reset, changed;
   final void Function(String, String) submit;
@@ -461,15 +460,12 @@ class _WelcomeFieldsState extends State<WelcomeFields> {
         widget.changed();
       },
     );
-    final invalid = _problem == widget.invalidEmail;
-    final emailError = invalid ? _problem : widget.emailError;
-    final error = invalid ? null : _problem ?? widget.error;
+    final error = _problem ?? widget.error;
     return AutofillGroup(
       onDisposeAction: AutofillContextAction.cancel,
       child: Column(
         children: [
           field(false),
-          AccountError(emailError),
           const SizedBox(height: 10),
           field(true),
           AccountError(error),

@@ -46,13 +46,23 @@ class PhotoViewer extends StatefulWidget {
 
   static Route route(File imageFile, {void Function(File)? onEditImage}) {
     return PageRouteBuilder(
-      transitionDuration: CortexMotion.fade,
-      reverseTransitionDuration: CortexMotion.fade,
+      transitionDuration: const Duration(milliseconds: 150),
+      reverseTransitionDuration: const Duration(milliseconds: 150),
       opaque: false,
       barrierDismissible: false,
       pageBuilder: (_, _, _) =>
           PhotoViewer(imageFile: imageFile, onEditImage: onEditImage),
-      transitionsBuilder: CortexMotion.viewer,
+      transitionsBuilder: (context, animation, secondaryAnimation, child) {
+        final fadeAnim = Tween<double>(begin: 0.0, end: 1.0).animate(animation);
+        final scaleAnim = Tween<double>(
+          begin: 0.90,
+          end: 1.0,
+        ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOut));
+        return FadeTransition(
+          opacity: fadeAnim,
+          child: ScaleTransition(scale: scaleAnim, child: child),
+        );
+      },
       settings: const RouteSettings(name: 'PhotoViewer'),
       barrierColor: Colors.black.withValues(alpha: 0.5),
     );
@@ -159,10 +169,8 @@ class PhotoViewerState extends State<PhotoViewer>
       await action();
     } catch (_) {
       if (mounted) {
-        IntrovertNotificationService.show(
-          context,
-          AppLocalizations.of(context)!.requestFailed,
-          type: NotificationType.error,
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(AppLocalizations.of(context)!.requestFailed)),
         );
       }
     } finally {
@@ -203,10 +211,10 @@ class PhotoViewerState extends State<PhotoViewer>
     final result = await GallerySaver.saveImage(current.path);
     if (!mounted) return;
     final l = AppLocalizations.of(context)!;
-    IntrovertNotificationService.show(
-      context,
-      result == true ? l.downloadSuccess : l.downloadFailed,
-      type: result == true ? NotificationType.success : NotificationType.error,
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(result == true ? l.downloadSuccess : l.downloadFailed),
+      ),
     );
   }
 
@@ -418,13 +426,23 @@ class VideoViewer extends StatefulWidget {
 
   static Route route(String videoPath, {void Function(String)? onEditVideo}) {
     return PageRouteBuilder(
-      transitionDuration: CortexMotion.fade,
-      reverseTransitionDuration: CortexMotion.fade,
+      transitionDuration: const Duration(milliseconds: 150),
+      reverseTransitionDuration: const Duration(milliseconds: 150),
       opaque: false,
       barrierDismissible: false,
       pageBuilder: (_, _, _) =>
           VideoViewer(videoPath: videoPath, onEditVideo: onEditVideo),
-      transitionsBuilder: CortexMotion.viewer,
+      transitionsBuilder: (context, animation, secondaryAnimation, child) {
+        final fadeAnim = Tween<double>(begin: 0.0, end: 1.0).animate(animation);
+        final scaleAnim = Tween<double>(
+          begin: 0.94,
+          end: 1.0,
+        ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOut));
+        return FadeTransition(
+          opacity: fadeAnim,
+          child: ScaleTransition(scale: scaleAnim, child: child),
+        );
+      },
       settings: const RouteSettings(name: 'VideoViewer'),
       barrierColor: Colors.black.withValues(alpha: 0.6),
     );
@@ -652,10 +670,8 @@ class _VideoViewerState extends State<VideoViewer>
                               }
                             } catch (_) {
                               if (context.mounted) {
-                                IntrovertNotificationService.show(
-                                  context,
-                                  l.requestFailed,
-                                  type: NotificationType.error,
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(content: Text(l.requestFailed)),
                                 );
                               }
                             } finally {
@@ -774,13 +790,23 @@ class AudioViewer extends StatefulWidget {
 
   static Route route(String audioPath, {void Function(String)? onEditAudio}) {
     return PageRouteBuilder(
-      transitionDuration: CortexMotion.fade,
-      reverseTransitionDuration: CortexMotion.fade,
+      transitionDuration: const Duration(milliseconds: 150),
+      reverseTransitionDuration: const Duration(milliseconds: 150),
       opaque: false,
       barrierDismissible: false,
       pageBuilder: (_, _, _) =>
           AudioViewer(audioPath: audioPath, onEditAudio: onEditAudio),
-      transitionsBuilder: CortexMotion.viewer,
+      transitionsBuilder: (context, animation, secondaryAnimation, child) {
+        final fadeAnim = Tween<double>(begin: 0.0, end: 1.0).animate(animation);
+        final scaleAnim = Tween<double>(
+          begin: 0.94,
+          end: 1.0,
+        ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOut));
+        return FadeTransition(
+          opacity: fadeAnim,
+          child: ScaleTransition(scale: scaleAnim, child: child),
+        );
+      },
       settings: const RouteSettings(name: 'AudioViewer'),
       barrierColor: Colors.black.withValues(alpha: 0.6),
     );

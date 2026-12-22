@@ -1,10 +1,7 @@
-import 'package:cortex/design.dart';
-import 'package:cortex/counted_field.dart';
 // lib/screens/models/screen/new/widgets/form.dart
 
 import 'package:cortex/app.dart';
 import 'package:flutter/material.dart';
-
 import '../../../../../theme.dart';
 
 /// A reusable form section widget for the model creation process.
@@ -30,7 +27,7 @@ class CreationFormSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
-    final bool isTablet = screenWidth >= CortexDesign.medium;
+    final bool isTablet = screenWidth >= 600;
 
     // --- TABLET OPTIMIZATIONS ---
     final double titleSize = isTablet ? 26.0 : screenWidth * 0.05;
@@ -55,48 +52,41 @@ class CreationFormSection extends StatelessWidget {
         // --- Section Description ---
         Text(
           description,
-          style: TextStyle(color: AppColors.quinaryColor, fontSize: descSize),
+          style: TextStyle(
+            color: AppColors.quinaryColor,
+            fontSize: descSize,
+          ),
         ),
         SizedBox(height: screenHeight * 0.02),
 
         // --- Text Input Field ---
-        CountedField(
+        TextField(
           controller: controller,
-          limit: maxLength,
-          child: TextField(
-            controller: controller,
-            maxLength: maxLength,
-            maxLines: maxLines,
-            style: TextStyle(
-              color: AppColors.primaryColor.inverted,
-              fontSize: inputTextSize,
+          maxLength: maxLength,
+          maxLines: maxLines,
+          style: TextStyle(
+              color: AppColors.primaryColor.inverted, fontSize: inputTextSize),
+          decoration: InputDecoration(
+            hintText: hintText,
+            hintStyle: TextStyle(
+                color: AppColors.quinaryColor, fontSize: inputTextSize),
+            filled: true,
+            fillColor: Theme.of(context).inputDecorationTheme.fillColor,
+            counterText: '',
+            // Taller input field on tablet
+            contentPadding: EdgeInsets.symmetric(
+                horizontal: 16, vertical: isTablet ? 20 : 12),
+            border: OutlineInputBorder(
+              borderSide: BorderSide(color: AppColors.border),
+              borderRadius: BorderRadius.circular(borderRadius),
             ),
-            decoration: InputDecoration(
-              hintText: hintText,
-              hintStyle: TextStyle(
-                color: AppColors.quinaryColor,
-                fontSize: inputTextSize,
-              ),
-              filled: true,
-              fillColor: Theme.of(context).inputDecorationTheme.fillColor,
-              counterText: '',
-              // Taller input field on tablet
-              contentPadding: EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: isTablet ? 20 : 12,
-              ),
-              border: OutlineInputBorder(
-                borderSide: BorderSide(color: AppColors.border),
-                borderRadius: BorderRadius.circular(borderRadius),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderSide: BorderSide(color: AppColors.border),
-                borderRadius: BorderRadius.circular(borderRadius),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderSide: BorderSide(color: AppColors.primaryColor.inverted),
-                borderRadius: BorderRadius.circular(borderRadius),
-              ),
+            enabledBorder: OutlineInputBorder(
+              borderSide: BorderSide(color: AppColors.border),
+              borderRadius: BorderRadius.circular(borderRadius),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderSide: BorderSide(color: AppColors.primaryColor.inverted),
+              borderRadius: BorderRadius.circular(borderRadius),
             ),
           ),
         ),
