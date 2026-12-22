@@ -1,3 +1,4 @@
+import 'package:cortex/design.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/glass.dart';
 // lib/inbox/widgets/tiles/actions/panel.dart
@@ -43,7 +44,7 @@ ActionPanelController showActionPanel({
   final screenWidth = MediaQuery.sizeOf(context).width;
 
   // Tablet detection - wider panel for tablets to fit buttons properly
-  final bool isTablet = screenWidth > 600;
+  final bool isTablet = screenWidth >= CortexDesign.medium;
 
   // Dynamic panel width based on device type
   // Tablet needs wider panel because buttons have larger touch targets

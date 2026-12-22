@@ -46,15 +46,15 @@ class Tiles {
   }) {
     final isEditingThisMessage =
         isEditingMode && (editingMessageIndex == index);
-    final bool isTablet = screenWidth >= 600;
+    final bool isTablet = screenWidth >= CortexDesign.medium;
 
     // Dimensions
-    final double padding = isTablet ? screenWidth * 0.03 : screenWidth * 0.04;
-    final double fontSize = isTablet ? screenWidth * 0.022 : 15.0;
-    final double borderRadius = isTablet ? screenWidth * 0.015 : 12.0;
+    final double padding = isTablet ? 20.0 : screenWidth * 0.04;
+    final double fontSize = isTablet ? 16.0 : 15.0;
+    final double borderRadius = isTablet ? 18.0 : 12.0;
 
     return AnimatedCrossFade(
-      duration: const Duration(milliseconds: 200),
+      duration: CortexMotion.of(context, CortexMotion.crossFade),
       crossFadeState: isEditingThisMessage
           ? CrossFadeState.showFirst
           : CrossFadeState.showSecond,
@@ -122,7 +122,7 @@ class Tiles {
     required VoidCallback onEdit,
     VoidCallback? onFadeOutComplete,
   }) {
-    final bool isTablet = screenWidth >= 600;
+    final bool isTablet = screenWidth >= CortexDesign.medium;
     final double rightPadding = isTablet
         ? screenWidth * 0.03
         : screenWidth * 0.04;
@@ -254,7 +254,7 @@ class Tiles {
 
     final embeddedMedia = (hasShimmer || message.hasAttachments)
         ? AnimatedSwitcher(
-            duration: const Duration(milliseconds: 500),
+            duration: CortexMotion.of(context, CortexMotion.crossFade),
             switchInCurve: Curves.easeOutCubic,
             switchOutCurve: Curves.easeInCubic,
             transitionBuilder: (Widget child, Animation<double> animation) {
@@ -346,13 +346,13 @@ class Tiles {
     required bool isUser,
     required double screenWidth,
   }) {
-    final bool isTablet = screenWidth >= 600;
+    final bool isTablet = screenWidth >= CortexDesign.medium;
 
     // Dynamic sizing for items
     final double imageSize = paths.length == 1
         ? (isTablet ? screenWidth * 0.40 : screenWidth * 0.65)
         : (isTablet ? screenWidth * 0.15 : screenWidth * 0.25);
-    final double borderRadius = isTablet ? screenWidth * 0.015 : 24.0;
+    final double borderRadius = isTablet ? 18.0 : 24.0;
     final int decodeCacheSize =
         (imageSize * MediaQuery.devicePixelRatioOf(context)).toInt();
     return Wrap(
@@ -644,7 +644,7 @@ class Tiles {
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: AppColors.primaryColor.inverted,
-                    fontSize: isTablet ? screenWidth * 0.018 : 12,
+                    fontSize: isTablet ? 14.0 : 12,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -798,7 +798,7 @@ class Tiles {
       }
     }
 
-    final messageMaxWidth = screenWidth > 800 ? 800.0 : screenWidth;
+    final messageMaxWidth = screenWidth.clamp(0.0, CortexDesign.readingWidth);
 
     return Center(
       child: Container(
@@ -839,7 +839,7 @@ class Tiles {
               onFadeOutComplete: isMessageUnderEdit
                   ? null
                   : () => onFadeOutComplete?.call(realIndex),
-              screenWidth: screenWidth,
+              screenWidth: messageMaxWidth,
               screenHeight: screenHeight,
               modelId: modelId,
               onReport: () => onReport(realIndex),

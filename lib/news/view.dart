@@ -264,7 +264,7 @@ class _NewsScreenState extends State<NewsScreen>
       );
     }
 
-    final columns = screenWidth >= 800 ? 3 : 1;
+    final columns = screenWidth >= CortexDesign.expanded ? 3 : 1;
     final rows = (articles.length / columns).ceil();
     return SliverPadding(
       padding: EdgeInsets.symmetric(horizontal: horizontalPadding),

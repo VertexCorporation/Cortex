@@ -60,7 +60,7 @@ class CreationProfileHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
-    final bool isTablet = screenWidth >= 600;
+    final bool isTablet = screenWidth >= CortexDesign.medium;
 
     // --- TABLET OPTIMIZATIONS ---
     // Make Avatar substantially larger on tablet (180px)
@@ -189,7 +189,7 @@ class CreationProfileHeader extends StatelessWidget {
       child: Material(
         color: Colors.transparent,
         child: Container(
-          width: MediaQuery.of(ctx).size.width >= 600
+          width: MediaQuery.of(ctx).size.width >= CortexDesign.medium
               ? 500
               : MediaQuery.of(ctx).size.width * 0.8,
           decoration: CortexGlass.decoration,
