@@ -1,5 +1,4 @@
 import 'package:cortex/brand/icon.dart';
-import 'package:cortex/glass.dart';
 import 'package:cortex/design.dart';
 // lib/chat/screen/widgets/bottom/input/sections.dart
 //
@@ -237,7 +236,7 @@ class _AttachmentListWithFogState extends State<AttachmentListWithFog>
             : 0,
         width: double.infinity,
         child: widget.attachments.isNotEmpty
-            ? ScrollFogHorizontal(color:CortexGlass.panel,
+            ? ScrollFogHorizontal(
                 scrollController: _scrollController,
                 child: AnimatedList(
                   key: _listKey,

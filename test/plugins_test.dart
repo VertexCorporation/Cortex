@@ -1,3 +1,4 @@
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cortex/theme.dart';
 import 'package:provider/provider.dart';
 import 'package:cortex/fog.dart';
@@ -153,6 +154,7 @@ Widget host(Widget child) => ChangeNotifierProvider(
 );
 
 void main() {
+  setUp(() => SharedPreferences.setMockInitialValues({}));
   test('mentions preserve suffixes, caret and non-ASCII text, skip addresses and selections', () {
     expect(PluginMention.at(value('test@gmail')), isNull);
     expect(PluginMention.at(value('ayşe@')), isNull);

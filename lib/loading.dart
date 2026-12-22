@@ -11,7 +11,8 @@ enum LoadingLayout { plugins, picker, files, tasks, grid, rows }
 class CortexSkeleton extends StatelessWidget {
   final LoadingLayout layout;
   final int columns;
-  const CortexSkeleton(this.layout, {super.key, this.columns = 2});
+  final bool showHeader;
+  const CortexSkeleton(this.layout, {super.key, this.columns = 2, this.showHeader = true});
   @override
   Widget build(BuildContext context) {
     final compact = layout == LoadingLayout.picker;
@@ -63,12 +64,12 @@ class CortexSkeleton extends StatelessWidget {
             ],
           );
     final shape = Padding(
-      padding: EdgeInsets.fromLTRB(16, tasks ? 86 : 10, 16, 8),
+      padding: EdgeInsets.fromLTRB(showHeader ? 16 : 0, tasks ? 86 : 10, showHeader ? 16 : 0, 8),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (plugins) ...[
+          if (plugins && showHeader) ...[
             Row(
               children: [
                 for (int i = 0; i < 4; i++)

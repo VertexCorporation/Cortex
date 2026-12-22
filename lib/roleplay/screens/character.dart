@@ -1,3 +1,5 @@
+import 'package:cortex/notifications/introvert.dart';
+import 'package:cortex/counted_field.dart';
 import 'package:cortex/loading.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/sheet.dart';
@@ -1214,16 +1216,10 @@ KARAKTERİ KOR.''';
     if (mounted) {
       setState(() => _isCreating = false);
       Navigator.pop(context);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            widget.editingCharacter != null
-                ? '✓ Karakter güncellendi'
-                : '✓ ${character.name} oluşturuldu!',
-          ),
-          backgroundColor: AppColors.secondaryColor,
-          behavior: SnackBarBehavior.floating,
-        ),
+      IntrovertNotificationService.show(
+        context,
+        widget.editingCharacter != null ? 'Karakter güncellendi' : '${character.name} oluşturuldu!',
+        type: NotificationType.success,
       );
     }
   }
@@ -1272,35 +1268,41 @@ KARAKTERİ KOR.''';
     ValueChanged<String>? onChanged,
   }) {
     final field = controller != null
-        ? TextFormField(
+        ? CountedField(
             controller: controller,
-            maxLines: maxLines,
-            maxLength: maxLength,
-            validator: validator,
-            onChanged: onChanged,
-            style:
-                TextStyle(color: AppColors.primaryColor.inverted, fontSize: 14),
-            decoration: InputDecoration(
-              labelText: label,
-              hintText: hint,
-              labelStyle: TextStyle(color: AppColors.tertiaryColor),
-              hintStyle: TextStyle(
-                  color: AppColors.tertiaryColor.withValues(alpha: 0.5),
-                  fontSize: 13),
-              filled: true,
-              fillColor: Theme.of(context).inputDecorationTheme.fillColor,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide: BorderSide(color: AppColors.border),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide: BorderSide(color: AppColors.border),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide:
-                    BorderSide(color: AppColors.senaryColor, width: 1.5),
+            limit: maxLength,
+            child: TextFormField(
+              controller: controller,
+              maxLines: maxLines,
+              maxLength: maxLength,
+              validator: validator,
+              onChanged: onChanged,
+              style:
+                  TextStyle(color: AppColors.primaryColor.inverted, fontSize: 14),
+              decoration: InputDecoration(
+                counterText: '',
+                floatingLabelBehavior: FloatingLabelBehavior.never,
+                labelText: label,
+                hintText: hint,
+                labelStyle: TextStyle(color: AppColors.tertiaryColor),
+                hintStyle: TextStyle(
+                    color: AppColors.tertiaryColor.withValues(alpha: 0.5),
+                    fontSize: 13),
+                filled: true,
+                fillColor: Theme.of(context).inputDecorationTheme.fillColor,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide(color: AppColors.border),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide: BorderSide(color: AppColors.border),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(14),
+                  borderSide:
+                      BorderSide(color: AppColors.senaryColor, width: 1.5),
+                ),
               ),
             ),
           )

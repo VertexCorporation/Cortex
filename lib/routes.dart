@@ -1,3 +1,5 @@
+import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
+import 'package:cortex/design.dart';
 // lib/routes.dart
 
 import 'package:flutter/material.dart';
@@ -7,29 +9,27 @@ class FadeRoute<T> extends PageRouteBuilder<T> {
   final Widget page;
 
   FadeRoute({required this.page})
-      : super(
-          pageBuilder: (context, animation, secondaryAnimation) => page,
-          transitionDuration: const Duration(milliseconds: 100),
-          reverseTransitionDuration: const Duration(milliseconds: 100),
-          transitionsBuilder: (context, animation, secondaryAnimation, child) {
-            return FadeTransition(
-              opacity: animation,
-              child: child,
-            );
-          },
-        );
+    : super(
+        pageBuilder: (context, animation, secondaryAnimation) => page,
+        transitionDuration: CortexMotion.fade,
+        reverseTransitionDuration: CortexMotion.fade,
+        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+          if (MediaQuery.disableAnimationsOf(context)) return child;
+          return FadeTransition(opacity: animation, child: child);
+        },
+      );
 }
 
 /// Horizontal pages travel one full width from the trailing edge.
 /// Both effects use the same route clock so a pop retraces every frame.
 class SlideRightRoute<T> extends PageRouteBuilder<T> {
   final Widget page;
-  static const _duration = Duration(milliseconds: 250);
+  static const _duration = CortexMotion.slide;
   static final _slide = Tween<Offset>(
     begin: const Offset(1, 0),
     end: Offset.zero,
-  ).chain(CurveTween(curve: Curves.easeOutCubic));
-  static final _fade = CurveTween(curve: Curves.easeInOut);
+  ).chain(CurveTween(curve: CortexMotion.travel));
+  static final _fade = CurveTween(curve: CortexMotion.dissolve);
 
   SlideRightRoute({required this.page, bool fromStart = false})
     : super(
@@ -37,7 +37,17 @@ class SlideRightRoute<T> extends PageRouteBuilder<T> {
         pageBuilder: (_, _, _) => page,
         transitionDuration: _duration,
         reverseTransitionDuration: _duration,
-        transitionsBuilder: (context, animation, _, child) {
+        transitionsBuilder: (context, animation, secondary, child) {
+          if (MediaQuery.disableAnimationsOf(context)) return child;
+          if (Theme.of(context).platform == TargetPlatform.iOS) {
+            return const CupertinoPageTransitionsBuilder().buildTransitions<T>(
+              ModalRoute.of(context)! as PageRoute<T>,
+              context,
+              animation,
+              secondary,
+              child,
+            );
+          }
           final direction = Directionality.of(context);
           return FadeTransition(
             opacity: animation.drive(_fade),

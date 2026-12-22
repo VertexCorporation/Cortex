@@ -16,6 +16,7 @@ import '../cache.dart';
 import '../fog.dart';
 import '../l10n/app_localizations.dart';
 import '../theme.dart';
+import 'sections/data_sync.dart';
 import 'sections/delete.dart';
 import 'sections/header.dart';
 import 'sections/language.dart';
@@ -145,6 +146,7 @@ class _SettingsScreenState extends State<SettingsScreen>
       const SettingGroup([AppLanguageSection(), AppThemeSection(), VoiceSection()]),
       SettingLabel(l10n.personalization),
       const PersonalizationSection(),
+      const DataSyncSection(),
       SettingLabel(l10n.prefOther),
       SettingGroup([
         SettingRow(l10n.prefChat,()=>openPreferences(context,PreferencePage.chat,l10n.prefChat),

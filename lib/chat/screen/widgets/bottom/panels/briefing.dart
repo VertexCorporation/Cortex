@@ -705,8 +705,8 @@ class _BriefingPanelContentState extends State<_BriefingPanelContent>
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.sizeOf(context).width;
-    final bool isTablet = screenWidth >= 600;
+    final screenWidth = MediaQuery.sizeOf(context).width.clamp(0.0, CortexDesign.readingWidth);
+    final bool isTablet = screenWidth >= CortexDesign.medium;
     final message = widget.message.trim();
 
     if (message.isEmpty) {

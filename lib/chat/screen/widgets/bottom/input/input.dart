@@ -72,7 +72,7 @@ double composerCapsuleInset(double viewportWidth, {required bool expanded}) {
             buttonSize * 2 +
             InputFieldState.buttonGap +
             InputFieldState.inputGap);
-    final double responsiveFont = screenWidth >= 600
+    final double responsiveFont = screenWidth >= CortexDesign.medium
         ? screenWidth * 0.025
         : screenWidth * 0.04;
     // A livable collapsed field: 1.2em of glyph room plus the field's
@@ -153,6 +153,7 @@ class InputField extends StatefulWidget {
 }
 
 class InputFieldState extends State<InputField> with TickerProviderStateMixin {
+  final _plugins = GlobalKey<PluginPickerState>();
   final InputService _inputService = InputService();
 
   // Shared composer geometry. The capsule occupies a share of the
@@ -447,9 +448,10 @@ class InputFieldState extends State<InputField> with TickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
+    AppColors.watch(context);
     final viewportWidth = MediaQuery.of(context).size.width;
     final screenWidth = viewportWidth.clamp(0.0, CortexDesign.readingWidth);
-    final bool isTablet = screenWidth >= 600;
+    final bool isTablet = screenWidth >= CortexDesign.medium;
 
     // Watched so provider flips (dictation, feature modes, VOICE MODE and
     // its activation) rebuild this subtree: the row reads the
@@ -498,6 +500,7 @@ class InputFieldState extends State<InputField> with TickerProviderStateMixin {
                       CortexDesign.readingInset(viewportWidth) + capsuleInset,
                 ),
                 child: PluginPicker(
+                  key: _plugins,
                   controller: widget.controller,
                   focus: widget.textFieldFocusNode,
                   draft: inputProvider.pluginDraft,
@@ -827,6 +830,14 @@ class InputFieldState extends State<InputField> with TickerProviderStateMixin {
                   bottom: 0,
                   child: Center(
                     child: AddPhotoButton(
+                      onPlugins:
+                          (widget.isDynamicChatMode ||
+                                  widget.isServerSideModel) &&
+                              !widget.isEditingMode &&
+                              !widget.isSending &&
+                              !isVoiceMode
+                          ? () => _plugins.currentState?.browse()
+                          : null,
                       isLimitExceeded: widget.isLimitExceeded,
                       isPhotoLoading: widget.isPhotoLoading,
                       localizations: widget.localizations,

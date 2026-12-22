@@ -273,12 +273,12 @@ actor LlamaContext {
         
         print("[LlamaContext] Prompt tokenized: \(tokens_list.count) tokens")
 
-        // Check context limits
+        // Check context limits. The prompt alone must fit the window for a
+        // meaningful reply to be possible (the previous expression collapsed
+        // to n_len and the warning could never fire).
         let n_ctx = llama_n_ctx(context)
-        let n_kv_req = tokens_list.count + (Int(n_len) - tokens_list.count)
-
-        if n_kv_req > n_ctx {
-            print("[LlamaContext] Warning: Request exceeds context window (\(n_kv_req) > \(n_ctx))")
+        if tokens_list.count > Int(n_ctx) {
+            print("[LlamaContext] Warning: prompt of \(tokens_list.count) tokens exceeds the context window of \(n_ctx) tokens")
         }
 
         // Prepare Batch

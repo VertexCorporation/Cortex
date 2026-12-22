@@ -9,6 +9,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:cortex/chat/messages/messages.dart';
 
 import '../../cache.dart';
+import '../../sync/open_conversation.dart';
 
 /// A dedicated provider responsible for managing the state of an active conversation.
 ///
@@ -22,7 +23,14 @@ class ConversationProvider with ChangeNotifier {
   // ===========================================================================
 
   List<Message> _messages = [];
-  String? _conversationID;
+  // Every assignment also tells cloud sync which chat is on screen, so remote
+  // changes to it are parked until it closes (see sync/open_conversation.dart).
+  String? _conversationIDValue;
+  String? get _conversationID => _conversationIDValue;
+  set _conversationID(String? value) {
+    _conversationIDValue = value;
+    OpenConversationTracker.set(value);
+  }
   String? _conversationTitle;
   bool _isWaitingForResponse = false;
   bool _responseStopped = false;
@@ -751,8 +759,9 @@ class ConversationProvider with ChangeNotifier {
   void setErrorMessage(
     int index,
     String errorMessage,
-    bool isContentFlagError,
-  ) {
+    bool isContentFlagError, {
+    String? errorCode,
+  }) {
     if (index < 0 || index >= _messages.length) return;
 
     final aiMessage = _messages[index];
@@ -786,9 +795,15 @@ class ConversationProvider with ChangeNotifier {
       text: errorMessage,
       isThinking: false,
       isError: true,
+      errorCode: errorCode,
+      pendingMediaType: MediaGenerationType.none,
       includeInContext: false,
       toolActivity: '',
     );
+
+    if (_conversationID != null && !_isEphemeral) {
+      ChatStorageService.upsertMessage(_conversationID!, index, _messages[index]);
+    }
 
     if (isContentFlagError && index > 0) {
       final userMessageIndex = index - 1;
@@ -815,10 +830,12 @@ class ConversationProvider with ChangeNotifier {
   void showSendError(
     Message userMessage,
     String errorMessage,
-    bool isContentFlagError,
-  ) {
+    bool isContentFlagError, {
+    String? errorCode,
+  }) {
     if (_messages.isNotEmpty && _messages.last.isThinking) {
-      setErrorMessage(_messages.length - 1, errorMessage, isContentFlagError);
+      setErrorMessage(_messages.length - 1, errorMessage, isContentFlagError,
+          errorCode: errorCode);
       return;
     }
 
@@ -829,6 +846,8 @@ class ConversationProvider with ChangeNotifier {
       text: errorMessage,
       isUserMessage: false,
       isError: true,
+      errorCode: errorCode,
+      pendingMediaType: MediaGenerationType.none,
       includeInContext: false,
     );
 
@@ -840,6 +859,9 @@ class ConversationProvider with ChangeNotifier {
         _conversationID!,
         _messages.length - 2,
         finalUserMessage,
+      );
+      ChatStorageService.upsertMessage(
+        _conversationID!, _messages.length - 1, errorAIMessage,
       );
     }
 

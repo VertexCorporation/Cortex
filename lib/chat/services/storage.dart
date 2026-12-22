@@ -47,6 +47,28 @@ class ChatStorageService {
   static Stream<void> get conversationResetStream =>
       _conversationResetController.stream;
 
+  static final _externalChangeController =
+      StreamController<Set<String>>.broadcast();
+
+  /// Conversations changed outside the normal UI write path (cloud sync,
+  /// account switch). Listeners should reload from the database.
+  static Stream<Set<String>> get externalChangeStream =>
+      _externalChangeController.stream;
+
+  /// Called by the sync layer after it wrote to the database. With
+  /// [clearFirst] (account switch) the inbox is emptied before reloading so
+  /// nothing from the previous account stays on screen.
+  static void notifyExternalChange(
+    Set<String> conversationIds, {
+    bool clearFirst = false,
+  }) {
+    CacheService.invalidateConversationCache();
+    CacheService.invalidate(CacheKey.recentModels);
+    AppDataState().markUserDataAsChanged();
+    if (clearFirst) _conversationResetController.add(null);
+    _externalChangeController.add(conversationIds);
+  }
+
   static bool isFluxMode = false;
 
   static Future<String?> saveConversation(
@@ -459,6 +481,10 @@ class ChatStorageService {
           'ts': m.sentAt ?? DateTime.now().millisecondsSinceEpoch,
           'toolSteps': m.toolSteps.isNotEmpty ? jsonEncode(m.toolSteps) : null,
           'isIncomplete': m.isIncomplete ? 1 : 0,
+          'isError': m.isError ? 1 : 0,
+          'errorCode': m.errorCode,
+          'inputMode': m.inputMode,
+          'retryPlugins': m.retryPlugins,
           'flowParticipant': m.flowParticipant,
         },
         where: 'conversationId = ? AND idx = ?',
@@ -512,6 +538,10 @@ class ChatStorageService {
           'ts': m.sentAt ?? DateTime.now().millisecondsSinceEpoch,
           'toolSteps': m.toolSteps.isNotEmpty ? jsonEncode(m.toolSteps) : null,
           'isIncomplete': m.isIncomplete ? 1 : 0,
+          'isError': m.isError ? 1 : 0,
+          'errorCode': m.errorCode,
+          'inputMode': m.inputMode,
+          'retryPlugins': m.retryPlugins,
           'flowParticipant': m.flowParticipant,
         });
       }
@@ -624,6 +654,10 @@ class ChatStorageService {
         'ts': m.sentAt ?? DateTime.now().millisecondsSinceEpoch,
         'toolSteps': m.toolSteps.isNotEmpty ? jsonEncode(m.toolSteps) : null,
         'isIncomplete': m.isIncomplete ? 1 : 0,
+        'isError': m.isError ? 1 : 0,
+        'errorCode': m.errorCode,
+        'inputMode': m.inputMode,
+          'retryPlugins': m.retryPlugins,
         'flowParticipant': m.flowParticipant,
       };
 

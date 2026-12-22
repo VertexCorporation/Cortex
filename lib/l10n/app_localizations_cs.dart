@@ -10,6 +10,33 @@ class AppLocalizationsCs extends AppLocalizations {
   AppLocalizationsCs([String locale = 'cs']) : super(locale);
 
   @override
+  String get duplicateTurn =>
+      'Žádost již byla přijata a nebyla odeslána znovu.';
+
+  @override
+  String get switchCamera => 'Přepnout kameru';
+
+  @override
+  String get cameraAccessNeeded => 'Povolte přístup ke kameře v nastavení.';
+
+  @override
+  String get cameraMissing => 'Kamera nebyla nalezena.';
+
+  @override
+  String get cameraBusy =>
+      'Kamera není dostupná. Zavřete ostatní aplikace s kamerou a zkuste to znovu.';
+
+  @override
+  String get visionUnavailable =>
+      'Žádný dostupný model nedokáže přečíst tento obrázek.';
+
+  @override
+  String get chatNotificationReply => 'Odpovědět';
+
+  @override
+  String get replaceSystemDraft => 'Nahradit aktuální koncept a přílohy?';
+
+  @override
   String get cortexCalls => 'Hovory od Cortexu';
 
   @override
@@ -43,6 +70,19 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get axonComingSoon => 'Už brzy.';
+
+  @override
+  String get chatImageEditFailed => 'Obrázek se nepodařilo upravit.';
+
+  @override
+  String get chatMediaFailed => 'Média se nepodařilo vytvořit.';
+
+  @override
+  String get chatServiceBusy => 'Služba je vytížená. Zkuste to za chvíli.';
+
+  @override
+  String get chatAttachmentsTooLarge =>
+      'Přílohy jsou příliš velké. Vyberte menší soubory.';
 
   @override
   String get prefGeneral => 'Obecné';
@@ -706,8 +746,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get profile => 'Profil';
 
   @override
-  String get manageProfileDescription =>
-      'Spravujte svůj profil, aktualizujte heslo nebo se odhlaste z Cortexu.';
+  String get manageProfileDescription => 'Spravujte svůj profil a účet Cortex.';
 
   @override
   String get accessSettingsDescription =>
@@ -2951,5 +2990,292 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String memoryPrompt(int budget) {
     return 'Shrň mé cíle, projekty a preference odpovědí podle důležitosti. Použij jen informace ode mě. Vynech domněnky, citlivé údaje a tajemství. Piš v první osobě bez nadpisů, jeden údaj na řádek, nejvýše $budget znaků.';
+  }
+
+  @override
+  String get emailVerified => 'E-mail ověřen';
+
+  @override
+  String get security => 'Zabezpečení';
+
+  @override
+  String get securityDescription =>
+      'Zkontrolujte ověření účtu a možnosti přihlášení.';
+
+  @override
+  String get restoringPurchases => 'Checking purchases…';
+
+  @override
+  String get restorePurchasesSignInRequired =>
+      'Sign in to Cortex before restoring purchases.';
+
+  @override
+  String get restorePurchasesNoResults =>
+      'No previous purchases were found for this store account.';
+
+  @override
+  String get dataSyncTitle => 'Data & Sync';
+
+  @override
+  String get dataSyncDescription =>
+      'Back up your chats and continue them on your other devices.';
+
+  @override
+  String get dataSyncSectionSync => 'Sync';
+
+  @override
+  String get dataSyncCloudSync => 'Cloud sync';
+
+  @override
+  String get dataSyncCloudSyncSubtitle =>
+      'Off by default. Your chats stay only on this device unless you turn this on.';
+
+  @override
+  String get dataSyncAnonymousNote =>
+      'Cloud sync needs a registered account so you can sign in on your other devices.';
+
+  @override
+  String get dataSyncWifiOnly => 'Sync over Wi-Fi only';
+
+  @override
+  String get dataSyncChats => 'Sync chat history';
+
+  @override
+  String get dataSyncMedia => 'Sync images, documents and media';
+
+  @override
+  String get dataSyncMediaSubtitle =>
+      'Uses more storage and data. Files are uploaded once and downloaded on your other devices.';
+
+  @override
+  String get dataSyncStatus => 'Status';
+
+  @override
+  String get dataSyncLastSuccess => 'Last successful sync';
+
+  @override
+  String get dataSyncNever => 'Never';
+
+  @override
+  String get dataSyncNow => 'Sync now';
+
+  @override
+  String get dataSyncStateDisabled => 'Vypnuto';
+
+  @override
+  String get dataSyncStateIdle => 'Up to date';
+
+  @override
+  String get dataSyncStateSyncing => 'Syncing…';
+
+  @override
+  String get dataSyncStateWaitingWifi => 'Waiting for Wi-Fi';
+
+  @override
+  String get dataSyncStateOffline =>
+      'Offline. Changes will sync when you\'re back online.';
+
+  @override
+  String get dataSyncStateError =>
+      'Sync failed. It will be retried automatically.';
+
+  @override
+  String get dataSyncStateSignedOut => 'Sign in to use cloud sync';
+
+  @override
+  String dataSyncPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes waiting to sync',
+      one: '1 change waiting to sync',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataSyncSectionStorage => 'Skladování';
+
+  @override
+  String get dataSyncDeviceStorage => 'On this device';
+
+  @override
+  String get dataSyncCloudStorage => 'In the cloud';
+
+  @override
+  String get dataSyncCloudStorageOff =>
+      'Turn on cloud sync to see cloud usage.';
+
+  @override
+  String dataSyncTotalUsed(String size) {
+    return '$size used';
+  }
+
+  @override
+  String get dataSyncCatChats => 'Chats';
+
+  @override
+  String get dataSyncCatImages => 'Images';
+
+  @override
+  String get dataSyncCatDocuments => 'Dokumenty';
+
+  @override
+  String get dataSyncCatAudio => 'Voice recordings';
+
+  @override
+  String get dataSyncCatOtherMedia => 'Other media';
+
+  @override
+  String get dataSyncCatModels => 'Downloaded models';
+
+  @override
+  String get dataSyncCatCache => 'Cache';
+
+  @override
+  String get dataSyncCatCloudChats => 'Chat history';
+
+  @override
+  String get dataSyncCatCloudMedia => 'Media files';
+
+  @override
+  String get dataSyncClearCache => 'Clear cache';
+
+  @override
+  String dataSyncCacheCleared(String size) {
+    return '$size freed';
+  }
+
+  @override
+  String get dataSyncManageDownloads => 'Manage downloaded files';
+
+  @override
+  String get dataSyncDownloadsDescription =>
+      'Files downloaded from your cloud copy. Deleting them frees space; they can be downloaded again.';
+
+  @override
+  String get dataSyncNoDownloads => 'No downloaded files';
+
+  @override
+  String get dataSyncDeleteAllDownloads => 'Delete all';
+
+  @override
+  String get dataSyncUnusedFiles => 'Unused files';
+
+  @override
+  String get dataSyncDeleteFileTitle => 'Delete from this device?';
+
+  @override
+  String get dataSyncDeleteModelBody =>
+      'You can download it again later. Your chats are kept.';
+
+  @override
+  String get dataSyncDeleteDocumentBody =>
+      'This document can\'t be recovered. Your chats are kept.';
+
+  @override
+  String get dataSyncSectionData => 'Your data';
+
+  @override
+  String get dataSyncExport => 'Export data';
+
+  @override
+  String get dataSyncExportPreparing => 'Preparing your export…';
+
+  @override
+  String get dataSyncDeleteLocal => 'Delete data on this device only';
+
+  @override
+  String get dataSyncDeleteLocalBody =>
+      'Chats and the files Cortex saved with them will be deleted from this device. Your cloud copy is not affected; if cloud sync is on, your chats will download again.';
+
+  @override
+  String get dataSyncDeleteCloud => 'Delete cloud data only';
+
+  @override
+  String get dataSyncDeleteCloudBody =>
+      'Your synced chats and media will be removed from Cortex servers and cloud sync will be turned off. Chats on this device are kept.';
+
+  @override
+  String get dataSyncDeleteEverywhere =>
+      'Delete all chat history on all devices';
+
+  @override
+  String get dataSyncDeleteEverywhereBody =>
+      'Your chat history will be deleted from the cloud, from this device, and from every other device signed in to your account the next time it syncs. This cannot be undone.';
+
+  @override
+  String get dataSyncNeedsConnection => 'This needs an internet connection.';
+
+  @override
+  String get dataSyncEnableTitle => 'Turn on cloud sync?';
+
+  @override
+  String get dataSyncEnableStored => 'Stored on Cortex servers';
+
+  @override
+  String get dataSyncEnableStoredItems =>
+      '• Your chats: titles, messages and the model used\n• Images, documents and voice recordings, only if you also turn on media sync';
+
+  @override
+  String get dataSyncEnableNotStored => 'Not stored';
+
+  @override
+  String get dataSyncEnableNotStoredItems =>
+      '• Downloaded models, cache and app settings';
+
+  @override
+  String get dataSyncEnableProtection =>
+      'Your cloud copy is linked to your account and protected by access rules so other users cannot read it. You can turn sync off or delete the cloud copy at any time from this screen.';
+
+  @override
+  String get dataSyncEnableConfirm => 'Turn on';
+
+  @override
+  String get dataSyncUnownedTitle => 'Include older chats?';
+
+  @override
+  String dataSyncUnownedBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Cortex cannot tell which account wrote $count chats on this device.',
+      one: 'Cortex cannot tell which account wrote 1 chat on this device.',
+    );
+    return '$_temp0 If someone else has used Cortex here, some may be theirs.\n\nChats you leave out stay on this device, and new messages in them are not synced either.';
+  }
+
+  @override
+  String get dataSyncUnownedInclude => 'Include them';
+
+  @override
+  String get dataSyncUnownedExclude => 'Leave them out';
+
+  @override
+  String get dataSyncDisableTitle => 'Turn off cloud sync?';
+
+  @override
+  String get dataSyncDisableBody =>
+      'What should happen to the chats already stored in the cloud?';
+
+  @override
+  String get dataSyncDisableKeep => 'Keep the cloud copy';
+
+  @override
+  String get dataSyncDisableDelete => 'Delete the cloud copy';
+
+  @override
+  String get identity => 'Identita';
+
+  @override
+  String get accessoryColors => 'Barvy doplňků';
+
+  @override
+  String get voicesEmpty => 'Nejsou dostupné žádné hlasy.';
+
+  @override
+  String unlinkExplanation(String method, String remaining) {
+    return 'Po odebrání metody $method se s ní již nepřihlásíte. Stále můžete použít $remaining.';
   }
 }
