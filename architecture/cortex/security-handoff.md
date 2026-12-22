@@ -1,17 +1,17 @@
 # Cortex hesap güvenliği ve bulut eşitleme
 
-## İncelemeye hazır değişiklikler
+## 8.9.9+918 değişiklikleri
 
 - [Cortex #76](https://github.com/VertexCorporation/Cortex/pull/76) sohbet, medya ve arşiv işlemlerinde hesap sahipliğini kontrol ediyor. Sahibi belirsiz yerel kayıtları otomatik yüklemeyin veya uzaktan silmeyin. Eski #69'u ayrıca birleştirmeyin.
-- Bu dalda Güvenlik bölümü e-posta ve doğrulama durumunu, uygun hesaplarda tek şifre değiştirme düğmesini ve cihazın son uygulamalar önizlemesini içeriyor. Önizlemeyi gizlemek cihaz kilidi sağlamaz. Karşılama ve hesap ekranlarının kaynağı 8.9.8+917 yedeği.
+- [Cortex #77](https://github.com/VertexCorporation/Cortex/pull/77) ile Güvenlik bölümü e-posta ve doğrulama durumunu, uygun hesaplarda tek şifre değiştirme düğmesini ve cihazın son uygulamalar önizlemesini içeriyor. Önizlemeyi gizlemek cihaz kilidi sağlamaz. Karşılama ve hesap ekranlarının kaynağı 8.9.8+917 yedeği.
 - E-posta değişimi, bağlı sağlayıcıyı kaldırma, hesap ve bulut silme için yeniden doğrulama isteniyor. Şifre değişiminde mevcut şifre doğrulanıyor. Kullanıcı değişirse işlemi durdurun. Şifreyi, sağlayıcı kimlik bilgisini ve belirteci kalıcı tercihlere yazmayın.
-- [Fulcrum #165](https://github.com/VertexCorporation/Fulcrum/pull/165) iki silme çağrısında App Check, kullanıcı eşleşmesi, hesap durumu, iptal zamanı ve en fazla beş dakikalık doğrulama kontrolü ekliyor. Kaynağı doğrulanmış Firebase UID belirler. İstemcinin expectedUid alanı sadece eşleşme kontrolü içindir.
+- [Fulcrum #165](https://github.com/VertexCorporation/Fulcrum/pull/165) 8.9.9 istemcisinin iki silme çağrısında App Check, kullanıcı eşleşmesi, hesap durumu, iptal zamanı ve en fazla beş dakikalık doğrulama kontrolü ekliyor. Kaynağı doğrulanmış Firebase UID belirler. İstemcinin expectedUid alanı sadece eşleşme kontrolü içindir.
 
 ## Yayın sırası ve durdurma koşulları
 
-1. İki Cortex dalını birlikte test edin. CORTEX_CLOUD_SYNC kapalı kalsın. Android ve iOS sürüm imzalarıyla App Check doğrulamasını hazırlık ortamında doğrulayın. Hesap silmede diğer istemcileri de envantere alın.
-2. Önce expectedUid gönderen istemcileri hazırlayın. Eski istemciler yeni silme uçlarında reddedilir. Uyumlu sürüme geçiş ve eski kullanıcılar için hesap silme yolu hazır olmadan sunucu değişikliğini dağıtmayın.
-3. Firestore ve Storage kurallarını emülatörde iki UID, anonim oturum ve oturumsuz erişimle sınayın. Başkasına ait yol, sahiplik değişimi, toplu yazma, medya ve silme senaryolarında erişimi reddedin. Admin SDK çağrılarının her birini ayrıca denetleyin. Canlı kuralları depoyla karşılaştırın.
+1. Eşitleme kullanılabilir. Her hesap için açık onay, medya için ayrı seçim gerekiyor. Eski tercihler otomatik yükleme başlatmaz. Acil durumda yeni derlemelerde `--dart-define=CORTEX_CLOUD_SYNC=false` kullanın. Mevcut kurulumlar bu derleme ayarından etkilenmez.
+2. Eski uygulamaların parametresiz hesap silme çağrısında yalnızca oturum sahibini kabul edin. Devre dışı olan hesaplar, anonim hesaplar ve iptal edilmiş oturumlar reddedilir. Boş gövde istemci sürümünü kanıtlamaz. Eski sürümler kalkınca bu istisnayı kaldırın. Bulut silmede istisna yoktur.
+3. Firestore ve Storage kurallarını emülatörde iki UID, anonim oturum ve oturumsuz erişimle sınayın. Başkasına ait yol, sahiplik değişimi, toplu yazma, medya ve silme senaryolarında erişimi reddedin. Admin SDK çağrılarının her birini ayrıca denetleyin. Canlı kurallar ile Fulcrum deposu farklı. Tüm kuralları topluca yayımlamayın. [Emülatör kontrollerini](https://github.com/VertexCorporation/Fulcrum/pull/167) çalıştırın ve eşitleme dışındaki izinleri ayrıca değerlendirin.
 4. Test hesaplarında veri sayısını ve eklerin açılmasını geçişten önce ve sonra doğrulayın. A hesabı çevrimdışıyken silme ve yükleme başlatın, B'ye geçin, bağlantıyı açın. Aynı sohbet kimliğinde hesaplar birbirini etkilememeli. Uygulamayı yazma sırasında kapatıp tekrar açın. İki cihaz eşzamanlı yazarken silinen verinin geri yüklenmediğini ve yarım kalan medya silmenin güvenle tekrarlandığını doğrulayın.
 5. Android ve iOS'ta yeni kurulum, yeniden kurulum, sağlayıcı iptali, yanlış şifre, eski oturum, ekran kilidi ve son uygulamalar görüntüsünü kontrol edin. Beklenmeyen sahiplik, veri kaybı veya açık önizlemede dağıtımı durdurun. Yerel veritabanını silerek geri dönüş yapmayın.
 

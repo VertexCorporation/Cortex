@@ -78,10 +78,11 @@ class SyncPreferences {
       }
       final last = map['lastSuccessAt'];
       return SyncPreferences(
-        enabled: map['enabled'] == true,
+        // A pre-isolation opt-in must never start a background upload.
+        enabled: map['enabled'] == true && map['consentVersion'] == 2,
         wifiOnly: map['wifiOnly'] != false,
         syncChats: map['syncChats'] != false,
-        syncMedia: map['syncMedia'] == true,
+        syncMedia: map['consentVersion'] == 2 && map['syncMedia'] == true,
         lastSuccessAt:
             last is int ? DateTime.fromMillisecondsSinceEpoch(last) : null,
         cursors: cursors,
@@ -98,6 +99,7 @@ class SyncPreferences {
       _key(uid),
       jsonEncode({
         'enabled': enabled,
+        if (enabled) 'consentVersion': 2,
         'wifiOnly': wifiOnly,
         'syncChats': syncChats,
         'syncMedia': syncMedia,

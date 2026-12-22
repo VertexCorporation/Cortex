@@ -132,6 +132,8 @@ class _DataSyncPanelState extends State<DataSyncPanel> {
   Future<void> _confirmEnable(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
     final sync = context.read<SyncController>();
+    final account = context.read<AuthService>().currentUser;
+    if (account == null || account.isAnonymous) return;
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => _CortexDialog(
@@ -164,6 +166,7 @@ class _DataSyncPanelState extends State<DataSyncPanel> {
       _toast(context, l10n.dataSyncNeedsConnection);
       return;
     }
+    if (context.read<AuthService>().currentUser?.uid != account.uid) return;
     await _guarded(context, () => sync.setEnabled(true));
   }
 
@@ -201,8 +204,9 @@ class _DataSyncPanelState extends State<DataSyncPanel> {
       if (choice == 'delete' && !await RecentAuth.confirm(context, uid)) return;
       if (!context.mounted ||
           uid == null ||
-          context.read<AuthService>().currentUser?.uid != uid)
+          context.read<AuthService>().currentUser?.uid != uid) {
         return;
+      }
       await sync.setEnabled(false, keepCloudData: choice == 'keep');
     });
   }
@@ -446,8 +450,9 @@ class _DataSyncPanelState extends State<DataSyncPanel> {
     await _guarded(context, () async {
       if (needsNetwork && !await RecentAuth.confirm(context, uid)) return;
       if (!context.mounted ||
-          context.read<AuthService>().currentUser?.uid != uid)
+          context.read<AuthService>().currentUser?.uid != uid) {
         return;
+      }
       await action();
     });
   }

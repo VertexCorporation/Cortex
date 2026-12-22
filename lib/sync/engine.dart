@@ -878,7 +878,10 @@ class SyncEngine {
         : (row['ts'] as num?)?.toInt() ?? _nowMs();
 
     final paths = SyncCodec.decodeAttachmentPaths(row['photoPath']);
-    final urls = paths.where(SyncCodec.isRemoteUrl).toList();
+    // Attachment URLs can include private access parameters.
+    final urls = prefs.syncMedia
+        ? paths.where(SyncCodec.isRemoteUrl).toList()
+        : const <String>[];
     final media = <SyncMediaRef>[];
     var mediaAdded = 0;
     if (prefs.syncMedia) {
@@ -1066,8 +1069,9 @@ class SyncEngine {
       if (_disposed) break;
       final sha = r['sha256'] as String;
       if (!RegExp(r'^[a-f0-9]{64}$').hasMatch(sha) ||
-          r['remotePath'] != remote.mediaPathFor(sha))
+          r['remotePath'] != remote.mediaPathFor(sha)) {
         continue;
+      }
       final mime = r['mime'] as String?;
       final ext = mime == null ? '' : (extensionFromMime(mime) ?? '');
       final dest = File(p.join(dir.path, ext.isEmpty ? sha : '$sha.$ext'));

@@ -219,6 +219,22 @@ void main() {
     OpenConversationTracker.set(null);
   });
 
+  test('attachment URLs require separate media consent', () async {
+    final remote = FakeRemote();
+    final a = Device('a', remote);
+    await a.open();
+    addTearDown(a.db.close);
+    const url = 'https://example.invalid/attachment';
+    await a.saveChat('chat', [('item', 'sample')], attachment: url);
+    await a.engine.run();
+    final messages = remote.cols[SyncRemote.messages]!;
+    expect(messages['item']!['urls'], isEmpty);
+    a.prefs.syncMedia = true;
+    await a.engine.enqueueMessagesWithMedia();
+    await a.engine.run();
+    expect(messages['item']!['urls'], [url]);
+  });
+
   test('chat written on A appears on B; unchanged re-saves cost no writes', () async {
     final remote = FakeRemote();
     final a = Device('a', remote);

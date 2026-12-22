@@ -38,8 +38,11 @@ enum SyncPhase {
 }
 
 class SyncController extends ChangeNotifier with WidgetsBindingObserver {
-  // Enable only after ownership checks and the regional callable are verified.
-  static const cloudAvailable = bool.fromEnvironment('CORTEX_CLOUD_SYNC');
+  // Availability only. Uploads still require the current account's consent.
+  static const cloudAvailable = bool.fromEnvironment(
+    'CORTEX_CLOUD_SYNC',
+    defaultValue: true,
+  );
   SyncController({
     FirebaseAuth? auth,
     Connectivity? connectivity,
@@ -90,7 +93,8 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
   String? get lastError => _lastError;
   int get pendingChanges => _pending;
   bool get isBusy => _busy;
-  bool get isSignedIn => _uid != null;
+  bool get isSignedIn =>
+      _uid != null && _valid(_epoch) && _auth.currentUser?.isAnonymous == false;
   bool get enabled => _prefs.enabled;
   bool get wifiOnly => _prefs.wifiOnly;
   bool get syncChats => _prefs.syncChats;
@@ -200,7 +204,7 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
     final prefs = await SyncPreferences.load(uid);
     if (!_valid(epoch)) return;
     _prefs = prefs;
-    if (!cloudAvailable) _prefs.enabled = false;
+    if (!cloudAvailable || !isSignedIn) _prefs.enabled = false;
     final deviceId = await SyncPreferences.deviceId();
     if (!_valid(epoch)) return; // superseded while loading
     _remote = _remoteFactory(uid, deviceId);
@@ -268,7 +272,12 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
   /// Runs one sync cycle if allowed. Returns false when it could not run.
   Future<bool> syncNow({bool manual = false}) async {
     final engine = _engine;
-    if (engine == null || !_prefs.captureActive || _disposed) return false;
+    if (!cloudAvailable ||
+        !isSignedIn ||
+        engine == null ||
+        !_prefs.captureActive) {
+      return false;
+    }
     if (_busy) return true;
     final epoch = _epoch;
     final network = await _connectivity.checkConnectivity();
@@ -316,14 +325,14 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
   Future<void> setEnabled(bool value, {bool keepCloudData = true}) async {
     final engine = _engine;
     final uid = _uid;
-    if (value && !cloudAvailable) return;
+    if (value && (!cloudAvailable || !isSignedIn)) return;
     if (engine == null || uid == null || value == _prefs.enabled) return;
     final prefs = _prefs;
     await _runBusy(() async {
       prefs.enabled = value;
-      await prefs.save(uid);
       if (value) {
         try {
+          // Persist opt-in only after reading the server wipe epoch.
           await engine.enable();
         } catch (_) {
           // e.g. offline while reading the server state: stay off.
@@ -333,6 +342,7 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
           rethrow;
         }
       } else {
+        await prefs.save(uid);
         await engine.disable();
         if (!keepCloudData) await engine.deleteCloudOnly();
       }
@@ -413,7 +423,10 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
   Future<String> exportData() async {
     final epoch = _epoch;
     if (!_valid(epoch)) throw StateError('Account changed');
-    return ChatExportService.exportAll(owner: _uid, active: () => _valid(epoch));
+    return ChatExportService.exportAll(
+      owner: _uid,
+      active: () => _valid(epoch),
+    );
   }
 
   // ------------------------------------------------------ destructive ops
