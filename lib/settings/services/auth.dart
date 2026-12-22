@@ -95,11 +95,13 @@ class AuthService {
       throw AuthException('no-user-signed-in');
     }
     // First, ensure the user is who they say they are.
+    final account = currentUser!;
     await _reauthenticate(oldPassword);
+    if (account.uid != currentUser?.uid) throw AuthException('user-mismatch');
 
     // If re-authentication is successful, update the password.
     try {
-      await currentUser!.updatePassword(newPassword);
+      await account.updatePassword(newPassword);
     } on FirebaseAuthException catch (e) {
       debugPrint("AuthService: Update password error: ${e.code}");
       throw AuthException(e.code);
@@ -111,7 +113,7 @@ class AuthService {
     try {
       await _googleSignIn.signOut().timeout(const Duration(seconds: 2));
     } catch (e) {
-      debugPrint("AuthService: Google signOut error or timeout: $e");
+      debugPrint("AuthService: Google signOut error or timeout");
     }
 
     // Firebase sign-out is mandatory. Do not swallow errors here.

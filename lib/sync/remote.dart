@@ -273,7 +273,7 @@ class FirestoreSyncRemote implements SyncRemote {
           'syncDeleteCloudData',
           options: HttpsCallableOptions(timeout: const Duration(minutes: 9)),
         )
-        .call<dynamic>({'wipeEverywhere': wipeEverywhere});
+        .call<dynamic>({'wipeEverywhere': wipeEverywhere,'expectedUid':uid});
     final data = result.data;
     if (data is! Map || data['ok'] != true) {
       throw StateError('Cloud deletion was not confirmed');

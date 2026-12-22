@@ -1,5 +1,5 @@
 import 'package:cortex/notifications/introvert.dart';
-import 'package:cortex/settings/widgets/account_field.dart';
+import 'package:cortex/login/view/fields.dart';
 
 import 'dart:convert';
 

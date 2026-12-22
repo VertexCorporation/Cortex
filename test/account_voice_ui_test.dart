@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:cortex/chat/services/voice_catalog.dart';
 import 'package:cortex/chat/services/tts_remote.dart';
-import 'package:cortex/settings/widgets/account_field.dart';
+import 'package:cortex/login/view/fields.dart';
 import 'package:cortex/notifications/introvert.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/theme.dart';

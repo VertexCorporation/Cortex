@@ -67,7 +67,7 @@ class ProfileService {
       }
       return docSnapshot.data()!;
     } catch (e) {
-      debugPrint("ProfileService: Error fetching user data: $e");
+      debugPrint("ProfileService: Error fetching user data");
       if (e is ProfileNotFoundException) rethrow;
       throw ProfileUnknownException();
     }
@@ -81,7 +81,7 @@ class ProfileService {
       await callable.call({'newUsername': newUsername});
     } on FirebaseFunctionsException catch (e) {
       debugPrint(
-          "ProfileService: Cloud Function error updating username: ${e.code} - ${e.message}");
+          "ProfileService: Cloud Function error updating username: ${e.code}");
       // Propagate the specific error code for the ViewModel to handle localization.
       throw ProfileException(e.code);
     }
@@ -109,7 +109,7 @@ class ProfileService {
       await callable.call({'code': code});
     } on FirebaseFunctionsException catch (e) {
       debugPrint(
-          "ProfileService: Cloud Function error redeeming code: ${e.code} - ${e.message}");
+          "ProfileService: Cloud Function error redeeming code: ${e.code}");
       // Propagate the specific error code for the ViewModel to handle localization.
       throw ProfileException(e.code);
     }
@@ -117,13 +117,14 @@ class ProfileService {
 
   /// Requests the permanent deletion of the user's account via a Cloud Function.
   /// Throws a `ProfileException` with a generic code on failure.
-  Future<void> requestAccountDeletion() async {
+  Future<void> requestAccountDeletion(String expectedUid) async {
+    if (expectedUid != _getCurrentUserId()) throw ProfileUnknownException();
     try {
       final callable = _functions.httpsCallable('requestAccountDeletion');
-      await callable.call();
+      await callable.call({'expectedUid':expectedUid});
     } on FirebaseFunctionsException catch (e) {
       debugPrint(
-          "ProfileService: Cloud Function error requesting account deletion: ${e.code} - ${e.message}");
+          "ProfileService: Cloud Function error requesting account deletion: ${e.code}");
       throw ProfileUnknownException();
     }
   }

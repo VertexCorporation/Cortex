@@ -8,6 +8,8 @@ import '../../notifications/introvert.dart';
 import '../../sheet.dart';
 import '../../theme.dart';
 import '../providers/general.dart';
+import '../services/recent_auth.dart';
+import '../services/auth.dart';
 import '../providers/actions.dart';
 import '../widgets/panel.dart';
 
@@ -68,6 +70,15 @@ class _Confirm extends StatefulWidget {
 class _ConfirmState extends State<_Confirm> {
   bool busy = false;
   String word = '';
+  String? accountUid;
+  @override
+  void initState() {
+    super.initState();
+    if (widget.account) {
+      accountUid = context.read<AuthService>().currentUser?.uid;
+    }
+  }
+
   String? error;
   Future<void> submit() async {
     if (word.trim() != 'VERTEX' || busy) return;
@@ -76,7 +87,16 @@ class _ConfirmState extends State<_Confirm> {
     setState(() => busy = true);
     try {
       if (widget.account) {
-        await context.read<SettingsActionProvider>().deleteAccount(context);
+        final uid = accountUid;
+        if (uid == null ||
+            !await RecentAuth.confirm(context, uid) ||
+            !mounted) {
+          return;
+        }
+        await context.read<SettingsActionProvider>().deleteAccount(
+          context,
+          uid,
+        );
         return;
       }
       final any = await ChatStorageService.hasAnyConversations();

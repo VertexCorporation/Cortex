@@ -133,7 +133,7 @@ class SettingsGeneralProvider with ChangeNotifier {
       }
       debugPrint("[GeneralProvider] Data refreshed via UserProvider.");
     } catch (e) {
-      debugPrint("[GeneralProvider] Error refreshing user data: $e");
+      debugPrint("[GeneralProvider] Error refreshing user data");
       _notificationService.showNotification(
           message: "Could not refresh profile data.",
           type: NotificationType.error);
@@ -173,7 +173,7 @@ class SettingsGeneralProvider with ChangeNotifier {
   void onUserProviderUpdate() {
     final currentUser = _authService.currentUser;
     debugPrint(
-        "[GeneralProvider] onUserProviderUpdate called. Frozen: $_isFrozen, UserData: ${_userProvider.userData != null}, AuthUser: ${currentUser?.uid}");
+        "[GeneralProvider] onUserProviderUpdate called. Frozen: $_isFrozen, UserData: ${_userProvider.userData != null}");
 
     // Auto-unfreeze only when a NEW authenticated session appears.
     // While logging out, updates from the same session can still arrive and must
@@ -183,7 +183,7 @@ class SettingsGeneralProvider with ChangeNotifier {
         _frozenAuthUid != null &&
         currentUser.uid != _frozenAuthUid) {
       debugPrint(
-          "[GeneralProvider] Authenticated user detected (${currentUser.uid}). Unfreezing state.");
+          "[GeneralProvider] Authenticated user detected. Unfreezing state.");
       resetState();
       return;
     }

@@ -115,7 +115,12 @@ class _SettingsScreenState extends State<SettingsScreen>
                     transitionBuilder: (child, animation) =>
                         FadeTransition(opacity: animation, child: child),
                     child: showSkeleton
-                        ? const SkeletonLoader(key: ValueKey('skeleton'))
+                        ? generalProvider.hasInternet
+                            ? const SkeletonLoader(key: ValueKey('skeleton'))
+                            : const SafeArea(child: SingleChildScrollView(
+                                padding: EdgeInsets.all(16),
+                                child: SecuritySection(),
+                              ))
                         : _buildContent(context, widget.isFromActiveChat,
                             isTablet, AppLocalizations.of(context)!),
                   );
@@ -146,6 +151,7 @@ class _SettingsScreenState extends State<SettingsScreen>
       const SettingGroup([AppLanguageSection(), AppThemeSection(), VoiceSection()]),
       SettingLabel(l10n.personalization),
       const PersonalizationSection(),
+      const SecuritySection(),
       const DataSyncSection(),
       SettingLabel(l10n.prefOther),
       SettingGroup([

@@ -218,7 +218,7 @@ class PanelButton extends StatelessWidget {
   }
 }
 
-enum PreferencePage { appearance, chat, style, voice, device }
+enum PreferencePage { appearance, chat, style, voice, device, privacy }
 
 const _groups = {
   PreferencePage.appearance: [
@@ -248,7 +248,8 @@ const _groups = {
     Pref.replyLanguage,
   ],
   PreferencePage.voice: [Pref.rate, Pref.dictation, Pref.read],
-  PreferencePage.device: [Pref.space, Pref.wifi, Pref.confirm, Pref.privacy],
+  PreferencePage.device: [Pref.space, Pref.wifi, Pref.confirm],
+  PreferencePage.privacy: [Pref.privacy],
 };
 
 Future<void> openPreferences(

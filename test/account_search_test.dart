@@ -99,8 +99,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(middle, greaterThan(initial));
     expect(middle, lessThan(resetTop()));
-    expect(tester.getTopLeft(find.text("Invalid")).dy, greaterThanOrEqualTo(tester.getBottomLeft(password).dy));
-    expect(tester.getBottomLeft(find.text("Invalid")).dy, lessThanOrEqualTo(resetTop()));
+    expect(tester.getTopLeft(find.text('Invalid')).dy,
+        greaterThanOrEqualTo(tester.getBottomLeft(find.byType(TextField).first).dy));
+    expect(tester.getBottomLeft(find.text('Invalid')).dy,lessThanOrEqualTo(tester.getTopLeft(password).dy));
     await tester.enterText(find.byType(TextField).first, 'a@example.org');
     await tester.pumpAndSettle();
     expect(find.text('Invalid'), findsNothing);

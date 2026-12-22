@@ -96,7 +96,7 @@ class FakeProfileService implements ProfileService {
   Future<void> redeemCreatorCode(String code) async {}
 
   @override
-  Future<void> requestAccountDeletion() async {}
+  Future<void> requestAccountDeletion(String expectedUid) async {}
 
   @override
   Future<void> updateUsername(String newUsername) async {}
