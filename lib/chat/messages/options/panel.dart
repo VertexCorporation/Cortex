@@ -220,6 +220,7 @@ class _AnimatedMessageOptionsPanelState
   @override
   void initState() {
     super.initState();
+    IntrovertNotificationService.registerPanel(this);
     _animationController =
         AnimationController(duration: _kShortAnimationDuration, vsync: this);
     _scaleAnimation = Tween<double>(begin: 0.7, end: 1.0).animate(
@@ -230,6 +231,7 @@ class _AnimatedMessageOptionsPanelState
 
   @override
   void dispose() {
+    IntrovertNotificationService.unregisterPanel(this);
     _animationController.dispose();
     super.dispose();
   }
@@ -267,9 +269,7 @@ class _AnimatedMessageOptionsPanelState
           Provider.of<IntrovertNotificationService>(context, listen: false)
               .showNotification(
                   message: localizations.messageCopied,
-                  type: NotificationType.success,
-                  bottomOffset: 0.07,
-                  isChatMode: true);
+                  type: NotificationType.success);
         } else {
           _saveFirstMediaToGallery(message, localizations);
         }
@@ -283,9 +283,7 @@ class _AnimatedMessageOptionsPanelState
     Provider.of<IntrovertNotificationService>(context, listen: false)
         .showNotification(
             message: localizations.messageCopied,
-            type: NotificationType.success,
-            bottomOffset: 0.07,
-            isChatMode: true);
+            type: NotificationType.success);
     _dismissPanel();
   }
 
@@ -311,15 +309,11 @@ class _AnimatedMessageOptionsPanelState
             : localizations.downloadFailed,
         type:
             success == true ? NotificationType.success : NotificationType.error,
-        bottomOffset: 0.07,
-        isChatMode: true,
       );
     } catch (_) {
       notificationService.showNotification(
         message: localizations.downloadFailed,
         type: NotificationType.error,
-        bottomOffset: 0.07,
-        isChatMode: true,
       );
     }
   }
@@ -448,12 +442,7 @@ class _AnimatedMessageOptionsPanelState
                         color: CortexGlass.line,
                         width: 0.8,
                       ),
-                      boxShadow: const [
-                        BoxShadow(
-                            color: Colors.black26,
-                            blurRadius: 8,
-                            offset: Offset(0, 2))
-                      ],
+
                     ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,

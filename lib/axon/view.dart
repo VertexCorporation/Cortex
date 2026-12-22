@@ -69,7 +69,7 @@ class _AxonState extends State<Axon> with SingleTickerProviderStateMixin {
     _searchFocusNode = FocusNode();
     _searchModeController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 200),
+      duration: const Duration(milliseconds: 500),
       value: 0.0,
     );
 

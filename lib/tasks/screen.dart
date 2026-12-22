@@ -333,7 +333,7 @@ class _TasksScreenState extends State<TasksScreen> {
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 760),
-          child: _loading
+          child:CortexSwap(child: _loading
               ? const CortexSkeleton(LoadingLayout.tasks)
               : _tasks.isEmpty
               ? _buildEmptyState(inverted, l10n)
@@ -380,7 +380,7 @@ class _TasksScreenState extends State<TasksScreen> {
                       const SizedBox(height: 10),
                     ],
                   ],
-                ),
+                ),),
         ),
       ),
     );

@@ -1,3 +1,4 @@
+import 'package:cortex/overflow.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/design.dart';
 // lib/chat/screen/selected/tiles.dart
@@ -638,10 +639,9 @@ class Tiles {
                   size: CortexDesign.icon,
                 ),
                 const SizedBox(height: 6),
-                Text(
-                  p.basename(path),
+                OverflowText(
+                  text: p.basename(path),
                   maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     color: AppColors.primaryColor.inverted,
                     fontSize: isTablet ? 14.0 : 12,

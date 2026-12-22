@@ -1,3 +1,4 @@
+import 'package:cortex/overflow.dart';
 import 'package:cortex/notifications/introvert.dart';
 import 'package:cortex/counted_field.dart';
 import 'package:cortex/loading.dart';
@@ -838,15 +839,14 @@ class _CreateCharacterScreenState extends State<CreateCharacterScreen>
                 ),
                 if (_descCtrl.text.isNotEmpty) ...[
                   const SizedBox(height: 14),
-                  Text(
-                    _descCtrl.text,
+                  OverflowText(
+                    text: _descCtrl.text,
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.85),
                       fontSize: 13,
                       height: 1.4,
                     ),
                     maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
                   ),
                 ],
                 if (_traits.isNotEmpty) ...[

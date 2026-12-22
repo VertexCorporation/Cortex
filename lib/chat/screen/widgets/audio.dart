@@ -1,3 +1,4 @@
+import 'package:cortex/chat/screen/widgets/playback_slider.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
@@ -98,38 +99,44 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
       context: context,
       builder: (ctx) {
         return ScaledBottomSheet(
-            child: Container(
-          margin: const EdgeInsets.all(16),
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          decoration: BoxDecoration(
-            color: AppColors.primaryColor,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: AppColors.border),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Material(
-                color: Colors.transparent,
-                child: ListTile(
-                  leading: VertexIcon(
+          child: Container(
+            margin: const EdgeInsets.all(16),
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            decoration: BoxDecoration(
+              color: AppColors.primaryColor,
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: AppColors.border),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Material(
+                  color: Colors.transparent,
+                  child: ListTile(
+                    leading: VertexIcon(
                       size: CortexDesign.icon,
                       Icons.share_rounded,
-                      color: AppColors.primaryColor.inverted),
-                  title: Text(l10n.download,
+                      color: AppColors.primaryColor.inverted,
+                    ),
+                    title: Text(
+                      l10n.download,
                       style: TextStyle(
-                          color: AppColors.primaryColor.inverted,
-                          fontWeight: FontWeight.bold)),
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    SharePlus.instance
-                        .share(ShareParams(files: [XFile(widget.audioPath)]));
-                  },
-                ),
-              ), // Material
-            ],
+                        color: AppColors.primaryColor.inverted,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      SharePlus.instance.share(
+                        ShareParams(files: [XFile(widget.audioPath)]),
+                      );
+                    },
+                  ),
+                ), // Material
+              ],
+            ),
           ),
-        ));
+        );
       },
     );
   }
@@ -137,12 +144,17 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
   @override
   Widget build(BuildContext context) {
     final bool isTablet = widget.screenWidth >= CortexDesign.medium;
-    final double playerWidth =
-        isTablet ? widget.screenWidth * 0.5 : widget.screenWidth * 0.7;
+    final double playerWidth = isTablet
+        ? widget.screenWidth * 0.5
+        : widget.screenWidth * 0.7;
     final double padding = isTablet ? widget.screenWidth * 0.015 : 14.0;
     final l10n = AppLocalizations.of(context)!;
-    final String extension =
-        widget.audioPath.split('/').last.split('.').last.toUpperCase();
+    final String extension = widget.audioPath
+        .split('/')
+        .last
+        .split('.')
+        .last
+        .toUpperCase();
 
     return GestureDetector(
       onLongPress: () => _showDownloadMenu(context),
@@ -169,14 +181,17 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
                     color: AppColors.secondaryColor,
                     shape: BoxShape.circle,
                     border: Border.all(
-                        color: AppColors.border.withValues(alpha: 0.5)),
+                      color: AppColors.border.withValues(alpha: 0.5),
+                    ),
                   ),
                   child: SvgPicture.asset(
                     'assets/icons/voice.svg',
                     width: CortexDesign.icon,
                     height: CortexDesign.icon,
                     colorFilter: ColorFilter.mode(
-                        AppColors.primaryColor.inverted, BlendMode.srcIn),
+                      AppColors.primaryColor.inverted,
+                      BlendMode.srcIn,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -214,8 +229,9 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
                     child: VertexIcon(
                       Icons.more_horiz_rounded,
                       size: CortexDesign.icon,
-                      color: AppColors.primaryColor.inverted
-                          .withValues(alpha: 0.6),
+                      color: AppColors.primaryColor.inverted.withValues(
+                        alpha: 0.6,
+                      ),
                     ),
                   ),
                 ),
@@ -261,27 +277,33 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
                         data: SliderTheme.of(context).copyWith(
                           trackHeight: 4.0,
                           thumbShape: const RoundSliderThumbShape(
-                              enabledThumbRadius: 6.0),
+                            enabledThumbRadius: 6.0,
+                          ),
                           overlayShape: const RoundSliderOverlayShape(
-                              overlayRadius: 14.0),
+                            overlayRadius: 14.0,
+                          ),
                           activeTrackColor: AppColors.primaryColor.inverted
                               .withValues(alpha: 0.8),
                           inactiveTrackColor: AppColors.border,
                           thumbColor: AppColors.primaryColor.inverted,
                         ),
-                        child: Slider(
+                        child: PlaybackSlider(
+                          playing: _isPlaying,
+                          unitsPerSecond: 1000,
                           min: 0.0,
                           max: _duration.inMilliseconds.toDouble() > 0
                               ? _duration.inMilliseconds.toDouble()
                               : 1.0,
                           value: _position.inMilliseconds.toDouble().clamp(
-                              0.0,
-                              _duration.inMilliseconds.toDouble() > 0
-                                  ? _duration.inMilliseconds.toDouble()
-                                  : 1.0),
+                            0.0,
+                            _duration.inMilliseconds.toDouble() > 0
+                                ? _duration.inMilliseconds.toDouble()
+                                : 1.0,
+                          ),
                           onChanged: (value) async {
-                            final position =
-                                Duration(milliseconds: value.toInt());
+                            final position = Duration(
+                              milliseconds: value.toInt(),
+                            );
                             await _audioPlayer.seek(position);
                           },
                         ),
@@ -295,8 +317,9 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
                               _formatDuration(_position),
                               style: TextStyle(
                                 color: AppColors.quinaryColor,
-                                fontSize:
-                                    isTablet ? widget.screenWidth * 0.015 : 10,
+                                fontSize: isTablet
+                                    ? widget.screenWidth * 0.015
+                                    : 10,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -304,8 +327,9 @@ class _AudioPlayerWidgetState extends State<AudioPlayerWidget> {
                               _formatDuration(_duration),
                               style: TextStyle(
                                 color: AppColors.quinaryColor,
-                                fontSize:
-                                    isTablet ? widget.screenWidth * 0.015 : 10,
+                                fontSize: isTablet
+                                    ? widget.screenWidth * 0.015
+                                    : 10,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),

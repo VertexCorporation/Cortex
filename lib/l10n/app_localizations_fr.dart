@@ -10,6 +10,12 @@ class AppLocalizationsFr extends AppLocalizations {
   AppLocalizationsFr([String locale = 'fr']) : super(locale);
 
   @override
+  String get characterColors => 'Couleurs du personnage';
+
+  @override
+  String get selectedChats => 'Discussions sélectionnées';
+
+  @override
   String get duplicateTurn =>
       'Cette demande a déjà été acceptée. Elle n’a pas été renvoyée.';
 
@@ -560,7 +566,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get modelLabel => 'Modèle';
 
   @override
-  String get editConversationTitle => 'Renommer';
+  String get editConversationTitle => 'Modifier le titre';
 
   @override
   String get newTitle => 'Nouveau Titre';
@@ -579,20 +585,20 @@ class AppLocalizationsFr extends AppLocalizations {
   String get noChats => 'Aucune Discussion';
 
   @override
-  String get noStarredChats => 'Aucune Discussion Favorite';
+  String get noStarredChats => 'Discussions épinglées';
 
   @override
   String get noStarredChatsMessage =>
-      'Vous n\'avez encore mis aucune discussion en favori.';
+      'Aucune discussion épinglée pour le moment';
 
   @override
-  String get starConversation => 'Mettre en favori';
+  String get starConversation => 'Épingler';
 
   @override
-  String get unstarConversation => 'Unstar';
+  String get unstarConversation => 'Désépingler';
 
   @override
-  String get renameConversation => 'Renommer Conversation';
+  String get renameConversation => 'Modifier le titre';
 
   @override
   String get conversationName => 'Nom de la conversation';

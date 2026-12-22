@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 
 typedef Json = Map<String, dynamic>;
@@ -24,10 +26,20 @@ class Plugin {
     item['name'],
     description: item['description'] ?? '',
     logo: item['logo'],
-    tools: item['toolsCount'] ?? 0,
+    tools:
+        int.tryParse('${item['toolsCount']}') ??
+        (item['toolsCount'] is num
+            ? (item['toolsCount'] as num).toInt()
+            : null) ??
+        0,
     categories: {
-      for (final c in item['categories'] ?? [])
-        if (c['id'] != '') c['id'] as String: c['name'] as String,
+      for (final c
+          in (item['categories'] is List
+                  ? item['categories'] as List
+                  : const [])
+              .whereType<Map>())
+        if (c['id'] is String && c['id'] != '')
+          c['id'] as String: (c['name'] ?? c['id']).toString(),
     },
     account: item['connected'] == true ? item['connectedAccountId'] : null,
     permission: item['permission'] ?? 'ask',
@@ -55,6 +67,13 @@ class PluginCatalog extends ChangeNotifier {
   final Future<void> Function(Iterable<Plugin>)? prepare;
   final PluginApi api;
   final String language;
+  final _pages =
+      <
+        (String, String),
+        ({List<Plugin> items, String? cursor, DateTime expires})
+      >{};
+  bool ready = false;
+  bool moreLoading = false;
   final items = <String, Plugin>{};
   final installed = <String, Plugin>{};
   final disconnected = <String>{};
@@ -66,6 +85,7 @@ class PluginCatalog extends ChangeNotifier {
   void invalidateSearch() {
     _generation++;
     loading = false;
+    moreLoading = false;
     cursor = null;
   }
 
@@ -73,10 +93,18 @@ class PluginCatalog extends ChangeNotifier {
   int _generation = 0, _accounts = 0;
   bool _closed = false;
 
-  static Iterable<Plugin> _read(dynamic list) => (list as List)
-      .cast<Json>()
-      .map(Plugin.fromJson)
-      .where((p) => RegExp(r'^[a-z0-9][a-z0-9_-]{0,79}$').hasMatch(p.slug));
+  static final _validSlug = RegExp(r'^[a-z0-9][a-z0-9_-]{0,79}$');
+  static Iterable<Plugin> _read(dynamic list) sync* {
+    if (list is! List) return;
+    for (final row in list.whereType<Json>()) {
+      if (row['slug'] is! String || !_validSlug.hasMatch(row['slug'])) continue;
+      try {
+        yield Plugin.fromJson(row);
+      } on TypeError {
+        continue;
+      }
+    }
+  }
 
   void _updateInstalled(Json data) {
     disconnected.addAll(installed.keys);
@@ -96,6 +124,24 @@ class PluginCatalog extends ChangeNotifier {
     final accounts = ++_accounts;
     if (query != null) search = query;
     if (filter != null) category = filter;
+    if (!api.current) return;
+    final key = (search, category);
+    final cached = _pages[key];
+    if (!more &&
+        (filter != null || query != null) &&
+        cached != null &&
+        cached.expires.isAfter(DateTime.now())) {
+      items
+        ..clear()
+        ..addEntries(cached.items.map((p) => MapEntry(p.slug, p)));
+      cursor = cached.cursor;
+      displayedCategory = category;
+      displayedQuery = search;
+      loading = failed = moreLoading = false;
+      notifyListeners();
+      return;
+    }
+    moreLoading = more;
     if (!more) {
       // Keep the current page until the response has passed the generation check.
       cursor = null;
@@ -109,18 +155,24 @@ class PluginCatalog extends ChangeNotifier {
         query: {
           'lang': language,
           'limit': 40,
+          'compact': 1,
           'search': search,
           'category': category,
           if (more) 'cursor': cursor,
         },
       );
       if (_closed || version != _generation || !api.current) return;
+      if (data['items'] is! List) {
+        throw const FormatException('Missing plugin list');
+      }
       final page = _read(data['items']).toList();
       if (prepare != null) {
-        await prepare!([...page, ..._read(data['installed'])]);
+        _prepare([...page, ..._read(data['installed'])]);
       }
       if (_closed || version != _generation || !api.current) return;
-      if (accounts == _accounts) _updateInstalled(data);
+      if (accounts == _accounts && data['installed'] is List) {
+        _updateInstalled(data);
+      }
       if (!more) items.clear();
       displayedQuery = search;
       displayedCategory = category;
@@ -128,19 +180,43 @@ class PluginCatalog extends ChangeNotifier {
         items[p.slug] = p;
         categories.addAll(p.categories);
       }
-      cursor = cursor == data['nextCursor'] ? null : data['nextCursor'];
+      final next = data['nextCursor']?.toString();
+      cursor = cursor == next || next == '' ? null : next;
+      ready = true;
+      if (_pages.length >= 12) _pages.remove(_pages.keys.first);
+      if (items.length <= 200) {
+        _pages[key] = (
+          items: items.values.toList(),
+          cursor: cursor,
+          expires: DateTime.now().add(const Duration(minutes: 4)),
+        );
+      } else {
+        _pages.remove(key);
+      }
     } catch (_) {
       if (version == _generation) {
         failed = true;
-        if (!more) items.clear();
+        if (!more &&
+            (displayedCategory != category || displayedQuery != search)) {
+          items.clear();
+        }
         displayedQuery = search;
         displayedCategory = category;
       }
     } finally {
       if (!_closed && version == _generation) {
-        loading = false;
+        loading = moreLoading = false;
         notifyListeners();
       }
+    }
+  }
+
+  void _prepare(Iterable<Plugin> plugins) {
+    final callback = prepare;
+    if (callback != null) {
+      unawaited(
+        Future<void>.sync(() => callback(plugins)).catchError((Object _) {}),
+      );
     }
   }
 
@@ -149,10 +225,10 @@ class PluginCatalog extends ChangeNotifier {
     final version = ++_accounts;
     final data = await api.request(
       'getIntegrations',
-      query: {'lang': language, 'installedOnly': 1},
+      query: {'lang': language, 'installedOnly': 1, 'compact': 1},
     );
     if (_closed || version != _accounts || !api.current) return;
-    if (prepare != null) await prepare!(_read(data['installed']));
+    _prepare(_read(data['installed']));
     if (_closed || version != _accounts || !api.current) return;
     _updateInstalled(data);
     notifyListeners();

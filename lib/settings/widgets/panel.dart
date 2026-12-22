@@ -34,7 +34,8 @@ class SettingGroup extends StatelessWidget {
 }
 
 class SettingLabel extends StatelessWidget {
-  const SettingLabel(this.text, {super.key});
+  const SettingLabel(this.text, {super.key, this.center = false});
+  final bool center;
   final String text;
   @override
   Widget build(BuildContext context) {
@@ -42,7 +43,7 @@ class SettingLabel extends StatelessWidget {
     return Padding(
       padding: const EdgeInsetsDirectional.fromSTEB(14, 23, 12, 8),
       child: Align(
-        alignment: AlignmentDirectional.centerStart,
+        alignment: center ? Alignment.center : AlignmentDirectional.centerStart,
         child: Text(
           text,
           style: TextStyle(
@@ -99,6 +100,7 @@ class SettingRow extends StatelessWidget {
     super.key,
     this.icon,
     this.leading,
+    this.verified = false,
     this.value,
     this.trailing,
     this.danger = false,
@@ -107,6 +109,7 @@ class SettingRow extends StatelessWidget {
   final VoidCallback onTap;
   final IconData? icon;
   final Widget? leading;
+  final bool verified;
   final String? value;
   final Widget? trailing;
   final bool danger;
@@ -141,14 +144,33 @@ class SettingRow extends StatelessWidget {
                     const SizedBox(width: 13),
                   ],
                   Expanded(
-                    child: Text(
-                      title,
-                      style: TextStyle(
-                        color: ink,
-                        fontSize: 16,
-                        letterSpacing: -.25,
-                        fontWeight: FontWeight.w500,
-                      ),
+                    child: Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            title,
+                            maxLines: 1,
+                            softWrap: false,
+                            overflow: TextOverflow.fade,
+                            style: TextStyle(
+                              color: ink,
+                              fontSize: 16,
+                              letterSpacing: -.25,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ),
+                        if (verified) ...[
+                          const SizedBox(width: 5),
+                          VertexIcon(
+                            Icons.verified,
+                            color: AppColors.action,
+                            semanticLabel: AppLocalizations.of(context)!
+                                .emailVerified,
+                            size: 21,
+                          ),
+                        ],
+                      ],
                     ),
                   ),
                   if (value != null) ...[
@@ -158,7 +180,7 @@ class SettingRow extends StatelessWidget {
                         value!,
                         textAlign: TextAlign.end,
                         maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        overflow: TextOverflow.fade,
                         style: TextStyle(
                           fontSize: 14,
                           color: AppColors.quinaryColor,
@@ -225,7 +247,6 @@ const _groups = {
     Pref.font,
     Pref.leading,
     Pref.accent,
-    Pref.accessory,
     Pref.wrap,
     Pref.motion,
     Pref.contrast,
@@ -636,7 +657,9 @@ class _EditorState extends State<_Editor> {
               : () => setState(() {
                   for (final p in items) {
                     values[p] = p.initial;
-                    if (p == Pref.accent) Preferences.instance.previewAccent(p.initial);
+                    if (p == Pref.accent) {
+                      Preferences.instance.previewAccent(p.initial);
+                    }
                   }
                 }),
           child: Text(

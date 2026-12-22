@@ -10,6 +10,12 @@ class AppLocalizationsSv extends AppLocalizations {
   AppLocalizationsSv([String locale = 'sv']) : super(locale);
 
   @override
+  String get characterColors => 'Figurfärger';
+
+  @override
+  String get selectedChats => 'Valda chattar';
+
+  @override
   String get duplicateTurn =>
       'Begäran har redan tagits emot och skickades inte igen.';
 
@@ -552,7 +558,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get modelLabel => 'Modell';
 
   @override
-  String get editConversationTitle => 'Byt namn';
+  String get editConversationTitle => 'Ändra titel';
 
   @override
   String get newTitle => 'Ny titel';
@@ -570,19 +576,19 @@ class AppLocalizationsSv extends AppLocalizations {
   String get noChats => 'Inga chattar';
 
   @override
-  String get noStarredChats => 'Inga stjärnmärkta chattar';
+  String get noStarredChats => 'Fästa chattar';
 
   @override
-  String get noStarredChatsMessage => 'Du har inte stjärnmärkt en chatt än.';
+  String get noStarredChatsMessage => 'Inga fästa chattar än';
 
   @override
-  String get starConversation => 'Stjärna';
+  String get starConversation => 'Fäst';
 
   @override
-  String get unstarConversation => 'Avstjärna';
+  String get unstarConversation => 'Lossa';
 
   @override
-  String get renameConversation => 'Rename Conversation';
+  String get renameConversation => 'Ändra titel';
 
   @override
   String get conversationName => 'Konversationsnamn';

@@ -1,7 +1,11 @@
 part of '../ai.dart';
 
 class ChatFailureRow extends StatelessWidget {
-  const ChatFailureRow({super.key, required this.message, required this.onRetry});
+  const ChatFailureRow({
+    super.key,
+    required this.message,
+    required this.onRetry,
+  });
 
   final Message message;
   final VoidCallback? onRetry;
@@ -11,7 +15,8 @@ class ChatFailureRow extends StatelessWidget {
     final strings = AppLocalizations.of(context)!;
     final ink = Theme.of(context).colorScheme.onSurface;
     final waiting = context.select<ConversationProvider, bool>(
-      (conversation) => conversation.isWaitingForResponse ||
+      (conversation) =>
+          conversation.isWaitingForResponse ||
           !identical(conversation.messages.lastOrNull, message),
     );
     final description = message.displayableText.trim();
@@ -20,7 +25,7 @@ class ChatFailureRow extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.only(top: 2),
-          child: Icon(
+          child: VertexIcon(
             Icons.info_outline_rounded,
             size: 18,
             color: ink.withValues(alpha: 0.65),
@@ -43,7 +48,9 @@ class ChatFailureRow extends StatelessWidget {
                   ),
                 ),
               ),
-              if (!waiting && onRetry != null && canRetryChatFailure(message.errorCode))
+              if (!waiting &&
+                  onRetry != null &&
+                  canRetryChatFailure(message.errorCode))
                 TextButton.icon(
                   onPressed: onRetry,
                   style: TextButton.styleFrom(
@@ -51,7 +58,7 @@ class ChatFailureRow extends StatelessWidget {
                     minimumSize: const Size(48, 48),
                     padding: const EdgeInsets.symmetric(horizontal: 4),
                   ),
-                  icon: const Icon(Icons.refresh_rounded, size: 18),
+                  icon: const VertexIcon(Icons.refresh_rounded, size: 18),
                   label: Text(strings.retry),
                 ),
             ],

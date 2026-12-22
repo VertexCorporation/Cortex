@@ -14,22 +14,25 @@ import '../widgets/panel.dart';
 class CortexSetting extends StatelessWidget {
   const CortexSetting({super.key});
   @override
-  Widget build(BuildContext context) => SettingRow(
-    'Cortex',
-    () => showCortexSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (_) => const _Editor(),
-    ),
-    leading: LookPreview(
-      look: const (eyes: 0, frames: 5, hat: 0, color: 0),
-      ink: CortexGlass.ink,
-      size: 25,
-      smile: true,
-      animate: false,
-    ),
-  );
+  Widget build(BuildContext context) {
+    AppColors.watch(context);
+    return SettingRow(
+      'Cortex',
+      () => showCortexSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        builder: (_) => const _Editor(),
+      ),
+      leading: LookPreview(
+        look: const (eyes: 0, frames: 5, hat: 0, color: 0),
+        ink: CortexGlass.ink,
+        size: 21,
+        smile: true,
+        animate: false,
+      ),
+    );
+  }
 }
 
 class _Editor extends StatefulWidget {
@@ -224,6 +227,7 @@ class _EditorState extends State<_Editor> {
                   ),
                 ),
                 TabBar(
+                  splashBorderRadius: BorderRadius.circular(24),
                   isScrollable: true,
                   tabAlignment: TabAlignment.center,
                   labelColor: ink,
@@ -239,9 +243,11 @@ class _EditorState extends State<_Editor> {
                         ListView(
                           key: PageStorageKey(p),
                           children: [
+                            if (p == Pref.cortexColor)
+                              SettingLabel(l.characterColors, center: true),
                             grid(p),
                             if (p == Pref.cortexColor) ...[
-                              SettingLabel(l.accessoryColors),
+                              SettingLabel(l.accessoryColors, center: true),
                               grid(Pref.accessory),
                             ],
                           ],

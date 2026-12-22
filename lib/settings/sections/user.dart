@@ -143,7 +143,8 @@ class SecurityRows extends StatelessWidget {
               address ?? l.email,
               email,
               icon: Icons.alternate_email,
-              value: verified ? l.emailVerified : l.unverifiedAccountHeader,
+              verified: verified,
+              value: verified ? null : l.unverifiedAccountHeader,
             ),
           if (signedIn && password)
             SettingRow(

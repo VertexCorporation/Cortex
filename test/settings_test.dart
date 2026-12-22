@@ -20,7 +20,7 @@ import 'package:provider/provider.dart';
 class _MockLocalizations implements AppLocalizations {
   @override
   String get linkSent => 'Link sent';
-  
+
   @override
   dynamic noSuchMethod(Invocation invocation) => '';
 }
@@ -195,7 +195,7 @@ void main() {
 
     expect(find.text('Security'), findsOneWidget);
     expect(find.text('test@example.com'), findsOneWidget);
-    expect(find.text('Email verified'), findsOneWidget);
+    expect(find.text('Email verified'), findsNothing);expect(find.byIcon(Icons.verified), findsOneWidget);
     expect(find.text('Change password'), findsOneWidget);
   });
 

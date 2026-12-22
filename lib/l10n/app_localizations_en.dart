@@ -10,6 +10,12 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get characterColors => 'Character colors';
+
+  @override
+  String get selectedChats => 'Selected chats';
+
+  @override
   String get duplicateTurn =>
       'This request was already accepted. It wasn’t sent again.';
 
@@ -552,7 +558,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get modelLabel => 'Model';
 
   @override
-  String get editConversationTitle => 'Rename';
+  String get editConversationTitle => 'Change title';
 
   @override
   String get newTitle => 'New Title';
@@ -570,19 +576,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noChats => 'No Chats';
 
   @override
-  String get noStarredChats => 'No Starred Chats';
+  String get noStarredChats => 'Pinned chats';
 
   @override
-  String get noStarredChatsMessage => 'You didn\'t starred a chat yet.';
+  String get noStarredChatsMessage => 'No pinned chats yet';
 
   @override
-  String get starConversation => 'Star';
+  String get starConversation => 'Pin';
 
   @override
-  String get unstarConversation => 'Unstar';
+  String get unstarConversation => 'Unpin';
 
   @override
-  String get renameConversation => 'Rename Conversation';
+  String get renameConversation => 'Change title';
 
   @override
   String get conversationName => 'Conversation name';

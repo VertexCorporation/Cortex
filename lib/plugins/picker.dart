@@ -286,63 +286,78 @@ class PluginPickerState extends State<PluginPicker>
                                 if (pending &&
                                     model.items.isEmpty &&
                                     model.installed.isEmpty) {
-                                  return const CortexSkeleton(
-                                    LoadingLayout.picker,
+                                  return const CortexSwap(
+                                    child: CortexSkeleton(LoadingLayout.picker),
                                   );
                                 }
-                                return SearchResults(
-                                  model.displayedQuery,
-                                  child: ListView(
-                                    shrinkWrap: true,
-                                    padding: const EdgeInsets.symmetric(
-                                      vertical: 4,
+                                return CortexSwap(
+                                  child: SearchResults(
+                                    (
+                                      model.displayedQuery,
+                                      model.items.length,
+                                      model.failed,
                                     ),
-                                    children: [
-                                      for (final p in results)
-                                        ListTile(
-                                          leading: PluginIcon(p, size: 32),
-                                          minTileHeight: 50,
-                                          title: Text(
-                                            p.name,
-                                            maxLines: 1,
-                                            overflow: TextOverflow.ellipsis,
-                                            style: TextStyle(color: _ink),
+                                    child: ListView(
+                                      shrinkWrap: true,
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 4,
+                                      ),
+                                      children: [
+                                        for (final p in results)
+                                          ListTile(
+                                            leading: PluginIcon(p, size: 32),
+                                            minTileHeight: 50,
+                                            title: OverflowText(
+                                              text: p.name,
+                                              maxLines: 1,
+                                              style: TextStyle(color: _ink),
+                                            ),
+                                            trailing:
+                                                !model.installed.containsKey(
+                                                  p.slug,
+                                                )
+                                                ? VertexIcon(
+                                                    Icons.add_rounded,
+                                                    color: _muted,
+                                                  )
+                                                : p.permission == 'off'
+                                                ? VertexIcon(
+                                                    Icons.pause_circle_outline,
+                                                    color: _muted,
+                                                  )
+                                                : null,
+                                            onTap: pending
+                                                ? null
+                                                : () => _select(
+                                                    model.installed[p.slug] ??
+                                                        p,
+                                                  ),
                                           ),
-                                          trailing:
-                                              !model.installed.containsKey(
-                                                p.slug,
-                                              )
-                                              ? VertexIcon(
-                                                  Icons.add_rounded,
-                                                  color: _muted,
-                                                )
-                                              : p.permission == 'off'
-                                              ? VertexIcon(
-                                                  Icons.pause_circle_outline,
-                                                  color: _muted,
-                                                )
-                                              : null,
-                                          onTap: pending
-                                              ? null
-                                              : () => _select(
-                                                  model.installed[p.slug] ?? p,
-                                                ),
-                                        ),
-                                      if (model.failed)
-                                        TextButton(
-                                          onPressed: () =>
-                                              model.load(query: query),
-                                          child: Text(l.retry),
-                                        )
-                                      else if (model.cursor != null)
-                                        TextButton(
-                                          onPressed: () =>
-                                              model.load(more: true),
-                                          child: Text(l.pluginsMore),
-                                        )
-                                      else if (results.isEmpty)
-                                        ListTile(title: Text(l.pluginsEmpty)),
-                                    ],
+                                        if (model.failed)
+                                          TextButton(
+                                            onPressed: () =>
+                                                model.load(query: query),
+                                            child: Text(l.retry),
+                                          )
+                                        else if (model.cursor != null)
+                                          TextButton(
+                                            onPressed: () =>
+                                                model.load(more: true),
+                                            child: Text(l.pluginsMore),
+                                          )
+                                        else if (results.isEmpty)
+                                          Center(
+                                            child: VertexIcon(
+                                              Icons.extension_outlined,
+                                              size: 52,
+                                              color: _ink.withValues(
+                                                alpha: .18,
+                                              ),
+                                              semanticLabel: l.pluginsEmpty,
+                                            ),
+                                          ),
+                                      ],
+                                    ),
                                   ),
                                 );
                               },

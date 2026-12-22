@@ -6,6 +6,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import 'package:cortex/l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
+
 import '../../../app.dart';
 import '../../../theme.dart';
 
@@ -27,8 +28,9 @@ class EmptyStateView extends StatelessWidget {
     final localizations = AppLocalizations.of(context)!;
 
     // Logic for text content
-    final String title =
-        isForStarred ? localizations.noStarredChats : localizations.noChats;
+    final String title = isForStarred
+        ? localizations.noStarredChats
+        : localizations.noChats;
 
     final String message = isForStarred
         ? localizations.noStarredChatsMessage
@@ -54,7 +56,7 @@ class EmptyStateView extends StatelessWidget {
               // 1. Icon (SVG for Inbox, Icon for Starred)
               isForStarred
                   ? VertexIcon(
-                      Icons.star_rounded,
+                      Icons.push_pin,
                       size: 72,
                       color: AppColors.tertiaryColor.withValues(alpha: 0.4),
                     )

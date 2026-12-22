@@ -10,6 +10,12 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
+  String get characterColors => 'キャラクターの色';
+
+  @override
+  String get selectedChats => '選択したチャット';
+
+  @override
   String get duplicateTurn => 'このリクエストは受付済みのため、再送信しませんでした。';
 
   @override
@@ -538,7 +544,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get modelLabel => 'モデル';
 
   @override
-  String get editConversationTitle => '名前を変更';
+  String get editConversationTitle => 'タイトルを変更';
 
   @override
   String get newTitle => '新しいタイトル';
@@ -556,19 +562,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get noChats => 'チャットがありません';
 
   @override
-  String get noStarredChats => 'スター付きチャットがありません';
+  String get noStarredChats => 'ピン留めしたチャット';
 
   @override
-  String get noStarredChatsMessage => 'まだスターを付けたチャットがありません。';
+  String get noStarredChatsMessage => 'ピン留めしたチャットはまだありません';
 
   @override
-  String get starConversation => 'スター';
+  String get starConversation => 'ピン留め';
 
   @override
-  String get unstarConversation => 'スターを外す';
+  String get unstarConversation => 'ピン留めを解除';
 
   @override
-  String get renameConversation => '名前 会話';
+  String get renameConversation => 'タイトルを変更';
 
   @override
   String get conversationName => '会話名';

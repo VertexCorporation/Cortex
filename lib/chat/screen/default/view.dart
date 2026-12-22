@@ -1,3 +1,4 @@
+import 'package:cortex/sheet.dart';
 import 'package:cortex/main.dart' show mainScreenKey;
 import 'package:cortex/brand/look.dart';
 import 'package:cortex/settings/preferences.dart';
@@ -572,9 +573,9 @@ class _ChatEmptyStateState extends State<ChatEmptyState>
 
     if (!hasOfflineModels) return;
 
-    showAdaptiveDialog(
+    showCortexDialog(
       context: context,
-      builder: (ctx) => AlertDialog.adaptive(
+      builder: (ctx) => AlertDialog(shape:CortexGlass.shape,backgroundColor:CortexGlass.dialog,
         title: Text(l10n.noInternetConnection),
         content: Text(l10n.useOfflineDescription),
         actions: [
@@ -1159,7 +1160,7 @@ class _ChatEmptyStateState extends State<ChatEmptyState>
                                                 iconSize: logoSize,
                                                 padding: EdgeInsets.zero,
                                                 icon: HomeCortex(
-                                                  size: logoSize,
+                                                  size: logoSize*.85,
                                                   ink: AppColors.primaryColor.inverted,
                                                 ),
                                               ),

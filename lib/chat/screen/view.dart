@@ -1,3 +1,4 @@
+import 'package:cortex/notifications/introvert.dart';
 import 'package:cortex/design.dart';
 // lib/chat/view.dart
 
@@ -41,7 +42,7 @@ class ChatViewState extends State<ChatView>
     with TickerProviderStateMixin, WidgetsBindingObserver {
   // --- Core Controllers ---
   final ScrollController scrollController = ScrollController();
-  final GlobalKey _bottomPanelKey = GlobalKey();
+  final GlobalKey _bottomPanelKey = IntrovertNotificationService.composer;
 
   // --- Animations ---
   late AnimationController editPanelController;
@@ -339,7 +340,7 @@ class ChatViewState extends State<ChatView>
       child: Scaffold(
         backgroundColor: Colors.transparent,
         resizeToAvoidBottomInset: false,
-        body: KeyboardInset(child: mainStack),
+        body: KeyboardInset(smoothJumps:true,child: mainStack),
       ),
     );
   }

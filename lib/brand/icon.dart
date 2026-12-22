@@ -97,7 +97,32 @@ class VertexIcon extends Icon {
     Icons.check_rounded: 'assets/icons/on/checkmark.svg',
     Icons.check_circle: 'assets/icons/on/checkmark.svg',
     Icons.check_circle_rounded: 'assets/icons/on/checkmark.svg',
-    Icons.verified: 'assets/icons/on/checkmark.svg',
+    Icons.verified: 'assets/icons/on/verified.svg',
+    Icons.arrow_back_ios_new: 'assets/icons/arrov.svg',
+    Icons.call: 'assets/icons/phone.svg',
+    Icons.call_end: 'assets/icons/phone.svg',
+    Icons.cameraswitch_outlined: 'assets/icons/regenerate.svg',
+    Icons.cloud_done: 'assets/icons/on/cloud.svg',
+    Icons.cloud_off: 'assets/icons/cloud.svg',
+    Icons.cloud_outlined: 'assets/icons/cloud.svg',
+    Icons.cloud_queue: 'assets/icons/cloud.svg',
+    Icons.delete_forever: 'assets/icons/delete.svg',
+    Icons.error_outline: 'assets/icons/warning.svg',
+    Icons.folder_outlined: 'assets/icons/off/folder.svg',
+    Icons.graphic_eq: 'assets/icons/voice.svg',
+    Icons.image_outlined: 'assets/icons/gallery.svg',
+    Icons.info_outline_rounded: 'assets/icons/info.svg',
+    Icons.insert_drive_file_outlined: 'assets/icons/text.svg',
+    Icons.memory_outlined: 'assets/icons/intelligence.svg',
+    Icons.person_off: 'assets/icons/removeperson.svg',
+    Icons.phone_android: 'assets/icons/mobile.svg',
+    Icons.sync: 'assets/icons/regenerate.svg',
+    Icons.sync_rounded: 'assets/icons/regenerate.svg',
+    Icons.videocam_outlined: 'assets/icons/video.svg',
+    Icons.wifi_off: 'assets/icons/offline.svg',
+    Icons.push_pin: 'assets/icons/on/pushpin.svg',
+    Icons.push_pin_outlined: 'assets/icons/off/pushpin.svg',
+
     Icons.checklist_rounded: 'assets/icons/off/tasks.svg',
     Icons.code_rounded: 'assets/icons/code.svg',
     Icons.data_object_rounded: 'assets/icons/code.svg',
@@ -191,7 +216,9 @@ class VertexIcon extends Icon {
             path.endsWith('/mail.svg') ||
             path.endsWith('/lock.svg')
         ? side * .90
-        : side;
+        : side <= 18
+        ? side
+        : side * .86;
     return Center(
       widthFactor: 1,
       heightFactor: 1,

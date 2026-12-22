@@ -1,3 +1,4 @@
+import 'package:cortex/overflow.dart';
 import 'package:cortex/design.dart';
 // lib/library/screen/model/widgets/header.dart
 
@@ -15,85 +16,107 @@ import '../../../providers/details.dart';
 class ModelHeader extends StatelessWidget {
   final ModelDetailProvider provider;
 
-  const ModelHeader({
-    super.key,
-    required this.provider,
-  });
+  const ModelHeader({super.key, required this.provider});
 
   @override
   Widget build(BuildContext context) {
-    final l = AppLocalizations.of(context)!;
-    final model = provider.currentCapabilitiesSource ?? provider.mainModel!;
-    final ink = AppColors.primaryColor.inverted;
-    final logo =
-        CortexDesign.iconSize(MediaQuery.sizeOf(context).width, tier: 3);
-    final details = <String>[
-      if (model.hasDeclaredSource &&
-          model.source.isNotEmpty &&
-          model.source != 'user')
-        model.source,
-      if (provider.displayContext.isNotEmpty)
-        '${l.context} · ${provider.displayContext}',
-      if (provider.displayModality.isNotEmpty) provider.displayModality,
-      if (!model.isServerSide && (model.size ?? 0) > 0)
-        '${l.storage} · ${model.size} MB',
-      if (!model.isServerSide && (model.ram ?? 0) > 0)
-        '${l.ram} · ${model.ramEstimated ? '≈ ' : ''}${model.ram} MB',
-      if ((provider.mainModel!.variants?.length ?? 0) > 1)
-        '${l.variants} · ${provider.mainModel!.variants!.length}',
-    ];
-    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(children: [
-        Container(
-            height: logo,
-            width: logo,
-            clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(
-                color: AppColors.secondaryColor,
-                borderRadius: BorderRadius.circular(CortexDesign.radius)),
-            child: _buildImage(provider.displayImagePath)),
-        const SizedBox(width: 16),
+    final localizations = AppLocalizations.of(context)!;
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final mainModel = provider.mainModel!;
+    final capabilitiesSource = provider.currentCapabilitiesSource ?? mainModel;
+
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
         Expanded(
-            child:
-                Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(provider.displayTitle,
-              style: CortexDesign.typography.headlineLarge
-                  ?.copyWith(fontSize: 26, color: ink)),
-          if (provider.displayProducer.isNotEmpty &&
-              provider.displayProducer != 'Unknown')
-            Text(provider.displayProducer,
-                style:
-                    TextStyle(fontSize: 16, color: ink.withValues(alpha: .7))),
-          if (provider.selectedVariant != null &&
-              provider.selectedVariant!.displayTitle != provider.displayTitle)
-            Text(provider.selectedVariant!.displayTitle,
-                style: TextStyle(color: ink, fontWeight: FontWeight.w600)),
-        ])),
-      ]),
-      if (details.isNotEmpty) ...[
-        const SizedBox(height: 18),
-        Wrap(spacing: 8, runSpacing: 8, children: [
-          for (final detail in details)
-            DecoratedBox(
-                decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: AppColors.border)),
-                child: Padding(
-                    padding:
-                        const EdgeInsets.symmetric(vertical: 8, horizontal: 12),
-                    child: Text(detail,
-                        style: TextStyle(
-                            fontSize: 13,
-                            color: ink,
-                            fontWeight: FontWeight.w500))))
-        ]),
+          flex: 3,
+          child: AspectRatio(
+            aspectRatio: 1,
+            child: Container(
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(screenWidth * 0.04),
+                color: AppColors.secondaryColor,
+              ),
+              child: _buildImage(provider.displayImagePath),
+            ),
+          ),
+        ),
+        SizedBox(width: screenWidth * 0.05),
+        Expanded(
+          flex: 5,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                provider.displayTitle,
+                style: TextStyle(
+                  color: AppColors.primaryColor.inverted,
+                  fontSize: screenWidth * 0.06,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              SizedBox(height: screenWidth * 0.01),
+              Text(
+                provider.displayProducer,
+                style: TextStyle(
+                  color: AppColors.quinaryColor,
+                  fontSize: screenWidth * 0.04,
+                ),
+              ),
+              SizedBox(height: screenWidth * 0.02),
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 300),
+                transitionBuilder: (child, animation) =>
+                    FadeTransition(opacity: animation, child: child),
+                child: Column(
+                  key: ValueKey(provider.selectedBaseModelId ?? 'local'),
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (!capabilitiesSource.isServerSide) ...[
+                      _InfoRow(
+                        label: localizations.storage,
+                        value: capabilitiesSource.size != null
+                            ? '${capabilitiesSource.size} MB'
+                            : localizations.notAvailable,
+                        iconPath: 'assets/icons/storage.svg',
+                      ),
+                      SizedBox(height: screenWidth * 0.02),
+                      _InfoRow(
+                        label: localizations.ram,
+                        value: capabilitiesSource.ram != null
+                            ? '${capabilitiesSource.ram} MB'
+                            : localizations.notAvailable,
+                        iconPath: 'assets/icons/intelligence.svg',
+                      ),
+                    ] else ...[
+                      _InfoRow(
+                        label: localizations.modality,
+                        value: provider.displayModality,
+                        iconPath: 'assets/icons/transition.svg',
+                      ),
+                      SizedBox(height: screenWidth * 0.02),
+                      _InfoRow(
+                        label: localizations.context,
+                        value: provider.displayContext,
+                        iconPath: 'assets/icons/context.svg',
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ],
-    ]);
+    );
   }
 
   Widget _buildImage(String imagePath) {
-    final svgColorFilter =
-        ColorFilter.mode(AppColors.primaryColor.inverted, BlendMode.srcIn);
+    final svgColorFilter = ColorFilter.mode(
+      AppColors.primaryColor.inverted,
+      BlendMode.srcIn,
+    );
 
     final fallbackImage = Padding(
       padding: const EdgeInsets.all(12.0),
@@ -130,10 +153,7 @@ class ModelHeader extends StatelessWidget {
           colorFilter: svgColorFilter,
         );
         if (localSvg != null) {
-          return Padding(
-            padding: const EdgeInsets.all(12.0),
-            child: localSvg,
-          );
+          return Padding(padding: const EdgeInsets.all(12.0), child: localSvg);
         }
       }
       return fallbackImage;
@@ -143,7 +163,8 @@ class ModelHeader extends StatelessWidget {
     if (isAsset) {
       imageProvider = AssetImage(imagePath);
     } else if (localExists) {
-      imageProvider = localFileImage(imagePath) ??
+      imageProvider =
+          localFileImage(imagePath) ??
           const AssetImage('assets/icons/transparent.png');
     } else {
       imageProvider = const AssetImage('assets/icons/transparent.png');
@@ -153,6 +174,48 @@ class ModelHeader extends StatelessWidget {
       image: imageProvider,
       fit: BoxFit.cover,
       errorBuilder: (_, _, _) => fallbackImage,
+    );
+  }
+}
+
+class _InfoRow extends StatelessWidget {
+  final String label;
+  final String value;
+  final String iconPath;
+
+  const _InfoRow({
+    required this.label,
+    required this.value,
+    required this.iconPath,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.sizeOf(context).width;
+
+    return Row(
+      children: [
+        SvgPicture.asset(
+          iconPath,
+          width: CortexDesign.icon,
+          height: CortexDesign.icon,
+          colorFilter: ColorFilter.mode(
+            AppColors.quinaryColor,
+            BlendMode.srcIn,
+          ),
+        ),
+        SizedBox(width: screenWidth * 0.02),
+        Expanded(
+          child: OverflowText(
+            text: '$label: $value',
+            style: TextStyle(
+              color: AppColors.quinaryColor,
+              fontSize: screenWidth * 0.04,
+            ),
+            maxLines: 1,
+          ),
+        ),
+      ],
     );
   }
 }

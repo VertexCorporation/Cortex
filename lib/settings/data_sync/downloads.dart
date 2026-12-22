@@ -1,3 +1,6 @@
+import 'package:cortex/overflow.dart';
+import 'package:cortex/notifications/introvert.dart';
+import 'package:cortex/brand/icon.dart';
 // lib/settings/data_sync/downloads.dart
 //
 // Lists downloaded models, documents Cortex created and media downloaded from
@@ -134,10 +137,10 @@ class _DownloadedFilesScreenState extends State<DownloadedFilesScreen> {
     } catch (e) {
       debugPrint('[DataSync] delete failed');
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(AppLocalizations.of(context)!.anErrorOccurred),
-          ),
+        IntrovertNotificationService.show(
+          context,
+          AppLocalizations.of(context)!.anErrorOccurred,
+          type: NotificationType.error,
         );
       }
     } finally {
@@ -165,46 +168,45 @@ class _DownloadedFilesScreenState extends State<DownloadedFilesScreen> {
     ].fold<int>(0, (a, b) => a + b);
 
     Widget heading(String text, {Widget? action}) => Padding(
-          padding: const EdgeInsets.only(top: 20, bottom: 4),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  text,
-                  style: TextStyle(
-                      color: AppColors.quinaryColor, fontSize: width * 0.035),
-                ),
+      padding: const EdgeInsets.only(top: 20, bottom: 4),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              text,
+              style: TextStyle(
+                color: AppColors.quinaryColor,
+                fontSize: width * 0.035,
               ),
-              ?action,
-            ],
+            ),
           ),
-        );
+          ?action,
+        ],
+      ),
+    );
     Widget tile({
       required IconData icon,
       required String title,
       required String subtitle,
       required VoidCallback onDelete,
-    }) =>
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: Icon(icon, color: AppColors.primaryColor.inverted),
-          title: Text(
-            title,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(color: AppColors.primaryColor.inverted),
-          ),
-          subtitle: Text(
-            subtitle,
-            style: TextStyle(color: AppColors.quinaryColor),
-          ),
-          trailing: IconButton(
-            tooltip: l10n.delete,
-            icon: Icon(Icons.delete_outline, color: Colors.red.shade400),
-            onPressed: _working ? null : onDelete,
-          ),
-        );
-    String details(DownloadedFile f) => '${formatBytes(f.sizeBytes)} · '
+    }) => ListTile(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      contentPadding: EdgeInsets.zero,
+      leading: VertexIcon(icon, color: AppColors.primaryColor.inverted),
+      title: OverflowText(
+        text: title,
+        maxLines: 1,
+        style: TextStyle(color: AppColors.primaryColor.inverted),
+      ),
+      subtitle: Text(subtitle, style: TextStyle(color: AppColors.quinaryColor)),
+      trailing: IconButton(
+        tooltip: l10n.delete,
+        icon: VertexIcon(Icons.delete_outline, color: Colors.red.shade400),
+        onPressed: _working ? null : onDelete,
+      ),
+    );
+    String details(DownloadedFile f) =>
+        '${formatBytes(f.sizeBytes)} · '
         '${DateFormat.yMMMd(locale).format(f.modified)}';
     Widget modelTile(DownloadedModel m) {
       final title = local.titleFor(m.id);
@@ -217,15 +219,17 @@ class _DownloadedFilesScreenState extends State<DownloadedFilesScreen> {
     }
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new,
-              color: AppColors.primaryColor.inverted,
-              size: CortexDesign.iconSize(width, tier: 1)),
+          icon: VertexIcon(
+            Icons.close,
+            color: AppColors.primaryColor.inverted,
+            size: CortexDesign.iconSize(width, tier: 1),
+          ),
           onPressed: () => Navigator.of(context).maybePop(),
         ),
         title: Text(
@@ -264,8 +268,7 @@ class _DownloadedFilesScreenState extends State<DownloadedFilesScreen> {
                 for (final m in ready) modelTile(m),
                 if (unused.isNotEmpty) heading(l10n.dataSyncUnusedFiles),
                 for (final m in unused) modelTile(m),
-                if (_documents.isNotEmpty)
-                  heading(l10n.dataSyncCatDocuments),
+                if (_documents.isNotEmpty) heading(l10n.dataSyncCatDocuments),
                 for (final d in _documents)
                   tile(
                     icon: _iconFor(d.category),
@@ -299,9 +302,9 @@ class _DownloadedFilesScreenState extends State<DownloadedFilesScreen> {
   }
 
   IconData _iconFor(StorageCategory c) => switch (c) {
-        StorageCategory.images => Icons.image_outlined,
-        StorageCategory.audio => Icons.graphic_eq,
-        StorageCategory.documents => Icons.description_outlined,
-        _ => Icons.insert_drive_file_outlined,
-      };
+    StorageCategory.images => Icons.image_outlined,
+    StorageCategory.audio => Icons.graphic_eq,
+    StorageCategory.documents => Icons.description_outlined,
+    _ => Icons.insert_drive_file_outlined,
+  };
 }

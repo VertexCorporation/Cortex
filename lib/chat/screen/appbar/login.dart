@@ -1,3 +1,4 @@
+import 'package:cortex/overflow.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../app.dart';
@@ -52,8 +53,8 @@ class LoginBubbleButton extends StatelessWidget {
               height: buttonHeight,
               padding: EdgeInsets.symmetric(horizontal: paddingH),
               alignment: Alignment.center,
-              child: Text(
-                localizations.loginToYourAccount,
+              child: OverflowText(
+                text: localizations.loginToYourAccount,
                 style: TextStyle(
                   fontSize: fontSize,
                   fontWeight: FontWeight.w600,
@@ -61,7 +62,6 @@ class LoginBubbleButton extends StatelessWidget {
                   color: contentColor,
                 ),
                 maxLines: 1,
-                overflow: TextOverflow.ellipsis,
               ),
             ),
           ),

@@ -264,7 +264,6 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
       if (verifyAttempts >= 2) {
         _notificationService.showNotification(
           message: l10n.maxResendLimitReached,
-          bottomOffset: 0.02,
           type: NotificationType.error,
         );
         return;
@@ -283,7 +282,6 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
       _notificationService.showNotification(
         message: l10n.linkSent,
         type: NotificationType.success,
-        bottomOffset: 0.02,
       );
     } on FirebaseAuthException catch (e) {
       dev.log('Error resending verification email: ${e.code}',
@@ -291,21 +289,18 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
       if (e.code == 'too-many-requests') {
         _notificationService.showNotification(
             message: l10n.tooManyRequests,
-            type: NotificationType.error,
-            bottomOffset: 0.02);
+            type: NotificationType.error);
       } else {
         _notificationService.showNotification(
             message: l10n.authError,
-            type: NotificationType.error,
-            bottomOffset: 0.02);
+            type: NotificationType.error);
       }
     } catch (e) {
       dev.log('Unknown error during resend: $e',
           name: 'EmailVerification', error: e);
       _notificationService.showNotification(
           message: l10n.authError,
-          type: NotificationType.error,
-          bottomOffset: 0.02);
+          type: NotificationType.error);
     } finally {
       if (mounted) {
         setState(() => _isResendLoading = false);

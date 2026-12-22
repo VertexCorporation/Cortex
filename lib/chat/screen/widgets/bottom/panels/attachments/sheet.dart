@@ -1,3 +1,5 @@
+import 'package:cortex/brand/icon.dart';
+
 import 'dart:async';
 import 'dart:typed_data';
 
@@ -221,7 +223,7 @@ class _CameraState extends State<AttachmentCamera> with WidgetsBindingObserver {
                       ),
                       IconButton(
                         tooltip: l.cancel,
-                        icon: const Icon(Icons.close),
+                        icon: const VertexIcon(Icons.close),
                         onPressed: busy ? null : () => Navigator.pop(context),
                       ),
                     ],
@@ -261,7 +263,7 @@ class _CameraState extends State<AttachmentCamera> with WidgetsBindingObserver {
                         if (widget.video)
                           IconButton(
                             tooltip: l.featureVideoShort,
-                            icon: const Icon(Icons.videocam_outlined),
+                            icon: const VertexIcon(Icons.videocam_outlined),
                             onPressed: busy || !camera
                                 ? null
                                 : () async {
@@ -280,14 +282,14 @@ class _CameraState extends State<AttachmentCamera> with WidgetsBindingObserver {
                                 busy || controller == null || issue != null
                                 ? null
                                 : _capture,
-                            icon: const Icon(Icons.camera_alt_outlined),
+                            icon: const VertexIcon(Icons.camera_alt_outlined),
                           ),
                         if (camera &&
                             lenses.map((d) => d.lensDirection).toSet().length >
                                 1)
                           IconButton(
                             tooltip: l.switchCamera,
-                            icon: const Icon(Icons.cameraswitch_outlined),
+                            icon: const VertexIcon(Icons.cameraswitch_outlined),
                             onPressed: busy
                                 ? null
                                 : () {

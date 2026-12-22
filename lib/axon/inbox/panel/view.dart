@@ -14,6 +14,7 @@ class ActionPanelController {
 
   // Global reference to the currently open panel
   static ActionPanelController? _activeController;
+  static bool get visible=>_activeController!=null;
 
   ActionPanelController._(this._closeImpl);
 
@@ -225,13 +226,7 @@ class _AnimatedPanelContainerState extends State<_AnimatedPanelContainer>
                   color: CortexGlass.line,
                   width: 0.8,
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.1),
-                    blurRadius: 15,
-                    offset: const Offset(0, 5),
-                  )
-                ],
+
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,

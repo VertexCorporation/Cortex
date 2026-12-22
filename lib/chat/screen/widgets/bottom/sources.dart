@@ -1,3 +1,4 @@
+import 'package:cortex/overflow.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/sheet.dart';
 import 'package:cortex/design.dart';
@@ -246,8 +247,8 @@ class WebSearchSourcesWidget extends StatelessWidget {
                                           crossAxisAlignment:
                                               CrossAxisAlignment.start,
                                           children: [
-                                            Text(
-                                              title,
+                                            OverflowText(
+                                              text: title,
                                               style: TextStyle(
                                                 fontFamily: 'Inter',
                                                 fontSize: 15 * scale,
@@ -256,11 +257,10 @@ class WebSearchSourcesWidget extends StatelessWidget {
                                                 fontWeight: FontWeight.w600,
                                               ),
                                               maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
                                             ),
                                             SizedBox(height: 2 * scale),
-                                            Text(
-                                              host,
+                                            OverflowText(
+                                              text: host,
                                               style: TextStyle(
                                                 fontFamily: 'Inter',
                                                 fontSize: 12 * scale,
@@ -270,7 +270,6 @@ class WebSearchSourcesWidget extends StatelessWidget {
                                                 fontWeight: FontWeight.w400,
                                               ),
                                               maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
                                             ),
                                           ],
                                         ),

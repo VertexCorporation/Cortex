@@ -154,6 +154,24 @@ Widget host(Widget child) => ChangeNotifierProvider(
 );
 
 void main() {
+  test(
+    'slow artwork does not block a page and filters reuse cached results',
+    () async {
+      final api = FakeApi();
+      final images = Completer<void>();
+      final catalog = PluginCatalog(api, 'tr', prepare: (_) => images.future);
+      await catalog.load().timeout(const Duration(seconds: 1));
+      expect(catalog.items.keys, ['gmail']);
+      await catalog.load(filter: 'work');
+      final count = api.calls.length;
+      await catalog.load(filter: '');
+      expect(api.calls.length, count);
+      expect(catalog.loading, false);
+      expect(catalog.items.keys, ['gmail']);
+      images.complete();
+      catalog.dispose();
+    },
+  );
   setUp(() => SharedPreferences.setMockInitialValues({}));
   test('mentions preserve suffixes, caret and non-ASCII text, skip addresses and selections', () {
     expect(PluginMention.at(value('test@gmail')), isNull);

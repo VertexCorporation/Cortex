@@ -71,10 +71,12 @@ class PluginClient implements PluginApi {
     }
 
     check();
-    final token = await FirebaseAuth.instance.currentUser!.getIdToken();
+    final user = FirebaseAuth.instance.currentUser!;
+    var token = await user.getIdToken();
     check();
     if (token == null) throw const PluginFailure('auth');
-    try {
+    Future<Json> send() async {
+      check();
       final response = await _http.request<Json>(
         endpoint,
         queryParameters: query,
@@ -87,6 +89,26 @@ class PluginClient implements PluginApi {
       );
       check();
       return response.data!;
+    }
+
+    try {
+      try {
+        return await send();
+      } on DioException catch (e) {
+        // Only replay the read-only catalog. Never repeat connection or tool actions.
+        if (body != null || endpoint != 'getIntegrations') rethrow;
+        check();
+        final status = e.response?.statusCode;
+        if (status == 401) {
+          token = await user.getIdToken(true);
+          if (token == null) throw const PluginFailure('auth');
+        } else if (status == 502 || status == 503 || status == 504) {
+          await Future<void>.delayed(const Duration(milliseconds: 400));
+        } else {
+          rethrow;
+        }
+        return await send();
+      }
     } on DioException catch (e) {
       final data = e.response?.data;
       throw PluginFailure(

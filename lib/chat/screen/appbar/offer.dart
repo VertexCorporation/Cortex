@@ -1,3 +1,4 @@
+import 'package:cortex/overflow.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/design.dart';
 // lib/chat/screen/appbar/claim_offer.dart
@@ -151,8 +152,8 @@ class _ClaimOfferButtonState extends State<ClaimOfferButton>
                       buttonIconWidget,
                       SizedBox(width: gap),
                       Flexible(
-                        child: Text(
-                          buttonText,
+                        child: OverflowText(
+                          text: buttonText,
                           style: TextStyle(
                             fontSize: fontSize,
                             fontWeight: FontWeight.w500,
@@ -160,7 +161,6 @@ class _ClaimOfferButtonState extends State<ClaimOfferButton>
                             color: contentColor,
                           ),
                           maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     ],

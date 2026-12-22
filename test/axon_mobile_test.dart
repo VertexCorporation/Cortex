@@ -47,7 +47,7 @@ void main() {
     }
   });
 
-  testWidgets('star is visible and reversible even on a long active title', (tester) async {
+  testWidgets('pin is visible and reversible even on a long active title', (tester) async {
     for (final starred in [false, true, false]) {
       await tester.pumpWidget(MaterialApp(
         home: Center(
@@ -62,7 +62,7 @@ void main() {
           ),
         ),
       ));
-      expect(find.byIcon(Icons.star_rounded), starred ? findsOneWidget : findsNothing);
+      expect(find.byIcon(Icons.push_pin), starred ? findsOneWidget : findsNothing);
       expect(tester.takeException(), isNull);
     }
   });

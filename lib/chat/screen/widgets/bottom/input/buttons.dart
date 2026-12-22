@@ -1,3 +1,4 @@
+import 'package:cortex/overflow.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
@@ -957,11 +958,10 @@ class ModelSelectButton extends StatelessWidget {
                                   child: child,
                                 );
                               },
-                          child: Text(
-                            displayText,
+                          child: OverflowText(
+                            text: displayText,
                             key: ValueKey<String>(displayText),
                             maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
                               color: AppColors.primaryColor.inverted,
                               fontSize: fontSize,

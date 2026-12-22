@@ -123,7 +123,6 @@ Future<void> downloadGeneratedFile(
           .showNotification(
         message: AppLocalizations.of(context)!.downloadSuccess,
         type: NotificationType.success,
-        bottomOffset: 0.22,
       );
     }
   } catch (_) {
@@ -132,7 +131,6 @@ Future<void> downloadGeneratedFile(
         .showNotification(
       message: AppLocalizations.of(context)!.anErrorOccurred,
       type: NotificationType.error,
-      bottomOffset: 0.22,
     );
   } finally {
     client.close(force: true);
@@ -338,7 +336,6 @@ void openLink(BuildContext context, String urlString) async {
                           .showNotification(
                         message: AppLocalizations.of(context)!.anErrorOccurred,
                         type: NotificationType.success,
-                        bottomOffset: 0.22,
                       );
                     }
                   },

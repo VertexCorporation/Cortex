@@ -41,16 +41,39 @@ class CountedField extends StatelessWidget {
           children: [
             Padding(
               padding: EdgeInsets.only(top: height / 2),
-              child: ClipPath(clipper: _CounterGap(width), child: field),
+              child: TweenAnimationBuilder<double>(
+                tween: Tween(end: width),
+                duration: Duration(
+                  milliseconds: MediaQuery.disableAnimationsOf(context)
+                      ? 0
+                      : 160,
+                ),
+                curve: Curves.easeOutCubic,
+                child: field,
+                builder: (_, w, child) =>
+                    ClipPath(clipper: _CounterGap(w), child: child),
+              ),
             ),
             Positioned(
               top: 0,
               right: 18,
               child: IgnorePointer(
-                child: Text(
-                  count,
-                  style: style,
-                  textDirection: TextDirection.ltr,
+                child: AnimatedSwitcher(
+                  duration: Duration(
+                    milliseconds: MediaQuery.disableAnimationsOf(context)
+                        ? 0
+                        : 100,
+                  ),
+                  layoutBuilder: (current, previous) => Stack(
+                    alignment: Alignment.centerRight,
+                    children: [...previous, ?current],
+                  ),
+                  child: Text(
+                    count,
+                    key: ValueKey(count),
+                    style: style,
+                    textDirection: TextDirection.ltr,
+                  ),
                 ),
               ),
             ),

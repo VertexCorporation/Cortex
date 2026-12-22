@@ -1,3 +1,4 @@
+import 'package:cortex/overflow.dart';
 import 'package:cortex/loading.dart';
 import 'package:cortex/sheet.dart';
 import 'package:cortex/settings/preferences.dart';
@@ -647,8 +648,7 @@ class _FundsScreenViewState extends State<FundsScreenView> {
               message: message,
               type: isSuccess,
               oneLine: false,
-              fontSize: 0.025,
-              bottomOffset: 0.01);
+              fontSize: 0.025);
     }
   }
 
@@ -1147,8 +1147,8 @@ class _FundsScreenViewState extends State<FundsScreenView> {
                           opacity: animation,
                           child: child,
                         ),
-                        child: Text(
-                          badgeText,
+                        child: OverflowText(
+                          text: badgeText,
                           // Key changes every second for fade effect
                           key: ValueKey(showSpecialOffer
                               ? countdownText
@@ -1161,7 +1161,6 @@ class _FundsScreenViewState extends State<FundsScreenView> {
                             color: contentColor,
                           ),
                           maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     ),

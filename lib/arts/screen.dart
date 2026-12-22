@@ -93,11 +93,11 @@ class _ArtsScreenState extends State<ArtsScreen>
           ),
 
           // Content
-          artsProvider.isLoading
+          CortexSwap(child:artsProvider.isLoading
               ? const CortexSkeleton(LoadingLayout.grid)
               : artsProvider.isEmpty
               ? _buildEmptyState(context, l10n, screenHeight)
-              : _buildGalleryGrid(context, artsProvider, topSafeArea),
+              : _buildGalleryGrid(context, artsProvider, topSafeArea)),
         ],
       ),
     );

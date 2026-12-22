@@ -1,3 +1,4 @@
+import 'package:cortex/overflow.dart';
 import 'package:cortex/design.dart';
 // lib/library/screen/new/controller.dart
 
@@ -135,12 +136,11 @@ class _ModelCreationHostState extends State<ModelCreationHost>
                             ),
                           );
                         },
-                        child: Text(
-                          currentTitleText,
+                        child: OverflowText(
+                          text: currentTitleText,
                           key: ValueKey<String>(currentTitleText),
                           style: titleStyle,
                           maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     ),

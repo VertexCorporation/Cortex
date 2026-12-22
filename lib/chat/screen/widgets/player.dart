@@ -1,3 +1,4 @@
+import 'package:cortex/chat/screen/widgets/playback_slider.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/chat/services/tts.dart';
 import 'package:cortex/glass.dart';
@@ -19,6 +20,7 @@ class _TtsPlayerOverlayState extends State<TtsPlayerOverlay> {
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final radius = BorderRadius.circular(26);
+    AppColors.watch(context);
     final ink = CortexGlass.ink;
     return ListenableBuilder(
       listenable: service,
@@ -89,15 +91,21 @@ class _TtsPlayerOverlayState extends State<TtsPlayerOverlay> {
                                             overlayRadius: 14,
                                           ),
                                     ),
-                                    child: Slider(
+                                    child: PlaybackSlider(
+                                      playing: playing,
+                                      seeking: preview != null,
+                                      unitsPerSecond: service.progressRate,
                                       value: value,
                                       activeColor: AppColors.action,
                                       inactiveColor: CortexGlass.line,
                                       onChanged: (v) =>
                                           setState(() => preview = v),
                                       onChangeEnd: (v) {
-                                        setState(() => preview = null);
-                                        service.seek(v);
+                                        service.seek(v).whenComplete(() {
+                                          if (mounted && preview == v) {
+                                            setState(() => preview = null);
+                                          }
+                                        });
                                       },
                                     ),
                                   ),

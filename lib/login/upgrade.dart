@@ -1,3 +1,4 @@
+import 'package:cortex/overflow.dart';
 import 'view/fields.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/glass.dart';
@@ -204,15 +205,14 @@ class _UpgradeAccountScreenState extends State<UpgradeAccountScreen>
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerRight,
-                child: Text(
-                  l10n.iHaveReadAndAgree,
+                child: OverflowText(
+                  text: l10n.iHaveReadAndAgree,
                   style: TextStyle(
                     color: Theme.of(context).textTheme.bodyLarge?.color,
                     fontSize: 13.0 * fontScale,
                     fontWeight: FontWeight.w500,
                   ),
                   maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ),

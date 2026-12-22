@@ -1,12 +1,15 @@
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/settings/preferences.dart';
+
 import 'mobile_title.dart';
 import '../panel/actions/edit.dart';
+
 import 'package:cortex/design.dart';
 // lib/axon/inbox/widgets/tiles/view.dart
 
 import 'dart:async';
 import 'dart:math' as math;
+
 import 'package:cortex/axon/inbox/panel/view.dart';
 import 'package:cortex/axon/inbox/panel/buttons.dart';
 import 'package:cortex/l10n/app_localizations.dart';
@@ -14,14 +17,16 @@ import 'package:cortex/notifications/introvert.dart';
 import 'package:flutter/material.dart';
 
 import 'package:provider/provider.dart';
+
 import '../../../../main.dart';
 import '../../../../theme.dart';
 import '../../../app.dart';
 import '../../../../chat/providers/conversation.dart';
+
 import 'package:cortex/chat/providers/input.dart'; // [NEW]
 import 'package:cortex/chat/services/voice.dart'; // [NEW]
 import 'package:cortex/chat/services/background.dart';
-import '../../../overflow.dart';
+
 import '../logic/manager.dart';
 import '../logic/general.dart';
 
@@ -190,15 +195,14 @@ class _AxonConversationTileState extends State<AxonConversationTile>
       buttons: [
         ActionPanelButton(
           customIcon: VertexIcon(
-              manager.isStarred
-                  ? Icons.star_rounded
-                  : Icons.star_outline_rounded,
-              color: manager.isStarred
-                  ? Colors.amber
-                  : AppColors.primaryColor.inverted,
-              size: CortexDesign.icon),
+            manager.isStarred ? Icons.push_pin : Icons.push_pin_outlined,
+            color: manager.isStarred
+                ? AppColors.action
+                : AppColors.primaryColor.inverted,
+            size: CortexDesign.icon,
+          ),
           iconColor: manager.isStarred
-              ? Colors.amber
+              ? AppColors.action
               : AppColors.primaryColor.inverted,
           text: manager.isStarred
               ? l10n.unstarConversation
@@ -206,13 +210,16 @@ class _AxonConversationTileState extends State<AxonConversationTile>
           textColor: AppColors.primaryColor.inverted,
           onPressed: () async {
             _panelController?.close();
-            final success =
-                await inboxViewModel.togglePinStatus(manager.conversationID);
+            final success = await inboxViewModel.togglePinStatus(
+              manager.conversationID,
+            );
             if (!success && mounted) {
               final ctx = mainScreenKey.currentContext;
               if (ctx != null && ctx.mounted) {
-                final notifCtx = Provider.of<IntrovertNotificationService>(ctx,
-                    listen: false);
+                final notifCtx = Provider.of<IntrovertNotificationService>(
+                  ctx,
+                  listen: false,
+                );
                 notifCtx.showNotification(
                   message: l10n.pinLimitReached,
                   type: NotificationType.error,
@@ -310,20 +317,24 @@ class _AxonConversationTileState extends State<AxonConversationTile>
     // PERFORMANCE: Use context.select instead of context.watch to prevent
     // rebuilding ALL sidebar tiles on every stream chunk (~30fps).
     // We only need rebuilds when conversationID or selectedIndex actually changes.
-    final currentConversationId =
-        context.select<ConversationProvider, String?>((p) => p.conversationID);
+    final currentConversationId = context.select<ConversationProvider, String?>(
+      (p) => p.conversationID,
+    );
 
     // [FIX] Check if we are actually on the Chat tab (index 0).
     // If user is in Library (1) or News (2), the tile should NOT be highlighted
     // even if it matches the currentConversationId.
     final inboxViewModel = context.watch<InboxViewModel>();
     final isSelectionMode = inboxViewModel.isSelectionMode;
-    final isSelected =
-        inboxViewModel.selectedIDs.contains(widget.manager.conversationID);
+    final isSelected = inboxViewModel.selectedIDs.contains(
+      widget.manager.conversationID,
+    );
 
-    final selectedTab =
-        context.select<TabProvider, int>((p) => p.selectedIndex);
-    final isActive = (selectedTab == 0) &&
+    final selectedTab = context.select<TabProvider, int>(
+      (p) => p.selectedIndex,
+    );
+    final isActive =
+        (selectedTab == 0) &&
         (currentConversationId == widget.manager.conversationID);
     final Color textColor = AppColors.primaryColor.inverted;
 
@@ -340,16 +351,20 @@ class _AxonConversationTileState extends State<AxonConversationTile>
           _releaseAfterTap();
           CortexHaptics.selectionClick();
           if (isSelectionMode) {
-            inboxViewModel.toggleSelectConversation(widget.manager.conversationID);
+            inboxViewModel.toggleSelectConversation(
+              widget.manager.conversationID,
+            );
           } else {
             _openChat();
           }
         },
-        onLongPressStart: isSelectionMode ? null : (details) {
-          CortexHaptics.lightImpact();
-          _setPressed(true);
-          _showContextMenu(details.globalPosition);
-        },
+        onLongPressStart: isSelectionMode
+            ? null
+            : (details) {
+                CortexHaptics.lightImpact();
+                _setPressed(true);
+                _showContextMenu(details.globalPosition);
+              },
         child: AnimatedContainer(
           duration: Duration(milliseconds: highlighted ? 95 : 170),
           curve: Curves.easeOut,
@@ -378,15 +393,17 @@ class _AxonConversationTileState extends State<AxonConversationTile>
         ? textColor.withValues(alpha: 0.11)
         : isSelectionMode
         ? (isSelected
-            ? AppColors.primaryColor.inverted.withValues(alpha: 0.08)
-            : Colors.transparent)
+              ? AppColors.primaryColor.inverted.withValues(alpha: 0.08)
+              : Colors.transparent)
         : (isActive
-            ? AppColors.primaryColor.inverted.withValues(alpha: 0.05)
-            : Colors.transparent);
+              ? AppColors.primaryColor.inverted.withValues(alpha: 0.05)
+              : Colors.transparent);
 
     return Padding(
       padding: EdgeInsets.symmetric(
-          vertical: outerPaddingV, horizontal: outerPaddingH),
+        vertical: outerPaddingV,
+        horizontal: outerPaddingH,
+      ),
       // --- 3. Animated Background Container ---
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 250),
@@ -413,11 +430,14 @@ class _AxonConversationTileState extends State<AxonConversationTile>
             onTapUp: _onTapUp,
             onTapCancel: _onTapCancel,
             splashColor: AppColors.primaryColor.inverted.withValues(alpha: 0.1),
-            highlightColor:
-                AppColors.primaryColor.inverted.withValues(alpha: 0.1),
+            highlightColor: AppColors.primaryColor.inverted.withValues(
+              alpha: 0.1,
+            ),
             child: Container(
               padding: EdgeInsets.symmetric(
-                  horizontal: innerPaddingH, vertical: innerPaddingV),
+                horizontal: innerPaddingH,
+                vertical: innerPaddingV,
+              ),
               child: Row(
                 children: [
                   if (isSelectionMode) ...[
@@ -455,105 +475,21 @@ class _AxonConversationTileState extends State<AxonConversationTile>
 
                   SizedBox(width: gapAvatarText),
 
-                  // Dynamic Text (UPDATED to use OverflowText)
                   Expanded(
-                    child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 300),
-                      switchInCurve: Curves.easeOut,
-                      switchOutCurve: Curves.easeIn,
-                      layoutBuilder: (Widget? currentChild,
-                          List<Widget> previousChildren) {
-                        return Stack(
-                          alignment: Alignment.centerLeft,
-                          children: <Widget>[
-                            ...previousChildren,
-                            ?currentChild,
-                          ],
-                        );
-                      },
-                      transitionBuilder:
-                          (Widget child, Animation<double> animation) {
-                        return AnimatedBuilder(
-                          animation: animation,
-                          child: child,
-                          builder: (context, child) => ShaderMask(
-                            blendMode: BlendMode.dstIn,
-                            shaderCallback: (bounds) {
-                              final edge = animation.value * 1.2;
-                              return LinearGradient(
-                                begin: Alignment.centerLeft,
-                                end: Alignment.centerRight,
-                                colors: const [
-                                  Colors.white,
-                                  Colors.transparent
-                                ],
-                                stops: [
-                                  (edge - 0.2).clamp(0.0, 1.0),
-                                  edge.clamp(0.0, 1.0),
-                                ],
-                              ).createShader(bounds);
-                            },
-                            child: child,
-                          ),
-                        );
-                      },
-                      child: widget.manager.shouldAnimateTitle
-                          ? TweenAnimationBuilder<double>(
-                              key: ValueKey<String>(
-                                  widget.manager.conversationTitle),
-                              tween: Tween(begin: 0, end: 1),
-                              duration: const Duration(milliseconds: 350),
-                              onEnd: () {
-                                widget.manager.shouldAnimateTitle = false;
-                              },
-                              builder: (context, value, child) => ShaderMask(
-                                blendMode: BlendMode.dstIn,
-                                shaderCallback: (bounds) => LinearGradient(
-                                  colors: const [
-                                    Colors.white,
-                                    Colors.transparent
-                                  ],
-                                  stops: [
-                                    (value * 1.2 - 0.2).clamp(0.0, 1.0),
-                                    (value * 1.2).clamp(0.0, 1.0),
-                                  ],
-                                ).createShader(bounds),
-                                child: child,
-                              ),
-                              child: OverflowText(
-                                text: widget.manager.conversationTitle,
-                                maxLines: 1,
-                                fadeLength: 8,
-                                style: TextStyle(
-                                  fontFamily: 'Inter',
-                                  color: isActive
-                                      ? textColor
-                                      : textColor.withValues(alpha: 0.85),
-                                  fontSize: fontSize,
-                                  fontWeight: isActive
-                                      ? FontWeight.w600
-                                      : FontWeight.w500,
-                                ),
-                              ),
-                            )
-                          : OverflowText(
-                              text: widget.manager.conversationTitle,
-                              maxLines: 1,
-                              fadeLength: 8,
-                              style: TextStyle(
-                                fontFamily: 'Inter',
-                                color: isActive
-                                    ? textColor
-                                    : textColor.withValues(alpha: 0.85),
-                                fontSize: fontSize,
-                                fontWeight: isActive
-                                    ? FontWeight.w600
-                                    : FontWeight.w500,
-                              ),
-                            ),
+                    child: AnimatedChatTitle(
+                      title: widget.manager.conversationTitle,
+                      style: TextStyle(
+                        fontFamily: 'Inter',
+                        color: isActive
+                            ? textColor
+                            : textColor.withValues(alpha: .85),
+                        fontSize: fontSize,
+                        fontWeight: isActive
+                            ? FontWeight.w600
+                            : FontWeight.w500,
+                      ),
                     ),
                   ),
-
                   SizedBox(width: gapTextIcon),
 
                   // Dynamic progress indicator (Background Task Indicator)
@@ -563,20 +499,25 @@ class _AxonConversationTileState extends State<AxonConversationTile>
                     switchOutCurve: Curves.easeInCubic,
                     transitionBuilder:
                         (Widget child, Animation<double> animation) {
-                      return FadeTransition(
-                        opacity: animation,
-                        child: ScaleTransition(scale: animation, child: child),
-                      );
-                    },
-                    child: context.select<BackgroundTaskService, bool>(
-                      (bg) => bg.isActive(widget.manager.conversationID),
-                    )
+                          return FadeTransition(
+                            opacity: animation,
+                            child: ScaleTransition(
+                              scale: animation,
+                              child: child,
+                            ),
+                          );
+                        },
+                    child:
+                        context.select<BackgroundTaskService, bool>(
+                          (bg) => bg.isActive(widget.manager.conversationID),
+                        )
                         ? _BackgroundProgressIndicator(
                             key: const ValueKey('background_progress'),
                             size: starIconSize * 1.08,
                           )
                         : const SizedBox.shrink(
-                            key: ValueKey('no_background_progress')),
+                            key: ValueKey('no_background_progress'),
+                          ),
                   ),
 
                   if (widget.manager.isStarred) SizedBox(width: gapTextIcon),
@@ -586,14 +527,17 @@ class _AxonConversationTileState extends State<AxonConversationTile>
                     duration: const Duration(milliseconds: 200),
                     transitionBuilder:
                         (Widget child, Animation<double> animation) {
-                      return ScaleTransition(scale: animation, child: child);
-                    },
+                          return ScaleTransition(
+                            scale: animation,
+                            child: child,
+                          );
+                        },
                     child: widget.manager.isStarred
                         ? VertexIcon(
-                            Icons.star_rounded,
+                            Icons.push_pin,
                             key: const ValueKey('star'),
                             size: CortexDesign.icon,
-                            color: Colors.amber,
+                            color: AppColors.action,
                           )
                         : SizedBox.shrink(key: const ValueKey('empty')),
                   ),
@@ -618,7 +562,8 @@ class _BackgroundProgressIndicator extends StatefulWidget {
 }
 
 class _BackgroundProgressIndicatorState
-    extends State<_BackgroundProgressIndicator> with TickerProviderStateMixin {
+    extends State<_BackgroundProgressIndicator>
+    with TickerProviderStateMixin {
   late final AnimationController _outerController;
   late final AnimationController _innerController;
 
@@ -717,8 +662,13 @@ class _BackgroundProgressPainter extends CustomPainter {
     final outerStart = -math.pi / 2 + (outerTurns * math.pi * 2);
     final innerStart = math.pi / 2 - (innerTurns * math.pi * 2);
     canvas.drawArc(arcRect, outerStart, math.pi * 1.42, false, outerPaint);
-    canvas.drawArc(arcRect.deflate(stroke * 0.45), innerStart, -math.pi * 0.72,
-        false, innerPaint);
+    canvas.drawArc(
+      arcRect.deflate(stroke * 0.45),
+      innerStart,
+      -math.pi * 0.72,
+      false,
+      innerPaint,
+    );
   }
 
   @override

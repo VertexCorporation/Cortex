@@ -1,3 +1,4 @@
+import 'package:cortex/overflow.dart';
 import 'package:cortex/app.dart';
 import 'package:cortex/theme.dart';
 import 'package:flutter/material.dart';
@@ -124,10 +125,9 @@ class _SourceCard extends StatelessWidget {
                   ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text(
-                      source.domain ?? 'Web',
+                    child: OverflowText(
+                      text: source.domain ?? 'Web',
                       maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 11,
                         color: AppColors.primaryColor.inverted
@@ -138,10 +138,9 @@ class _SourceCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 8),
-              Text(
-                source.title,
+              OverflowText(
+                text: source.title,
                 maxLines: 2,
-                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,

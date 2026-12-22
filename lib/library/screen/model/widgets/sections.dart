@@ -1,3 +1,4 @@
+import 'package:cortex/overflow.dart';
 import 'package:cortex/search_results.dart';
 import 'package:cortex/search_bar.dart';
 import 'package:cortex/brand/icon.dart';
@@ -378,14 +379,13 @@ class _BaseModelSelectionSectionState extends State<BaseModelSelectionSection> {
                 child: Row(
                   children: [
                     Expanded(
-                      child: Text(
-                        selectedModelTitle,
+                      child: OverflowText(
+                        text: selectedModelTitle,
                         style: TextStyle(
                           color: AppColors.primaryColor.inverted,
                           fontSize: screenWidth * 0.042,
                           fontWeight: FontWeight.w500,
                         ),
-                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     if (isPremium)
@@ -532,15 +532,14 @@ class _BaseModelSelectionSectionState extends State<BaseModelSelectionSection> {
                     ),
                     SizedBox(width: screenWidth * 0.04),
                     Expanded(
-                      child: Text(
-                        cleanedTitle,
+                      child: OverflowText(
+                        text: cleanedTitle,
                         style: TextStyle(
                           color: AppColors.primaryColor.inverted,
                           fontSize: screenWidth * 0.04,
                           fontWeight: FontWeight.w500,
                         ),
                         maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     if (variantEntity.isPremium)

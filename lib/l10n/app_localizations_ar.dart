@@ -10,6 +10,12 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get characterColors => 'ألوان الشخصية';
+
+  @override
+  String get selectedChats => 'المحادثات المحددة';
+
+  @override
   String get duplicateTurn => 'تم قبول الطلب مسبقًا ولم تتم إعادة إرساله.';
 
   @override
@@ -545,7 +551,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get modelLabel => 'النموذج';
 
   @override
-  String get editConversationTitle => 'إعادة تسمية';
+  String get editConversationTitle => 'تغيير العنوان';
 
   @override
   String get newTitle => 'عنوان جديد';
@@ -563,19 +569,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noChats => 'لا توجد محادثات';
 
   @override
-  String get noStarredChats => 'لا توجد محادثات مميزة بنجمة';
+  String get noStarredChats => 'المحادثات المثبتة';
 
   @override
-  String get noStarredChatsMessage => 'لم تقم بتمييز أي محادثة بنجمة بعد.';
+  String get noStarredChatsMessage => 'لا توجد محادثات مثبتة بعد';
 
   @override
-  String get starConversation => 'تمييز بنجمة';
+  String get starConversation => 'تثبيت';
 
   @override
-  String get unstarConversation => 'أنستار';
+  String get unstarConversation => 'إلغاء التثبيت';
 
   @override
-  String get renameConversation => 'تغيير اللقب';
+  String get renameConversation => 'تغيير العنوان';
 
   @override
   String get conversationName => 'اسم الحوار';
