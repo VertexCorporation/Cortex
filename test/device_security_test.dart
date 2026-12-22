@@ -95,6 +95,12 @@ void main() {
       await tester.tap(find.text('Private chat'));
       await tester.pump(const Duration(seconds: 20));
       expect(find.text('Private chat'), findsOneWidget);
+      // A hidden Flutter view stops producing frames. Assert the remaining
+      // idle deadline after the real binding resumes.
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      expect(find.text('Private chat'), findsOneWidget);
       await tester.pump(const Duration(seconds: 41));
       expect(find.text('Private chat'), findsNothing);
       expect(find.byIcon(Icons.lock_outline_rounded), findsOneWidget);

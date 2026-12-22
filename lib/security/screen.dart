@@ -15,6 +15,7 @@ import '../settings/widgets/panel.dart';
 import 'lock.dart';
 import 'identity.dart';
 import 'devices.dart';
+import 'device_summary.dart';
 
 void openSecurity(BuildContext context) {
   Navigator.of(context).push(
@@ -311,6 +312,10 @@ class _SecurityState extends State<SecurityScreen> {
                 children: [
                   if (busy) const LinearProgressIndicator(),
                   if (mobileSecurity) ...[
+                    DeviceSummary(
+                      lockedOnExit: minutes,
+                      privatePreview: privacy,
+                    ),
                     SettingLabel(t('Bu cihaz', 'This device')),
                     SettingGroup([
                       toggle(

@@ -51,10 +51,26 @@ Yerel arama cihazda yapılabilir. Bulut modellerine gönderilecek bağlam cihazd
 
 ## Hesap değişimi
 
-İlk açılışta oturum belirlenir. Hesap değişirken devam eden veritabanı açılışları eski bağlantıyı yeni kullanıcıya döndürmez. Tarayıcıda sahibi belirlenemeyen eski ortak geçmiş korunur ve otomatik olarak gösterilmez. Özel karakter içeren kimliklerin eski dosyaları için sahiplik kontrolüyle ayrı geçiş gerekir. Mobilde mevcut ilk hesap geçişini ve çıkış sonrasında çevrim dışı verileri iki hesapla sınayın. SQLite dosyalarına ayrıca uygulama düzeyinde şifreleme eklenmedi.
+İlk açılışta oturum belirlenir. Hesap değişirken devam eden veritabanı açılışları eski bağlantıyı yeni kullanıcıya döndürmez. Tarayıcıda sahibi belirlenemeyen eski ortak geçmiş korunur ve otomatik olarak gösterilmez. Özel karakter içeren kimliklerin eski dosyaları için sahiplik kontrolüyle ayrı geçiş gerekir. Mobilde mevcut ilk hesap geçişini ve çıkış sonrasında çevrim dışı verileri iki hesapla sınayın. Mobil sohbet veritabanları için aşağıdaki geçişi doğrulayın.
 
 ## Birleştirme öncesi kontrol
 
 Yukarıdaki alan adı aracının JSON çıktısını UTF-8 olarak kaydedin. Eşleştirme belgeleri yayımlandığında Fulcrum kökünde salt okunur Firebase proje erişimiyle `node functions/scripts/security-check.cjs PROJE_ID DOSYA.json` çalıştırın. Denetim TOTP sağlayıcısını, Android oturum açma ilişkisini ve iOS webcredentials kaydını karşılaştırır. UNVERIFIED sonucu izin eksikliğini veya ayar uyuşmazlığını gösterebilir. Canlı kayıt, oturum iptali ve e-posta teslimi ayrıca test gerektirir.
 
 Mobil FCM belirteci ilk okumada güvenli depoya taşınır. Cihazda hesap değişimini ve çıkış sonrası bildirim almamayı deneyin. Güvenlik e-postası ile mobil bildirim bağımsız gönderilir. Genel Flutter hata köprüsü hata sınıfını ve çağrı yığınını korur, ham hata metnini atar. Doğrudan Crashlytics çağrıları ayrı incelenmelidir.
+
+## Mobil sohbet veritabanı
+
+Android ve iOS üzerinde DbHelper, [SQLCipher](https://www.zetetic.net/sqlcipher/sqlcipher-api/) kullanır. Anahtarlar hesap dosyasına özeldir ve Flutter Secure Storage üzerinden saklanır. Yeni bir cihaz veya yedek geri yüklemesinde anahtar yoksa uygulama şifreli veritabanını silmez ve yerine boş bir tane oluşturmaz. Bu durumda yalnızca doğrulanmış yedekten kurtarma mümkündür. Hesap değiştirme ve çevrim dışı kullanım için anahtar çıkışta silinmez.
+
+Eski düz metin dosyası için aynı diskte geçici kopya açılır. Şema sürümü aktarılır. Şifreli kopya yeniden açılıp bütünlüğü ve tablo satır sayıları doğrulandıktan sonra asıl dosyanın yerine geçer. Ek boş alan gerekir. Eski bir uygulama sürümü dönüştürülmüş dosyayı okuyamaz. Kullanıcı verisiyle denemeden önce test hesabıyla yükseltme, kesinti, eksik anahtar, yetersiz alan ve geri yükleme senaryolarını kontrol edin. Cihazdaki diğer dosyalar, medya, önbellek ve web IndexedDB bu kapsamda değildir. Bu özellik uçtan uca şifreleme sağlamaz.
+
+Temiz bir test cihazında `flutter run -t test/chat_vault_mobile.dart` ile geçici SQLite kaydı oluşturun. Başarı işareti `CORTEX_VAULT_CHECK_OK` olmalı. Normal paket için giriş noktası lib/main.dart olmalı. iOS CocoaPods bağımlılıklarını Mac üzerinde çözün. Android küçültme kurallarını imzalı derlemede doğrulayın.
+
+Hesap ve bulut silme çağrılarında [App Check](https://firebase.google.com/docs/app-check/cloud-functions) zorunludur. Sunucu değişikliğini yayınlamadan önce App Check kayıtlarını ve eski istemcilerin uyumunu doğrulayın. Web istemcisinde geçerli sağlayıcı yapılandırması yoksa bu çağrılar reddedilir. Giriş uyarıları profil diline göre Türkçe veya İngilizce gönderilir.
+
+## Doğrulama kaydı
+
+- Android API 37 x86_64 emülatöründe geçici bir SQLite dosyasıyla yapılan denemede ilk geçiş kalıcı günlük dosyası yüzünden durdu. Bekleyen WAL veya sıfırlanmamış günlük varsa geçiş artık dosyayı koruyarak durur. Düzeltme sonrasında şifreli kopya, sürüm yükseltme ve tekrar açma testi geçti. Bu deneme gerçek kullanıcı verisi içermedi.
+- Flutter testleri cihaz kilidi, oturum değişimi, güvenli bildirim önbelleği, anahtar kaybı, veritabanı günlüğü ve dar/geniş ekranlarda Türkçe/İngilizce cihaz özetini kapsar. Sunucu testlerinde Firestore emülatörü ile kimlik ve e-posta taklitleri kullanıldı.
+- TestFlight, gerçek donanımda biyometri ve geçiş anahtarı kaydı, bildirim teslimi, eski hesaplardan geçiş ve imzalı paket henüz doğrulanmadı. Önce test ortamında deneyin.

@@ -14,6 +14,7 @@ Future<void> recoverAuthenticator(BuildContext context) async {
     autocorrect: false,
     enableSuggestions: false,
     obscureText: true,
+    enableIMEPersonalizedLearning: false,
     inputFormatters: [
       FilteringTextInputFormatter.allow(RegExp('[a-fA-F0-9]')),
       LengthLimitingTextInputFormatter(32),

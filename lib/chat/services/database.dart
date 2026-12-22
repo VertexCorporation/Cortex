@@ -11,6 +11,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
 
+import '../../security/chat_vault.dart';
 import '../../sync/schema.dart';
 
 class DbHelper {
@@ -134,7 +135,8 @@ class DbHelper {
     if (target != null && target.isNotEmpty) {
       await _adoptLegacyDatabase(dir.path, path, target);
     }
-    _db = await openDatabase(
+    final openLocal = Platform.isAndroid || Platform.isIOS ? ChatVault.open : openDatabase;
+    _db = await openLocal(
       path,
       version: _latestVersion,
       onCreate: _onCreate,

@@ -86,7 +86,7 @@ class _SecurityGateState extends State<SecurityGate>
     with WidgetsBindingObserver {
   final lock = DeviceLock.instance;
   Timer? timer;
-  final away = Stopwatch();
+  final idle = Stopwatch();
   bool busy = false, hidden = false;
   @override
   void initState() {
@@ -115,6 +115,9 @@ class _SecurityGateState extends State<SecurityGate>
     timer?.cancel();
     final m = lock.minutes;
     if (m != null && m > 0 && !lock.locked && !hidden) {
+      idle
+        ..reset()
+        ..start();
       timer = Timer(Duration(minutes: m), engage);
     }
   }
@@ -147,21 +150,19 @@ class _SecurityGateState extends State<SecurityGate>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       final m = lock.minutes;
-      if (away.isRunning && m != null && away.elapsed >= Duration(minutes: m)) {
+      if (hidden &&
+          m != null &&
+          (m == 0 || idle.elapsed >= Duration(minutes: m))) {
         engage();
       }
-      away.stop();
       if (hidden) {
         setState(() => hidden = false);
-        reset();
+        // Leaving and returning is not user input. Keep the original idle deadline.
         if (lock.locked) unlock();
       }
     } else if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.hidden) {
       if (lock.minutes != null && !lock.authenticating && !hidden) {
-        away
-          ..reset()
-          ..start();
         setState(() => hidden = true);
         if (lock.minutes == 0) engage();
       }

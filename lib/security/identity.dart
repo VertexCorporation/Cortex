@@ -48,7 +48,9 @@ Future<String?> _ask(
         ],
         TextField(
           autofocus: true,
-          obscureText: password,
+          obscureText: true,
+          enableIMEPersonalizedLearning: false,
+          autofillHints: password ? null : const [AutofillHints.oneTimeCode],
           enableSuggestions: false,
           autocorrect: false,
           keyboardType: password

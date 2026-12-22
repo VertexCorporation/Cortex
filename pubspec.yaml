@@ -65,6 +65,7 @@ dependencies:
 
   # --- FILE & DATA HANDLING ---
   sqflite: ^2.4.1
+  sqflite_sqlcipher: ^3.4.1
   path: ^1.9.1
 
   # --- RAG / DOCUMENT CHAT ---

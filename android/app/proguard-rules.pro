@@ -15,3 +15,5 @@
 -keepclassmembers class * {
     public static ** Companion;
 }
+-keep class net.zetetic.database.sqlcipher.** { *; }
+-keep class net.sqlcipher.** { *; }
