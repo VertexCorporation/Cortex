@@ -109,6 +109,12 @@ void main() {
     expect(find.byType(Shimmer), findsWidgets);
     await tester.pumpWidget(host(false));
     await tester.pumpAndSettle();
+    final date = find.text('Hesap oluşturulma tarihi: 1 Nisan 2024');
+    expect(date, findsOneWidget);
+    final calendar = find.byIcon(Icons.calendar_today_outlined);
+    final left = tester.getTopLeft(calendar).dx;
+    final right = tester.getTopRight(date).dx;
+    expect((left + right) / 2, closeTo(160, 1));
     for (final field in [name, email]) {
       final text = tester.widget<Text>(find.text(field));
       expect(text.maxLines, 1);

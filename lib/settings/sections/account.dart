@@ -342,6 +342,7 @@ class _AccountPanelState extends State<AccountPanel> {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(20),
                 ),
+                contentPadding: const EdgeInsetsDirectional.only(start: 16, end: 6),
                 title: Text(methodName(id)),
                 trailing: IconButton(
                   icon: VertexIcon(
@@ -577,6 +578,7 @@ class ProfileHeader extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: 14),
             child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 VertexIcon(
                   Icons.calendar_today_outlined,
@@ -584,9 +586,10 @@ class ProfileHeader extends StatelessWidget {
                   color: CortexGlass.ink.withValues(alpha: .62),
                 ),
                 const SizedBox(width: 8),
-                Expanded(
+                Flexible(
                   child: Text(
-                    '${l.createdOn} · ${DateFormat.yMMMMd(Localizations.localeOf(context).toString()).format(created!)}',
+                    '${l.createdOn}: ${DateFormat.yMMMMd(Localizations.localeOf(context).toString()).format(created!)}',
+                    textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 13,
                       color: CortexGlass.ink.withValues(alpha: .65),
