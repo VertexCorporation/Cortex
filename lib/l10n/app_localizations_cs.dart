@@ -26,6 +26,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get cameraAccessNeeded => 'Povolte přístup ke kameře v nastavení.';
 
   @override
+  String get cameraFlash => 'Blesk';
+
+  @override
   String get cameraMissing => 'Kamera nebyla nalezena.';
 
   @override
@@ -2008,7 +2011,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get fluxChatDescription =>
-      'Flux chaty jsou dočasné chaty a neukládají se do vašeho zařízení.';
+      'Chaty Flux se neukládají do historie na vašem zařízení ani na našem serveru.';
 
   @override
   String get alwaysBest => 'Vždy nejlepší';

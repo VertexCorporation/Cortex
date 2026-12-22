@@ -129,7 +129,7 @@ class _AIMessageTileState extends State<AIMessageTile>
       ..reset(
         widget.message.displayableText,
         complete: !widget.message.isThinking,
-        showImmediately: !widget.message.isThinking,
+        showImmediately: !widget.message.isThinking || widget.message.fromHistory,
       );
     _finishNotificationSent = !widget.message.isThinking;
     _revealTicker = createTicker((elapsed) {
@@ -202,7 +202,7 @@ class _AIMessageTileState extends State<AIMessageTile>
     if (widget.message.isError) {
       _fadeCtl.value = 0.0;
     } else {
-      if (widget.message.opacity == 1) {
+      if (widget.message.opacity == 1 && !widget.message.fromHistory) {
         _fadeCtl.forward(from: 0);
       } else {
         _fadeCtl.value = widget.message.opacity;

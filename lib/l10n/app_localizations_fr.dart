@@ -26,6 +26,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get cameraAccessNeeded => 'Autorisez la caméra dans les réglages.';
 
   @override
+  String get cameraFlash => 'Flash';
+
+  @override
   String get cameraMissing => 'Aucune caméra détectée.';
 
   @override
@@ -2036,7 +2039,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get fluxChatDescription =>
-      'Les conversations Flux sont des conversations temporaires et ne sont pas enregistrées sur votre appareil.';
+      'Les discussions Flux ne sont enregistrées dans l’historique ni sur votre appareil ni sur notre serveur.';
 
   @override
   String get alwaysBest => 'Toujours le meilleur';

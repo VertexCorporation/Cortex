@@ -4,6 +4,7 @@
   "duplicateTurn": "Esta solicitud ya se aceptó. No se volvió a enviar.",
   "switchCamera": "Cambiar cámara",
   "cameraAccessNeeded": "Permite el acceso a la cámara en Ajustes.",
+  "cameraFlash": "Flash",
   "cameraMissing": "No se encontró ninguna cámara.",
   "cameraBusy": "Cámara no disponible. Cierra otras apps de cámara e inténtalo de nuevo.",
   "visionUnavailable": "Ningún modelo disponible puede leer esta imagen.",
@@ -546,7 +547,7 @@
     }
   },
   "flowModeDescription": "En el modo Flujo, las inteligencias debaten entre sí; ¡puedes sentarte y escuchar o participar y unirte a la discusión!",
-  "fluxChatDescription": "Los chats de Flux son chats temporales y no se guardan en tu dispositivo.",
+  "fluxChatDescription": "Los chats de Flux no se guardan en el historial de tu dispositivo ni en nuestro servidor.",
   "fluxChatTitle": "Chat Flux",
   "forgotPassword": "¿Olvidaste la Contraseña?",
   "freeOffer": "Oferta gratuita",

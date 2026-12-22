@@ -27,6 +27,9 @@ class AppLocalizationsIt extends AppLocalizations {
       'Consenti l’accesso alla fotocamera nelle impostazioni.';
 
   @override
+  String get cameraFlash => 'Flash';
+
+  @override
   String get cameraMissing => 'Nessuna fotocamera trovata.';
 
   @override
@@ -2020,7 +2023,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get fluxChatDescription =>
-      'Le chat di Flux sono chat temporanee e non vengono salvate sul tuo dispositivo.';
+      'Le chat Flux non vengono salvate nella cronologia sul dispositivo né sul nostro server.';
 
   @override
   String get alwaysBest => 'Sempre il migliore';

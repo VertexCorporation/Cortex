@@ -4,6 +4,7 @@ import 'package:cortex/brand/icon.dart';
 import '../../login/upgrade.dart';
 import '../../navigation.dart';
 import '../widgets/panel.dart';
+import '../widgets/profile_photo.dart';
 // lib/settings/sections/header.dart
 
 import 'dart:math';
@@ -221,12 +222,11 @@ class _ProfileHeaderSectionState extends State<ProfileHeaderSection>
       width: avatarSize,
       height: avatarSize,
       padding: const EdgeInsets.all(3.0),
-      child: CircleAvatar(
+      child: ProfilePhoto(
+        size:avatarSize-6,
+        url:isAnonymous ? null : FirebaseAuth.instance.currentUser?.photoURL,
+        fallback:CircleAvatar(
         radius: avatarSize / 2.2,
-        foregroundImage:
-            isAnonymous || FirebaseAuth.instance.currentUser?.photoURL == null
-            ? null
-            : NetworkImage(FirebaseAuth.instance.currentUser!.photoURL!),
         backgroundColor: AppColors.background,
         child: Text(
           isAnonymous
@@ -243,7 +243,7 @@ class _ProfileHeaderSectionState extends State<ProfileHeaderSection>
           ),
         ),
       ),
-    );
+    ));
 
     // Conditionally wrap the avatar with the animation if the subscription is active.
     if (isSubscribed &&

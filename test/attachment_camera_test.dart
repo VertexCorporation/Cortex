@@ -46,7 +46,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(calls, 2);
     expect(find.text('No camera found.'), findsOneWidget);
-    await tester.tap(find.byType(BackButton));
+    await tester.tap(find.byIcon(Icons.arrow_back));
     expect(backs, 1);
     await tester.pumpWidget(const SizedBox.shrink());
     expect(tester.takeException(), isNull);
@@ -59,8 +59,9 @@ void main() {
       var calls = 0;
       await tester.pumpWidget(
         host(() async {
-          if (++calls == 1)
+          if (++calls == 1) {
             throw CameraException('CameraAccessDeniedWithoutPrompt', null);
+          }
           return next.future;
         }, () {}),
       );

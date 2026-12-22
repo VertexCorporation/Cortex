@@ -1,3 +1,4 @@
+import 'package:cortex/chat/flux.dart';
 import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuth;
 import 'package:cortex/notifications/introvert.dart';
 import 'package:cortex/plugins/catalog.dart';
@@ -305,10 +306,11 @@ class SendService {
     bool isContinue = false,
   }) async {
     final sessionProvider = context.read<ChatSessionProvider>();
+    final flux = sessionProvider.isFluxMode;
     final notificationOwner = FirebaseAuth.instance.currentUser?.uid;
     final retryPlugins = retryUserMessage?.retryPlugins ??
         (selectedPlugins.isEmpty ? null : jsonEncode({
-          for (final p in selectedPlugins) p.slug: p.account,
+          for (final p in selectedPlugins) p.slug: {'account':p.account, 'name':p.name},
         }));
     final pluginOwner = retryPlugins == null ? null : PluginClient.signedIn;
     final cancelEpoch = _apiService.cancelEpoch;
@@ -499,7 +501,7 @@ class SendService {
           await catalog.refreshAccounts();
           final expected = jsonDecode(retryPlugins) as Map<String, dynamic>;
           selectedPlugins = catalog.installed.values.where((p) =>
-              p.connected && expected[p.slug] == p.account && p.permission != 'off').toList();
+              p.connected && (expected[p.slug] is Map ? expected[p.slug]['account'] : expected[p.slug]) == p.account && p.permission != 'off').toList();
           if (selectedPlugins.length != expected.length) {
             throw ApiException(localizations.pluginsPermission, code: 'PERMISSION_DENIED');
           }
@@ -734,12 +736,12 @@ class SendService {
         aiMessageIndex = regenerateAiIndex;
       } else if (!flowParticipantTurn) {
         if (targetConvId == null) {
-          final newConvId = _uuid.v4();
+          final newConvId = chatId(_uuid.v4(),flux:flux);
           targetConvId = newConvId;
           final defaultTitle = initialChatTitle(displayText);
           final modelForStorage = originalUiModelId;
 
-          if (isHidden && !flowParticipantTurn) {
+          if (flux || (isHidden && !flowParticipantTurn)) {
             _conversationProvider.startEphemeralSession(
               newConvId,
               modelForStorage,
@@ -842,7 +844,7 @@ class SendService {
       final ownerGeneration = _userMemoryProvider.generation;
       final originChat = targetConvId;
       // 🚀 ASYNC AI MEMORY EXTRACTION
-      if (isServerSide &&
+      if (!isFluxId(originChat) && isServerSide &&
           _userMemoryProvider.ready &&
           _userMemoryProvider.automatic &&
           text.isNotEmpty &&
@@ -1359,7 +1361,7 @@ class SendService {
           !flowParticipantTurn &&
           currentAttachmentPaths.isEmpty &&
           context.mounted) {
-        ExamReminderSuggestion.offer(context, text);
+        if (!isFluxId(targetConvId)) ExamReminderSuggestion.offer(context, text);
       }
 
       AnalyticsService().logMessageSent(
@@ -1390,12 +1392,14 @@ class SendService {
           _backgroundTaskService.isActive(targetConvId)) {
         final chatTitle = await _getChatTitleForNotification(targetConvId);
         _backgroundTaskService.markComplete(targetConvId);
-        _sendBackgroundCompletionNotification(
-          notificationOwner,
-          targetConvId,
-          chatTitle,
-          localizations,
-        );
+        if (!isFluxId(targetConvId)) {
+          _sendBackgroundCompletionNotification(
+            notificationOwner,
+            targetConvId,
+            chatTitle,
+            localizations,
+          );
+        }
       }
 
       return true;
@@ -1809,7 +1813,7 @@ class SendService {
           return;
         }
         try {
-          final finalPath = await _persistGeneratedMedia(
+          final finalPath = isFluxId(targetConvId) ? url : await _persistGeneratedMedia(
             url: url,
             dataPrefix: 'data:image',
             allowedExtensions: const [
@@ -1851,7 +1855,7 @@ class SendService {
           return;
         }
         try {
-          final finalPath = await _persistGeneratedMedia(
+          final finalPath = isFluxId(targetConvId) ? url : await _persistGeneratedMedia(
             url: url,
             dataPrefix: 'data:audio',
             allowedExtensions: const [
@@ -1892,7 +1896,7 @@ class SendService {
           return;
         }
         try {
-          final finalPath = await _persistGeneratedMedia(
+          final finalPath = isFluxId(targetConvId) ? url : await _persistGeneratedMedia(
             url: url,
             dataPrefix: 'data:video',
             allowedExtensions: const ['mp4', 'webm', 'mov', 'mkv', 'm4v'],
@@ -2107,7 +2111,7 @@ class SendService {
           customInstruction: delegatedInstruction.isEmpty
               ? null
               : delegatedInstruction,
-          userMemory: safeMemoryItems.join('\n'),
+          userMemory: isFluxId(targetConvId) ? null : safeMemoryItems.join('\n'),
           characterRole: modelData.role,
           voiceMode: _inputProvider.isVoiceModeActive,
           featureMode: activeMode == ChatInputMode.study
@@ -2309,7 +2313,7 @@ class SendService {
       caseSensitive: false,
     );
     final memoryMatch = memoryExp.firstMatch(finalResponseText);
-    if (memoryMatch != null &&
+    if (!isFluxId(targetConvId) && memoryMatch != null &&
         _userMemoryProvider.automatic &&
         memorySession == _userMemoryProvider.generation) {
       final newMemory = memoryMatch.group(1)?.trim();

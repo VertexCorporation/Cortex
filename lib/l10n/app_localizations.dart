@@ -164,6 +164,12 @@ abstract class AppLocalizations {
   /// **'Allow camera access in Settings.'**
   String get cameraAccessNeeded;
 
+  /// No description provided for @cameraFlash.
+  ///
+  /// In en, this message translates to:
+  /// **'Flash'**
+  String get cameraFlash;
+
   /// No description provided for @cameraMissing.
   ///
   /// In en, this message translates to:
@@ -3765,7 +3771,7 @@ abstract class AppLocalizations {
   /// No description provided for @fluxChatDescription.
   ///
   /// In en, this message translates to:
-  /// **'Flux chats are temporary chats and are not saved on your device.'**
+  /// **'Flux chats are not saved in chat history on your device or our server.'**
   String get fluxChatDescription;
 
   /// No description provided for @alwaysBest.

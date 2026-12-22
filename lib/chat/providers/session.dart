@@ -253,8 +253,11 @@ class ChatSessionProvider with ChangeNotifier {
     Locale initialLocale = const Locale('en'),
   }) {
     try {
+      var sessionUid = FirebaseAuth.instance.currentUser?.uid;
       _authSub = FirebaseAuth.instance.authStateChanges().listen((User? user) {
-        if (user == null) {
+        final previousUid=sessionUid;
+        sessionUid=user?.uid;
+        if (user == null || (previousUid != null && previousUid != sessionUid)) {
           resetForLogout();
         }
       });

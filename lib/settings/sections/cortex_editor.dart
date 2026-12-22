@@ -81,7 +81,7 @@ class _EditorState extends State<_Editor> {
     final l = AppLocalizations.of(context)!;
     final tabs = [l.lookEyes, l.lookFrames, l.lookExtras, l.lookColor];
     final ink = CortexGlass.ink;
-    final accent = AppColors.accessory;
+    final accent = AppColors.action;
     Widget grid(Pref p) => GridView.builder(
       shrinkWrap: true,
       primary: false,

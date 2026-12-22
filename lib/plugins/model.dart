@@ -1,4 +1,7 @@
 import 'dart:async';
+import 'dart:convert';
+
+import '../theme.dart';
 
 import 'package:flutter/widgets.dart';
 
@@ -120,6 +123,11 @@ class PluginCatalog extends ChangeNotifier {
 
   Future<void> load({String? query, String? filter, bool more = false}) async {
     if (_closed || (more && (loading || cursor == null))) return;
+    if (loading &&
+        (query ?? search) == search &&
+        (filter ?? category) == category) {
+      return;
+    }
     final version = ++_generation;
     final accounts = ++_accounts;
     if (query != null) search = query;
@@ -292,12 +300,12 @@ class PluginDraft {
   void remove(String slug) => _selected.remove(slug);
   void retain(String text) {
     if (_selected.isEmpty) return;
-    final tokens = RegExp(r'(?:^|[\s(\[{])@([a-z0-9_-]+)(?=$|[\s,.!?;:)\]}])')
-        .allMatches(text)
-        .map((m) => m[1])
-        .toSet();
-    _selected.removeWhere((key, _) => !tokens.contains(key));
+    _selected.removeWhere(
+      (slug, plugin) => !pluginPattern([plugin.name, slug]).hasMatch(text),
+    );
   }
+
+  Iterable<String> get displayNames => _selected.values.map((p) => p.name);
 
   List<Plugin> snapshot(String uid, String text) {
     retain(text);
@@ -307,5 +315,78 @@ class PluginDraft {
   void clear() {
     _uid = null;
     _selected.clear();
+  }
+}
+
+RegExp pluginPattern(Iterable<String> names) {
+  final sorted = names.where((s) => s.isNotEmpty).toList()
+    ..sort((a, b) => b.length.compareTo(a.length));
+  return RegExp(
+    r'(?:^|[\s(\[{])(@(?:' +
+        sorted.map(RegExp.escape).join('|') +
+        r'))(?=$|[\s,.!?;:)\]}])',
+    caseSensitive: false,
+  );
+}
+
+Iterable<String> savedPluginNames(String? metadata) sync* {
+  if (metadata == null) return;
+  try {
+    final raw = jsonDecode(metadata);
+    if (raw is Map) {
+      for (final entry in raw.entries) {
+        final data = entry.value;
+        if (data is Map && data['name'] is String) {
+          yield data['name'] as String;
+        } else {
+          yield entry.key as String;
+        }
+      }
+    }
+  } on FormatException {
+    return;
+  }
+}
+
+TextSpan pluginSpan(String text, Iterable<String> names, TextStyle? style) {
+  if (names.isEmpty || !text.contains('@')) {
+    return TextSpan(text: text, style: style);
+  }
+  final spans = <InlineSpan>[];
+  var cursor = 0;
+  for (final m in pluginPattern(names).allMatches(text)) {
+    final token = m[1]!;
+    spans.add(TextSpan(text: text.substring(cursor, m.end - token.length)));
+    spans.add(
+      TextSpan(
+        text: token,
+        style: TextStyle(color: AppColors.action),
+      ),
+    );
+    cursor = m.end;
+  }
+  spans.add(TextSpan(text: text.substring(cursor)));
+  return TextSpan(style: style, children: spans);
+}
+
+class PluginTextController extends TextEditingController {
+  PluginTextController(this.draft);
+  final PluginDraft draft;
+  @override
+  TextSpan buildTextSpan({
+    required BuildContext context,
+    TextStyle? style,
+    required bool withComposing,
+  }) {
+    if (withComposing &&
+        value.isComposingRangeValid &&
+        !value.composing.isCollapsed) {
+      return super.buildTextSpan(
+        context: context,
+        style: style,
+        withComposing: true,
+      );
+    }
+    return pluginSpan(text, draft.displayNames, style);
   }
 }

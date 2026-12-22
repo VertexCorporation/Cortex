@@ -4,28 +4,23 @@ import 'package:cortex/glass.dart';
 // lib/inbox/widgets/tiles/actions/panel.dart
 
 import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+
 import 'buttons.dart';
 
 class ActionPanelController {
   final Future<void> Function() _closeImpl;
-  bool _isClosed = false;
+  Future<void>? _closing;
 
   // Global reference to the currently open panel
   static ActionPanelController? _activeController;
-  static bool get visible=>_activeController!=null;
+  static bool get visible => _activeController != null;
 
   ActionPanelController._(this._closeImpl);
 
-  Future<void> close() async {
-    if (_isClosed) return;
-    _isClosed = true;
-    if (_activeController == this) {
-      _activeController = null;
-    }
-    await _closeImpl();
-  }
+  Future<void> close() => _closing ??= _closeImpl();
 
   static Future<void> closeCurrent() async {
     if (_activeController != null) {
@@ -83,8 +78,9 @@ ActionPanelController showActionPanel({
 
   final controller = ActionPanelController._(requestClose);
 
-  final history =
-      dismissOnBack ? LocalHistoryEntry(onRemove: controller.close) : null;
+  final history = dismissOnBack
+      ? LocalHistoryEntry(onRemove: controller.close)
+      : null;
   if (history != null) ModalRoute.of(context)?.addLocalHistoryEntry(history);
   entry = OverlayEntry(
     builder: (overlayContext) {
@@ -110,6 +106,13 @@ ActionPanelController showActionPanel({
                   if (!closeCompleter.isCompleted) closeCompleter.complete();
                   history?.remove();
                   entry.remove();
+                  entry.dispose();
+                  if (identical(
+                    ActionPanelController._activeController,
+                    controller,
+                  )) {
+                    ActionPanelController._activeController = null;
+                  }
                   onClosed?.call();
                 },
               ),
@@ -120,7 +123,27 @@ ActionPanelController showActionPanel({
     },
   );
 
-  overlay.insert(entry);
+  final previous = ActionPanelController._activeController;
+  if (previous == null) {
+    overlay.insert(entry);
+  } else {
+    previous.close().then((_) {
+      if (!context.mounted ||
+          !overlay.mounted ||
+          isClosing.value ||
+          !identical(ActionPanelController._activeController, controller)) {
+        if (identical(ActionPanelController._activeController, controller)) {
+          ActionPanelController._activeController = null;
+        }
+        history?.remove();
+        entry.dispose();
+        closeCompleter.complete();
+        onClosed?.call();
+        return;
+      }
+      overlay.insert(entry);
+    });
+  }
 
   // Register as active
   ActionPanelController._activeController = controller;
@@ -159,13 +182,16 @@ class _AnimatedPanelContainerState extends State<_AnimatedPanelContainer>
   void initState() {
     super.initState();
     _animationController = AnimationController(
-      duration: const Duration(milliseconds: 165),
-      reverseDuration: const Duration(milliseconds: 135),
+      duration: const Duration(milliseconds: 200),
+      reverseDuration: const Duration(milliseconds: 200),
       vsync: this,
     );
     if (widget.onProgress != null) {
-      _animationController.addListener(() => widget.onProgress!(
-          Curves.easeOutCubic.transform(_animationController.value)));
+      _animationController.addListener(
+        () => widget.onProgress!(
+          Curves.easeOutCubic.transform(_animationController.value),
+        ),
+      );
     }
     _animationController.forward();
 
@@ -201,8 +227,9 @@ class _AnimatedPanelContainerState extends State<_AnimatedPanelContainer>
 
   @override
   Widget build(BuildContext context) {
-    final Alignment origin =
-        widget.openUpwards ? Alignment.bottomCenter : Alignment.topCenter;
+    final Alignment origin = widget.openUpwards
+        ? Alignment.bottomCenter
+        : Alignment.topCenter;
 
     final progress = _animationController.drive(
       CurveTween(curve: Curves.easeOutCubic),
@@ -222,11 +249,7 @@ class _AnimatedPanelContainerState extends State<_AnimatedPanelContainer>
               decoration: BoxDecoration(
                 color: CortexGlass.fill,
                 borderRadius: BorderRadius.circular(22),
-                border: Border.all(
-                  color: CortexGlass.line,
-                  width: 0.8,
-                ),
-
+                border: Border.all(color: CortexGlass.line, width: 0.8),
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,

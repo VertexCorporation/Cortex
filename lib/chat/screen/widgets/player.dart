@@ -72,12 +72,14 @@ class _TtsPlayerOverlayState extends State<TtsPlayerOverlay> {
                                       : service.state == TtsState.paused
                                       ? service.resume
                                       : () => service.seek(0),
-                                  icon: VertexIcon(
+                                  icon: AnimatedSwitcher(
+                                    duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds:180),
+                                    child: VertexIcon(
                                     playing
                                         ? Icons.pause_rounded
                                         : Icons.play_arrow_rounded,
-                                    color: ink,
-                                  ),
+                                    key:ValueKey(playing),color: ink,
+                                  )),
                                 ),
                                 Expanded(
                                   child: SliderTheme(

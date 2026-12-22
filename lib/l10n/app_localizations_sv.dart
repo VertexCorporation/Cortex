@@ -26,6 +26,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get cameraAccessNeeded => 'Tillåt kameraåtkomst i inställningarna.';
 
   @override
+  String get cameraFlash => 'Blixt';
+
+  @override
   String get cameraMissing => 'Ingen kamera hittades.';
 
   @override
@@ -2014,7 +2017,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get fluxChatDescription =>
-      'Fluxchattar är tillfälliga chattar och sparas inte på din enhet.';
+      'Flux-chattar sparas inte i chatthistoriken på din enhet eller vår server.';
 
   @override
   String get alwaysBest => 'Alltid bäst';

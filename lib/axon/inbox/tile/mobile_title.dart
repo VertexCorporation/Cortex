@@ -7,12 +7,14 @@ class AxonMobileTitle extends StatelessWidget {
     super.key,
     required this.title,
     required this.starred,
+    this.wasStarred,
     required this.active,
     required this.color,
   });
 
   final String title;
   final bool starred;
+  final bool? wasStarred;
   final bool active;
   final Color color;
 
@@ -20,14 +22,36 @@ class AxonMobileTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        if (starred) ...[
-          VertexIcon(
+        TweenAnimationBuilder<double>(
+          tween: Tween(
+            begin: (wasStarred ?? starred) ? 1.0 : 0.0,
+            end: starred ? 1.0 : 0.0,
+          ),
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 200),
+          curve: Curves.easeInOutCubic,
+          builder: (_, t, child) => t == 0
+              ? const SizedBox.shrink()
+              : SizedBox(
+                  width: 25 * t,
+                  height: 18,
+                  child: OverflowBox(
+                    alignment: AlignmentDirectional.centerStart,
+                    minWidth: 18,
+                    maxWidth: 18,
+                    child: Transform.translate(
+                      offset: Offset(-8 * (1 - t), 0),
+                      child: Opacity(opacity: t, child: child),
+                    ),
+                  ),
+                ),
+          child: VertexIcon(
             Icons.push_pin,
             size: 18,
-            color: color.withValues(alpha: 0.8),
+            color: color.withValues(alpha: .8),
           ),
-          const SizedBox(width: 7),
-        ],
+        ),
         Expanded(
           child: AnimatedChatTitle(
             title: title,
@@ -56,19 +80,17 @@ class AnimatedChatTitle extends StatelessWidget {
   Widget build(BuildContext context) => AnimatedSwitcher(
     duration: MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
-        : const Duration(milliseconds: 250),
+        : const Duration(milliseconds: 200),
     layoutBuilder: (current, old) => Stack(
       alignment: AlignmentDirectional.centerStart,
+      fit: StackFit.passthrough,
       children: [...old, ?current],
     ),
     transitionBuilder: (child, a) => AnimatedBuilder(
       animation: a,
       child: child,
       builder: (_, c) => FractionalTranslation(
-        translation: Offset(
-          a.status == AnimationStatus.reverse ? -.22 * (1 - a.value) : 0,
-          0,
-        ),
+        translation: Offset(-.12 * (1 - a.value), 0),
         child: Opacity(opacity: a.value, child: c),
       ),
     ),

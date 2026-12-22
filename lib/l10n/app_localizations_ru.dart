@@ -25,6 +25,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cameraAccessNeeded => 'Разрешите доступ к камере в настройках.';
 
   @override
+  String get cameraFlash => 'Вспышка';
+
+  @override
   String get cameraMissing => 'Камера не найдена.';
 
   @override
@@ -2019,7 +2022,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get fluxChatDescription =>
-      'Чаты Flux — это временные чаты, которые не сохраняются на вашем устройстве.';
+      'Чаты Flux не сохраняются в истории на вашем устройстве или на нашем сервере.';
 
   @override
   String get alwaysBest => 'Всегда лучший';

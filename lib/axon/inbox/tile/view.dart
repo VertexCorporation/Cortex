@@ -34,6 +34,7 @@ import 'avatar.dart';
 
 class AxonConversationTile extends StatefulWidget {
   final ConversationManager manager;
+  final bool? wasStarred;
   final VoidCallback onDelete;
   final Future<void> Function(String newTitle) onEdit;
   final VoidCallback onTogglePin;
@@ -41,6 +42,7 @@ class AxonConversationTile extends StatefulWidget {
   const AxonConversationTile({
     super.key,
     required this.manager,
+    this.wasStarred,
     required this.onDelete,
     required this.onEdit,
     required this.onTogglePin,
@@ -381,6 +383,7 @@ class _AxonConversationTileState extends State<AxonConversationTile>
           child: AxonMobileTitle(
             title: widget.manager.conversationTitle,
             starred: widget.manager.isStarred,
+            wasStarred:widget.wasStarred,
             active: isActive,
             color: textColor,
           ),

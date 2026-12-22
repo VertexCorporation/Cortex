@@ -90,7 +90,13 @@ class _ChatMessageListState extends State<ChatMessageList> {
     // This is the cleanest way to ensure "open new chat -> scroll to bottom".
     // We assume conversationProvider.conversationID changes.
 
-    return NotificationListener<Notification>(
+    return TweenAnimationBuilder<double>(
+      key: ValueKey(conversationProvider.conversationID),
+      tween: Tween(begin: conversationProvider.justFinishedLoading ? 0.0 : 1.0, end: 1.0),
+      duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds:200),
+      curve: Curves.easeOut,
+      builder: (_, t, child) => Opacity(opacity:t,child:child),
+      child: NotificationListener<Notification>(
       onNotification: (notification) {
         if (notification is ScrollNotification) {
           context.read<ScrollService>().handleScrollNotification(notification);
@@ -138,7 +144,7 @@ class _ChatMessageListState extends State<ChatMessageList> {
           },
         ),
       ),
-    );
+    ));
   }
 
   void _handleRegenerate(

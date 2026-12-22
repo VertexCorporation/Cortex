@@ -1,3 +1,4 @@
+import 'package:cortex/app.dart';
 import 'package:cortex/overflow.dart';
 
 import 'dart:ui' as ui;
@@ -7,6 +8,7 @@ import 'package:cortex/notifications/introvert.dart';
 import 'package:cortex/search_bar.dart';
 import 'package:cortex/plugins/categories.dart';
 import 'package:cortex/loading.dart';
+import 'package:shimmer/shimmer.dart';
 import 'package:cortex/fog.dart';
 import 'package:cortex/screen.dart';
 import 'package:cortex/brand/icon.dart';
@@ -50,12 +52,16 @@ Future<void> _login(BuildContext context) => openLoginSheet(context);
 class _Logo {
   _Logo(this.bytes, this.vector, this.luminance);
   final double? luminance;
-  Color? tint(Color surface) {
+  Color? frame(Color surface) {
     final l = luminance;
     if (l == null) return null;
     final bg = surface.computeLuminance();
     if ((math.max(l, bg) + .05) / (math.min(l, bg) + .05) >= 3) return null;
-    return bg < .45 ? Colors.white : Colors.black;
+    final accent = AppColors.action;
+    final a = accent.computeLuminance();
+    return (math.max(a, bg) + .05) / (math.min(a, bg) + .05) >= 3
+        ? accent
+        : AppColors.primaryColor.inverted;
   }
 
   static Future<double?> _sample(Uint8List bytes, bool svgImage) async {
@@ -247,42 +253,48 @@ class PluginIcon extends StatelessWidget {
       color: _muted,
       size: size * .56,
     );
-    return Container(
+    Widget tile(Widget child, Color? frame) => Container(
       width: size,
       height: size,
       padding: EdgeInsets.all(size * .16),
       decoration: BoxDecoration(
         color: CortexGlass.raised,
         borderRadius: BorderRadius.circular(size * .29),
+        border: frame == null ? null : Border.all(color: frame),
       ),
-      child: url == null || url.isEmpty
-          ? fallback
-          : FutureBuilder<_Logo?>(
-              key: ValueKey(url),
-              initialData: _Logo._ready[url],
-              future: _Logo.load(url),
-              builder: (context, result) {
-                final image = result.data;
-                if (image == null) return fallback;
-                final tint = image.tint(CortexGlass.raised);
-                return image.vector
-                    ? SvgPicture.memory(
-                        image.bytes,
-                        colorFilter: tint == null
-                            ? null
-                            : ColorFilter.mode(tint, BlendMode.srcIn),
-                        errorBuilder: (_, _, _) => fallback,
-                      )
-                    : Image.memory(
-                        image.bytes,
-                        color: tint,
-                        colorBlendMode: BlendMode.srcIn,
-                        cacheWidth: 192,
-                        fit: BoxFit.contain,
-                        errorBuilder: (_, _, _) => fallback,
-                      );
-              },
-            ),
+      child: child,
+    );
+    if (url == null || url.isEmpty) return tile(fallback, null);
+    return FutureBuilder<_Logo?>(
+      key: ValueKey(url),
+      initialData: _Logo._ready[url],
+      future: _Logo.load(url),
+      builder: (context, result) {
+        final image = result.data;
+        final child = image == null
+            ? fallback
+            : image.vector
+            ? SvgPicture.memory(
+                image.bytes,
+                placeholderBuilder: (_) => fallback,
+                errorBuilder: (_, _, _) => fallback,
+              )
+            : Image.memory(
+                image.bytes,
+                cacheWidth: 192,
+                fit: BoxFit.contain,
+                frameBuilder: (_, child, frame, _) =>
+                    frame == null ? fallback : child,
+                errorBuilder: (_, _, _) => fallback,
+              );
+        return tile(
+          AnimatedSwitcher(
+            duration: _duration(context),
+            child: KeyedSubtree(key: ValueKey(image), child: child),
+          ),
+          image?.frame(CortexGlass.raised),
+        );
+      },
     );
   }
 }
@@ -473,6 +485,103 @@ class _PluginPageState extends State<PluginPage> {
     ),
   );
 
+  Widget _loadingCards(int columns, bool compact) {
+    Widget bar(double width, double height) => FractionallySizedBox(
+      widthFactor: width,
+      child: Container(
+        height: height,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(5),
+        ),
+      ),
+    );
+    final scale = MediaQuery.textScalerOf(context);
+    final line = scale.scale(compact ? 12 : 13) * 1.35;
+    return ExcludeSemantics(
+      child: Shimmer.fromColors(
+        enabled: !MediaQuery.disableAnimationsOf(context),
+        baseColor: _ink.withValues(alpha: .085),
+        highlightColor: _ink.withValues(alpha: .18),
+        child: Column(
+          children: [
+            for (int r = 0; r < 6 ~/ columns; r++)
+              Row(
+                spacing: 18,
+                children: [
+                  for (int c = 0; c < columns; c++)
+                    Expanded(
+                      child: Padding(
+                        key: ValueKey('plugin-skeleton-${r * columns + c}'),
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 12,
+                          horizontal: 4,
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              width: compact ? 34 : 44,
+                              height: compact ? 34 : 44,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(11),
+                              ),
+                            ),
+                            SizedBox(width: compact ? 8 : 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  SizedBox(
+                                    height: math.max(
+                                      20,
+                                      scale.scale(compact ? 14 : 16) * 1.2,
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: Align(
+                                            alignment: Alignment.centerLeft,
+                                            child: bar(.75, 13),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 4),
+                                        const Icon(Icons.add, size: 20),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  SizedBox(
+                                    height: scale.scale(12) * 1.2,
+                                    child: Align(
+                                      alignment: Alignment.centerLeft,
+                                      child: bar(.58, 10),
+                                    ),
+                                  ),
+                                  for (final w in [1.0, .93, .66])
+                                    SizedBox(
+                                      height: line,
+                                      child: Align(
+                                        alignment: Alignment.centerLeft,
+                                        child: bar(w, 9),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _tile(Plugin plugin, bool compact) {
     final l = _l(context);
     final linked = catalog.installed[plugin.slug];
@@ -615,7 +724,10 @@ class _PluginPageState extends State<PluginPage> {
                         topFogHeight: MediaQuery.sizeOf(context).height * .02,
                         bottomFogHeight: 92,
                         child: RefreshIndicator(
-                          onRefresh: () => catalog.load(),
+                          onRefresh: () {
+                            PluginClient.clearCatalog();
+                            return catalog.load();
+                          },
                           child: CustomScrollView(
                             controller: scroll,
                             physics: const AlwaysScrollableScrollPhysics(),
@@ -691,10 +803,9 @@ class _PluginPageState extends State<PluginPage> {
                                         )
                                       : skeleton
                                       ? SliverToBoxAdapter(
-                                          child: CortexSkeleton(
-                                            LoadingLayout.plugins,
-                                            columns: cols,
-                                            showHeader: false,
+                                          child: _loadingCards(
+                                            cols,
+                                            width / cols < 240,
                                           ),
                                         )
                                       : SliverList.builder(
@@ -730,10 +841,10 @@ class _PluginPageState extends State<PluginPage> {
                               ),
                               SliverToBoxAdapter(
                                 child: Padding(
-                                  padding: const EdgeInsets.fromLTRB(
-                                    22,
-                                    18,
-                                    22,
+                                  padding: EdgeInsets.fromLTRB(
+                                    gutter,
+                                    catalog.moreLoading ? 0 : 18,
+                                    gutter,
                                     115,
                                   ),
                                   child: CortexSwap(
@@ -747,13 +858,9 @@ class _PluginPageState extends State<PluginPage> {
                                       child: skeleton
                                           ? null
                                           : catalog.moreLoading
-                                          ? SizedBox(
-                                              height: 180,
-                                              child: CortexSkeleton(
-                                                LoadingLayout.plugins,
-                                                columns: cols,
-                                                showHeader: false,
-                                              ),
+                                          ? _loadingCards(
+                                              cols,
+                                              width / cols < 240,
                                             )
                                           : catalog.failed
                                           ? Column(

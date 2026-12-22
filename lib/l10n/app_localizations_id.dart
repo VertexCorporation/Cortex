@@ -26,6 +26,9 @@ class AppLocalizationsId extends AppLocalizations {
   String get cameraAccessNeeded => 'Izinkan akses kamera di pengaturan.';
 
   @override
+  String get cameraFlash => 'Lampu kilat';
+
+  @override
   String get cameraMissing => 'Kamera tidak ditemukan.';
 
   @override
@@ -2018,7 +2021,7 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get fluxChatDescription =>
-      'Obrolan Flux bersifat sementara dan tidak tersimpan di perangkat Anda.';
+      'Obrolan Flux tidak disimpan dalam riwayat obrolan di perangkat Anda atau server kami.';
 
   @override
   String get alwaysBest => 'Selalu Terbaik';

@@ -1,3 +1,4 @@
+import 'package:cortex/settings/widgets/profile_photo.dart';
 import 'package:cortex/overflow.dart';
 import 'package:cortex/notifications/introvert.dart';
 import 'package:cortex/search_bar.dart';
@@ -594,20 +595,18 @@ class AxonContent extends StatelessWidget {
                                 IconButton(
                                   tooltip: l.settings,
                                   onPressed: onSettingsTap,
-                                  icon: CircleAvatar(
+                                  icon: ProfilePhoto(
+                                    size:32, url:photo,loading:!user.isUserStateReady,
+                                    fallback:CircleAvatar(
                                     radius: 16,
                                     backgroundColor: ink,
                                     foregroundColor: surface,
-                                    foregroundImage:
-                                        photo == null || photo.isEmpty
-                                        ? null
-                                        : NetworkImage(photo),
                                     child: Text(
                                       user.isAnonymous
                                           ? l.guest[0]
                                           : user.profileInitial,
                                     ),
-                                  ),
+                                  )),
                                 ),
                               ],
                             ),

@@ -1,3 +1,4 @@
+import 'package:cortex/chat/flux.dart';
 // lib/sync/engine.dart
 //
 // Offline-first sync between the local SQLite history and the account's cloud
@@ -69,10 +70,10 @@ class SyncEngine {
     required this.uid,
     required this.remote,
     required this.prefs,
-    required Future<Database> Function() database,
+    required this._database,
     required this.mediaDirectory,
     required this.onLocalDataChanged,
-  }) : _database = database;
+  });
 
   final String uid;
   final SyncRemote remote;
@@ -235,7 +236,7 @@ class SyncEngine {
   // Full sync run
   // ===========================================================================
 
-  Future<SyncRunReport> run() => _serial(() async {
+  Future<SyncRunReport> run({bool manual = false}) => _serial(() async {
     final report = SyncRunReport();
     if (_disposed || !prefs.captureActive) return report;
 
@@ -251,7 +252,21 @@ class SyncEngine {
 
     report.pulled += await _pull(SyncRemote.conversations);
     report.pulled += await _pull(SyncRemote.messages);
+    if (manual) {
+      final db = await database();
+      await db.update('sync_outbox', {
+        'nextAttemptAt': 0,
+      }, where: 'nextAttemptAt > 0');
+    }
     await _push(report);
+    final db = await database();
+    final failures = await db.query(
+      'sync_outbox',
+      columns: ['kind'],
+      where: 'attempts > 0 AND lastError IS NOT NULL',
+      limit: 1,
+    );
+    if (failures.isNotEmpty) throw StateError('Pending sync failures');
     if (prefs.syncMedia) {
       report.mediaDownloaded += await _downloadPendingMedia(limit: 40);
     }
@@ -386,7 +401,7 @@ class SyncEngine {
     _ChangeSet changes,
   ) async {
     final id = doc.id;
-    if (await _blocked(txn, id)) return;
+    if (isFluxId(id) || await _blocked(txn, id)) return;
     final kind = SyncSchema.kindConversation;
     if (OpenConversationTracker.isOpen(id)) {
       await _defer(txn, kind, doc, id);
@@ -486,7 +501,7 @@ class SyncEngine {
     final kind = SyncSchema.kindMessage;
     final convId = doc.data['conversationId'] as String?;
     if (convId == null || convId.isEmpty) return;
-    if (await _blocked(txn, convId)) return;
+    if (isFluxId(convId) || await _blocked(txn, convId)) return;
     final collision = await txn.query(
       'messages',
       columns: ['uuid'],
@@ -761,6 +776,9 @@ class SyncEngine {
     List<Map<String, Object?>> batch,
     SyncRunReport report,
   ) async {
+    if (isFluxId(entry.conversationId) || isFluxId(entry.entityId)) {
+      return _Prepared.drop(entry);
+    }
     final state = await _state(db, entry.kind, entry.entityId);
     final previousBytes = state?.bytes ?? 0;
 
@@ -847,6 +865,7 @@ class SyncEngine {
 
     final row = rows.first;
     final convId = row['conversationId'] as String?;
+    if (isFluxId(convId)) return _Prepared.drop(entry);
     // Before the attachments: _ensureUploaded sends files right away.
     final chat = await db.query(
       'conversations',
@@ -886,6 +905,7 @@ class SyncEngine {
     var mediaAdded = 0;
     if (prefs.syncMedia) {
       for (final path in paths.where((p) => !SyncCodec.isRemoteUrl(p))) {
+        if (media.length >= 20) throw StateError('sync-media-count');
         final uploaded = await _ensureUploaded(db, path);
         if (uploaded == null) continue; // file no longer on disk
         media.add(uploaded.ref);
@@ -967,6 +987,7 @@ class SyncEngine {
     if (!await file.exists()) return null;
     final stat = await file.stat();
     final size = stat.size;
+    if (size >= 50 * 1024 * 1024) throw StateError('sync-media-size');
     final modified = stat.modified.millisecondsSinceEpoch;
     final mime = lookupMimeType(localPath) ?? 'application/octet-stream';
     final name = p.basename(localPath);

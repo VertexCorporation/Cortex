@@ -26,6 +26,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cameraAccessNeeded => 'Allow camera access in Settings.';
 
   @override
+  String get cameraFlash => 'Flash';
+
+  @override
   String get cameraMissing => 'No camera found.';
 
   @override
@@ -2008,7 +2011,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get fluxChatDescription =>
-      'Flux chats are temporary chats and are not saved on your device.';
+      'Flux chats are not saved in chat history on your device or our server.';
 
   @override
   String get alwaysBest => 'Always Best';

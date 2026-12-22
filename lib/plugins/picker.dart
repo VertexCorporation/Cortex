@@ -34,7 +34,7 @@ class PluginPickerState extends State<PluginPicker>
   PluginMention? mention;
   String query = '';
   bool choosing = false;
-  bool _hadChips = false;
+
   String? _browsing;
 
   /// Open from the + sheet without touching text, attachments or selection.
@@ -87,7 +87,6 @@ class PluginPickerState extends State<PluginPicker>
         : null;
     widget.draft.retain(value.text);
     if (next == null && mention == null) {
-      if (_hadChips) setState(() {});
       return;
     }
     if (next != null &&
@@ -108,14 +107,15 @@ class PluginPickerState extends State<PluginPicker>
     }
     query = next.query;
     final uid = widget.api?.uid ?? PluginClient.signedIn;
-    if (catalog?.api.uid != uid) {
+    final language = Localizations.localeOf(context).languageCode;
+    if (catalog?.api.uid != uid || catalog?.language != language) {
       session?.cancel();
       catalog?.dispose();
       catalog = uid == null
           ? null
           : PluginCatalog(
               widget.api ?? PluginClient(uid),
-              Localizations.localeOf(context).languageCode,
+              language,
               prepare: _Logo.prepare,
             );
       session = catalog?.api.session.listen((current) {
@@ -172,6 +172,7 @@ class PluginPickerState extends State<PluginPicker>
       if (selected != null &&
           selected.connected &&
           selected.permission != 'off') {
+        widget.draft.select(model.api.uid, selected);
         if (browsing) {
           final prefix =
               draft.text.isEmpty || RegExp(r'\s$').hasMatch(draft.text)
@@ -182,11 +183,10 @@ class PluginPickerState extends State<PluginPicker>
             prefix.length,
             prefix.length,
             '',
-          ).insert(prefix, selected.slug);
+          ).insert(prefix, selected.name);
         } else {
-          widget.controller.value = token.insert(draft.text, selected.slug);
+          widget.controller.value = token.insert(draft.text, selected.name);
         }
-        widget.draft.select(model.api.uid, selected);
         setState(() {});
       }
       widget.focus.requestFocus();
@@ -211,11 +211,7 @@ class PluginPickerState extends State<PluginPicker>
   @override
   Widget build(BuildContext context) {
     final model = catalog;
-    final selected = widget.enabled && model != null && model.api.current
-        ? widget.draft.active(model.api.uid)
-        : const <Plugin>[];
-    _hadChips = selected.isNotEmpty;
-    if (mention == null && animation.isDismissed && selected.isEmpty) {
+    if (mention == null && animation.isDismissed) {
       return const SizedBox.shrink();
     }
     final l = _l(context);
@@ -226,25 +222,6 @@ class PluginPickerState extends State<PluginPicker>
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (selected.isNotEmpty)
-            SizedBox(
-              height: 48,
-              child: ListView(
-                scrollDirection: Axis.horizontal,
-                children: [
-                  for (final plugin in selected)
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(end: 6),
-                      child: InputChip(
-                        avatar: PluginIcon(plugin, size: 22),
-                        label: Text(plugin.name),
-                        onDeleted: () =>
-                            setState(() => widget.draft.remove(plugin.slug)),
-                      ),
-                    ),
-                ],
-              ),
-            ),
           if (mention != null || !animation.isDismissed)
             SizeTransition(
               sizeFactor: curve,

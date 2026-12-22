@@ -134,7 +134,7 @@ class _AccountFieldState extends State<AccountField> {
         decoration: InputDecoration(
           counterText: '',
           filled: true,
-          fillColor: dark ? const Color(0xff242426) : const Color(0xfff2f2f4),
+          fillColor: Theme.of(context).inputDecorationTheme.fillColor,
           hintText: widget.label,
           hintStyle: TextStyle(color: ink.withValues(alpha: .60)),
           contentPadding: const EdgeInsets.symmetric(

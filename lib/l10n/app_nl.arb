@@ -4,6 +4,7 @@
   "duplicateTurn": "Dit verzoek is al geaccepteerd en niet opnieuw verzonden.",
   "switchCamera": "Camera wisselen",
   "cameraAccessNeeded": "Sta cameratoegang toe in Instellingen.",
+  "cameraFlash": "Flitser",
   "cameraMissing": "Geen camera gevonden.",
   "cameraBusy": "Camera niet beschikbaar. Sluit andere camera-apps en probeer het opnieuw.",
   "visionUnavailable": "Geen beschikbaar model kan deze afbeelding lezen.",
@@ -546,7 +547,7 @@
     }
   },
   "flowModeDescription": "In de Stroommodus voeren de verschillende intelligenties een debat met elkaar; je kunt achterover leunen et luisteren, of actief deelnemen aan de discussie!",
-  "fluxChatDescription": "Flux-chats zijn tijdelijke chats en worden niet op je apparaat opgeslagen.",
+  "fluxChatDescription": "Flux-chats worden niet in de chatgeschiedenis op je apparaat of onze server opgeslagen.",
   "fluxChatTitle": "Flux Chat",
   "forgotPassword": "Wachtwoord Vergeten?",
   "freeOffer": "Gratis aanbieding",

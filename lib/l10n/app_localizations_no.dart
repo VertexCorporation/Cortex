@@ -26,6 +26,9 @@ class AppLocalizationsNo extends AppLocalizations {
   String get cameraAccessNeeded => 'Tillat kameratilgang i innstillingene.';
 
   @override
+  String get cameraFlash => 'Blits';
+
+  @override
   String get cameraMissing => 'Fant ingen kameraer.';
 
   @override
@@ -2000,7 +2003,7 @@ class AppLocalizationsNo extends AppLocalizations {
 
   @override
   String get fluxChatDescription =>
-      'Fluxchatter er midlertidige chatter og lagres ikke på enheten din.';
+      'Flux-samtaler lagres ikke i samtaleloggen på enheten din eller serveren vår.';
 
   @override
   String get alwaysBest => 'Alltid best';
