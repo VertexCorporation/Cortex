@@ -29,8 +29,9 @@ class RevealTimeline extends ChangeNotifier {
     );
     if (tail.startsWith('\n') ||
         tail.startsWith(r'\[') ||
-        tail.startsWith(r'$$'))
+        tail.startsWith(r'$$')) {
       return '\n';
+    }
     final word = RegExp(r'^[ \t]*[^\s<>]+').firstMatch(tail)?.group(0) ?? '';
     return word
         .replaceAllMapped(

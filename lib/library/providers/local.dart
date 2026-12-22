@@ -34,8 +34,6 @@ Future<_ProcessedStateData> _processModelStatesInBackground(
 
   final List<Map<String, dynamic>> modelMaps = args['models'];
   final String filesDirectoryPath = args['filesDirectoryPath'];
-  final String oldFilesDirectoryPath = args['oldFilesDirectoryPath'];
-
   final offlineModels = modelMaps.where((m) => m['type'] == 'offline').toList();
 
   final nonOfflineModelStates = {
@@ -51,9 +49,9 @@ Future<_ProcessedStateData> _processModelStatesInBackground(
       for (final entry in variants.entries) {
         if (entry.value is Map<String, dynamic>) {
           variantMaps.add({
+            ...entry.value as Map<String, dynamic>,
             'id': entry.key,
             'type': 'offline',
-            ...entry.value as Map<String, dynamic>,
           });
         }
       }
@@ -66,22 +64,8 @@ Future<_ProcessedStateData> _processModelStatesInBackground(
   final newPathStates = await ModelsBackendUtils.collectFileStates(
       allOfflineToCheck, filesDirectoryPath);
 
-  Map<String, bool> oldPathStates = {};
-  if (filesDirectoryPath != oldFilesDirectoryPath) {
-    oldPathStates = await ModelsBackendUtils.collectFileStates(
-        allOfflineToCheck, oldFilesDirectoryPath);
-  }
-
-  final Map<String, bool> combinedStates = {};
-  for (var model in allOfflineToCheck) {
-    final id = model['id'] as String;
-    final existsInNew = newPathStates[id] ?? false;
-    final existsInOld = oldPathStates[id] ?? false;
-    combinedStates[id] = existsInNew || existsInOld;
-  }
-
   return _ProcessedStateData(
-    downloadCompleted: {...nonOfflineModelStates, ...combinedStates},
+    downloadCompleted: {...nonOfflineModelStates, ...newPathStates},
   );
 }
 
@@ -105,6 +89,9 @@ class ModelLocalStateProvider extends ChangeNotifier
   bool isInitialized = false;
   bool _isRequestingPermission = false;
   int downloadUpdateVersion = 0;
+  int _scan = 0;
+  bool _disposed = false;
+  bool _firstScan = true;
 
   //================================================================================
   // Public Getters for UI consumption
@@ -151,7 +138,12 @@ class ModelLocalStateProvider extends ChangeNotifier
 
   /// Called by a `ProxyProvider` to update the list of models this provider should manage.
   void update(List<ModelEntity> modelsFromCatalog) {
-    if (listEquals(_currentModels, modelsFromCatalog)) return;
+    // Entity equality is ID-only. A new variant map can retain the family ID.
+    if (_currentModels.length == modelsFromCatalog.length &&
+        _currentModels.asMap().entries.every(
+            (entry) => identical(entry.value, modelsFromCatalog[entry.key]))) {
+      return;
+    }
 
     debugPrint(
         "[ModelLocalStateProvider] Received updated model list from catalog. Checking file states.");
@@ -172,13 +164,6 @@ class ModelLocalStateProvider extends ChangeNotifier
       debugPrint(
           "[ModelLocalStateProvider] App resumed from background. Forcing download state sync.");
 
-      _dl.checkDownloadingStates(
-        models: _currentModels,
-        groundTruthDownloadStates: _downloadCompleted,
-        isFreshStart:
-            false, // On resume, we want to KEEP failed tasks so user can retry
-      );
-
       if (_filesDirectoryPath.isNotEmpty && _currentModels.isNotEmpty) {
         _updateFileStatesInBackground(_currentModels);
       }
@@ -188,6 +173,7 @@ class ModelLocalStateProvider extends ChangeNotifier
   @override
   void dispose() {
     debugPrint("[ModelLocalStateProvider] Disposing...");
+    _disposed = true;
     WidgetsBinding.instance.removeObserver(this);
     _downloadedModelsManager.removeListener(_downloadedModelsManagerListener);
     super.dispose();
@@ -245,13 +231,15 @@ class ModelLocalStateProvider extends ChangeNotifier
     try {
       if (!await Preferences.onWifi()) {
         notificationService.showNotification(
-            message: localizations.prefWifiNeeded, type: NotificationType.error);
+            message: localizations.prefWifiNeeded,
+            type: NotificationType.error);
         return false;
       }
       if (!context.mounted) return false;
       final modelMB = _findSizeById(id);
-      if (Platform.isIOS || (Pref.confirm.enabled &&
-          (modelMB == null || modelMB <= 0 || modelMB >= 100))) {
+      if (Platform.isIOS ||
+          (Pref.confirm.enabled &&
+              (modelMB == null || modelMB <= 0 || modelMB >= 100))) {
         final double sizeInGB;
         // For variant downloads, find the size from the variant data.
         final directModel = _currentModels.where((m) => m.id == id).toList();
@@ -364,6 +352,8 @@ class ModelLocalStateProvider extends ChangeNotifier
 
   void cancelDownload(String id) => _dl.cancelDownload(id);
 
+  void pauseDownload(String id) => _dl.pauseDownload(id);
+
   void resumeDownload(String id) => _dl.resumeDownload(id);
 
   void removeDownloadedModel(String id) {
@@ -374,9 +364,9 @@ class ModelLocalStateProvider extends ChangeNotifier
   // Public Helpers
   //================================================================================
 
-  CompatibilityStatus getCompatibilityStatus(int? modelSizeInMB) {
+  CompatibilityStatus getCompatibilityStatus(int? modelSizeInMB, {int? ram}) {
     return ModelsBackendUtils.getCompatibilityStatus(
-        sys: _systemInfo, modelSizeInMB: modelSizeInMB);
+        sys: _systemInfo, modelSizeInMB: modelSizeInMB, requiredRamMB: ram);
   }
 
   String getFilePathById(String id) {
@@ -437,6 +427,7 @@ class ModelLocalStateProvider extends ChangeNotifier
   Future<void> _refreshStateAfterFileChange() async {
     if (_filesDirectoryPath.isEmpty) await _initializeDependencies();
 
+    final scan = ++_scan;
     // Build the list: include both top-level models AND their variants.
     final List<Map<String, dynamic>> allToCheck = [];
     for (final model in _currentModels) {
@@ -446,9 +437,9 @@ class ModelLocalStateProvider extends ChangeNotifier
         for (final entry in model.variants!.entries) {
           if (entry.value is Map<String, dynamic>) {
             allToCheck.add({
+              ...entry.value as Map<String, dynamic>,
               'id': entry.key,
               'type': 'offline',
-              ...entry.value as Map<String, dynamic>,
             });
           }
         }
@@ -458,19 +449,8 @@ class ModelLocalStateProvider extends ChangeNotifier
     final newDownloadStates = await ModelsBackendUtils.collectFileStates(
         allToCheck, _filesDirectoryPath);
 
-    Map<String, bool> oldDownloadStates = {};
-    if (_filesDirectoryPath != _oldFilesDirectoryPath) {
-      oldDownloadStates = await ModelsBackendUtils.collectFileStates(
-          allToCheck, _oldFilesDirectoryPath);
-    }
-
-    final Map<String, bool> combinedStates = {};
-    for (var item in allToCheck) {
-      final id = item['id'] as String;
-      combinedStates[id] =
-          (newDownloadStates[id] ?? false) || (oldDownloadStates[id] ?? false);
-    }
-
+    if (scan != _scan || _disposed) return;
+    final combinedStates = newDownloadStates;
     bool hasChanged = !mapEquals(_downloadCompleted, combinedStates);
     if (hasChanged) {
       // CRITICAL FIX: Do NOT replace the map reference. The
@@ -511,13 +491,14 @@ class ModelLocalStateProvider extends ChangeNotifier
     }
 
     final token = RootIsolateToken.instance!;
+    final scan = ++_scan;
     final processedData = await compute(_processModelStatesInBackground, {
       'models': models.map((e) => e.toMap()).toList(),
       'filesDirectoryPath': _filesDirectoryPath,
-      'oldFilesDirectoryPath': _oldFilesDirectoryPath,
       'token': token,
     });
 
+    if (_disposed || scan != _scan) return;
     // CRITICAL FIX: Preserve the map reference for ModelDownloadController.
     // See _refreshStateAfterFileChange for the full explanation.
     _downloadCompleted.clear();
@@ -545,17 +526,16 @@ class ModelLocalStateProvider extends ChangeNotifier
     await _dl.checkDownloadingStates(
       models: models,
       groundTruthDownloadStates: _downloadCompleted,
-      isFreshStart:
-          true, // We assume a full re-init implies a fresh perspective or app start
+      isFreshStart: _firstScan,
     );
-
-    notifyListeners();
+    _firstScan = false;
+    if (!_disposed && scan == _scan) notifyListeners();
   }
 
   void _onDownloadedModelsChanged() {
     debugPrint(
         "[ModelLocalStateProvider] Downloaded models changed. Refreshing state.");
-    _refreshStateAfterFileChange();
+    _updateFileStatesInBackground(_currentModels);
   }
 
   //================================================================================
@@ -619,17 +599,25 @@ class ModelLocalStateProvider extends ChangeNotifier
       sizeString = "${sizeInGB.toStringAsFixed(1)} GB";
     }
 
-    return await showPreferencePanel<bool>(context, localizations.confirmDownloadTitle,
-      (ctx) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(modelTitle, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 17)),
-        const SizedBox(height: 8),
-        Text(localizations.downloadSizeDisclosure(sizeString)),
-        const SizedBox(height: 22),
-        FilledButton(onPressed: () => Navigator.pop(ctx, true),
-            child: Text(localizations.download)),
-        TextButton(onPressed: () => Navigator.pop(ctx, false),
-            child: Text(localizations.cancel)),
-      ])) ?? false;
-
+    return await showPreferencePanel<bool>(
+            context,
+            localizations.confirmDownloadTitle,
+            (ctx) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text(modelTitle,
+                          style: const TextStyle(
+                              fontWeight: FontWeight.w600, fontSize: 17)),
+                      const SizedBox(height: 8),
+                      Text(localizations.downloadSizeDisclosure(sizeString)),
+                      const SizedBox(height: 22),
+                      FilledButton(
+                          onPressed: () => Navigator.pop(ctx, true),
+                          child: Text(localizations.download)),
+                      TextButton(
+                          onPressed: () => Navigator.pop(ctx, false),
+                          child: Text(localizations.cancel)),
+                    ])) ??
+        false;
   }
 }

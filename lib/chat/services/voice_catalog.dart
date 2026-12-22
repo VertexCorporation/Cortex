@@ -7,6 +7,8 @@
 // choice itself is local — it is a preference, not account state, and it should
 // survive being offline.
 
+import 'dart:async';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -36,7 +38,7 @@ class CortexVoice {
 
   static CortexVoice? fromMap(dynamic raw) {
     if (raw is! Map) return null;
-    final id = raw['id'];
+    final id = raw['id'] ?? raw['voiceId'] ?? raw['voice_id'];
     final name = raw['name'];
     if (id is! String || id.trim().isEmpty) return null;
     return CortexVoice(
@@ -88,7 +90,49 @@ List<String?> resolveFlowVoices(
   return List.unmodifiable(result);
 }
 
+enum VoiceLoadError { network, server }
+
+List<CortexVoice> parseVoices(Object? raw) {
+  if (raw == null) return const [];
+  final Iterable<dynamic> rows;
+  if (raw is List) {
+    rows = raw;
+  } else if (raw is Map) {
+    rows = raw.entries.map(
+      (e) => e.value is Map
+          ? {'id': e.key, ...(e.value as Map)}
+          : {'id': e.key, 'name': e.value},
+    );
+  } else {
+    throw const FormatException('Invalid voices');
+  }
+  final seen = <String>{};
+  final voices = rows
+      .map(CortexVoice.fromMap)
+      .whereType<CortexVoice>()
+      .where((v) => seen.add(v.id))
+      .toList(growable: false);
+  if (rows.isNotEmpty && voices.isEmpty) {
+    throw const FormatException('No valid voices');
+  }
+  return voices;
+}
+
+typedef VoiceSnapshot = ({Map<String, dynamic>? data, bool cached});
+
+Future<VoiceSnapshot> _readCatalog() async {
+  final doc = await FirebaseFirestore.instance
+      .collection('server')
+      .doc('voice')
+      .get();
+  return (data: doc.data(), cached: doc.metadata.isFromCache);
+}
+
 class VoiceCatalogProvider extends ChangeNotifier {
+  VoiceCatalogProvider({Future<VoiceSnapshot> Function()? read})
+    : _read = read ?? _readCatalog;
+  final Future<VoiceSnapshot> Function() _read;
+
   static const String _prefsKey = 'selected_voice_id';
 
   List<CortexVoice> _voices = const [];
@@ -96,6 +140,13 @@ class VoiceCatalogProvider extends ChangeNotifier {
   String? _selectedVoiceId;
   bool _isLoading = false;
   bool _hasLoaded = false;
+  VoiceLoadError? error;
+  bool _disposed = false;
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
+  }
 
   Map<String, String> _flowVoiceIds = {};
   List<String?> get flowVoiceIds =>
@@ -126,72 +177,74 @@ class VoiceCatalogProvider extends ChangeNotifier {
   /// unset to someone who has already chosen.
   Future<void> load({bool force = false}) async {
     if (_isLoading) return;
-    if (_hasLoaded && !force) return;
+    if (_hasLoaded && _voices.isNotEmpty && !force) return;
 
     _isLoading = true;
-    notifyListeners();
+    error = null;
+    if (!_disposed) notifyListeners();
 
     try {
       final prefs = await SharedPreferences.getInstance();
       final stored = prefs.getString(_prefsKey);
-      if (stored != null && stored.trim().isNotEmpty) {
+      if (_selectedVoiceId == null &&
+          stored != null &&
+          stored.trim().isNotEmpty) {
         _selectedVoiceId = stored.trim();
+        _publish();
       }
     } catch (e) {
       debugPrint("[VoiceCatalog] Could not read stored voice: $e");
     }
 
     try {
-      final snapshot = await FirebaseFirestore.instance
-          .collection('server')
-          .doc('voice')
-          .get();
-
-      final data = snapshot.data();
-      if (data != null) {
-        final rawDefault = data['defaultVoiceId'];
-        _defaultVoiceId = rawDefault is String && rawDefault.trim().isNotEmpty
-            ? rawDefault.trim()
+      final snapshot = await _read().timeout(const Duration(seconds: 12));
+      final data = snapshot.data;
+      if (snapshot.cached) error = VoiceLoadError.network;
+      final parsed = parseVoices(data?['voices']);
+      if (error == null || _voices.isEmpty) {
+        _voices = parsed;
+        final id = data?['defaultVoiceId'];
+        _defaultVoiceId = id is String && id.trim().isNotEmpty
+            ? id.trim()
             : null;
-
-        final configured = data['flowVoiceIds'];
-        if (configured is Map) {
-          _flowVoiceIds = {
+        final configured = data?['flowVoiceIds'];
+        _flowVoiceIds = {
+          if (configured is Map)
             for (final entry in configured.entries)
               if (entry.key is String && entry.value is String)
                 entry.key as String: entry.value as String,
-          };
-        }
-        final rawList = data['voices'];
-        if (rawList is List) {
-          _voices = rawList
-              .map(CortexVoice.fromMap)
-              .whereType<CortexVoice>()
-              .toList(growable: false);
-        }
+        };
       }
-      _hasLoaded = true;
+      _hasLoaded = error == null;
     } catch (e) {
-      // An empty catalog is a working state: the picker hides itself and the
-      // server falls back to its default.
-      debugPrint("[VoiceCatalog] Could not load voices: $e");
+      error =
+          e is TimeoutException ||
+              (e is FirebaseException &&
+                  [
+                    'unavailable',
+                    'deadline-exceeded',
+                    'network-request-failed',
+                  ].contains(e.code))
+          ? VoiceLoadError.network
+          : VoiceLoadError.server;
+      _hasLoaded = false;
     }
-
     // A voice can be retired between releases. Drop a stale selection rather
     // than sending an id the provider will reject.
-    if (_selectedVoiceId != null &&
+    if (error == null &&
+        _selectedVoiceId != null &&
         _voices.isNotEmpty &&
         !_voices.any((v) => v.id == _selectedVoiceId)) {
       debugPrint(
         "[VoiceCatalog] Stored voice is no longer published; clearing.",
       );
       _selectedVoiceId = null;
-      unawaitedClear();
+      await unawaitedClear();
     }
 
     _publish();
     _isLoading = false;
-    notifyListeners();
+    if (!_disposed) notifyListeners();
   }
 
   /// Voice mode reads the id off the TTS service rather than this provider, so
@@ -200,19 +253,18 @@ class VoiceCatalogProvider extends ChangeNotifier {
     RemoteTtsService.instance.activeVoiceId = effectiveVoiceId;
   }
 
-  Future<void> select(String voiceId) async {
+  Future<bool> select(String voiceId) async {
     final trimmed = voiceId.trim();
-    if (trimmed.isEmpty || trimmed == _selectedVoiceId) return;
-
-    _selectedVoiceId = trimmed;
-    _publish();
-    notifyListeners();
-
+    if (!_voices.any((v) => v.id == trimmed)) return false;
     try {
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setString(_prefsKey, trimmed);
-    } catch (e) {
-      debugPrint("[VoiceCatalog] Could not persist voice: $e");
+      if (!await prefs.setString(_prefsKey, trimmed)) return false;
+      _selectedVoiceId = trimmed;
+      _publish();
+      if (!_disposed) notifyListeners();
+      return true;
+    } catch (_) {
+      return false;
     }
   }
 
@@ -221,7 +273,7 @@ class VoiceCatalogProvider extends ChangeNotifier {
     if (_selectedVoiceId == null) return;
     _selectedVoiceId = null;
     _publish();
-    notifyListeners();
+    if (!_disposed) notifyListeners();
     await unawaitedClear();
   }
 

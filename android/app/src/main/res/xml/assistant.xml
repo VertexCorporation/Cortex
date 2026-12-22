@@ -1,0 +1,6 @@
+<!-- Android 12+ uses the system recognizer. Older releases use ACTION_ASSIST. -->
+<voice-interaction-service xmlns:android="http://schemas.android.com/apk/res/android"
+    android:sessionService="com.vertex.cortex.CortexSessionService"
+    android:recognitionService="system"
+    android:supportsAssist="true"
+    android:supportsLaunchVoiceAssistFromKeyguard="false" />

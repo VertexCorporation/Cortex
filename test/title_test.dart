@@ -11,7 +11,7 @@ void main() {
     const prefix = '1234567890123456789012345678901';
     expect(initialChatTitle('  $prefix next word'), prefix);
     expect(initialChatTitle('${prefix}89'), '${prefix}8');
-    expect(initialChatTitle('${prefix}👩‍💻!'), '${prefix}👩‍💻');
+    expect(initialChatTitle('$prefix👩‍💻!'), '$prefix👩‍💻');
   });
 
   test('generated titles keep language, punctuation and complete characters', () {

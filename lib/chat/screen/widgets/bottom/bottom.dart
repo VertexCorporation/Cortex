@@ -100,28 +100,6 @@ class _ChatInputPanelState extends State<ChatInputPanel>
     );
   }
 
-  /// Public method to request keyboard focus on the chat input field.
-  /// Called by ChatController after the initial setup pipeline completes.
-  void requestKeyboardFocus() {
-    if (!mounted) return;
-    // Voice Mode owns the screen; opening the composer keyboard over the
-    // voice overlay would fight the session the user just started.
-    if (_voiceModeActive) return;
-    if (!_focusNode.hasFocus) {
-      _focusNode.requestFocus();
-    }
-  }
-
-  /// Whether Voice Mode currently owns the chat screen. Tolerates a missing
-  /// provider scope (unit tests) by behaving as if it were inactive.
-  bool get _voiceModeActive {
-    try {
-      return context.read<InputProvider>().isVoiceModeActive;
-    } catch (_) {
-      return false;
-    }
-  }
-
   @override
   void dispose() {
     _inputProvider.removeListener(_syncGlobalDraft);

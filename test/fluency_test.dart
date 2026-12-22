@@ -289,14 +289,14 @@ void main() {
         'title': 'Test',
         'type': 'offline',
         'variants': {
-          'heavy': {'ram': '10000', 'size': '8000', 'url': 'url-heavy'},
-          'light': {'ram': '2000', 'size': '1500', 'url': 'url-light'},
-          'medium': {'ram': '5000', 'size': '3000', 'url': 'url-medium'},
+          'heavy': {'ram': '10000', 'size': '8000', 'url': 'https://huggingface.co/a/b/resolve/main/heavy.gguf'},
+          'light': {'ram': '2000', 'size': '1500', 'url': 'https://huggingface.co/a/b/resolve/main/light.gguf'},
+          'medium': {'ram': '5000', 'size': '3000', 'url': 'https://huggingface.co/a/b/resolve/main/medium.gguf'},
         }
       }, 'en');
 
       expect(ModelDataUtils.getOptimalVariantId(model), 'light');
-      expect(ModelDataUtils.getOptimalDownloadUrl(model), 'url-light');
+      expect(ModelDataUtils.getOptimalDownloadUrl(model), 'https://huggingface.co/a/b/resolve/main/light.gguf');
     });
   });
 

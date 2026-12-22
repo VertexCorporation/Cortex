@@ -1,3 +1,4 @@
+import 'package:cortex/plugins/catalog.dart' show pluginActivityIcon;
 import 'package:cortex/design.dart';
 import 'dart:async';
 import 'package:cortex/app.dart';
@@ -486,7 +487,11 @@ class _ToolActivityWidgetState extends State<ToolActivityWidget>
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    if (isActive)
+                    if (widget.activeTool.startsWith('plugin:')) ...[
+                      pluginActivityIcon(widget.activeTool),
+                      const SizedBox(width: 6),
+                    ],
+                    Flexible(child: isActive ?
                       Shimmer.fromColors(
                         baseColor: AppColors.tertiaryColor,
                         highlightColor:
@@ -501,8 +506,7 @@ class _ToolActivityWidgetState extends State<ToolActivityWidget>
                             fontWeight: FontWeight.w400,
                           ),
                         ),
-                      )
-                    else
+                      ) :
                       Text(
                         title,
                         style: TextStyle(
@@ -511,7 +515,7 @@ class _ToolActivityWidgetState extends State<ToolActivityWidget>
                           fontFamily: 'Inter',
                           fontWeight: FontWeight.w400,
                         ),
-                      ),
+                      )),
                     const SizedBox(width: 8),
                     RotationTransition(
                       turns: _arrowTurns,

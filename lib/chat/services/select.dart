@@ -242,13 +242,45 @@ class SelectionService {
 /// Use Offline action and the no-internet prompt's relevance check.
 bool hasInstalledOfflineModel(
     Iterable<ModelEntity> models, ModelLocalStateProvider localState) {
-  return models.any((m) => _isInstalledOfflineModel(m, localState));
+  return _installedOfflineModels(models, localState).isNotEmpty;
 }
 
-bool _isInstalledOfflineModel(
-    ModelEntity model, ModelLocalStateProvider localState) {
-  if (model.type != 'offline') return false;
-  return localState.isModelOnDisk(localState.getFilePathById(model.id));
+// Family IDs identify presentation groups. Only wire IDs own downloaded files.
+Iterable<ModelEntity> _installedOfflineModels(
+    Iterable<ModelEntity> models, ModelLocalStateProvider local,
+    {String language = 'en'}) sync* {
+  final states = local.downloadCompleted;
+  bool installed(String id) {
+    if (states[id] == false || (local.isInitialized && states[id] != true)) {
+      return false;
+    }
+    return local.isModelOnDisk(local.getFilePathById(id));
+  }
+
+  for (final family in models) {
+    if (family.isServerSide) continue;
+    final variants = family.variants;
+    if (variants == null || variants.isEmpty) {
+      if (installed(family.id)) yield family;
+      continue;
+    }
+    for (final entry in variants.entries) {
+      final data = entry.value;
+      if (data is! Map<String, dynamic> ||
+          (data['type'] != null && data['type'] != 'offline') ||
+          !installed(entry.key)) {
+        continue;
+      }
+      yield ModelEntity.fromMap({
+        ...(family.toMap()..remove('variants')),
+        ...data,
+        'imagePath': family.imagePath,
+        'id': entry.key,
+        'type': 'offline',
+        'title': data['title'] ?? entry.key,
+      }, language);
+    }
+  }
 }
 
 /// Picks the strongest installed offline model from [models].
@@ -263,9 +295,10 @@ bool _isInstalledOfflineModel(
 /// metadata counts as 0. Returns null when nothing is installed. No model id
 /// or family is hardcoded.
 ModelEntity? bestInstalledOfflineModel(
-    Iterable<ModelEntity> models, ModelLocalStateProvider localState) {
+    Iterable<ModelEntity> models, ModelLocalStateProvider localState,
+    {String language = 'en'}) {
   final installed =
-      models.where((m) => _isInstalledOfflineModel(m, localState)).toList();
+      _installedOfflineModels(models, localState, language: language).toList();
   if (installed.isEmpty) return null;
 
   installed.sort((a, b) {
@@ -299,7 +332,8 @@ ModelEntity? handleUseOfflineAction(BuildContext context) {
   final inputProvider = context.read<InputProvider>();
   final selectionService = context.read<SelectionService>();
 
-  final best = bestInstalledOfflineModel(catalog.allModels, local);
+  final best = bestInstalledOfflineModel(catalog.allModels, local,
+      language: Localizations.maybeLocaleOf(context)?.languageCode ?? 'en');
   if (best == null) {
     // Nothing usable on disk: drop any online search intent, then point the
     // user at the Local Models section in the Library (existing pulse

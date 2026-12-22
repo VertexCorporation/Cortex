@@ -1,3 +1,4 @@
+import 'package:cortex/notifications/introvert.dart';
 // lib/chat/services/regenerate.dart
 
 import 'dart:async';
@@ -7,9 +8,10 @@ import 'package:cortex/chat/services/send.dart';
 import 'package:cortex/chat/services/stop.dart';
 import 'package:cortex/chat/services/storage.dart';
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart' show ScaffoldMessenger, SnackBar;
+
 import 'package:cortex/chat/messages/messages.dart';
 import '../../l10n/app_localizations.dart';
+import 'chat_failure.dart';
 
 /// Service responsible for orchestrating the message regeneration logic.
 class RegenerateService {
@@ -98,10 +100,47 @@ class RegenerateService {
         }
       }
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(localizations.anErrorOccurred)),
+        IntrovertNotificationService.show(
+          context,
+          localizations.anErrorOccurred,
+          type: NotificationType.error,
         );
       }
+    }
+  }
+
+  final _retrying = <String?>{};
+
+  Future<void> _retryFailure(int index, BuildContext context) async {
+    final messages = _conversationProvider.messages;
+    final conversation = _conversationProvider.conversationID;
+    if (index < 1 || index != messages.length - 1 || !messages[index - 1].isUserMessage ||
+        !messages[index - 1].includeInContext ||
+        !canRetryChatFailure(messages[index].errorCode) ||
+        !_retrying.add(conversation)) {
+      return;
+    }
+    try {
+      final user = messages[index - 1];
+      // Regeneration truncates the conversation. Only replace the final
+      // failed reply. Earlier failures are read-only.
+      final replace = conversation != null && index == messages.length - 1;
+      if (replace) {
+        _conversationProvider.prepareForRegeneration(
+          index, user.model ?? 'cortex/auto',
+        );
+      }
+      await _sendService.sendMessage(
+        context: context,
+        localizations: AppLocalizations.of(context)!,
+        messageText: user.text,
+        retryUserMessage: user,
+        overrideModelId: user.model,
+        isRegenerate: replace,
+        regenerateAiIndex: replace ? index : null,
+      );
+    } finally {
+      _retrying.remove(conversation);
     }
   }
 
@@ -120,6 +159,11 @@ class RegenerateService {
       return;
     }
     _scrollService.hideButtonImmediately();
+    final current = _conversationProvider.messages;
+    if (messageIndex >= 0 && messageIndex < current.length &&
+        current[messageIndex].isError) {
+      return _retryFailure(messageIndex, context);
+    }
     try {
       await _stopService.stopResponse();
       if (!context.mounted) {

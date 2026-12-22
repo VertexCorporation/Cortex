@@ -29,6 +29,7 @@ class InboxViewModel extends ChangeNotifier {
   bool _isLoading = true;
   String _currentSearchQuery = "";
   StreamSubscription<Map<String, dynamic>>? _lastMessageSubscription;
+  StreamSubscription<Set<String>>? _externalChangeSubscription;
   StreamSubscription<Map<String, String>>? _titleSubscription;
   StreamSubscription<void>? _conversationResetSubscription;
   String _currentLangCode = 'en';
@@ -158,8 +159,10 @@ class InboxViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
+    _searchVersion++;
     _searchDebounce?.cancel();
     _lastMessageSubscription?.cancel();
+    _externalChangeSubscription?.cancel();
     _titleSubscription?.cancel();
     _conversationResetSubscription?.cancel();
     for (var manager in _conversationManagers.values) {
@@ -168,7 +171,11 @@ class InboxViewModel extends ChangeNotifier {
     super.dispose();
   }
 
+  int _searchVersion = 0;
+  String appliedQuery = '';
+  int searchSession = 0;
   void filterConversations(String query) {
+    _searchVersion++;
     _currentSearchQuery = query.trim().toLowerCase();
 
     // Debounce search to prevent UI freezing on typing
@@ -180,14 +187,17 @@ class InboxViewModel extends ChangeNotifier {
 
   // FEATURE: Deep Search Implementation with DB Query
   Future<void> _applyFilter() async {
+    final version = ++_searchVersion;
     if (_currentSearchQuery.isEmpty) {
       _filteredConversationIDs = List.from(_allConversationIDs);
       searchHits = [];
     } else {
       // For short queries, we still only filter titles to avoid DB spam
       if (_currentSearchQuery.length >= 2) {
-        searchHits =
+        final hits =
             await ChatStorageService.searchMessagesDeep(_currentSearchQuery);
+        if (version != _searchVersion) return;
+        searchHits = hits;
       } else {
         searchHits = [];
       }
@@ -202,6 +212,7 @@ class InboxViewModel extends ChangeNotifier {
             .contains(_currentSearchQuery);
       }).toList();
     }
+    appliedQuery = _currentSearchQuery;
     notifyListeners();
   }
 
@@ -322,6 +333,13 @@ class InboxViewModel extends ChangeNotifier {
         ChatStorageService.conversationResetStream.listen((_) {
       _clearConversationsAfterStorageReset();
     });
+
+    // Cloud sync / account switch wrote to the database behind the UI.
+    _externalChangeSubscription?.cancel();
+    _externalChangeSubscription =
+        ChatStorageService.externalChangeStream.listen((_) {
+      _reloadInBackground();
+    });
   }
 
   // Serializes background reloads triggered by stream events so a rapid
@@ -409,6 +427,11 @@ class InboxViewModel extends ChangeNotifier {
     _allConversationIDs = [];
     _filteredConversationIDs = [];
     _isLoading = false;
+    _searchDebounce?.cancel();
+    _searchVersion++;
+    searchSession++;
+    searchHits = [];
+    appliedQuery = '';
     _currentSearchQuery = '';
 
     final context = mainScreenKey.currentContext;
@@ -715,10 +738,6 @@ class InboxViewModel extends ChangeNotifier {
 
     _updateConversationCache();
 
-    final message = l10n?.renamed ?? "Renamed";
-
-    _notificationService.showNotification(
-        message: message, type: NotificationType.success);
     debugPrint("[AxonRename] completed id=$conversationID");
   }
 

@@ -1,3 +1,5 @@
+import 'package:cortex/system/actions.dart';
+import 'package:cortex/system/replies.dart';
 import '../preferences.dart';
 
 import 'dart:convert';
@@ -12,7 +14,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -121,14 +123,14 @@ class ExtrovertNotificationService {
       importance: Importance.defaultImportance,
     );
 
-    await _initializeLocalNotifications();
+    await _initializeLocalNotifications(l10n);
     await _initializeFirebaseMessaging();
 
     debugPrint("[ExtrovertNotificationService] Initialization complete.");
   }
 
   /// Sets up Flutter Local Notifications, including channels and tap handlers.
-  Future<void> _initializeLocalNotifications() async {
+  Future<void> _initializeLocalNotifications(AppLocalizations l10n) async {
     await _localNotifications
         .resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin
@@ -159,8 +161,21 @@ class ExtrovertNotificationService {
 
     const AndroidInitializationSettings initSettingsAndroid =
         AndroidInitializationSettings('ic_notification');
-    const DarwinInitializationSettings initSettingsIOS =
+    final DarwinInitializationSettings initSettingsIOS =
         DarwinInitializationSettings(
+          notificationCategories: [
+            DarwinNotificationCategory(ChatReplies.category, actions: [
+              DarwinNotificationAction.text(
+                ChatReplies.action, l10n.chatNotificationReply,
+                buttonTitle: l10n.chatNotificationReply,
+                placeholder: l10n.messageHint,
+                options: const {
+                  DarwinNotificationActionOption.foreground,
+                  DarwinNotificationActionOption.authenticationRequired,
+                },
+              ),
+            ]),
+          ],
           requestAlertPermission: false,
           requestBadgePermission: false,
           requestSoundPermission: false,
@@ -175,6 +190,11 @@ class ExtrovertNotificationService {
       initSettings,
       onDidReceiveNotificationResponse: _onNotificationTapped,
     );
+    final launch = await _localNotifications.getNotificationAppLaunchDetails();
+    final response = launch?.notificationResponse;
+    if (launch?.didNotificationLaunchApp == true && response?.actionId == ChatReplies.action) {
+      _onNotificationTapped(response!);
+    }
   }
 
   /// Requests notification permission only when the user enables a reminder.

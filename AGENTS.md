@@ -10,6 +10,7 @@ Cortex is part of a three-system architecture: this Flutter client, the Fulcrum 
    - RAG/retrieval → `architecture/cortex/rag.md`
    - Model library/downloads → `architecture/cortex/library.md`
    - Login/accounts → `architecture/cortex/auth.md`
+   - Cloud sync / Data & Sync settings / chat DB schema → `architecture/cortex/sync.md`
    - Purchases/credits → `architecture/cortex/payments.md`
    - Backend generation/SSE → `architecture/fulcrum/generation.md`
    - Backend accounts/billing → `architecture/fulcrum/billing.md`

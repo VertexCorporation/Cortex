@@ -365,6 +365,10 @@ Use this document to locate code: when you know a symbol but not its file, searc
 - **`lib/settings/providers/actions.dart`** — Feature implementation for the settings/providers area. Declarations: `SettingsActionProvider`.
 - **`lib/settings/providers/general.dart`** — Feature implementation for the settings/providers area. Declarations: `SettingsGeneralProvider`.
 - **`lib/settings/sections/anonymous.dart`** — Feature implementation for the settings/sections area. Declarations: `AnonymousUpgradePanel`.
+- **`lib/settings/sections/data_sync.dart`** — Settings entry row for Data & Sync. Declarations: `DataSyncSection`.
+- **`lib/settings/data_sync/downloads.dart`** — Downloaded-file management for Data & Sync. Declarations: `DownloadedFilesScreen`.
+- **`lib/settings/data_sync/screen.dart`** — Data & Sync settings screen (sync switches, status, storage, export, scoped deletes). Declarations: `DataSyncScreen`.
+- **`lib/settings/data_sync/storage_bar.dart`** — Category-segmented storage bar. Declarations: `StorageSegment, StorageBar, StoragePalette, formatBytes`.
 - **`lib/settings/sections/delete.dart`** — Feature implementation for the settings/sections area. Declarations: `_DeleteAllConversationsDialog, _DeleteAllConversationsDialogState, _DeleteAccountDialog, _DeleteAccountDialogState, DeleteSection`.
 - **`lib/settings/sections/header.dart`** — Header UI for the settings/sections area. Declarations: `AnimatedBorderPainter, ProfileHeaderSection, _ProfileHeaderSectionState`.
 - **`lib/settings/sections/language.dart`** — Locale state for the settings/sections area. Declarations: `AppLanguageSection`.
@@ -406,3 +410,15 @@ Use this document to locate code: when you know a symbol but not its file, searc
 ### `network/`
 
 - **`lib/network/fulcrum_http.dart`** — Shared Fulcrum HTTP factory, exact-origin App Check interceptor and redirect credential boundary. Declarations: `createFulcrumHttp`, `configureFulcrumHttp`, `isFulcrumUri`, `FulcrumAppCheckInterceptor`, `FulcrumRedirectAdapter`.
+
+### `sync/`
+
+- **`lib/sync/codec.dart`** — Row/document mapping and payload hashing for cloud sync. Declarations: `SyncCodec, SyncMediaRef`.
+- **`lib/sync/controller.dart`** — Sync scheduling, account binding and settings state. Declarations: `SyncController, SyncPhase`.
+- **`lib/sync/engine.dart`** — Push/pull engine, conflict rules, media transfer, scoped deletes. Declarations: `SyncEngine, SyncRunReport`.
+- **`lib/sync/export.dart`** — Chat export to zip. Declarations: `ChatExportService`.
+- **`lib/sync/open_conversation.dart`** — Chat currently on screen. Declarations: `OpenConversationTracker`.
+- **`lib/sync/preferences.dart`** — Per-account sync settings and cursors. Declarations: `SyncPreferences, SyncCursor`.
+- **`lib/sync/remote.dart`** — Firestore/Storage remote. Declarations: `SyncRemote, FirestoreSyncRemote, RemoteDoc, RemotePage, RemoteState, RemoteWrite, SyncPermanentError`.
+- **`lib/sync/schema.dart`** — Sync tables, triggers and their part of the v15 migration. Declarations: `SyncSchema`.
+- **`lib/sync/storage_usage.dart`** — Device storage breakdown, cache clear, downloads. Declarations: `StorageUsageService, StorageUsage, StorageCategory, DownloadedFile`.
