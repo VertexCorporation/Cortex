@@ -369,6 +369,9 @@ class ModelLocalStateProvider extends ChangeNotifier
         sys: _systemInfo, modelSizeInMB: modelSizeInMB, requiredRamMB: ram);
   }
 
+  /// Display title of a catalog model, or its id when it left the catalog.
+  String titleFor(String id) => _getTitleById(id) ?? id;
+
   String getFilePathById(String id) {
     final title = _getTitleById(id) ?? id;
 
