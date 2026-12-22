@@ -47,6 +47,28 @@ class ChatStorageService {
   static Stream<void> get conversationResetStream =>
       _conversationResetController.stream;
 
+  static final _externalChangeController =
+      StreamController<Set<String>>.broadcast();
+
+  /// Conversations changed outside the normal UI write path (cloud sync,
+  /// account switch). Listeners should reload from the database.
+  static Stream<Set<String>> get externalChangeStream =>
+      _externalChangeController.stream;
+
+  /// Called by the sync layer after it wrote to the database. With
+  /// [clearFirst] (account switch) the inbox is emptied before reloading so
+  /// nothing from the previous account stays on screen.
+  static void notifyExternalChange(
+    Set<String> conversationIds, {
+    bool clearFirst = false,
+  }) {
+    CacheService.invalidateConversationCache();
+    CacheService.invalidate(CacheKey.recentModels);
+    AppDataState().markUserDataAsChanged();
+    if (clearFirst) _conversationResetController.add(null);
+    _externalChangeController.add(conversationIds);
+  }
+
   static bool isFluxMode = false;
 
   static Future<String?> saveConversation(

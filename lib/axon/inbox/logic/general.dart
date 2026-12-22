@@ -29,6 +29,7 @@ class InboxViewModel extends ChangeNotifier {
   bool _isLoading = true;
   String _currentSearchQuery = "";
   StreamSubscription<Map<String, dynamic>>? _lastMessageSubscription;
+  StreamSubscription<Set<String>>? _externalChangeSubscription;
   StreamSubscription<Map<String, String>>? _titleSubscription;
   StreamSubscription<void>? _conversationResetSubscription;
   String _currentLangCode = 'en';
@@ -160,6 +161,7 @@ class InboxViewModel extends ChangeNotifier {
   void dispose() {
     _searchDebounce?.cancel();
     _lastMessageSubscription?.cancel();
+    _externalChangeSubscription?.cancel();
     _titleSubscription?.cancel();
     _conversationResetSubscription?.cancel();
     for (var manager in _conversationManagers.values) {
@@ -321,6 +323,13 @@ class InboxViewModel extends ChangeNotifier {
     _conversationResetSubscription =
         ChatStorageService.conversationResetStream.listen((_) {
       _clearConversationsAfterStorageReset();
+    });
+
+    // Cloud sync / account switch wrote to the database behind the UI.
+    _externalChangeSubscription?.cancel();
+    _externalChangeSubscription =
+        ChatStorageService.externalChangeStream.listen((_) {
+      _reloadInBackground();
     });
   }
 

@@ -6,6 +6,7 @@ import 'package:cortex/design.dart';
 // lib/screen.dart
 
 import 'dart:async';
+import 'dart:ui' show ImageFilter;
 
 import 'package:uuid/uuid.dart';
 
@@ -144,6 +145,7 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
       onNewsTap: openNewsScreen,
       onCloseAxon: closeAxon,
       onOpenAxon: () => _animateAxonTo(1.0),
+      entranceAnimation: _axonController,
       referenceWidth: standardAxonWidth,
       activeTab: activeTab,
       isOpen: isOpen,
@@ -1186,8 +1188,12 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
                   final double mainScreenX =
                       (axonOpenOffset + searchOffset) * directionMultiplier;
 
+                  final double axonReveal = Curves.easeInOutCubic.transform(
+                    rawValue.clamp(0.0, 1.0).toDouble(),
+                  );
+                  final double axonBlur = 9.0 * (1.0 - axonReveal);
                   double axonParallaxX =
-                      -(standardAxonWidth * 0.15) * (1.0 - rawValue);
+                      -(standardAxonWidth * 0.3) * (1.0 - axonReveal);
                   if (searchValue > 0) {
                     axonParallaxX = axonParallaxX * (1.0 - searchValue);
                   }
@@ -1196,30 +1202,43 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
                   return Stack(
                     children: [
                       // --- LAYER 1: Axon (Sidebar) ---
-                      Transform.translate(
-                        offset: Offset(axonParallaxX, 0),
-                        child: SizedBox(
-                          width: currentAxonWidth,
-                          height: screenHeight,
-                          child: Stack(
-                            children: [
-                              Align(
-                                alignment: AlignmentDirectional.centerStart,
-                                child: _getAxonWidget(
-                                  rawValue > 0.0,
-                                  _getCurrentViewIndex(),
-                                  standardAxonWidth,
+                      IgnorePointer(
+                        ignoring: axonReveal < 0.75,
+                        child: Opacity(
+                          opacity: axonReveal,
+                          child: ImageFiltered(
+                            imageFilter: ImageFilter.blur(
+                              sigmaX: axonBlur,
+                              sigmaY: axonBlur,
+                            ),
+                            child: Transform.translate(
+                              offset: Offset(axonParallaxX, 0),
+                              child: SizedBox(
+                                width: currentAxonWidth,
+                                height: screenHeight,
+                                child: Stack(
+                                  children: [
+                                    Align(
+                                      alignment:
+                                          AlignmentDirectional.centerStart,
+                                      child: _getAxonWidget(
+                                        rawValue > 0.0,
+                                        _getCurrentViewIndex(),
+                                        standardAxonWidth,
+                                      ),
+                                    ),
+                                    if (rawValue < 1.0)
+                                      IgnorePointer(
+                                        child: Container(
+                                          color: Colors.black.withValues(
+                                            alpha: 0.25 * (1.0 - rawValue),
+                                          ),
+                                        ),
+                                      ),
+                                  ],
                                 ),
                               ),
-                              if (rawValue < 1.0)
-                                IgnorePointer(
-                                  child: Container(
-                                    color: Colors.black.withValues(
-                                      alpha: 0.25 * (1.0 - rawValue),
-                                    ),
-                                  ),
-                                ),
-                            ],
+                            ),
                           ),
                         ),
                       ),

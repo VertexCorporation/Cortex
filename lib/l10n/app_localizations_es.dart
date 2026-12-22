@@ -713,7 +713,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get manageProfileDescription =>
-      'Gestiona tu perfil, actualiza tu contraseña o cierra sesión en Cortex.';
+      'Gestiona tu perfil y tu cuenta de Cortex.';
 
   @override
   String get accessSettingsDescription =>
@@ -2979,4 +2979,242 @@ class AppLocalizationsEs extends AppLocalizations {
   String memoryPrompt(int budget) {
     return 'Resume mis objetivos, proyectos y preferencias de respuesta por orden de importancia. Usa solo lo que te he contado. Omite suposiciones, datos sensibles y secretos. Escribe en primera persona, sin títulos, un dato por línea y hasta $budget caracteres.';
   }
+
+  @override
+  String get emailVerified => 'Correo electrónico verificado';
+
+  @override
+  String get security => 'Seguridad';
+
+  @override
+  String get securityDescription =>
+      'Revisa la verificación de tu cuenta y las opciones de inicio de sesión.';
+
+  @override
+  String get restoringPurchases => 'Checking purchases…';
+
+  @override
+  String get restorePurchasesSignInRequired =>
+      'Sign in to Cortex before restoring purchases.';
+
+  @override
+  String get restorePurchasesNoResults =>
+      'No previous purchases were found for this store account.';
+
+  @override
+  String get dataSyncTitle => 'Data & Sync';
+
+  @override
+  String get dataSyncDescription =>
+      'Back up your chats and continue them on your other devices.';
+
+  @override
+  String get dataSyncSectionSync => 'Sync';
+
+  @override
+  String get dataSyncCloudSync => 'Cloud sync';
+
+  @override
+  String get dataSyncCloudSyncSubtitle =>
+      'Off by default. Your chats stay only on this device unless you turn this on.';
+
+  @override
+  String get dataSyncAnonymousNote =>
+      'Cloud sync needs a registered account so you can sign in on your other devices.';
+
+  @override
+  String get dataSyncWifiOnly => 'Sync over Wi-Fi only';
+
+  @override
+  String get dataSyncChats => 'Sync chat history';
+
+  @override
+  String get dataSyncMedia => 'Sync images, documents and media';
+
+  @override
+  String get dataSyncMediaSubtitle =>
+      'Uses more storage and data. Files are uploaded once and downloaded on your other devices.';
+
+  @override
+  String get dataSyncStatus => 'Status';
+
+  @override
+  String get dataSyncLastSuccess => 'Last successful sync';
+
+  @override
+  String get dataSyncNever => 'Never';
+
+  @override
+  String get dataSyncNow => 'Sync now';
+
+  @override
+  String get dataSyncStateDisabled => 'Off';
+
+  @override
+  String get dataSyncStateIdle => 'Up to date';
+
+  @override
+  String get dataSyncStateSyncing => 'Syncing…';
+
+  @override
+  String get dataSyncStateWaitingWifi => 'Waiting for Wi-Fi';
+
+  @override
+  String get dataSyncStateOffline =>
+      'Offline. Changes will sync when you\'re back online.';
+
+  @override
+  String get dataSyncStateError =>
+      'Sync failed. It will be retried automatically.';
+
+  @override
+  String get dataSyncStateSignedOut => 'Sign in to use cloud sync';
+
+  @override
+  String dataSyncPending(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count changes waiting to sync',
+      one: '1 change waiting to sync',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get dataSyncSectionStorage => 'Storage';
+
+  @override
+  String get dataSyncDeviceStorage => 'On this device';
+
+  @override
+  String get dataSyncCloudStorage => 'In the cloud';
+
+  @override
+  String get dataSyncCloudStorageOff =>
+      'Turn on cloud sync to see cloud usage.';
+
+  @override
+  String dataSyncTotalUsed(String size) {
+    return '$size used';
+  }
+
+  @override
+  String get dataSyncCatChats => 'Chats';
+
+  @override
+  String get dataSyncCatImages => 'Images';
+
+  @override
+  String get dataSyncCatDocuments => 'Documents';
+
+  @override
+  String get dataSyncCatAudio => 'Voice recordings';
+
+  @override
+  String get dataSyncCatOtherMedia => 'Other media';
+
+  @override
+  String get dataSyncCatModels => 'Downloaded models';
+
+  @override
+  String get dataSyncCatCache => 'Cache';
+
+  @override
+  String get dataSyncCatCloudChats => 'Chat history';
+
+  @override
+  String get dataSyncCatCloudMedia => 'Media files';
+
+  @override
+  String get dataSyncClearCache => 'Clear cache';
+
+  @override
+  String dataSyncCacheCleared(String size) {
+    return '$size freed';
+  }
+
+  @override
+  String get dataSyncManageDownloads => 'Manage downloaded files';
+
+  @override
+  String get dataSyncDownloadsDescription =>
+      'Files downloaded from your cloud copy. Deleting them frees space; they can be downloaded again.';
+
+  @override
+  String get dataSyncNoDownloads => 'No downloaded files';
+
+  @override
+  String get dataSyncDeleteAllDownloads => 'Delete all';
+
+  @override
+  String get dataSyncSectionData => 'Your data';
+
+  @override
+  String get dataSyncExport => 'Export data';
+
+  @override
+  String get dataSyncExportPreparing => 'Preparing your export…';
+
+  @override
+  String get dataSyncDeleteLocal => 'Delete data on this device only';
+
+  @override
+  String get dataSyncDeleteLocalBody =>
+      'Chats and the files Cortex saved with them will be deleted from this device. Your cloud copy is not affected; if cloud sync is on, your chats will download again.';
+
+  @override
+  String get dataSyncDeleteCloud => 'Delete cloud data only';
+
+  @override
+  String get dataSyncDeleteCloudBody =>
+      'Your synced chats and media will be removed from Cortex servers and cloud sync will be turned off. Chats on this device are kept.';
+
+  @override
+  String get dataSyncDeleteEverywhere =>
+      'Delete all chat history on all devices';
+
+  @override
+  String get dataSyncDeleteEverywhereBody =>
+      'Your chat history will be deleted from the cloud, from this device, and from every other device signed in to your account the next time it syncs. This cannot be undone.';
+
+  @override
+  String get dataSyncNeedsConnection => 'This needs an internet connection.';
+
+  @override
+  String get dataSyncEnableTitle => 'Turn on cloud sync?';
+
+  @override
+  String get dataSyncEnableStored => 'Stored on Cortex servers';
+
+  @override
+  String get dataSyncEnableStoredItems =>
+      '• Your chats: titles, messages and the model used\n• Images, documents and voice recordings, only if you also turn on media sync';
+
+  @override
+  String get dataSyncEnableNotStored => 'Not stored';
+
+  @override
+  String get dataSyncEnableNotStoredItems =>
+      '• Downloaded models, cache and app settings';
+
+  @override
+  String get dataSyncEnableProtection =>
+      'Your cloud copy is linked to your account and protected by access rules so other users cannot read it. You can turn sync off or delete the cloud copy at any time from this screen.';
+
+  @override
+  String get dataSyncEnableConfirm => 'Turn on';
+
+  @override
+  String get dataSyncDisableTitle => 'Turn off cloud sync?';
+
+  @override
+  String get dataSyncDisableBody =>
+      'What should happen to the chats already stored in the cloud?';
+
+  @override
+  String get dataSyncDisableKeep => 'Keep the cloud copy';
+
+  @override
+  String get dataSyncDisableDelete => 'Delete the cloud copy';
 }

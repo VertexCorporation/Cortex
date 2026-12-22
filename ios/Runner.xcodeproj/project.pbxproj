@@ -14,6 +14,7 @@
 		051A5D152EDB40520098915E /* llama.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 051A5D112EDB3FD30098915E /* llama.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		051A5D172EDB4BB80098915E /* StoreKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 051A5D162EDB4BB80098915E /* StoreKit.framework */; };
 		05BBAC4C2ED8CFC900E38C5F /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 05BBAC4B2ED8CFC900E38C5F /* GoogleService-Info.plist */; };
+		05BBAC5C2ED9010000E38C5F /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 05BBAC5D2ED9010000E38C5F /* PrivacyInfo.xcprivacy */; };
 		05BBAC4F2ED8D4A000E38C5F /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FF1CF9000F007C117D /* LaunchScreen.storyboard */; };
 		05BBAC502ED8D56400E38C5F /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 		05BBAC512ED8D67D00E38C5F /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 05BBAC4B2ED8CFC900E38C5F /* GoogleService-Info.plist */; };
@@ -139,6 +140,7 @@
 		051A5D112EDB3FD30098915E /* llama.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; path = llama.xcframework; sourceTree = "<group>"; };
 		051A5D162EDB4BB80098915E /* StoreKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = StoreKit.framework; path = System/Library/Frameworks/StoreKit.framework; sourceTree = SDKROOT; };
 		05BBAC4B2ED8CFC900E38C5F /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
+		05BBAC5D2ED9010000E38C5F /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		05BBAC4E2ED8D0BA00E38C5F /* Runner.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Runner.entitlements; sourceTree = "<group>"; };
 		05CA18322EE0523B00FCE005 /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ar; path = InfoPlist.strings; sourceTree = "<group>"; };
 		05CA18352EE0523B00FCE005 /* az */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = az; path = InfoPlist.strings; sourceTree = "<group>"; };
@@ -450,6 +452,7 @@
 			isa = PBXGroup;
 			children = (
 				05BBAC4B2ED8CFC900E38C5F /* GoogleService-Info.plist */,
+				05BBAC5D2ED9010000E38C5F /* PrivacyInfo.xcprivacy */,
 				05CA18342EE0523B00FCE005 /* ar.lproj */,
 				05CA18372EE0523B00FCE005 /* az.lproj */,
 				05CA183C2EE0523B00FCE005 /* Base.lproj */,
@@ -718,6 +721,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				05BBAC512ED8D67D00E38C5F /* GoogleService-Info.plist in Resources */,
+				05BBAC5C2ED9010000E38C5F /* PrivacyInfo.xcprivacy in Resources */,
 				05BBAC502ED8D56400E38C5F /* Main.storyboard in Resources */,
 				05BBAC4F2ED8D4A000E38C5F /* LaunchScreen.storyboard in Resources */,
 				97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */,

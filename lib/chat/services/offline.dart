@@ -223,6 +223,16 @@ class OfflineService {
       // Calculate free RAM
       int freeRAM = totalRAM - usedRAM;
 
+      // iOS: the OS and other apps already claim a large share of physical
+      // RAM that the own-process RSS above cannot see, and jetsam enforces a
+      // per-process ceiling far below physical memory. Reserve a fixed share
+      // before trusting the physical-minus-RSS estimate so the llama context
+      // never budgets for memory iOS will refuse to grant (production
+      // symptom: an instant jetsam kill while loading or generating).
+      if (!kIsWeb && Platform.isIOS) {
+        freeRAM -= (totalRAM * 0.35).round();
+      }
+
       // If freeRAM is negative or abnormally low, use a conservative budget.
       if (freeRAM <= 0) {
         freeRAM = 1024;
