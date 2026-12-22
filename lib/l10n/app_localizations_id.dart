@@ -2480,7 +2480,7 @@ class AppLocalizationsId extends AppLocalizations {
   }
 
   @override
-  String get pinLimitReached => 'Anda dapat menyematkan hingga 3 obrolan.';
+  String get pinLimitReached => 'Anda dapat menyematkan hingga 10 obrolan.';
 
   @override
   String get categoryAll => 'All';

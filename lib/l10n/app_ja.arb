@@ -816,7 +816,7 @@
   "passwordsDoNotMatch": "パスワードが一致しません。",
   "personalization": "パーソナライゼーション",
   "personalizationDescription": "アシスタントをあなたのニーズに合わせてカスタマイズしましょう。応答、動作、トーンをあなたの好みに合わせて調整できます。",
-  "pinLimitReached": "最大3つのチャットをピン留めできます。",
+  "pinLimitReached": "最大10件のチャットをピン留めできます。",
   "pleaseCheckYourEmail": "Cortexを使用するには、メールアドレスの確認が必要です。\n確認リンクがあなたのメールアドレスに送信されました。メールを確認してください。",
   "plusDescription": "エリート人工知能体験",
   "portuguese": "ポルトガル語",

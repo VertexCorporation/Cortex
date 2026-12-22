@@ -816,7 +816,7 @@
   "passwordsDoNotMatch": "密码不匹配。",
   "personalization": "个性化",
   "personalizationDescription": "个性化您的助手，使其更符合您的需求。您可以根据自己的独特偏好，调整其回复、行为和语气。",
-  "pinLimitReached": "您最多可以固定 3 个聊天。",
+  "pinLimitReached": "您最多可以固定 10 个聊天。",
   "pleaseCheckYourEmail": "为了使用 Cortex，您需要验证您的邮箱。\n验证链接已发送到您的邮箱地址，请检查您的邮箱。",
   "plusDescription": "精英人工智能体验",
   "portuguese": "葡萄牙语",

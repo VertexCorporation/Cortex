@@ -2474,7 +2474,7 @@ class AppLocalizationsAz extends AppLocalizations {
   }
 
   @override
-  String get pinLimitReached => 'Maksimum 3 söhbəti sancaqlaya bilərsiniz.';
+  String get pinLimitReached => 'Maksimum 10 söhbəti sancaqlaya bilərsiniz.';
 
   @override
   String get categoryAll => 'Hamısı';

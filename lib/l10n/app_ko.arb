@@ -816,7 +816,7 @@
   "passwordsDoNotMatch": "비밀번호가 일치하지 않습니다.",
   "personalization": "개인화",
   "personalizationDescription": "사용자의 필요에 맞게 어시스턴트를 개인화하세요. 어시스턴트의 응답, 동작, 어조를 사용자의 고유한 선호도에 맞게 조정할 수 있습니다.",
-  "pinLimitReached": "최대 3개의 채팅을 고정할 수 있습니다.",
+  "pinLimitReached": "최대 10개의 채팅을 고정할 수 있습니다.",
   "pleaseCheckYourEmail": "Cortex를 사용하려면 이메일을 인증해야 합니다. \n인증 링크가 이메일 주소로 전송되었으니 확인해주세요.",
   "plusDescription": "엘리트 인공지능 체험",
   "portuguese": "포르투갈어",

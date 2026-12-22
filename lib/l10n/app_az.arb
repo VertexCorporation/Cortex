@@ -789,7 +789,7 @@
   "passwordsDoNotMatch": "Şifrələr uyğun deyil.",
   "personalization": "Fərdiləşdirmə",
   "personalizationDescription": "Köməkçinizi ehtiyaclarınıza daha yaxşı uyğunlaşdırmaq üçün fərdiləşdirin. Onun cavablarını, davranışını və tonunu unikal seçimlərinizə uyğunlaşdırın.",
-  "pinLimitReached": "Maksimum 3 söhbəti sancaqlaya bilərsiniz.",
+  "pinLimitReached": "Maksimum 10 söhbəti sancaqlaya bilərsiniz.",
   "pleaseCheckYourEmail": "Cortex-dən istifadə etmək üçün e-poçtunuzu təsdiqləməlisiniz. \nE-poçt ünvanınıza bir təsdiq linki göndərildi, zəhmət olmasa e-poçtunuzu yoxlayın.",
   "plusDescription": "Elit Süni İntellekt Təcrübəsi",
   "portuguese": "Portuqal dili",

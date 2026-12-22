@@ -781,6 +781,8 @@ class InboxViewModel extends ChangeNotifier {
     debugPrint("[AxonRename] completed id=$conversationID");
   }
 
+  static const maxPinnedChats = 10;
+
   bool get selectedPinned =>
       selectedIDs.isNotEmpty &&
       selectedIDs.every((id) => _conversationManagers[id]?.isStarred == true);
@@ -799,7 +801,7 @@ class InboxViewModel extends ChangeNotifier {
         (pin &&
             _conversationManagers.values.where((m) => m.isStarred).length +
                     changes.length >
-                3)) {
+                maxPinnedChats)) {
       return false;
     }
     for (final m in changes) {

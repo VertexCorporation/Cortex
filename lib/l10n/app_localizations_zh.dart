@@ -2344,7 +2344,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get pinLimitReached => '您最多可以固定 3 个聊天。';
+  String get pinLimitReached => '您最多可以固定 10 个聊天。';
 
   @override
   String get categoryAll => 'All';

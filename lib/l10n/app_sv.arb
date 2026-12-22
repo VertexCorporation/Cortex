@@ -779,7 +779,7 @@
   "trialMonthlyDescription": "Första {days} dagarna gratis, sedan {price}/månad",
   "trialAnnualDescription": "Första {days} dagarna gratis, sedan {price}/år",
   "freePlan": "Gratis {plan}!",
-  "pinLimitReached": "Du kan fästa upp till 3 chattar.",
+  "pinLimitReached": "Du kan fästa upp till 10 chattar.",
   "categoryAll": "Alla",
   "categoryFree": "Gratis",
   "categoryPremium": "Premium",

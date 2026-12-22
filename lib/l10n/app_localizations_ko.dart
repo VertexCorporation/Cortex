@@ -2406,7 +2406,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get pinLimitReached => '최대 3개의 채팅을 고정할 수 있습니다.';
+  String get pinLimitReached => '최대 10개의 채팅을 고정할 수 있습니다.';
 
   @override
   String get categoryAll => 'All';

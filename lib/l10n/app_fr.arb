@@ -816,7 +816,7 @@
   "passwordsDoNotMatch": "Les mots de passe ne correspondent pas.",
   "personalization": "Personnalisation",
   "personalizationDescription": "Personnalisez votre assistant pour qu'il réponde mieux à vos besoins. Adaptez ses réponses, son comportement et son ton à vos préférences.",
-  "pinLimitReached": "Vous pouvez épingler jusqu'à 3 discussions.",
+  "pinLimitReached": "Vous pouvez épingler jusqu'à 10 discussions.",
   "pleaseCheckYourEmail": "Pour utiliser Cortex, vous devez vérifier votre e-mail. \nUn lien de vérification a été envoyé à votre adresse e-mail, veuillez vérifier vos e-mails.",
   "plusDescription": "Expérience d'intelligence artificielle d'élite",
   "portuguese": "Portugais",

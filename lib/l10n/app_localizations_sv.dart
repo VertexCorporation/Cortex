@@ -2471,7 +2471,7 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get pinLimitReached => 'Du kan fästa upp till 3 chattar.';
+  String get pinLimitReached => 'Du kan fästa upp till 10 chattar.';
 
   @override
   String get categoryAll => 'Alla';

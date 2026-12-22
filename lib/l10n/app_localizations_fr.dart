@@ -2510,7 +2510,7 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get pinLimitReached => 'Vous pouvez épingler jusqu\'à 3 discussions.';
+  String get pinLimitReached => 'Vous pouvez épingler jusqu\'à 10 discussions.';
 
   @override
   String get categoryAll => 'All';

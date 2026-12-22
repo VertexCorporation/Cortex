@@ -2466,7 +2466,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get pinLimitReached => 'En fazla 3 sohbeti sabitleyebilirsiniz.';
+  String get pinLimitReached => 'En fazla 10 sohbeti sabitleyebilirsiniz.';
 
   @override
   String get categoryAll => 'Tümü';

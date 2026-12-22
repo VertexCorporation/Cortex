@@ -2498,7 +2498,7 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get pinLimitReached => 'Puedes fijar hasta 3 chats.';
+  String get pinLimitReached => 'Puedes fijar hasta 10 chats.';
 
   @override
   String get categoryAll => 'All';

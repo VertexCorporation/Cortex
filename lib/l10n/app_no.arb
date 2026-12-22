@@ -809,7 +809,7 @@
   "trialMonthlyDescription": "De første {days} dagene gratis, deretter {price}/måned",
   "trialAnnualDescription": "De første {days} dagene gratis, deretter {price}/år",
   "freePlan": "Gratis {plan}!",
-  "pinLimitReached": "Du kan feste opptil 3 chatter.",
+  "pinLimitReached": "Du kan feste opptil 10 chatter.",
   "categoryAll": "Alle",
   "categoryFree": "Gratis",
   "categoryPremium": "Premium",

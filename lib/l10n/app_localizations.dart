@@ -4581,7 +4581,7 @@ abstract class AppLocalizations {
   /// No description provided for @pinLimitReached.
   ///
   /// In en, this message translates to:
-  /// **'You can pin up to 3 chats.'**
+  /// **'You can pin up to 10 chats.'**
   String get pinLimitReached;
 
   /// No description provided for @categoryAll.

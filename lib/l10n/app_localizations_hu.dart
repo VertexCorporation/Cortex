@@ -2480,7 +2480,7 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get pinLimitReached => 'Legfeljebb 3 csevegést rögzíthet.';
+  String get pinLimitReached => 'Legfeljebb 10 csevegést rögzíthet.';
 
   @override
   String get categoryAll => 'Mind';

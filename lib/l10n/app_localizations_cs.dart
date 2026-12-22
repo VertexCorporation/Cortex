@@ -2466,7 +2466,7 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get pinLimitReached => 'Můžete připnout až 3 chaty.';
+  String get pinLimitReached => 'Můžete připnout až 10 chaty.';
 
   @override
   String get categoryAll => 'Vše';

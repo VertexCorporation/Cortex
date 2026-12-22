@@ -779,7 +779,7 @@
   "trialMonthlyDescription": "První {days} dny zdarma, poté {price}/měsíc",
   "trialAnnualDescription": "První {days} dny zdarma, poté {price}/rok",
   "freePlan": "Zdarma {plan}!",
-  "pinLimitReached": "Můžete připnout až 3 chaty.",
+  "pinLimitReached": "Můžete připnout až 10 chaty.",
   "categoryAll": "Vše",
   "categoryFree": "Zdarma",
   "categoryPremium": "Premium",

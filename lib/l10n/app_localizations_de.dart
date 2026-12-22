@@ -2499,7 +2499,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get pinLimitReached => 'Sie können bis zu 3 Chats anheften.';
+  String get pinLimitReached => 'Sie können bis zu 10 Chats anheften.';
 
   @override
   String get categoryAll => 'All';

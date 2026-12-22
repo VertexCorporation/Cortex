@@ -2458,7 +2458,7 @@ class AppLocalizationsNo extends AppLocalizations {
   }
 
   @override
-  String get pinLimitReached => 'Du kan feste opptil 3 chatter.';
+  String get pinLimitReached => 'Du kan feste opptil 10 chatter.';
 
   @override
   String get categoryAll => 'Alle';

@@ -2483,7 +2483,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get pinLimitReached => 'Вы можете закрепить до 3 чатов.';
+  String get pinLimitReached => 'Вы можете закрепить до 10 чатов.';
 
   @override
   String get categoryAll => 'All';

@@ -2449,7 +2449,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get pinLimitReached => 'يمكنك تثبيت ما يصل إلى 3 محادثات.';
+  String get pinLimitReached => 'يمكنك تثبيت ما يصل إلى 10 محادثات.';
 
   @override
   String get categoryAll => 'All';

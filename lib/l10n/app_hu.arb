@@ -779,7 +779,7 @@
   "trialMonthlyDescription": "Először {days} nap ingyenes, majd {price}/hó",
   "trialAnnualDescription": "Először {days} nap ingyenes, majd {price}/év",
   "freePlan": "Ingyenes {plan}!",
-  "pinLimitReached": "Legfeljebb 3 csevegést rögzíthet.",
+  "pinLimitReached": "Legfeljebb 10 csevegést rögzíthet.",
   "categoryAll": "Mind",
   "categoryFree": "Ingyenes",
   "categoryPremium": "Prémium",

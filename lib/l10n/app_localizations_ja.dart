@@ -2401,7 +2401,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get pinLimitReached => '最大3つのチャットをピン留めできます。';
+  String get pinLimitReached => '最大10件のチャットをピン留めできます。';
 
   @override
   String get categoryAll => 'All';

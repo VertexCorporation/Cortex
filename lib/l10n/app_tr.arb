@@ -787,7 +787,7 @@
   "passwordsDoNotMatch": "Şifreler eşleşmiyor.",
   "personalization": "Kişiselleştirme",
   "personalizationDescription": "Asistanınızı ihtiyaçlarınıza daha iyi uyacak şekilde kişiselleştirin. Yanıtlarını, davranışlarını ve tonunu benzersiz tercihlerinize göre uyarlayın.",
-  "pinLimitReached": "En fazla 3 sohbeti sabitleyebilirsiniz.",
+  "pinLimitReached": "En fazla 10 sohbeti sabitleyebilirsiniz.",
   "pleaseCheckYourEmail": "Cortex'i kullanmak için e-postanızı doğrulamanız gerekir. \nE-posta adresinize bir doğrulama bağlantısı gönderildi, lütfen e-postanızı kontrol edin.",
   "plusDescription": "Seçkin Yapay Zekâ Deneyimi",
   "portuguese": "Portekizce",

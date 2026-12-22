@@ -2469,7 +2469,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get pinLimitReached => 'आप अधिकतम 3 चैट पिन कर सकते हैं।';
+  String get pinLimitReached => 'आप अधिकतम 10 चैट पिन कर सकते हैं।';
 
   @override
   String get categoryAll => 'All';
