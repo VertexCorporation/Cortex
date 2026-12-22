@@ -128,7 +128,7 @@ class TtsService with ChangeNotifier {
       });
 
       _flutterTts.setErrorHandler((message) {
-        debugPrint('[TtsService] Error: $message');
+        debugPrint('[TtsService] Error');
         _state = TtsState.idle;
         _progress = 0.0;
         notifyListeners();
@@ -148,7 +148,7 @@ class TtsService with ChangeNotifier {
       _isInitialized = true;
       debugPrint('[TtsService] Initialized successfully');
     } catch (e) {
-      debugPrint('[TtsService] Initialization error: $e');
+      debugPrint('[TtsService] Initialization error');
     }
   }
 
@@ -413,7 +413,7 @@ class TtsService with ChangeNotifier {
       notifyListeners();
       return true;
     } catch (e) {
-      debugPrint("[TtsService] Remote playback failed: $e");
+      debugPrint("[TtsService] Remote playback failed");
       return false;
     }
   }
@@ -518,7 +518,7 @@ class TtsService with ChangeNotifier {
       try {
         await _remotePlayer?.pause();
       } catch (e) {
-        debugPrint("[TtsService] Remote pause failed: $e");
+        debugPrint("[TtsService] Remote pause failed");
       }
     } else {
       // Using stop so playback can restart from the offset precisely.
@@ -539,7 +539,7 @@ class TtsService with ChangeNotifier {
         notifyListeners();
         return;
       } catch (e) {
-        debugPrint("[TtsService] Remote resume failed: $e");
+        debugPrint("[TtsService] Remote resume failed");
       }
     }
 

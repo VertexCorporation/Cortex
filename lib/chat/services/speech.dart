@@ -176,7 +176,7 @@ class SpeechService with ChangeNotifier {
       if (_disposed) return;
       if (available) _isDeviceSupported = true;
     } catch (e) {
-      debugPrint("Speech Check Critical Failure: $e");
+      debugPrint("Speech Check Critical Failure");
       _isDeviceSupported = false;
     }
     _notifyNow();
@@ -354,13 +354,13 @@ class SpeechService with ChangeNotifier {
       bool initSuccess = false;
       try {
         initSuccess = await _initializeDevice();
-      } on MissingPluginException catch (e) {
-        debugPrint("Native speech recognition is unavailable: $e");
+      } on MissingPluginException {
+        debugPrint("Native speech recognition is unavailable");
         _isDeviceSupported = false;
         _notifyNow();
         return false;
       } catch (e) {
-        debugPrint("Speech initialization failed in startListening: $e");
+        debugPrint("Speech initialization failed in startListening");
         return false;
       }
 
@@ -419,7 +419,7 @@ class SpeechService with ChangeNotifier {
       _notifyNow();
       return true;
     } catch (e) {
-      debugPrint('[Speech] Native recognizer failed to start: $e');
+      debugPrint('[Speech] Native recognizer failed to start');
       return false;
     } finally {
       _nativeStart = null;
@@ -446,7 +446,7 @@ class SpeechService with ChangeNotifier {
     try {
       await _remote.stop();
     } catch (e) {
-      debugPrint("[Speech] Remote stop failed: $e");
+      debugPrint("[Speech] Remote stop failed");
     }
     if (usingNative) {
       try {

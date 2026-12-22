@@ -263,8 +263,8 @@ class ReadService {
         await ChatStorageService.saveCurrentMessages(convId, healedMessages);
       }
       return true;
-    } catch (e, stacktrace) {
-      debugPrint("$logPrefix: Error loading messages: $e\n$stacktrace");
+    } catch (_) {
+      debugPrint("$logPrefix: Error loading messages");
       if (loadGeneration != _loadGeneration) return false;
       _conversationProvider.loadMessages([]);
       return true;
@@ -320,7 +320,7 @@ class ReadService {
       }
       return healed;
     } catch (e) {
-      debugPrint('[ReadService] Attachment path healing skipped: $e');
+      debugPrint('[ReadService] Attachment path healing skipped');
       return messages;
     }
   }

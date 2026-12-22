@@ -430,7 +430,7 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
       await _flutterTts.awaitSpeakCompletion(true);
       return true;
     } catch (error) {
-      debugPrint('[VoiceService] Native TTS setup failed: $error');
+      debugPrint('[VoiceService] Native TTS setup failed');
       return false;
     }
   }
@@ -440,7 +440,7 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
     try {
       await _flutterTts.stop().timeout(const Duration(seconds: 5));
     } catch (error) {
-      debugPrint('[VoiceService] Native TTS stop failed: $error');
+      debugPrint('[VoiceService] Native TTS stop failed');
     }
   }
 
@@ -555,7 +555,7 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
         error,
       ) {
         debugPrint(
-          '[VoiceService] Flow participant ${participant.key} failed: $error',
+          '[VoiceService] Flow participant ${participant.key} failed',
         );
         if (gen == _activeGeneration && flowGeneration == _flow.generation) {
           _consecutiveFlowFailures++;
@@ -798,7 +798,7 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
     // waiting; only the foreground lifetime must precede capture on Android.
     unawaited(
       _flutterTts.setLanguage(locale).then<void>((_) {}).catchError((e) {
-        debugPrint("[VoiceService] TTS Language Set Error: $e");
+        debugPrint("[VoiceService] TTS Language Set Error");
       }),
     );
 
@@ -907,7 +907,7 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
           _remoteTts.stop(),
         ]);
       } catch (error) {
-        debugPrint('[VoiceService] Audio teardown failed: $error');
+        debugPrint('[VoiceService] Audio teardown failed');
       } finally {
         await IosVoiceAudioSession.deactivate();
         await _backgroundService.stop();
@@ -1096,7 +1096,7 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
     // the buffer never contains words of previously committed turns.
     final String textToSend = _turns.commit();
     VoiceTelemetry.mark('STT final received');
-    VoiceTelemetry.mark('STT final → chat request: "$textToSend"');
+    VoiceTelemetry.mark('STT final → chat request');
 
     // User speech is visible (breaks the flow loop temporarily; the user can
     // always intervene).
@@ -1294,12 +1294,7 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
 
     if (speechText.trim().isEmpty) return;
 
-    debugPrint(
-      "[VoiceService] Enqueuing Sentence: ${speechText.substring(0, speechText.length > 20 ? 20 : speechText.length)}...",
-    );
-    VoiceTelemetry.mark(
-      'sentence queued (${_sentenceQueue.length + 1}): "${speechText.length > 18 ? '${speechText.substring(0, 18)}…' : speechText}"',
-    );
+    VoiceTelemetry.mark('sentence queued (${_sentenceQueue.length + 1})');
     VoiceTelemetry.mark(
       _firstSentenceSeen
           ? 'speakable sentence extracted'
@@ -1371,7 +1366,7 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
       _bargeIn.onAssistantSpeechStarted(next);
       _echoFilter.onAssistantSpeechStarted(next);
 
-      debugPrint("[VoiceService] Speaking: $next");
+      debugPrint('[VoiceService] Speaking');
 
       final prefetched =
           _prefetchFuture != null &&
@@ -1410,7 +1405,7 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
           // Playback can still succeed on the existing route. The failure is
           // observable, but must not turn a recoverable TTS fallback silent.
           debugPrint(
-            '[VoiceService] Could not reactivate iOS voice audio: $error',
+            '[VoiceService] Could not reactivate iOS voice audio',
           );
         }
         if (generation != _speechGeneration || gen != _activeGeneration) return;
@@ -1451,13 +1446,13 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
               debugPrint('[VoiceService] Native TTS declined playback.');
             }
           }
-        } on TimeoutException catch (error) {
-          debugPrint('[VoiceService] Native TTS timed out: $error');
+        } on TimeoutException {
+          debugPrint('[VoiceService] Native TTS timed out');
           if (generation == _speechGeneration && gen == _activeGeneration) {
             await _stopNativeTts();
           }
         } catch (error) {
-          debugPrint('[VoiceService] Native TTS playback failed: $error');
+          debugPrint('[VoiceService] Native TTS playback failed');
         }
         if (generation != _speechGeneration || gen != _activeGeneration) return;
       }
@@ -1631,7 +1626,7 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
         onSttResult: (result) => _onSttStructuredResult(gen, result),
       );
     } catch (error) {
-      debugPrint('[VoiceService] Speech capture failed to start: $error');
+      debugPrint('[VoiceService] Speech capture failed to start');
       return false;
     }
   }

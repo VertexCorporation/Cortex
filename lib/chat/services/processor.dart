@@ -108,7 +108,7 @@ class ChatFormatProcessor {
         final regex = RegExp(ignoreRegex);
         if (regex.hasMatch(token)) {
           debugPrint(
-            "[ChatFormatProcessor] Ignoring token via ignore_regex: '$token'",
+            "[ChatFormatProcessor] Ignoring token via ignore_regex",
           );
           return null;
         }
@@ -324,7 +324,7 @@ class ChatFormatProcessor {
     if (!_hasSeenRealContent) {
       if (_leadingJunkChars.contains(ch)) {
         debugPrint(
-            "[ChatFormatProcessor] Discarding leading junk char: '${ch.replaceAll('\n', '\\n')}'");
+            "[ChatFormatProcessor] Discarding leading character");
         return;
       }
       // First non-junk character - mark as seen real content
