@@ -1,0 +1,57 @@
+name: Mobile advertising permissions
+on:
+  pull_request:
+    paths:
+      - 'ios/Podfile*'
+      - 'ios/Runner/Info.plist'
+      - 'android/app/src/**/AndroidManifest.xml'
+      - '.github/workflows/mobile-privacy.yml'
+permissions:
+  contents: read
+jobs:
+  privacy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check CocoaPods configuration and locked Analytics dependencies
+        run: |
+          ruby -c ios/Podfile
+          ruby -ryaml -rdigest -e '
+            podfile = File.read("ios/Podfile")
+            lock = YAML.load_file("ios/Podfile.lock")
+            abort "Stale Podfile checksum" unless Digest::SHA1.hexdigest(podfile) == lock["PODFILE CHECKSUM"]
+            abort "Missing IDFA opt-out" unless podfile.match?(/^\s*\$FirebaseAnalyticsWithoutAdIdSupport\s*=\s*true\s*$/)
+            pods = lock.fetch("PODS").map { |p| (p.is_a?(Hash) ? p.keys.first : p).split.first }
+            %w[firebase_analytics FirebaseAnalytics/Core GoogleAppMeasurement/Core].each do |name|
+              abort "Missing #{name}" unless pods.include?(name)
+            end
+            forbidden = pods.grep(%r{^(FirebaseAnalytics|GoogleAppMeasurement)(?!/Core$)|^GoogleAdsOnDeviceConversion})
+            abort forbidden.inspect unless forbidden.empty?
+          '
+      - name: Check tracking and advertising declarations
+        run: |
+          python3 - <<'PY'
+          import pathlib, plistlib, xml.etree.ElementTree as ET
+          with open("ios/Runner/Info.plist", "rb") as f:
+              assert "NSUserTrackingUsageDescription" not in plistlib.load(f)
+          permissions = {
+              "com.google.android.gms.permission.AD_ID",
+              "android.permission.ACCESS_ADSERVICES_AD_ID",
+              "android.permission.ACCESS_ADSERVICES_ATTRIBUTION",
+          }
+          android = "{http://schemas.android.com/apk/res/android}"
+          for path in pathlib.Path("android/app/src").glob("*/AndroidManifest.xml"):
+              root = ET.parse(path)
+              removed = set()
+              for node in root.findall("uses-permission"):
+                  name = node.get(android + "name")
+                  if name in permissions:
+                      assert node.get("{http://schemas.android.com/tools}node") == "remove", (path, name)
+                      removed.add(name)
+              if path.parent.name == "main":
+                  assert removed == permissions
+                  assert any(m.get(android + "name") == "google_analytics_adid_collection_enabled"
+                             and m.get(android + "value") == "false"
+                             for m in root.findall("application/meta-data"))
+          PY
