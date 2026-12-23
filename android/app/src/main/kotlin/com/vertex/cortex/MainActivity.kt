@@ -33,6 +33,7 @@ class MainActivity : FlutterFragmentActivity() {
         }
     }
 
+    private var voiceRoute: VoiceRoute? = null
     private var maskPreview = false
     private var addedSecureFlag = false
 
@@ -56,6 +57,8 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        voiceRoute?.dispose()
+        voiceRoute = null
         SystemInbox.unbind(flutterEngine.dartExecutor.binaryMessenger)
         super.cleanUpFlutterEngine(flutterEngine)
     }
@@ -145,6 +148,7 @@ class MainActivity : FlutterFragmentActivity() {
     @SuppressLint("HardwareIds", "ObsoleteSdkInt")
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        voiceRoute = VoiceRoute(this, flutterEngine.dartExecutor.binaryMessenger)
         SystemInbox.bind(flutterEngine.dartExecutor.binaryMessenger)
 
         val messenger = flutterEngine.dartExecutor.binaryMessenger

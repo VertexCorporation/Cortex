@@ -909,6 +909,8 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
       } catch (error) {
         debugPrint('[VoiceService] Audio teardown failed');
       } finally {
+        await _remoteTts.releaseDuplex();
+        await AndroidVoiceRoute.setActive(false);
         await IosVoiceAudioSession.deactivate();
         await _backgroundService.stop();
       }
@@ -1418,6 +1420,7 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
       if (audio != null) {
         spoken = await _remoteTts.play(
           audio,
+          duplex: true,
           label: 'sentence $sentenceNumber',
         );
       }
@@ -1436,6 +1439,8 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
             return;
           }
           if (ready) {
+            await AndroidVoiceRoute.setActive(true);
+            if (generation != _speechGeneration || gen != _activeGeneration) return;
             // The voice picker can change after the engine was initialized.
             await _flutterTts.setSpeechRate(.5 * Preferences.instance.rate);
             if (generation != _speechGeneration || gen != _activeGeneration) return;

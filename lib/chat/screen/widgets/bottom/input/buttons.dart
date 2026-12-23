@@ -60,7 +60,7 @@ class _ToolCircleButton extends StatelessWidget {
       width: size,
       height: size,
       child: Material(
-        color: CortexGlass.panel,
+        color: showBorder ? CortexGlass.panel : Colors.transparent,
         shape: CircleBorder(
           side: showBorder
               ? BorderSide(color: AppColors.border)

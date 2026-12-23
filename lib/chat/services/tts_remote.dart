@@ -67,7 +67,7 @@ class RemoteTtsService {
   }
 
   AudioPlayer? _player;
-  bool _contextConfigured = false;
+  bool? _duplex;
   final Set<CancelToken> _requests = {};
   int _generation = 0;
 
@@ -83,7 +83,7 @@ class RemoteTtsService {
   // iOS voice playback inherits the recorder's shared AVAudioSession.
   static final AudioContext _voiceAudioContext = AudioContext(
     android: AudioContextAndroid(
-      isSpeakerphoneOn: true,
+      audioMode: AndroidAudioMode.inCommunication,
       stayAwake: true,
       contentType: AndroidContentType.speech,
       // VOICE_COMMUNICATION, not ASSISTANT. Echo suppression (the platform
@@ -115,14 +115,6 @@ class RemoteTtsService {
   );
 
   Future<AudioPlayer> _ensurePlayer() async {
-    if (!_contextConfigured && !IosVoiceAudioSession.isSupported) {
-      try {
-        await AudioPlayer.global.setAudioContext(_voiceAudioContext);
-        _contextConfigured = true;
-      } catch (e) {
-        debugPrint("[RemoteTts] Could not set audio context");
-      }
-    }
     if (_player == null) {
       final player = AudioPlayer();
       player.positionUpdater = TimerPositionUpdater(
@@ -261,7 +253,7 @@ class RemoteTtsService {
   ///
   /// Returns false if playback could not start, so the caller can speak the
   /// same sentence on-device instead of skipping it.
-  Future<bool> play(Uint8List bytes, {String? label}) async {
+  Future<bool> play(Uint8List bytes, {String? label, bool duplex = false}) async {
     StreamSubscription<void>? onComplete;
     StreamSubscription<PlayerState>? onState;
     StreamSubscription<Duration>? onPosition;
@@ -272,6 +264,16 @@ class RemoteTtsService {
       if (generation != _generation) return true;
       await player.stop();
       if (generation != _generation) return true;
+
+      if (!IosVoiceAudioSession.isSupported && _duplex != duplex) {
+        await player.setAudioContext(duplex ? _voiceAudioContext : AudioContext());
+        _duplex = duplex;
+        if (generation != _generation) return true;
+      }
+      if (duplex) {
+        await AndroidVoiceRoute.setActive(true);
+        if (generation != _generation) return true;
+      }
 
       // onPlayerComplete does not fire if playback is stopped from elsewhere,
       // so the state stream is watched as well.
@@ -339,6 +341,16 @@ class RemoteTtsService {
     }
   }
 
+  Future<void> releaseDuplex() async {
+    if (_duplex != true) return;
+    _duplex = null;
+    try {
+      await _player?.setAudioContext(AudioContext());
+    } catch (_) {
+      debugPrint('[RemoteTts] Could not release duplex player');
+    }
+  }
+
   /// Cuts playback short — used when the user interrupts.
   Future<void> stop() async {
     _generation++;
@@ -359,6 +371,7 @@ class RemoteTtsService {
       await _player?.dispose();
     } catch (_) {}
     _player = null;
+    _duplex = null;
   }
 
   static const int _pcmSampleRate = 16000;

@@ -19,3 +19,16 @@ class IosVoiceAudioSession {
     }
   }
 }
+
+class AndroidVoiceRoute {
+  static const _channel = MethodChannel('com.vertex.cortex/voice_audio');
+
+  static Future<void> setActive(bool active) async {
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return;
+    try {
+      await _channel.invokeMethod<void>(active ? 'activate' : 'deactivate');
+    } catch (error) {
+      debugPrint('[VoiceAudio] Android route unavailable: $error');
+    }
+  }
+}
