@@ -1,3 +1,4 @@
+import 'package:cortex/settings/preferences.dart' show CortexHaptics;
 import 'package:cortex/counted_field.dart';
 import 'package:cortex/login/view/fields.dart';
 import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuth, User;
