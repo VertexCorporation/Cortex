@@ -89,9 +89,8 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog>
         oldPassword: oldPass,
         newPassword: newPass,
       );
-      if (mounted) {
-        navigator.pop(); // Pop the dialog
-        navigator.pop(); // Pop the SettingsScreen
+      if (mounted && ModalRoute.of(context)?.isCurrent == true) {
+        navigator.pop();
       }
     } catch (e) {
       if (mounted) {

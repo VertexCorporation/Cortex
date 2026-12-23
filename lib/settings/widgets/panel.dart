@@ -80,6 +80,7 @@ final _categoryIcons = {
   Icons.help: 'help',
   Icons.article: 'news',
   Icons.privacy_tip: 'shield',
+  Icons.shield_outlined: 'shield',
   Icons.redeem: 'star',
 };
 Widget settingIcon(IconData? icon, Color color, {double size = 21}) {
@@ -240,7 +241,7 @@ class PanelButton extends StatelessWidget {
   }
 }
 
-enum PreferencePage { appearance, chat, style, voice, device, privacy }
+enum PreferencePage { appearance, chat, style, voice, device }
 
 const _groups = {
   PreferencePage.appearance: [
@@ -270,7 +271,6 @@ const _groups = {
   ],
   PreferencePage.voice: [Pref.rate, Pref.dictation, Pref.read],
   PreferencePage.device: [Pref.space, Pref.wifi, Pref.confirm],
-  PreferencePage.privacy: [Pref.privacy],
 };
 
 Future<void> openPreferences(
