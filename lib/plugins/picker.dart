@@ -15,10 +15,10 @@ class PluginPicker extends StatefulWidget {
   final bool enabled;
   final PluginApi? api;
   @override
-  State<PluginPicker> createState() => _PluginPickerState();
+  State<PluginPicker> createState() => PluginPickerState();
 }
 
-class _PluginPickerState extends State<PluginPicker>
+class PluginPickerState extends State<PluginPicker>
     with SingleTickerProviderStateMixin {
   late final animation = AnimationController(
     vsync: this,
@@ -35,6 +35,16 @@ class _PluginPickerState extends State<PluginPicker>
   String query = '';
   bool choosing = false;
 
+  String? _browsing;
+
+  /// Open from the + sheet without touching text, attachments or selection.
+  void browse() {
+    if (!widget.enabled || choosing) return;
+    _browsing = widget.controller.text;
+    widget.focus.requestFocus();
+    if (widget.focus.hasFocus) _sync();
+  }
+
   @override
   void initState() {
     super.initState();
@@ -49,13 +59,13 @@ class _PluginPickerState extends State<PluginPicker>
   }
 
   @override
-  void didUpdateWidget(PluginPicker old) {
-    super.didUpdateWidget(old);
-    if (old.controller != widget.controller ||
-        old.focus != widget.focus ||
-        old.enabled != widget.enabled) {
-      old.controller.removeListener(_sync);
-      old.focus.removeListener(_sync);
+  void didUpdateWidget(PluginPicker oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller ||
+        oldWidget.focus != widget.focus ||
+        oldWidget.enabled != widget.enabled) {
+      oldWidget.controller.removeListener(_sync);
+      oldWidget.focus.removeListener(_sync);
       widget.controller.addListener(_sync);
       widget.focus.addListener(_sync);
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -67,10 +77,26 @@ class _PluginPickerState extends State<PluginPicker>
   void _sync() {
     if (choosing || !mounted) return;
     final value = widget.controller.value;
-    final next = widget.enabled && widget.focus.hasFocus
+    if (!widget.enabled || !widget.focus.hasFocus || value.text != _browsing) {
+      _browsing = null;
+    }
+    final next = _browsing != null
+        ? PluginMention(value.text.length, value.text.length, '')
+        : widget.enabled && widget.focus.hasFocus
         ? PluginMention.at(value)
         : null;
-    if (next == null && mention == null) return;
+    widget.draft.retain(value.text);
+    if (next == null && mention == null) {
+      return;
+    }
+    if (next != null &&
+        mention != null &&
+        next.query == query &&
+        next.start == mention!.start &&
+        next.end == mention!.end &&
+        catalog?.api.current == true) {
+      return;
+    }
     debounce?.cancel();
     final opening = mention == null;
     mention = next;
@@ -81,19 +107,20 @@ class _PluginPickerState extends State<PluginPicker>
     }
     query = next.query;
     final uid = widget.api?.uid ?? PluginClient.signedIn;
-    if (catalog?.api.uid != uid) {
+    final language = Localizations.localeOf(context).languageCode;
+    if (catalog?.api.uid != uid || catalog?.language != language) {
       session?.cancel();
       catalog?.dispose();
       catalog = uid == null
           ? null
           : PluginCatalog(
               widget.api ?? PluginClient(uid),
-              Localizations.localeOf(context).languageCode,
+              language,
               prepare: _Logo.prepare,
             );
       session = catalog?.api.session.listen((current) {
-        if (!current && mounted) {
-          widget.draft.clear();
+        if (!current && mounted && catalog?.api.uid == uid) {
+          setState(widget.draft.clear);
           choosing = false;
           _sync();
         }
@@ -101,7 +128,11 @@ class _PluginPickerState extends State<PluginPicker>
     }
     final model = catalog;
     if (model != null &&
-        (opening || model.search != query || model.items.isEmpty)) {
+        (opening ||
+            model.search != query ||
+            model.displayedQuery != query ||
+            model.items.isEmpty)) {
+      if (model.search != query) model.invalidateSearch();
       debounce = Timer(
         query.isEmpty ? Duration.zero : const Duration(milliseconds: 200),
         () => model.load(query: query),
@@ -112,7 +143,10 @@ class _PluginPickerState extends State<PluginPicker>
   }
 
   Future<void> _select(Plugin plugin) async {
-    final draft = widget.controller.value;
+    final browsing = _browsing != null;
+    final composer = widget.controller;
+    final originalDraft = widget.draft;
+    final draft = composer.value;
     final token = mention;
     final model = catalog;
     if (token == null || model == null || choosing || !model.api.current) {
@@ -130,14 +164,30 @@ class _PluginPickerState extends State<PluginPicker>
       if (!mounted ||
           !widget.enabled ||
           !model.api.current ||
+          composer != widget.controller ||
+          originalDraft != widget.draft ||
           draft.text != widget.controller.text) {
         return;
       }
       if (selected != null &&
           selected.connected &&
           selected.permission != 'off') {
-        widget.controller.value = token.insert(draft.text, selected.slug);
         widget.draft.select(model.api.uid, selected);
+        if (browsing) {
+          final prefix =
+              draft.text.isEmpty || RegExp(r'\s$').hasMatch(draft.text)
+              ? draft.text
+              : '${draft.text} ';
+          _browsing = null;
+          widget.controller.value = PluginMention(
+            prefix.length,
+            prefix.length,
+            '',
+          ).insert(prefix, selected.name);
+        } else {
+          widget.controller.value = token.insert(draft.text, selected.name);
+        }
+        setState(() {});
       }
       widget.focus.requestFocus();
     } finally {
@@ -160,101 +210,141 @@ class _PluginPickerState extends State<PluginPicker>
 
   @override
   Widget build(BuildContext context) {
+    final model = catalog;
     if (mention == null && animation.isDismissed) {
       return const SizedBox.shrink();
     }
-    final model = catalog;
     final l = _l(context);
     final available =
         MediaQuery.sizeOf(context).height -
         MediaQuery.viewInsetsOf(context).bottom;
     return TextFieldTapRegion(
-      child: SizeTransition(
-        sizeFactor: curve,
-        alignment: Alignment.bottomCenter,
-        child: FadeTransition(
-          opacity: curve,
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: _Glass(
-              ConstrainedBox(
-                constraints: BoxConstraints(
-                  maxHeight: (available * .32).clamp(68, 248),
-                ),
-                child: model == null
-                    ? ListTile(
-                        title: Text(l.loginToYourAccount),
-                        onTap: () async {
-                          widget.focus.unfocus();
-                          await _login(context);
-                          if (mounted) widget.focus.requestFocus();
-                        },
-                      )
-                    : ListenableBuilder(
-                        listenable: model,
-                        builder: (context, _) {
-                          final results = {...model.installed, ...model.items}
-                              .values
-                              .where(
-                                (p) =>
-                                    p.matches(query) ||
-                                    (model.search == query &&
-                                        model.items.containsKey(p.slug)),
-                              )
-                              .toList();
-                          if (debounce?.isActive == true ||
-                              model.loading ||
-                              model.search != query) {
-                            return const CortexSkeleton(LoadingLayout.picker);
-                          }
-                          return ListView(
-                            shrinkWrap: true,
-                            padding: const EdgeInsets.symmetric(vertical: 4),
-                            children: [
-                              for (final p in results)
-                                ListTile(
-                                  leading: PluginIcon(p, size: 32),
-                                  minTileHeight: 50,
-                                  title: Text(
-                                    p.name,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(color: _ink),
-                                  ),
-                                  trailing: !model.installed.containsKey(p.slug)
-                                      ? VertexIcon(
-                                          Icons.add_rounded,
-                                          color: _muted,
-                                        )
-                                      : p.permission == 'off'
-                                      ? VertexIcon(
-                                          Icons.pause_circle_outline,
-                                          color: _muted,
-                                        )
-                                      : null,
-                                  onTap: () =>
-                                      _select(model.installed[p.slug] ?? p),
-                                ),
-                              if (model.failed)
-                                TextButton(
-                                  onPressed: () => model.load(query: query),
-                                  child: Text(l.retry),
-                                )
-                              else if (model.cursor != null)
-                                TextButton(
-                                  onPressed: () => model.load(more: true),
-                                  child: Text(l.pluginsMore),
-                                )
-                              else if (results.isEmpty)
-                                ListTile(title: Text(l.pluginsEmpty)),
-                            ],
-                          );
-                        },
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (mention != null || !animation.isDismissed)
+            SizeTransition(
+              sizeFactor: curve,
+              alignment: Alignment.bottomCenter,
+              child: FadeTransition(
+                opacity: curve,
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: _Glass(
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: (available * .32).clamp(68, 248),
                       ),
+                      child: model == null
+                          ? ListTile(
+                              title: Text(l.loginToYourAccount),
+                              onTap: () async {
+                                widget.focus.unfocus();
+                                await _login(context);
+                                if (mounted) widget.focus.requestFocus();
+                              },
+                            )
+                          : ListenableBuilder(
+                              listenable: model,
+                              builder: (context, _) {
+                                final pending =
+                                    debounce?.isActive == true ||
+                                    model.loading ||
+                                    model.search != query;
+                                final results =
+                                    {
+                                      ...model.items,
+                                      ...model.installed,
+                                    }.values.where(
+                                      (p) =>
+                                          p.matches(model.displayedQuery) ||
+                                          model.items.containsKey(p.slug),
+                                    );
+                                if (pending &&
+                                    model.items.isEmpty &&
+                                    model.installed.isEmpty) {
+                                  return const CortexSwap(
+                                    child: CortexSkeleton(LoadingLayout.picker),
+                                  );
+                                }
+                                return CortexSwap(
+                                  child: SearchResults(
+                                    (
+                                      model.displayedQuery,
+                                      model.items.length,
+                                      model.failed,
+                                    ),
+                                    child: ListView(
+                                      shrinkWrap: true,
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 4,
+                                      ),
+                                      children: [
+                                        for (final p in results)
+                                          ListTile(
+                                            leading: PluginIcon(p, size: 32),
+                                            minTileHeight: 50,
+                                            title: OverflowText(
+                                              text: p.name,
+                                              maxLines: 1,
+                                              style: TextStyle(color: _ink),
+                                            ),
+                                            trailing:
+                                                !model.installed.containsKey(
+                                                  p.slug,
+                                                )
+                                                ? VertexIcon(
+                                                    Icons.add_rounded,
+                                                    color: _muted,
+                                                  )
+                                                : p.permission == 'off'
+                                                ? VertexIcon(
+                                                    Icons.pause_circle_outline,
+                                                    color: _muted,
+                                                  )
+                                                : null,
+                                            onTap: pending
+                                                ? null
+                                                : () => _select(
+                                                    model.installed[p.slug] ??
+                                                        p,
+                                                  ),
+                                          ),
+                                        if (model.failed)
+                                          TextButton(
+                                            onPressed: () =>
+                                                model.load(query: query),
+                                            child: Text(l.retry),
+                                          )
+                                        else if (model.cursor != null)
+                                          TextButton(
+                                            onPressed: () =>
+                                                model.load(more: true),
+                                            child: Text(l.pluginsMore),
+                                          )
+                                        else if (results.isEmpty)
+                                          Center(
+                                            child: VertexIcon(
+                                              Icons.extension_outlined,
+                                              size: 52,
+                                              color: _ink.withValues(
+                                                alpha: .18,
+                                              ),
+                                              semanticLabel: l.pluginsEmpty,
+                                            ),
+                                          ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                    ),
+                  ),
+                ),
               ),
             ),
-          ),
-        ),
+        ],
       ),
     );
   }

@@ -23,7 +23,7 @@ void main() {
   });
 
   test('neutral profile changes no prompt and keeps existing behavior', () {
-    expect(Pref.values.length, 30);
+    expect(Pref.values.length, 31);
     expect(prefs.instruction, '');
     expect(
       Pref.keyboard.enabled && Pref.read.enabled && Pref.follow.enabled,
@@ -36,6 +36,16 @@ void main() {
   test(
     'independent writes survive reload and all choices are bounded',
     () async {
+      final messenger =
+          TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(Preferences.platform, (call) async {
+        expect(call.method, "maskPreview");
+        expect(call.arguments, true);
+        return null;
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(Preferences.platform, null),
+      );
       await Future.wait([
         for (final p in Pref.values) prefs.apply({p: p.count - 1}),
       ]);

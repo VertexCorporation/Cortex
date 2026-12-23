@@ -1,3 +1,4 @@
+import 'package:cortex/search_results.dart';
 import 'package:cortex/loading.dart';
 import 'package:cortex/design.dart';
 // lib/axon/widgets/list.dart
@@ -48,7 +49,107 @@ class AxonConversationList extends StatefulWidget {
   State<AxonConversationList> createState() => _AxonConversationListState();
 }
 
-class _AxonConversationListState extends State<AxonConversationList> {
+class _AxonConversationListState extends State<AxonConversationList>
+    with SingleTickerProviderStateMixin {
+  late final _move =
+      AnimationController(
+        vsync: this,
+        duration: const Duration(milliseconds: 200),
+      )..addStatusListener((status) {
+        if (status == AnimationStatus.completed && mounted) {
+          setState(() {
+            _rows.clear();
+          });
+        }
+      });
+  final _rows = <({String id, bool outgoing, bool moving, bool pinned})>[];
+  final _pinState = <String, bool>{};
+  void _track(List<String> ids, InboxViewModel vm, {bool animate = false}) {
+    final pins = {
+      for (final id in ids) id: vm.conversationManagers[id]?.isStarred == true,
+    };
+    final changed = ids
+        .where((id) => _pinState.containsKey(id) && _pinState[id] != pins[id])
+        .toSet();
+    _rows.clear();
+    if (animate &&
+        changed.isNotEmpty &&
+        !MediaQuery.disableAnimationsOf(context)) {
+      final old = _displayedIds;
+      // Keep stationary rows once. The source and destination share one clock.
+      var i = 0, j = 0;
+      while (i < old.length || j < ids.length) {
+        if (i < old.length &&
+            (changed.contains(old[i]) || !pins.containsKey(old[i]))) {
+          final id = old[i++];
+          _rows.add((
+            id: id,
+            outgoing: true,
+            moving: true,
+            pinned: pins[id] ?? false,
+          ));
+        } else if (j < ids.length &&
+            (changed.contains(ids[j]) || !_pinState.containsKey(ids[j]))) {
+          final id = ids[j++];
+          _rows.add((id: id, outgoing: false, moving: true, pinned: pins[id]!));
+        } else if (i < old.length && j < ids.length && old[i] == ids[j]) {
+          final id = ids[j++];
+          i++;
+          _rows.add((id: id, outgoing: false, moving: false, pinned: false));
+        } else {
+          _rows.clear();
+          break;
+        }
+      }
+      if (_rows.isNotEmpty) _move.forward(from: 0);
+    }
+    _pinState
+      ..clear()
+      ..addAll(pins);
+  }
+
+  Widget _row(
+    BuildContext context,
+    int index,
+    InboxViewModel vm,
+    AppLocalizations l,
+  ) {
+    if (_rows.isEmpty) return _conversation(context, index, vm, l);
+    final r = _rows[index];
+    final child = _conversation(
+      context,
+      index,
+      vm,
+      l,
+      rowId: r.id,
+      wasStarred: r.moving ? !r.pinned : null,
+    );
+    if (!r.moving) return child;
+    return IgnorePointer(
+      key: ValueKey((r.id, r.outgoing)),
+      child: AnimatedBuilder(
+        animation: _move,
+        child: child,
+        builder: (_, c) {
+          final t = _move.value;
+          final h = Curves.easeInOutCubic.transform(t);
+          final fade = (r.outgoing ? 1 - t * 2 : t * 2 - 1).clamp(0.0, 1.0);
+          return Align(
+            heightFactor: r.outgoing ? 1 - h : h,
+            alignment: Alignment.topCenter,
+            child: FractionalTranslation(
+              translation: Offset(
+                0,
+                (r.pinned ? -1 : 1) * (r.outgoing ? 1 : -1) * .32 * (1 - fade),
+              ),
+              child: Opacity(opacity: fade, child: c),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   List<String> _displayedIds = [];
   InboxViewModel? _viewModel;
   int _currentLimit = 15;
@@ -91,6 +192,7 @@ class _AxonConversationListState extends State<AxonConversationList> {
 
   @override
   void dispose() {
+    _move.dispose();
     widget.scrollController.removeListener(_onScroll);
     _viewModel?.removeListener(_onViewModelUpdate);
     super.dispose();
@@ -102,6 +204,7 @@ class _AxonConversationListState extends State<AxonConversationList> {
   }
 
   void _updateDisplayedIds(List<String> newIds) {
+    _track(newIds.take(_currentLimit).toList(), _viewModel!);
     if (newIds.length > _currentLimit) {
       _displayedIds = newIds.sublist(0, _currentLimit);
     } else {
@@ -120,9 +223,15 @@ class _AxonConversationListState extends State<AxonConversationList> {
       newDisplayed = List.from(newIds);
     }
 
-    if (_areListsEqual(_displayedIds, newDisplayed)) return;
+    if (_areListsEqual(_displayedIds, newDisplayed)) {
+      for (final id in newDisplayed) {
+        _pinState[id] = vm.conversationManagers[id]?.isStarred == true;
+      }
+      return;
+    }
 
     setState(() {
+      _track(newDisplayed, vm, animate: true);
       _displayedIds = newDisplayed;
     });
   }
@@ -137,6 +246,22 @@ class _AxonConversationListState extends State<AxonConversationList> {
 
   @override
   Widget build(BuildContext context) {
+    final (session, query) = context.select<InboxViewModel, (int, String)>(
+      (vm) => (vm.searchSession, vm.appliedQuery),
+    );
+    return SearchResults(
+      (
+        query,
+        _displayedIds.isEmpty,
+        context.select<InboxViewModel, bool>((vm) => vm.isLoading),
+      ),
+      key: ValueKey(session),
+      child: _results(context, query),
+    );
+  }
+
+  Widget _results(BuildContext context, String query) {
+    AppColors.watch(context);
     final localizations = AppLocalizations.of(context)!;
     // Use context.select to only rebuild when isLoading changes.
     final bool isLoading = context.select<InboxViewModel, bool>(
@@ -148,8 +273,7 @@ class _AxonConversationListState extends State<AxonConversationList> {
 
     // Keep shortcuts accessible even with an empty or loading inbox.
     final header = widget.header;
-    if (header != null &&
-        !(widget.isSearchActive && widget.searchController.text.isNotEmpty)) {
+    if (header != null && !(widget.isSearchActive && query.isNotEmpty)) {
       final vm = context.watch<InboxViewModel>();
       return ScrollFog(
         scrollController: widget.scrollController,
@@ -159,7 +283,9 @@ class _AxonConversationListState extends State<AxonConversationList> {
         child: ListView.builder(
           controller: widget.scrollController,
           padding: const EdgeInsets.only(bottom: 88),
-          itemCount: _displayedIds.isEmpty ? 2 : _displayedIds.length + 1,
+          itemCount: _displayedIds.isEmpty
+              ? 2
+              : (_rows.isEmpty ? _displayedIds.length : _rows.length) + 1,
           itemBuilder: (context, index) => index == 0
               ? header
               : _displayedIds.isEmpty
@@ -172,7 +298,7 @@ class _AxonConversationListState extends State<AxonConversationList> {
                         padding: EdgeInsets.only(top: 48),
                         child: EmptyStateView(isForStarred: false),
                       )
-              : _conversation(context, index - 1, vm, localizations),
+              : _row(context, index - 1, vm, localizations),
         ),
       );
     }
@@ -226,11 +352,11 @@ class _AxonConversationListState extends State<AxonConversationList> {
     InboxViewModel inboxViewModel,
     double horizontalPadding,
   ) {
-    final bool hasSearchText = widget.searchController.text.trim().isNotEmpty;
+    final bool hasSearchText = inboxViewModel.appliedQuery.isNotEmpty;
     final bool isDeepSearch =
         widget.isSearchActive &&
         hasSearchText &&
-        widget.searchController.text.trim().length >= 2;
+        inboxViewModel.appliedQuery.length >= 2;
 
     final List<String> currentIds = inboxViewModel.conversations;
     final List<SearchHit> searchHits = inboxViewModel.searchHits;
@@ -303,9 +429,11 @@ class _AxonConversationListState extends State<AxonConversationList> {
                       horizontalPadding * 0.5,
                       0,
                     ),
-                    itemCount: _displayedIds.length,
+                    itemCount: _rows.isEmpty
+                        ? _displayedIds.length
+                        : _rows.length,
                     itemBuilder: (context, index) {
-                      return _conversation(
+                      return _row(
                         context,
                         index,
                         inboxViewModel,
@@ -323,12 +451,14 @@ class _AxonConversationListState extends State<AxonConversationList> {
     BuildContext context,
     int index,
     InboxViewModel inboxViewModel,
-    AppLocalizations localizations,
-  ) {
-    if (index >= _displayedIds.length) {
+    AppLocalizations localizations, {
+    String? rowId,
+    bool? wasStarred,
+  }) {
+    if (rowId == null && index >= _displayedIds.length) {
       return const SizedBox.shrink();
     }
-    final id = _displayedIds[index];
+    final id = rowId ?? _displayedIds[index];
     final manager = inboxViewModel.conversationManagers[id];
 
     if (manager == null) return const SizedBox.shrink();
@@ -336,17 +466,9 @@ class _AxonConversationListState extends State<AxonConversationList> {
     return AxonConversationTile(
       key: ValueKey(id),
       manager: manager,
+      wasStarred: wasStarred,
       onDelete: () {
         inboxViewModel.deleteConversation(id);
-        Provider.of<IntrovertNotificationService>(
-          context,
-          listen: false,
-        ).showNotification(
-          message: localizations.conversationDeleted,
-          type: NotificationType.success,
-          isAxonMode: true,
-          axonWidth: widget.referenceWidth,
-        );
       },
       onEdit: (newTitle) => inboxViewModel.editConversation(id, newTitle),
       onTogglePin: () async {
@@ -359,8 +481,6 @@ class _AxonConversationListState extends State<AxonConversationList> {
           ).showNotification(
             message: localizations.pinLimitReached,
             type: NotificationType.error,
-            isAxonMode: true,
-            axonWidth: widget.referenceWidth,
           );
         }
       },
@@ -371,15 +491,10 @@ class _AxonConversationListState extends State<AxonConversationList> {
     BuildContext context,
     AppLocalizations localizations,
   ) {
-    final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
-
-    return AnimatedPadding(
-      duration: const Duration(milliseconds: 250),
-      curve: Curves.easeOutCubic,
+    return Padding(
       key: const ValueKey('no_results'),
       padding: EdgeInsets.only(
         top: widget.screenHeight * 0.05,
-        bottom: bottomInset > 0 ? bottomInset * 0.8 : 0,
         left: widget.referenceWidth * 0.05,
         right: widget.referenceWidth * 0.05,
       ),
@@ -435,6 +550,7 @@ class _SkeletonTilePlain extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppColors.watch(context);
     // 1. Margins
     final double marginV = screenHeight * 0.003;
     final double marginH = referenceWidth * 0.01;

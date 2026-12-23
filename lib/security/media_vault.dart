@@ -178,6 +178,31 @@ class MediaVault {
     p.join((await getTemporaryDirectory()).path, 'cortex_media_v1'),
   );
 
+  // Keep the mapping so messages saved while locked still reference ciphertext.
+  static Future<void> hidePreviews() async {
+    if (!enabled) return;
+    final pending = _opening.values.toList();
+    for (final task in pending) {
+      try { await task; } catch (_) {}
+    }
+    for (final path in _paths.keys.toList()) {
+      try {
+        final file = File(path);
+        if (await file.exists()) await file.delete();
+      } on FileSystemException {
+        debugPrint('[MediaVault] Preview cleanup unavailable');
+      }
+    }
+  }
+
+  static Future<void> resumePreviews() async {
+    final epoch = _epoch;
+    for (final original in _paths.values.toSet()) {
+      if (_epoch != epoch) return;
+      await display(original);
+    }
+  }
+
   static Future<void> clear() async {
     if (!enabled) return;
     _epoch++;

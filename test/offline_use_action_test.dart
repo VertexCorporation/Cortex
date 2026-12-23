@@ -99,6 +99,19 @@ ModelEntity _model(
 
 void main() {
   group('bestInstalledOfflineModel', () {
+    test('family selection resolves the installed wire variant', () {
+      final local = _FakeModelLocalStateProvider({'small'});
+      final family = _model('family').copyWith(variants: {
+        'large': _model('large', ram: 6000).toMap(),
+        'small': _model('small', ram: 2000).toMap(),
+      });
+      expect(hasInstalledOfflineModel([family], local), isTrue);
+      final chosen = bestInstalledOfflineModel([family], local)!;
+      expect(chosen.id, 'small');
+      expect(chosen.ram, 2000);
+      expect(chosen.variants, isNull);
+    });
+
     test('returns null when no offline model is installed', () {
       final local = _FakeModelLocalStateProvider(<String>{});
       final models = [

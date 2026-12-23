@@ -313,9 +313,9 @@ InlineSpan processBlockMatch(BuildContext context, MatchRange match,
             style: TextStyle(
                 color: AppColors.primaryColor.inverted, fontSize: fs));
     }
-  } catch (e, s) {
+  } catch (_) {
     if (kDebugMode) {
-      print('Error processing block match: ${match.text}, Error: $e\n$s');
+      debugPrint('[Markdown] blocks fallback');
     }
     return TextSpan(
         text: match.text,

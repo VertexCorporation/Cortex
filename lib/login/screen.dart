@@ -1,3 +1,4 @@
+import 'package:cortex/overflow.dart';
 import '../security/passkeys.dart';
 import 'view/fields.dart';
 import 'package:cortex/glass.dart';
@@ -55,36 +56,21 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
     // 2. Tablets (width > 450): We apply a "brake" to the scaling.
     //    Instead of growing 2x, it grows only 1.2x max.
     //    This prevents the "giant UI" issue on iPad.
-    double fontScale = screenWidth / 375.0;
-
-    if (screenWidth > 450) {
-      // Damping logic: Grow very slowly after 450px width
-      fontScale = 1.2 + (screenWidth - 450) * 0.0005;
-    }
-
-    // Hard limits to ensure safety on all devices (Watches to TVs)
-    fontScale = fontScale.clamp(0.85, 1.35);
-
-    // Dynamic Container Width
-    final double containerMaxWidth = 400 * fontScale;
-
+    final fontScale = (screenWidth / 375).clamp(.85, 1.2);
+    final containerMaxWidth = (400 * fontScale).clamp(0.0, CortexDesign.formWidth);
     return Scaffold(
       resizeToAvoidBottomInset: false,
       backgroundColor: AppColors.background,
       body: Builder(builder: (context) {
         final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
-        return AnimatedPadding(
-          padding: EdgeInsets.only(bottom: bottomInset),
-          duration: const Duration(milliseconds: 250),
-          curve: Curves.easeOutCubic,
-          child: Center(
+          return KeyboardInset(
+            child: Center(
             child: ConstrainedBox(
               constraints: BoxConstraints(maxWidth: containerMaxWidth),
               child: AnimatedSlide(
                 offset: _controller.authMode == AuthMode.login
-                    ? Offset.zero : const Offset(0, -.025),
-                duration: MediaQuery.disableAnimationsOf(context)
-                    ? Duration.zero : const Duration(milliseconds: 300),
+                    ? const Offset(0, .025) : Offset.zero,
+                duration: CortexMotion.of(context, CortexMotion.slide),
                 curve: Curves.easeOutCubic,
                 child: FixedAuthLayout(
                   child: Padding(
@@ -153,7 +139,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
 
                         // 4. TERMS AND CONDITIONS (Register Only - Animated)
                         AnimatedSize(
-                          duration: const Duration(milliseconds: 210),
+                          duration: CortexMotion.of(context, CortexMotion.expansion),
                           curve: Curves.easeInOut,
                           alignment: Alignment.topCenter,
                           child: _controller.authMode == AuthMode.register
@@ -386,13 +372,12 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
-                child: Text(
-                  l10n.iHaveReadAndAgree,
+                child: OverflowText(
+                  text: l10n.iHaveReadAndAgree,
                   style: TextStyle(
                       color: Theme.of(context).textTheme.bodyLarge?.color,
                       fontSize: 12.6 * fontScale),
                   maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ),

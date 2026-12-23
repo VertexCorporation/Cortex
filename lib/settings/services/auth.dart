@@ -100,7 +100,7 @@ class AuthService {
     // First, ensure the user is who they say they are.
     final account = currentUser!;
     await _reauthenticate(oldPassword);
-    if (currentUser?.uid != account.uid) throw AuthException('user-mismatch');
+    if (account.uid != currentUser?.uid) throw AuthException('user-mismatch');
 
     // If re-authentication is successful, update the password.
     try {

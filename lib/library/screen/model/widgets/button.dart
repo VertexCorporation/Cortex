@@ -1,16 +1,21 @@
+import 'package:cortex/brand/icon.dart';
 import 'package:cortex/settings/preferences.dart';
 // lib/screens/models/screen/model/widgets/button.dart
 
 import 'package:cortex/app.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../../../../internet.dart';
 import '../../../../../l10n/app_localizations.dart';
 import '../../../../../theme.dart';
 import '../../../backend/utils.dart';
 import '../../../providers/details.dart';
 import '../../../providers/local.dart';
-import '../../models/widgets/cancel.dart';
+
+import 'package:cortex/design.dart';
+
+import '../../../backend/security.dart';
 import '../../../../../server/user.dart';
 import '../../models/widgets/sheet.dart';
 
@@ -31,7 +36,8 @@ class BottomActionButtons extends StatelessWidget {
     final String chatModelId = provider.selectedVariantId;
 
     // Enforce Premium Restriction
-    final isOnlineOrRP = provider.mainModel!.isServerSide ||
+    final isOnlineOrRP =
+        provider.mainModel!.isServerSide ||
         provider.mainModel!.category == 'roleplay';
     if ((provider.mainModel!.isPremium || isOnlineOrRP) && !isSubscribed) {
       showPremiumBottomSheet(context);
@@ -55,7 +61,7 @@ class BottomActionButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.sizeOf(context).width;
+    final screenWidth = MediaQuery.sizeOf(context).width.clamp(320.0, 460.0);
     final screenHeight = MediaQuery.sizeOf(context).height;
     final localizations = AppLocalizations.of(context)!;
     final provider = context.watch<ModelDetailProvider>();
@@ -67,21 +73,27 @@ class BottomActionButtons extends StatelessWidget {
 
     // --- UNIFIED HEIGHT CONSTANT ---
     // All button widgets will be constrained to this height.
-    final double buttonHeight = screenWidth * 0.125;
+    final buttonHeight =
+        MediaQuery.textScalerOf(context).scale(16).clamp(16.0, 32.0) + 36;
 
     Widget buildContainer(Widget child) {
       return SafeArea(
         top: false,
         child: Container(
           padding: EdgeInsets.symmetric(
-            horizontal: screenWidth * 0.04,
+            horizontal: CortexDesign.readingInset(
+              MediaQuery.sizeOf(context).width,
+            ),
             vertical: screenHeight * 0.01,
           ),
           decoration: BoxDecoration(
             color: AppColors.background,
             boxShadow: const [
               BoxShadow(
-                  color: Colors.black12, blurRadius: 6, offset: Offset(0, -2))
+                color: Colors.black12,
+                blurRadius: 6,
+                offset: Offset(0, -2),
+              ),
             ],
             borderRadius: BorderRadius.only(
               topLeft: Radius.circular(screenWidth * 0.05),
@@ -113,7 +125,11 @@ class BottomActionButtons extends StatelessWidget {
               ? _buildRemoveOrChatButtons(context, provider, localizations)
               // Pass the buttonHeight to ensure consistent sizing.
               : _buildDownloadOrCancelButtons(
-                  context, provider, localizations, buttonHeight),
+                  context,
+                  provider,
+                  localizations,
+                  buttonHeight,
+                ),
         ),
       );
     }
@@ -131,7 +147,7 @@ class BottomActionButtons extends StatelessWidget {
     ModelDetailProvider provider,
     AppLocalizations localizations,
   ) {
-    final screenWidth = MediaQuery.sizeOf(context).width;
+    final screenWidth = MediaQuery.sizeOf(context).width.clamp(320.0, 460.0);
     return Container(
       key: const ValueKey('removeAndChat'),
       decoration: BoxDecoration(
@@ -222,7 +238,7 @@ class BottomActionButtons extends StatelessWidget {
     // Accept buttonHeight as a parameter for consistent sizing.
     double buttonHeight,
   ) {
-    final screenWidth = MediaQuery.sizeOf(context).width;
+    final screenWidth = MediaQuery.sizeOf(context).width.clamp(320.0, 460.0);
     final localProvider = context.read<ModelLocalStateProvider>();
 
     // For offline series, target the selected variant ID.
@@ -237,37 +253,87 @@ class BottomActionButtons extends StatelessWidget {
         : provider.mainModel!.size;
 
     if (provider.isDownloading || provider.isPaused) {
-      return AnimatedCancelButton(
-          key: const ValueKey('cancelButton'),
-          onPressed: () => localProvider.cancelDownload(targetId),
-          width: double.infinity,
-          height: buttonHeight,
-          borderRadius: screenWidth * 0.03,
-          borderColor: AppColors.primaryColor.inverted,
-          text: localizations.cancel,
-          fontSize: screenWidth * 0.04,
-          strokeFactor: 0.004);
+      final manager = localProvider.downloadManagers[targetId];
+      if (manager == null) return const SizedBox.shrink();
+      return ListenableBuilder(
+        listenable: manager,
+        builder: (context, _) {
+          final paused = manager.isPaused;
+          final percent = manager.progress.clamp(0.0, 100.0);
+          return Row(
+            children: [
+              IconButton(
+                tooltip: paused
+                    ? localizations.resume
+                    : localizations.pauseSpeech,
+                icon: VertexIcon(
+                  paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
+                ),
+                onPressed: () => paused
+                    ? localProvider.resumeDownload(targetId)
+                    : localProvider.pauseDownload(targetId),
+              ),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Flexible(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(localizations.downloaded(percent.round())),
+                      ),
+                    ),
+                    const SizedBox(height: 5),
+                    LinearProgressIndicator(
+                      value: percent / 100,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                tooltip: localizations.cancel,
+                onPressed: () => localProvider.cancelDownload(targetId),
+                icon: const VertexIcon(Icons.close_rounded),
+              ),
+            ],
+          );
+        },
+      );
     }
 
     // Use Provider to listen to the centralized InternetProvider, which supports forceOffline.
     final internetProvider = Provider.of<InternetProvider>(context);
     final bool hasInternet = internetProvider.isConnected;
 
-    final compatibility = localProvider.getCompatibilityStatus(targetSize);
+    final compatibility = localProvider.getCompatibilityStatus(
+      targetSize,
+      ram: provider.currentCapabilitiesSource?.ram,
+    );
     final isCompatible = compatibility == CompatibilityStatus.compatible;
 
+    bool valid = true;
+    try {
+      ModelSecurity.requireTrustedDownloadUri(targetUrl ?? '');
+    } on FormatException {
+      valid = false;
+    }
     String buttonText;
-    if (!hasInternet) {
+    if (!valid) {
+      buttonText = localizations.notAvailable;
+    } else if (!hasInternet) {
       buttonText = localizations.noInternetConnection;
     } else if (!isCompatible) {
       buttonText = compatibility == CompatibilityStatus.insufficientRAM
           ? localizations.insufficientRAM
           : localizations.insufficientStorage;
     } else {
-      buttonText = localizations.download;
+      buttonText = localProvider.downloadManagers[targetId]?.failed == true
+          ? localizations.retry
+          : localizations.download;
     }
 
-    final isButtonEnabled = hasInternet && isCompatible;
+    final isButtonEnabled = valid && hasInternet && isCompatible;
 
     return SizedBox(
       width: double.infinity,
@@ -291,12 +357,15 @@ class BottomActionButtons extends StatelessWidget {
           disabledBackgroundColor: AppColors.background,
           disabledForegroundColor: AppColors.tertiaryColor,
           shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(screenWidth * 0.03)),
+            borderRadius: BorderRadius.circular(screenWidth * 0.03),
+          ),
         ),
         child: Text(
           buttonText,
           style: TextStyle(
-              fontSize: screenWidth * 0.04, fontWeight: FontWeight.bold),
+            fontSize: screenWidth * 0.04,
+            fontWeight: FontWeight.bold,
+          ),
         ),
       ),
     );
@@ -308,12 +377,13 @@ class BottomActionButtons extends StatelessWidget {
     ModelDetailProvider provider,
     AppLocalizations localizations,
   ) {
-    final screenWidth = MediaQuery.sizeOf(context).width;
+    final screenWidth = MediaQuery.sizeOf(context).width.clamp(320.0, 460.0);
 
     return Container(
       key: const ValueKey('chatOnly'),
       decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(screenWidth * 0.03)),
+        borderRadius: BorderRadius.circular(screenWidth * 0.03),
+      ),
       child: InkWell(
         onTap: provider.isDeleting
             ? null
@@ -331,9 +401,10 @@ class BottomActionButtons extends StatelessWidget {
           child: Text(
             localizations.chat,
             style: TextStyle(
-                color: Colors.white,
-                fontSize: screenWidth * 0.04,
-                fontWeight: FontWeight.bold),
+              color: Colors.white,
+              fontSize: screenWidth * 0.04,
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ),
       ),

@@ -1,3 +1,5 @@
+import 'package:cortex/overflow.dart';
+import 'package:cortex/chat/screen/widgets/playback_slider.dart';
 import 'package:cortex/loading.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/settings/preferences.dart';
@@ -46,23 +48,13 @@ class PhotoViewer extends StatefulWidget {
 
   static Route route(File imageFile, {void Function(File)? onEditImage}) {
     return PageRouteBuilder(
-      transitionDuration: const Duration(milliseconds: 150),
-      reverseTransitionDuration: const Duration(milliseconds: 150),
+      transitionDuration: CortexMotion.fade,
+      reverseTransitionDuration: CortexMotion.fade,
       opaque: false,
       barrierDismissible: false,
       pageBuilder: (_, _, _) =>
           PhotoViewer(imageFile: imageFile, onEditImage: onEditImage),
-      transitionsBuilder: (context, animation, secondaryAnimation, child) {
-        final fadeAnim = Tween<double>(begin: 0.0, end: 1.0).animate(animation);
-        final scaleAnim = Tween<double>(
-          begin: 0.90,
-          end: 1.0,
-        ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOut));
-        return FadeTransition(
-          opacity: fadeAnim,
-          child: ScaleTransition(scale: scaleAnim, child: child),
-        );
-      },
+      transitionsBuilder: CortexMotion.viewer,
       settings: const RouteSettings(name: 'PhotoViewer'),
       barrierColor: Colors.black.withValues(alpha: 0.5),
     );
@@ -169,8 +161,10 @@ class PhotoViewerState extends State<PhotoViewer>
       await action();
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context)!.requestFailed)),
+        IntrovertNotificationService.show(
+          context,
+          AppLocalizations.of(context)!.requestFailed,
+          type: NotificationType.error,
         );
       }
     } finally {
@@ -211,10 +205,10 @@ class PhotoViewerState extends State<PhotoViewer>
     final result = await GallerySaver.saveImage(current.path);
     if (!mounted) return;
     final l = AppLocalizations.of(context)!;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(result == true ? l.downloadSuccess : l.downloadFailed),
-      ),
+    IntrovertNotificationService.show(
+      context,
+      result == true ? l.downloadSuccess : l.downloadFailed,
+      type: result == true ? NotificationType.success : NotificationType.error,
     );
   }
 
@@ -236,10 +230,9 @@ class PhotoViewerState extends State<PhotoViewer>
               child: VertexIcon(icon, size: 21, color: Colors.white),
             ),
             const SizedBox(height: 6),
-            Text(
-              label,
+            OverflowText(
+              text: label,
               maxLines: 1,
-              overflow: TextOverflow.ellipsis,
               style: const TextStyle(color: Colors.white, fontSize: 12),
             ),
           ],
@@ -426,23 +419,13 @@ class VideoViewer extends StatefulWidget {
 
   static Route route(String videoPath, {void Function(String)? onEditVideo}) {
     return PageRouteBuilder(
-      transitionDuration: const Duration(milliseconds: 150),
-      reverseTransitionDuration: const Duration(milliseconds: 150),
+      transitionDuration: CortexMotion.fade,
+      reverseTransitionDuration: CortexMotion.fade,
       opaque: false,
       barrierDismissible: false,
       pageBuilder: (_, _, _) =>
           VideoViewer(videoPath: videoPath, onEditVideo: onEditVideo),
-      transitionsBuilder: (context, animation, secondaryAnimation, child) {
-        final fadeAnim = Tween<double>(begin: 0.0, end: 1.0).animate(animation);
-        final scaleAnim = Tween<double>(
-          begin: 0.94,
-          end: 1.0,
-        ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOut));
-        return FadeTransition(
-          opacity: fadeAnim,
-          child: ScaleTransition(scale: scaleAnim, child: child),
-        );
-      },
+      transitionsBuilder: CortexMotion.viewer,
       settings: const RouteSettings(name: 'VideoViewer'),
       barrierColor: Colors.black.withValues(alpha: 0.6),
     );
@@ -670,8 +653,10 @@ class _VideoViewerState extends State<VideoViewer>
                               }
                             } catch (_) {
                               if (context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(content: Text(l.requestFailed)),
+                                IntrovertNotificationService.show(
+                                  context,
+                                  l.requestFailed,
+                                  type: NotificationType.error,
                                 );
                               }
                             } finally {
@@ -706,7 +691,7 @@ class _VideoViewerState extends State<VideoViewer>
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Slider(
+                              PlaybackSlider(playing:v.isPlaying&&!v.isBuffering,unitsPerSecond:1000*v.playbackSpeed,
                                 value: v.position.inMilliseconds
                                     .clamp(0, v.duration.inMilliseconds)
                                     .toDouble(),
@@ -790,23 +775,13 @@ class AudioViewer extends StatefulWidget {
 
   static Route route(String audioPath, {void Function(String)? onEditAudio}) {
     return PageRouteBuilder(
-      transitionDuration: const Duration(milliseconds: 150),
-      reverseTransitionDuration: const Duration(milliseconds: 150),
+      transitionDuration: CortexMotion.fade,
+      reverseTransitionDuration: CortexMotion.fade,
       opaque: false,
       barrierDismissible: false,
       pageBuilder: (_, _, _) =>
           AudioViewer(audioPath: audioPath, onEditAudio: onEditAudio),
-      transitionsBuilder: (context, animation, secondaryAnimation, child) {
-        final fadeAnim = Tween<double>(begin: 0.0, end: 1.0).animate(animation);
-        final scaleAnim = Tween<double>(
-          begin: 0.94,
-          end: 1.0,
-        ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOut));
-        return FadeTransition(
-          opacity: fadeAnim,
-          child: ScaleTransition(scale: scaleAnim, child: child),
-        );
-      },
+      transitionsBuilder: CortexMotion.viewer,
       settings: const RouteSettings(name: 'AudioViewer'),
       barrierColor: Colors.black.withValues(alpha: 0.6),
     );
@@ -878,13 +853,11 @@ class _AudioViewerState extends State<AudioViewer> {
       notificationService.showNotification(
         message: localizations.downloadSuccess,
         type: NotificationType.success,
-        bottomOffset: 0.1,
       );
     } catch (_) {
       notificationService.showNotification(
         message: localizations.downloadFailed,
         type: NotificationType.error,
-        bottomOffset: 0.1,
       );
     }
   }

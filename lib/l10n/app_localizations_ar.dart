@@ -10,6 +10,40 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get characterColors => 'ألوان الشخصية';
+
+  @override
+  String get selectedChats => 'المحادثات المحددة';
+
+  @override
+  String get duplicateTurn => 'تم قبول الطلب مسبقًا ولم تتم إعادة إرساله.';
+
+  @override
+  String get switchCamera => 'تبديل الكاميرا';
+
+  @override
+  String get cameraAccessNeeded => 'اسمح بالوصول إلى الكاميرا من الإعدادات.';
+
+  @override
+  String get cameraFlash => 'فلاش';
+
+  @override
+  String get cameraMissing => 'لم يتم العثور على كاميرا.';
+
+  @override
+  String get cameraBusy =>
+      'الكاميرا غير متاحة. أغلق التطبيقات التي تستخدمها وحاول مجددًا.';
+
+  @override
+  String get visionUnavailable => 'لا يتوفر نموذج يمكنه قراءة هذه الصورة.';
+
+  @override
+  String get chatNotificationReply => 'رد';
+
+  @override
+  String get replaceSystemDraft => 'هل تريد استبدال المسودة الحالية ومرفقاتها؟';
+
+  @override
   String get cortexCalls => 'مكالمات Cortex';
 
   @override
@@ -43,6 +77,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get axonComingSoon => 'قريباً';
+
+  @override
+  String get chatImageEditFailed => 'تعذّر تعديل الصورة.';
+
+  @override
+  String get chatMediaFailed => 'تعذّر إنشاء الوسائط.';
+
+  @override
+  String get chatServiceBusy => 'الخدمة مشغولة. حاول مجددًا بعد قليل.';
+
+  @override
+  String get chatAttachmentsTooLarge => 'المرفقات كبيرة جدًا. اختر ملفات أصغر.';
 
   @override
   String get prefGeneral => 'معلومات عامة';
@@ -508,7 +554,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get modelLabel => 'النموذج';
 
   @override
-  String get editConversationTitle => 'إعادة تسمية';
+  String get editConversationTitle => 'تغيير العنوان';
 
   @override
   String get newTitle => 'عنوان جديد';
@@ -526,19 +572,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noChats => 'لا توجد محادثات';
 
   @override
-  String get noStarredChats => 'لا توجد محادثات مميزة بنجمة';
+  String get noStarredChats => 'المحادثات المثبتة';
 
   @override
-  String get noStarredChatsMessage => 'لم تقم بتمييز أي محادثة بنجمة بعد.';
+  String get noStarredChatsMessage => 'لا توجد محادثات مثبتة بعد';
 
   @override
-  String get starConversation => 'تمييز بنجمة';
+  String get starConversation => 'تثبيت';
 
   @override
-  String get unstarConversation => 'أنستار';
+  String get unstarConversation => 'إلغاء التثبيت';
 
   @override
-  String get renameConversation => 'تغيير اللقب';
+  String get renameConversation => 'تغيير العنوان';
 
   @override
   String get conversationName => 'اسم الحوار';
@@ -1945,7 +1991,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get fluxChatDescription =>
-      'محادثات Flux هي محادثات مؤقتة ولا يتم حفظها على جهازك.';
+      'لا تُحفظ محادثات Flux في سجل المحادثات على جهازك أو خادمنا.';
 
   @override
   String get alwaysBest => 'الأفضل دائماً';
@@ -2406,7 +2452,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get pinLimitReached => 'يمكنك تثبيت ما يصل إلى 3 محادثات.';
+  String get pinLimitReached => 'يمكنك تثبيت ما يصل إلى 10 محادثات.';
 
   @override
   String get categoryAll => 'All';
@@ -3012,7 +3058,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dataSyncNow => 'Sync now';
 
   @override
-  String get dataSyncStateDisabled => 'Off';
+  String get dataSyncStateDisabled => 'إيقاف';
 
   @override
   String get dataSyncStateIdle => 'Up to date';
@@ -3046,7 +3092,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get dataSyncSectionStorage => 'Storage';
+  String get dataSyncSectionStorage => 'التخزين';
 
   @override
   String get dataSyncDeviceStorage => 'On this device';
@@ -3070,7 +3116,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dataSyncCatImages => 'Images';
 
   @override
-  String get dataSyncCatDocuments => 'Documents';
+  String get dataSyncCatDocuments => 'الوثائق';
 
   @override
   String get dataSyncCatAudio => 'Voice recordings';
@@ -3110,6 +3156,20 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dataSyncDeleteAllDownloads => 'Delete all';
+
+  @override
+  String get dataSyncUnusedFiles => 'Unused files';
+
+  @override
+  String get dataSyncDeleteFileTitle => 'Delete from this device?';
+
+  @override
+  String get dataSyncDeleteModelBody =>
+      'You can download it again later. Your chats are kept.';
+
+  @override
+  String get dataSyncDeleteDocumentBody =>
+      'This document can\'t be recovered. Your chats are kept.';
 
   @override
   String get dataSyncSectionData => 'Your data';
@@ -3170,6 +3230,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dataSyncEnableConfirm => 'Turn on';
 
   @override
+  String get dataSyncUnownedTitle => 'Include older chats?';
+
+  @override
+  String dataSyncUnownedBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Cortex cannot tell which account wrote $count chats on this device.',
+      one: 'Cortex cannot tell which account wrote 1 chat on this device.',
+    );
+    return '$_temp0 If someone else has used Cortex here, some may be theirs.\n\nChats you leave out stay on this device, and new messages in them are not synced either.';
+  }
+
+  @override
+  String get dataSyncUnownedInclude => 'Include them';
+
+  @override
+  String get dataSyncUnownedExclude => 'Leave them out';
+
+  @override
   String get dataSyncDisableTitle => 'Turn off cloud sync?';
 
   @override
@@ -3181,4 +3262,18 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get dataSyncDisableDelete => 'Delete the cloud copy';
+
+  @override
+  String get identity => 'الهوية';
+
+  @override
+  String get accessoryColors => 'ألوان الملحقات';
+
+  @override
+  String get voicesEmpty => 'لا توجد أصوات متاحة حاليًا.';
+
+  @override
+  String unlinkExplanation(String method, String remaining) {
+    return 'بعد إزالة $method لن تتمكن من تسجيل الدخول بهذه الطريقة. يمكنك استخدام $remaining.';
+  }
 }

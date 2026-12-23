@@ -58,6 +58,8 @@ jobs:
       - name: Enable native compilation cache
         run: |
           command -v ccache || sudo apt-get install -y ccache || exit 0
+          ccache --zero-stats
+          echo "CCACHE_COMPILERCHECK=content" >> "$GITHUB_ENV"
           echo "CORTEX_CCACHE=$(command -v ccache)" >> "$GITHUB_ENV"
           echo 'org.gradle.caching=true' >> android/gradle.properties
 
@@ -110,26 +112,7 @@ jobs:
         run: flutter test --no-pub test/experience_test.dart test/plugins_test.dart test/startup_test.dart test/crypto_helper_test.dart test/conversation_title_uniqueness_test.dart test/fulcrum_http_test.dart
 
       - name: Prefer the Google Cloud Maven Central mirror on shared runners
-        run: |
-          mkdir -p "$HOME/.gradle/init.d"
-          cat > "$HOME/.gradle/init.d/cortex-mirror.gradle" <<'GRADLE'
-          def centralMirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
-          // Include Flutter's Gradle plugin build, which resolves Kotlin separately.
-          beforeSettings { settings ->
-              settings.pluginManagement.repositories.maven { url = centralMirror }
-              settings.dependencyResolutionManagement.repositories.maven { url = centralMirror }
-          }
-          settingsEvaluated { settings ->
-              settings.pluginManagement.repositories.gradlePluginPortal()
-          }
-          beforeProject { project ->
-              project.buildscript.repositories.maven { url = centralMirror }
-              // Flutter forbids adding repositories to its included project.
-              project.repositories.withType(org.gradle.api.artifacts.repositories.MavenArtifactRepository).all { repo ->
-                  if (repo.url.host == 'repo.maven.apache.org') repo.setUrl(centralMirror)
-              }
-          }
-          GRADLE
+        run: bash scripts/ci/maven_mirror.sh
 
       - name: Build signed release APK
         if: env.BUNDLE_ONLY != 'true' && steps.signing.outputs.release_ready == 'true'
@@ -207,6 +190,10 @@ jobs:
           retention-days: 14
           path: build/app/outputs/flutter-apk/app-debug.apk
 
+      - name: Record compiler cache effectiveness
+        if: always() && env.CORTEX_CCACHE != ''
+        run: ccache --show-stats | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Upload Android build logs (also on failure)
         if: always()
         uses: actions/upload-artifact@v4
@@ -270,6 +257,7 @@ jobs:
           P12_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASS }}
           BUILD_PROVISION_PROFILE_BASE64: ${{ secrets.APPLE_PROVISIONING_PROFILE_BASE64 }}
           APPLE_QUICK_CHAT_PROFILE_BASE64: ${{ secrets.APPLE_QUICK_CHAT_PROFILE_BASE64 }}
+          APPLE_SHARE_PROFILE_BASE64: ${{ secrets.APPLE_SHARE_PROFILE_BASE64 }}
           APPLE_TASKS_PROFILE_BASE64: ${{ secrets.APPLE_TASKS_PROFILE_BASE64 }}
           KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
         run: bash scripts/ci/check_ios_signing.sh
@@ -282,6 +270,7 @@ jobs:
           P12_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASS }}
           BUILD_PROVISION_PROFILE_BASE64: ${{ secrets.APPLE_PROVISIONING_PROFILE_BASE64 }}
           APPLE_QUICK_CHAT_PROFILE_BASE64: ${{ secrets.APPLE_QUICK_CHAT_PROFILE_BASE64 }}
+          APPLE_SHARE_PROFILE_BASE64: ${{ secrets.APPLE_SHARE_PROFILE_BASE64 }}
           APPLE_TASKS_PROFILE_BASE64: ${{ secrets.APPLE_TASKS_PROFILE_BASE64 }}
           KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
         run: bash scripts/ci/install_ios_signing.sh

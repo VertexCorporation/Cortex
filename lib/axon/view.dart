@@ -1,3 +1,4 @@
+import 'package:cortex/design.dart';
 import 'package:cortex/glass.dart';
 import 'package:cortex/sheet.dart';
 // lib/axon/view.dart
@@ -68,7 +69,7 @@ class _AxonState extends State<Axon> with SingleTickerProviderStateMixin {
     _searchFocusNode = FocusNode();
     _searchModeController = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 200),
+      duration: const Duration(milliseconds: 500),
       value: 0.0,
     );
 
@@ -115,7 +116,7 @@ class _AxonState extends State<Axon> with SingleTickerProviderStateMixin {
     final screenWidth = MediaQuery.of(context).size.width;
 
     // For Desktop sizes, open Settings in a centered dialog.
-    if (screenWidth >= 800) {
+    if (screenWidth >= CortexDesign.expanded) {
       await showCortexDialog(
         context: context,
         builder: (context) {
@@ -156,10 +157,11 @@ class _AxonState extends State<Axon> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
+    AppColors.watch(context);
     return ExcludeFocus(
       excluding: !widget.isOpen,
       child: Material(
-        color: MediaQuery.sizeOf(context).width < 800
+        color: MediaQuery.sizeOf(context).width < CortexDesign.expanded
             ? Colors.transparent
             : AppColors.background,
         child: SafeArea(

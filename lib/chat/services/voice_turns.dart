@@ -140,7 +140,7 @@ class VoiceTurnTracker {
           : cur.committed
           ? 'committed'
           : '${cur.id}';
-      _log('DROP stale fragment for turn $turnId (active=$active) raw="$raw"');
+      _log('DROP stale fragment for turn $turnId (active=$active)');
       return;
     }
     if (raw.trim().isEmpty) return;
@@ -148,10 +148,7 @@ class VoiceTurnTracker {
     final cleaned = _stripStaleCommitted(_echo?.strip(raw) ?? raw);
 
     cur.text = cleaned;
-    _log(
-      'turn $turnId ingest raw="$raw" echoCleaned="${_echo != null && cleaned != raw ? cleaned : '-'}" '
-      'buffer="${cur.text}"',
-    );
+    _log('turn $turnId ingest');
   }
 
   /// Commits the active turn: returns exactly the text of THIS turn, marks
@@ -168,8 +165,7 @@ class VoiceTurnTracker {
     cur.committed = true;
     _committedText = text;
     _committedAt = _clock();
-    _log('turn ${cur.id}: COMMIT text="$text"');
-    _turnLog('turn ${cur.id} committed: "$text"');
+    _turnLog('turn ${cur.id} committed');
     return text;
   }
 

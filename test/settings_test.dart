@@ -20,7 +20,7 @@ import 'package:provider/provider.dart';
 class _MockLocalizations implements AppLocalizations {
   @override
   String get linkSent => 'Link sent';
-  
+
   @override
   dynamic noSuchMethod(Invocation invocation) => '';
 }
@@ -96,7 +96,7 @@ class FakeProfileService implements ProfileService {
   Future<void> redeemCreatorCode(String code) async {}
 
   @override
-  Future<void> requestAccountDeletion() async {}
+  Future<void> requestAccountDeletion(String expectedUid) async {}
 
   @override
   Future<void> updateUsername(String newUsername) async {}
@@ -195,7 +195,7 @@ void main() {
 
     expect(find.text('Security'), findsOneWidget);
     expect(find.text('test@example.com'), findsOneWidget);
-    expect(find.text('Email verified'), findsOneWidget);
+    expect(find.text('Email verified'), findsNothing);expect(find.byIcon(Icons.verified), findsOneWidget);
     expect(find.text('Change password'), findsOneWidget);
   });
 

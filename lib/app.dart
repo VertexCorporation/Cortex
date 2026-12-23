@@ -1,3 +1,5 @@
+import 'package:cortex/notifications/introvert.dart' show NoticeRoutes;
+import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'security/devices.dart';
 import 'security/lock.dart';
 import 'package:cortex/fog.dart';
@@ -65,8 +67,9 @@ class Cortex extends StatelessWidget {
       textTheme: CortexDesign.typography,
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
-          TargetPlatform.android: FadeUpwardsPageTransitionsBuilder(),
-          TargetPlatform.iOS: FadeUpwardsPageTransitionsBuilder(),
+          TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
+          TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+          TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
         },
       ),
     );
@@ -170,22 +173,26 @@ class Cortex extends StatelessWidget {
         ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
+        constraints: const BoxConstraints(maxWidth: CortexDesign.sheetWidth),
         backgroundColor: colors.background,
         surfaceTintColor: Colors.transparent,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
         ),
-        constraints: const BoxConstraints(maxWidth: 680),
       ),
       dialogTheme: DialogThemeData(
+        constraints: const BoxConstraints(
+          minWidth: 280,
+          maxWidth: CortexDesign.dialogWidth,
+        ),
         backgroundColor: colors.background,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
       ),
       textSelectionTheme: TextSelectionThemeData(
-        cursorColor: AppColors.primaryColor.inverted,
-        selectionColor: AppColors.senaryColor.withValues(alpha: 0.3),
-        selectionHandleColor: AppColors.primaryColor.inverted,
+        cursorColor: foreground,
+        selectionColor: colors.senaryColor.withValues(alpha: 0.3),
+        selectionHandleColor: foreground,
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
@@ -200,15 +207,15 @@ class Cortex extends StatelessWidget {
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide(color: AppColors.quinaryColor),
+          borderSide: BorderSide(color: colors.quinaryColor),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
           borderSide: BorderSide(color: foreground, width: 1),
         ),
-        focusColor: AppColors.senaryColor,
-        hintStyle: TextStyle(color: AppColors.tertiaryColor),
-        labelStyle: TextStyle(color: AppColors.tertiaryColor),
+        focusColor: colors.senaryColor,
+        hintStyle: TextStyle(color: colors.tertiaryColor),
+        labelStyle: TextStyle(color: colors.tertiaryColor),
       ),
     );
 
@@ -242,6 +249,7 @@ class Cortex extends StatelessWidget {
           navigatorObservers: <NavigatorObserver>[
             AnalyticsService().observer,
             ?sheetObserver,
+            NoticeRoutes.instance,
           ],
           themeAnimationDuration: Duration.zero,
           theme: themeFor(themeProvider.currentTheme),
@@ -273,6 +281,13 @@ class Cortex extends StatelessWidget {
                     child: Theme(
                       data: base.copyWith(
                         colorScheme: base.colorScheme.copyWith(primary: accent),
+                        switchTheme: base.switchTheme.copyWith(
+                          trackColor: WidgetStateProperty.resolveWith((states) =>
+                            states.contains(WidgetState.selected) &&
+                            !states.contains(WidgetState.disabled)
+                              ? accent.withValues(alpha: .68)
+                              : base.switchTheme.trackColor?.resolve(states)),
+                        ),
                         dividerColor: AppColors.border,
                         textSelectionTheme: TextSelectionThemeData(
                           cursorColor: accent,

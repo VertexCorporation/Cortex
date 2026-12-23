@@ -1,3 +1,4 @@
+import 'package:cortex/design.dart';
 import 'package:cortex/brand/icon.dart';
 import 'dart:io';
 import 'dart:typed_data';
@@ -114,6 +115,9 @@ class _ArtVideoPreviewState extends State<ArtVideoPreview> {
 
   @override
   Widget build(BuildContext context) {
+    return CortexSwap(child:_preview(context));
+  }
+ Widget _preview(BuildContext context){
     final controller = _controller;
     if (cached != null) return Image.memory(cached!, fit: BoxFit.cover);
     if (_failed) return ColoredBox(color: AppColors.background);

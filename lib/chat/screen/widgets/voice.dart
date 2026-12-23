@@ -615,7 +615,10 @@ class _VoiceStatusIndicator extends StatelessWidget {
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      icon,
+                      AnimatedSwitcher(
+                        duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds:180),
+                        child:KeyedSubtree(key:ValueKey(state),child:icon),
+                      ),
                       const SizedBox(width: 8),
                       ConstrainedBox(
                         constraints: BoxConstraints(maxWidth: maxLabelWidth),
@@ -623,7 +626,7 @@ class _VoiceStatusIndicator extends StatelessWidget {
                           label,
                           maxLines: 2,
                           softWrap: true,
-                          overflow: TextOverflow.ellipsis,
+                          overflow: TextOverflow.fade,
                           style: Theme.of(context).textTheme.labelMedium
                               ?.copyWith(
                                 color: foreground,

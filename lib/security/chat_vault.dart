@@ -52,6 +52,17 @@ class ChatVault {
     await db.execute('PRAGMA temp_store=MEMORY');
   }
 
+  static Future<cipher.Database> readOnly(File file) async {
+    final key = await keyFor(paths.basename(file.path), existing: true);
+    return cipher.openDatabase(
+      file.path,
+      password: key,
+      readOnly: true,
+      singleInstance: false,
+      onConfigure: _checkDriver,
+    );
+  }
+
   static Future<cipher.Database> open(
     String path, {
     required int version,

@@ -1,4 +1,5 @@
 // lib/chat/screen/widgets/list.dart
+import 'package:cortex/theme.dart';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -6,7 +7,6 @@ import 'package:cortex/chat/providers/conversation.dart';
 import 'package:cortex/chat/providers/input.dart';
 import 'package:cortex/chat/providers/session.dart';
 import 'package:cortex/chat/services/edit.dart';
-import 'package:cortex/theme.dart';
 import 'package:cortex/chat/services/regenerate.dart';
 import 'package:cortex/chat/services/stop.dart';
 import 'package:cortex/chat/services/storage.dart';
@@ -90,7 +90,13 @@ class _ChatMessageListState extends State<ChatMessageList> {
     // This is the cleanest way to ensure "open new chat -> scroll to bottom".
     // We assume conversationProvider.conversationID changes.
 
-    return NotificationListener<Notification>(
+    return TweenAnimationBuilder<double>(
+      key: ValueKey(conversationProvider.conversationID),
+      tween: Tween(begin: conversationProvider.justFinishedLoading ? 0.0 : 1.0, end: 1.0),
+      duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds:200),
+      curve: Curves.easeOut,
+      builder: (_, t, child) => Opacity(opacity:t,child:child),
+      child: NotificationListener<Notification>(
       onNotification: (notification) {
         if (notification is ScrollNotification) {
           context.read<ScrollService>().handleScrollNotification(notification);
@@ -111,7 +117,6 @@ class _ChatMessageListState extends State<ChatMessageList> {
         showTop: true,
         topFogHeight: MediaQuery.of(context).size.height * 0.05,
         bottomFogHeight: MediaQuery.of(context).size.height * 0.05,
-        color: AppColors.background,
         child: Tiles.buildMessagesList(
           context: context,
           messages: messages,
@@ -139,7 +144,7 @@ class _ChatMessageListState extends State<ChatMessageList> {
           },
         ),
       ),
-    );
+    ));
   }
 
   void _handleRegenerate(

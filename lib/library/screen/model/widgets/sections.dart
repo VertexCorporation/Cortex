@@ -1,3 +1,5 @@
+import 'package:cortex/overflow.dart';
+import 'package:cortex/search_results.dart';
 import 'package:cortex/search_bar.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/settings/preferences.dart';
@@ -34,7 +36,7 @@ class SectionContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
+    final screenWidth = MediaQuery.sizeOf(context).width.clamp(320.0, 460.0);
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
@@ -55,7 +57,7 @@ class _SectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
+    final screenWidth = MediaQuery.sizeOf(context).width.clamp(320.0, 460.0);
     return Text(
       title,
       style: TextStyle(
@@ -76,7 +78,7 @@ class SummarySection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
-    final screenWidth = MediaQuery.of(context).size.width;
+    final screenWidth = MediaQuery.sizeOf(context).width.clamp(320.0, 460.0);
 
     return SectionContainer(
       child: Column(
@@ -107,7 +109,7 @@ class DescriptionSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
-    final screenWidth = MediaQuery.of(context).size.width;
+    final screenWidth = MediaQuery.sizeOf(context).width.clamp(320.0, 460.0);
     final fullDescription = provider.displayDescription;
 
     final textStyle = TextStyle(
@@ -335,7 +337,7 @@ class _BaseModelSelectionSectionState extends State<BaseModelSelectionSection> {
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
-    final screenWidth = MediaQuery.of(context).size.width;
+    final screenWidth = MediaQuery.sizeOf(context).width.clamp(320.0, 460.0);
 
     if (widget.provider.availableBaseModels.isEmpty) {
       return const SizedBox.shrink();
@@ -377,14 +379,13 @@ class _BaseModelSelectionSectionState extends State<BaseModelSelectionSection> {
                 child: Row(
                   children: [
                     Expanded(
-                      child: Text(
-                        selectedModelTitle,
+                      child: OverflowText(
+                        text: selectedModelTitle,
                         style: TextStyle(
                           color: AppColors.primaryColor.inverted,
                           fontSize: screenWidth * 0.042,
                           fontWeight: FontWeight.w500,
                         ),
-                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     if (isPremium)
@@ -428,8 +429,9 @@ class _BaseModelSelectionSectionState extends State<BaseModelSelectionSection> {
                           hintText: AppLocalizations.of(context)!.searchHint,
                         ),
                         SizedBox(height: screenWidth * 0.02),
-                        _buildBaseModelList(
-                            context, context.read<ModelService>()),
+                        SearchResults(_searchQuery,
+                            child: _buildBaseModelList(
+                                context, context.read<ModelService>())),
                       ],
                     ),
                   )
@@ -442,7 +444,7 @@ class _BaseModelSelectionSectionState extends State<BaseModelSelectionSection> {
 
   /// Builds the list of selectable base models with search filter.
   Widget _buildBaseModelList(BuildContext context, ModelService modelService) {
-    final screenWidth = MediaQuery.of(context).size.width;
+    final screenWidth = MediaQuery.sizeOf(context).width.clamp(320.0, 460.0);
     final screenHeight = MediaQuery.of(context).size.height;
     final langCode = Localizations.localeOf(context).languageCode;
 
@@ -530,15 +532,14 @@ class _BaseModelSelectionSectionState extends State<BaseModelSelectionSection> {
                     ),
                     SizedBox(width: screenWidth * 0.04),
                     Expanded(
-                      child: Text(
-                        cleanedTitle,
+                      child: OverflowText(
+                        text: cleanedTitle,
                         style: TextStyle(
                           color: AppColors.primaryColor.inverted,
                           fontSize: screenWidth * 0.04,
                           fontWeight: FontWeight.w500,
                         ),
                         maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     if (variantEntity.isPremium)
@@ -603,7 +604,7 @@ class FeaturesSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final localizations = AppLocalizations.of(context)!;
-    final screenWidth = MediaQuery.of(context).size.width;
+    final screenWidth = MediaQuery.sizeOf(context).width.clamp(320.0, 460.0);
 
     final featureDetails = {
       'photo': [

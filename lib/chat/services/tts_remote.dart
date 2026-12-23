@@ -44,6 +44,28 @@ class RemoteTtsService {
     ),
   );
 
+  /// Read only the published picker fields if the Firestore SDK cannot
+  /// reach the server. Older functions reject this action without billing.
+  Future<Map<String, dynamic>?> publishedCatalog() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return null;
+    final token = await user.getIdToken();
+    if (token == null || FirebaseAuth.instance.currentUser?.uid != user.uid) {
+      return null;
+    }
+    final response = await _dio.post<Map<String, dynamic>>(
+      _endpoint,
+      data: const {'action': 'catalog'},
+      options: Options(
+        headers: {'Authorization': 'Bearer $token'},
+        receiveTimeout: const Duration(seconds: 5),
+      ),
+    );
+    return FirebaseAuth.instance.currentUser?.uid == user.uid
+        ? response.data
+        : null;
+  }
+
   AudioPlayer? _player;
   bool _contextConfigured = false;
   final Set<CancelToken> _requests = {};
@@ -98,7 +120,7 @@ class RemoteTtsService {
         await AudioPlayer.global.setAudioContext(_voiceAudioContext);
         _contextConfigured = true;
       } catch (e) {
-        debugPrint("[RemoteTts] Could not set audio context: $e");
+        debugPrint("[RemoteTts] Could not set audio context");
       }
     }
     if (_player == null) {
@@ -148,7 +170,7 @@ class RemoteTtsService {
     } catch (e) {
       // Warmup is best-effort by definition: the network being cold now does
       // not stop the session, it just leaves the container cold.
-      debugPrint('[RemoteTts] Warmup unavailable: $e');
+      debugPrint('[RemoteTts] Warmup unavailable');
     }
   }
 
@@ -171,11 +193,7 @@ class RemoteTtsService {
     final cancelToken = CancelToken();
     _requests.add(cancelToken);
     final synthStartedAt = DateTime.now();
-    final preview = trimmed.length > 18
-        ? '${trimmed.substring(0, 18)}…'
-        : trimmed;
-    final requestLabel = telemetryLabel == null ? '' : ' ($telemetryLabel)';
-    VoiceTelemetry.mark('TTS synth request start$requestLabel: "$preview"');
+    VoiceTelemetry.mark('TTS synth request start: audio');
 
     try {
       final user = FirebaseAuth.instance.currentUser;
@@ -275,10 +293,7 @@ class RemoteTtsService {
       });
 
       // Subscribe before play: short clips can finish before play() returns.
-      final name = label == null
-          ? ''
-          : ': "${label.length > 18 ? '${label.substring(0, 18)}…' : label}"';
-      VoiceTelemetry.mark('TTS playback start$name');
+      VoiceTelemetry.mark('TTS playback start');
       // Subscribe before play: short clips can finish before play() returns.
       onPosition = player.onPositionChanged.listen((value) {
         if (envelope.isEmpty) {
@@ -306,10 +321,10 @@ class RemoteTtsService {
       } else {
         await playback;
       }
-      VoiceTelemetry.mark('TTS playback complete$name');
+      VoiceTelemetry.mark('TTS playback complete');
       return true;
     } catch (e) {
-      debugPrint("[RemoteTts] play failed: $e");
+      debugPrint("[RemoteTts] play failed");
       if (e is TimeoutException && generation == _generation) {
         try {
           await _player?.stop().timeout(const Duration(seconds: 5));
@@ -334,7 +349,7 @@ class RemoteTtsService {
     try {
       await _player?.stop();
     } catch (e) {
-      debugPrint("[RemoteTts] stop failed: $e");
+      debugPrint("[RemoteTts] stop failed");
     }
   }
 

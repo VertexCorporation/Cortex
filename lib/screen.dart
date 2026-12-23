@@ -1,3 +1,5 @@
+import 'package:cortex/sheet.dart';
+import 'package:cortex/glass.dart';
 import 'package:cortex/space/view.dart';
 import 'package:cortex/plugins/client.dart';
 import 'package:cortex/plugins/catalog.dart';
@@ -37,6 +39,7 @@ import 'axon/inbox/panel/view.dart'; // [NEW] For global panel close
 import 'initialization.dart';
 import 'language.dart';
 import 'library/backend/data/entity.dart';
+import 'library/backend/data/service.dart';
 import 'library/providers/catalog.dart';
 import 'library/providers/local.dart';
 import 'library/screen/models/controller.dart';
@@ -50,6 +53,13 @@ import 'rag/screens/documents.dart';
 import 'tasks/screen.dart';
 import 'stack.dart';
 import 'boundary.dart';
+import 'chat/services/send.dart';
+import 'l10n/app_localizations.dart';
+import 'server/user.dart';
+import 'system/actions.dart';
+import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuth;
+
+part 'system/dispatch.dart';
 
 enum MainScreenView {
   chat,
@@ -71,7 +81,8 @@ class MainScreen extends StatefulWidget {
   MainScreenState createState() => MainScreenState();
 }
 
-class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
+class MainScreenState extends State<MainScreen>
+    with TickerProviderStateMixin, WidgetsBindingObserver {
   static const MethodChannel _widgetChannel = MethodChannel(
     'com.vertex.cortex/widget',
   );
@@ -80,6 +91,7 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
   final GlobalKey<LibraryScreenState> libraryScreenKey =
       GlobalKey<LibraryScreenState>();
 
+  bool get chatVisible=>_currentView==MainScreenView.chat;
   MainScreenView _currentView = MainScreenView.chat;
 
   Animation<double> get axonAnimation => _axonController;
@@ -91,7 +103,18 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
   bool _ignoreDrag = false;
   bool _isSearchFocused = false;
   bool _isDialogOpen = false;
-  int _forceCloseGeneration = 0;
+  bool _sessionReady = false;
+  bool _greetingReady = false;
+  bool _launchConsumed = false;
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) {
+      _launchConsumed = true;
+      ++_keyboardOpenGeneration;
+    }
+  }
+
   int _keyboardOpenGeneration = 0;
   int _axonInteraction = 0;
 
@@ -103,10 +126,10 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
   void _beginAxonInteraction() {
     ++_axonInteraction;
     ++_keyboardOpenGeneration;
-    chatScreenKey.currentState?.cancelPendingKeyboardFocus();
+    _launchConsumed = true;
     // Do not schedule blind hide retries: search or rename may own focus
     // by the time they fire. ExcludeFocus keeps the composer out instead.
-    _forceCloseKeyboard(retry: false);
+    _forceCloseKeyboard();
   }
 
   double _accumulatedDrag = 0.0;
@@ -119,22 +142,33 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
 
   // PERF: Cache Axon widget to avoid rebuilding the entire sidebar on every frame
   // during animation, preventing massive UI lag on the conversation list.
+  final _tabsKey = GlobalKey();
+  final _drawerKey = GlobalKey();
+  bool _cachedPinned = false;
   Widget? _cachedAxonWidget;
   bool _cachedAxonIsOpen = false;
   int _cachedAxonActiveTab = -1;
   double? _cachedAxonWidth;
 
-  Widget _getAxonWidget(bool isOpen, int activeTab, double standardAxonWidth) {
+  Widget _getAxonWidget(
+    bool isOpen,
+    int activeTab,
+    double standardAxonWidth, {
+    bool pinned = false,
+  }) {
     if (_cachedAxonWidget != null &&
+        _cachedPinned == pinned &&
         _cachedAxonIsOpen == isOpen &&
         _cachedAxonActiveTab == activeTab &&
         _cachedAxonWidth == standardAxonWidth) {
       return _cachedAxonWidget!;
     }
+    _cachedPinned = pinned;
     _cachedAxonWidth = standardAxonWidth;
     _cachedAxonIsOpen = isOpen;
     _cachedAxonActiveTab = activeTab;
     return _cachedAxonWidget = Axon(
+      key: _drawerKey,
       onNewChatTap: () => startNewConversation(),
       onLibraryTap: switchToLibrary,
       onTasksTap: openTasksScreen,
@@ -145,7 +179,7 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
       onNewsTap: openNewsScreen,
       onCloseAxon: closeAxon,
       onOpenAxon: () => _animateAxonTo(1.0),
-      entranceAnimation: _axonController,
+      entranceAnimation: pinned ? kAlwaysCompleteAnimation : _axonController,
       referenceWidth: standardAxonWidth,
       activeTab: activeTab,
       isOpen: isOpen,
@@ -168,6 +202,10 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_){
+      if(mounted && _currentView!=MainScreenView.plugins)warmPluginCatalog(Localizations.localeOf(context).languageCode);
+    });
     if (defaultTargetPlatform == TargetPlatform.android) {
       _widgetChannel.setMethodCallHandler((call) async {
         if (call.method == 'onWidgetContinue' && call.arguments is Map) {
@@ -230,19 +268,12 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
       modelTitle: session.modelTitle,
       modelImagePath: session.modelImagePath,
     );
-    if (mounted) {
-      _requestChatKeyboardFocus(
-        initialDelayMs: 250,
-        controllerRetries: 8,
-        focusRetries: 7,
-        retryDelayMs: 220,
-        source: 'widget_continue',
-      );
-    }
   }
 
   @override
   void dispose() {
+    ChatActions.instance.detach(_handleChatAction);
+    WidgetsBinding.instance.removeObserver(this);
     _axonController.dispose();
     _searchModeController.dispose();
     _elasticController?.dispose();
@@ -253,111 +284,81 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
     _isDialogOpen = isOpen;
   }
 
-  /// Initial session setup can finish after the user has opened another view.
-  void focusInitialChat() {
-    if (!mounted ||
-        _currentView != MainScreenView.chat ||
-        _axonInteraction != 0 ||
-        _axonIsPresent ||
-        _isDialogOpen ||
-        _isSearchFocused) {
-      return;
-    }
-    _requestChatKeyboardFocus(initialDelayMs: 150, source: 'first_launch');
+  void sessionReady() {
+    if (!mounted) return;
+    ChatActions.instance.attach(_handleChatAction);
+    _sessionReady = true;
+    _tryLaunchFocus();
   }
 
-  void _requestChatKeyboardFocus({
-    int initialDelayMs = 0,
-    int controllerRetries = 10,
-    int focusRetries = 8,
-    int retryDelayMs = 240,
-    String source = 'unknown',
-  }) {
-    final int generation = ++_keyboardOpenGeneration;
+  void greetingReady() {
+    _greetingReady = true;
+    _tryLaunchFocus();
+  }
 
-    // Cancel any pending force-close retry chain. A keyboard-open request is
-    // intentional and should win over stale hide retries from sidebar/tab work.
-    _forceCloseGeneration++;
+  void _tryLaunchFocus() {
+    if (_launchConsumed || !_sessionReady || !_greetingReady) return;
+    _launchConsumed = true;
+    final chat = context.read<ConversationProvider>();
+    if (!Pref.keyboard.enabled ||
+        _axonInteraction != 0 ||
+        chat.conversationID != null ||
+        chat.messages.isNotEmpty ||
+        chat.isLoadingMessages ||
+        context.read<InputProvider>().isVoiceModeActive) {
+      return;
+    }
+    _requestChatKeyboardFocus(initial: true);
+  }
 
-    Future.delayed(Duration(milliseconds: initialDelayMs), () {
-      void attempt(int attemptNumber) {
+  // Wait for the actual drawer dismissal, then for the composer to be
+  // attached and ExcludeFocus to be lifted. Never poll or reopen a closed IME.
+  void _requestChatKeyboardFocus({bool initial = false}) {
+    final generation = ++_keyboardOpenGeneration;
+    void dispatch() {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted ||
             generation != _keyboardOpenGeneration ||
-            _currentView != MainScreenView.chat) {
+            _currentView != MainScreenView.chat ||
+            _axonIsPresent ||
+            _isDialogOpen ||
+            _isSearchFocused ||
+            ModalRoute.isCurrentOf(context) != true ||
+            WidgetsBinding.instance.lifecycleState !=
+                AppLifecycleState.resumed ||
+            context.read<InputProvider>().isVoiceModeActive) {
           return;
         }
-
-        // A deliberate chat selection may still be sliding the drawer
-        // closed. Wait for dismissal. Never retry behind an open drawer.
-        if (_axonIsPresent) {
-          if (_axonController.isAnimating &&
-              attemptNumber < controllerRetries) {
-            Future.delayed(Duration(milliseconds: retryDelayMs), () {
-              attempt(attemptNumber + 1);
-            });
-          }
+        final chat = context.read<ConversationProvider>();
+        if (initial &&
+            (chat.conversationID != null ||
+                chat.messages.isNotEmpty ||
+                chat.isLoadingMessages ||
+                !Pref.keyboard.enabled)) {
           return;
         }
+        chatScreenKey.currentState?.requestKeyboardFocus();
+      });
+      WidgetsBinding.instance.ensureVisualUpdate();
+    }
 
-        // Voice Mode owns the chat screen while it is active: abort the
-        // chain — no keyboard may be opened over the voice overlay, and no
-        // retry may outlive the session the user just started. Checked on
-        // EVERY attempt so chains scheduled before the overlay appeared
-        // die the moment voice mode activates (state check, not timing).
-        bool voiceModeActive = false;
-        try {
-          voiceModeActive = context.read<InputProvider>().isVoiceModeActive;
-        } catch (_) {}
-        if (voiceModeActive) {
-          debugPrint(
-            "[KeyboardFocus] Aborted for $source: voice mode is active.",
-          );
-          return;
-        }
+    if (!_axonController.isAnimating) {
+      dispatch();
+      return;
+    }
+    void settled(AnimationStatus status) {
+      if (_axonController.isAnimating) return;
+      _axonController.removeStatusListener(settled);
+      if (_axonController.value == 0) dispatch();
+    }
 
-        if (_isDialogOpen || _isSearchFocused) {
-          debugPrint(
-            "[KeyboardFocus] Deferred by overlay/search for $source. Retrying $attemptNumber/$controllerRetries.",
-          );
-          if (attemptNumber < controllerRetries) {
-            Future.delayed(Duration(milliseconds: retryDelayMs), () {
-              attempt(attemptNumber + 1);
-            });
-          }
-          return;
-        }
-
-        if (source == 'first_launch' && !Pref.keyboard.enabled) return;
-        final chatState = chatScreenKey.currentState;
-        if (chatState == null) {
-          debugPrint(
-            "[KeyboardFocus] ChatController not ready for $source. Retrying $attemptNumber/$controllerRetries.",
-          );
-          if (attemptNumber < controllerRetries) {
-            Future.delayed(Duration(milliseconds: retryDelayMs), () {
-              attempt(attemptNumber + 1);
-            });
-          }
-          return;
-        }
-
-        debugPrint(
-          "[KeyboardFocus] Dispatching focus request from $source. controllerAttempt=$attemptNumber",
-        );
-        chatState.requestKeyboardFocus(
-          delayMs: 0,
-          maxRetries: focusRetries,
-          retryDelayMs: retryDelayMs,
-        );
-      }
-
-      attempt(1);
-    });
+    _axonController.addStatusListener(settled);
   }
 
   // --- DRAWER & GESTURE LOGIC ---
 
   void toggleAxon() {
+    if (SidebarPane.fits(MediaQuery.sizeOf(context))) return;
     if (_axonController.value < 0.5) {
       AnalyticsService().logSidebarOpened();
       _animateAxonTo(1.0);
@@ -422,7 +423,7 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
     if (target > 0.0) {
       _beginAxonInteraction();
     }
-    final mobile = MediaQuery.sizeOf(context).width < 800;
+    final mobile = MediaQuery.sizeOf(context).width < CortexDesign.expanded;
     _axonController.animateTo(
       target,
       duration: axonSettleDuration(
@@ -444,7 +445,7 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
 
     final double screenW = MediaQuery.of(context).size.width;
     final bool isRtl =
-        MediaQuery.sizeOf(context).width >= 800 &&
+        MediaQuery.sizeOf(context).width >= CortexDesign.expanded &&
         Directionality.of(context) == TextDirection.rtl;
 
     if (isRtl) {
@@ -453,7 +454,7 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
         return;
       }
     } else {
-      if ((screenW >= 800 || !_startedOpen) &&
+      if ((screenW >= CortexDesign.expanded || !_startedOpen) &&
           details.globalPosition.dx > screenW - 25.0) {
         _ignoreDrag = true;
         return;
@@ -483,13 +484,13 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
 
     final double screenW = MediaQuery.of(context).size.width;
     // Keep drag distance consistent with the responsive drawer geometry.
-    final double standardAxonW = screenW < 800
+    final double standardAxonW = screenW < CortexDesign.expanded
         ? screenW
         : CortexDesign.drawerWidth(screenW);
     // searchGapW is 0 in full-width mode; guard against division by zero.
     final double searchGapW = (screenW * 0.15).clamp(1.0, double.infinity);
     final bool isRtl =
-        MediaQuery.sizeOf(context).width >= 800 &&
+        MediaQuery.sizeOf(context).width >= CortexDesign.expanded &&
         Directionality.of(context) == TextDirection.rtl;
 
     final double rawDelta = details.primaryDelta!;
@@ -528,7 +529,7 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
       return;
     }
 
-    if (screenW < 800) {
+    if (screenW < CortexDesign.expanded) {
       _axonController.value += delta / screenW;
       return;
     }
@@ -564,12 +565,12 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
     }
 
     final bool isRtl =
-        MediaQuery.sizeOf(context).width >= 800 &&
+        MediaQuery.sizeOf(context).width >= CortexDesign.expanded &&
         Directionality.of(context) == TextDirection.rtl;
     final double rawVelocity = details.primaryVelocity ?? 0;
     final double velocity = isRtl ? -rawVelocity : rawVelocity;
 
-    if (MediaQuery.sizeOf(context).width < 800) {
+    if (MediaQuery.sizeOf(context).width < CortexDesign.expanded) {
       final open = velocity.abs() > 300
           ? velocity > 0
           : _axonController.value > (_startedOpen ? 0.72 : 0.28);
@@ -662,9 +663,8 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
   void _updateCurrentView(MainScreenView view) {
     if (_currentView == view) return;
     if (view != MainScreenView.chat) {
-      // Chat is kept alive by FadeIndexedStack. Cancel any delayed focus
-      // retries before the destination screen starts its layout pass.
-      chatScreenKey.currentState?.cancelPendingKeyboardFocus();
+      _launchConsumed = true;
+      ++_keyboardOpenGeneration;
     }
     setState(() => _currentView = view);
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -764,20 +764,6 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
     AnalyticsService().logConversationStarted(isNew: false);
     if (!mounted || interaction != _axonInteraction) return;
     closeAxon();
-
-    // Do not steal focus when Axon was reopened during a slow read.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || interaction != _axonInteraction) return;
-      _requestChatKeyboardFocus(
-        initialDelayMs: 120,
-        controllerRetries: 6,
-        focusRetries: 7,
-        retryDelayMs: 220,
-        source: 'open_conversation',
-      );
-    });
-    // This callback can be registered while the app is between frames.
-    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   void startNewConversation({
@@ -785,14 +771,11 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
     bool imageAttachment = false,
     bool closeSidebar = true,
     bool autoFocus = false,
-    bool initialLaunch = false,
     bool restoreDefaultModel = true,
     bool preserveVoiceMode = false,
   }) {
-    // The lifecycle callback can arrive after the user opens Axon. A later
-    // explicit home-screen widget action is still allowed to open chat.
     final interaction = _axonInteraction;
-    if (initialLaunch && interaction != 0) return;
+    _launchConsumed = true;
     if (!autoFocus) {
       _forceCloseKeyboard();
     }
@@ -841,13 +824,7 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
       // If the user deleted a chat inside Axon (closeSidebar: false), suppress keyboard popup!
       if (closeSidebar || _axonController.value == 0.0) {
         if (mounted) {
-          _requestChatKeyboardFocus(
-            initialDelayMs: autoFocus ? 650 : 350,
-            controllerRetries: autoFocus ? 14 : 8,
-            focusRetries: autoFocus ? 10 : 7,
-            retryDelayMs: autoFocus ? 260 : 220,
-            source: initialLaunch ? 'first_launch' : 'new_chat',
-          );
+          _requestChatKeyboardFocus();
         }
       }
     });
@@ -869,13 +846,7 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
         // AUTO-FOCUS: Request keyboard focus after model selection is complete
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) {
-            _requestChatKeyboardFocus(
-              initialDelayMs: 180,
-              controllerRetries: 6,
-              focusRetries: 7,
-              retryDelayMs: 220,
-              source: 'start_chat_with_model',
-            );
+            _requestChatKeyboardFocus();
           }
         });
       } finally {
@@ -887,41 +858,11 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
     return completer.future;
   }
 
-  void _forceCloseKeyboard({bool retry = true}) {
-    // Skip if a dialog (e.g. rename) is open — don't steal its focus
-    if (_isDialogOpen) return;
-
-    // Increment generation so any pending retries from a previous call are cancelled
-    final int generation = ++_forceCloseGeneration;
-
-    FocusScope.of(context).unfocus();
-    FocusManager.instance.primaryFocus?.unfocus();
-    SystemChannels.textInput.invokeMethod('TextInput.hide');
-
-    if (!retry) return;
-
-    // Add retries to handle race conditions where keyboard re-opens,
-    // but ONLY if we are NOT in search mode and no dialog opened since.
-    Future.delayed(const Duration(milliseconds: 50), () {
-      if (mounted &&
-          !_isSearchFocused &&
-          !_isDialogOpen &&
-          generation == _forceCloseGeneration) {
-        FocusScope.of(context).unfocus();
-        FocusManager.instance.primaryFocus?.unfocus();
-        SystemChannels.textInput.invokeMethod('TextInput.hide');
-        Future.delayed(const Duration(milliseconds: 150), () {
-          if (mounted &&
-              !_isSearchFocused &&
-              !_isDialogOpen &&
-              generation == _forceCloseGeneration) {
-            FocusScope.of(context).unfocus();
-            FocusManager.instance.primaryFocus?.unfocus();
-            SystemChannels.textInput.invokeMethod('TextInput.hide');
-          }
-        });
-      }
-    });
+  void _forceCloseKeyboard() {
+    ++_keyboardOpenGeneration;
+    if (!_isDialogOpen && !_isSearchFocused) {
+      FocusManager.instance.primaryFocus?.unfocus();
+    }
   }
 
   int _getCurrentViewIndex() {
@@ -952,6 +893,8 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
   Widget _buildCurrentScreenWidget() {
     // Mount each tab on demand. Keep visited tabs alive across transitions.
     return FadeIndexedStack(
+      key: _tabsKey,
+      cover:_axonController, transient:const {8,9},
       index: _getCurrentViewIndex(),
       children: [
         // Index 0: Chat
@@ -981,7 +924,7 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
         const RepaintBoundary(child: DocumentLibraryScreen()),
         // Index 7: Tasks and local reminders
         const RepaintBoundary(child: TasksScreen()),
-        if (_currentView == MainScreenView.plugins && _pluginUid != null)
+        if (_pluginUid != null)
           RepaintBoundary(
             child: PluginPage(
               key: ValueKey(_pluginUid),
@@ -990,10 +933,7 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
           )
         else
           const SizedBox.shrink(),
-        if (_currentView == MainScreenView.space)
-          const RepaintBoundary(child: SpacePage())
-        else
-          const SizedBox.shrink(),
+        const RepaintBoundary(child: SpacePage()),
       ],
     );
   }
@@ -1002,14 +942,21 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
   Widget build(BuildContext context) {
     final mediaQuery = MediaQuery.sizeOf(context);
     final screenWidth = mediaQuery.width;
+    if (SidebarPane.fits(mediaQuery) && _axonIsPresent) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && SidebarPane.fits(MediaQuery.sizeOf(context))) {
+          _axonController.value = 0;
+        }
+      });
+    }
     final screenHeight = mediaQuery.height;
     // Phones use the full width; tablets retain context beside a compact drawer.
-    final double standardAxonWidth = screenWidth < 800
+    final double standardAxonWidth = screenWidth < CortexDesign.expanded
         ? screenWidth
         : CortexDesign.drawerWidth(screenWidth);
 
     final bool isRtl =
-        MediaQuery.sizeOf(context).width >= 800 &&
+        MediaQuery.sizeOf(context).width >= CortexDesign.expanded &&
         Directionality.of(context) == TextDirection.rtl;
     final double directionMultiplier = isRtl ? -1.0 : 1.0;
 
@@ -1021,38 +968,47 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
     // simultaneously in the background when the keyboard opens on the top screen!
     final isCurrentRoute = ModalRoute.of(context)?.isCurrent ?? true;
 
-    return Builder(
-      builder: (context) {
-        // The subtree root must keep the same widget type whether or not a
-        // route/dialog is pushed on top of MainScreen. Swapping between a bare
-        // subtree and a MediaQuery-wrapped one (as this used to do) tears the
-        // entire main content down and rebuilds it on every route push/pop:
-        // the Axon list lost its state (blank while renaming), the chat
-        // composer lost its FocusNode/controller/expansion (controls vanished
-        // around feature toggles) and GlobalKeyed subtrees were reparented
-        // through the fresh tree (tripping semantics/render reparenting
-        // assertions). Keeping a permanent MediaQuery wrapper and varying only
-        // its data preserves the original isolation: while another route owns
-        // the keyboard, viewInsets are zeroed so the background tabs do not
-        // relayout. Because the zeroed data is otherwise identical to the
-        // previous frame's, dependents are not even notified while the top
-        // route's keyboard animates.
-        final MediaQueryData mediaQueryData = isCurrentRoute
-            ? MediaQuery.of(context)
-            : MediaQuery.of(context).copyWith(viewInsets: EdgeInsets.zero);
-        return MediaQuery(
-          data: mediaQueryData,
-          child: _buildMainContent(
-            context,
-            screenWidth,
-            screenHeight,
-            standardAxonWidth,
-            isRtl,
-            directionMultiplier,
-            gradientColors,
-          ),
-        );
+    if (!isCurrentRoute && !StartupVisibility.coveredOf(context)) {
+      _launchConsumed = true;
+    }
+    return Listener(
+      onPointerDown: (_) {
+        _launchConsumed = true;
+        ++_keyboardOpenGeneration;
       },
+      child: Builder(
+        builder: (context) {
+          // The subtree root must keep the same widget type whether or not a
+          // route/dialog is pushed on top of MainScreen. Swapping between a bare
+          // subtree and a MediaQuery-wrapped one (as this used to do) tears the
+          // entire main content down and rebuilds it on every route push/pop:
+          // the Axon list lost its state (blank while renaming), the chat
+          // composer lost its FocusNode/controller/expansion (controls vanished
+          // around feature toggles) and GlobalKeyed subtrees were reparented
+          // through the fresh tree (tripping semantics/render reparenting
+          // assertions). Keeping a permanent MediaQuery wrapper and varying only
+          // its data preserves the original isolation: while another route owns
+          // the keyboard, viewInsets are zeroed so the background tabs do not
+          // relayout. Because the zeroed data is otherwise identical to the
+          // previous frame's, dependents are not even notified while the top
+          // route's keyboard animates.
+          final MediaQueryData mediaQueryData = isCurrentRoute
+              ? MediaQuery.of(context)
+              : MediaQuery.of(context).copyWith(viewInsets: EdgeInsets.zero);
+          return MediaQuery(
+            data: mediaQueryData,
+            child: _buildMainContent(
+              context,
+              screenWidth,
+              screenHeight,
+              standardAxonWidth,
+              isRtl,
+              directionMultiplier,
+              gradientColors,
+            ),
+          );
+        },
+      ),
     );
   }
 
@@ -1065,6 +1021,7 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
     double directionMultiplier,
     List<Color> gradientColors,
   ) {
+    final pinned = SidebarPane.fits(Size(screenWidth, screenHeight));
     return Title(
       title: 'Cortex',
       color: AppColors.background,
@@ -1114,205 +1071,246 @@ class MainScreenState extends State<MainScreen> with TickerProviderStateMixin {
                   .read<IntrovertNotificationService>()
                   .dismissCurrentNotification();
             },
-            child: GestureDetector(
-              onHorizontalDragStart: _onDragStart,
-              onHorizontalDragUpdate: _onDragUpdate,
-              onHorizontalDragEnd: _onDragEnd,
-              onHorizontalDragCancel: () {
-                if (screenWidth < 800 &&
-                    !_ignoreDrag &&
-                    _axonController.value > 0 &&
-                    _axonController.value < 1) {
-                  _animateAxonTo(_startedOpen ? 1.0 : 0.0);
-                }
-              },
-              child: AnimatedBuilder(
-                animation: Listenable.merge([
-                  _axonController,
-                  _elasticController,
-                  _searchModeController,
-                ]),
-                child: _buildCurrentScreenWidget(),
-                builder: (context, child) {
-                  final double rawValue = _axonController.value;
-                  final mainContent = ExcludeFocus(
-                    excluding: rawValue > 0,
-                    child: child!,
-                  );
-                  if (screenWidth < 800) {
-                    return Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        AxonBackdrop(
-                          progress: rawValue,
-                          child: ExcludeSemantics(
-                            excluding: rawValue > 0,
-                            child: IgnorePointer(
-                              ignoring: rawValue > 0,
-                              child: Column(
-                                children: [
-                                  Expanded(child: mainContent),
-                                  _buildBottomNavigationBar(context),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                        AxonTransition(
-                          progress: rawValue,
-                          surface: AppColors.background,
-                          child: _getAxonWidget(
-                            rawValue > 0,
-                            _getCurrentViewIndex(),
-                            screenWidth,
-                          ),
-                        ),
-                      ],
-                    );
-                  }
-                  final double searchValue = Curves.easeInOutCubic.transform(
-                    _searchModeController.value,
-                  );
-
-                  final double visibleAxonWidth =
-                      standardAxonWidth + _elasticWidth;
-                  final double currentAxonWidth =
-                      visibleAxonWidth +
-                      ((screenWidth - visibleAxonWidth) * searchValue);
-
-                  final double axonOpenOffset =
-                      (standardAxonWidth * rawValue) + _elasticWidth;
-                  final double searchOffset =
-                      (screenWidth - axonOpenOffset) * searchValue;
-
-                  final double mainScreenX =
-                      (axonOpenOffset + searchOffset) * directionMultiplier;
-
-                  final double axonReveal = Curves.easeInOutCubic.transform(
-                    rawValue.clamp(0.0, 1.0).toDouble(),
-                  );
-                  final double axonBlur = 9.0 * (1.0 - axonReveal);
-                  double axonParallaxX =
-                      -(standardAxonWidth * 0.3) * (1.0 - axonReveal);
-                  if (searchValue > 0) {
-                    axonParallaxX = axonParallaxX * (1.0 - searchValue);
-                  }
-                  axonParallaxX *= directionMultiplier;
-
-                  return Stack(
+            child: pinned
+                ? Row(
                     children: [
-                      // --- LAYER 1: Axon (Sidebar) ---
-                      IgnorePointer(
-                        ignoring: axonReveal < 0.75,
-                        child: Opacity(
-                          opacity: axonReveal,
-                          child: ImageFiltered(
-                            imageFilter: ImageFilter.blur(
-                              sigmaX: axonBlur,
-                              sigmaY: axonBlur,
-                            ),
-                            child: Transform.translate(
-                              offset: Offset(axonParallaxX, 0),
-                              child: SizedBox(
-                                width: currentAxonWidth,
-                                height: screenHeight,
-                                child: Stack(
-                                  children: [
-                                    Align(
-                                      alignment:
-                                          AlignmentDirectional.centerStart,
-                                      child: _getAxonWidget(
-                                        rawValue > 0.0,
-                                        _getCurrentViewIndex(),
-                                        standardAxonWidth,
-                                      ),
-                                    ),
-                                    if (rawValue < 1.0)
-                                      IgnorePointer(
-                                        child: Container(
-                                          color: Colors.black.withValues(
-                                            alpha: 0.25 * (1.0 - rawValue),
-                                          ),
-                                        ),
-                                      ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
+                      SizedBox(
+                        width: standardAxonWidth,
+                        child: _getAxonWidget(
+                          true,
+                          _getCurrentViewIndex(),
+                          standardAxonWidth,
+                          pinned: true,
                         ),
                       ),
-
-                      // --- LAYER 2: MAIN SCREEN (Front) ---
-                      // No scaling, rounding, or darkening — only translate.
-                      Transform.translate(
-                        offset: Offset(mainScreenX, 0),
-                        child: Container(
-                          clipBehavior: Clip.hardEdge,
-                          decoration: BoxDecoration(
-                            color: AppColors.background,
-                            boxShadow: [
-                              if (rawValue > 0)
-                                BoxShadow(
-                                  color: Colors.black.withValues(
-                                    alpha: 0.2 * rawValue,
-                                  ),
-                                  blurRadius: 30,
-                                  spreadRadius: -5,
-                                  offset: Offset(-15 * directionMultiplier, 0),
-                                ),
-                            ],
-                          ),
-                          // PERFORMANCE: Removed MediaQuery wrapper that caused
-                          // ~60 rebuilds per keyboard animation. resizeToAvoidBottomInset
-                          // is already false; scroll button reads keyboard height in its
-                          // own isolated AnimatedBuilder (view.dart:370).
-                          child: Column(
-                            children: [
-                              Expanded(
-                                child: Stack(
-                                  children: [
-                                    mainContent,
-                                    Align(
-                                      alignment: isRtl
-                                          ? Alignment.centerRight
-                                          : Alignment.centerLeft,
-                                      child: Container(
-                                        width: 1.0,
-                                        height: (screenHeight * 0.6) * rawValue,
-                                        decoration: BoxDecoration(
-                                          gradient: LinearGradient(
-                                            begin: Alignment.topCenter,
-                                            end: Alignment.bottomCenter,
-                                            colors: gradientColors,
-                                            stops: const [0.0, 0.3, 0.7, 1.0],
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    if (rawValue > 0 && searchValue == 0)
-                                      GestureDetector(
-                                        onTap: closeAxon,
-                                        behavior: HitTestBehavior.translucent,
-                                        child: Container(
-                                          color: Colors.transparent,
-                                          width: double.infinity,
-                                          height: double.infinity,
-                                        ),
-                                      ),
-                                  ],
-                                ),
-                              ),
-                              _buildBottomNavigationBar(context),
-                            ],
+                      VerticalDivider(
+                        width: 1,
+                        thickness: 1,
+                        color: AppColors.border,
+                      ),
+                      Expanded(
+                        child: LayoutBuilder(
+                          builder: (ctx, constraints) => SidebarPane(
+                            child: MediaQuery(
+                              data: MediaQuery.of(ctx)
+                                  .copyWith(size: constraints.biggest),
+                              child: _buildCurrentScreenWidget(),
+                            ),
                           ),
                         ),
                       ),
                     ],
-                  );
-                },
-              ),
-            ),
+                  )
+                : GestureDetector(
+                    onHorizontalDragStart: _onDragStart,
+                    onHorizontalDragUpdate: _onDragUpdate,
+                    onHorizontalDragEnd: _onDragEnd,
+                    onHorizontalDragCancel: () {
+                      if (screenWidth < CortexDesign.expanded &&
+                          !_ignoreDrag &&
+                          _axonController.value > 0 &&
+                          _axonController.value < 1) {
+                        _animateAxonTo(_startedOpen ? 1.0 : 0.0);
+                      }
+                    },
+                    child: AnimatedBuilder(
+                      animation: Listenable.merge([
+                        _axonController,
+                        _elasticController,
+                        _searchModeController,
+                      ]),
+                      child: _buildCurrentScreenWidget(),
+                      builder: (context, child) {
+                        final double rawValue = _axonController.value;
+                        final mainContent = ExcludeFocus(
+                          excluding: rawValue > 0,
+                          child: child!,
+                        );
+                        if (screenWidth < CortexDesign.expanded) {
+                          return Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              AxonBackdrop(
+                                progress: rawValue,
+                                child: ExcludeSemantics(
+                                  excluding: rawValue > 0,
+                                  child: IgnorePointer(
+                                    ignoring: rawValue > 0,
+                                    child: Column(
+                                      children: [
+                                        Expanded(child: mainContent),
+                                        _buildBottomNavigationBar(context),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              AxonTransition(
+                                progress: rawValue,
+                                surface: AppColors.background,
+                                child: _getAxonWidget(
+                                  rawValue > 0,
+                                  _getCurrentViewIndex(),
+                                  screenWidth,
+                                ),
+                              ),
+                            ],
+                          );
+                        }
+                        final double searchValue = Curves.easeInOutCubic
+                            .transform(_searchModeController.value);
+
+                        final double visibleAxonWidth =
+                            standardAxonWidth + _elasticWidth;
+                        final double currentAxonWidth =
+                            visibleAxonWidth +
+                            ((screenWidth - visibleAxonWidth) * searchValue);
+
+                        final double axonOpenOffset =
+                            (standardAxonWidth * rawValue) + _elasticWidth;
+                        final double searchOffset =
+                            (screenWidth - axonOpenOffset) * searchValue;
+
+                        final double mainScreenX =
+                            (axonOpenOffset + searchOffset) *
+                            directionMultiplier;
+
+                        final double axonReveal = Curves.easeInOutCubic
+                            .transform(rawValue.clamp(0.0, 1.0).toDouble());
+                        final double axonBlur = 9.0 * (1.0 - axonReveal);
+                        double axonParallaxX =
+                            -(standardAxonWidth * 0.3) * (1.0 - axonReveal);
+                        if (searchValue > 0) {
+                          axonParallaxX = axonParallaxX * (1.0 - searchValue);
+                        }
+                        axonParallaxX *= directionMultiplier;
+
+                        return Stack(
+                          children: [
+                            // --- LAYER 1: Axon (Sidebar) ---
+                            IgnorePointer(
+                              ignoring: axonReveal < 0.75,
+                              child: Opacity(
+                                opacity: axonReveal,
+                                child: ImageFiltered(
+                                  imageFilter: ImageFilter.blur(
+                                    sigmaX: axonBlur,
+                                    sigmaY: axonBlur,
+                                  ),
+                                  child: Transform.translate(
+                                    offset: Offset(axonParallaxX, 0),
+                                    child: SizedBox(
+                                      width: currentAxonWidth,
+                                      height: screenHeight,
+                                      child: Stack(
+                                        children: [
+                                          Align(
+                                            alignment: AlignmentDirectional
+                                                .centerStart,
+                                            child: _getAxonWidget(
+                                              rawValue > 0.0,
+                                              _getCurrentViewIndex(),
+                                              standardAxonWidth,
+                                            ),
+                                          ),
+                                          if (rawValue < 1.0)
+                                            IgnorePointer(
+                                              child: Container(
+                                                color: Colors.black.withValues(
+                                                  alpha:
+                                                      0.25 * (1.0 - rawValue),
+                                                ),
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+
+                            // --- LAYER 2: MAIN SCREEN (Front) ---
+                            // No scaling, rounding, or darkening — only translate.
+                            Transform.translate(
+                              offset: Offset(mainScreenX, 0),
+                              child: Container(
+                                clipBehavior: Clip.hardEdge,
+                                decoration: BoxDecoration(
+                                  color: AppColors.background,
+                                  boxShadow: [
+                                    if (rawValue > 0)
+                                      BoxShadow(
+                                        color: Colors.black.withValues(
+                                          alpha: 0.2 * rawValue,
+                                        ),
+                                        blurRadius: 30,
+                                        spreadRadius: -5,
+                                        offset: Offset(
+                                          -15 * directionMultiplier,
+                                          0,
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                                // PERFORMANCE: Removed MediaQuery wrapper that caused
+                                // ~60 rebuilds per keyboard animation. resizeToAvoidBottomInset
+                                // is already false; scroll button reads keyboard height in its
+                                // own isolated AnimatedBuilder (view.dart:370).
+                                child: Column(
+                                  children: [
+                                    Expanded(
+                                      child: Stack(
+                                        children: [
+                                          mainContent,
+                                          Align(
+                                            alignment: isRtl
+                                                ? Alignment.centerRight
+                                                : Alignment.centerLeft,
+                                            child: Container(
+                                              width: 1.0,
+                                              height:
+                                                  (screenHeight * 0.6) *
+                                                  rawValue,
+                                              decoration: BoxDecoration(
+                                                gradient: LinearGradient(
+                                                  begin: Alignment.topCenter,
+                                                  end: Alignment.bottomCenter,
+                                                  colors: gradientColors,
+                                                  stops: const [
+                                                    0.0,
+                                                    0.3,
+                                                    0.7,
+                                                    1.0,
+                                                  ],
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                          if (rawValue > 0 && searchValue == 0)
+                                            GestureDetector(
+                                              onTap: closeAxon,
+                                              behavior:
+                                                  HitTestBehavior.translucent,
+                                              child: Container(
+                                                color: Colors.transparent,
+                                                width: double.infinity,
+                                                height: double.infinity,
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                    ),
+                                    _buildBottomNavigationBar(context),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                  ),
           ),
         ),
       ),

@@ -1,3 +1,5 @@
+import 'package:cortex/brand/icon.dart';
+
 import 'dart:async';
 
 import 'package:cortex/chat/providers/conversation.dart';
@@ -182,7 +184,7 @@ class IncomingCallScreen extends StatelessWidget {
               backgroundColor: accept
                   ? const Color(0xff147745)
                   : const Color(0xffc32c39),
-              child: Icon(
+              child: VertexIcon(
                 accept ? Icons.call : Icons.call_end,
                 size: 30,
                 color: Colors.white,

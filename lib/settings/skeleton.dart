@@ -283,6 +283,19 @@ class SkeletonLoader extends StatelessWidget {
         ),
         SizedBox(height: largeSpacing * 0.5),
 
+        for (final rows in [3, 4]) ...[
+          _buildSkeletonContent(context,
+              width: screenWidth * 0.32, height: titleHeight),
+          SizedBox(height: medSpacing),
+          for (var i = 0; i < rows; i++)
+            _buildSkeletonSettingsItem(context,
+                iconSize: screenWidth * 0.05,
+                textWidthRatio: 0.36 + i * 0.04,
+                textHeight: descriptionHeight,
+                containerHeight: settingsItemHeight),
+          SizedBox(height: largeSpacing * 0.5),
+        ],
+
         // Delete Section
         _buildSkeletonContent(context,
             width: screenWidth * 0.32, height: titleHeight * 1.5),

@@ -9,6 +9,7 @@ import 'package:local_auth_darwin/local_auth_darwin.dart';
 
 import '../theme.dart';
 import '../glass.dart';
+import 'media_vault.dart';
 
 bool get mobileSecurity =>
     !kIsWeb &&
@@ -142,10 +143,13 @@ class _SecurityGateState extends State<SecurityGate>
     }
   }
 
+  Future<void> _cleanup = Future.value();
+
   void engage() {
     if (!mounted || lock.minutes == null || lock.locked) return;
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() => lock.locked = true);
+    _cleanup = MediaVault.hidePreviews();
   }
 
   Future<void> unlock() async {
@@ -158,7 +162,13 @@ class _SecurityGateState extends State<SecurityGate>
         lock.ready &&
         lock.locked &&
         await lock.authenticate(context)) {
+      await _cleanup;
+      if (!mounted || hidden) {
+        if (mounted) setState(() => busy = false);
+        return;
+      }
       lock.locked = false;
+      unawaited(MediaVault.resumePreviews());
     }
     if (mounted) {
       setState(() => busy = false);

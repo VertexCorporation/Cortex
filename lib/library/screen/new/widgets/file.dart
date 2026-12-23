@@ -1,3 +1,4 @@
+import 'package:cortex/overflow.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
@@ -28,7 +29,7 @@ class GgufFilePicker extends StatelessWidget {
     final screenWidth = MediaQuery.of(context).size.width;
     final screenHeight = MediaQuery.of(context).size.height;
     final localizations = AppLocalizations.of(context)!;
-    final bool isTablet = screenWidth >= 600;
+    final bool isTablet = screenWidth >= CortexDesign.medium;
 
     // --- TABLET OPTIMIZATIONS ---
     final double titleSize = isTablet ? 26.0 : screenWidth * 0.05;
@@ -98,10 +99,8 @@ class GgufFilePicker extends StatelessWidget {
         SizedBox(height: h * 0.01),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 24.0),
-          child: Text(
-            path.basename(ggufFile!.path),
-            textAlign: TextAlign.center,
-            overflow: TextOverflow.ellipsis,
+          child: OverflowText(
+            text: path.basename(ggufFile!.path),
             maxLines: 2,
             style: TextStyle(
               color: AppColors.primaryColor.inverted,

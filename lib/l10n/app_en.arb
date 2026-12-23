@@ -1,4 +1,15 @@
 {
+  "characterColors": "Character colors",
+  "selectedChats": "Selected chats",
+  "duplicateTurn": "This request was already accepted. It wasn’t sent again.",
+  "switchCamera": "Switch camera",
+  "cameraAccessNeeded": "Allow camera access in Settings.",
+  "cameraFlash": "Flash",
+  "cameraMissing": "No camera found.",
+  "cameraBusy": "Camera unavailable. Close other camera apps and retry.",
+  "visionUnavailable": "No available model can read this image.",
+  "chatNotificationReply": "Reply",
+  "replaceSystemDraft": "Replace your current draft and attachments?",
   "cortexCalls": "Calls from Cortex",
   "cortexCallsHint": "In the app on this device, at most once a week between 10 AM and 8 PM. Quiet hours apply. Cortex can ask about your profile goals.",
   "callIncoming": "Incoming voice call",
@@ -10,6 +21,10 @@
   "pauseSpeech": "Pause",
   "axonPlugins": "Plugins",
   "axonComingSoon": "Coming soon",
+  "chatImageEditFailed": "Couldn’t edit the image.",
+  "chatMediaFailed": "Couldn’t generate the media.",
+  "chatServiceBusy": "The service is busy. Try again shortly.",
+  "chatAttachmentsTooLarge": "Attachments are too large. Choose smaller files.",
   "prefGeneral": "General",
   "prefOther": "Other",
   "prefGuest": "Not signed in",
@@ -172,17 +187,17 @@
   "@modelLabel": {
     "description": "Generic fallback label shown in the model selector button when no specific model is chosen."
   },
-  "editConversationTitle": "Rename",
+  "editConversationTitle": "Change title",
   "newTitle": "New Title",
   "save": "Save",
   "noConversationsMessage": "No conversations, start chatting!",
   "startChat": "Start a chat",
   "noChats": "No Chats",
-  "noStarredChats": "No Starred Chats",
-  "noStarredChatsMessage": "You didn't starred a chat yet.",
-  "starConversation": "Star",
-  "unstarConversation": "Unstar",
-  "renameConversation": "Rename Conversation",
+  "noStarredChats": "Pinned chats",
+  "noStarredChatsMessage": "No pinned chats yet",
+  "starConversation": "Pin",
+  "unstarConversation": "Unpin",
+  "renameConversation": "Change title",
   "conversationName": "Conversation name",
   "deleteConversation": "Delete Conversation",
   "deleteConversationConfirm": "Are you sure you want to delete this conversation? This action cannot be undone.",
@@ -750,7 +765,7 @@
   "variants": "Variants",
   "variantsDescription": "Variants are different versions of the same AI family. We automatically select the best one when you tap the main card, but you can manually choose a specific one here if you prefer!",
   "fluxChatTitle": "Flux Chat",
-  "fluxChatDescription": "Flux chats are temporary chats and are not saved on your device.",
+  "fluxChatDescription": "Flux chats are not saved in chat history on your device or our server.",
   "alwaysBest": "Always Best",
   "featuresTitle": "Features",
   "useOfflineDescription": "Chat privately without internet connection.",
@@ -991,7 +1006,7 @@
       }
     }
   },
-  "pinLimitReached": "You can pin up to 3 chats.",
+  "pinLimitReached": "You can pin up to 10 chats.",
   "categoryAll": "All",
   "categoryFree": "Free",
   "categoryPremium": "Premium",
@@ -1373,6 +1388,10 @@
   "dataSyncDownloadsDescription": "Files downloaded from your cloud copy. Deleting them frees space; they can be downloaded again.",
   "dataSyncNoDownloads": "No downloaded files",
   "dataSyncDeleteAllDownloads": "Delete all",
+  "dataSyncUnusedFiles": "Unused files",
+  "dataSyncDeleteFileTitle": "Delete from this device?",
+  "dataSyncDeleteModelBody": "You can download it again later. Your chats are kept.",
+  "dataSyncDeleteDocumentBody": "This document can't be recovered. Your chats are kept.",
   "dataSyncSectionData": "Your data",
   "dataSyncExport": "Export data",
   "dataSyncExportPreparing": "Preparing your export…",
@@ -1390,8 +1409,33 @@
   "dataSyncEnableNotStoredItems": "• Downloaded models, cache and app settings",
   "dataSyncEnableProtection": "Your cloud copy is linked to your account and protected by access rules so other users cannot read it. You can turn sync off or delete the cloud copy at any time from this screen.",
   "dataSyncEnableConfirm": "Turn on",
+  "dataSyncUnownedTitle": "Include older chats?",
+  "dataSyncUnownedBody": "{count, plural, =1{Cortex cannot tell which account wrote 1 chat on this device.} other{Cortex cannot tell which account wrote {count} chats on this device.}} If someone else has used Cortex here, some may be theirs.\n\nChats you leave out stay on this device, and new messages in them are not synced either.",
+  "@dataSyncUnownedBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "dataSyncUnownedInclude": "Include them",
+  "dataSyncUnownedExclude": "Leave them out",
   "dataSyncDisableTitle": "Turn off cloud sync?",
   "dataSyncDisableBody": "What should happen to the chats already stored in the cloud?",
   "dataSyncDisableKeep": "Keep the cloud copy",
-  "dataSyncDisableDelete": "Delete the cloud copy"
+  "dataSyncDisableDelete": "Delete the cloud copy",
+  "identity": "Identity",
+  "accessoryColors": "Accessory colors",
+  "voicesEmpty": "No voices available yet.",
+  "unlinkExplanation": "Removing {method} disables sign-in with that method. You can still sign in using {remaining}.",
+  "@unlinkExplanation": {
+    "placeholders": {
+      "method": {
+        "type": "String"
+      },
+      "remaining": {
+        "type": "String"
+      }
+    }
+  }
 }

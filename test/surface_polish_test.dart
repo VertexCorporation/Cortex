@@ -1,3 +1,4 @@
+import 'package:cortex/fog.dart';
 import 'package:cortex/chat/screen/widgets/bottom/panels/features/button.dart';
 
 import 'dart:async';
@@ -59,17 +60,14 @@ void main() {
       ),
     );
     await tester.pump();
-    final fog = find.byWidgetPredicate(
-      (w) =>
-          w is DecoratedBox &&
-          w.decoration is BoxDecoration &&
-          (w.decoration as BoxDecoration).gradient != null,
-    );
-    expect(fog, findsOneWidget);
-    expect(
-      tester.getTopLeft(fog).dx,
-      tester.getTopLeft(find.byType(SingleChildScrollView)).dx,
-    );
+    await tester.pumpAndSettle();
+    Offset edges() => tester.allRenderObjects
+        .whereType<RenderScrollFog>()
+        .toSet()
+        .single
+        .edgeWidths;
+    expect(edges().dx, greaterThan(0));
+    expect(edges().dy, 0);
   });
 
   test('category labels use locale and preserve acronyms', () {
@@ -82,7 +80,7 @@ void main() {
       'Yapay Zekâ Ajanları',
     );
   });
-  test('catalog waits for icons before publishing text', () async {
+  test('catalog publishes text without waiting for icons', () async {
     final ready = Completer<void>();
     final model = PluginCatalog(
       FakeApi(),
@@ -95,8 +93,8 @@ void main() {
     addTearDown(model.dispose);
     final load = model.load();
     await Future<void>.delayed(Duration.zero);
-    expect(model.loading, isTrue);
-    expect(model.items, isEmpty);
+    expect(model.loading, isFalse);
+    expect(model.items.keys, contains('gmail'));
     ready.complete();
     await load;
     expect(model.loading, isFalse);
@@ -153,19 +151,22 @@ void main() {
       ),
     );
     await tester.pump();
-    final fog = find.byWidgetPredicate(
-      (w) =>
-          w is DecoratedBox &&
-          w.decoration is BoxDecoration &&
-          (w.decoration as BoxDecoration).gradient != null,
-    );
-    expect(fog, findsOneWidget);
+    await tester.pumpAndSettle();
+    Offset edges() => tester.allRenderObjects
+        .whereType<RenderScrollFog>()
+        .toSet()
+        .single
+        .edgeWidths;
+    expect(edges().dx, 0);
+    expect(edges().dy, greaterThan(0));
     c.jumpTo(50);
-    await tester.pump();
-    expect(fog, findsNWidgets(2));
+    await tester.pumpAndSettle();
+    expect(edges().dx, greaterThan(0));
+    expect(edges().dy, greaterThan(0));
     c.jumpTo(c.position.maxScrollExtent);
-    await tester.pump();
-    expect(fog, findsOneWidget);
+    await tester.pumpAndSettle();
+    expect(edges().dx, greaterThan(0));
+    expect(edges().dy, 0);
   });
   testWidgets('sheet progress only animates the grip while busy', (
     tester,

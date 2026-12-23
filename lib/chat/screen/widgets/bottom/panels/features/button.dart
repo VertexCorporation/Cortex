@@ -1,3 +1,5 @@
+import 'package:cortex/theme.dart';
+import 'package:cortex/overflow.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/glass.dart';
@@ -47,10 +49,10 @@ class FeaturesSheetButton extends StatelessWidget {
             height: size,
             colorFilter: ColorFilter.mode(ink, BlendMode.srcIn),
           );
-    final label = Text(
-      title,
+    final label = OverflowText(
+      text: title,
       maxLines: action ? 2 : 1,
-      overflow: TextOverflow.ellipsis,
+
       style: TextStyle(
         fontFamily: 'Inter',
         color: ink,
@@ -77,8 +79,14 @@ class FeaturesSheetButton extends StatelessWidget {
                 : isSelected
                 ? Color.alphaBlend(ink.withValues(alpha: .10), CortexGlass.fill)
                 : CortexGlass.fill,
+
             boxShadow: isSelected
-                ? [BoxShadow(color: ink.withValues(alpha: .09), blurRadius: 14)]
+                ? [
+                    BoxShadow(
+                      color: AppColors.action.withValues(alpha: .09),
+                      blurRadius: 12,
+                    ),
+                  ]
                 : null,
             border: action && !isSelected
                 ? null

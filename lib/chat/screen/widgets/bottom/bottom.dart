@@ -1,4 +1,5 @@
 import 'package:cortex/plugins/client.dart';
+import 'package:cortex/plugins/model.dart' show PluginTextController;
 // lib/chat/parts/bottom.dart
 
 import 'dart:async';
@@ -51,7 +52,9 @@ class ChatInputPanel extends StatefulWidget {
 class _ChatInputPanelState extends State<ChatInputPanel>
     with TickerProviderStateMixin {
   // Local controllers for the InputField
-  final TextEditingController _textController = TextEditingController();
+  late final TextEditingController _textController = PluginTextController(
+    _inputProvider.pluginDraft,
+  );
   final FocusNode _focusNode = FocusNode();
   late final InputProvider _inputProvider;
 
@@ -98,28 +101,6 @@ class _ChatInputPanelState extends State<ChatInputPanel>
       text: draft,
       selection: TextSelection.collapsed(offset: draft.length),
     );
-  }
-
-  /// Public method to request keyboard focus on the chat input field.
-  /// Called by ChatController after the initial setup pipeline completes.
-  void requestKeyboardFocus() {
-    if (!mounted) return;
-    // Voice Mode owns the screen; opening the composer keyboard over the
-    // voice overlay would fight the session the user just started.
-    if (_voiceModeActive) return;
-    if (!_focusNode.hasFocus) {
-      _focusNode.requestFocus();
-    }
-  }
-
-  /// Whether Voice Mode currently owns the chat screen. Tolerates a missing
-  /// provider scope (unit tests) by behaving as if it were inactive.
-  bool get _voiceModeActive {
-    try {
-      return context.read<InputProvider>().isVoiceModeActive;
-    } catch (_) {
-      return false;
-    }
   }
 
   @override
@@ -384,7 +365,8 @@ class _ChatInputPanelState extends State<ChatInputPanel>
       localizations: localizations,
       messageText: messageText,
       selectedPlugins: inputProvider.pluginDraft.snapshot(
-        PluginClient.signedIn ?? '', messageText,
+        PluginClient.signedIn ?? '',
+        messageText,
       ),
     );
 

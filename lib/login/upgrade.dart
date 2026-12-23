@@ -1,3 +1,4 @@
+import 'package:cortex/overflow.dart';
 import 'view/fields.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/glass.dart';
@@ -204,15 +205,14 @@ class _UpgradeAccountScreenState extends State<UpgradeAccountScreen>
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerRight,
-                child: Text(
-                  l10n.iHaveReadAndAgree,
+                child: OverflowText(
+                  text: l10n.iHaveReadAndAgree,
                   style: TextStyle(
                     color: Theme.of(context).textTheme.bodyLarge?.color,
                     fontSize: 13.0 * fontScale,
                     fontWeight: FontWeight.w500,
                   ),
                   maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
               ),
             ),
@@ -277,22 +277,15 @@ class _UpgradeAccountScreenState extends State<UpgradeAccountScreen>
     final screenHeight = MediaQuery.sizeOf(context).height;
 
     // --- SCALING LOGIC ---
-    double fontScale = screenWidth / 375.0;
-    if (screenWidth > 450) {
-      fontScale = 1.2 + (screenWidth - 450) * 0.0005;
-    }
-    fontScale = fontScale.clamp(0.85, 1.35);
-    final double containerMaxWidth = 400 * fontScale;
+    final fontScale = (screenWidth / 375).clamp(.85, 1.2);
+    final containerMaxWidth = (400 * fontScale).clamp(0.0, CortexDesign.formWidth);
     return Scaffold(
       backgroundColor: AppColors.background,
       resizeToAvoidBottomInset: false,
       body: Builder(
         builder: (context) {
           final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
-          return AnimatedPadding(
-            padding: EdgeInsets.only(bottom: bottomInset),
-            duration: const Duration(milliseconds: 250),
-            curve: Curves.easeOutCubic,
+          return KeyboardInset(
             child: SafeArea(
               child: Stack(
                 children: [
@@ -302,8 +295,7 @@ class _UpgradeAccountScreenState extends State<UpgradeAccountScreen>
                       child: AnimatedSlide(
                         offset: _controller.authMode == AuthMode.login
                             ? Offset.zero : const Offset(0, -.025),
-                        duration: MediaQuery.disableAnimationsOf(context)
-                            ? Duration.zero : const Duration(milliseconds: 300),
+                        duration: CortexMotion.of(context, CortexMotion.slide),
                         curve: Curves.easeOutCubic,
                         child: FixedAuthLayout(
                           child: Padding(
@@ -384,7 +376,7 @@ class _UpgradeAccountScreenState extends State<UpgradeAccountScreen>
 
                                 // D) Terms Checkbox — Register mode only
                                 AnimatedSize(
-                                  duration: const Duration(milliseconds: 210),
+                                  duration: CortexMotion.of(context, CortexMotion.expansion),
                                   curve: Curves.easeInOut,
                                   alignment: Alignment.topCenter,
                                   child: _controller.authMode == AuthMode.register

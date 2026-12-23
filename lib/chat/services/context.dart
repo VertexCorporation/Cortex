@@ -12,9 +12,6 @@ import 'package:cortex/chat/services/flow.dart';
 import 'package:cortex/chat/services/storage.dart';
 import 'package:flutter/foundation.dart';
 
-// ignore: depend_on_referenced_packages
-import 'package:path/path.dart' as p;
-
 /// Service responsible for building the list of messages in the format
 /// required by the backend API. It reads the current state from the relevant providers.
 class ContextService {
@@ -33,6 +30,24 @@ class ContextService {
     required this._modelService,
   });
 
+  // Keep failed turns visible locally, but don't resubmit their images or
+  // instructions on every follow-up. An explicit retry replaces the error
+  // placeholder or appends a new turn, so the original inputs are sent once.
+  static List<Message> historyForRequest(List<Message> messages) {
+    final result = <Message>[];
+    for (var i = 0; i < messages.length; i++) {
+      final m = messages[i];
+      if (!m.includeInContext || m.isThinking || m.isError || !m.isVisible) {
+        continue;
+      }
+      if (m.isUserMessage && i + 1 < messages.length && messages[i + 1].isError) {
+        continue;
+      }
+      result.add(m);
+    }
+    return result;
+  }
+
   /// Builds the list of messages for the API context.
   Future<List<Map<String, dynamic>>> buildContextMessages({
     bool includeLastUser = true,
@@ -46,12 +61,7 @@ class ContextService {
 
     // Read the message list from the conversation provider and filter for valid context.
     // We specifically exclude messages that are not visible to the user (e.g., pre-input prompts).
-    List<Message> history = _conversationProvider.messages
-        .where(
-          (m) =>
-              m.includeInContext && !m.isThinking && !m.isError && m.isVisible,
-        )
-        .toList();
+    final history = historyForRequest(_conversationProvider.messages);
 
     // Retrieve only current-account chat excerpts, and never add them to a
     // continuation or regeneration where the original context already exists.
@@ -126,15 +136,9 @@ class ContextService {
           modality: 'image',
         );
 
-    // If we're regenerating a response, exclude the last user message
-    // because it will be added again by the SendService.
-    if (!includeLastUser && history.isNotEmpty) {
-      final int lastUserMessageIndex = history.lastIndexWhere(
-        (m) => m.isUserMessage,
-      );
-      if (lastUserMessageIndex != -1) {
-        history = history.sublist(0, lastUserMessageIndex);
-      }
+    // SendService builds the current user turn separately, including files.
+    if (!includeLastUser && history.isNotEmpty && history.last.isUserMessage) {
+      history.removeLast();
     }
 
     // Loop through the filtered history and format each message into the API's required JSON structure.
@@ -217,18 +221,24 @@ class ContextService {
       }
     }
 
-    // 2. Attachment Content
-    if (includeImage && message.hasAttachments) {
+    // Preserve the same media type and MIME detection used on the first turn.
+    // Missing or unsupported visual evidence must not disappear silently.
+    if (message.hasAttachments) {
       for (final path in message.attachmentPaths) {
-        if (await Utils.isImageAttachmentPath(path) ||
-            (includeAllMedia && (_isVideoFile(path) || _isAudioFile(path)))) {
-          final String? base64Image = await Utils.formatBase64Media(path);
-          if (base64Image != null) {
-            mediaParts.add({
-              "type": "image_url",
-              "image_url": {"url": base64Image},
-            });
-          }
+        final kind = await Utils.mediaKind(path);
+        if (kind == null) continue;
+        final allowed = includeImage && (kind == 'image' || includeAllMedia);
+        final block = allowed ? await Utils.processAttachment(path) : null;
+        if (block != null) {
+          mediaParts.add(block);
+        } else {
+          textParts.add({
+            'type': 'text',
+            'text':
+                '[A $kind attachment from this turn is unavailable to you. '
+                'Do not infer its contents or claim to have inspected it. '
+                'If needed, ask the user to attach it again or use a compatible model.]',
+          });
         }
       }
     }
@@ -239,7 +249,9 @@ class ContextService {
       if (mediaParts.isEmpty) {
         results.add({
           "role": "user",
-          "content": textParts.isNotEmpty ? textParts.first["text"] : " ",
+          "content": textParts.isNotEmpty
+              ? textParts.map((part) => part['text']).join('\n')
+              : " ",
         });
       } else {
         results.add({
@@ -251,7 +263,9 @@ class ContextService {
       if (textParts.isNotEmpty || mediaParts.isEmpty) {
         results.add({
           "role": "assistant",
-          "content": textParts.isNotEmpty ? textParts.first["text"] : " ",
+          "content": textParts.isNotEmpty
+              ? textParts.map((part) => part['text']).join('\n')
+              : " ",
         });
       }
 
@@ -264,18 +278,6 @@ class ContextService {
     }
 
     return results;
-  }
-
-  bool _isVideoFile(String path) {
-    if (path.startsWith('data:')) return path.startsWith('data:video/');
-    final ext = p.extension(path).toLowerCase().replaceAll('.', '');
-    return ['mp4', 'mov', 'm4v', 'webm', 'mkv', 'avi'].contains(ext);
-  }
-
-  bool _isAudioFile(String path) {
-    if (path.startsWith('data:')) return path.startsWith('data:audio/');
-    final ext = p.extension(path).toLowerCase().replaceAll('.', '');
-    return ['mp3', 'wav', 'm4a', 'aac', 'ogg', 'flac', 'opus'].contains(ext);
   }
 
   bool _isLowEndModel(String modelId) {

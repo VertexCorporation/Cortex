@@ -10,6 +10,39 @@ class AppLocalizationsJa extends AppLocalizations {
   AppLocalizationsJa([String locale = 'ja']) : super(locale);
 
   @override
+  String get characterColors => 'キャラクターの色';
+
+  @override
+  String get selectedChats => '選択したチャット';
+
+  @override
+  String get duplicateTurn => 'このリクエストは受付済みのため、再送信しませんでした。';
+
+  @override
+  String get switchCamera => 'カメラを切り替える';
+
+  @override
+  String get cameraAccessNeeded => '設定でカメラへのアクセスを許可してください。';
+
+  @override
+  String get cameraFlash => 'フラッシュ';
+
+  @override
+  String get cameraMissing => 'カメラが見つかりません。';
+
+  @override
+  String get cameraBusy => 'カメラを使用中の他のアプリを閉じて再試行してください。';
+
+  @override
+  String get visionUnavailable => 'この画像を読み取れるモデルがありません。';
+
+  @override
+  String get chatNotificationReply => '返信';
+
+  @override
+  String get replaceSystemDraft => '現在の下書きと添付ファイルを置き換えますか？';
+
+  @override
   String get cortexCalls => 'Cortex からの通話';
 
   @override
@@ -43,6 +76,18 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get axonComingSoon => '近日公開予定';
+
+  @override
+  String get chatImageEditFailed => '画像を編集できませんでした。';
+
+  @override
+  String get chatMediaFailed => 'メディアを生成できませんでした。';
+
+  @override
+  String get chatServiceBusy => 'サービスが混み合っています。しばらくしてからもう一度お試しください。';
+
+  @override
+  String get chatAttachmentsTooLarge => '添付ファイルが大きすぎます。小さいファイルを選んでください。';
 
   @override
   String get prefGeneral => '総合案内';
@@ -502,7 +547,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get modelLabel => 'モデル';
 
   @override
-  String get editConversationTitle => '名前を変更';
+  String get editConversationTitle => 'タイトルを変更';
 
   @override
   String get newTitle => '新しいタイトル';
@@ -520,19 +565,19 @@ class AppLocalizationsJa extends AppLocalizations {
   String get noChats => 'チャットがありません';
 
   @override
-  String get noStarredChats => 'スター付きチャットがありません';
+  String get noStarredChats => 'ピン留めしたチャット';
 
   @override
-  String get noStarredChatsMessage => 'まだスターを付けたチャットがありません。';
+  String get noStarredChatsMessage => 'ピン留めしたチャットはまだありません';
 
   @override
-  String get starConversation => 'スター';
+  String get starConversation => 'ピン留め';
 
   @override
-  String get unstarConversation => 'スターを外す';
+  String get unstarConversation => 'ピン留めを解除';
 
   @override
-  String get renameConversation => '名前 会話';
+  String get renameConversation => 'タイトルを変更';
 
   @override
   String get conversationName => '会話名';
@@ -1910,7 +1955,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get fluxChatTitle => 'フラックスチャット';
 
   @override
-  String get fluxChatDescription => 'Flux チャットは一時的なチャットであり、デバイスに保存されません。';
+  String get fluxChatDescription => 'Flux チャットは端末にも当社のサーバーにもチャット履歴として保存されません。';
 
   @override
   String get alwaysBest => '常に最高';
@@ -2359,7 +2404,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get pinLimitReached => '最大3つのチャットをピン留めできます。';
+  String get pinLimitReached => '最大10件のチャットをピン留めできます。';
 
   @override
   String get categoryAll => 'All';
@@ -2945,7 +2990,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dataSyncNow => 'Sync now';
 
   @override
-  String get dataSyncStateDisabled => 'Off';
+  String get dataSyncStateDisabled => 'オフ';
 
   @override
   String get dataSyncStateIdle => 'Up to date';
@@ -2979,7 +3024,7 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get dataSyncSectionStorage => 'Storage';
+  String get dataSyncSectionStorage => 'ストレージ';
 
   @override
   String get dataSyncDeviceStorage => 'On this device';
@@ -3003,7 +3048,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dataSyncCatImages => 'Images';
 
   @override
-  String get dataSyncCatDocuments => 'Documents';
+  String get dataSyncCatDocuments => 'ドキュメント';
 
   @override
   String get dataSyncCatAudio => 'Voice recordings';
@@ -3043,6 +3088,20 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dataSyncDeleteAllDownloads => 'Delete all';
+
+  @override
+  String get dataSyncUnusedFiles => 'Unused files';
+
+  @override
+  String get dataSyncDeleteFileTitle => 'Delete from this device?';
+
+  @override
+  String get dataSyncDeleteModelBody =>
+      'You can download it again later. Your chats are kept.';
+
+  @override
+  String get dataSyncDeleteDocumentBody =>
+      'This document can\'t be recovered. Your chats are kept.';
 
   @override
   String get dataSyncSectionData => 'Your data';
@@ -3103,6 +3162,27 @@ class AppLocalizationsJa extends AppLocalizations {
   String get dataSyncEnableConfirm => 'Turn on';
 
   @override
+  String get dataSyncUnownedTitle => 'Include older chats?';
+
+  @override
+  String dataSyncUnownedBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Cortex cannot tell which account wrote $count chats on this device.',
+      one: 'Cortex cannot tell which account wrote 1 chat on this device.',
+    );
+    return '$_temp0 If someone else has used Cortex here, some may be theirs.\n\nChats you leave out stay on this device, and new messages in them are not synced either.';
+  }
+
+  @override
+  String get dataSyncUnownedInclude => 'Include them';
+
+  @override
+  String get dataSyncUnownedExclude => 'Leave them out';
+
+  @override
   String get dataSyncDisableTitle => 'Turn off cloud sync?';
 
   @override
@@ -3114,4 +3194,18 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get dataSyncDisableDelete => 'Delete the cloud copy';
+
+  @override
+  String get identity => 'アイデンティティ';
+
+  @override
+  String get accessoryColors => 'アクセサリーの色';
+
+  @override
+  String get voicesEmpty => '利用できる音声はまだありません。';
+
+  @override
+  String unlinkExplanation(String method, String remaining) {
+    return '$method を削除すると、この方法でログインできなくなります。引き続き $remaining でログインできます。';
+  }
 }

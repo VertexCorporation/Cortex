@@ -1,4 +1,6 @@
-import 'package:cortex/security/identity.dart';
+import 'package:cortex/notifications/introvert.dart';
+import 'package:cortex/sheet.dart';
+import 'package:cortex/brand/icon.dart';
 // lib/settings/data_sync/screen.dart
 //
 // Settings > Data & Sync: cloud sync switches, status, storage usage, export
@@ -13,6 +15,7 @@ import 'package:provider/provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../app.dart';
+import '../../chat/providers/input.dart';
 import '../../design.dart';
 import '../../internet.dart';
 import '../../l10n/app_localizations.dart';
@@ -20,23 +23,30 @@ import '../../sync/controller.dart';
 import '../../sync/storage_usage.dart';
 import '../../theme.dart';
 import '../providers/general.dart';
+import '../services/recent_auth.dart';
+import '../services/auth.dart';
 import '../widgets/grouped_button.dart';
 import 'downloads.dart';
 import 'storage_bar.dart';
 
-class DataSyncScreen extends StatefulWidget {
-  const DataSyncScreen({super.key});
+enum SyncPanel { sync, status, storage, data }
+
+class DataSyncPanel extends StatefulWidget {
+  const DataSyncPanel(this.panel, {super.key});
+  final SyncPanel panel;
 
   @override
-  State<DataSyncScreen> createState() => _DataSyncScreenState();
+  State<DataSyncPanel> createState() => _DataSyncPanelState();
 }
 
-class _DataSyncScreenState extends State<DataSyncScreen> {
+class _DataSyncPanelState extends State<DataSyncPanel> {
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) unawaited(context.read<SyncController>().refreshUsage());
+      if (mounted && widget.panel == SyncPanel.storage) {
+        unawaited(context.read<SyncController>().refreshUsage());
+      }
     });
   }
 
@@ -50,50 +60,19 @@ class _DataSyncScreenState extends State<DataSyncScreen> {
       (p) => p.isAnonymous,
     );
 
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.background,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back_ios_new,
-              color: AppColors.primaryColor.inverted,
-              size: CortexDesign.iconSize(width, tier: 1)),
-          onPressed: () => Navigator.of(context).maybePop(),
-        ),
-        title: Text(
-          l10n.dataSyncTitle,
-          style: TextStyle(
-            color: AppColors.primaryColor.inverted,
-            fontSize: width * 0.048,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
+    return switch (widget.panel) {
+      SyncPanel.sync => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (!SyncController.cloudAvailable)
+            _Description(text: l10n.notAvailable),
+          _syncGroup(context, l10n, sync, scale, isAnonymous),
+        ],
       ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: CortexDesign.readingWidth),
-          child: RefreshIndicator(
-            onRefresh: () => sync.refreshUsage(),
-            child: ListView(
-              padding: EdgeInsets.fromLTRB(width * 0.04, 8, width * 0.04, 32),
-              children: [
-                _Description(text: l10n.dataSyncDescription),
-                _SectionTitle(l10n.dataSyncSectionSync),
-                _syncGroup(context, l10n, sync, scale, isAnonymous),
-                const SizedBox(height: 12),
-                _StatusCard(scale: scale),
-                _SectionTitle(l10n.dataSyncSectionStorage),
-                _storageCard(context, l10n, sync, scale),
-                _SectionTitle(l10n.dataSyncSectionData),
-                _dataGroup(context, l10n, sync, scale),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
+      SyncPanel.status => _StatusCard(scale: scale),
+      SyncPanel.storage => _storageCard(context, l10n, sync, scale),
+      SyncPanel.data => _dataGroup(context, l10n, sync, scale),
+    };
   }
 
   // ---------------------------------------------------------------- sync
@@ -105,7 +84,11 @@ class _DataSyncScreenState extends State<DataSyncScreen> {
     double scale,
     bool isAnonymous,
   ) {
-    final canEnable = sync.isSignedIn && !isAnonymous && !sync.isBusy;
+    final canEnable =
+        SyncController.cloudAvailable &&
+        sync.isSignedIn &&
+        !isAnonymous &&
+        !sync.isBusy;
     final on = sync.enabled;
     return SettingsGroupedColumn(
       scale: scale,
@@ -149,7 +132,9 @@ class _DataSyncScreenState extends State<DataSyncScreen> {
   Future<void> _confirmEnable(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
     final sync = context.read<SyncController>();
-    final ok = await showDialog<bool>(
+    final account = context.read<AuthService>().currentUser;
+    if (account == null || account.isAnonymous) return;
+    final ok = await showCortexDialog<bool>(
       context: context,
       builder: (ctx) => _CortexDialog(
         title: l10n.dataSyncEnableTitle,
@@ -168,9 +153,11 @@ class _DataSyncScreenState extends State<DataSyncScreen> {
         ),
         actions: [
           _DialogAction(l10n.cancel, () => Navigator.pop(ctx, false)),
-          _DialogAction(l10n.dataSyncEnableConfirm,
-              () => Navigator.pop(ctx, true),
-              emphasized: true),
+          _DialogAction(
+            l10n.dataSyncEnableConfirm,
+            () => Navigator.pop(ctx, true),
+            emphasized: true,
+          ),
         ],
       ),
     );
@@ -179,13 +166,15 @@ class _DataSyncScreenState extends State<DataSyncScreen> {
       _toast(context, l10n.dataSyncNeedsConnection);
       return;
     }
+    if (context.read<AuthService>().currentUser?.uid != account.uid) return;
     await _guarded(context, () => sync.setEnabled(true));
   }
 
   Future<void> _confirmDisable(BuildContext context) async {
     final l10n = AppLocalizations.of(context)!;
     final sync = context.read<SyncController>();
-    final choice = await showDialog<String>(
+    final uid = context.read<AuthService>().currentUser?.uid;
+    final choice = await showCortexDialog<String>(
       context: context,
       builder: (ctx) => _CortexDialog(
         title: l10n.dataSyncDisableTitle,
@@ -193,11 +182,15 @@ class _DataSyncScreenState extends State<DataSyncScreen> {
         vertical: true,
         actions: [
           _DialogAction(
-              l10n.dataSyncDisableKeep, () => Navigator.pop(ctx, 'keep'),
-              emphasized: true),
+            l10n.dataSyncDisableKeep,
+            () => Navigator.pop(ctx, 'keep'),
+            emphasized: true,
+          ),
           _DialogAction(
-              l10n.dataSyncDisableDelete, () => Navigator.pop(ctx, 'delete'),
-              destructive: true),
+            l10n.dataSyncDisableDelete,
+            () => Navigator.pop(ctx, 'delete'),
+            destructive: true,
+          ),
           _DialogAction(l10n.cancel, () => Navigator.pop(ctx)),
         ],
       ),
@@ -207,11 +200,15 @@ class _DataSyncScreenState extends State<DataSyncScreen> {
       _toast(context, l10n.dataSyncNeedsConnection);
       return;
     }
-    if (choice == 'delete' && (!await verifyIdentity(context) || !context.mounted)) return;
-    await _guarded(
-      context,
-      () => sync.setEnabled(false, keepCloudData: choice == 'keep'),
-    );
+    await _guarded(context, () async {
+      if (choice == 'delete' && !await RecentAuth.confirm(context, uid)) return;
+      if (!context.mounted ||
+          uid == null ||
+          context.read<AuthService>().currentUser?.uid != uid) {
+        return;
+      }
+      await sync.setEnabled(false, keepCloudData: choice == 'keep');
+    });
   }
 
   // ------------------------------------------------------------- storage
@@ -225,46 +222,55 @@ class _DataSyncScreenState extends State<DataSyncScreen> {
     final u = sync.localUsage;
     final device = [
       StorageSegment(
-          label: l10n.dataSyncCatChats,
-          bytes: u[StorageCategory.chats],
-          color: StoragePalette.chats),
+        label: l10n.dataSyncCatChats,
+        bytes: u[StorageCategory.chats],
+        color: StoragePalette.chats,
+      ),
       StorageSegment(
-          label: l10n.dataSyncCatImages,
-          bytes: u[StorageCategory.images],
-          color: StoragePalette.images),
+        label: l10n.dataSyncCatImages,
+        bytes: u[StorageCategory.images],
+        color: StoragePalette.images,
+      ),
       StorageSegment(
-          label: l10n.dataSyncCatDocuments,
-          bytes: u[StorageCategory.documents],
-          color: StoragePalette.documents),
+        label: l10n.dataSyncCatDocuments,
+        bytes: u[StorageCategory.documents],
+        color: StoragePalette.documents,
+      ),
       StorageSegment(
-          label: l10n.dataSyncCatAudio,
-          bytes: u[StorageCategory.audio],
-          color: StoragePalette.audio),
+        label: l10n.dataSyncCatAudio,
+        bytes: u[StorageCategory.audio],
+        color: StoragePalette.audio,
+      ),
       StorageSegment(
-          label: l10n.dataSyncCatOtherMedia,
-          bytes: u[StorageCategory.otherMedia],
-          color: StoragePalette.otherMedia),
+        label: l10n.dataSyncCatOtherMedia,
+        bytes: u[StorageCategory.otherMedia],
+        color: StoragePalette.otherMedia,
+      ),
       StorageSegment(
-          label: l10n.dataSyncCatModels,
-          bytes: u[StorageCategory.models],
-          color: StoragePalette.models),
+        label: l10n.dataSyncCatModels,
+        bytes: u[StorageCategory.models],
+        color: StoragePalette.models,
+      ),
       StorageSegment(
-          label: l10n.dataSyncCatCache,
-          bytes: u[StorageCategory.cache],
-          color: StoragePalette.cache),
+        label: l10n.dataSyncCatCache,
+        bytes: u[StorageCategory.cache],
+        color: StoragePalette.cache,
+      ),
     ];
     final cloud = sync.cloudUsage;
     final cloudSegments = cloud == null
         ? const <StorageSegment>[]
         : [
             StorageSegment(
-                label: l10n.dataSyncCatCloudChats,
-                bytes: cloud.docBytes,
-                color: StoragePalette.chats),
+              label: l10n.dataSyncCatCloudChats,
+              bytes: cloud.docBytes,
+              color: StoragePalette.chats,
+            ),
             StorageSegment(
-                label: l10n.dataSyncCatCloudMedia,
-                bytes: cloud.mediaBytes,
-                color: StoragePalette.images),
+              label: l10n.dataSyncCatCloudMedia,
+              bytes: cloud.mediaBytes,
+              color: StoragePalette.images,
+            ),
           ];
     final cloudTotal = cloudSegments.fold<int>(0, (a, s) => a + s.bytes);
 
@@ -300,8 +306,9 @@ class _DataSyncScreenState extends State<DataSyncScreen> {
                   else
                     StorageBar(
                       segments: cloudSegments,
-                      totalLabel:
-                          l10n.dataSyncTotalUsed(formatBytes(cloudTotal)),
+                      totalLabel: l10n.dataSyncTotalUsed(
+                        formatBytes(cloudTotal),
+                      ),
                     ),
                 ],
               ),
@@ -315,18 +322,29 @@ class _DataSyncScreenState extends State<DataSyncScreen> {
             _NavRow(
               title: l10n.dataSyncClearCache,
               trailing: formatBytes(u[StorageCategory.cache]),
-              onTap: () async {
-                final freed = await sync.clearCache();
+              onTap: () => _guarded(context, () async {
+                final drafts = context.read<InputProvider>().attachments;
+                final freed = await sync.clearCache(
+                  keep: [for (final draft in drafts) draft.file.path],
+                );
                 if (context.mounted) {
-                  _toast(context, l10n.dataSyncCacheCleared(formatBytes(freed)));
+                  _toast(
+                    context,
+                    l10n.dataSyncCacheCleared(formatBytes(freed)),
+                  );
                 }
-              },
+              }),
             ),
             _NavRow(
               title: l10n.dataSyncManageDownloads,
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const DownloadedFilesScreen(),
+              onTap: () => showCortexSheet<void>(
+                context: context,
+                useSafeArea: true,
+                isScrollControlled: true,
+                showDragHandle: true,
+                builder: (ctx) => SizedBox(
+                  height: MediaQuery.sizeOf(ctx).height * .78,
+                  child: const DownloadedFilesScreen(),
                 ),
               ),
             ),
@@ -366,7 +384,7 @@ class _DataSyncScreenState extends State<DataSyncScreen> {
         _NavRow(
           title: l10n.dataSyncDeleteCloud,
           icon: Icons.cloud_off,
-          enabled: sync.isSignedIn,
+          enabled: SyncController.cloudAvailable && sync.isSignedIn,
           onTap: () => _confirmDelete(
             context,
             title: l10n.dataSyncDeleteCloud,
@@ -379,7 +397,7 @@ class _DataSyncScreenState extends State<DataSyncScreen> {
           title: l10n.dataSyncDeleteEverywhere,
           icon: Icons.delete_forever,
           destructive: true,
-          enabled: sync.isSignedIn,
+          enabled: SyncController.cloudAvailable && sync.isSignedIn,
           onTap: () => _confirmDelete(
             context,
             title: l10n.dataSyncDeleteEverywhere,
@@ -412,15 +430,19 @@ class _DataSyncScreenState extends State<DataSyncScreen> {
     required Future<void> Function() action,
   }) async {
     final l10n = AppLocalizations.of(context)!;
-    final ok = await showDialog<bool>(
+    final uid = context.read<AuthService>().currentUser?.uid;
+    final ok = await showCortexDialog<bool>(
       context: context,
       builder: (ctx) => _CortexDialog(
         title: title,
         body: _DialogText(body),
         actions: [
           _DialogAction(l10n.cancel, () => Navigator.pop(ctx, false)),
-          _DialogAction(l10n.delete, () => Navigator.pop(ctx, true),
-              destructive: true),
+          _DialogAction(
+            l10n.delete,
+            () => Navigator.pop(ctx, true),
+            destructive: true,
+          ),
         ],
       ),
     );
@@ -429,9 +451,15 @@ class _DataSyncScreenState extends State<DataSyncScreen> {
       _toast(context, l10n.dataSyncNeedsConnection);
       return;
     }
-    if (needsNetwork && (!await verifyIdentity(context) || !context.mounted)) return;
     HapticFeedback.mediumImpact();
-    await _guarded(context, action);
+    await _guarded(context, () async {
+      if (needsNetwork && !await RecentAuth.confirm(context, uid)) return;
+      if (!context.mounted ||
+          context.read<AuthService>().currentUser?.uid != uid) {
+        return;
+      }
+      await action();
+    });
   }
 
   // --------------------------------------------------------------- utils
@@ -452,15 +480,13 @@ class _DataSyncScreenState extends State<DataSyncScreen> {
     try {
       await op();
     } catch (e) {
-      debugPrint('[DataSync] action failed: $e');
+      debugPrint('[DataSync] action failed');
       if (context.mounted) _toast(context, l10n.anErrorOccurred);
     }
   }
 
   void _toast(BuildContext context, String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+    IntrovertNotificationService.show(context, message);
   }
 }
 
@@ -480,40 +506,51 @@ class _StatusCard extends StatelessWidget {
 
     final (label, color, icon) = switch (sync.phase) {
       SyncPhase.disabled => (
-          l10n.dataSyncStateDisabled,
-          AppColors.quinaryColor,
-          Icons.cloud_off
-        ),
+        l10n.dataSyncStateDisabled,
+        AppColors.quinaryColor,
+        Icons.cloud_off,
+      ),
       SyncPhase.signedOut => (
-          l10n.dataSyncStateSignedOut,
-          AppColors.quinaryColor,
-          Icons.person_off
-        ),
+        l10n.dataSyncStateSignedOut,
+        AppColors.quinaryColor,
+        Icons.person_off,
+      ),
       SyncPhase.syncing => (
-          l10n.dataSyncStateSyncing,
-          StoragePalette.chats,
-          Icons.sync
-        ),
+        l10n.dataSyncStateSyncing,
+        StoragePalette.chats,
+        Icons.sync,
+      ),
       SyncPhase.idle => (
-          l10n.dataSyncStateIdle,
-          StoragePalette.documents,
-          Icons.cloud_done
-        ),
+        l10n.dataSyncStateIdle,
+        StoragePalette.documents,
+        Icons.cloud_done,
+      ),
       SyncPhase.waitingForWifi => (
-          l10n.dataSyncStateWaitingWifi,
-          StoragePalette.images,
-          Icons.wifi_off
-        ),
+        l10n.dataSyncStateWaitingWifi,
+        StoragePalette.images,
+        Icons.wifi_off,
+      ),
       SyncPhase.offline => (
-          l10n.dataSyncStateOffline,
-          StoragePalette.images,
-          Icons.cloud_queue
-        ),
+        l10n.dataSyncStateOffline,
+        StoragePalette.images,
+        Icons.cloud_queue,
+      ),
       SyncPhase.error => (
-          l10n.dataSyncStateError,
-          StoragePalette.otherMedia,
-          Icons.error_outline
-        ),
+        switch (sync.lastError) {
+          'unauthenticated' => l10n.dataSyncStateSignedOut,
+          'unavailable' ||
+          'network-request-failed' => l10n.dataSyncNeedsConnection,
+          'permission-denied' ||
+          'invalid-argument' ||
+          'resource-exhausted' ||
+          'unauthorized' ||
+          'failed-precondition' =>
+            '${l10n.dataSyncStateError} (${sync.lastError})',
+          _ => l10n.dataSyncStateError,
+        },
+        StoragePalette.otherMedia,
+        Icons.error_outline,
+      ),
     };
     final last = sync.lastSuccessAt;
     final lastText = last == null
@@ -521,86 +558,82 @@ class _StatusCard extends StatelessWidget {
         : DateFormat.yMMMd(locale).add_Hm().format(last);
     final canSync = sync.enabled && sync.syncChats && !sync.isBusy;
 
-    return SettingsGroupedColumn(
-      scale: scale,
-      children: [
-        _Padded(
-          scale: scale,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Icon(icon, color: color, size: CortexDesign.iconSize(width)),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _RowLabel(l10n.dataSyncStatus, muted: true),
-                        const SizedBox(height: 2),
-                        Text(
-                          label,
-                          style: TextStyle(
-                            color: AppColors.primaryColor.inverted,
-                            fontSize: width * 0.04,
-                            fontWeight: FontWeight.w600,
+    return CortexSwap(
+      child: SettingsGroupedColumn(
+        key: ValueKey((sync.phase, canSync, last, sync.enabled)),
+        scale: scale,
+        children: [
+          _Padded(
+            scale: scale,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    VertexIcon(
+                      icon,
+                      color: color,
+                      size: CortexDesign.iconSize(width),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Wrap(
+                            spacing: 8,
+                            children: [
+                              _RowLabel(l10n.dataSyncStatus, muted: true),
+                              _DialogText(
+                                '${l10n.dataSyncLastSuccess}: $lastText',
+                                muted: true,
+                              ),
+                            ],
                           ),
-                        ),
-                      ],
+                          const SizedBox(height: 2),
+                          Text(
+                            label,
+                            style: TextStyle(
+                              color: AppColors.primaryColor.inverted,
+                              fontSize: width * 0.04,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
+                    if (sync.phase == SyncPhase.syncing)
+                      const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                  ],
+                ),
+                if (sync.enabled && sync.pendingChanges > 0) ...[
+                  const SizedBox(height: 8),
+                  _DialogText(
+                    l10n.dataSyncPending(sync.pendingChanges),
+                    muted: true,
                   ),
-                  if (sync.phase == SyncPhase.syncing)
-                    const SizedBox(
-                      width: 18,
-                      height: 18,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    ),
                 ],
-              ),
-              if (sync.enabled && sync.pendingChanges > 0) ...[
-                const SizedBox(height: 8),
-                _DialogText(l10n.dataSyncPending(sync.pendingChanges),
-                    muted: true),
               ],
-              const SizedBox(height: 8),
-              _DialogText('${l10n.dataSyncLastSuccess}: $lastText', muted: true),
-            ],
+            ),
           ),
-        ),
-        _NavRow(
-          title: l10n.dataSyncNow,
-          icon: Icons.sync,
-          enabled: canSync,
-          onTap: () => unawaited(sync.syncNow(manual: true)),
-        ),
-      ],
+          const SizedBox(height: 6),
+          _NavRow(
+            title: l10n.dataSyncNow,
+            icon: Icons.sync,
+            enabled: canSync,
+            onTap: () => unawaited(sync.syncNow(manual: true)),
+          ),
+        ],
+      ),
     );
   }
 }
 
 // ================================================================ widgets
-
-class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.text);
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    final width = MediaQuery.sizeOf(context).width;
-    return Padding(
-      padding: const EdgeInsets.only(top: 24, bottom: 10, left: 2),
-      child: Text(
-        text,
-        style: TextStyle(
-          color: AppColors.primaryColor.inverted,
-          fontSize: width * 0.05,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
-  }
-}
 
 class _Description extends StatelessWidget {
   const _Description({required this.text});
@@ -608,9 +641,9 @@ class _Description extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.only(left: 2, top: 4),
-        child: _DialogText(text, muted: true),
-      );
+    padding: const EdgeInsets.only(left: 2, top: 4),
+    child: _DialogText(text, muted: true),
+  );
 }
 
 class _RowLabel extends StatelessWidget {
@@ -639,10 +672,9 @@ class _Padded extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-        padding: EdgeInsets.symmetric(
-            horizontal: 16 * scale, vertical: 12 * scale),
-        child: child,
-      );
+    padding: EdgeInsets.symmetric(horizontal: 16 * scale, vertical: 12 * scale),
+    child: child,
+  );
 }
 
 class _SwitchRow extends StatelessWidget {
@@ -665,11 +697,13 @@ class _SwitchRow extends StatelessWidget {
     return Opacity(
       opacity: enabled ? 1 : 0.5,
       child: InkWell(
+        borderRadius: BorderRadius.circular(22),
         onTap: enabled ? () => onChanged!(!value) : null,
         child: Padding(
           padding: EdgeInsets.symmetric(
-              horizontal: 16 * (width / 375).clamp(0.85, 1.25),
-              vertical: 6),
+            horizontal: 16 * (width / 375).clamp(0.85, 1.25),
+            vertical: 6,
+          ),
           child: Row(
             children: [
               Expanded(
@@ -684,7 +718,7 @@ class _SwitchRow extends StatelessWidget {
                   ],
                 ),
               ),
-              Switch.adaptive(
+              Switch(
                 value: value,
                 onChanged: onChanged == null
                     ? null
@@ -722,11 +756,13 @@ class _NavRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
     final scale = (width / 375).clamp(0.85, 1.25).toDouble();
-    final color =
-        destructive ? Colors.red.shade400 : AppColors.primaryColor.inverted;
+    final color = destructive
+        ? Colors.red.shade400
+        : AppColors.primaryColor.inverted;
     return Opacity(
       opacity: enabled ? 1 : 0.5,
       child: InkWell(
+        borderRadius: BorderRadius.circular(22),
         onTap: enabled
             ? () {
                 HapticFeedback.lightImpact();
@@ -734,12 +770,18 @@ class _NavRow extends StatelessWidget {
               }
             : null,
         child: Padding(
-          padding:
-              EdgeInsets.symmetric(horizontal: 16 * scale, vertical: 11 * scale),
+          padding: EdgeInsets.symmetric(
+            horizontal: 16 * scale,
+            vertical: 11 * scale,
+          ),
           child: Row(
             children: [
               if (icon != null) ...[
-                Icon(icon, color: color, size: CortexDesign.iconSize(width)),
+                VertexIcon(
+                  icon,
+                  color: color,
+                  size: CortexDesign.iconSize(width),
+                ),
                 const SizedBox(width: 12),
               ],
               Expanded(
@@ -758,13 +800,16 @@ class _NavRow extends StatelessWidget {
                   child: Text(
                     trailing!,
                     style: TextStyle(
-                        color: AppColors.quinaryColor,
-                        fontSize: width * 0.035),
+                      color: AppColors.quinaryColor,
+                      fontSize: width * 0.035,
+                    ),
                   ),
                 ),
-              Icon(Icons.arrow_forward_ios,
-                  color: AppColors.quinaryColor,
-                  size: CortexDesign.iconSize(width, tier: 1)),
+              VertexIcon(
+                Icons.arrow_forward_ios,
+                color: AppColors.quinaryColor,
+                size: CortexDesign.iconSize(width, tier: 1),
+              ),
             ],
           ),
         ),
@@ -790,61 +835,53 @@ class _CortexDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
     return Dialog(
-      backgroundColor: AppColors.background,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 460),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: EdgeInsets.fromLTRB(
-                  width * 0.05, width * 0.05, width * 0.05, width * 0.03),
-              child: Text(
-                title,
-                style: TextStyle(
-                  color: AppColors.primaryColor.inverted,
-                  fontSize: width * 0.046,
-                  fontWeight: FontWeight.w700,
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      child: LiquidGlassPanel(
+        borderRadius: BorderRadius.circular(28),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 460),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  width * 0.05,
+                  width * 0.05,
+                  width * 0.05,
+                  width * 0.03,
+                ),
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    color: AppColors.primaryColor.inverted,
+                    fontSize: width * 0.046,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
               ),
-            ),
-            Flexible(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.symmetric(horizontal: width * 0.05),
-                child: body,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Divider(color: AppColors.quinaryColor, thickness: 0.5, height: 1),
-            if (vertical)
-              ...[
-                for (var i = 0; i < actions.length; i++) ...[
-                  actions[i],
-                  if (i < actions.length - 1)
-                    Divider(
-                        color: AppColors.quinaryColor,
-                        thickness: 0.5,
-                        height: 1),
-                ],
-              ]
-            else
-              IntrinsicHeight(
-                child: Row(
-                  children: [
-                    for (var i = 0; i < actions.length; i++) ...[
-                      Expanded(child: actions[i]),
-                      if (i < actions.length - 1)
-                        VerticalDivider(
-                            width: 1,
-                            thickness: 0.5,
-                            color: AppColors.quinaryColor),
-                    ],
-                  ],
+              Flexible(
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.symmetric(horizontal: width * 0.05),
+                  child: body,
                 ),
               ),
-          ],
+              const SizedBox(height: 16),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: vertical
+                    ? Column(spacing: 6, children: actions)
+                    : Row(
+                        spacing: 8,
+                        children: [
+                          for (final action in actions) Expanded(child: action),
+                        ],
+                      ),
+              ),
+              const SizedBox(height: 8),
+            ],
+          ),
         ),
       ),
     );
@@ -870,9 +907,12 @@ class _DialogAction extends StatelessWidget {
     final color = destructive
         ? Colors.red.shade400
         : emphasized
-            ? AppColors.senaryColor
-            : AppColors.septenaryColor;
+        ? AppColors.senaryColor
+        : AppColors.septenaryColor;
     return InkWell(
+      splashColor: color.withValues(alpha: .1),
+      highlightColor: Colors.transparent,
+      borderRadius: BorderRadius.circular(22),
       onTap: () {
         HapticFeedback.lightImpact();
         onTap();

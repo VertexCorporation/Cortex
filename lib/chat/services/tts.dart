@@ -71,6 +71,18 @@ class TtsService with ChangeNotifier {
 
   double _progress = 0.0;
   double get progress => _progress;
+  double get progressRate {
+    if (_originalText.isEmpty) return 0;
+    final ms = _remoteDurationCache?.inMilliseconds ?? 0;
+    if (_engine == _TtsEngine.remote) {
+      if (ms <= 0 || _playingPiece < 0 || _playingPiece >= _chunks.length) {
+        return 0;
+      }
+      return 1000 * _chunks[_playingPiece].length / ms / _originalText.length;
+    }
+    // Native speech exposes word boundaries, not a media duration.
+    return 13 / _originalText.length;
+  }
 
   bool _isInitialized = false;
 
@@ -128,7 +140,7 @@ class TtsService with ChangeNotifier {
       });
 
       _flutterTts.setErrorHandler((message) {
-        debugPrint('[TtsService] Error: $message');
+        debugPrint('[TtsService] Error');
         _state = TtsState.idle;
         _progress = 0.0;
         notifyListeners();
@@ -148,7 +160,7 @@ class TtsService with ChangeNotifier {
       _isInitialized = true;
       debugPrint('[TtsService] Initialized successfully');
     } catch (e) {
-      debugPrint('[TtsService] Initialization error: $e');
+      debugPrint('[TtsService] Initialization error');
     }
   }
 
@@ -413,7 +425,7 @@ class TtsService with ChangeNotifier {
       notifyListeners();
       return true;
     } catch (e) {
-      debugPrint("[TtsService] Remote playback failed: $e");
+      debugPrint("[TtsService] Remote playback failed");
       return false;
     }
   }
@@ -518,7 +530,7 @@ class TtsService with ChangeNotifier {
       try {
         await _remotePlayer?.pause();
       } catch (e) {
-        debugPrint("[TtsService] Remote pause failed: $e");
+        debugPrint("[TtsService] Remote pause failed");
       }
     } else {
       // Using stop so playback can restart from the offset precisely.
@@ -539,7 +551,7 @@ class TtsService with ChangeNotifier {
         notifyListeners();
         return;
       } catch (e) {
-        debugPrint("[TtsService] Remote resume failed: $e");
+        debugPrint("[TtsService] Remote resume failed");
       }
     }
 

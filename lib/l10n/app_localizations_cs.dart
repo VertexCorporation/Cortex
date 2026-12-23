@@ -10,6 +10,42 @@ class AppLocalizationsCs extends AppLocalizations {
   AppLocalizationsCs([String locale = 'cs']) : super(locale);
 
   @override
+  String get characterColors => 'Barvy postavy';
+
+  @override
+  String get selectedChats => 'Vybrané chaty';
+
+  @override
+  String get duplicateTurn =>
+      'Žádost již byla přijata a nebyla odeslána znovu.';
+
+  @override
+  String get switchCamera => 'Přepnout kameru';
+
+  @override
+  String get cameraAccessNeeded => 'Povolte přístup ke kameře v nastavení.';
+
+  @override
+  String get cameraFlash => 'Blesk';
+
+  @override
+  String get cameraMissing => 'Kamera nebyla nalezena.';
+
+  @override
+  String get cameraBusy =>
+      'Kamera není dostupná. Zavřete ostatní aplikace s kamerou a zkuste to znovu.';
+
+  @override
+  String get visionUnavailable =>
+      'Žádný dostupný model nedokáže přečíst tento obrázek.';
+
+  @override
+  String get chatNotificationReply => 'Odpovědět';
+
+  @override
+  String get replaceSystemDraft => 'Nahradit aktuální koncept a přílohy?';
+
+  @override
   String get cortexCalls => 'Hovory od Cortexu';
 
   @override
@@ -43,6 +79,19 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get axonComingSoon => 'Už brzy.';
+
+  @override
+  String get chatImageEditFailed => 'Obrázek se nepodařilo upravit.';
+
+  @override
+  String get chatMediaFailed => 'Média se nepodařilo vytvořit.';
+
+  @override
+  String get chatServiceBusy => 'Služba je vytížená. Zkuste to za chvíli.';
+
+  @override
+  String get chatAttachmentsTooLarge =>
+      'Přílohy jsou příliš velké. Vyberte menší soubory.';
 
   @override
   String get prefGeneral => 'Obecné';
@@ -511,7 +560,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get modelLabel => 'Model';
 
   @override
-  String get editConversationTitle => 'Přejmenovat';
+  String get editConversationTitle => 'Změnit název';
 
   @override
   String get newTitle => 'Nový název';
@@ -529,19 +578,19 @@ class AppLocalizationsCs extends AppLocalizations {
   String get noChats => 'Žádné chaty';
 
   @override
-  String get noStarredChats => 'Žádné chaty s hvězdičkou';
+  String get noStarredChats => 'Připnuté chaty';
 
   @override
-  String get noStarredChatsMessage => 'Zatím jste chat neoznačili hvězdičkou.';
+  String get noStarredChatsMessage => 'Zatím nemáte připnuté chaty';
 
   @override
-  String get starConversation => 'Hvězda';
+  String get starConversation => 'Připnout';
 
   @override
-  String get unstarConversation => 'Odebrat hvězdičku';
+  String get unstarConversation => 'Odepnout';
 
   @override
-  String get renameConversation => 'Přejmenovat rozhovor';
+  String get renameConversation => 'Změnit název';
 
   @override
   String get conversationName => 'Název konverzace';
@@ -1962,7 +2011,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get fluxChatDescription =>
-      'Flux chaty jsou dočasné chaty a neukládají se do vašeho zařízení.';
+      'Chaty Flux se neukládají do historie na vašem zařízení ani na našem serveru.';
 
   @override
   String get alwaysBest => 'Vždy nejlepší';
@@ -2420,7 +2469,7 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get pinLimitReached => 'Můžete připnout až 3 chaty.';
+  String get pinLimitReached => 'Můžete připnout až 10 chaty.';
 
   @override
   String get categoryAll => 'Vše';
@@ -3020,7 +3069,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dataSyncNow => 'Sync now';
 
   @override
-  String get dataSyncStateDisabled => 'Off';
+  String get dataSyncStateDisabled => 'Vypnuto';
 
   @override
   String get dataSyncStateIdle => 'Up to date';
@@ -3054,7 +3103,7 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get dataSyncSectionStorage => 'Storage';
+  String get dataSyncSectionStorage => 'Skladování';
 
   @override
   String get dataSyncDeviceStorage => 'On this device';
@@ -3078,7 +3127,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dataSyncCatImages => 'Images';
 
   @override
-  String get dataSyncCatDocuments => 'Documents';
+  String get dataSyncCatDocuments => 'Dokumenty';
 
   @override
   String get dataSyncCatAudio => 'Voice recordings';
@@ -3118,6 +3167,20 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get dataSyncDeleteAllDownloads => 'Delete all';
+
+  @override
+  String get dataSyncUnusedFiles => 'Unused files';
+
+  @override
+  String get dataSyncDeleteFileTitle => 'Delete from this device?';
+
+  @override
+  String get dataSyncDeleteModelBody =>
+      'You can download it again later. Your chats are kept.';
+
+  @override
+  String get dataSyncDeleteDocumentBody =>
+      'This document can\'t be recovered. Your chats are kept.';
 
   @override
   String get dataSyncSectionData => 'Your data';
@@ -3178,6 +3241,27 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dataSyncEnableConfirm => 'Turn on';
 
   @override
+  String get dataSyncUnownedTitle => 'Include older chats?';
+
+  @override
+  String dataSyncUnownedBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Cortex cannot tell which account wrote $count chats on this device.',
+      one: 'Cortex cannot tell which account wrote 1 chat on this device.',
+    );
+    return '$_temp0 If someone else has used Cortex here, some may be theirs.\n\nChats you leave out stay on this device, and new messages in them are not synced either.';
+  }
+
+  @override
+  String get dataSyncUnownedInclude => 'Include them';
+
+  @override
+  String get dataSyncUnownedExclude => 'Leave them out';
+
+  @override
   String get dataSyncDisableTitle => 'Turn off cloud sync?';
 
   @override
@@ -3189,4 +3273,18 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get dataSyncDisableDelete => 'Delete the cloud copy';
+
+  @override
+  String get identity => 'Identita';
+
+  @override
+  String get accessoryColors => 'Barvy doplňků';
+
+  @override
+  String get voicesEmpty => 'Nejsou dostupné žádné hlasy.';
+
+  @override
+  String unlinkExplanation(String method, String remaining) {
+    return 'Po odebrání metody $method se s ní již nepřihlásíte. Stále můžete použít $remaining.';
+  }
 }

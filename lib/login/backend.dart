@@ -405,7 +405,7 @@ class LoginBackendService {
       );
       return GoogleSignInSuccess(user);
     } catch (e, st) {
-      final wasAnonymousLink = _auth.currentUser?.isAnonymous == true;
+
       if (isMissingSocialAccount(e)) return GoogleAccountMissing();
 
       if (e is PlatformException && e.code == 'network_error') {
@@ -418,10 +418,7 @@ class LoginBackendService {
           message: l10n.noInternetConnection,
           type: NotificationType.error,
         );
-        await _googleSignIn.disconnect().catchError((_) {});
-        if (!wasAnonymousLink) {
-          await _auth.signOut().catchError((_) {});
-        }
+        // A failed account-add attempt must not revoke the active session.
         return GoogleSignInNetworkError();
       }
 

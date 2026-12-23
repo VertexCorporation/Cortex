@@ -1,3 +1,4 @@
+import 'package:cortex/notifications/introvert.dart';
 import 'package:cortex/loading.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/glass.dart';
@@ -245,12 +246,17 @@ class _TasksScreenState extends State<TasksScreen> {
     );
     await _persist();
     if (reminder != null && !reminderScheduled && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.taskReminderPermissionNeeded)),
+      IntrovertNotificationService.show(
+        context,
+        l10n.taskReminderPermissionNeeded,
+        type: NotificationType.warning,
       );
     } else if (reminderMayBeDelayed && mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l10n.taskReminderMayBeDelayed)));
+      IntrovertNotificationService.show(
+        context,
+        l10n.taskReminderMayBeDelayed,
+        type: NotificationType.warning,
+      );
     }
   }
 
@@ -327,7 +333,7 @@ class _TasksScreenState extends State<TasksScreen> {
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 760),
-          child: _loading
+          child:CortexSwap(child: _loading
               ? const CortexSkeleton(LoadingLayout.tasks)
               : _tasks.isEmpty
               ? _buildEmptyState(inverted, l10n)
@@ -374,7 +380,7 @@ class _TasksScreenState extends State<TasksScreen> {
                       const SizedBox(height: 10),
                     ],
                   ],
-                ),
+                ),),
         ),
       ),
     );

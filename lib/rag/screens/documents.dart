@@ -1,3 +1,5 @@
+import 'package:cortex/overflow.dart';
+import 'package:cortex/notifications/introvert.dart';
 import 'package:cortex/loading.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/glass.dart';
@@ -282,7 +284,7 @@ class _DocumentLibraryScreenViewState
       body: Column(
         children: [
           Expanded(
-            child: ragProvider.isLoading && documents.isEmpty
+            child:CortexSwap(child: ragProvider.isLoading && documents.isEmpty
                 ? const CortexSkeleton(LoadingLayout.files)
                 : documents.isEmpty
                 ? _EmptyState(
@@ -340,7 +342,7 @@ class _DocumentLibraryScreenViewState
                           onDelete: () => _confirmDelete(doc),
                         ),
                     ],
-                  ),
+                  ),),
           ),
           if (documents.isNotEmpty)
             _BottomBar(
@@ -367,11 +369,11 @@ class _DocumentLibraryScreenViewState
 
   void _showToast(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(content: Text(message), duration: const Duration(seconds: 2)),
-      );
+    IntrovertNotificationService.show(
+      context,
+      message,
+      type: NotificationType.neutral,
+    );
   }
 }
 
@@ -608,12 +610,11 @@ class _DocumentTile extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        document.title.isEmpty
+                      OverflowText(
+                        text: document.title.isEmpty
                             ? l10n.ragEmptyTitle
                             : document.title,
                         maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontFamily: 'Inter',
                           fontSize: 14,
@@ -622,10 +623,9 @@ class _DocumentTile extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: 3),
-                      Text(
-                        '${_formatBytes(document.sizeBytes)} · $statusText',
+                      OverflowText(
+                        text: '${_formatBytes(document.sizeBytes)} · $statusText',
                         maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontFamily: 'Inter',
                           fontSize: 12,

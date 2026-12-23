@@ -54,7 +54,6 @@ class SelectTextScreenState extends State<SelectTextScreen> {
         .showNotification(
       message: AppLocalizations.of(ctx)!.messageCopied,
       type: NotificationType.success,
-      bottomOffset: 0.01,
     );
   }
 

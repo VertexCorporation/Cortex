@@ -1,3 +1,4 @@
+import 'package:cortex/glass.dart';
 import 'package:cortex/app.dart';
 import 'package:flutter/material.dart';
 import 'package:cortex/theme.dart';
@@ -29,11 +30,8 @@ class _ConversationRenameDialogState extends State<ConversationRenameDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return AlertDialog(
-      backgroundColor: AppColors.background,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(color: AppColors.border),
-      ),
+      backgroundColor: CortexGlass.dialog,
+      shape: CortexGlass.shape,
       title: Text(
         l10n.renameConversation,
         style: TextStyle(color: AppColors.primaryColor.inverted),

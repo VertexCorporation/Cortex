@@ -1,6 +1,9 @@
 # Uncomment this line to define a global platform for your project
 platform :ios, '15.0'
 
+# Keep Firebase Analytics events without linking advertising identity support.
+$FirebaseAnalyticsWithoutAdIdSupport = true
+
 # CocoaPods analytics sends network stats synchronously affecting flutter build latency.
 ENV['COCOAPODS_DISABLE_STATS'] = 'true'
 

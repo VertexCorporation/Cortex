@@ -10,6 +10,41 @@ class AppLocalizationsNo extends AppLocalizations {
   AppLocalizationsNo([String locale = 'no']) : super(locale);
 
   @override
+  String get characterColors => 'Figurfarger';
+
+  @override
+  String get selectedChats => 'Valgte samtaler';
+
+  @override
+  String get duplicateTurn =>
+      'Forespørselen er allerede mottatt og ble ikke sendt på nytt.';
+
+  @override
+  String get switchCamera => 'Bytt kamera';
+
+  @override
+  String get cameraAccessNeeded => 'Tillat kameratilgang i innstillingene.';
+
+  @override
+  String get cameraFlash => 'Blits';
+
+  @override
+  String get cameraMissing => 'Fant ingen kameraer.';
+
+  @override
+  String get cameraBusy =>
+      'Kameraet er utilgjengelig. Lukk andre kameraapper og prøv igjen.';
+
+  @override
+  String get visionUnavailable => 'Ingen tilgjengelig modell kan lese bildet.';
+
+  @override
+  String get chatNotificationReply => 'Svar';
+
+  @override
+  String get replaceSystemDraft => 'Erstatt gjeldende utkast og vedlegg?';
+
+  @override
   String get cortexCalls => 'Anrop fra Cortex';
 
   @override
@@ -43,6 +78,19 @@ class AppLocalizationsNo extends AppLocalizations {
 
   @override
   String get axonComingSoon => 'Kommer snart';
+
+  @override
+  String get chatImageEditFailed => 'Kunne ikke redigere bildet.';
+
+  @override
+  String get chatMediaFailed => 'Kunne ikke generere medieinnhold.';
+
+  @override
+  String get chatServiceBusy => 'Tjenesten er opptatt. Prøv igjen om litt.';
+
+  @override
+  String get chatAttachmentsTooLarge =>
+      'Vedleggene er for store. Velg mindre filer.';
 
   @override
   String get prefGeneral => 'Generelt';
@@ -506,7 +554,7 @@ class AppLocalizationsNo extends AppLocalizations {
   String get modelLabel => 'Modell';
 
   @override
-  String get editConversationTitle => 'Gi nytt navn';
+  String get editConversationTitle => 'Endre tittel';
 
   @override
   String get newTitle => 'Ny tittel';
@@ -524,19 +572,19 @@ class AppLocalizationsNo extends AppLocalizations {
   String get noChats => 'Ingen chatter';
 
   @override
-  String get noStarredChats => 'Ingen stjernenettprat';
+  String get noStarredChats => 'Festede samtaler';
 
   @override
-  String get noStarredChatsMessage => 'Du har ikke stjernemerket en chat ennå.';
+  String get noStarredChatsMessage => 'Ingen festede samtaler ennå';
 
   @override
-  String get starConversation => 'Stjerne';
+  String get starConversation => 'Fest';
 
   @override
-  String get unstarConversation => 'Fjern stjerne';
+  String get unstarConversation => 'Løsne';
 
   @override
-  String get renameConversation => 'Gi samtalen nytt navn';
+  String get renameConversation => 'Endre tittel';
 
   @override
   String get conversationName => 'Samtalenavn';
@@ -1955,7 +2003,7 @@ class AppLocalizationsNo extends AppLocalizations {
 
   @override
   String get fluxChatDescription =>
-      'Fluxchatter er midlertidige chatter og lagres ikke på enheten din.';
+      'Flux-samtaler lagres ikke i samtaleloggen på enheten din eller serveren vår.';
 
   @override
   String get alwaysBest => 'Alltid best';
@@ -2413,7 +2461,7 @@ class AppLocalizationsNo extends AppLocalizations {
   }
 
   @override
-  String get pinLimitReached => 'Du kan feste opptil 3 chatter.';
+  String get pinLimitReached => 'Du kan feste opptil 10 chatter.';
 
   @override
   String get categoryAll => 'Alle';
@@ -3008,7 +3056,7 @@ class AppLocalizationsNo extends AppLocalizations {
   String get dataSyncNow => 'Sync now';
 
   @override
-  String get dataSyncStateDisabled => 'Off';
+  String get dataSyncStateDisabled => 'Av';
 
   @override
   String get dataSyncStateIdle => 'Up to date';
@@ -3042,7 +3090,7 @@ class AppLocalizationsNo extends AppLocalizations {
   }
 
   @override
-  String get dataSyncSectionStorage => 'Storage';
+  String get dataSyncSectionStorage => 'Lagring';
 
   @override
   String get dataSyncDeviceStorage => 'On this device';
@@ -3066,7 +3114,7 @@ class AppLocalizationsNo extends AppLocalizations {
   String get dataSyncCatImages => 'Images';
 
   @override
-  String get dataSyncCatDocuments => 'Documents';
+  String get dataSyncCatDocuments => 'Dokumenter';
 
   @override
   String get dataSyncCatAudio => 'Voice recordings';
@@ -3106,6 +3154,20 @@ class AppLocalizationsNo extends AppLocalizations {
 
   @override
   String get dataSyncDeleteAllDownloads => 'Delete all';
+
+  @override
+  String get dataSyncUnusedFiles => 'Unused files';
+
+  @override
+  String get dataSyncDeleteFileTitle => 'Delete from this device?';
+
+  @override
+  String get dataSyncDeleteModelBody =>
+      'You can download it again later. Your chats are kept.';
+
+  @override
+  String get dataSyncDeleteDocumentBody =>
+      'This document can\'t be recovered. Your chats are kept.';
 
   @override
   String get dataSyncSectionData => 'Your data';
@@ -3166,6 +3228,27 @@ class AppLocalizationsNo extends AppLocalizations {
   String get dataSyncEnableConfirm => 'Turn on';
 
   @override
+  String get dataSyncUnownedTitle => 'Include older chats?';
+
+  @override
+  String dataSyncUnownedBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Cortex cannot tell which account wrote $count chats on this device.',
+      one: 'Cortex cannot tell which account wrote 1 chat on this device.',
+    );
+    return '$_temp0 If someone else has used Cortex here, some may be theirs.\n\nChats you leave out stay on this device, and new messages in them are not synced either.';
+  }
+
+  @override
+  String get dataSyncUnownedInclude => 'Include them';
+
+  @override
+  String get dataSyncUnownedExclude => 'Leave them out';
+
+  @override
   String get dataSyncDisableTitle => 'Turn off cloud sync?';
 
   @override
@@ -3177,4 +3260,18 @@ class AppLocalizationsNo extends AppLocalizations {
 
   @override
   String get dataSyncDisableDelete => 'Delete the cloud copy';
+
+  @override
+  String get identity => 'Identitet';
+
+  @override
+  String get accessoryColors => 'Tilbehørsfarger';
+
+  @override
+  String get voicesEmpty => 'Ingen stemmer tilgjengelig.';
+
+  @override
+  String unlinkExplanation(String method, String remaining) {
+    return 'Fjerner du $method, kan du ikke lenger logge inn med denne metoden. Du kan fortsatt bruke $remaining.';
+  }
 }

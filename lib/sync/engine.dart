@@ -1,3 +1,4 @@
+import 'package:cortex/chat/flux.dart';
 // lib/sync/engine.dart
 //
 // Offline-first sync between the local SQLite history and the account's cloud
@@ -21,6 +22,13 @@
 //     duplication.
 //   * Remote changes to the chat that is open on screen are parked in
 //     `sync_inbox` and applied after it closes.
+//
+// Ownership
+//   * A database can hold chats of several accounts (see DbHelper). Chats whose
+//     `ownerUid` is another account are never uploaded; chats with an unknown
+//     owner (NULL) stay on the device until ownership is established.
+//     `_prepare` enforces this for every queued change, because the triggers
+//     do not know who is signed in.
 
 import 'package:cortex/security/media_vault.dart';
 import 'dart:async';
@@ -63,7 +71,7 @@ class SyncEngine {
     required this.uid,
     required this.remote,
     required this.prefs,
-    required this.database,
+    required this._database,
     required this.mediaDirectory,
     required this.onLocalDataChanged,
   });
@@ -71,7 +79,19 @@ class SyncEngine {
   final String uid;
   final SyncRemote remote;
   final SyncPreferences prefs;
-  final Future<Database> Function() database;
+  final Future<Database> Function() _database;
+
+  void _checkActive() {
+    if (_disposed) throw StateError('Inactive sync engine');
+  }
+
+  Future<Database> database() async {
+    _checkActive();
+    final db = await _database();
+    _checkActive();
+    return db;
+  }
+
   final Future<Directory> Function() mediaDirectory;
   final LocalChangeCallback onLocalDataChanged;
 
@@ -85,7 +105,10 @@ class SyncEngine {
 
   /// Runs [op] after every previously scheduled engine operation.
   Future<T> _serial<T>(Future<T> Function() op) {
-    final result = _tail.then((_) => op());
+    final result = _tail.then((_) {
+      _checkActive();
+      return op();
+    });
     _tail = result.then<void>((_) {}, onError: (Object _, StackTrace _) {});
     return result;
   }
@@ -101,73 +124,105 @@ class SyncEngine {
   /// Turns trigger-based change capture on or off in SQLite.
   Future<void> applyCaptureFlag() async {
     final db = await database();
-    await db.update(
-      'sync_control',
-      {'enabled': prefs.captureActive ? 1 : 0, 'applying': 0},
-      where: 'id = 0',
-    );
+    await db.update('sync_control', {
+      'enabled': prefs.captureActive ? 1 : 0,
+      'applying': 0,
+    }, where: 'id = 0');
   }
 
   /// First enable (or re-enable) on this device: adopt the server's current
   /// wipe epoch so an old "delete everywhere" does not wipe fresh local data,
   /// then queue every local chat. Unchanged ones are skipped by hash later.
   Future<void> enable() => _serial(() async {
-        final state = await remote.readState();
-        prefs.knownWipeEpoch = state.wipeEpoch;
-        await prefs.save(uid);
-        await applyCaptureFlag();
-        await _enqueueAllLocal();
-      });
+    final state = await remote.readState();
+    prefs.knownWipeEpoch = state.wipeEpoch;
+    await prefs.save(uid);
+    await applyCaptureFlag();
+    await _enqueueAllLocal();
+  });
 
   /// Stops capture and drops queued work. Cloud data is untouched unless the
   /// caller also asks for [deleteCloudOnly].
   Future<void> disable() => _serial(() async {
-        await applyCaptureFlag();
-        final db = await database();
-        await db.delete('sync_outbox');
-        await db.delete('sync_inbox');
-      });
+    await applyCaptureFlag();
+    final db = await database();
+    await db.delete('sync_outbox');
+    await db.delete('sync_inbox');
+  });
 
   /// Media sync was just switched on: messages with attachments must be
   /// re-sent so their files are uploaded.
   Future<void> enqueueMessagesWithMedia() => _serial(() async {
-        final db = await database();
-        await db.rawInsert('''
+    final db = await database();
+    await db.rawInsert(
+      '''
           INSERT OR IGNORE INTO sync_outbox (kind, entityId, op, conversationId, enqueuedAt)
           SELECT '${SyncSchema.kindMessage}', uuid, 'upsert', conversationId, ?
           FROM messages
           WHERE uuid IS NOT NULL AND uuid != ''
             AND photoPath IS NOT NULL AND length(photoPath) > 0
-        ''', [_nowMs()]);
-      });
+            AND EXISTS (SELECT 1 FROM conversations c
+                            WHERE c.id = messages.conversationId
+                              AND ($_mayUploadSql))
+        ''',
+      [_nowMs(), uid],
+    );
+  });
 
   Future<void> _enqueueAllLocal() async {
     final db = await database();
     final now = _nowMs();
     await db.transaction((txn) async {
-      await txn.rawInsert('''
+      await txn.rawInsert(
+        '''
         INSERT OR IGNORE INTO sync_outbox (kind, entityId, op, conversationId, enqueuedAt)
         SELECT '${SyncSchema.kindConversation}', id, 'upsert', id, ? FROM conversations
-      ''', [now]);
-      await txn.rawInsert('''
+        WHERE $_mayUploadSql
+      ''',
+        [now, uid],
+      );
+      await txn.rawInsert(
+        '''
         INSERT OR IGNORE INTO sync_outbox (kind, entityId, op, conversationId, enqueuedAt)
         SELECT '${SyncSchema.kindMessage}', uuid, 'upsert', conversationId, ?
         FROM messages WHERE uuid IS NOT NULL AND uuid != ''
-      ''', [now]);
+          AND EXISTS (SELECT 1 FROM conversations c
+                          WHERE c.id = messages.conversationId
+                            AND ($_mayUploadSql))
+      ''',
+        [now, uid],
+      );
       // Deletions that happened while capture was off.
-      await txn.rawInsert('''
+      await txn.rawInsert(
+        '''
         INSERT OR IGNORE INTO sync_outbox (kind, entityId, op, conversationId, enqueuedAt)
         SELECT kind, entityId, 'delete', entityId, ? FROM sync_state
         WHERE kind = '${SyncSchema.kindConversation}' AND deleted = 0
           AND entityId NOT IN (SELECT id FROM conversations)
-      ''', [now]);
-      await txn.rawInsert('''
+      ''',
+        [now],
+      );
+      await txn.rawInsert(
+        '''
         INSERT OR IGNORE INTO sync_outbox (kind, entityId, op, conversationId, enqueuedAt)
         SELECT s.kind, s.entityId, 'delete', NULL, ? FROM sync_state s
         WHERE s.kind = '${SyncSchema.kindMessage}' AND s.deleted = 0
           AND s.entityId NOT IN (SELECT uuid FROM messages WHERE uuid IS NOT NULL)
-      ''', [now]);
+      ''',
+        [now],
+      );
     });
+  }
+
+  /// Chats in the database whose owner is unknown.
+  Future<int> unownedChatCount() async {
+    final db = await database();
+    return Sqflite.firstIntValue(
+          await db.rawQuery(
+            'SELECT COUNT(*) FROM conversations WHERE ownerUid IS NULL',
+          ),
+        ) ??
+        0;
   }
 
   Future<int> pendingCount() async {
@@ -182,31 +237,45 @@ class SyncEngine {
   // Full sync run
   // ===========================================================================
 
-  Future<SyncRunReport> run() => _serial(() async {
-        final report = SyncRunReport();
-        if (_disposed || !prefs.captureActive) return report;
+  Future<SyncRunReport> run({bool manual = false}) => _serial(() async {
+    final report = SyncRunReport();
+    if (_disposed || !prefs.captureActive) return report;
 
-        final state = await remote.readState();
-        if (state.wipeEpoch > prefs.knownWipeEpoch) {
-          // Another device chose "delete all history everywhere".
-          await _wipeLocalChats();
-          prefs.knownWipeEpoch = state.wipeEpoch;
-          prefs.cursors.clear();
-          await prefs.save(uid);
-          onLocalDataChanged(const {}, reset: true);
-        }
+    final state = await remote.readState();
+    if (state.wipeEpoch > prefs.knownWipeEpoch) {
+      // Another device chose "delete all history everywhere".
+      await _wipeLocalChats();
+      prefs.knownWipeEpoch = state.wipeEpoch;
+      prefs.cursors.clear();
+      await prefs.save(uid);
+      onLocalDataChanged(const {}, reset: true);
+    }
 
-        report.pulled += await _pull(SyncRemote.conversations);
-        report.pulled += await _pull(SyncRemote.messages);
-        await _push(report);
-        if (prefs.syncMedia) {
-          report.mediaDownloaded += await _downloadPendingMedia(limit: 40);
-        }
-        prefs.lastSuccessAt = DateTime.now();
-        await prefs.save(uid);
-        debugPrint('[Sync] run complete: $report');
-        return report;
-      });
+    report.pulled += await _pull(SyncRemote.conversations);
+    report.pulled += await _pull(SyncRemote.messages);
+    if (manual) {
+      final db = await database();
+      await db.update('sync_outbox', {
+        'nextAttemptAt': 0,
+      }, where: 'nextAttemptAt > 0');
+    }
+    await _push(report);
+    final db = await database();
+    final failures = await db.query(
+      'sync_outbox',
+      columns: ['kind'],
+      where: 'attempts > 0 AND lastError IS NOT NULL',
+      limit: 1,
+    );
+    if (failures.isNotEmpty) throw StateError('Pending sync failures');
+    if (prefs.syncMedia) {
+      report.mediaDownloaded += await _downloadPendingMedia(limit: 40);
+    }
+    prefs.lastSuccessAt = DateTime.now();
+    await prefs.save(uid);
+    debugPrint('[Sync] run complete: $report');
+    return report;
+  });
 
   // ===========================================================================
   // Pull
@@ -253,27 +322,28 @@ class SyncEngine {
 
   /// Applies changes that were parked while [conversationId] was on screen.
   Future<void> applyDeferred(String conversationId) => _serial(() async {
-        final db = await database();
-        final rows = await db.query(
-          'sync_inbox',
-          where: 'conversationId = ?',
-          whereArgs: [conversationId],
-        );
-        if (rows.isEmpty) return;
-        if (OpenConversationTracker.isOpen(conversationId)) return;
-        final changes = _ChangeSet();
-        final docs = rows.map((r) {
-          final payload =
-              jsonDecode(r['payload'] as String) as Map<String, dynamic>;
-          return (
-            kind: r['kind'] as String,
-            doc: RemoteDoc(
-              r['entityId'] as String,
-              (payload['data'] as Map).cast<String, Object?>(),
-              (payload['t'] as num).toInt(),
-            ),
-          );
-        }).toList()
+    final db = await database();
+    final rows = await db.query(
+      'sync_inbox',
+      where: 'conversationId = ?',
+      whereArgs: [conversationId],
+    );
+    if (rows.isEmpty) return;
+    if (OpenConversationTracker.isOpen(conversationId)) return;
+    final changes = _ChangeSet();
+    final docs =
+        rows.map((r) {
+            final payload =
+                jsonDecode(r['payload'] as String) as Map<String, dynamic>;
+            return (
+              kind: r['kind'] as String,
+              doc: RemoteDoc(
+                r['entityId'] as String,
+                (payload['data'] as Map).cast<String, Object?>(),
+                (payload['t'] as num).toInt(),
+              ),
+            );
+          }).toList()
           // Conversation documents first, then messages in server order.
           ..sort((a, b) {
             if (a.kind != b.kind) {
@@ -281,33 +351,33 @@ class SyncEngine {
             }
             return a.doc.updatedAtMicros.compareTo(b.doc.updatedAtMicros);
           });
-        await db.transaction((txn) async {
-          await txn.update('sync_control', {'applying': 1}, where: 'id = 0');
-          try {
-            for (final item in docs) {
-              if (item.kind == SyncSchema.kindConversation) {
-                await _applyConversation(txn, item.doc, changes);
-              } else {
-                await _applyMessage(txn, item.doc, changes);
-              }
-            }
-            for (final conv in changes.touched) {
-              await _renumber(txn, conv);
-            }
-            await txn.delete(
-              'sync_inbox',
-              where: 'conversationId = ?',
-              whereArgs: [conversationId],
-            );
-          } finally {
-            await txn.update('sync_control', {'applying': 0}, where: 'id = 0');
+    await db.transaction((txn) async {
+      await txn.update('sync_control', {'applying': 1}, where: 'id = 0');
+      try {
+        for (final item in docs) {
+          if (item.kind == SyncSchema.kindConversation) {
+            await _applyConversation(txn, item.doc, changes);
+          } else {
+            await _applyMessage(txn, item.doc, changes);
           }
-        });
-        await _deleteFiles(changes.filesToDelete);
-        if (changes.changed.isNotEmpty || changes.reset) {
-          onLocalDataChanged(changes.changed, reset: changes.reset);
         }
-      });
+        for (final conv in changes.touched) {
+          await _renumber(txn, conv);
+        }
+        await txn.delete(
+          'sync_inbox',
+          where: 'conversationId = ?',
+          whereArgs: [conversationId],
+        );
+      } finally {
+        await txn.update('sync_control', {'applying': 0}, where: 'id = 0');
+      }
+    });
+    await _deleteFiles(changes.filesToDelete);
+    if (changes.changed.isNotEmpty || changes.reset) {
+      onLocalDataChanged(changes.changed, reset: changes.reset);
+    }
+  });
 
   Future<void> _defer(
     Transaction txn,
@@ -315,19 +385,15 @@ class SyncEngine {
     RemoteDoc doc,
     String conversationId,
   ) async {
-    await txn.insert(
-      'sync_inbox',
-      {
-        'kind': kind,
-        'entityId': doc.id,
-        'conversationId': conversationId,
-        'payload': jsonEncode({
-          'data': _stripServerFields(doc.data, keepDeviceId: true),
-          't': doc.updatedAtMicros,
-        }),
-      },
-      conflictAlgorithm: ConflictAlgorithm.replace,
-    );
+    await txn.insert('sync_inbox', {
+      'kind': kind,
+      'entityId': doc.id,
+      'conversationId': conversationId,
+      'payload': jsonEncode({
+        'data': _stripServerFields(doc.data, keepDeviceId: true),
+        't': doc.updatedAtMicros,
+      }),
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
   }
 
   Future<void> _applyConversation(
@@ -336,6 +402,7 @@ class SyncEngine {
     _ChangeSet changes,
   ) async {
     final id = doc.id;
+    if (isFluxId(id) || await _blocked(txn, id)) return;
     final kind = SyncSchema.kindConversation;
     if (OpenConversationTracker.isOpen(id)) {
       await _defer(txn, kind, doc, id);
@@ -347,18 +414,34 @@ class SyncEngine {
       final media = await _localMediaOfConversation(txn, id);
       // The chat tombstone covers its messages; remember them as deleted so a
       // later re-enable does not send one tombstone per message.
-      await txn.rawUpdate('''
+      await txn.rawUpdate(
+        '''
         UPDATE sync_state SET deleted = 1, hash = NULL
         WHERE kind = '${SyncSchema.kindMessage}'
           AND entityId IN (SELECT uuid FROM message_meta WHERE conversationId = ?)
-      ''', [id]);
-      await txn.delete('messages', where: 'conversationId = ?', whereArgs: [id]);
-      final removed =
-          await txn.delete('conversations', where: 'id = ?', whereArgs: [id]);
-      await txn.delete('sync_outbox',
-          where: 'conversationId = ?', whereArgs: [id]);
-      await txn.delete('sync_inbox',
-          where: 'conversationId = ?', whereArgs: [id]);
+      ''',
+        [id],
+      );
+      await txn.delete(
+        'messages',
+        where: 'conversationId = ?',
+        whereArgs: [id],
+      );
+      final removed = await txn.delete(
+        'conversations',
+        where: 'id = ?',
+        whereArgs: [id],
+      );
+      await txn.delete(
+        'sync_outbox',
+        where: 'conversationId = ?',
+        whereArgs: [id],
+      );
+      await txn.delete(
+        'sync_inbox',
+        where: 'conversationId = ?',
+        whereArgs: [id],
+      );
       await _setState(txn, kind, id, hash: null, bytes: 0, deleted: true);
       changes.filesToDelete.addAll(media);
       if (removed > 0) changes.reset = true;
@@ -383,16 +466,30 @@ class SyncEngine {
       whereArgs: [id],
     );
     if (updated == 0) {
-      await txn.insert('conversations', row,
-          conflictAlgorithm: ConflictAlgorithm.replace);
+      // Only new rows get an owner. An existing row keeps its own, even NULL:
+      // enabling sync uploads every local chat, so being in this account's
+      // cloud does not prove who wrote a chat already on this device.
+      await txn.insert('conversations', {
+        ...row,
+        'ownerUid': uid,
+      }, conflictAlgorithm: ConflictAlgorithm.replace);
       changes.reset = true; // a new chat appeared: the inbox must reload
     }
     if (pending != null) {
-      await txn.delete('sync_outbox',
-          where: 'kind = ? AND entityId = ?', whereArgs: [kind, id]);
+      await txn.delete(
+        'sync_outbox',
+        where: 'kind = ? AND entityId = ?',
+        whereArgs: [kind, id],
+      );
     }
-    await _setState(txn, kind, id,
-        hash: hash, bytes: SyncCodec.approximateBytes(payload), deleted: false);
+    await _setState(
+      txn,
+      kind,
+      id,
+      hash: hash,
+      bytes: SyncCodec.approximateBytes(payload),
+      deleted: false,
+    );
     changes.changed.add(id);
   }
 
@@ -405,14 +502,26 @@ class SyncEngine {
     final kind = SyncSchema.kindMessage;
     final convId = doc.data['conversationId'] as String?;
     if (convId == null || convId.isEmpty) return;
+    if (isFluxId(convId) || await _blocked(txn, convId)) return;
+    final collision = await txn.query(
+      'messages',
+      columns: ['uuid'],
+      where: 'uuid = ? AND conversationId IS NOT ?',
+      whereArgs: [uuid, convId],
+      limit: 1,
+    );
+    if (collision.isNotEmpty) return;
     if (OpenConversationTracker.isOpen(convId)) {
       await _defer(txn, kind, doc, convId);
       return;
     }
     final convState = await _state(txn, SyncSchema.kindConversation, convId);
     if (convState?.deleted == true) return; // chat was deleted
-    final convPending =
-        await _pending(txn, SyncSchema.kindConversation, convId);
+    final convPending = await _pending(
+      txn,
+      SyncSchema.kindConversation,
+      convId,
+    );
     if (convPending?.op == 'delete') return;
 
     final pending = await _pending(txn, kind, uuid);
@@ -420,11 +529,17 @@ class SyncEngine {
     if (doc.deleted) {
       await txn.delete('messages', where: 'uuid = ?', whereArgs: [uuid]);
       await txn.delete('message_meta', where: 'uuid = ?', whereArgs: [uuid]);
-      await txn.delete('remote_media',
-          where: 'messageUuid = ?', whereArgs: [uuid]);
+      await txn.delete(
+        'remote_media',
+        where: 'messageUuid = ?',
+        whereArgs: [uuid],
+      );
       if (pending != null) {
-        await txn.delete('sync_outbox',
-            where: 'kind = ? AND entityId = ?', whereArgs: [kind, uuid]);
+        await txn.delete(
+          'sync_outbox',
+          where: 'kind = ? AND entityId = ?',
+          whereArgs: [kind, uuid],
+        );
       }
       await _setState(txn, kind, uuid, hash: null, bytes: 0, deleted: true);
       changes.touched.add(convId);
@@ -446,11 +561,17 @@ class SyncEngine {
 
     // A message can arrive before its chat document (e.g. the chat row was
     // in a later page); create a placeholder that the chat doc will fill.
-    final convRows = await txn.query('conversations',
-        columns: ['id'], where: 'id = ?', whereArgs: [convId], limit: 1);
+    final convRows = await txn.query(
+      'conversations',
+      columns: ['id'],
+      where: 'id = ?',
+      whereArgs: [convId],
+      limit: 1,
+    );
     if (convRows.isEmpty) {
       await txn.insert('conversations', {
         'id': convId,
+        'ownerUid': uid,
         'title': 'New Chat',
         'lastMessageDate': createdAt,
         'createdAt': createdAt,
@@ -464,8 +585,13 @@ class SyncEngine {
       [uuid, convId, createdAt],
     );
 
-    final existing = await txn.query('messages',
-        columns: ['photoPath'], where: 'uuid = ?', whereArgs: [uuid], limit: 1);
+    final existing = await txn.query(
+      'messages',
+      columns: ['photoPath'],
+      where: 'uuid = ?',
+      whereArgs: [uuid],
+      limit: 1,
+    );
     final existingPaths = existing.isEmpty
         ? const <String>[]
         : SyncCodec.decodeAttachmentPaths(existing.first['photoPath']);
@@ -483,18 +609,14 @@ class SyncEngine {
         if (local != null) {
           paths.add(local);
         } else {
-          await txn.insert(
-            'remote_media',
-            {
-              'messageUuid': uuid,
-              'sha256': ref.sha256,
-              'remotePath': ref.remotePath,
-              'mime': ref.mime,
-              'sizeBytes': ref.sizeBytes,
-              'localPath': null,
-            },
-            conflictAlgorithm: ConflictAlgorithm.replace,
-          );
+          await txn.insert('remote_media', {
+            'messageUuid': uuid,
+            'sha256': ref.sha256,
+            'remotePath': ref.remotePath,
+            'mime': ref.mime,
+            'sizeBytes': ref.sizeBytes,
+            'localPath': null,
+          }, conflictAlgorithm: ConflictAlgorithm.replace);
         }
       }
       paths.addAll(urls);
@@ -509,14 +631,28 @@ class SyncEngine {
       await txn.insert('messages', row);
     } else {
       final update = Map<String, Object?>.from(row)..remove('idx');
-      await txn.update('messages', update, where: 'uuid = ?', whereArgs: [uuid]);
+      await txn.update(
+        'messages',
+        update,
+        where: 'uuid = ?',
+        whereArgs: [uuid],
+      );
     }
     if (pending != null) {
-      await txn.delete('sync_outbox',
-          where: 'kind = ? AND entityId = ?', whereArgs: [kind, uuid]);
+      await txn.delete(
+        'sync_outbox',
+        where: 'kind = ? AND entityId = ?',
+        whereArgs: [kind, uuid],
+      );
     }
-    await _setState(txn, kind, uuid,
-        hash: hash, bytes: SyncCodec.approximateBytes(payload), deleted: false);
+    await _setState(
+      txn,
+      kind,
+      uuid,
+      hash: hash,
+      bytes: SyncCodec.approximateBytes(payload),
+      deleted: false,
+    );
     changes.touched.add(convId);
     changes.changed.add(convId);
   }
@@ -524,20 +660,27 @@ class SyncEngine {
   /// Rewrites `idx` 0..n-1 in creation order. A two-step update keeps the
   /// UNIQUE(conversationId, idx) index satisfied at every statement.
   Future<void> _renumber(Transaction txn, String conversationId) async {
-    final rows = await txn.rawQuery('''
+    final rows = await txn.rawQuery(
+      '''
       SELECT m.id FROM messages m
       LEFT JOIN message_meta mm ON mm.uuid = m.uuid
       WHERE m.conversationId = ?
       ORDER BY COALESCE(mm.createdAt, m.ts, 0), m.uuid
-    ''', [conversationId]);
+    ''',
+      [conversationId],
+    );
     await txn.rawUpdate(
       'UPDATE messages SET idx = -2000000000 - id WHERE conversationId = ?',
       [conversationId],
     );
     final batch = txn.batch();
     for (var i = 0; i < rows.length; i++) {
-      batch.update('messages', {'idx': i},
-          where: 'id = ?', whereArgs: [rows[i]['id']]);
+      batch.update(
+        'messages',
+        {'idx': i},
+        where: 'id = ?',
+        whereArgs: [rows[i]['id']],
+      );
     }
     await batch.commit(noResult: true);
   }
@@ -589,6 +732,7 @@ class SyncEngine {
       }
 
       try {
+        _checkActive();
         await remote.commit(
           writes,
           docBytesDelta: docDelta,
@@ -604,8 +748,14 @@ class SyncEngine {
       await db.transaction((txn) async {
         for (final p in prepared) {
           if (p.write != null) {
-            await _setState(txn, p.entry.kind, p.entry.entityId,
-                hash: p.hash, bytes: p.bytes, deleted: p.deleted);
+            await _setState(
+              txn,
+              p.entry.kind,
+              p.entry.entityId,
+              hash: p.hash,
+              bytes: p.bytes,
+              deleted: p.deleted,
+            );
           }
           // Only remove the queue row if no newer change arrived meanwhile.
           await txn.delete(
@@ -627,12 +777,19 @@ class SyncEngine {
     List<Map<String, Object?>> batch,
     SyncRunReport report,
   ) async {
+    if (isFluxId(entry.conversationId) || isFluxId(entry.entityId)) {
+      return _Prepared.drop(entry);
+    }
     final state = await _state(db, entry.kind, entry.entityId);
     final previousBytes = state?.bytes ?? 0;
 
     if (entry.kind == SyncSchema.kindConversation) {
-      final rows = await db.query('conversations',
-          where: 'id = ?', whereArgs: [entry.entityId], limit: 1);
+      final rows = await db.query(
+        'conversations',
+        where: 'id = ?',
+        whereArgs: [entry.entityId],
+        limit: 1,
+      );
       if (entry.op == 'delete' || rows.isEmpty) {
         // Never reached the server: nothing to delete there.
         if (state == null || state.deleted) return _Prepared.drop(entry);
@@ -646,6 +803,7 @@ class SyncEngine {
           deleted: true,
         );
       }
+      if (!_mayUpload(rows.first['ownerUid'])) return _Prepared.drop(entry);
       final payload = SyncCodec.conversationPayload(rows.first);
       final hash = SyncCodec.hashOf(payload);
       if (state != null && !state.deleted && state.hash == hash) {
@@ -662,19 +820,26 @@ class SyncEngine {
     }
 
     // ---- message ----
-    final rows = await db.query('messages',
-        where: 'uuid = ?', whereArgs: [entry.entityId], limit: 1);
+    final rows = await db.query(
+      'messages',
+      where: 'uuid = ?',
+      whereArgs: [entry.entityId],
+      limit: 1,
+    );
     if (entry.op == 'delete' || rows.isEmpty) {
       if (state == null || state.deleted) return _Prepared.drop(entry);
       // When the whole chat is being deleted, the chat tombstone tells other
       // devices everything; the message docs can be hard-deleted, which is
       // ~9x cheaper than writing a tombstone for each.
       final convId = entry.conversationId;
-      final chatGone = convId != null &&
-          batch.any((r) =>
-              r['kind'] == SyncSchema.kindConversation &&
-              r['entityId'] == convId &&
-              r['op'] == 'delete');
+      final chatGone =
+          convId != null &&
+          batch.any(
+            (r) =>
+                r['kind'] == SyncSchema.kindConversation &&
+                r['entityId'] == convId &&
+                r['op'] == 'delete',
+          );
       if (chatGone) {
         return _Prepared(
           entry,
@@ -685,8 +850,10 @@ class SyncEngine {
           deleted: true,
         );
       }
-      final payload =
-          SyncCodec.tombstone(entry.entityId, conversationId: convId);
+      final payload = SyncCodec.tombstone(
+        entry.entityId,
+        conversationId: convId,
+      );
       return _Prepared(
         entry,
         RemoteWrite.set(SyncRemote.messages, entry.entityId, payload),
@@ -699,6 +866,19 @@ class SyncEngine {
 
     final row = rows.first;
     final convId = row['conversationId'] as String?;
+    if (isFluxId(convId)) return _Prepared.drop(entry);
+    // Before the attachments: _ensureUploaded sends files right away.
+    final chat = await db.query(
+      'conversations',
+      columns: ['ownerUid'],
+      where: 'id = ?',
+      whereArgs: [convId],
+      limit: 1,
+    );
+    if (chat.isEmpty || !_mayUpload(chat.first['ownerUid'])) {
+      return _Prepared.drop(entry);
+    }
+
     // Do not upload a response that is still streaming into the open chat;
     // try again once it settles. This also debounces rapid re-saves.
     if (OpenConversationTracker.isOpen(convId) &&
@@ -706,16 +886,19 @@ class SyncEngine {
       return null;
     }
 
-    final metaRows = await db.query('message_meta',
-        columns: ['createdAt'],
-        where: 'uuid = ?',
-        whereArgs: [entry.entityId],
-        limit: 1);
+    final metaRows = await db.query(
+      'message_meta',
+      columns: ['createdAt'],
+      where: 'uuid = ?',
+      whereArgs: [entry.entityId],
+      limit: 1,
+    );
     final createdAt = metaRows.isNotEmpty
         ? (metaRows.first['createdAt'] as num).toInt()
         : (row['ts'] as num?)?.toInt() ?? _nowMs();
 
     final paths = SyncCodec.decodeAttachmentPaths(row['photoPath']);
+    // Attachment URLs can include private access parameters.
     final urls = prefs.syncMedia
         ? paths.where(SyncCodec.isRemoteUrl).toList()
         : const <String>[];
@@ -723,6 +906,7 @@ class SyncEngine {
     var mediaAdded = 0;
     if (prefs.syncMedia) {
       for (final path in paths.where((p) => !SyncCodec.isRemoteUrl(p))) {
+        if (media.length >= 20) throw StateError('sync-media-count');
         final uploaded = await _ensureUploaded(db, path);
         if (uploaded == null) continue; // file no longer on disk
         media.add(uploaded.ref);
@@ -752,6 +936,21 @@ class SyncEngine {
     );
   }
 
+  /// Whether a chat with this `ownerUid` may go to this account's cloud.
+  bool _mayUpload(Object? ownerUid) => ownerUid == uid;
+  static const _mayUploadSql = 'ownerUid = ?';
+
+  Future<bool> _blocked(DatabaseExecutor db, String id) async {
+    final rows = await db.query(
+      'conversations',
+      columns: ['ownerUid'],
+      where: 'id = ?',
+      whereArgs: [id],
+      limit: 1,
+    );
+    return rows.isNotEmpty && !_mayUpload(rows.first['ownerUid']);
+  }
+
   Future<void> _backoff(
     Database db,
     List<_OutboxEntry> entries,
@@ -768,10 +967,7 @@ class SyncEngine {
         {
           'attempts': attempts,
           'nextAttemptAt': _nowMs() + delayMs,
-          'lastError': error.toString().substring(
-                0,
-                min(error.toString().length, 300),
-              ),
+          'lastError': error.runtimeType.toString(),
         },
         where: 'kind = ? AND entityId = ? AND enqueuedAt = ?',
         whereArgs: [e.kind, e.entityId, e.enqueuedAt],
@@ -791,13 +987,18 @@ class SyncEngine {
     final file = await MediaVault.open(File(localPath), expected: uid);
     if (!await file.exists()) return null;
     final size = await file.length();
+    if (size >= 50 * 1024 * 1024) throw StateError('sync-media-size');
     final stored = File(MediaVault.persistent(localPath));
     final modified = (await stored.lastModified()).millisecondsSinceEpoch;
     final mime = lookupMimeType(localPath) ?? 'application/octet-stream';
     final name = p.basename(localPath);
 
-    final known = await db.query('media_blobs',
-        where: 'localPath = ?', whereArgs: [localPath], limit: 1);
+    final known = await db.query(
+      'media_blobs',
+      where: 'localPath = ?',
+      whereArgs: [localPath],
+      limit: 1,
+    );
     String sha;
     if (known.isNotEmpty &&
         known.first['sizeBytes'] == size &&
@@ -807,11 +1008,12 @@ class SyncEngine {
       if (remotePath != null && (known.first['uploadedAt'] as int? ?? 0) > 0) {
         return (
           ref: SyncMediaRef(
-              sha256: sha,
-              remotePath: remotePath,
-              mime: mime,
-              sizeBytes: size,
-              name: name),
+            sha256: sha,
+            remotePath: remotePath,
+            mime: mime,
+            sizeBytes: size,
+            name: name,
+          ),
           newBytes: 0,
         );
       }
@@ -823,41 +1025,46 @@ class SyncEngine {
     var newBytes = 0;
     // Same content uploaded before (from this file, another file, or another
     // device): reuse it instead of uploading again.
-    final sameContent = await db.query('media_blobs',
-        where: 'sha256 = ? AND uploadedAt > 0', whereArgs: [sha], limit: 1);
+    final sameContent = await db.query(
+      'media_blobs',
+      where: 'sha256 = ? AND uploadedAt > 0',
+      whereArgs: [sha],
+      limit: 1,
+    );
     if (sameContent.isEmpty && !await remote.mediaExists(remotePath)) {
+      _checkActive();
       await remote.uploadMedia(file, remotePath, mime);
       newBytes = size;
     }
-    await db.insert(
-      'media_blobs',
-      {
-        'localPath': localPath,
-        'sha256': sha,
-        'sizeBytes': size,
-        'modifiedMs': modified,
-        'remotePath': remotePath,
-        'uploadedAt': _nowMs(),
-      },
-      conflictAlgorithm: ConflictAlgorithm.replace,
-    );
+    await db.insert('media_blobs', {
+      'localPath': localPath,
+      'sha256': sha,
+      'sizeBytes': size,
+      'modifiedMs': modified,
+      'remotePath': remotePath,
+      'uploadedAt': _nowMs(),
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
     return (
       ref: SyncMediaRef(
-          sha256: sha,
-          remotePath: remotePath,
-          mime: mime,
-          sizeBytes: size,
-          name: name),
+        sha256: sha,
+        remotePath: remotePath,
+        mime: mime,
+        sizeBytes: size,
+        name: name,
+      ),
       newBytes: newBytes,
     );
   }
 
   Future<String?> _localPathForSha(DatabaseExecutor db, String sha) async {
-    final rows = await db.rawQuery('''
+    final rows = await db.rawQuery(
+      '''
       SELECT localPath FROM media_blobs WHERE sha256 = ?
       UNION ALL
       SELECT localPath FROM remote_media WHERE sha256 = ? AND localPath IS NOT NULL
-    ''', [sha, sha]);
+    ''',
+      [sha, sha],
+    );
     for (final r in rows) {
       final path = r['localPath'] as String?;
       if (path != null && await File(path).exists()) return path;
@@ -868,11 +1075,14 @@ class SyncEngine {
   /// Downloads media referenced by synced messages and attaches it.
   Future<int> _downloadPendingMedia({required int limit}) async {
     final db = await database();
-    final pending = await db.rawQuery('''
+    final pending = await db.rawQuery(
+      '''
       SELECT sha256, MIN(remotePath) AS remotePath, MIN(mime) AS mime
       FROM remote_media WHERE localPath IS NULL
       GROUP BY sha256 LIMIT ?
-    ''', [limit]);
+    ''',
+      [limit],
+    );
     if (pending.isEmpty) return 0;
     final dir = await mediaDirectory();
     final changed = <String>{};
@@ -880,8 +1090,10 @@ class SyncEngine {
     for (final r in pending) {
       if (_disposed) break;
       final sha = r['sha256'] as String;
-      if (r['remotePath'] != remote.mediaPathFor(sha)) continue;
-      if (!RegExp(r'^[a-f0-9]{64}$').hasMatch(sha)) continue;
+      if (!RegExp(r'^[a-f0-9]{64}$').hasMatch(sha) ||
+          r['remotePath'] != remote.mediaPathFor(sha)) {
+        continue;
+      }
       final mime = r['mime'] as String?;
       final ext = mime == null ? '' : (extensionFromMime(mime) ?? '');
       final dest = File(p.join(dir.path, ext.isEmpty ? sha : '$sha.$ext'));
@@ -891,34 +1103,45 @@ class SyncEngine {
           count++;
         }
       } catch (e) {
-        debugPrint('[Sync] media download failed: $e');
+        debugPrint('[Sync] media download failed');
         continue;
       }
       await db.transaction((txn) async {
         await txn.update('sync_control', {'applying': 1}, where: 'id = 0');
         try {
-          final owners = await txn.query('remote_media',
-              columns: ['messageUuid'],
-              where: 'sha256 = ? AND localPath IS NULL',
-              whereArgs: [sha]);
-          await txn.update('remote_media', {'localPath': dest.path},
-              where: 'sha256 = ?', whereArgs: [sha]);
+          final owners = await txn.query(
+            'remote_media',
+            columns: ['messageUuid'],
+            where: 'sha256 = ? AND localPath IS NULL',
+            whereArgs: [sha],
+          );
+          await txn.update(
+            'remote_media',
+            {'localPath': dest.path},
+            where: 'sha256 = ?',
+            whereArgs: [sha],
+          );
           for (final o in owners) {
             final uuid = o['messageUuid'] as String;
-            final msg = await txn.query('messages',
-                columns: ['photoPath', 'conversationId'],
-                where: 'uuid = ?',
-                whereArgs: [uuid],
-                limit: 1);
+            final msg = await txn.query(
+              'messages',
+              columns: ['photoPath', 'conversationId'],
+              where: 'uuid = ?',
+              whereArgs: [uuid],
+              limit: 1,
+            );
             if (msg.isEmpty) continue;
-            final paths =
-                SyncCodec.decodeAttachmentPaths(msg.first['photoPath']);
+            final paths = SyncCodec.decodeAttachmentPaths(
+              msg.first['photoPath'],
+            );
             if (paths.contains(dest.path)) continue;
             await txn.update(
               'messages',
               {
-                'photoPath':
-                    SyncCodec.encodeAttachmentPaths([dest.path, ...paths]),
+                'photoPath': SyncCodec.encodeAttachmentPaths([
+                  dest.path,
+                  ...paths,
+                ]),
               },
               where: 'uuid = ?',
               whereArgs: [uuid],
@@ -941,44 +1164,47 @@ class SyncEngine {
   /// Removes chats from this device only. Nothing is sent to the server;
   /// with sync on, the next run downloads the cloud copy again.
   Future<void> deleteLocalOnly() => _serial(() async {
-        await _wipeLocalChats();
-        prefs.cursors.clear();
-        await prefs.save(uid);
-        onLocalDataChanged(const {}, reset: true);
-      });
+    await _wipeLocalChats();
+    prefs.cursors.clear();
+    await prefs.save(uid);
+    onLocalDataChanged(const {}, reset: true);
+  });
 
   /// Removes the cloud copy only and turns sync off on this device.
   Future<void> deleteCloudOnly() => _serial(() async {
-        await remote.deleteCloudData(wipeEverywhere: false);
-        prefs.enabled = false;
-        prefs.cursors.clear();
-        await prefs.save(uid);
-        await applyCaptureFlag();
-        final db = await database();
-        await db.transaction((txn) async {
-          await txn.delete('sync_outbox');
-          await txn.delete('sync_inbox');
-          await txn.delete('sync_state');
-          await txn.update('media_blobs', {'uploadedAt': 0, 'remotePath': null});
-        });
-      });
+    await remote.deleteCloudData(wipeEverywhere: false);
+    prefs.enabled = false;
+    prefs.cursors.clear();
+    await prefs.save(uid);
+    await applyCaptureFlag();
+    final db = await database();
+    await db.transaction((txn) async {
+      await txn.delete('sync_outbox');
+      await txn.delete('sync_inbox');
+      await txn.delete('sync_state');
+      await txn.update('media_blobs', {'uploadedAt': 0, 'remotePath': null});
+    });
+  });
 
   /// Deletes the whole history in the cloud and on every device.
   Future<void> deleteEverywhere() => _serial(() async {
-        await remote.deleteCloudData(wipeEverywhere: true);
-        final state = await remote.readState();
-        await _wipeLocalChats();
-        prefs.knownWipeEpoch = state.wipeEpoch;
-        prefs.cursors.clear();
-        await prefs.save(uid);
-        onLocalDataChanged(const {}, reset: true);
-      });
+    await remote.deleteCloudData(wipeEverywhere: true);
+    final state = await remote.readState();
+    await _wipeLocalChats();
+    prefs.knownWipeEpoch = state.wipeEpoch;
+    prefs.cursors.clear();
+    await prefs.save(uid);
+    onLocalDataChanged(const {}, reset: true);
+  });
 
   Future<void> _wipeLocalChats() async {
     final db = await database();
-    final mediaRows = await db.query('messages',
-        columns: ['photoPath'],
-        where: 'photoPath IS NOT NULL AND length(photoPath) > 0');
+    final mediaRows = await db.query(
+      'messages',
+      columns: ['photoPath'],
+      where: 'photoPath IS NOT NULL AND conversationId IN (SELECT id FROM conversations WHERE ownerUid = ?)',
+      whereArgs: [uid],
+    );
     final files = <String>{
       for (final r in mediaRows)
         ...SyncCodec.decodeAttachmentPaths(r['photoPath'])
@@ -987,10 +1213,24 @@ class SyncEngine {
     await db.transaction((txn) async {
       await txn.update('sync_control', {'applying': 1}, where: 'id = 0');
       try {
-        await txn.delete('messages');
-        await txn.delete('conversations');
+        const own = 'SELECT id FROM conversations WHERE ownerUid = ?';
+        await txn.delete(
+          'message_meta',
+          where:
+              'uuid IN (SELECT uuid FROM messages WHERE conversationId IN ($own))',
+          whereArgs: [uid],
+        );
+        await txn.delete(
+          'messages',
+          where: 'conversationId IN ($own)',
+          whereArgs: [uid],
+        );
+        await txn.delete(
+          'conversations',
+          where: 'ownerUid = ?',
+          whereArgs: [uid],
+        );
         await txn.delete('recent_models');
-        await txn.delete('message_meta');
         await txn.delete('sync_outbox');
         await txn.delete('sync_inbox');
         await txn.delete('sync_state');
@@ -1001,21 +1241,18 @@ class SyncEngine {
       }
     });
     await _deleteFiles(files);
-    try {
-      final dir = await mediaDirectory();
-      if (await dir.exists()) await dir.delete(recursive: true);
-    } catch (_) {}
   }
 
   Future<List<String>> _localMediaOfConversation(
     DatabaseExecutor db,
     String conversationId,
   ) async {
-    final rows = await db.query('messages',
-        columns: ['photoPath'],
-        where:
-            'conversationId = ? AND photoPath IS NOT NULL AND length(photoPath) > 0',
-        whereArgs: [conversationId]);
+    final rows = await db.query(
+      'messages',
+      columns: ['photoPath'],
+      where: 'conversationId = ? AND photoPath IS NOT NULL AND length(photoPath) > 0',
+      whereArgs: [conversationId],
+    );
     return [
       for (final r in rows)
         ...SyncCodec.decodeAttachmentPaths(r['photoPath'])
@@ -1024,11 +1261,23 @@ class SyncEngine {
   }
 
   Future<void> _deleteFiles(Iterable<String> paths) async {
+    if (paths.isEmpty) return;
+    final db = await database();
+    final remaining = await db.query(
+      'messages',
+      columns: ['photoPath'],
+      where: 'photoPath IS NOT NULL',
+    );
+    final used = {
+      for (final row in remaining)
+        ...SyncCodec.decodeAttachmentPaths(row['photoPath']),
+    };
     for (final path in paths) {
+      if (used.contains(path)) continue;
       try {
         await MediaVault.remove(path);
       } catch (e) {
-        debugPrint('[Sync] media deletion failed');
+        debugPrint('[Sync] could not delete local media');
       }
     }
   }
@@ -1057,13 +1306,13 @@ class SyncEngine {
     return false;
   }
 
-  Future<_StateRow?> _state(
-    DatabaseExecutor db,
-    String kind,
-    String id,
-  ) async {
-    final rows = await db.query('sync_state',
-        where: 'kind = ? AND entityId = ?', whereArgs: [kind, id], limit: 1);
+  Future<_StateRow?> _state(DatabaseExecutor db, String kind, String id) async {
+    final rows = await db.query(
+      'sync_state',
+      where: 'kind = ? AND entityId = ?',
+      whereArgs: [kind, id],
+      limit: 1,
+    );
     if (rows.isEmpty) return null;
     final r = rows.first;
     return _StateRow(
@@ -1080,27 +1329,26 @@ class SyncEngine {
     required String? hash,
     required int bytes,
     required bool deleted,
-  }) =>
-      db.insert(
-        'sync_state',
-        {
-          'kind': kind,
-          'entityId': id,
-          'hash': hash,
-          'bytes': bytes,
-          'deleted': deleted ? 1 : 0,
-          'updatedAt': _nowMs(),
-        },
-        conflictAlgorithm: ConflictAlgorithm.replace,
-      );
+  }) => db.insert('sync_state', {
+    'kind': kind,
+    'entityId': id,
+    'hash': hash,
+    'bytes': bytes,
+    'deleted': deleted ? 1 : 0,
+    'updatedAt': _nowMs(),
+  }, conflictAlgorithm: ConflictAlgorithm.replace);
 
   Future<_OutboxEntry?> _pending(
     DatabaseExecutor db,
     String kind,
     String id,
   ) async {
-    final rows = await db.query('sync_outbox',
-        where: 'kind = ? AND entityId = ?', whereArgs: [kind, id], limit: 1);
+    final rows = await db.query(
+      'sync_outbox',
+      where: 'kind = ? AND entityId = ?',
+      whereArgs: [kind, id],
+      limit: 1,
+    );
     return rows.isEmpty ? null : _OutboxEntry.fromRow(rows.first);
   }
 }
@@ -1134,13 +1382,13 @@ class _OutboxEntry {
   });
 
   factory _OutboxEntry.fromRow(Map<String, Object?> r) => _OutboxEntry(
-        kind: r['kind'] as String,
-        entityId: r['entityId'] as String,
-        op: r['op'] as String,
-        conversationId: r['conversationId'] as String?,
-        enqueuedAt: (r['enqueuedAt'] as num).toInt(),
-        attempts: (r['attempts'] as num?)?.toInt() ?? 0,
-      );
+    kind: r['kind'] as String,
+    entityId: r['entityId'] as String,
+    op: r['op'] as String,
+    conversationId: r['conversationId'] as String?,
+    enqueuedAt: (r['enqueuedAt'] as num).toInt(),
+    attempts: (r['attempts'] as num?)?.toInt() ?? 0,
+  );
 
   final String kind;
   final String entityId;
@@ -1163,12 +1411,12 @@ class _Prepared {
 
   /// Nothing to send (unchanged, or never reached the server).
   _Prepared.drop(this.entry)
-      : write = null,
-        hash = null,
-        bytes = 0,
-        previousBytes = 0,
-        deleted = false,
-        mediaBytesAdded = 0;
+    : write = null,
+      hash = null,
+      bytes = 0,
+      previousBytes = 0,
+      deleted = false,
+      mediaBytesAdded = 0;
 
   final _OutboxEntry entry;
   final RemoteWrite? write;

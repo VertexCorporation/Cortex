@@ -3,6 +3,7 @@ import 'package:cortex/design.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+
 import '../../../../app.dart';
 import '../../../../appbar.dart';
 
@@ -23,14 +24,14 @@ class ModelsAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     final double screenWidth = MediaQuery.sizeOf(context).width;
-    final bool isTablet = screenWidth >= 600;
-    final bool isDesktop = screenWidth >= 800;
+    final bool isTablet = screenWidth >= CortexDesign.medium;
+    final bool isDesktop = SidebarPane.present(context);
 
     final double buttonSize = isTablet ? 48.0 : 42.0;
 
     return CortexAppBar(
       // Hide leading button on desktop since sidebar is fixed
-      leadingMode: isDesktop ? CortexLeadingMode.none : CortexLeadingMode.auto,
+      leadingMode: isDesktop ? CortexLeadingMode.none : CortexLeadingMode.axon,
 
       // Standard title with scroll listener (passed from controller)
       titleText: title,

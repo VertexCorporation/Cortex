@@ -1,6 +1,7 @@
 // lib/ui/overflow.dart
 
 import 'package:flutter/material.dart';
+
 import 'dart:ui' as ui;
 
 /// A private utility function to sanitize a string.
@@ -56,8 +57,9 @@ class _OverflowTextState extends State<OverflowText> {
     // Only add listener if we are in scrollable mode
     if (widget.scrollable) {
       _scrollController.addListener(_updateFogVisibility);
-      WidgetsBinding.instance
-          .addPostFrameCallback((_) => _updateFogVisibility());
+      WidgetsBinding.instance.addPostFrameCallback(
+        (_) => _updateFogVisibility(),
+      );
     }
   }
 
@@ -101,8 +103,9 @@ class _OverflowTextState extends State<OverflowText> {
       if (!oldWidget.scrollable) {
         // Switched to scrollable
         _scrollController.addListener(_updateFogVisibility);
-        WidgetsBinding.instance
-            .addPostFrameCallback((_) => _updateFogVisibility());
+        WidgetsBinding.instance.addPostFrameCallback(
+          (_) => _updateFogVisibility(),
+        );
       }
       _updateFogVisibility();
     } else {
@@ -130,7 +133,8 @@ class _OverflowTextState extends State<OverflowText> {
     final double threshold = 5.0;
 
     final bool shouldShowStart = position.pixels > threshold;
-    final bool shouldShowEnd = position.maxScrollExtent > 0 &&
+    final bool shouldShowEnd =
+        position.maxScrollExtent > 0 &&
         position.pixels < position.maxScrollExtent - threshold;
 
     if (shouldShowStart != _showStartFog || shouldShowEnd != _showEndFog) {
@@ -255,16 +259,21 @@ class _OverflowTextState extends State<OverflowText> {
         final TextPainter measurePainter = TextPainter(
           text: TextSpan(text: sanitizedText, style: effectiveStyleForMeasure),
           maxLines: widget.maxLines,
-          textDirection: ui.TextDirection.ltr,
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
         );
         measurePainter.layout(
-            maxWidth: constraints.maxWidth > 0
-                ? constraints.maxWidth
-                : double.infinity);
+          maxWidth: constraints.maxWidth > 0
+              ? constraints.maxWidth
+              : double.infinity,
+        );
 
         // If text fits without overflow, render simply
-        if (!measurePainter.didExceedMaxLines &&
-            measurePainter.width <= constraints.maxWidth) {
+        final fits =
+            !measurePainter.didExceedMaxLines &&
+            measurePainter.width <= constraints.maxWidth;
+        measurePainter.dispose();
+        if (fits) {
           return Text(
             sanitizedText,
             style: widget.style,
@@ -277,20 +286,21 @@ class _OverflowTextState extends State<OverflowText> {
         // Calculate fade fraction: fadeLength chars worth of fade at the end
         final double fadeWidthFraction = widget.fadeLength > 0
             ? (widget.fadeLength *
-                    (effectiveStyleForMeasure.fontSize ?? 14.0) *
-                    0.6 /
-                    constraints.maxWidth)
-                .clamp(0.05, 0.3)
+                      (effectiveStyleForMeasure.fontSize ?? 14.0) *
+                      0.6 /
+                      constraints.maxWidth)
+                  .clamp(0.05, 0.3)
             : 0.15;
 
+        final rtl = Directionality.of(context) == TextDirection.rtl;
         final double animMultiplier = widget.animation?.value ?? 1.0;
         final double fadeStop = (1.0 - fadeWidthFraction).clamp(0.5, 1.0);
 
         return ShaderMask(
           shaderCallback: (Rect bounds) {
             return LinearGradient(
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
+              begin: rtl ? Alignment.centerRight : Alignment.centerLeft,
+              end: rtl ? Alignment.centerLeft : Alignment.centerRight,
               colors: [
                 Colors.black,
                 Colors.black,

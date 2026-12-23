@@ -1,9 +1,13 @@
+import 'package:cortex/design.dart';
 import 'package:cortex/search_bar.dart';
+
 import 'dart:async';
+
 import 'package:cortex/library/backend/utils.dart';
 import 'package:cortex/library/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:cortex/l10n/app_localizations.dart';
+
 import '../../../../error.dart';
 import 'cards.dart';
 import '../../../backend/data/entity.dart';
@@ -35,12 +39,19 @@ class ModelsSearchController {
   final CompatibilityStatus Function(int? modelSizeInMB) getCompatibilityStatus;
   final void Function(String id) openModelDetail;
   final Future<void> Function(String id) removeModel;
-  final Future<void> Function(String id, bool isServerSide,
-      {bool isCustomModel, String? modelPath}) startChat;
-  final void Function(
-      {required String id,
-      required String url,
-      required String title}) startDownload;
+  final Future<void> Function(
+    String id,
+    bool isServerSide, {
+    bool isCustomModel,
+    String? modelPath,
+  })
+  startChat;
+  final void Function({
+    required String id,
+    required String url,
+    required String title,
+  })
+  startDownload;
   final void Function(String id) cancelDownload;
   final void Function(String id) resumeDownload;
 
@@ -48,6 +59,16 @@ class ModelsSearchController {
   Timer? _debounce;
   final query = ValueNotifier<String>('');
   String _pending = '';
+  final _index = Expando<String>();
+  String _terms(ModelEntity model) => _index[model] ??= [
+    model.displayTitle,
+    model.series ?? '',
+    model.id,
+    ...?model.variants?.keys,
+    for (final v in model.variants?.values.whereType<Map>() ?? const <Map>[])
+      for (final k in ['id', 'title', 'displayTitle', 'name'])
+        if (v[k] is String) v[k] as String,
+  ].join(' ').toLowerCase();
 
   void updateModels(List<ModelEntity> newModels) {
     // The catalog selector already rebuilds the body when a download changes.
@@ -77,17 +98,30 @@ class ModelsSearchController {
     ),
   );
 
+  List<ModelEntity> matchingFamilies(String query) {
+    final needle = query.trim().toLowerCase();
+    final bySeries = <String, ModelEntity>{};
+    for (final model in allModels) {
+      if (!_terms(model).contains(needle)) continue;
+      final series = model.series?.trim() ?? '';
+      final key =
+          series.isEmpty ||
+              model.category == 'self' ||
+              model.category == 'roleplay'
+          ? 'id:${model.id}'
+          : 'family:${series.toLowerCase()}';
+      final current = bySeries[key];
+      if (current == null ||
+          (current.variants?.isEmpty ?? true) &&
+              (model.variants?.isNotEmpty ?? false)) {
+        bySeries[key] = model;
+      }
+    }
+    return bySeries.values.toList(growable: false);
+  }
+
   Widget buildResultsSliver(double width) {
-    final seen = <String>{};
-    final needle = query.value;
-    final results = allModels.where((model) {
-      final series = model.series?.toLowerCase() ?? '';
-      final title = model.displayTitle.toLowerCase();
-      return (series.startsWith(needle) ||
-              title.startsWith(needle) ||
-              title.contains(' $needle')) &&
-          seen.add(model.id);
-    }).toList(growable: false);
+    final results = matchingFamilies(query.value);
     if (results.isEmpty) {
       return SliverToBoxAdapter(
         child: _noResults(width, key: const ValueKey('no-results')),
@@ -105,7 +139,9 @@ class ModelsSearchController {
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 700),
               child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: width < 600 ? width * .04 : 0),
+                padding: EdgeInsets.symmetric(
+                  horizontal: width < CortexDesign.medium ? width * .04 : 0,
+                ),
                 child: _buildResultTile(model),
               ),
             ),
@@ -117,20 +153,20 @@ class ModelsSearchController {
 
   Widget _noResults(double w, {required Key key}) {
     final loc = AppLocalizations.of(context)!;
-    final bool isTablet = w >= 600;
+    final bool isTablet = w >= CortexDesign.medium;
 
     return Container(
       key: key,
       // Padding ensures it sits nicely under the search bar
       padding: EdgeInsets.only(
-          top: isTablet ? 40 : w * .15, left: w * .05, right: w * .05),
+        top: isTablet ? 40 : w * .15,
+        left: w * .05,
+        right: w * .05,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min, // Takes minimal vertical space
         children: [
-          ErrorView(
-            title: loc.noFoundTitle,
-            message: loc.noFoundMessage,
-          ),
+          ErrorView(title: loc.noFoundTitle, message: loc.noFoundMessage),
         ],
       ),
     );
@@ -167,8 +203,12 @@ class ModelsSearchController {
         openModelDetail(model.id);
       },
       onRemoveRequested: () => removeModel(model.id),
-      onChatPressed: () => startChat(model.id, model.isServerSide,
-          isCustomModel: model.isCustomModel, modelPath: null),
+      onChatPressed: () => startChat(
+        model.id,
+        model.isServerSide,
+        isCustomModel: model.isCustomModel,
+        modelPath: null,
+      ),
       onDownloadPressed: () {
         final isOfflineSeries =
             !model.isServerSide && (model.variants?.isNotEmpty ?? false);

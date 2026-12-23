@@ -105,11 +105,9 @@ class _TextFieldSection extends StatelessWidget {
                 !isDictating;
 
             return EdgeFog(
-              color: CortexGlass.panel,
               showStart: false,
               showEnd: showFog,
               endFogWidth: fontSize * 0.75,
-              endStripKey: const ValueKey('hint_fog_end'),
               child: TextField(
                 key: const ValueKey('chat_input_field'),
                 focusNode: focusNode,
@@ -135,8 +133,7 @@ class _TextFieldSection extends StatelessWidget {
                 readOnly: isVoiceLocked,
                 canRequestFocus: !isVoiceLocked,
                 decoration: InputDecoration(
-          filled: true,
-          fillColor: AppColors.background,
+                  filled: false,
                   isDense: true,
                   contentPadding: const EdgeInsets.symmetric(
                     vertical: verticalPadding,
@@ -285,7 +282,7 @@ class _DictationWave extends StatelessWidget {
         // strips reuse the app's single fog recipe and the sheet's own
         // color, ignore pointers and stay clipped to the wave's box —
         // controls, geometry and hit-testing are untouched.
-        child: EdgeFog(color:CortexGlass.panel,
+        child: EdgeFog(
           startFogWidth: 32.0,
           endFogWidth: 32.0,
           child: const WaveformVisualizer(

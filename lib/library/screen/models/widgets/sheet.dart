@@ -1,3 +1,4 @@
+import 'package:cortex/overflow.dart';
 import 'package:cortex/brand/mascot.dart';
 import 'package:cortex/settings/preferences.dart';
 // lib/library/screen/models/widgets/premium_bottom_sheet.dart
@@ -295,8 +296,8 @@ class _PremiumBottomSheetContentState extends State<PremiumBottomSheetContent>
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Flexible(
-                                  child: Text(
-                                    loc.premiumChatGateCta,
+                                  child: OverflowText(
+                                    text: loc.premiumChatGateCta,
                                     style: TextStyle(
                                       color: AppColors.premium,
                                       fontSize: w * 0.045,
@@ -304,7 +305,6 @@ class _PremiumBottomSheetContentState extends State<PremiumBottomSheetContent>
                                       letterSpacing: 0.5,
                                     ),
                                     maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
                               ],

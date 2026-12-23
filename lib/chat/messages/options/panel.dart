@@ -220,6 +220,7 @@ class _AnimatedMessageOptionsPanelState
   @override
   void initState() {
     super.initState();
+    IntrovertNotificationService.registerPanel(this);
     _animationController =
         AnimationController(duration: _kShortAnimationDuration, vsync: this);
     _scaleAnimation = Tween<double>(begin: 0.7, end: 1.0).animate(
@@ -230,6 +231,7 @@ class _AnimatedMessageOptionsPanelState
 
   @override
   void dispose() {
+    IntrovertNotificationService.unregisterPanel(this);
     _animationController.dispose();
     super.dispose();
   }
@@ -267,9 +269,7 @@ class _AnimatedMessageOptionsPanelState
           Provider.of<IntrovertNotificationService>(context, listen: false)
               .showNotification(
                   message: localizations.messageCopied,
-                  type: NotificationType.success,
-                  bottomOffset: 0.07,
-                  isChatMode: true);
+                  type: NotificationType.success);
         } else {
           _saveFirstMediaToGallery(message, localizations);
         }
@@ -283,9 +283,7 @@ class _AnimatedMessageOptionsPanelState
     Provider.of<IntrovertNotificationService>(context, listen: false)
         .showNotification(
             message: localizations.messageCopied,
-            type: NotificationType.success,
-            bottomOffset: 0.07,
-            isChatMode: true);
+            type: NotificationType.success);
     _dismissPanel();
   }
 
@@ -311,15 +309,11 @@ class _AnimatedMessageOptionsPanelState
             : localizations.downloadFailed,
         type:
             success == true ? NotificationType.success : NotificationType.error,
-        bottomOffset: 0.07,
-        isChatMode: true,
       );
     } catch (_) {
       notificationService.showNotification(
         message: localizations.downloadFailed,
         type: NotificationType.error,
-        bottomOffset: 0.07,
-        isChatMode: true,
       );
     }
   }
@@ -388,8 +382,8 @@ class _AnimatedMessageOptionsPanelState
 
     final screenSize = MediaQuery.of(context).size;
     final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
-    final panelWidth = screenSize.width * _UIFactors.panelWidthFactor;
-    final optionHeight = screenSize.height * _UIFactors.optionHeightFactor;
+    final panelWidth = (screenSize.width * _UIFactors.panelWidthFactor).clamp(180.0, 280.0);
+    final optionHeight = (screenSize.height * _UIFactors.optionHeightFactor).clamp(44.0, 56.0);
     final borderRadius = (screenSize.width * _UIFactors.borderRadiusFactor).clamp(20.0, 26.0).toDouble();
     final margin = screenSize.width * _UIFactors.marginFactor;
 
@@ -433,7 +427,7 @@ class _AnimatedMessageOptionsPanelState
             curve: Curves.easeOut,
             left: targetLeft,
             top: targetTop,
-            child: ScaleTransition(
+            child: FadeTransition(opacity: _animationController, child: ScaleTransition(
               scale: _scaleAnimation,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(borderRadius),
@@ -448,12 +442,7 @@ class _AnimatedMessageOptionsPanelState
                         color: CortexGlass.line,
                         width: 0.8,
                       ),
-                      boxShadow: const [
-                        BoxShadow(
-                            color: Colors.black26,
-                            blurRadius: 8,
-                            offset: Offset(0, 2))
-                      ],
+
                     ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -495,7 +484,7 @@ class _AnimatedMessageOptionsPanelState
                               iconAsset: 'assets/icons/variant.svg',
                               onTap: _onChangeModelTapped,
                               padding: EdgeInsets.symmetric(
-                                horizontal: screenSize.width *
+                                horizontal: screenSize.width.clamp(320.0,440.0) *
                                     _UIFactors.horizontalPaddingFactor,
                                 vertical: screenSize.height *
                                     _UIFactors.changeModelVerticalPaddingFactor,
@@ -547,7 +536,7 @@ class _AnimatedMessageOptionsPanelState
                   ),
                 ),
               ),
-            ),
+            )),
           ),
         ],
       ),

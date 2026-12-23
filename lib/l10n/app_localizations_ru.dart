@@ -10,6 +10,41 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get characterColors => 'Цвета персонажа';
+
+  @override
+  String get selectedChats => 'Выбранные чаты';
+
+  @override
+  String get duplicateTurn => 'Запрос уже принят и не был отправлен повторно.';
+
+  @override
+  String get switchCamera => 'Сменить камеру';
+
+  @override
+  String get cameraAccessNeeded => 'Разрешите доступ к камере в настройках.';
+
+  @override
+  String get cameraFlash => 'Вспышка';
+
+  @override
+  String get cameraMissing => 'Камера не найдена.';
+
+  @override
+  String get cameraBusy =>
+      'Камера недоступна. Закройте другие приложения с камерой и повторите попытку.';
+
+  @override
+  String get visionUnavailable =>
+      'Нет доступной модели для анализа этого изображения.';
+
+  @override
+  String get chatNotificationReply => 'Ответить';
+
+  @override
+  String get replaceSystemDraft => 'Заменить текущий черновик и вложения?';
+
+  @override
   String get cortexCalls => 'Звонки от Cortex';
 
   @override
@@ -43,6 +78,19 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get axonComingSoon => 'Скоро будет';
+
+  @override
+  String get chatImageEditFailed => 'Не удалось изменить изображение.';
+
+  @override
+  String get chatMediaFailed => 'Не удалось создать медиафайл.';
+
+  @override
+  String get chatServiceBusy => 'Сервис занят. Повторите попытку чуть позже.';
+
+  @override
+  String get chatAttachmentsTooLarge =>
+      'Вложения слишком большие. Выберите файлы поменьше.';
 
   @override
   String get prefGeneral => 'Генерал';
@@ -514,7 +562,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get modelLabel => 'Модель';
 
   @override
-  String get editConversationTitle => 'Переименовать';
+  String get editConversationTitle => 'Изменить заголовок';
 
   @override
   String get newTitle => 'New Title';
@@ -532,19 +580,19 @@ class AppLocalizationsRu extends AppLocalizations {
   String get noChats => 'Нет чатов';
 
   @override
-  String get noStarredChats => 'Нет помеченных чатов';
+  String get noStarredChats => 'Закреплённые чаты';
 
   @override
-  String get noStarredChatsMessage => 'Вы еще не пометили чат.';
+  String get noStarredChatsMessage => 'Пока нет закреплённых чатов';
 
   @override
-  String get starConversation => 'Звезда';
+  String get starConversation => 'Закрепить';
 
   @override
-  String get unstarConversation => 'Снять звездочку';
+  String get unstarConversation => 'Открепить';
 
   @override
-  String get renameConversation => 'Переименовать разговор';
+  String get renameConversation => 'Изменить заголовок';
 
   @override
   String get conversationName => 'Название беседы';
@@ -1974,7 +2022,7 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get fluxChatDescription =>
-      'Чаты Flux — это временные чаты, которые не сохраняются на вашем устройстве.';
+      'Чаты Flux не сохраняются в истории на вашем устройстве или на нашем сервере.';
 
   @override
   String get alwaysBest => 'Всегда лучший';
@@ -2438,7 +2486,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get pinLimitReached => 'Вы можете закрепить до 3 чатов.';
+  String get pinLimitReached => 'Вы можете закрепить до 10 чатов.';
 
   @override
   String get categoryAll => 'All';
@@ -3039,7 +3087,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get dataSyncNow => 'Sync now';
 
   @override
-  String get dataSyncStateDisabled => 'Off';
+  String get dataSyncStateDisabled => 'Выкл.';
 
   @override
   String get dataSyncStateIdle => 'Up to date';
@@ -3073,7 +3121,7 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get dataSyncSectionStorage => 'Storage';
+  String get dataSyncSectionStorage => 'Хранение';
 
   @override
   String get dataSyncDeviceStorage => 'On this device';
@@ -3097,7 +3145,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get dataSyncCatImages => 'Images';
 
   @override
-  String get dataSyncCatDocuments => 'Documents';
+  String get dataSyncCatDocuments => 'Документы';
 
   @override
   String get dataSyncCatAudio => 'Voice recordings';
@@ -3137,6 +3185,20 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get dataSyncDeleteAllDownloads => 'Delete all';
+
+  @override
+  String get dataSyncUnusedFiles => 'Unused files';
+
+  @override
+  String get dataSyncDeleteFileTitle => 'Delete from this device?';
+
+  @override
+  String get dataSyncDeleteModelBody =>
+      'You can download it again later. Your chats are kept.';
+
+  @override
+  String get dataSyncDeleteDocumentBody =>
+      'This document can\'t be recovered. Your chats are kept.';
 
   @override
   String get dataSyncSectionData => 'Your data';
@@ -3197,6 +3259,27 @@ class AppLocalizationsRu extends AppLocalizations {
   String get dataSyncEnableConfirm => 'Turn on';
 
   @override
+  String get dataSyncUnownedTitle => 'Include older chats?';
+
+  @override
+  String dataSyncUnownedBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Cortex cannot tell which account wrote $count chats on this device.',
+      one: 'Cortex cannot tell which account wrote 1 chat on this device.',
+    );
+    return '$_temp0 If someone else has used Cortex here, some may be theirs.\n\nChats you leave out stay on this device, and new messages in them are not synced either.';
+  }
+
+  @override
+  String get dataSyncUnownedInclude => 'Include them';
+
+  @override
+  String get dataSyncUnownedExclude => 'Leave them out';
+
+  @override
   String get dataSyncDisableTitle => 'Turn off cloud sync?';
 
   @override
@@ -3208,4 +3291,18 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get dataSyncDisableDelete => 'Delete the cloud copy';
+
+  @override
+  String get identity => 'Идентичность';
+
+  @override
+  String get accessoryColors => 'Цвета аксессуаров';
+
+  @override
+  String get voicesEmpty => 'Пока нет доступных голосов.';
+
+  @override
+  String unlinkExplanation(String method, String remaining) {
+    return 'После удаления $method войти этим способом будет нельзя. Доступные способы входа: $remaining.';
+  }
 }

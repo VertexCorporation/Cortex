@@ -1,3 +1,4 @@
+import 'package:cortex/overflow.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/axon/item.dart
@@ -32,7 +33,7 @@ class AxonItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Colors & Styles
+    AppColors.watch(context);
     // Pre-calculating these avoids logic inside the widget tree construction
     final Color textColor = AppColors.primaryColor.inverted;
     final Color iconColor = AppColors.primaryColor.inverted;
@@ -103,15 +104,14 @@ class AxonItem extends StatelessWidget {
 
                   // Label Area
                   Flexible(
-                    child: Text(
-                      label,
+                    child: OverflowText(
+                      text: label,
                       style: TextStyle(
                         fontFamily: 'Inter',
                         color: textColor,
                         fontSize: fontSize,
                         fontWeight: fontWeight,
                       ),
-                      overflow: TextOverflow.ellipsis,
                       maxLines: 1,
                     ),
                   ),

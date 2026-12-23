@@ -1,4 +1,5 @@
 import Network
+import UserNotifications
 import AVFoundation
 import UIKit
 import Flutter
@@ -38,6 +39,7 @@ import flutter_downloader
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
+        UNUserNotificationCenter.current().delegate = self
         networkMonitor.start(queue: DispatchQueue(label: "cortex.wifi"))
         let center = NotificationCenter.default
         center.addObserver(self, selector: #selector(hidePreview),
@@ -54,6 +56,7 @@ import flutter_downloader
         LlamaService.register(with: registry.registrar(forPlugin: "LlamaService")!)
         let messenger = engineBridge.applicationRegistrar.messenger()
 
+        SystemActions.bind(messenger)
         let preferences = FlutterMethodChannel(name: "com.vertex.cortex/preferences", binaryMessenger: messenger)
         preferences.setMethodCallHandler { [weak self] call, result in
             guard let self = self else { result(FlutterMethodNotImplemented); return }

@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../../../../l10n/app_localizations.dart';
 import '../../providers/new.dart';
 import 'widgets/form.dart';
@@ -11,10 +12,7 @@ import 'widgets/selector.dart';
 class CreateForm extends StatelessWidget {
   final ScrollController scrollController;
 
-  const CreateForm({
-    super.key,
-    required this.scrollController,
-  });
+  const CreateForm({super.key, required this.scrollController});
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +29,7 @@ class CreateForm extends StatelessWidget {
       controller: scrollController,
       padding: EdgeInsets.only(
         top: topContentPadding,
-        bottom: screenHeight * 0.05,
+        bottom: MediaQuery.paddingOf(context).bottom + screenHeight * 0.02,
       ),
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: horizontalPadding),

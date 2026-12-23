@@ -10,6 +10,39 @@ class AppLocalizationsKo extends AppLocalizations {
   AppLocalizationsKo([String locale = 'ko']) : super(locale);
 
   @override
+  String get characterColors => '캐릭터 색상';
+
+  @override
+  String get selectedChats => '선택한 채팅';
+
+  @override
+  String get duplicateTurn => '이미 접수된 요청이므로 다시 보내지 않았습니다.';
+
+  @override
+  String get switchCamera => '카메라 전환';
+
+  @override
+  String get cameraAccessNeeded => '설정에서 카메라 접근을 허용하세요.';
+
+  @override
+  String get cameraFlash => '플래시';
+
+  @override
+  String get cameraMissing => '카메라를 찾을 수 없습니다.';
+
+  @override
+  String get cameraBusy => '카메라를 사용하는 다른 앱을 닫고 다시 시도하세요.';
+
+  @override
+  String get visionUnavailable => '현재 이 이미지를 읽을 수 있는 모델이 없습니다.';
+
+  @override
+  String get chatNotificationReply => '답장';
+
+  @override
+  String get replaceSystemDraft => '현재 초안과 첨부 파일을 바꿀까요?';
+
+  @override
   String get cortexCalls => 'Cortex 전화';
 
   @override
@@ -42,6 +75,18 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get axonComingSoon => '곧 출시';
+
+  @override
+  String get chatImageEditFailed => '이미지를 편집하지 못했어요.';
+
+  @override
+  String get chatMediaFailed => '미디어를 생성하지 못했어요.';
+
+  @override
+  String get chatServiceBusy => '서비스가 혼잡합니다. 잠시 후 다시 시도하세요.';
+
+  @override
+  String get chatAttachmentsTooLarge => '첨부 파일이 너무 큽니다. 더 작은 파일을 선택하세요.';
 
   @override
   String get prefGeneral => '(주)대영';
@@ -503,7 +548,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get modelLabel => '모델';
 
   @override
-  String get editConversationTitle => '이름 변경';
+  String get editConversationTitle => '제목 변경';
 
   @override
   String get newTitle => '새 제목';
@@ -521,19 +566,19 @@ class AppLocalizationsKo extends AppLocalizations {
   String get noChats => '채팅 없음';
 
   @override
-  String get noStarredChats => '별표 표시된 채팅 없음';
+  String get noStarredChats => '고정된 채팅';
 
   @override
-  String get noStarredChatsMessage => '아직 별표 표시한 채팅이 없습니다.';
+  String get noStarredChatsMessage => '아직 고정된 채팅이 없습니다';
 
   @override
-  String get starConversation => '별표 표시';
+  String get starConversation => '고정';
 
   @override
-  String get unstarConversation => '언스타';
+  String get unstarConversation => '고정 해제';
 
   @override
-  String get renameConversation => '이름 대화';
+  String get renameConversation => '제목 변경';
 
   @override
   String get conversationName => '대화명';
@@ -1914,7 +1959,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get fluxChatTitle => '플럭스 채팅';
 
   @override
-  String get fluxChatDescription => 'Flux 채팅은 임시 채팅이며 기기에 저장되지 않습니다.';
+  String get fluxChatDescription => 'Flux 채팅은 기기나 서버의 채팅 기록에 저장되지 않습니다.';
 
   @override
   String get alwaysBest => '언제나 최고';
@@ -2364,7 +2409,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get pinLimitReached => '최대 3개의 채팅을 고정할 수 있습니다.';
+  String get pinLimitReached => '최대 10개의 채팅을 고정할 수 있습니다.';
 
   @override
   String get categoryAll => 'All';
@@ -2950,7 +2995,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get dataSyncNow => 'Sync now';
 
   @override
-  String get dataSyncStateDisabled => 'Off';
+  String get dataSyncStateDisabled => '끄기';
 
   @override
   String get dataSyncStateIdle => 'Up to date';
@@ -2984,7 +3029,7 @@ class AppLocalizationsKo extends AppLocalizations {
   }
 
   @override
-  String get dataSyncSectionStorage => 'Storage';
+  String get dataSyncSectionStorage => '저장 공간';
 
   @override
   String get dataSyncDeviceStorage => 'On this device';
@@ -3008,7 +3053,7 @@ class AppLocalizationsKo extends AppLocalizations {
   String get dataSyncCatImages => 'Images';
 
   @override
-  String get dataSyncCatDocuments => 'Documents';
+  String get dataSyncCatDocuments => '한국어 (Korean)';
 
   @override
   String get dataSyncCatAudio => 'Voice recordings';
@@ -3048,6 +3093,20 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get dataSyncDeleteAllDownloads => 'Delete all';
+
+  @override
+  String get dataSyncUnusedFiles => 'Unused files';
+
+  @override
+  String get dataSyncDeleteFileTitle => 'Delete from this device?';
+
+  @override
+  String get dataSyncDeleteModelBody =>
+      'You can download it again later. Your chats are kept.';
+
+  @override
+  String get dataSyncDeleteDocumentBody =>
+      'This document can\'t be recovered. Your chats are kept.';
 
   @override
   String get dataSyncSectionData => 'Your data';
@@ -3108,6 +3167,27 @@ class AppLocalizationsKo extends AppLocalizations {
   String get dataSyncEnableConfirm => 'Turn on';
 
   @override
+  String get dataSyncUnownedTitle => 'Include older chats?';
+
+  @override
+  String dataSyncUnownedBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Cortex cannot tell which account wrote $count chats on this device.',
+      one: 'Cortex cannot tell which account wrote 1 chat on this device.',
+    );
+    return '$_temp0 If someone else has used Cortex here, some may be theirs.\n\nChats you leave out stay on this device, and new messages in them are not synced either.';
+  }
+
+  @override
+  String get dataSyncUnownedInclude => 'Include them';
+
+  @override
+  String get dataSyncUnownedExclude => 'Leave them out';
+
+  @override
   String get dataSyncDisableTitle => 'Turn off cloud sync?';
 
   @override
@@ -3119,4 +3199,18 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get dataSyncDisableDelete => 'Delete the cloud copy';
+
+  @override
+  String get identity => '정체성';
+
+  @override
+  String get accessoryColors => '액세서리 색상';
+
+  @override
+  String get voicesEmpty => '사용 가능한 음성이 없습니다.';
+
+  @override
+  String unlinkExplanation(String method, String remaining) {
+    return '$method 삭제 후에는 이 방법으로 로그인할 수 없습니다. 계속 사용할 수 있는 로그인 방법은 $remaining입니다.';
+  }
 }

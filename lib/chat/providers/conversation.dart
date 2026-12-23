@@ -1,5 +1,6 @@
 // lib/chat/providers/conversation.dart
 
+import 'package:cortex/chat/flux.dart';
 import 'dart:async';
 
 import 'package:cortex/chat/services/storage.dart';
@@ -59,10 +60,13 @@ class ConversationProvider with ChangeNotifier {
   ConversationProvider() {
     try {
       if (Firebase.apps.isNotEmpty) {
-        _authSub = FirebaseAuth.instance.authStateChanges().listen((
+        var sessionUid = FirebaseAuth.instance.currentUser?.uid;
+      _authSub = FirebaseAuth.instance.authStateChanges().listen((
           User? user,
         ) {
-          if (user == null) {
+          final previousUid=sessionUid;
+        sessionUid=user?.uid;
+        if (user == null || (previousUid != null && previousUid != sessionUid)) {
             resetForLogout();
           }
         });
@@ -360,7 +364,7 @@ class ConversationProvider with ChangeNotifier {
 
   /// Promotes an ephemeral session to a real stored conversation.
   Future<void> promoteToPersistentSession() async {
-    if (!_isEphemeral || _conversationID == null) return;
+    if (!_isEphemeral || _conversationID == null || isFluxId(_conversationID)) return;
 
     final conversationId = _conversationID!;
 
@@ -759,8 +763,9 @@ class ConversationProvider with ChangeNotifier {
   void setErrorMessage(
     int index,
     String errorMessage,
-    bool isContentFlagError,
-  ) {
+    bool isContentFlagError, {
+    String? errorCode,
+  }) {
     if (index < 0 || index >= _messages.length) return;
 
     final aiMessage = _messages[index];
@@ -794,9 +799,15 @@ class ConversationProvider with ChangeNotifier {
       text: errorMessage,
       isThinking: false,
       isError: true,
+      errorCode: errorCode,
+      pendingMediaType: MediaGenerationType.none,
       includeInContext: false,
       toolActivity: '',
     );
+
+    if (_conversationID != null && !_isEphemeral) {
+      ChatStorageService.upsertMessage(_conversationID!, index, _messages[index]);
+    }
 
     if (isContentFlagError && index > 0) {
       final userMessageIndex = index - 1;
@@ -823,10 +834,12 @@ class ConversationProvider with ChangeNotifier {
   void showSendError(
     Message userMessage,
     String errorMessage,
-    bool isContentFlagError,
-  ) {
+    bool isContentFlagError, {
+    String? errorCode,
+  }) {
     if (_messages.isNotEmpty && _messages.last.isThinking) {
-      setErrorMessage(_messages.length - 1, errorMessage, isContentFlagError);
+      setErrorMessage(_messages.length - 1, errorMessage, isContentFlagError,
+          errorCode: errorCode);
       return;
     }
 
@@ -837,6 +850,8 @@ class ConversationProvider with ChangeNotifier {
       text: errorMessage,
       isUserMessage: false,
       isError: true,
+      errorCode: errorCode,
+      pendingMediaType: MediaGenerationType.none,
       includeInContext: false,
     );
 
@@ -848,6 +863,9 @@ class ConversationProvider with ChangeNotifier {
         _conversationID!,
         _messages.length - 2,
         finalUserMessage,
+      );
+      ChatStorageService.upsertMessage(
+        _conversationID!, _messages.length - 1, errorAIMessage,
       );
     }
 

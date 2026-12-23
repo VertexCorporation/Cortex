@@ -308,10 +308,7 @@ class AppBootstrap {
 
     // 6. Determine Theme.
     final savedTheme = activePrefs.getString('selectedTheme');
-    final String initialTheme = savedTheme ??
-        (PlatformDispatcher.instance.platformBrightness == Brightness.dark
-            ? 'dark'
-            : 'light');
+    final String initialTheme = savedTheme ?? 'system';
 
     final String? savedLanguage = activePrefs.getString('language_code');
 
@@ -708,6 +705,7 @@ List<SingleChildWidget> _buildCoreProviders(
     // Published voice list plus this device's choice. Loaded eagerly so the
     // settings row and voice mode agree from the first frame.
     ChangeNotifierProvider<VoiceCatalogProvider>(
+      lazy: false,
       create: (_) => VoiceCatalogProvider()..load(),
     ),
 

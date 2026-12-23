@@ -1,3 +1,6 @@
+import 'package:cortex/sheet.dart';
+import 'package:cortex/glass.dart';
+import 'package:cortex/notifications/introvert.dart';
 import 'package:cortex/brand/icon.dart';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -170,8 +173,10 @@ class _MarkupCanvasState extends State<MarkupCanvas> {
       if (mounted) widget.onChange(copy);
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(AppLocalizations.of(context)!.requestFailed)),
+        IntrovertNotificationService.show(
+          context,
+          AppLocalizations.of(context)!.requestFailed,
+          type: NotificationType.error,
         );
       }
     } finally {
@@ -181,10 +186,10 @@ class _MarkupCanvasState extends State<MarkupCanvas> {
 
   Future<void> pick() async {
     var hsv = HSVColor.fromColor(color);
-    final chosen = await showDialog<Color>(
+    final chosen = await showCortexDialog<Color>(
       context: context,
       builder: (ctx) => StatefulBuilder(
-        builder: (ctx, refresh) => AlertDialog(
+        builder: (ctx, refresh) => AlertDialog(shape:CortexGlass.shape,backgroundColor:CortexGlass.dialog,
           title: Text(AppLocalizations.of(ctx)!.customColor),
           content: Column(
             mainAxisSize: MainAxisSize.min,

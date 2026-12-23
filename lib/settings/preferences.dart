@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -35,7 +36,8 @@ enum Pref {
   cortexEyes(9),
   cortexFrames(9),
   cortexHat(9),
-  cortexColor(9);
+  cortexColor(9),
+  accessory(9);
 
   const Pref([this.count = 2, this.initial = 0]);
   final int count;
@@ -90,7 +92,17 @@ class Preferences extends ChangeNotifier {
   static const key = 'cortex.preferences.v1';
   final _values = <Pref, int>{};
 
-  int operator [](Pref p) => _values[p] ?? p.initial;
+  int? _previewAccent;
+  int operator [](Pref p) =>
+      (p == Pref.accent ? _previewAccent : null) ?? _values[p] ?? p.initial;
+
+  // Preview is never serialized by another queued preference write.
+  void previewAccent(int? value) {
+    if (_previewAccent == value) return;
+    _previewAccent = value;
+    notifyListeners();
+  }
+
   double get font => const [.9, 1.0, 1.16][Pref.font.value];
   double get leading => const [1.20, 1.38, 1.65][Pref.leading.value];
   double get rate => const [.8, 1.0, 1.2][Pref.rate.value];
@@ -107,13 +119,22 @@ class Preferences extends ChangeNotifier {
     }
   }
 
-  Future<void> syncPreview() async {
+  Future<void> syncPreview({bool? enabled}) async {
     try {
-      await platform.invokeMethod<void>('maskPreview', Pref.privacy.enabled);
+      await platform.invokeMethod<void>(
+        'maskPreview',
+        enabled ?? Pref.privacy.enabled,
+      );
     } on MissingPluginException {
       // Desktop and widget tests do not have a native recents surface.
-    } on PlatformException catch (error) {
-      debugPrint('Could not update task preview: $error');
+      if (enabled != null &&
+          (defaultTargetPlatform == TargetPlatform.iOS ||
+              defaultTargetPlatform == TargetPlatform.android)) {
+        rethrow;
+      }
+    } on PlatformException {
+      if (enabled != null) rethrow;
+      debugPrint('Could not restore task preview setting');
     }
   }
 
@@ -150,13 +171,19 @@ class Preferences extends ChangeNotifier {
         RangeError.checkValueInInterval(e.value, 0, e.key.count - 1);
       }
       final prefs = await SharedPreferences.getInstance();
-      final ok = await prefs.setString(
-        key,
-        jsonEncode({for (final e in merged.entries) e.key.name: e.value}),
-      );
-      if (!ok) throw StateError('Preferences write failed');
+      final mask = patch[Pref.privacy];
+      if (mask != null) await syncPreview(enabled: mask == 1);
+      try {
+        final ok = await prefs.setString(
+          key,
+          jsonEncode({for (final e in merged.entries) e.key.name: e.value}),
+        );
+        if (!ok) throw StateError('Preferences write failed');
+      } catch (_) {
+        if (mask != null) await syncPreview();
+        rethrow;
+      }
       _values.addAll(patch);
-      if (patch.containsKey(Pref.privacy)) await syncPreview();
       notifyListeners();
     });
     final tail = next.catchError((Object _) {});

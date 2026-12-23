@@ -38,7 +38,7 @@ class ModelCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
 
     final screenWidth = MediaQuery.sizeOf(context).width;
-    final bool isTablet = screenWidth >= 600;
+    final bool isTablet = screenWidth >= CortexDesign.medium;
 
     // --- DYNAMIC SIZES ---
     final double iconBoxSize = isTablet ? 48.0 : screenWidth * 0.11;
@@ -115,7 +115,7 @@ class ModelCard extends StatelessWidget {
                             width: iconBoxSize,
                             height: iconBoxSize,
                             padding: imagePath.endsWith('.svg')
-                                ? EdgeInsets.all(iconBoxSize * 0.22)
+                                ? EdgeInsets.all(iconBoxSize * (imagePath=='assets/cortex.svg' ? .28 : .22))
                                 : EdgeInsets.zero,
                             decoration: BoxDecoration(
                               borderRadius:

@@ -60,8 +60,8 @@ class OptionPanelItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.sizeOf(context).width;
-    final screenHeight = MediaQuery.sizeOf(context).height;
+    final screenWidth = MediaQuery.sizeOf(context).width.clamp(320.0, 440.0);
+    final screenHeight = MediaQuery.sizeOf(context).height.clamp(720.0, 960.0);
 
     // Define layout values based on screen size for responsiveness.
     final double defaultHorizontalPadding = screenWidth * 0.04;

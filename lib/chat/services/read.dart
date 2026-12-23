@@ -231,7 +231,8 @@ class ReadService {
       final List<Message> loadedMessages = rows.map((r) {
         if (r['uuid'] == null) needsDbUpdate = true;
         // Message.fromMap handles the migration from 'photoPath' to 'attachmentPaths'
-        return Message.fromMap(r);
+        // Persisted rows are snapshots. Only the live stream below may resume typing.
+        return Message.fromMap(r).copyWith(isThinking:false);
       }).toList();
 
       if (loadGeneration != _loadGeneration) {
@@ -265,8 +266,8 @@ class ReadService {
         await ChatStorageService.saveCurrentMessages(convId, healedMessages);
       }
       return true;
-    } catch (e, stacktrace) {
-      debugPrint("$logPrefix: Error loading messages: $e\n$stacktrace");
+    } catch (_) {
+      debugPrint("$logPrefix: Error loading messages");
       if (loadGeneration != _loadGeneration) return false;
       _conversationProvider.loadMessages([]);
       return true;
@@ -306,7 +307,7 @@ class ReadService {
           final folder = path.contains('/attachments/')
               ? '/attachments'
               : path.contains('/synced_media/')
-                  ? '/synced_media/${MediaVault.scope(MediaVault.owner)}'
+                  ? '/synced_media/${DbHelper.fileNameFor(DbHelper().accountId)}'
                   : '';
           final candidate = '${docsDir.path}$folder/$basename';
           if (basename.isNotEmpty && File(candidate).existsSync()) {
@@ -329,7 +330,7 @@ class ReadService {
       }
       return healed;
     } catch (e) {
-      debugPrint('[ReadService] Attachment path healing skipped: $e');
+      debugPrint('[ReadService] Attachment path healing skipped');
       return messages;
     }
   }

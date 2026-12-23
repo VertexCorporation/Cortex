@@ -1,16 +1,19 @@
-import '../security/screen.dart';
 import 'package:cortex/loading.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/settings/controller.dart
 
 import 'dart:async';
+
 import 'package:cortex/analytics/service.dart';
 import 'package:cortex/settings/providers/general.dart';
+
 import 'widgets/panel.dart';
 import '../sheet.dart';
+
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
 import '../app.dart';
 import '../appbar.dart';
 import '../cache.dart';
@@ -32,10 +35,7 @@ import 'skeleton.dart';
 class SettingsScreen extends StatefulWidget {
   final bool isFromActiveChat;
 
-  const SettingsScreen({
-    super.key,
-    this.isFromActiveChat = false,
-  });
+  const SettingsScreen({super.key, this.isFromActiveChat = false});
 
   @override
   State<SettingsScreen> createState() => _SettingsScreenState();
@@ -59,7 +59,8 @@ class _SettingsScreenState extends State<SettingsScreen>
     WidgetsBinding.instance.removeObserver(this);
     _scrollController.dispose();
     debugPrint(
-        "[SettingsScreen] Disposed and stopped observing app lifecycle.");
+      "[SettingsScreen] Disposed and stopped observing app lifecycle.",
+    );
     super.dispose();
   }
 
@@ -68,7 +69,8 @@ class _SettingsScreenState extends State<SettingsScreen>
     super.didChangeAppLifecycleState(state);
     if (state == AppLifecycleState.resumed && mounted) {
       debugPrint(
-          "[SettingsScreen] App resumed. Forcing a refresh of user data.");
+        "[SettingsScreen] App resumed. Forcing a refresh of user data.",
+      );
       CacheService.invalidate(CacheKey.settingsUserData);
       context.read<SettingsGeneralProvider>().refreshData();
     }
@@ -88,8 +90,9 @@ class _SettingsScreenState extends State<SettingsScreen>
 
         // Clamp the mathematical width used for fonts/padding to 500px to maintain
         // reasonable proportions when presented in a 680px desktop dialog.
-        final double scaleReferenceWidth =
-            containerWidth > 500 ? 500 : containerWidth;
+        final double scaleReferenceWidth = containerWidth > 500
+            ? 500
+            : containerWidth;
         final bool isTablet = containerWidth >= 600;
 
         // Override MediaQuery so child widgets don't calculate based on the massive 1920px screen
@@ -112,13 +115,26 @@ class _SettingsScreenState extends State<SettingsScreen>
                   final bool showSkeleton = generalProvider.userData == null;
 
                   return AnimatedSwitcher(
-                    duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : CortexDesign.motion,
+                    duration: MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero
+                        : CortexDesign.motion,
                     transitionBuilder: (child, animation) =>
                         FadeTransition(opacity: animation, child: child),
                     child: showSkeleton
-                        ? const SkeletonLoader(key: ValueKey('skeleton'))
-                        : _buildContent(context, widget.isFromActiveChat,
-                            isTablet, AppLocalizations.of(context)!),
+                        ? generalProvider.hasInternet
+                              ? const SkeletonLoader(key: ValueKey('skeleton'))
+                              : const SafeArea(
+                                  child: SingleChildScrollView(
+                                    padding: EdgeInsets.all(16),
+                                    child: SecuritySection(),
+                                  ),
+                                )
+                        : _buildContent(
+                            context,
+                            widget.isFromActiveChat,
+                            isTablet,
+                            AppLocalizations.of(context)!,
+                          ),
                   );
                 },
               ),
@@ -129,8 +145,12 @@ class _SettingsScreenState extends State<SettingsScreen>
     );
   }
 
-  Widget _buildContent(BuildContext context, bool isFromActiveChat,
-      bool isTablet, AppLocalizations l10n) {
+  Widget _buildContent(
+    BuildContext context,
+    bool isFromActiveChat,
+    bool isTablet,
+    AppLocalizations l10n,
+  ) {
     final screenWidth = MediaQuery.sizeOf(context).width;
     final generalProvider = context.watch<SettingsGeneralProvider>();
     final bool isAnonymous = generalProvider.isAnonymous;
@@ -139,33 +159,48 @@ class _SettingsScreenState extends State<SettingsScreen>
 
     final List<Widget> settingsItems = [
       const ProfileHeaderSection(),
-      if (!isAnonymous && !generalProvider.isVerified && generalProvider.hasInternet)
+      if (!isAnonymous &&
+          !generalProvider.isVerified &&
+          generalProvider.hasInternet)
         const _UnverifiedAccountPanel(),
       if (!isAnonymous && generalProvider.hasInternet)
-        const Padding(padding: EdgeInsets.only(top:16),child: UserSection()),
-      const SizedBox(height: 16),
-      SettingGroup([
-        SettingRow(l10n.security, () => openSecurity(context),
-            icon: Icons.shield_outlined),
-      ]),
+        const Padding(padding: EdgeInsets.only(top: 16), child: UserSection()),
       SettingLabel(l10n.prefGeneral),
-      const SettingGroup([AppLanguageSection(), AppThemeSection(), VoiceSection()]),
+      const SettingGroup([
+        AppLanguageSection(),
+        AppThemeSection(),
+        VoiceSection(),
+      ]),
       SettingLabel(l10n.personalization),
       const PersonalizationSection(),
-      const SizedBox(height: 16),
+      const SecuritySection(),
       const DataSyncSection(),
       SettingLabel(l10n.prefOther),
       SettingGroup([
-        SettingRow(l10n.prefChat,()=>openPreferences(context,PreferencePage.chat,l10n.prefChat),
-            icon:Icons.chat_bubble_outline_rounded),
-        SettingRow(l10n.prefDevice,()=>openPreferences(context,PreferencePage.device,l10n.prefDevice),
-            icon:Icons.storage_rounded),
-        SettingRow(l10n.prefSupport,()=>showPreferencePanel<void>(
-            context,l10n.prefSupport,(_)=>const SettingsSection()),icon:Icons.help_outline_rounded),
+        SettingRow(
+          l10n.prefChat,
+          () => openPreferences(context, PreferencePage.chat, l10n.prefChat),
+          icon: Icons.chat_bubble_outline_rounded,
+        ),
+        SettingRow(
+          l10n.prefDevice,
+          () =>
+              openPreferences(context, PreferencePage.device, l10n.prefDevice),
+          icon: Icons.storage_rounded,
+        ),
+        SettingRow(
+          l10n.prefSupport,
+          () => showPreferencePanel<void>(
+            context,
+            l10n.prefSupport,
+            (_) => const SettingsSection(),
+          ),
+          icon: Icons.help_outline_rounded,
+        ),
       ]),
-      const SizedBox(height:16),
+      const SizedBox(height: 16),
       DeleteSection(isFromActiveChat: isFromActiveChat),
-      SizedBox(height: isTablet ? 32.0 : 20.0),
+      const SizedBox(height: 4),
     ];
 
     return ScrollFog(
@@ -176,18 +211,19 @@ class _SettingsScreenState extends State<SettingsScreen>
       child: Container(
         alignment: Alignment.topCenter,
         child: Container(
-          constraints:
-              BoxConstraints(maxWidth: isTablet ? 800 : double.infinity),
+          constraints: BoxConstraints(
+            maxWidth: isTablet ? 800 : double.infinity,
+          ),
           child: ScrollConfiguration(
-            behavior:
-                ScrollConfiguration.of(context).copyWith(overscroll: false),
+            behavior: ScrollConfiguration.of(context)
+                .copyWith(overscroll: false),
             child: ListView.builder(
               controller: _scrollController,
               key: const PageStorageKey('settingsContent'),
               physics: const AlwaysScrollableScrollPhysics(),
               padding: EdgeInsets.only(
                 top: topPadding,
-                bottom: 20,
+                bottom: 8,
                 left: isTablet ? 32.0 : screenWidth * 0.04,
                 right: isTablet ? 32.0 : screenWidth * 0.04,
               ),
@@ -234,8 +270,9 @@ class __UnverifiedAccountPanelState extends State<_UnverifiedAccountPanel> {
     final verifyAttempts = generalProvider.verificationAttempts;
 
     if (createdAt != null) {
-      final deadline =
-          createdAt.toDate().add(Duration(hours: 24 * (verifyAttempts + 1)));
+      final deadline = createdAt.toDate().add(
+        Duration(hours: 24 * (verifyAttempts + 1)),
+      );
       final difference = deadline.difference(DateTime.now());
 
       setState(() {
@@ -311,43 +348,28 @@ class __UnverifiedAccountPanelState extends State<_UnverifiedAccountPanel> {
               Text(
                 appLocalizations.unverifiedAccountHeader,
                 style: TextStyle(
-                    fontSize: headerSize,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.primaryColor.inverted),
+                  fontSize: headerSize,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.primaryColor.inverted,
+                ),
                 textAlign: TextAlign.center,
               ),
               SizedBox(height: screenHeight * 0.01),
               Text(
                 appLocalizations.unverifiedAccountWarning(timeStr),
                 style: TextStyle(
-                    fontSize: bodySize, color: AppColors.quinaryColor),
+                  fontSize: bodySize,
+                  color: AppColors.quinaryColor,
+                ),
                 textAlign: TextAlign.center,
               ),
               SizedBox(height: screenHeight * 0.015),
               Text(
                 timeStr,
                 style: TextStyle(
-                    fontSize: bodySize,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.septenaryColor),
-              ),
-              SizedBox(height: screenHeight * 0.015),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                      minimumSize: Size.fromHeight(buttonHeight),
-                      backgroundColor: AppColors.senaryColor,
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10))),
-                  onPressed: () {
-                    CortexHaptics.lightImpact();
-                    context.read<SettingsGeneralProvider>().refreshData();
-                  },
-                  child: Text(appLocalizations.verifyNow,
-                      style: TextStyle(
-                          color: AppColors.primaryColor,
-                          fontSize: isTablet ? 18 : screenWidth * 0.04)),
+                  fontSize: bodySize,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.septenaryColor,
                 ),
               ),
               SizedBox(height: screenHeight * 0.015),
@@ -355,11 +377,38 @@ class __UnverifiedAccountPanelState extends State<_UnverifiedAccountPanel> {
                 width: double.infinity,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                      minimumSize: Size.fromHeight(buttonHeight),
-                      backgroundColor: AppColors.senaryColor,
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10))),
-                  onPressed: (generalProvider.isResendingEmail ||
+                    minimumSize: Size.fromHeight(buttonHeight),
+                    backgroundColor: AppColors.senaryColor,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  onPressed: () {
+                    CortexHaptics.lightImpact();
+                    context.read<SettingsGeneralProvider>().refreshData();
+                  },
+                  child: Text(
+                    appLocalizations.verifyNow,
+                    style: TextStyle(
+                      color: AppColors.primaryColor,
+                      fontSize: isTablet ? 18 : screenWidth * 0.04,
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(height: screenHeight * 0.015),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    minimumSize: Size.fromHeight(buttonHeight),
+                    backgroundColor: AppColors.senaryColor,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                  ),
+                  onPressed:
+                      (generalProvider.isResendingEmail ||
                           generalProvider.verificationAttempts >= 2)
                       ? null
                       : () {
@@ -372,15 +421,17 @@ class __UnverifiedAccountPanelState extends State<_UnverifiedAccountPanel> {
                       ? SizedBox(
                           height: 24,
                           width: 24,
-                          child: ActionShimmer(color: AppColors.primaryColor))
+                          child: ActionShimmer(color: AppColors.primaryColor),
+                        )
                       : Text(
                           appLocalizations.resendCode,
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                              color: (generalProvider.verificationAttempts >= 2)
-                                  ? AppColors.quinaryColor
-                                  : AppColors.primaryColor,
-                              fontSize: isTablet ? 18 : screenWidth * 0.04),
+                            color: (generalProvider.verificationAttempts >= 2)
+                                ? AppColors.quinaryColor
+                                : AppColors.primaryColor,
+                            fontSize: isTablet ? 18 : screenWidth * 0.04,
+                          ),
                         ),
                 ),
               ),
@@ -392,9 +443,10 @@ class __UnverifiedAccountPanelState extends State<_UnverifiedAccountPanel> {
                       appLocalizations.maxResendLimitReached,
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                          color: AppColors.septenaryColor,
-                          fontSize: bodySize,
-                          fontWeight: FontWeight.bold),
+                        color: AppColors.septenaryColor,
+                        fontSize: bodySize,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ),

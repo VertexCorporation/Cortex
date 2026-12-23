@@ -10,6 +10,42 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
+  String get characterColors => 'Karakter renkleri';
+
+  @override
+  String get selectedChats => 'Seçilen sohbetler';
+
+  @override
+  String get duplicateTurn => 'Bu istek daha önce alındı. Tekrar gönderilmedi.';
+
+  @override
+  String get switchCamera => 'Kamerayı değiştir';
+
+  @override
+  String get cameraAccessNeeded => 'Ayarlardan kamera erişimine izin ver.';
+
+  @override
+  String get cameraFlash => 'Flaş';
+
+  @override
+  String get cameraMissing => 'Kamera bulunamadı.';
+
+  @override
+  String get cameraBusy =>
+      'Kamera açılamadı. Kamerayı kullanan diğer uygulamaları kapatıp tekrar dene.';
+
+  @override
+  String get visionUnavailable =>
+      'Şu anda bu görseli okuyabilecek bir model yok.';
+
+  @override
+  String get chatNotificationReply => 'Yanıtla';
+
+  @override
+  String get replaceSystemDraft =>
+      'Mevcut taslağın ve eklerin değiştirilsin mi?';
+
+  @override
   String get cortexCalls => 'Cortex aramaları';
 
   @override
@@ -43,6 +79,19 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get axonComingSoon => 'Yakında';
+
+  @override
+  String get chatImageEditFailed => 'Görsel düzenlenemedi.';
+
+  @override
+  String get chatMediaFailed => 'Medya oluşturulamadı.';
+
+  @override
+  String get chatServiceBusy => 'Hizmet şu an meşgul. Biraz sonra tekrar dene.';
+
+  @override
+  String get chatAttachmentsTooLarge =>
+      'Ekler çok büyük. Daha küçük dosyalar seç.';
 
   @override
   String get prefGeneral => 'Genel';
@@ -510,7 +559,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get modelLabel => 'Zekâ';
 
   @override
-  String get editConversationTitle => 'Yeniden Adlandır';
+  String get editConversationTitle => 'Başlığı değiştir';
 
   @override
   String get newTitle => 'Yeni Başlık';
@@ -528,19 +577,19 @@ class AppLocalizationsTr extends AppLocalizations {
   String get noChats => 'Sohbet Yok';
 
   @override
-  String get noStarredChats => 'Yıldızlı Sohbet Yok';
+  String get noStarredChats => 'Sabitlenen sohbetler';
 
   @override
-  String get noStarredChatsMessage => 'Henüz bir sohbeti yıldızlamadınız.';
+  String get noStarredChatsMessage => 'Henüz sabitlenmiş sohbet yok';
 
   @override
-  String get starConversation => 'Yıldızla';
+  String get starConversation => 'Sabitle';
 
   @override
-  String get unstarConversation => 'Unstar';
+  String get unstarConversation => 'Sabitlemeyi kaldır';
 
   @override
-  String get renameConversation => 'Sohbeti Yeniden Adlandır';
+  String get renameConversation => 'Başlığı değiştir';
 
   @override
   String get conversationName => 'Sohbet Adı';
@@ -897,7 +946,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get help => 'Yardım';
 
   @override
-  String get supportCreator => 'Bir Yaratıcıyı Destekleyin';
+  String get supportCreator => 'Bir yaratıcıyı destekle';
 
   @override
   String get enterYourTag =>
@@ -1248,8 +1297,7 @@ class AppLocalizationsTr extends AppLocalizations {
       'Limitinize ulaştınız, daha fazlasının kilidini açmak ve sohbete devam etmek için yükseltme yapın.';
 
   @override
-  String get errorServer =>
-      'Beklenmedik bir sunucu hatası oluştu. Lütfen daha sonra tekrar deneyin.';
+  String get errorServer => 'Sunucu yanıt veremedi. Biraz sonra tekrar dene.';
 
   @override
   String get errorNetwork =>
@@ -1271,7 +1319,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get falErrorImageRequired =>
-      'Bu yapay zeka bir referans görseli gerektiriyor, lütfen bir görsel ekleyip tekrar deneyin.';
+      'Bu yapay zekâ bir referans görseli gerektiriyor, lütfen bir görsel ekleyip tekrar deneyin.';
 
   @override
   String get falErrorAudioRequired =>
@@ -1959,7 +2007,7 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get fluxChatDescription =>
-      'Flux sohbetler geçici sohbetlerdir ve cihazınıza kaydedilmez.';
+      'Flux sohbetleri cihazınıza veya sunucumuza sohbet geçmişi olarak kaydedilmez.';
 
   @override
   String get alwaysBest => 'Her zaman en iyisi';
@@ -2421,7 +2469,7 @@ class AppLocalizationsTr extends AppLocalizations {
   }
 
   @override
-  String get pinLimitReached => 'En fazla 3 sohbeti sabitleyebilirsiniz.';
+  String get pinLimitReached => 'En fazla 10 sohbeti sabitleyebilirsiniz.';
 
   @override
   String get categoryAll => 'Tümü';
@@ -2448,7 +2496,7 @@ class AppLocalizationsTr extends AppLocalizations {
   String get categoryInanimate => 'Cansız';
 
   @override
-  String get voiceSelection => 'Yapay Zeka Sesi';
+  String get voiceSelection => 'Yapay Zekâ Sesi';
 
   @override
   String get voiceSelectionDescription =>
@@ -3119,6 +3167,20 @@ class AppLocalizationsTr extends AppLocalizations {
   String get dataSyncDeleteAllDownloads => 'Tümünü sil';
 
   @override
+  String get dataSyncUnusedFiles => 'Kullanılmayan dosyalar';
+
+  @override
+  String get dataSyncDeleteFileTitle => 'Bu cihazdan silinsin mi?';
+
+  @override
+  String get dataSyncDeleteModelBody =>
+      'Daha sonra yeniden indirebilirsin. Sohbetlerin silinmez.';
+
+  @override
+  String get dataSyncDeleteDocumentBody =>
+      'Bu belge geri getirilemez. Sohbetlerin silinmez.';
+
+  @override
   String get dataSyncSectionData => 'Verilerin';
 
   @override
@@ -3178,6 +3240,25 @@ class AppLocalizationsTr extends AppLocalizations {
   String get dataSyncEnableConfirm => 'Aç';
 
   @override
+  String get dataSyncUnownedTitle => 'Eski sohbetler de yüklensin mi?';
+
+  @override
+  String dataSyncUnownedBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bu cihazdaki $count sohbeti hangi hesabın yazdığı bilinmiyor.',
+    );
+    return '$_temp0 Cortex\'i bu cihazda başkası da kullandıysa bazıları ona ait olabilir.\n\nYüklemediğin sohbetler bu cihazda kalır; onlara yazacağın yeni mesajlar da senkronize edilmez.';
+  }
+
+  @override
+  String get dataSyncUnownedInclude => 'Yükle';
+
+  @override
+  String get dataSyncUnownedExclude => 'Yükleme';
+
+  @override
   String get dataSyncDisableTitle => 'Bulut senkronizasyonu kapatılsın mı?';
 
   @override
@@ -3188,4 +3269,18 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get dataSyncDisableDelete => 'Buluttaki kopyayı sil';
+
+  @override
+  String get identity => 'Kimlik';
+
+  @override
+  String get accessoryColors => 'Aksesuar Renkleri';
+
+  @override
+  String get voicesEmpty => 'Henüz kullanılabilir ses yok.';
+
+  @override
+  String unlinkExplanation(String method, String remaining) {
+    return '$method yöntemini kaldırırsanız bu yöntemle giriş yapamazsınız. Giriş için kullanabileceğiniz diğer yöntemler: $remaining.';
+  }
 }

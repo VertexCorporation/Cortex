@@ -1,29 +1,26 @@
+import 'package:cortex/design.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/glass.dart';
 // lib/inbox/widgets/tiles/actions/panel.dart
 
 import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+
 import 'buttons.dart';
 
 class ActionPanelController {
   final Future<void> Function() _closeImpl;
-  bool _isClosed = false;
+  Future<void>? _closing;
 
   // Global reference to the currently open panel
   static ActionPanelController? _activeController;
+  static bool get visible => _activeController != null;
 
   ActionPanelController._(this._closeImpl);
 
-  Future<void> close() async {
-    if (_isClosed) return;
-    _isClosed = true;
-    if (_activeController == this) {
-      _activeController = null;
-    }
-    await _closeImpl();
-  }
+  Future<void> close() => _closing ??= _closeImpl();
 
   static Future<void> closeCurrent() async {
     if (_activeController != null) {
@@ -37,13 +34,15 @@ ActionPanelController showActionPanel({
   required Offset touchPosition,
   required List<ActionPanelButton> buttons,
   VoidCallback? onClosed,
+  ValueChanged<double>? onProgress,
+  bool dismissOnBack = false,
 }) {
   final overlay = Overlay.of(context);
   final screenHeight = MediaQuery.sizeOf(context).height;
   final screenWidth = MediaQuery.sizeOf(context).width;
 
   // Tablet detection - wider panel for tablets to fit buttons properly
-  final bool isTablet = screenWidth > 600;
+  final bool isTablet = screenWidth >= CortexDesign.medium;
 
   // Dynamic panel width based on device type
   // Tablet needs wider panel because buttons have larger touch targets
@@ -79,6 +78,10 @@ ActionPanelController showActionPanel({
 
   final controller = ActionPanelController._(requestClose);
 
+  final history = dismissOnBack
+      ? LocalHistoryEntry(onRemove: controller.close)
+      : null;
+  if (history != null) ModalRoute.of(context)?.addLocalHistoryEntry(history);
   entry = OverlayEntry(
     builder: (overlayContext) {
       return GestureDetector(
@@ -94,13 +97,22 @@ ActionPanelController showActionPanel({
               top: top,
               left: left,
               child: _AnimatedPanelContainer(
+                onProgress: onProgress,
                 openUpwards: openUpwards,
                 width: panelWidth,
                 buttons: buttons,
                 isClosing: isClosing,
                 onDismissed: () {
                   if (!closeCompleter.isCompleted) closeCompleter.complete();
+                  history?.remove();
                   entry.remove();
+                  entry.dispose();
+                  if (identical(
+                    ActionPanelController._activeController,
+                    controller,
+                  )) {
+                    ActionPanelController._activeController = null;
+                  }
                   onClosed?.call();
                 },
               ),
@@ -111,7 +123,27 @@ ActionPanelController showActionPanel({
     },
   );
 
-  overlay.insert(entry);
+  final previous = ActionPanelController._activeController;
+  if (previous == null) {
+    overlay.insert(entry);
+  } else {
+    previous.close().then((_) {
+      if (!context.mounted ||
+          !overlay.mounted ||
+          isClosing.value ||
+          !identical(ActionPanelController._activeController, controller)) {
+        if (identical(ActionPanelController._activeController, controller)) {
+          ActionPanelController._activeController = null;
+        }
+        history?.remove();
+        entry.dispose();
+        closeCompleter.complete();
+        onClosed?.call();
+        return;
+      }
+      overlay.insert(entry);
+    });
+  }
 
   // Register as active
   ActionPanelController._activeController = controller;
@@ -125,12 +157,14 @@ class _AnimatedPanelContainer extends StatefulWidget {
   final List<ActionPanelButton> buttons;
   final ValueListenable<bool> isClosing;
   final VoidCallback onDismissed;
+  final ValueChanged<double>? onProgress;
 
   const _AnimatedPanelContainer({
     required this.openUpwards,
     required this.width,
     required this.buttons,
     required this.isClosing,
+    this.onProgress,
     required this.onDismissed,
   });
 
@@ -148,10 +182,18 @@ class _AnimatedPanelContainerState extends State<_AnimatedPanelContainer>
   void initState() {
     super.initState();
     _animationController = AnimationController(
-      duration: const Duration(milliseconds: 165),
-      reverseDuration: const Duration(milliseconds: 135),
+      duration: const Duration(milliseconds: 200),
+      reverseDuration: const Duration(milliseconds: 200),
       vsync: this,
-    )..forward();
+    );
+    if (widget.onProgress != null) {
+      _animationController.addListener(
+        () => widget.onProgress!(
+          Curves.easeOutCubic.transform(_animationController.value),
+        ),
+      );
+    }
+    _animationController.forward();
 
     widget.isClosing.addListener(_handleClosingChanged);
     _handleClosingChanged();
@@ -185,8 +227,9 @@ class _AnimatedPanelContainerState extends State<_AnimatedPanelContainer>
 
   @override
   Widget build(BuildContext context) {
-    final Alignment origin =
-        widget.openUpwards ? Alignment.bottomCenter : Alignment.topCenter;
+    final Alignment origin = widget.openUpwards
+        ? Alignment.bottomCenter
+        : Alignment.topCenter;
 
     final progress = _animationController.drive(
       CurveTween(curve: Curves.easeOutCubic),
@@ -206,17 +249,7 @@ class _AnimatedPanelContainerState extends State<_AnimatedPanelContainer>
               decoration: BoxDecoration(
                 color: CortexGlass.fill,
                 borderRadius: BorderRadius.circular(22),
-                border: Border.all(
-                  color: CortexGlass.line,
-                  width: 0.8,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.1),
-                    blurRadius: 15,
-                    offset: const Offset(0, 5),
-                  )
-                ],
+                border: Border.all(color: CortexGlass.line, width: 0.8),
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,

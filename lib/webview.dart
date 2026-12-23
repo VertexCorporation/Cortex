@@ -201,7 +201,7 @@ class _WebViewModalContentState extends State<_WebViewModalContent>
                       fontWeight: FontWeight.bold,
                       color: AppColors.primaryColor.inverted,
                     ),
-                    overflow: TextOverflow.ellipsis,
+                    overflow: TextOverflow.fade,
                   ),
                 ),
                 const SizedBox(width:48),

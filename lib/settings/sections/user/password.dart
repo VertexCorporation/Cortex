@@ -2,7 +2,8 @@ part of '../user.dart';
 
 /// A self-contained, stateful widget for the "Change Password" dialog.
 class _ChangePasswordDialog extends StatefulWidget {
-  const _ChangePasswordDialog();
+  const _ChangePasswordDialog(this.uid);
+  final String uid;
 
   @override
   State<_ChangePasswordDialog> createState() => _ChangePasswordDialogState();
@@ -52,6 +53,10 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog>
     final appLocalizations = AppLocalizations.of(context)!;
     final navigator = Navigator.of(context);
 
+    if (context.read<AuthService>().currentUser?.uid != widget.uid) {
+      setState(() => _oldPassError = appLocalizations.verifyAgain);
+      return;
+    }
     final oldPass = _oldPassController.text;
     final newPass = _newPassController.text;
     final confirmPass = _confirmPassController.text;
@@ -109,13 +114,26 @@ class _ChangePasswordDialogState extends State<_ChangePasswordDialog>
       padding: const EdgeInsets.only(top: 10),
       child: ShakeWidget(
         controller: shake,
-        child: TextField(
-          controller: controller,
-          obscureText: true,
-          enabled: !busy,
-          autocorrect: false,
-          enableSuggestions: false,
-          decoration: InputDecoration(labelText: label, errorText: error),
+        child: Column(
+          children: [
+            AccountField(
+              controller: controller,
+              kind: AccountFieldKind.password,
+              enabled: !busy,
+              label: label,
+              registering: controller != _oldPassController,
+              error: error,
+              changed: () => setState(() {
+                if (controller == _oldPassController) _oldPassError = null;
+                if (controller == _newPassController) _newPassError = null;
+                _confirmPassError = null;
+              }),
+              submit: controller == _confirmPassController && !busy
+                  ? _handleChangePassword
+                  : null,
+            ),
+            AccountError(error),
+          ],
         ),
       ),
     );

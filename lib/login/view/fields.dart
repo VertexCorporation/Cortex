@@ -1,21 +1,35 @@
+import 'package:cortex/design.dart';
+import 'package:cortex/counted_field.dart';
 import 'package:flutter/material.dart';
 
 import '../../brand/icon.dart';
 
-/// Fit the form as a unit after the surrounding panel has compacted for the IME.
-/// Keep a finite layout width so text can wrap before the scale-down fallback.
+/// Scroll only when content exceeds the available viewport.
 class FixedAuthLayout extends StatelessWidget {
   const FixedAuthLayout({super.key, required this.child});
   final Widget child;
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) => FittedBox(
-      fit: BoxFit.scaleDown,
-      alignment: Alignment.topCenter,
-      child: SizedBox(width: box.maxWidth, child: child),
+    builder: (context, box) => CustomScrollView(
+      shrinkWrap: true,
+      primary: false,
+      physics: const ClampingScrollPhysics(),
+      slivers: [
+        SliverToBoxAdapter(
+          child: _AuthViewport(compact: box.maxHeight < 430, child: child),
+        ),
+      ],
     ),
   );
+}
+
+class _AuthViewport extends InheritedWidget {
+  const _AuthViewport({required this.compact, required super.child});
+  final bool compact;
+  @override
+  bool updateShouldNotify(_AuthViewport oldWidget) =>
+      oldWidget.compact != compact;
 }
 
 class AccountField extends StatefulWidget {
@@ -30,13 +44,18 @@ class AccountField extends StatefulWidget {
     this.submit,
     this.maxLength,
     this.registering = false,
+    this.lines = 1,
+    this.error,
+    this.autofocus = false,
   });
 
   final TextEditingController controller;
   final FocusNode? focusNode;
   final String label;
   final AccountFieldKind kind;
-  final bool enabled, registering;
+  final bool enabled, registering, autofocus;
+  final int lines;
+  final String? error;
   final VoidCallback changed;
   final VoidCallback? submit;
   final int? maxLength;
@@ -45,7 +64,7 @@ class AccountField extends StatefulWidget {
   State<AccountField> createState() => _AccountFieldState();
 }
 
-enum AccountFieldKind { username, email, password }
+enum AccountFieldKind { username, email, password, text }
 
 class _AccountFieldState extends State<AccountField> {
   bool _hidden = true;
@@ -56,78 +75,114 @@ class _AccountFieldState extends State<AccountField> {
     final ink = dark ? Colors.white : Colors.black;
     final pass = widget.kind == AccountFieldKind.password;
     final (icon, keyboard, hint) = switch (widget.kind) {
+      AccountFieldKind.text => (
+        Icons.person_outline,
+        widget.lines > 1 ? TextInputType.multiline : TextInputType.text,
+        null,
+      ),
       AccountFieldKind.username => (
-        Icons.alternate_email, TextInputType.text, AutofillHints.newUsername,
+        Icons.alternate_email,
+        TextInputType.text,
+        AutofillHints.newUsername,
       ),
       AccountFieldKind.email => (
-        Icons.mail_outline, TextInputType.emailAddress,
+        Icons.mail_outline,
+        TextInputType.emailAddress,
         widget.registering ? AutofillHints.email : AutofillHints.username,
       ),
       AccountFieldKind.password => (
-        Icons.lock_outline, TextInputType.visiblePassword,
+        Icons.lock_outline,
+        TextInputType.visiblePassword,
         widget.registering ? AutofillHints.newPassword : AutofillHints.password,
       ),
     };
     OutlineInputBorder border(double opacity) => OutlineInputBorder(
       borderRadius: BorderRadius.circular(16),
-      borderSide: BorderSide(color: ink.withValues(alpha: opacity)),
+      borderSide: BorderSide(
+        color: widget.error == null
+            ? ink.withValues(alpha: opacity)
+            : Theme.of(context).colorScheme.error,
+      ),
     );
-    return TextField(
+    return CountedField(
       controller: widget.controller,
-      focusNode: widget.focusNode,
-      enabled: widget.enabled,
-      obscureText: pass && _hidden,
-      autocorrect: false,
-      enableSuggestions: false,
-      keyboardType: keyboard,
-      autofillHints: [hint],
-      maxLength: widget.maxLength,
-      textInputAction: pass ? TextInputAction.done : TextInputAction.next,
-      onSubmitted: pass ? (_) => widget.submit?.call() : null,
-      onChanged: (_) => widget.changed(),
-      style: TextStyle(color: ink, fontSize: 15),
-      cursorColor: ink,
-      decoration: InputDecoration(
-        counterText: '',
-        filled: true,
-        fillColor: dark ? const Color(0xff242426) : const Color(0xfff2f2f4),
-        hintText: widget.label,
-        hintStyle: TextStyle(color: ink.withValues(alpha: .60)),
-        contentPadding: const EdgeInsets.symmetric(vertical: 13, horizontal: 12),
-        prefixIcon: VertexIcon(icon, size: 20, color: ink.withValues(alpha: .72)),
-        suffixIcon: pass
-            ? Semantics(
-                toggled: !_hidden,
-                label: widget.label,
-                child: IconButton(
-                  onPressed: widget.enabled
-                      ? () => setState(() => _hidden = !_hidden)
-                      : null,
-                  icon: AnimatedSwitcher(
-                    duration: MediaQuery.disableAnimationsOf(context)
-                        ? Duration.zero
-                        : const Duration(milliseconds: 180),
-                    switchInCurve: Curves.easeOutCubic,
-                    transitionBuilder: (child, animation) => FadeTransition(
-                      opacity: animation,
-                      child: ScaleTransition(
-                        scale: Tween<double>(begin: .65, end: 1).animate(animation),
-                        child: child,
+      limit: widget.maxLength,
+      child: TextField(
+        controller: widget.controller,
+        focusNode: widget.focusNode,
+        enabled: widget.enabled,
+        obscureText: pass && _hidden,
+        autocorrect: false,
+        enableSuggestions: false,
+        keyboardType: keyboard,
+        autofocus: widget.autofocus,
+        minLines: widget.lines,
+        maxLines: widget.lines > 1 ? 6 : 1,
+        autofillHints: hint == null ? null : [hint],
+        maxLength: widget.maxLength,
+        textInputAction: widget.lines > 1
+            ? TextInputAction.newline
+            : pass && widget.submit != null
+            ? TextInputAction.done
+            : TextInputAction.next,
+        onSubmitted: pass && widget.submit != null
+            ? (_) => widget.submit?.call()
+            : null,
+        onChanged: (_) => widget.changed(),
+        style: TextStyle(color: ink, fontSize: 15),
+        cursorColor: ink,
+        decoration: InputDecoration(
+          counterText: '',
+          filled: true,
+          fillColor: Theme.of(context).inputDecorationTheme.fillColor,
+          hintText: widget.label,
+          hintStyle: TextStyle(color: ink.withValues(alpha: .60)),
+          contentPadding: const EdgeInsets.symmetric(
+            vertical: 13,
+            horizontal: 12,
+          ),
+          prefixIcon: widget.kind == AccountFieldKind.text
+              ? null
+              : VertexIcon(icon, size: 20, color: ink.withValues(alpha: .72)),
+          suffixIcon: pass
+              ? Semantics(
+                  toggled: !_hidden,
+                  label: widget.label,
+                  child: IconButton(
+                    onPressed: widget.enabled
+                        ? () => setState(() => _hidden = !_hidden)
+                        : null,
+                    icon: AnimatedSwitcher(
+                      duration: MediaQuery.disableAnimationsOf(context)
+                          ? Duration.zero
+                          : const Duration(milliseconds: 180),
+                      switchInCurve: Curves.easeOutCubic,
+                      transitionBuilder: (child, animation) => FadeTransition(
+                        opacity: animation,
+                        child: ScaleTransition(
+                          scale: Tween<double>(
+                            begin: .65,
+                            end: 1,
+                          ).animate(animation),
+                          child: child,
+                        ),
+                      ),
+                      child: VertexIcon(
+                        _hidden
+                            ? Icons.visibility_off_outlined
+                            : Icons.visibility_outlined,
+                        key: ValueKey(_hidden),
+                        color: ink,
+                        size: 20,
                       ),
                     ),
-                    child: VertexIcon(
-                      _hidden ? Icons.visibility_off_outlined : Icons.visibility_outlined,
-                      key: ValueKey(_hidden),
-                      color: ink,
-                      size: 20,
-                    ),
                   ),
-                ),
-              )
-            : null,
-        disabledBorder: border(.10),
-        enabledBorder: border(.10),
-        focusedBorder: border(.55),
+                )
+              : null,
+          disabledBorder: border(.10),
+          enabledBorder: border(.10),
+          focusedBorder: border(.55),
+        ),
       ),
     );
   }
@@ -214,8 +269,10 @@ class AccountHeading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
-    if (keyboard > 0 && MediaQuery.sizeOf(context).height - keyboard < 430) {
+    final keyboard = KeyboardInset.heightOf(context);
+    if (context.dependOnInheritedWidgetOfExactType<_AuthViewport>()?.compact ==
+            true ||
+        (keyboard > 0 && MediaQuery.sizeOf(context).height - keyboard < 430)) {
       return const SizedBox(height: 4);
     }
     return Column(
@@ -233,7 +290,8 @@ class AccountHeading extends StatelessWidget {
         Text(
           subtitle,
           style: TextStyle(
-            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: .65),
+            color: Theme.of(context).colorScheme.onSurface
+                .withValues(alpha: .65),
             fontSize: 15,
           ),
           textAlign: TextAlign.center,

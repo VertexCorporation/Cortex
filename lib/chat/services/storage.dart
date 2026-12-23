@@ -1,3 +1,4 @@
+import 'package:cortex/chat/flux.dart';
 // lib/chat/services/storage.dart
 
 import 'package:cortex/security/media_vault.dart';
@@ -80,7 +81,7 @@ class ChatStorageService {
     String? modelImagePath,
     bool isStarred = false,
   }) async {
-    if (isFluxMode) return null;
+    if (isFluxMode || isFluxId(id)) return null;
     try {
       final db = await DbHelper().db;
       final savedTitle = await db.transaction((txn) async {
@@ -176,7 +177,7 @@ class ChatStorageService {
         };
       }).toList();
     } catch (error) {
-      debugPrint('[Storage] Past-chat recall skipped: $error');
+      debugPrint('[Storage] Past-chat recall skipped');
       return const [];
     }
   }
@@ -200,7 +201,7 @@ class ChatStorageService {
 
       return results.map((row) => row['conversationId'] as String).toList();
     } catch (e) {
-      debugPrint("[Storage] Error searching conversations: $e");
+      debugPrint("[Storage] Error searching conversations");
       return [];
     }
   }
@@ -243,7 +244,7 @@ class ChatStorageService {
         );
       }).toList();
     } catch (e) {
-      debugPrint("[Storage] Error deep searching messages: $e");
+      debugPrint("[Storage] Error deep searching messages");
       return [];
     }
   }
@@ -289,7 +290,7 @@ class ChatStorageService {
       ''');
       return results;
     } catch (e) {
-      debugPrint("[Storage] Error fetching optimized conversations: $e");
+      debugPrint("[Storage] Error fetching optimized conversations");
       return [];
     }
   }
@@ -390,7 +391,7 @@ class ChatStorageService {
     String convId,
     Database db,
   ) async {
-    if (isFluxMode) return;
+    if (isFluxMode || isFluxId(convId)) return;
     try {
       await db.update(
         'conversations',
@@ -409,7 +410,7 @@ class ChatStorageService {
     String? modelTitle,
     String? modelImagePath,
   }) async {
-    if (isFluxMode) return;
+    if (isFluxMode || isFluxId(id)) return;
     try {
       final db = await DbHelper().db;
       final updateData = <String, Object?>{'modelId': newModelId};
@@ -436,7 +437,7 @@ class ChatStorageService {
     required String modelTitle,
     required String modelImagePath,
   }) async {
-    if (isFluxMode) return;
+    if (isFluxMode || isFluxId(id)) return;
     try {
       final db = await DbHelper().db;
       await db.update(
@@ -457,7 +458,7 @@ class ChatStorageService {
     Message m,
     int idx,
   ) async {
-    if (isFluxMode || !m.isVisible) return;
+    if (isFluxMode || isFluxId(convId) || !m.isVisible) return;
     try {
       final db = await DbHelper().db;
 
@@ -481,6 +482,10 @@ class ChatStorageService {
           'ts': m.sentAt ?? DateTime.now().millisecondsSinceEpoch,
           'toolSteps': m.toolSteps.isNotEmpty ? jsonEncode(m.toolSteps) : null,
           'isIncomplete': m.isIncomplete ? 1 : 0,
+          'isError': m.isError ? 1 : 0,
+          'errorCode': m.errorCode,
+          'inputMode': m.inputMode,
+          'retryPlugins': m.retryPlugins,
           'flowParticipant': m.flowParticipant,
         },
         where: 'conversationId = ? AND idx = ?',
@@ -496,7 +501,7 @@ class ChatStorageService {
     String convId,
     List<Message> msgs,
   ) async {
-    if (isFluxMode) return;
+    if (isFluxMode || isFluxId(convId)) return;
     // Filter out invisible messages from the batch save
     final visibleMsgs = msgs.where((m) => m.isVisible).toList();
 
@@ -534,6 +539,10 @@ class ChatStorageService {
           'ts': m.sentAt ?? DateTime.now().millisecondsSinceEpoch,
           'toolSteps': m.toolSteps.isNotEmpty ? jsonEncode(m.toolSteps) : null,
           'isIncomplete': m.isIncomplete ? 1 : 0,
+          'isError': m.isError ? 1 : 0,
+          'errorCode': m.errorCode,
+          'inputMode': m.inputMode,
+          'retryPlugins': m.retryPlugins,
           'flowParticipant': m.flowParticipant,
         });
       }
@@ -624,7 +633,7 @@ class ChatStorageService {
   }
 
   static Future<void> upsertMessage(String convId, int idx, Message m) async {
-    if (isFluxMode || !m.isVisible) return;
+    if (isFluxMode || isFluxId(convId) || !m.isVisible) return;
     try {
       final db = await DbHelper().db;
 
@@ -649,6 +658,10 @@ class ChatStorageService {
         'ts': m.sentAt ?? DateTime.now().millisecondsSinceEpoch,
         'toolSteps': m.toolSteps.isNotEmpty ? jsonEncode(m.toolSteps) : null,
         'isIncomplete': m.isIncomplete ? 1 : 0,
+        'isError': m.isError ? 1 : 0,
+        'errorCode': m.errorCode,
+        'inputMode': m.inputMode,
+          'retryPlugins': m.retryPlugins,
         'flowParticipant': m.flowParticipant,
       };
 
@@ -692,7 +705,7 @@ class ChatStorageService {
       ''');
       return rows;
     } catch (e) {
-      debugPrint("[ChatStorage] Error fetching all generated media: $e");
+      debugPrint("[ChatStorage] Error fetching all generated media");
       return [];
     }
   }
@@ -722,21 +735,24 @@ class ChatStorageService {
     }
   }
 
-  static Future<void> deleteConversation(String id) async {
+  static Future<bool> deleteConversation(String id) async {
     try {
       final mediaPaths = await getMediaPathsForConversation(id);
-      await _deleteMediaFiles(mediaPaths);
-
       final db = await DbHelper().db;
-      await db.delete('messages', where: 'conversationId = ?', whereArgs: [id]);
-      await db.delete('conversations', where: 'id = ?', whereArgs: [id]);
+      await db.transaction((txn) async {
+        await txn.delete('messages', where: 'conversationId = ?', whereArgs: [id]);
+        await txn.delete('conversations', where: 'id = ?', whereArgs: [id]);
+      });
+      await _deleteMediaFiles(mediaPaths);
 
       CacheService.invalidateConversationCache();
       CacheService.invalidate(CacheKey.recentModels);
 
       AppDataState().markUserDataAsChanged();
+      return true;
     } catch (e) {
       _handleDiskError(e, 'deleteConversation');
+      return false;
     }
   }
 
@@ -812,6 +828,7 @@ class ChatStorageService {
     String source = 'unknown',
     String? expectedCurrentTitle,
   }) async {
+    if (isFluxId(id)) return null;
     final trimmedTitle = newTitle.trim();
     if (id.trim().isEmpty || trimmedTitle.isEmpty) {
       debugPrint(
@@ -957,7 +974,7 @@ class ChatStorageService {
         try {
           await MediaVault.remove(path);
         } catch (e) {
-          debugPrint("[ChatStorage] Error deleting media file: $e");
+          debugPrint("[ChatStorage] Error deleting media file");
         }
       }
     }

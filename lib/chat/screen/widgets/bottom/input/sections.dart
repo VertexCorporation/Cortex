@@ -1,5 +1,5 @@
+import 'package:cortex/overflow.dart';
 import 'package:cortex/brand/icon.dart';
-import 'package:cortex/glass.dart';
 import 'package:cortex/design.dart';
 // lib/chat/screen/widgets/bottom/input/sections.dart
 //
@@ -237,7 +237,7 @@ class _AttachmentListWithFogState extends State<AttachmentListWithFog>
             : 0,
         width: double.infinity,
         child: widget.attachments.isNotEmpty
-            ? ScrollFogHorizontal(color:CortexGlass.panel,
+            ? ScrollFogHorizontal(
                 scrollController: _scrollController,
                 child: AnimatedList(
                   key: _listKey,
@@ -310,15 +310,14 @@ class AttachmentItem extends StatelessWidget {
             const SizedBox(height: 4),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4.0),
-              child: Text(
-                attachment.extension.replaceAll('.', '').toUpperCase(),
+              child: OverflowText(
+                text: attachment.extension.replaceAll('.', '').toUpperCase(),
                 style: TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.bold,
                   color: AppColors.primaryColor.inverted,
                 ),
                 maxLines: 1,
-                overflow: TextOverflow.ellipsis,
               ),
             )
           ],

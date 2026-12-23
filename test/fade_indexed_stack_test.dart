@@ -32,6 +32,48 @@ Widget _host(int index) {
 }
 
 void main() {
+  testWidgets(
+    'Library to Space waits for Axon then fades on first and repeat visits',
+    (tester) async {
+      final cover = AnimationController(vsync: tester, value: 1);
+      addTearDown(cover.dispose);
+      Widget host(int index) => MaterialApp(
+        home: FadeIndexedStack(
+          index: index,
+          cover: cover,
+          transient: const {1},
+          children: const [Text('Library'), Text('Space')],
+        ),
+      );
+      double opacity(String title) => tester
+          .widget<FadeTransition>(
+            find
+                .ancestor(
+                  of: find.text(title),
+                  matching: find.byType(FadeTransition),
+                )
+                .first,
+          )
+          .opacity
+          .value;
+      await tester.pumpWidget(host(0));
+      for (var i = 0; i < 2; i++) {
+        cover.value = 1;
+        await tester.pumpWidget(host(1));
+        await tester.pump(const Duration(milliseconds: 210));
+        expect(find.text('Space'), findsNothing);
+        cover.value = 0;
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(opacity('Space'), inExclusiveRange(0, 1));
+        expect(opacity('Library'), inExclusiveRange(0, 1));
+        await tester.pump(const Duration(milliseconds: 100));
+        expect(opacity('Space'), 1);
+        await tester.pumpWidget(host(0));
+        await tester.pumpAndSettle();
+      }
+    },
+  );
   testWidgets('screen state and inherited dependencies survive tab switches', (
     tester,
   ) async {

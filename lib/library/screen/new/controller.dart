@@ -1,3 +1,4 @@
+import 'package:cortex/overflow.dart';
 import 'package:cortex/design.dart';
 // lib/library/screen/new/controller.dart
 
@@ -60,7 +61,7 @@ class _ModelCreationHostState extends State<ModelCreationHost>
     final localeName = localizations.localeName;
 
     final screenWidth = MediaQuery.of(context).size.width;
-    final bool isTablet = screenWidth >= 600;
+    final bool isTablet = screenWidth >= CortexDesign.medium;
 
     final double titleFontSize = isTablet ? 20.0 : 18.0;
 
@@ -97,12 +98,8 @@ class _ModelCreationHostState extends State<ModelCreationHost>
           return AbsorbPointer(
             absorbing: provider.isSaving,
             child: Builder(builder: (context) {
-              final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
-              return AnimatedPadding(
-                padding: EdgeInsets.only(bottom: bottomInset),
-                duration: const Duration(milliseconds: 250),
-                curve: Curves.easeOutCubic,
-                child: Scaffold(
+              return KeyboardInset(
+              child: Scaffold(
                   resizeToAvoidBottomInset: false,
                   backgroundColor: AppColors.background,
                   extendBodyBehindAppBar: true,
@@ -139,12 +136,11 @@ class _ModelCreationHostState extends State<ModelCreationHost>
                             ),
                           );
                         },
-                        child: Text(
-                          currentTitleText,
+                        child: OverflowText(
+                          text: currentTitleText,
                           key: ValueKey<String>(currentTitleText),
                           style: titleStyle,
                           maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     ),

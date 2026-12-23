@@ -1,3 +1,4 @@
+import 'dart:ui' show ImageFilter;
 import 'package:cortex/glass.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
@@ -306,10 +307,10 @@ class ScrollService {
                     ),
                     child: ClipOval(
                       child: BackdropFilter(
-                        filter: CortexGlass.blur,
+                        filter: ImageFilter.blur(sigmaX:32,sigmaY:32),
                         child: Container(
                           padding: EdgeInsets.all(screenWidth * 0.025),
-                          color: CortexGlass.panel.withValues(alpha: .72),
+                          color: CortexGlass.panel.withValues(alpha: Pref.contrast.enabled ? 1 : .42),
                           child: SvgPicture.asset(
                             'assets/icons/arrov.svg',
                             width: CortexDesign.icon,

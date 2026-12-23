@@ -10,6 +10,42 @@ class AppLocalizationsHi extends AppLocalizations {
   AppLocalizationsHi([String locale = 'hi']) : super(locale);
 
   @override
+  String get characterColors => 'पात्र के रंग';
+
+  @override
+  String get selectedChats => 'चुनी गई चैट';
+
+  @override
+  String get duplicateTurn =>
+      'अनुरोध पहले ही स्वीकार हो चुका है। इसे दोबारा नहीं भेजा गया।';
+
+  @override
+  String get switchCamera => 'कैमरा बदलें';
+
+  @override
+  String get cameraAccessNeeded => 'सेटिंग में कैमरे की अनुमति दें।';
+
+  @override
+  String get cameraFlash => 'फ़्लैश';
+
+  @override
+  String get cameraMissing => 'कैमरा नहीं मिला।';
+
+  @override
+  String get cameraBusy =>
+      'कैमरा उपलब्ध नहीं है। कैमरे का इस्तेमाल करने वाले ऐप बंद करके फिर कोशिश करें।';
+
+  @override
+  String get visionUnavailable =>
+      'इस तस्वीर को पढ़ने के लिए कोई मॉडल उपलब्ध नहीं है।';
+
+  @override
+  String get chatNotificationReply => 'जवाब दें';
+
+  @override
+  String get replaceSystemDraft => 'मौजूदा ड्राफ़्ट और अटैचमेंट बदलें?';
+
+  @override
   String get cortexCalls => 'Cortex की कॉल';
 
   @override
@@ -43,6 +79,19 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get axonComingSoon => 'जल्द आ रहा है';
+
+  @override
+  String get chatImageEditFailed => 'इमेज एडिट नहीं हो सकी।';
+
+  @override
+  String get chatMediaFailed => 'मीडिया नहीं बन सका।';
+
+  @override
+  String get chatServiceBusy => 'सेवा व्यस्त है। थोड़ी देर में फिर कोशिश करें।';
+
+  @override
+  String get chatAttachmentsTooLarge =>
+      'अटैचमेंट बहुत बड़े हैं। छोटी फ़ाइलें चुनें।';
 
   @override
   String get prefGeneral => 'जनरल';
@@ -512,7 +561,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get modelLabel => 'मॉडल';
 
   @override
-  String get editConversationTitle => 'नाम बदलें';
+  String get editConversationTitle => 'शीर्षक बदलें';
 
   @override
   String get newTitle => 'नया शीर्षक';
@@ -530,20 +579,19 @@ class AppLocalizationsHi extends AppLocalizations {
   String get noChats => 'कोई चैट नहीं';
 
   @override
-  String get noStarredChats => 'कोई तारांकित चैट नहीं';
+  String get noStarredChats => 'पिन की गई चैट';
 
   @override
-  String get noStarredChatsMessage =>
-      'आपने अभी तक किसी चैट को तारांकित नहीं किया है।';
+  String get noStarredChatsMessage => 'अभी कोई चैट पिन नहीं की गई है';
 
   @override
-  String get starConversation => 'तारांकित करें';
+  String get starConversation => 'पिन करें';
 
   @override
-  String get unstarConversation => 'अतारांकित';
+  String get unstarConversation => 'पिन हटाएँ';
 
   @override
-  String get renameConversation => 'नाम बदलने';
+  String get renameConversation => 'शीर्षक बदलें';
 
   @override
   String get conversationName => 'वार्तालाप का नाम';
@@ -1962,7 +2010,7 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get fluxChatDescription =>
-      'फ्लक्स चैट अस्थायी चैट होती हैं और आपके डिवाइस पर सेव नहीं होती हैं।';
+      'Flux चैट आपके डिवाइस या हमारे सर्वर पर चैट इतिहास में सेव नहीं होती हैं।';
 
   @override
   String get alwaysBest => 'हमेशा सर्वश्रेष्ठ';
@@ -2424,7 +2472,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get pinLimitReached => 'आप अधिकतम 3 चैट पिन कर सकते हैं।';
+  String get pinLimitReached => 'आप अधिकतम 10 चैट पिन कर सकते हैं।';
 
   @override
   String get categoryAll => 'All';
@@ -3022,7 +3070,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get dataSyncNow => 'Sync now';
 
   @override
-  String get dataSyncStateDisabled => 'Off';
+  String get dataSyncStateDisabled => 'बंद';
 
   @override
   String get dataSyncStateIdle => 'Up to date';
@@ -3056,7 +3104,7 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get dataSyncSectionStorage => 'Storage';
+  String get dataSyncSectionStorage => 'स्टोरेज';
 
   @override
   String get dataSyncDeviceStorage => 'On this device';
@@ -3080,7 +3128,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get dataSyncCatImages => 'Images';
 
   @override
-  String get dataSyncCatDocuments => 'Documents';
+  String get dataSyncCatDocuments => 'दस्तावेज़';
 
   @override
   String get dataSyncCatAudio => 'Voice recordings';
@@ -3120,6 +3168,20 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get dataSyncDeleteAllDownloads => 'Delete all';
+
+  @override
+  String get dataSyncUnusedFiles => 'Unused files';
+
+  @override
+  String get dataSyncDeleteFileTitle => 'Delete from this device?';
+
+  @override
+  String get dataSyncDeleteModelBody =>
+      'You can download it again later. Your chats are kept.';
+
+  @override
+  String get dataSyncDeleteDocumentBody =>
+      'This document can\'t be recovered. Your chats are kept.';
 
   @override
   String get dataSyncSectionData => 'Your data';
@@ -3180,6 +3242,27 @@ class AppLocalizationsHi extends AppLocalizations {
   String get dataSyncEnableConfirm => 'Turn on';
 
   @override
+  String get dataSyncUnownedTitle => 'Include older chats?';
+
+  @override
+  String dataSyncUnownedBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Cortex cannot tell which account wrote $count chats on this device.',
+      one: 'Cortex cannot tell which account wrote 1 chat on this device.',
+    );
+    return '$_temp0 If someone else has used Cortex here, some may be theirs.\n\nChats you leave out stay on this device, and new messages in them are not synced either.';
+  }
+
+  @override
+  String get dataSyncUnownedInclude => 'Include them';
+
+  @override
+  String get dataSyncUnownedExclude => 'Leave them out';
+
+  @override
   String get dataSyncDisableTitle => 'Turn off cloud sync?';
 
   @override
@@ -3191,4 +3274,18 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get dataSyncDisableDelete => 'Delete the cloud copy';
+
+  @override
+  String get identity => 'पहचान';
+
+  @override
+  String get accessoryColors => 'एक्सेसरी के रंग';
+
+  @override
+  String get voicesEmpty => 'अभी कोई आवाज़ उपलब्ध नहीं है।';
+
+  @override
+  String unlinkExplanation(String method, String remaining) {
+    return '$method हटाने पर आप इस तरीके से साइन इन नहीं कर पाएँगे। आप $remaining से साइन इन कर सकेंगे।';
+  }
 }

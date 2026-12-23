@@ -10,6 +10,43 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
+  String get characterColors => 'Figurenfarben';
+
+  @override
+  String get selectedChats => 'Ausgewählte Chats';
+
+  @override
+  String get duplicateTurn =>
+      'Diese Anfrage wurde bereits angenommen und nicht erneut gesendet.';
+
+  @override
+  String get switchCamera => 'Kamera wechseln';
+
+  @override
+  String get cameraAccessNeeded =>
+      'Erlaube den Kamerazugriff in den Einstellungen.';
+
+  @override
+  String get cameraFlash => 'Blitz';
+
+  @override
+  String get cameraMissing => 'Keine Kamera gefunden.';
+
+  @override
+  String get cameraBusy =>
+      'Kamera nicht verfügbar. Schließe andere Kamera-Apps und versuche es erneut.';
+
+  @override
+  String get visionUnavailable =>
+      'Kein verfügbares Modell kann dieses Bild lesen.';
+
+  @override
+  String get chatNotificationReply => 'Antworten';
+
+  @override
+  String get replaceSystemDraft => 'Aktuellen Entwurf und Anhänge ersetzen?';
+
+  @override
   String get cortexCalls => 'Anrufe von Cortex';
 
   @override
@@ -43,6 +80,20 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get axonComingSoon => 'Kommt bald';
+
+  @override
+  String get chatImageEditFailed => 'Das Bild konnte nicht bearbeitet werden.';
+
+  @override
+  String get chatMediaFailed => 'Medien konnten nicht erstellt werden.';
+
+  @override
+  String get chatServiceBusy =>
+      'Der Dienst ist ausgelastet. Versuche es gleich noch einmal.';
+
+  @override
+  String get chatAttachmentsTooLarge =>
+      'Anhänge sind zu groß. Wähle kleinere Dateien.';
 
   @override
   String get prefGeneral => 'Allgemein';
@@ -512,7 +563,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get modelLabel => 'Modell';
 
   @override
-  String get editConversationTitle => 'Umbenennen';
+  String get editConversationTitle => 'Titel ändern';
 
   @override
   String get newTitle => 'Neuer Titel';
@@ -531,19 +582,19 @@ class AppLocalizationsDe extends AppLocalizations {
   String get noChats => 'Keine Chats';
 
   @override
-  String get noStarredChats => 'Keine markierten Chats';
+  String get noStarredChats => 'Angeheftete Chats';
 
   @override
-  String get noStarredChatsMessage => 'Du hast noch keinen Chat markiert.';
+  String get noStarredChatsMessage => 'Noch keine angehefteten Chats';
 
   @override
-  String get starConversation => 'Markieren';
+  String get starConversation => 'Anheften';
 
   @override
-  String get unstarConversation => 'Unstar';
+  String get unstarConversation => 'Loslösen';
 
   @override
-  String get renameConversation => 'Umbenennung Konversation';
+  String get renameConversation => 'Titel ändern';
 
   @override
   String get conversationName => 'Name des Gesprächs';
@@ -1980,7 +2031,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get fluxChatDescription =>
-      'Flux-Chats sind temporäre Chats und werden nicht auf Ihrem Gerät gespeichert.';
+      'Flux-Chats werden weder auf deinem Gerät noch auf unserem Server im Chatverlauf gespeichert.';
 
   @override
   String get alwaysBest => 'Immer das Beste';
@@ -2451,7 +2502,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get pinLimitReached => 'Sie können bis zu 3 Chats anheften.';
+  String get pinLimitReached => 'Sie können bis zu 10 Chats anheften.';
 
   @override
   String get categoryAll => 'All';
@@ -3053,7 +3104,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get dataSyncNow => 'Sync now';
 
   @override
-  String get dataSyncStateDisabled => 'Off';
+  String get dataSyncStateDisabled => 'Aus';
 
   @override
   String get dataSyncStateIdle => 'Up to date';
@@ -3087,7 +3138,7 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get dataSyncSectionStorage => 'Storage';
+  String get dataSyncSectionStorage => 'Speicher';
 
   @override
   String get dataSyncDeviceStorage => 'On this device';
@@ -3111,7 +3162,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get dataSyncCatImages => 'Images';
 
   @override
-  String get dataSyncCatDocuments => 'Documents';
+  String get dataSyncCatDocuments => 'Dokumente';
 
   @override
   String get dataSyncCatAudio => 'Voice recordings';
@@ -3151,6 +3202,20 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get dataSyncDeleteAllDownloads => 'Delete all';
+
+  @override
+  String get dataSyncUnusedFiles => 'Unused files';
+
+  @override
+  String get dataSyncDeleteFileTitle => 'Delete from this device?';
+
+  @override
+  String get dataSyncDeleteModelBody =>
+      'You can download it again later. Your chats are kept.';
+
+  @override
+  String get dataSyncDeleteDocumentBody =>
+      'This document can\'t be recovered. Your chats are kept.';
 
   @override
   String get dataSyncSectionData => 'Your data';
@@ -3211,6 +3276,27 @@ class AppLocalizationsDe extends AppLocalizations {
   String get dataSyncEnableConfirm => 'Turn on';
 
   @override
+  String get dataSyncUnownedTitle => 'Include older chats?';
+
+  @override
+  String dataSyncUnownedBody(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'Cortex cannot tell which account wrote $count chats on this device.',
+      one: 'Cortex cannot tell which account wrote 1 chat on this device.',
+    );
+    return '$_temp0 If someone else has used Cortex here, some may be theirs.\n\nChats you leave out stay on this device, and new messages in them are not synced either.';
+  }
+
+  @override
+  String get dataSyncUnownedInclude => 'Include them';
+
+  @override
+  String get dataSyncUnownedExclude => 'Leave them out';
+
+  @override
   String get dataSyncDisableTitle => 'Turn off cloud sync?';
 
   @override
@@ -3222,4 +3308,18 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get dataSyncDisableDelete => 'Delete the cloud copy';
+
+  @override
+  String get identity => 'Identität';
+
+  @override
+  String get accessoryColors => 'Accessoirefarben';
+
+  @override
+  String get voicesEmpty => 'Noch keine Stimmen verfügbar.';
+
+  @override
+  String unlinkExplanation(String method, String remaining) {
+    return 'Nach dem Entfernen von $method ist die Anmeldung damit nicht mehr möglich. Verfügbar bleiben: $remaining.';
+  }
 }

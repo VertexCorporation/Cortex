@@ -27,6 +27,7 @@ import 'package:cortex/l10n/app_localizations.dart';
 
 import 'package:flutter/services.dart';
 import 'package:cortex/chat/providers/conversation.dart';
+import 'package:cortex/chat/services/chat_failure.dart';
 import 'package:cortex/chat/providers/session.dart';
 import 'package:cortex/internet.dart';
 import 'package:cortex/server/credits.dart';
@@ -128,7 +129,7 @@ class _AIMessageTileState extends State<AIMessageTile>
       ..reset(
         widget.message.displayableText,
         complete: !widget.message.isThinking,
-        showImmediately: !widget.message.isThinking,
+        showImmediately: !widget.message.isThinking || widget.message.fromHistory,
       );
     _finishNotificationSent = !widget.message.isThinking;
     _revealTicker = createTicker((elapsed) {
@@ -201,7 +202,7 @@ class _AIMessageTileState extends State<AIMessageTile>
     if (widget.message.isError) {
       _fadeCtl.value = 0.0;
     } else {
-      if (widget.message.opacity == 1) {
+      if (widget.message.opacity == 1 && !widget.message.fromHistory) {
         _fadeCtl.forward(from: 0);
       } else {
         _fadeCtl.value = widget.message.opacity;
@@ -537,7 +538,9 @@ class _AIMessageTileState extends State<AIMessageTile>
           crossFadeState: widget.message.isError
               ? CrossFadeState.showFirst
               : CrossFadeState.showSecond,
-          firstChild: _buildErrorOnlyTile(context, scale),
+          firstChild: widget.message.isError
+              ? _buildErrorOnlyTile()
+              : const SizedBox.shrink(),
           secondChild: _buildStandardTile(context, scale),
         );
         // ListView gives this tile a finite cross-axis width. Locking it here
@@ -550,29 +553,14 @@ class _AIMessageTileState extends State<AIMessageTile>
     );
   }
 
-  Widget _buildErrorOnlyTile(BuildContext context, double scale) {
-    return FadeTransition(
-      opacity: _entryScaleAnim,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 6),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(6, 8, 6, 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AnimatedSize(
-                duration: const Duration(milliseconds: 300),
-                curve: Curves.easeOutCubic,
-                alignment: Alignment.topLeft,
-                child: Padding(
-                  padding: EdgeInsets.only(top: 8 * scale),
-                  child: _AiErrorWidget(message: widget.message, scale: scale),
-                ),
-              ),
-            ],
-          ),
-        ),
+  Widget _buildErrorOnlyTile() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 2),
+      child: ChatFailureRow(
+        message: widget.message,
+        onRetry: widget.onRegenerate == null
+            ? null
+            : () => widget.onRegenerate!(),
       ),
     );
   }

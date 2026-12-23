@@ -560,7 +560,13 @@ class AppInitializer with ChangeNotifier {
         return;
       }
 
+      final previousUser = _currentUser;
       _currentUser = user;
+      if (user != null && previousUser != null && previousUser.uid != user.uid) {
+        CacheService.clearAll();
+        ArtVideoPreview.clearCache();
+        CreditsManager.instance.dispose();
+      }
 
       // If we're mid sign-out and offline, ignore a null user to avoid
       // flickering state transitions due to connectivity noise.

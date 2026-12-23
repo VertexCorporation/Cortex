@@ -57,7 +57,7 @@ class _ArtsScreenState extends State<ArtsScreen>
     final Size screenSize = MediaQuery.sizeOf(context);
     final double screenHeight = screenSize.height;
     final double screenWidth = screenSize.width;
-    final bool isDesktop = screenWidth >= 800;
+    final bool isDesktop = SidebarPane.present(context);
     final double topSafeArea = MediaQuery.paddingOf(context).top;
 
     return Scaffold(
@@ -93,11 +93,11 @@ class _ArtsScreenState extends State<ArtsScreen>
           ),
 
           // Content
-          artsProvider.isLoading
+          CortexSwap(child:artsProvider.isLoading
               ? const CortexSkeleton(LoadingLayout.grid)
               : artsProvider.isEmpty
               ? _buildEmptyState(context, l10n, screenHeight)
-              : _buildGalleryGrid(context, artsProvider, topSafeArea),
+              : _buildGalleryGrid(context, artsProvider, topSafeArea)),
         ],
       ),
     );

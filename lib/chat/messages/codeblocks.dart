@@ -141,8 +141,6 @@ class _CodeBlockWidgetState extends State<CodeBlockWidget> {
           .showNotification(
         message: AppLocalizations.of(context)!.messageCopied,
         type: NotificationType.success,
-        bottomOffset: 0.02,
-        isChatMode: true,
       );
     }
     await Future.delayed(const Duration(milliseconds: 1200));

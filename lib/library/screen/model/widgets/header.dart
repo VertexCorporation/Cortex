@@ -1,3 +1,4 @@
+import 'package:cortex/overflow.dart';
 import 'package:cortex/design.dart';
 // lib/library/screen/model/widgets/header.dart
 
@@ -15,10 +16,7 @@ import '../../../providers/details.dart';
 class ModelHeader extends StatelessWidget {
   final ModelDetailProvider provider;
 
-  const ModelHeader({
-    super.key,
-    required this.provider,
-  });
+  const ModelHeader({super.key, required this.provider});
 
   @override
   Widget build(BuildContext context) {
@@ -115,8 +113,10 @@ class ModelHeader extends StatelessWidget {
   }
 
   Widget _buildImage(String imagePath) {
-    final svgColorFilter =
-        ColorFilter.mode(AppColors.primaryColor.inverted, BlendMode.srcIn);
+    final svgColorFilter = ColorFilter.mode(
+      AppColors.primaryColor.inverted,
+      BlendMode.srcIn,
+    );
 
     final fallbackImage = Padding(
       padding: const EdgeInsets.all(12.0),
@@ -153,10 +153,7 @@ class ModelHeader extends StatelessWidget {
           colorFilter: svgColorFilter,
         );
         if (localSvg != null) {
-          return Padding(
-            padding: const EdgeInsets.all(12.0),
-            child: localSvg,
-          );
+          return Padding(padding: const EdgeInsets.all(12.0), child: localSvg);
         }
       }
       return fallbackImage;
@@ -166,7 +163,8 @@ class ModelHeader extends StatelessWidget {
     if (isAsset) {
       imageProvider = AssetImage(imagePath);
     } else if (localExists) {
-      imageProvider = localFileImage(imagePath) ??
+      imageProvider =
+          localFileImage(imagePath) ??
           const AssetImage('assets/icons/transparent.png');
     } else {
       imageProvider = const AssetImage('assets/icons/transparent.png');
@@ -201,18 +199,19 @@ class _InfoRow extends StatelessWidget {
           iconPath,
           width: CortexDesign.icon,
           height: CortexDesign.icon,
-          colorFilter:
-              ColorFilter.mode(AppColors.quinaryColor, BlendMode.srcIn),
+          colorFilter: ColorFilter.mode(
+            AppColors.quinaryColor,
+            BlendMode.srcIn,
+          ),
         ),
         SizedBox(width: screenWidth * 0.02),
         Expanded(
-          child: Text(
-            '$label: $value',
+          child: OverflowText(
+            text: '$label: $value',
             style: TextStyle(
               color: AppColors.quinaryColor,
               fontSize: screenWidth * 0.04,
             ),
-            overflow: TextOverflow.ellipsis,
             maxLines: 1,
           ),
         ),

@@ -61,19 +61,21 @@ class StorageBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
-    final visible = segments.where((s) => s.bytes > 0).toList();
-    final total = visible.fold<int>(0, (a, s) => a + s.bytes);
-    final track = AppColors.border.withValues(alpha: 0.5);
-
+    final total = segments.fold<int>(0, (a, s) => a + s.bytes);
+    final track = AppColors.border.withValues(alpha: .5);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          totalLabel,
-          style: TextStyle(
-            color: AppColors.primaryColor.inverted,
-            fontSize: width * 0.04,
-            fontWeight: FontWeight.w600,
+        AnimatedSwitcher(
+          duration: const Duration(milliseconds: 180),
+          child: Text(
+            totalLabel,
+            key: ValueKey(totalLabel),
+            style: TextStyle(
+              color: AppColors.primaryColor.inverted,
+              fontSize: width * 0.04,
+              fontWeight: FontWeight.w600,
+            ),
           ),
         ),
         const SizedBox(height: 10),
@@ -81,33 +83,24 @@ class StorageBar extends StatelessWidget {
           borderRadius: BorderRadius.circular(6),
           child: SizedBox(
             height: 12,
-            child: loading || total == 0
-                ? ColoredBox(color: track, child: const SizedBox.expand())
-                : TweenAnimationBuilder<double>(
-                    tween: Tween(begin: 0, end: 1),
-                    duration: const Duration(milliseconds: 600),
-                    curve: Curves.easeOutCubic,
-                    builder: (context, t, _) => Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (var i = 0; i < visible.length; i++) ...[
-                          Expanded(
-                            flex: _flex(visible[i].bytes, total, t),
-                            child: ColoredBox(color: visible[i].color),
-                          ),
-                          if (i < visible.length - 1)
-                            ColoredBox(
-                              color: AppColors.background,
-                              child: const SizedBox(width: 2),
-                            ),
-                        ],
-                        Expanded(
-                          flex: ((1 - t) * 10000).round().clamp(0, 10000),
-                          child: ColoredBox(color: track),
-                        ),
-                      ],
-                    ),
-                  ),
+            child: LayoutBuilder(
+              builder: (_, bounds) => ColoredBox(
+                color: track,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final segment in segments)
+                      _Share(
+                        key: ValueKey(segment.label),
+                        color: segment.color,
+                        share: loading || total == 0
+                            ? 0
+                            : bounds.maxWidth * segment.bytes / total,
+                      ),
+                  ],
+                ),
+              ),
+            ),
           ),
         ),
         const SizedBox(height: 12),
@@ -122,12 +115,24 @@ class StorageBar extends StatelessWidget {
       ],
     );
   }
+}
 
-  // Tiny categories still get a visible sliver.
-  static int _flex(int bytes, int total, double t) {
-    final share = bytes / total;
-    return (share * t * 10000).round().clamp(t > 0 ? 40 : 0, 10000);
-  }
+class _Share extends StatelessWidget {
+  const _Share({super.key, required this.color, required this.share});
+  final Color color;
+  final double share;
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween(begin: 0, end: share),
+    duration: MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 450),
+    curve: Curves.easeOutCubic,
+    builder: (_, t, _) => SizedBox(
+      width: t,
+      child: ColoredBox(color: color),
+    ),
+  );
 }
 
 class _LegendItem extends StatelessWidget {
@@ -150,16 +155,25 @@ class _LegendItem extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 6),
-        Text(
-          '${segment.label}  ',
-          style: TextStyle(
-            color: AppColors.primaryColor.inverted,
-            fontSize: fontSize,
+        Flexible(
+          child: Text(
+            '${segment.label}  ',
+            style: TextStyle(
+              color: AppColors.primaryColor.inverted,
+              fontSize: fontSize,
+            ),
           ),
         ),
-        Text(
-          formatBytes(segment.bytes),
-          style: TextStyle(color: AppColors.quinaryColor, fontSize: fontSize),
+        TweenAnimationBuilder<int>(
+          tween: IntTween(begin: 0, end: segment.bytes),
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 450),
+          curve: Curves.easeOutCubic,
+          builder: (_, bytes, _) => Text(
+            formatBytes(bytes),
+            style: TextStyle(color: AppColors.quinaryColor, fontSize: fontSize),
+          ),
         ),
       ],
     );

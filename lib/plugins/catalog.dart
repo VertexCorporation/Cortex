@@ -1,6 +1,14 @@
+import 'package:cortex/app.dart';
+import 'package:cortex/overflow.dart';
+
+import 'dart:ui' as ui;
+
+import 'package:cortex/search_results.dart';
+import 'package:cortex/notifications/introvert.dart';
 import 'package:cortex/search_bar.dart';
 import 'package:cortex/plugins/categories.dart';
 import 'package:cortex/loading.dart';
+import 'package:shimmer/shimmer.dart';
 import 'package:cortex/fog.dart';
 import 'package:cortex/screen.dart';
 import 'package:cortex/brand/icon.dart';
@@ -24,6 +32,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import 'client.dart';
+import 'grants.dart';
 import 'model.dart';
 
 part 'connection.dart';
@@ -41,7 +50,74 @@ Future<void> _login(BuildContext context) => openLoginSheet(context);
 
 // Store only public logo bytes, never account data or authentication headers.
 class _Logo {
-  _Logo(this.bytes, this.vector);
+  _Logo(this.bytes, this.vector, this.luminance);
+  final double? luminance;
+  Color? frame(Color surface) {
+    final l = luminance;
+    if (l == null) return null;
+    final bg = surface.computeLuminance();
+    if ((math.max(l, bg) + .05) / (math.min(l, bg) + .05) >= 3) return null;
+    final accent = AppColors.action;
+    final a = accent.computeLuminance();
+    return (math.max(a, bg) + .05) / (math.min(a, bg) + .05) >= 3
+        ? accent
+        : AppColors.primaryColor.inverted;
+  }
+
+  static Future<double?> _sample(Uint8List bytes, bool svgImage) async {
+    ui.Image? thumb;
+    try {
+      if (svgImage) {
+        final p = await vg.loadPicture(SvgBytesLoader(bytes), null);
+        try {
+          final recorder = ui.PictureRecorder();
+          ui.Canvas(recorder)
+            ..scale(16 / p.size.width, 16 / p.size.height)
+            ..drawPicture(p.picture);
+          final picture = recorder.endRecording();
+          try {
+            thumb = await picture.toImage(16, 16);
+          } finally {
+            picture.dispose();
+          }
+        } finally {
+          p.picture.dispose();
+        }
+      } else {
+        final codec = await ui.instantiateImageCodec(
+          bytes,
+          targetWidth: 16,
+          targetHeight: 16,
+        );
+        try {
+          thumb = (await codec.getNextFrame()).image;
+        } finally {
+          codec.dispose();
+        }
+      }
+      final data = await thumb.toByteData(
+        format: ui.ImageByteFormat.rawStraightRgba,
+      );
+      if (data == null) return null;
+      var sum = 0.0, count = 0;
+      for (int i = 0; i < data.lengthInBytes; i += 4) {
+        if (data.getUint8(i + 3) < 128) continue;
+        sum += Color.fromARGB(
+          255,
+          data.getUint8(i),
+          data.getUint8(i + 1),
+          data.getUint8(i + 2),
+        ).computeLuminance();
+        count++;
+      }
+      return count == 0 ? null : sum / count;
+    } catch (_) {
+      return null;
+    } finally {
+      thumb?.dispose();
+    }
+  }
+
   final Uint8List bytes;
   final bool vector;
   static final _failed = <String>{};
@@ -128,13 +204,23 @@ class _Logo {
           stream.removeListener(listener);
         }
       }
-      return _Logo(bytes, vector);
+      return _Logo(bytes, vector, await _sample(bytes, vector));
     } catch (_) {
       return null;
     }
   }
 
   static Future<void> prepare(Iterable<Plugin> plugins) async {
+    for (final plugin in plugins) {
+      if (_activityIcons.length >= 160) {
+        _activityIcons.remove(_activityIcons.keys.first);
+      }
+      _activityIcons[plugin.name] = Plugin(
+        plugin.slug,
+        plugin.name,
+        logo: plugin.logo,
+      );
+    }
     final urls = plugins
         .map((p) => p.logo)
         .whereType<String>()
@@ -144,8 +230,15 @@ class _Logo {
     for (final url in urls) {
       if (_failed.remove(url)) _pending.remove(url);
     }
-    await Future.wait(urls.map(load));
+    await Future.wait(urls.take(6).map(load));
   }
+}
+
+// Public branding only. Never retain credentials or connected account IDs.
+final _activityIcons = <String, Plugin>{};
+Widget pluginActivityIcon(String step) {
+  final name = step.substring(7).split(' · ').first;
+  return PluginIcon(_activityIcons[name] ?? Plugin('', name), size: 24);
 }
 
 class PluginIcon extends StatelessWidget {
@@ -160,36 +253,48 @@ class PluginIcon extends StatelessWidget {
       color: _muted,
       size: size * .56,
     );
-    return Container(
+    Widget tile(Widget child, Color? frame) => Container(
       width: size,
       height: size,
       padding: EdgeInsets.all(size * .16),
       decoration: BoxDecoration(
         color: CortexGlass.raised,
         borderRadius: BorderRadius.circular(size * .29),
+        border: frame == null ? null : Border.all(color: frame),
       ),
-      child: url == null || url.isEmpty
-          ? fallback
-          : FutureBuilder<_Logo?>(
-              key: ValueKey(url),
-              initialData: _Logo._ready[url],
-              future: _Logo.load(url),
-              builder: (context, result) {
-                final image = result.data;
-                if (image == null) return fallback;
-                return image.vector
-                    ? SvgPicture.memory(
-                        image.bytes,
-                        errorBuilder: (_, _, _) => fallback,
-                      )
-                    : Image.memory(
-                        image.bytes,
-                        cacheWidth: 192,
-                        fit: BoxFit.contain,
-                        errorBuilder: (_, _, _) => fallback,
-                      );
-              },
-            ),
+      child: child,
+    );
+    if (url == null || url.isEmpty) return tile(fallback, null);
+    return FutureBuilder<_Logo?>(
+      key: ValueKey(url),
+      initialData: _Logo._ready[url],
+      future: _Logo.load(url),
+      builder: (context, result) {
+        final image = result.data;
+        final child = image == null
+            ? fallback
+            : image.vector
+            ? SvgPicture.memory(
+                image.bytes,
+                placeholderBuilder: (_) => fallback,
+                errorBuilder: (_, _, _) => fallback,
+              )
+            : Image.memory(
+                image.bytes,
+                cacheWidth: 192,
+                fit: BoxFit.contain,
+                frameBuilder: (_, child, frame, _) =>
+                    frame == null ? fallback : child,
+                errorBuilder: (_, _, _) => fallback,
+              );
+        return tile(
+          AnimatedSwitcher(
+            duration: _duration(context),
+            child: KeyedSubtree(key: ValueKey(image), child: child),
+          ),
+          image?.frame(CortexGlass.raised),
+        );
+      },
     );
   }
 }
@@ -231,24 +336,64 @@ class PluginPage extends StatefulWidget {
   State<PluginPage> createState() => _PluginPageState();
 }
 
+// Keep one short-lived catalog in memory, tied to the live account.
+PluginCatalog? _warm;
+Timer? _expiry;
+StreamSubscription<bool>? _warmSession;
+void _releaseWarm({bool dispose = true}) {
+  _expiry?.cancel();
+  _warmSession?.cancel();
+  if (dispose) _warm?.dispose();
+  _warm = null;
+}
+
+void _remember(PluginCatalog model) {
+  _releaseWarm();
+  _warm = model;
+  _expiry = Timer(const Duration(minutes: 3), _releaseWarm);
+  _warmSession = model.api.session.listen((valid) {
+    if (!valid && identical(_warm, model)) _releaseWarm();
+  });
+}
+
+void warmPluginCatalog(String language) {
+  final uid = PluginClient.signedIn;
+  if (uid == null || _warm != null) return;
+  final api = PluginClient(uid);
+  final model = PluginCatalog(api, language, prepare: _Logo.prepare);
+  _remember(model);
+  unawaited(model.load());
+}
+
 class _PluginPageState extends State<PluginPage> {
   late final PluginCatalog catalog;
   late final StreamSubscription<bool> session;
   final search = TextEditingController();
   final scroll = ScrollController();
   Timer? debounce;
-  bool initialized = false, onlyInstalled = false, ended = false;
+  bool initialized = false, ended = false;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (initialized) return;
     initialized = true;
-    catalog = PluginCatalog(
-      widget.api,
-      Localizations.localeOf(context).languageCode,
-      prepare: _Logo.prepare,
-    )..load();
+    final lang = Localizations.localeOf(context).languageCode;
+    final warm = _warm;
+    if (widget.api is PluginClient &&
+        warm != null &&
+        warm.language == lang &&
+        warm.api.uid == widget.api.uid &&
+        warm.api.current &&
+        !warm.failed) {
+      catalog = warm;
+      _releaseWarm(dispose: false);
+      if (catalog.search.isNotEmpty || catalog.category.isNotEmpty) {
+        unawaited(catalog.load(query: '', filter: ''));
+      }
+    } else {
+      catalog = PluginCatalog(widget.api, lang, prepare: _Logo.prepare)..load();
+    }
     session = widget.api.session.listen((current) {
       if (mounted && !current) setState(() => ended = true);
     });
@@ -258,24 +403,47 @@ class _PluginPageState extends State<PluginPage> {
   void dispose() {
     session.cancel();
     debounce?.cancel();
-    catalog.dispose();
+    if (widget.api is PluginClient &&
+        !ended &&
+        catalog.ready &&
+        !catalog.loading &&
+        !catalog.failed &&
+        widget.api.current) {
+      _remember(catalog);
+    } else {
+      catalog.dispose();
+    }
     search.dispose();
     scroll.dispose();
     super.dispose();
   }
 
-  void _filter({
-    String category = '',
-    bool installed = false,
-    bool typing = false,
-  }) {
+  void _filter({String category = '', bool typing = false}) {
     debounce?.cancel();
-    if (scroll.hasClients) scroll.jumpTo(0);
-    setState(() => onlyInstalled = installed);
-    if (installed) return;
+    if (scroll.hasClients && scroll.offset > 0) {
+      scroll.animateTo(
+        0,
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOut,
+      );
+    }
+
+    if (catalog.loading &&
+        catalog.search == search.text.trim() &&
+        catalog.category == category) {
+      return;
+    }
+    if (!catalog.loading &&
+        !catalog.failed &&
+        catalog.ready &&
+        catalog.displayedQuery == search.text.trim() &&
+        catalog.displayedCategory == category) {
+      return;
+    }
     void run() => catalog.load(query: search.text.trim(), filter: category);
     if (typing) {
-      debounce = Timer(const Duration(milliseconds: 260), run);
+      catalog.invalidateSearch();
+      debounce = Timer(const Duration(milliseconds: 210), run);
     } else {
       run();
     }
@@ -289,8 +457,11 @@ class _PluginPageState extends State<PluginPage> {
         await catalog.refreshAccounts();
       } catch (_) {
         if (mounted) {
-          ScaffoldMessenger.of(context)
-              .showSnackBar(SnackBar(content: Text(_l(context).pluginsError)));
+          IntrovertNotificationService.show(
+            context,
+            _l(context).pluginsError,
+            type: NotificationType.error,
+          );
         }
       }
     }
@@ -305,7 +476,7 @@ class _PluginPageState extends State<PluginPage> {
       selectedColor: _ink,
       backgroundColor: CortexGlass.fill,
       shape: const StadiumBorder(),
-      side: BorderSide(color: CortexGlass.line),
+      side: BorderSide.none,
       labelStyle: TextStyle(
         color: active ? AppColors.background : _ink,
         fontSize: 13,
@@ -314,55 +485,123 @@ class _PluginPageState extends State<PluginPage> {
     ),
   );
 
-  Widget _heading(String title) => Padding(
-    padding: const EdgeInsets.only(top: 22, bottom: 12),
-    child: Text(
-      title,
-      style: CortexDesign.typography.titleLarge?.copyWith(color: _ink),
-    ),
-  );
-
-  Widget _installed(double width) {
-    final plugins = catalog.installed.values.toList();
-    final slots = math.max(2, (width / 62).floor());
-    final count = plugins.length > slots ? slots - 1 : plugins.length;
-    return Row(
-      children: [
-        for (final plugin in plugins.take(count))
-          Tooltip(
-            message: plugin.name,
-            child: InkWell(
-              onTap: () => _details(plugin),
-              borderRadius: BorderRadius.circular(18),
-              child: Padding(
-                padding: const EdgeInsetsDirectional.only(end: 12),
-                child: PluginIcon(plugin, size: 50),
+  Widget _loadingCards(int columns, bool compact) {
+    Widget bar(double width, double height) => FractionallySizedBox(
+      widthFactor: width,
+      child: Container(
+        height: height,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(5),
+        ),
+      ),
+    );
+    final scale = MediaQuery.textScalerOf(context);
+    final line = scale.scale(compact ? 12 : 13) * 1.35;
+    return ExcludeSemantics(
+      child: Shimmer.fromColors(
+        enabled: !MediaQuery.disableAnimationsOf(context),
+        baseColor: _ink.withValues(alpha: .085),
+        highlightColor: _ink.withValues(alpha: .18),
+        child: Column(
+          children: [
+            for (int r = 0; r < 6 ~/ columns; r++)
+              Row(
+                spacing: 18,
+                children: [
+                  for (int c = 0; c < columns; c++)
+                    Expanded(
+                      child: Padding(
+                        key: ValueKey('plugin-skeleton-${r * columns + c}'),
+                        padding: const EdgeInsets.symmetric(
+                          vertical: 12,
+                          horizontal: 4,
+                        ),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              width: compact ? 34 : 44,
+                              height: compact ? 34 : 44,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(11),
+                              ),
+                            ),
+                            SizedBox(width: compact ? 8 : 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  SizedBox(
+                                    height: math.max(
+                                      20,
+                                      scale.scale(compact ? 14 : 16) * 1.2,
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: Align(
+                                            alignment: Alignment.centerLeft,
+                                            child: bar(.75, 13),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 4),
+                                        const Icon(Icons.add, size: 20),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  SizedBox(
+                                    height: scale.scale(12) * 1.2,
+                                    child: Align(
+                                      alignment: Alignment.centerLeft,
+                                      child: bar(.58, 10),
+                                    ),
+                                  ),
+                                  for (final w in [1.0, .93, .66])
+                                    SizedBox(
+                                      height: line,
+                                      child: Align(
+                                        alignment: Alignment.centerLeft,
+                                        child: bar(w, 9),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                ],
               ),
-            ),
-          ),
-        if (count < plugins.length)
-          TextButton(
-            onPressed: () => _filter(installed: true),
-            style: TextButton.styleFrom(
-              foregroundColor: _ink,
-              backgroundColor: CortexGlass.fill,
-              minimumSize: const Size.square(48),
-              padding: EdgeInsets.zero,
-            ),
-            child: Text('+${plugins.length - count}'),
-          ),
-      ],
+          ],
+        ),
+      ),
     );
   }
 
   Widget _tile(Plugin plugin, bool compact) {
+    final l = _l(context);
+    final linked = catalog.installed[plugin.slug];
+    final status = linked == null
+        ? catalog.disconnected.contains(plugin.slug)
+              ? '↻ ${l.pluginsConnect}'
+              : '＋ ${l.pluginsConnect}'
+        : switch (linked.permission) {
+            'off' => l.pluginsOff,
+            'ask' => '✓ ${l.pluginsAsk}',
+            'read_only' => '✓ ${l.pluginsRead}',
+            _ => l.pluginsConnected,
+          };
     final installed = catalog.installed.containsKey(plugin.slug);
     return Semantics(
       button: true,
       label: installed ? _l(context).pluginsConnected : null,
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
-        onTap: () => _details(plugin),
+        onTap: () => _details(linked ?? plugin),
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
           child: Row(
@@ -377,10 +616,10 @@ class _PluginPageState extends State<PluginPage> {
                     Row(
                       children: [
                         Expanded(
-                          child: Text(
-                            plugin.name,
+                          child: OverflowText(
+                            text: plugin.name,
                             maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+
                             style: TextStyle(
                               color: _ink,
                               fontWeight: FontWeight.w600,
@@ -397,14 +636,21 @@ class _PluginPageState extends State<PluginPage> {
                       ],
                     ),
                     const SizedBox(height: 4),
-                    Text(
-                      plugin.description.isEmpty
-                          ? plugin.categories.values
-                                .map((v) => pluginCategoryLabel(_l(context), v))
-                                .join(' · ')
-                          : plugin.description,
+                    OverflowText(
+                      text: status,
+                      maxLines: 1,
+
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                        color: _muted,
+                      ),
+                    ),
+                    OverflowText(
+                      text:
+                          '${plugin.description.isEmpty ? plugin.categories.values.map((v) => pluginCategoryLabel(_l(context), v)).join(' · ') : plugin.description}\n\n',
                       maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
+
                       style: TextStyle(
                         color: _muted,
                         fontSize: compact ? 12 : 13,
@@ -423,6 +669,7 @@ class _PluginPageState extends State<PluginPage> {
 
   @override
   Widget build(BuildContext context) {
+    AppColors.watch(context);
     final l = _l(context);
     if (ended) {
       return Scaffold(
@@ -452,13 +699,16 @@ class _PluginPageState extends State<PluginPage> {
                 builder: (context, _) {
                   final gutter = CortexDesign.gutter(constraints.maxWidth);
                   final width = constraints.maxWidth - gutter * 2;
-                  final plugins =
-                      (onlyInstalled
-                              ? catalog.installed.values.where(
-                                  (p) => p.matches(search.text.trim()),
-                                )
-                              : catalog.items.values)
-                          .toList();
+                  final plugins = catalog.items.values.toList();
+                  final skeleton =
+                      catalog.loading && !catalog.ready && plugins.isEmpty;
+                  final revision = (
+                    plugins.length,
+                    catalog.displayedQuery,
+                    catalog.displayedCategory,
+                    skeleton,
+                    catalog.failed,
+                  );
                   final cols =
                       MediaQuery.textScalerOf(context).scale(14) > 18 ||
                           width < 300
@@ -466,128 +716,151 @@ class _PluginPageState extends State<PluginPage> {
                       : width >= 850
                       ? 3
                       : 2;
-                  final all = !onlyInstalled && catalog.category.isEmpty;
+                  final all = catalog.category.isEmpty;
                   return Stack(
                     children: [
-                      if (catalog.loading && plugins.isEmpty)
-                        Positioned.fill(
-                          child: CortexSkeleton(
-                            LoadingLayout.plugins,
-                            columns: cols,
-                          ),
-                        )
-                      else
-                        ScrollFog(
-                          scrollController: scroll,
-                          topFogHeight: MediaQuery.sizeOf(context).height * .02,
-                          bottomFogHeight: 92,
-                          child: RefreshIndicator(
-                            onRefresh: () => catalog.load(),
-                            child: CustomScrollView(
-                              controller: scroll,
-                              physics: const AlwaysScrollableScrollPhysics(),
-                              keyboardDismissBehavior:
-                                  ScrollViewKeyboardDismissBehavior.onDrag,
-                              slivers: [
-                                SliverToBoxAdapter(
-                                  child: SizedBox(height: MediaQuery.paddingOf(context).top),
+                      ScrollFog(
+                        scrollController: scroll,
+                        topFogHeight: MediaQuery.sizeOf(context).height * .02,
+                        bottomFogHeight: 92,
+                        child: RefreshIndicator(
+                          onRefresh: () {
+                            PluginClient.clearCatalog();
+                            return catalog.load();
+                          },
+                          child: CustomScrollView(
+                            controller: scroll,
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            keyboardDismissBehavior:
+                                ScrollViewKeyboardDismissBehavior.onDrag,
+                            slivers: [
+                              SliverToBoxAdapter(
+                                child: SizedBox(
+                                  height: MediaQuery.paddingOf(context).top,
                                 ),
-                                SliverPadding(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: gutter,
+                              ),
+                              SliverPadding(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: gutter,
+                                ),
+                                sliver: SliverToBoxAdapter(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      SingleChildScrollView(
+                                        scrollDirection: Axis.horizontal,
+                                        child: Row(
+                                          children: [
+                                            _chip(
+                                              l.pluginsAll,
+                                              all,
+                                              () => _filter(),
+                                            ),
+                                            for (final entry
+                                                in catalog.categories.entries)
+                                              _chip(
+                                                pluginCategoryLabel(
+                                                  l,
+                                                  entry.value,
+                                                ),
+                                                catalog.category == entry.key,
+                                                () => _filter(
+                                                  category: entry.key,
+                                                ),
+                                              ),
+                                          ],
+                                        ),
+                                      ),
+                                      const SizedBox(height: 12),
+                                    ],
                                   ),
-                                  sliver: SliverToBoxAdapter(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        if (all &&
-                                            search.text.isEmpty &&
-                                            catalog.installed.isNotEmpty) ...[
-                                          _heading(l.pluginsInstalled),
-                                          _installed(width),
-                                          const SizedBox(height: 18),
-                                        ],
-                                        SingleChildScrollView(
-                                          scrollDirection: Axis.horizontal,
-                                          child: Row(
-                                            children: [
-                                              _chip(
-                                                l.pluginsAll,
-                                                all,
-                                                () => _filter(),
-                                              ),
-                                              _chip(
-                                                l.pluginsInstalled,
-                                                onlyInstalled,
-                                                () => _filter(installed: true),
-                                              ),
-                                              for (final entry
-                                                  in catalog.categories.entries)
-                                                _chip(
-                                                  pluginCategoryLabel(
-                                                    l,
-                                                    entry.value,
-                                                  ),
-                                                  !onlyInstalled &&
-                                                      catalog.category ==
-                                                          entry.key,
-                                                  () => _filter(
-                                                    category: entry.key,
+                                ),
+                              ),
+                              SliverPadding(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: gutter,
+                                ),
+                                sliver: SearchResults.sliver(
+                                  revision,
+                                  child: plugins.isEmpty && !skeleton
+                                      ? SliverToBoxAdapter(
+                                          child: SizedBox(
+                                            height: constraints.maxHeight * .53,
+                                            child: Center(
+                                              child: Semantics(
+                                                label: l.pluginsEmpty,
+                                                child: VertexIcon(
+                                                  Icons.extension_outlined,
+                                                  size: 82,
+                                                  color: _ink.withValues(
+                                                    alpha: .15,
                                                   ),
                                                 ),
+                                              ),
+                                            ),
+                                          ),
+                                        )
+                                      : skeleton
+                                      ? SliverToBoxAdapter(
+                                          child: _loadingCards(
+                                            cols,
+                                            width / cols < 240,
+                                          ),
+                                        )
+                                      : SliverList.builder(
+                                          itemCount: (plugins.length / cols)
+                                              .ceil(),
+                                          itemBuilder: (context, row) => Row(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              for (
+                                                int i = 0;
+                                                i < cols;
+                                                i++
+                                              ) ...[
+                                                if (i > 0)
+                                                  const SizedBox(width: 18),
+                                                Expanded(
+                                                  child:
+                                                      row * cols + i >=
+                                                          plugins.length
+                                                      ? const SizedBox.shrink()
+                                                      : _tile(
+                                                          plugins[row * cols +
+                                                              i],
+                                                          width / cols < 240,
+                                                        ),
+                                                ),
+                                              ],
                                             ],
                                           ),
                                         ),
-                                        if (all && search.text.isEmpty)
-                                          _heading(l.pluginsPopular)
-                                        else
-                                          const SizedBox(height: 12),
-                                      ],
-                                    ),
-                                  ),
                                 ),
-                                SliverPadding(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: gutter,
+                              ),
+                              SliverToBoxAdapter(
+                                child: Padding(
+                                  padding: EdgeInsets.fromLTRB(
+                                    gutter,
+                                    catalog.moreLoading ? 0 : 18,
+                                    gutter,
+                                    115,
                                   ),
-                                  sliver: SliverList.builder(
-                                    itemCount: (plugins.length / cols).ceil(),
-                                    itemBuilder: (context, row) => Row(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        for (int i = 0; i < cols; i++) ...[
-                                          if (i > 0) const SizedBox(width: 18),
-                                          Expanded(
-                                            child:
-                                                row * cols + i >= plugins.length
-                                                ? const SizedBox.shrink()
-                                                : _tile(
-                                                    plugins[row * cols + i],
-                                                    width / cols < 240,
-                                                  ),
-                                          ),
-                                        ],
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                                SliverToBoxAdapter(
-                                  child: Padding(
-                                    padding: const EdgeInsets.fromLTRB(
-                                      22,
-                                      18,
-                                      22,
-                                      115,
-                                    ),
+                                  child: CortexSwap(
                                     child: Center(
-                                      child: catalog.loading
-                                          ? const SizedBox(
-                                              height: 128,
-                                              child: CortexSkeleton(
-                                                LoadingLayout.picker,
-                                              ),
+                                      key: ValueKey((
+                                        skeleton,
+                                        catalog.moreLoading,
+                                        catalog.failed,
+                                        catalog.cursor,
+                                      )),
+                                      child: skeleton
+                                          ? null
+                                          : catalog.moreLoading
+                                          ? _loadingCards(
+                                              cols,
+                                              width / cols < 240,
                                             )
                                           : catalog.failed
                                           ? Column(
@@ -602,23 +875,21 @@ class _PluginPageState extends State<PluginPage> {
                                                 ),
                                               ],
                                             )
-                                          : !onlyInstalled &&
-                                                catalog.cursor != null
+                                          : catalog.cursor != null
                                           ? TextButton(
                                               onPressed: () =>
                                                   catalog.load(more: true),
                                               child: Text(l.pluginsMore),
                                             )
-                                          : plugins.isEmpty
-                                          ? Text(l.pluginsEmpty)
                                           : null,
                                     ),
                                   ),
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
                         ),
+                      ),
                       Positioned(
                         bottom: 16,
                         left: gutter,
@@ -626,11 +897,9 @@ class _PluginPageState extends State<PluginPage> {
                         child: CortexSearchBar(
                           controller: search,
                           hintText: l.pluginsSearch,
-                          onChanged: (_) => _filter(
-                            typing: true,
-                            installed: onlyInstalled,
-                          ),
-                          onClear: () => _filter(),
+                          onChanged: (_) =>
+                              _filter(typing: true, category: catalog.category),
+                          onClear: () => _filter(category: catalog.category),
                         ),
                       ),
                     ],

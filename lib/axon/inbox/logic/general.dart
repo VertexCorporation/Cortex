@@ -3,10 +3,14 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:flutter/cupertino.dart';
 import 'package:provider/provider.dart';
+
 import '../../../cache.dart';
+
 import 'package:cortex/axon/inbox/logic/search_hit.dart';
+
 import '../../../chat/providers/conversation.dart';
 
 import '../../../chat/services/storage.dart';
@@ -90,8 +94,10 @@ class InboxViewModel extends ChangeNotifier {
     final BuildContext? context = mainScreenKey.currentContext;
     String? activeId;
     if (context != null) {
-      activeId = Provider.of<ConversationProvider>(context, listen: false)
-          .conversationID;
+      activeId = Provider.of<ConversationProvider>(
+        context,
+        listen: false,
+      ).conversationID;
     }
 
     bool activeDeleted = false;
@@ -159,6 +165,7 @@ class InboxViewModel extends ChangeNotifier {
 
   @override
   void dispose() {
+    _searchVersion++;
     _searchDebounce?.cancel();
     _lastMessageSubscription?.cancel();
     _externalChangeSubscription?.cancel();
@@ -170,7 +177,11 @@ class InboxViewModel extends ChangeNotifier {
     super.dispose();
   }
 
+  int _searchVersion = 0;
+  String appliedQuery = '';
+  int searchSession = 0;
   void filterConversations(String query) {
+    _searchVersion++;
     _currentSearchQuery = query.trim().toLowerCase();
 
     // Debounce search to prevent UI freezing on typing
@@ -182,14 +193,18 @@ class InboxViewModel extends ChangeNotifier {
 
   // FEATURE: Deep Search Implementation with DB Query
   Future<void> _applyFilter() async {
+    final version = ++_searchVersion;
     if (_currentSearchQuery.isEmpty) {
       _filteredConversationIDs = List.from(_allConversationIDs);
       searchHits = [];
     } else {
       // For short queries, we still only filter titles to avoid DB spam
       if (_currentSearchQuery.length >= 2) {
-        searchHits =
-            await ChatStorageService.searchMessagesDeep(_currentSearchQuery);
+        final hits = await ChatStorageService.searchMessagesDeep(
+          _currentSearchQuery,
+        );
+        if (version != _searchVersion) return;
+        searchHits = hits;
       } else {
         searchHits = [];
       }
@@ -199,16 +214,19 @@ class InboxViewModel extends ChangeNotifier {
         final manager = _conversationManagers[id];
         if (manager == null) return false;
 
-        return manager.conversationTitle
-            .toLowerCase()
-            .contains(_currentSearchQuery);
+        return manager.conversationTitle.toLowerCase().contains(
+          _currentSearchQuery,
+        );
       }).toList();
     }
+    appliedQuery = _currentSearchQuery;
     notifyListeners();
   }
 
   static int compareConversationManagers(
-      ConversationManager a, ConversationManager b) {
+    ConversationManager a,
+    ConversationManager b,
+  ) {
     // 1. Starred items go to top
     if (a.isStarred != b.isStarred) {
       return a.isStarred ? -1 : 1;
@@ -259,9 +277,11 @@ class InboxViewModel extends ChangeNotifier {
 
   void _loadFromCache() {
     final cachedManagers = CacheService.get<Map<String, ConversationManager>>(
-        CacheKey.conversationManagers);
-    final cachedOrder =
-        CacheService.get<List<String>>(CacheKey.conversationOrder);
+      CacheKey.conversationManagers,
+    );
+    final cachedOrder = CacheService.get<List<String>>(
+      CacheKey.conversationOrder,
+    );
 
     if (cachedManagers != null && cachedOrder != null) {
       _conversationManagers.addAll(cachedManagers);
@@ -284,7 +304,8 @@ class InboxViewModel extends ChangeNotifier {
       final String newTitle = update["title"] as String;
       final manager = _conversationManagers[convId];
       debugPrint(
-          "[AxonRename.Stream] title update received id=$convId hasManager=${manager != null} title='$newTitle'");
+        "[AxonRename.Stream] title update received id=$convId hasManager=${manager != null} title='$newTitle'",
+      );
       if (manager != null) {
         manager.updateConversationTitle(newTitle);
         // Force refresh the list view just in case the tile rebuilds based on it
@@ -296,8 +317,9 @@ class InboxViewModel extends ChangeNotifier {
     });
 
     _lastMessageSubscription?.cancel();
-    _lastMessageSubscription =
-        ChatStorageService.lastMsgStream.listen((update) async {
+    _lastMessageSubscription = ChatStorageService.lastMsgStream.listen((
+      update,
+    ) async {
       final String convId = update['convId'] as String;
       final manager = _conversationManagers[convId];
 
@@ -320,17 +342,17 @@ class InboxViewModel extends ChangeNotifier {
     });
 
     _conversationResetSubscription?.cancel();
-    _conversationResetSubscription =
-        ChatStorageService.conversationResetStream.listen((_) {
-      _clearConversationsAfterStorageReset();
-    });
+    _conversationResetSubscription = ChatStorageService.conversationResetStream
+        .listen((_) {
+          _clearConversationsAfterStorageReset();
+        });
 
     // Cloud sync / account switch wrote to the database behind the UI.
     _externalChangeSubscription?.cancel();
-    _externalChangeSubscription =
-        ChatStorageService.externalChangeStream.listen((_) {
-      _reloadInBackground();
-    });
+    _externalChangeSubscription = ChatStorageService.externalChangeStream
+        .listen((_) {
+          _reloadInBackground();
+        });
   }
 
   // Serializes background reloads triggered by stream events so a rapid
@@ -368,8 +390,10 @@ class InboxViewModel extends ChangeNotifier {
   /// from the already-committed DB row (the stream event only fires after
   /// the insert commits), insert it at the top immediately, then reconcile
   /// everything else with a background reload.
-  Future<void> _handleUnknownConversationEvent(String convId,
-      {String? newTitle}) async {
+  Future<void> _handleUnknownConversationEvent(
+    String convId, {
+    String? newTitle,
+  }) async {
     if (_conversationManagers.containsKey(convId)) {
       // Another event won the race while we were awaiting I/O.
       if (newTitle != null) {
@@ -379,12 +403,17 @@ class InboxViewModel extends ChangeNotifier {
       return;
     }
 
-    final optimistic = await ConversationManager.fromId(convId,
-        langCode: _currentLangCode, modelService: _modelService);
+    final optimistic = await ConversationManager.fromId(
+      convId,
+      langCode: _currentLangCode,
+      modelService: _modelService,
+    );
 
     if (optimistic == null) {
-      debugPrint('[Axon] Could not materialize conversation $convId from the '
-          'DB row; falling back to full reload.');
+      debugPrint(
+        '[Axon] Could not materialize conversation $convId from the '
+        'DB row; falling back to full reload.',
+      );
       await _reloadInBackground();
       return;
     }
@@ -399,9 +428,11 @@ class InboxViewModel extends ChangeNotifier {
     }
     _sortConversations();
     _updateConversationCache();
-    debugPrint('[Axon] Optimistic insert: conversation $convId ('
-        'lastMessageDate=${optimistic.lastMessageDate}) shown at the top of '
-        'the inbox immediately.');
+    debugPrint(
+      '[Axon] Optimistic insert: conversation $convId ('
+      'lastMessageDate=${optimistic.lastMessageDate}) shown at the top of '
+      'the inbox immediately.',
+    );
     notifyListeners();
 
     // Reconcile the rest of the list (snippets, removals, snapshot updates)
@@ -418,12 +449,19 @@ class InboxViewModel extends ChangeNotifier {
     _allConversationIDs = [];
     _filteredConversationIDs = [];
     _isLoading = false;
+    _searchDebounce?.cancel();
+    _searchVersion++;
+    searchSession++;
+    searchHits = [];
+    appliedQuery = '';
     _currentSearchQuery = '';
 
     final context = mainScreenKey.currentContext;
     if (context != null) {
-      Provider.of<ConversationProvider>(context, listen: false)
-          .clearConversation();
+      Provider.of<ConversationProvider>(
+        context,
+        listen: false,
+      ).clearConversation();
     }
 
     CacheService.invalidateConversationCache();
@@ -431,8 +469,10 @@ class InboxViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> loadConversations(
-      {required String langCode, bool isReload = false}) async {
+  Future<void> loadConversations({
+    required String langCode,
+    bool isReload = false,
+  }) async {
     // PERF FIX: Only show skeleton loading if we truly have nothing to display.
     // If cache already populated the list, skip the skeleton entirely — users
     // see real data while we silently refresh from DB in the background.
@@ -482,7 +522,8 @@ class InboxViewModel extends ChangeNotifier {
             // reload and the sort kept disagreeing with fresh DB state.
             existing.updateLastMessageDate(
               DateTime.fromMillisecondsSinceEpoch(
-                  row['lastMessageDate'] as int? ?? 0),
+                row['lastMessageDate'] as int? ?? 0,
+              ),
             );
           }
           continue;
@@ -502,22 +543,26 @@ class InboxViewModel extends ChangeNotifier {
           persistedModelTitle: row['modelTitle'] as String?,
           persistedModelImagePath: row['modelImagePath'] as String?,
           isStarred: (row['isStarred'] as int? ?? 0) == 1,
-          starredDate: row['starredDate'] != null &&
-                  (row['starredDate'] as int) > 0
+          starredDate:
+              row['starredDate'] != null && (row['starredDate'] as int) > 0
               ? DateTime.fromMillisecondsSinceEpoch(row['starredDate'] as int)
               : null,
           lastMessageDate: realLastMsgTs != null
               ? DateTime.fromMillisecondsSinceEpoch(realLastMsgTs)
               : DateTime.fromMillisecondsSinceEpoch(
-                  row['lastMessageDate'] as int? ?? 0),
+                  row['lastMessageDate'] as int? ?? 0,
+                ),
           langCode: langCode,
           modelService: _modelService,
         );
 
         // Pre-populate the manager with the last message snippet so it doesn't have to fetch it
         if (lastMsgText != null || lastMsgPhoto != null) {
-          manager.updateLastMessage(lastMsgText ?? '', lastMsgPhoto ?? '',
-              DateTime.fromMillisecondsSinceEpoch(realLastMsgTs ?? 0));
+          manager.updateLastMessage(
+            lastMsgText ?? '',
+            lastMsgPhoto ?? '',
+            DateTime.fromMillisecondsSinceEpoch(realLastMsgTs ?? 0),
+          );
         }
 
         _conversationManagers[convID] = manager;
@@ -526,11 +571,13 @@ class InboxViewModel extends ChangeNotifier {
         final persistedTitle = (row['modelTitle'] as String?)?.trim() ?? '';
         final persistedImage = (row['modelImagePath'] as String?)?.trim() ?? '';
         if (persistedTitle.isEmpty || persistedImage.isEmpty) {
-          pendingSnapshotUpdates.add(_SnapshotUpdate(
-            convID: convID,
-            modelTitle: manager.modelTitle,
-            modelImagePath: manager.modelImagePath,
-          ));
+          pendingSnapshotUpdates.add(
+            _SnapshotUpdate(
+              convID: convID,
+              modelTitle: manager.modelTitle,
+              modelImagePath: manager.modelImagePath,
+            ),
+          );
         }
       }
 
@@ -575,12 +622,15 @@ class InboxViewModel extends ChangeNotifier {
     // 1. PROTECTION CHECK: Active conversation check
     final BuildContext? context = mainScreenKey.currentContext;
     if (context != null) {
-      final activeId = Provider.of<ConversationProvider>(context, listen: false)
-          .conversationID;
+      final activeId = Provider.of<ConversationProvider>(
+        context,
+        listen: false,
+      ).conversationID;
 
       if (activeId == conversationID) {
         debugPrint(
-            "[InboxViewModel] Active conversation deleted. Triggering reset.");
+          "[InboxViewModel] Active conversation deleted. Triggering reset.",
+        );
         mainScreenKey.currentState?.startNewConversation(closeSidebar: false);
       }
     }
@@ -601,9 +651,15 @@ class InboxViewModel extends ChangeNotifier {
       manager.dispose();
 
       // 3a. Clean up media files from disk (fire-and-forget)
-      _cleanupMediaFiles(conversationID);
-
-      await ChatStorageService.deleteConversation(conversationID);
+      final deleted = await ChatStorageService.deleteConversation(conversationID);
+      final host = mainScreenKey.currentContext;
+      if (host != null && host.mounted) {
+        final l=AppLocalizations.of(host)!;
+        _notificationService.showNotification(
+          message: deleted ? l.conversationDeleted : l.requestFailed,
+          type: deleted ? NotificationType.success : NotificationType.error,
+        );
+      }
       _updateConversationCache();
 
       // FIX: Refresh Arts gallery to remove media from deleted conversation
@@ -623,7 +679,8 @@ class InboxViewModel extends ChangeNotifier {
     Future.microtask(() async {
       try {
         final paths = await ChatStorageService.getMediaPathsForConversation(
-            conversationID);
+          conversationID,
+        );
         for (final path in paths) {
           _deleteMediaPath(path);
         }
@@ -674,7 +731,8 @@ class InboxViewModel extends ChangeNotifier {
   Future<void> editConversation(String conversationID, String newTitle) async {
     final trimmedTitle = newTitle.trim();
     debugPrint(
-        "[AxonRename] requested id=$conversationID title='$trimmedTitle'");
+      "[AxonRename] requested id=$conversationID title='$trimmedTitle'",
+    );
 
     final manager = _conversationManagers[conversationID];
     final context = mainScreenKey.currentContext;
@@ -699,17 +757,19 @@ class InboxViewModel extends ChangeNotifier {
     if (persistedTitle == null) {
       debugPrint("[AxonRename] persist failed for id=$conversationID");
       _notificationService.showNotification(
-          message:
-              l10n?.requestFailed ?? "An error occurred, please try again.",
-          type: NotificationType.error);
+        message: l10n?.requestFailed ?? "An error occurred, please try again.",
+        type: NotificationType.error,
+      );
       return;
     }
 
     manager.updateConversationTitle(persistedTitle);
 
     if (context != null && context.mounted) {
-      final conversationProvider =
-          Provider.of<ConversationProvider>(context, listen: false);
+      final conversationProvider = Provider.of<ConversationProvider>(
+        context,
+        listen: false,
+      );
       if (conversationProvider.conversationID == conversationID) {
         conversationProvider.updateConversationTitle(persistedTitle);
         debugPrint("[AxonRename] active conversation title updated in memory.");
@@ -724,38 +784,48 @@ class InboxViewModel extends ChangeNotifier {
 
     _updateConversationCache();
 
-    final message = l10n?.renamed ?? "Renamed";
-
-    _notificationService.showNotification(
-        message: message, type: NotificationType.success);
     debugPrint("[AxonRename] completed id=$conversationID");
   }
 
-  Future<bool> togglePinStatus(String conversationID) async {
-    final manager = _conversationManagers[conversationID];
-    if (manager == null) return false;
+  static const maxPinnedChats = 10;
 
-    final newStatus = !manager.isStarred;
+  bool get selectedPinned =>
+      selectedIDs.isNotEmpty &&
+      selectedIDs.every((id) => _conversationManagers[id]?.isStarred == true);
+  Future<bool> toggleSelectedPins() =>
+      _setPins(selectedIDs.toList(), !selectedPinned);
+  Future<bool> togglePinStatus(String id) =>
+      _setPins([id], _conversationManagers[id]?.isStarred != true);
 
-    if (newStatus) {
-      int pinnedCount =
-          _conversationManagers.values.where((m) => m.isStarred).length;
-      if (pinnedCount >= 3) {
-        return false;
-      }
+  Future<bool> _setPins(List<String> ids, bool pin) async {
+    final changes = ids
+        .map((id) => _conversationManagers[id])
+        .whereType<ConversationManager>()
+        .where((m) => m.isStarred != pin)
+        .toList();
+    if (changes.isEmpty ||
+        (pin &&
+            _conversationManagers.values.where((m) => m.isStarred).length +
+                    changes.length >
+                maxPinnedChats)) {
+      return false;
     }
-
-    manager.setStarred(newStatus);
-    await ChatStorageService.setStarred(conversationID, newStatus);
-
+    for (final m in changes) {
+      m.setStarred(pin);
+    }
     _sortConversations();
     _updateConversationCache();
+    await Future.wait(
+      changes.map((m) => ChatStorageService.setStarred(m.conversationID, pin)),
+    );
     return true;
   }
 
   void _updateConversationCache() {
     CacheService.set(
-        CacheKey.conversationManagers, Map.of(_conversationManagers));
+      CacheKey.conversationManagers,
+      Map.of(_conversationManagers),
+    );
     CacheService.set(CacheKey.conversationOrder, List.of(_allConversationIDs));
   }
 }
