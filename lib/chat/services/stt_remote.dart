@@ -969,6 +969,7 @@ class RemoteSttService {
         'model_id': model,
         'token': token,
         'audio_format': 'pcm_16000',
+        ...elevenTurnSettings,
       };
       if (language != null && language.isNotEmpty) {
         query['language_code'] = language;
@@ -2510,6 +2511,14 @@ class RemoteSttService {
       return null;
     }
   }
+
+  // The socket stays open across turns. With manual commits the last
+  // word would remain interim until the recorder closes.
+  @visibleForTesting
+  static const elevenTurnSettings = {
+    'commit_strategy': 'vad',
+    'vad_silence_threshold_secs': '0.8',
+  };
 
   @visibleForTesting
   static SttResult? parseElevenLabsTranscript(String raw) {

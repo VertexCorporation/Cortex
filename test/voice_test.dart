@@ -229,6 +229,22 @@ void main() {
     );
   }
 
+  test('ElevenLabs can finalize multiple turns without closing the mic', () {
+    expect(RemoteSttService.elevenTurnSettings['commit_strategy'], 'vad');
+    for (final text in ['Merhaba', 'Bir soru daha']) {
+      final interim = RemoteSttService.parseElevenLabsTranscript(
+        '{"message_type":"partial_transcript","text":"$text"}',
+      );
+      final result = RemoteSttService.parseElevenLabsTranscript(
+        '{"message_type":"committed_transcript","text":"$text"}',
+      );
+      expect(interim?.isEndOfTurn, false);
+      expect(result?.isFinal, true);
+      expect(result?.isEndOfTurn, true);
+      expect(result?.text, text);
+    }
+  });
+
   test('Initial state is idle and no session exists', () {
     expect(voiceService.state, VoiceState.idle);
     expect(voiceService.isSessionActive, false);
