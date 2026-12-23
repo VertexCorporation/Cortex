@@ -536,8 +536,10 @@ class SendService {
         );
       }
 
-      if (activeMode == ChatInputMode.musicGeneration) {
-        // Fulcrum selects a composer even when the Fal catalog is offline.
+      if (activeMode == ChatInputMode.musicGeneration ||
+          activeMode == ChatInputMode.videoGeneration) {
+        // Keep history multimodal. Fulcrum selects the model after it has
+        // resolved the number of images in this or the previous turn.
         apiModelIdForSend = 'cortex/auto';
       } else {
         final intentResolvedModelId = _mediaRouter.resolveAttachmentIntentModelId(
@@ -1950,23 +1952,12 @@ class SendService {
         }
       }
 
-      // MOCK TEST FOR AUDIO AND IMAGE (REMOVE BEFORE PRODUCTION)
-      if (initialText.toLowerCase().trim() == "test image") {
-        onMediaGenerating('image');
-        await Future.delayed(const Duration(seconds: 2));
-        await onImageReceived(
-          "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/25.png",
-        );
-        _conversationProvider.finishBotResponse(aiMessageIndex);
-        return;
-      }
-
-      if (initialText.toLowerCase().trim() == "test video") {
+      // Start the same card before the provider accepts the job. The
+      // later SSE acknowledgement keeps its stable key and animation.
+      if (generationTarget == 'video' || modelData.category == 'video') {
         onMediaGenerating('video');
-        await Future.delayed(const Duration(seconds: 2));
-        await onVideoReceived("https://www.w3schools.com/html/mov_bbb.mp4");
-        _conversationProvider.finishBotResponse(aiMessageIndex);
-        return;
+      } else if (generationTarget == 'image') {
+        onMediaGenerating('image');
       }
 
       // Execute Request
@@ -2002,7 +1993,7 @@ class SendService {
       } else {
         // Standard Models (Support Tools)
         final isMediaModel =
-            activeMode == ChatInputMode.musicGeneration ||
+            generationTarget != null ||
             modelData.category == 'image' ||
             modelData.category == 'video' ||
             modelData.category == 'audio';

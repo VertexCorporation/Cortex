@@ -21,7 +21,7 @@ ChatInputMode? generationModeForTarget(String targetType) {
 ///
 /// The client deliberately does NOT determine anything about the request:
 /// no prefix text is prepended locally. On send, only a `generationTarget`
-/// key (image/video/audio) travels to the server, which routes directly to
+/// key (image/video/audio/music) travels to the server, which routes directly to
 /// the matching model group and prepends the canonical prefix defined in
 /// Fulcrum ("Create an Image:" / "Create a Video:" / "Create an Audio:").
 void setGenerationFeatureMode(
@@ -44,8 +44,7 @@ void setGenerationFeatureMode(
     inputProvider.setFeatureMode(mode);
   }
 
-  // Start from dynamic chat. On send, music pins a catalogue music generator;
-  // other media targets retain the backend's automatic routing.
+  // Dynamic chat lets Fulcrum choose a compatible media provider.
   if (!session.isDynamicChat) {
     session.startDynamicConversation(savePreference: true);
   }
