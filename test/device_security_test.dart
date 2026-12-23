@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import 'package:cortex/crash_report.dart';
 import 'package:cortex/security/notification_token.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -5,11 +6,26 @@ import 'package:cortex/chat/services/database.dart';
 import 'package:cortex/security/devices.dart';
 import 'package:cortex/security/lock.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('security glyphs resolve to bundled Vertex SVG assets', () async {
+    for (final icon in const [
+      Icons.lock_outline, Icons.lock_open_rounded, Icons.key_rounded,
+      Icons.shield_outlined, Icons.timer_outlined, Icons.verified_user_outlined,
+      Icons.security_rounded, Icons.devices, Icons.smartphone_rounded,
+      Icons.refresh, Icons.logout, Icons.logout_rounded, Icons.check_rounded,
+      Icons.visibility_off_outlined, Icons.notifications_outlined, Icons.add_rounded,
+    ]) {
+      final asset = VertexIcon.assets[icon];
+      expect(asset, isNotNull, reason: icon.toString());
+      expect(await rootBundle.loadString(asset!), contains('<svg'));
+    }
+  });
 
   test('diagnostics never serialize exception content', () {
     expect(diagnosticType(StateError('private message')), 'StateError');
@@ -103,7 +119,7 @@ void main() {
       expect(find.text('Private chat'), findsOneWidget);
       await tester.pump(const Duration(seconds: 41));
       expect(find.text('Private chat'), findsNothing);
-      expect(find.byIcon(Icons.lock_outline_rounded), findsOneWidget);
+      expect(find.byWidgetPredicate((w) => w is VertexIcon && w.icon == Icons.lock_outline), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
     },
   );
