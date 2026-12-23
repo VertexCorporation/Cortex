@@ -1,3 +1,6 @@
+import 'package:cortex/security/screen.dart';
+import 'package:cortex/sheet.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -8,6 +11,14 @@ import 'package:cortex/settings/widgets/panel.dart';
 import 'package:cortex/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+class _GuestAuth extends Fake implements FirebaseAuth {
+  @override
+  User? get currentUser => null;
+
+  @override
+  Stream<User?> authStateChanges() => Stream<User?>.value(null);
+}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -45,40 +56,34 @@ void main() {
   );
   for (final mode in ['dark', 'light']) {
     testWidgets(
-      'Security actions follow sign-in method and open privacy at 320px in $mode',
+      'Security opens one shared sheet with one privacy switch at 320px in $mode',
       (t) async {
         t.view.devicePixelRatio = 1;
         t.view.physicalSize = const Size(320, 640);
         addTearDown(t.view.reset);
         AppColors.currentTheme = mode;
         addTearDown(() => AppColors.currentTheme = 'light');
-        var changes = 0;
-        for (final n in [3, 2, 1]) {
-          await t.pumpWidget(
-            app(
-              SecurityRows(
-                signedIn: n > 1,
-                password: n == 3,
-                verified: false,
-                address: 'long-account-address@example.com',
-                email: () {},
-                change: () => changes++,
-              ),
-            ),
-          );
-          await t.pumpAndSettle();
-          final rows = find.byType(SettingRow);
-          expect(t.widget<SettingRow>(rows.first).icon, Icons.shield_outlined);
-          expect(rows, findsNWidgets(n + 1));
-          if (n == 3) await t.tap(rows.at(2));
-          await t.tap(rows.last);
-          await t.pumpAndSettle();
-          expect(find.byType(PanelButton), findsOneWidget);
-          Navigator.of(t.element(find.byType(PanelButton))).pop();
-          await t.pumpAndSettle();
-          expect(t.takeException(), isNull);
-        }
-        expect(changes, 1);
+        await t.pumpWidget(app(SecuritySection(auth: _GuestAuth())));
+        await t.pumpAndSettle();
+        final rows = find.byType(SettingRow);
+        expect(rows, findsOneWidget);
+        await t.tap(rows);
+        await t.pumpAndSettle();
+        final panel = find.byType(SecurityPanel);
+        expect(panel, findsOneWidget);
+        expect(find.ancestor(of: panel, matching: find.byType(BottomSheet)),
+            findsOneWidget);
+        expect(find.byType(PanelGrip), findsOneWidget);
+        final l = AppLocalizations.of(t.element(panel))!;
+        expect(find.text(l.prefPrivacy), findsOneWidget);
+        expect(find.text(l.changePassword), findsNothing);
+        expect(find.descendant(of: panel, matching: find.byType(Scaffold)),
+            findsNothing);
+        await t.binding.handlePopRoute();
+        await t.pumpAndSettle();
+        expect(panel, findsNothing);
+        expect(rows, findsOneWidget);
+        expect(t.takeException(), isNull);
       },
     );
   }
