@@ -1,5 +1,7 @@
 import 'package:cortex/notifications/introvert.dart' show NoticeRoutes;
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
+import 'security/devices.dart';
+import 'security/lock.dart';
 import 'package:cortex/fog.dart';
 import 'package:cortex/settings/preferences.dart';
 // app.dart
@@ -293,7 +295,7 @@ class Cortex extends StatelessWidget {
                           selectionColor: accent.withValues(alpha: .28),
                         ),
                       ),
-                      child: content!,
+                      child: SessionMonitor(child: SecurityGate(child: content!)),
                     ),
                   ),
                 );

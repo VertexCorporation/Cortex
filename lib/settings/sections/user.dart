@@ -11,6 +11,8 @@ import '../widgets/grouped_button.dart';
 import '../../notifications/introvert.dart';
 import '../../sheet.dart';
 import 'account.dart';
+import '../../security/screen.dart' show openSecurity;
+import '../../security/lock.dart' show securityText;
 import '../../notifications/preferences.dart';
 import '../../notifications/extrovert/service.dart';
 import '../widgets/panel.dart';
@@ -86,7 +88,8 @@ class UserSection extends StatelessWidget {
 
 /// Only show actions backed by this device or the current sign-in method.
 class SecuritySection extends StatelessWidget {
-  const SecuritySection({super.key});
+  final bool showTitle;
+  const SecuritySection({super.key, this.showTitle = true});
 
   @override
   Widget build(BuildContext context) {
@@ -107,6 +110,7 @@ class SecuritySection extends StatelessWidget {
     }
 
     return SecurityRows(
+      showTitle: showTitle,
       signedIn: !general.isAnonymous && uid != null,
       address: auth.currentUser?.email,
       verified: general.isVerified,
@@ -121,6 +125,7 @@ class SecuritySection extends StatelessWidget {
 class SecurityRows extends StatelessWidget {
   const SecurityRows({
     super.key,
+    this.showTitle = true,
     required this.signedIn,
     this.address,
     required this.verified,
@@ -129,15 +134,21 @@ class SecurityRows extends StatelessWidget {
     required this.change,
   });
   final String? address;
-  final bool signedIn, verified, password;
+  final bool showTitle, signedIn, verified, password;
   final VoidCallback email, change;
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     return Column(
       children: [
-        SettingLabel(l.security),
+        if (showTitle) SettingLabel(l.security),
         SettingGroup([
+          if (showTitle)
+            SettingRow(
+              securityText(context, 'Giriş ve cihaz güvenliği', 'Sign-in and device security'),
+              () => openSecurity(context),
+              icon: Icons.shield_outlined,
+            ),
           if (signedIn)
             SettingRow(
               address ?? l.email,

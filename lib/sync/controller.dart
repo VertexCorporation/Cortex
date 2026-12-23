@@ -12,6 +12,7 @@
 // There are no Firestore listeners; between those moments the app costs
 // nothing in reads.
 
+import 'package:cortex/security/media_vault.dart';
 import 'dart:async';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -188,6 +189,8 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
     _uid = uid;
 
     // Each account has its own SQLite file (see DbHelper.bindAccount).
+    await MediaVault.clear();
+    if (!_valid(epoch)) return;
     await DbHelper().bindAccount(uid);
     if (!_valid(epoch)) return;
     if (switching) {

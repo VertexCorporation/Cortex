@@ -164,7 +164,6 @@ class _AppLifecycleManagerState extends State<AppLifecycleManager>
             email: verificationData['email'],
             username: verificationData['username'],
             userId: verificationData['userId'],
-            password: verificationData['password'],
           );
         }
         // Fallback: if somehow verification data is missing, go to auth screen.

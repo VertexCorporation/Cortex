@@ -4,6 +4,7 @@ import 'package:cortex/chat/flux.dart';
 // "Export data": every chat of the signed-in account as JSON, plus the local
 // media files it references, in one zip the user can share or save.
 
+import 'package:cortex/security/media_vault.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -63,7 +64,8 @@ class ChatExportService {
               attachments.add(path);
               continue;
             }
-            final file = File(path);
+            if (!active()) throw StateError('Account changed');
+            final file = await MediaVault.open(File(path), expected: owner ?? '');
             if (!await file.exists()) continue;
             var name = mediaNames[path];
             if (name == null) {

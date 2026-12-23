@@ -1,5 +1,6 @@
 // lib/arts/provider.dart
 
+import 'package:cortex/security/media_vault.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -169,14 +170,14 @@ class ArtsProvider extends ChangeNotifier {
   /// before giving up — that heals entries recorded before a container move
   /// instead of dropping them from the gallery entirely.
   Future<String?> _resolveExistingPath(String filePath) async {
-    if (await File(filePath).exists()) return filePath;
+    if (await File(filePath).exists()) return MediaVault.display(filePath);
     try {
       final docsDir = await getApplicationDocumentsDirectory();
       final basename = p.basename(filePath);
       if (basename.isEmpty) return null;
       final candidate = p.join(docsDir.path, basename);
       if (candidate != filePath && await File(candidate).exists()) {
-        return candidate;
+        return await MediaVault.display(candidate);
       }
     } catch (_) {}
     return null;

@@ -1,7 +1,9 @@
 ﻿// lib/chat/services/database.dart
 
+import 'dart:convert';
 import 'dart:io';
 
+import 'package:crypto/crypto.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart';
@@ -9,6 +11,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqflite/sqflite.dart';
 
+import '../../security/chat_vault.dart';
 import '../../sync/schema.dart';
 
 class DbHelper {
@@ -48,15 +51,16 @@ class DbHelper {
     return _accountId;
   }
 
-  /// The account the database is bound to (null = signed out / legacy file).
+  /// The account the database is bound to (null = signed out, never the legacy file).
   String? get accountId => _accountId;
 
-  /// The file name for [accountId]. Uids are already opaque; they are
-  /// sanitized only so they are always a valid file name.
+  /// Keep existing Firebase filenames and avoid lossy UID sanitization.
   static String fileNameFor(String? accountId) {
-    if (accountId == null || accountId.isEmpty) return _legacyFileName;
-    final safe = accountId.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_');
-    return 'chat_$safe.sqlite';
+    if (accountId == null || accountId.isEmpty) return 'chat.signed-out.sqlite';
+    if (RegExp(r'^[A-Za-z0-9_-]+$').hasMatch(accountId)) {
+      return 'chat_$accountId.sqlite';
+    }
+    return 'chat.custom.${sha256.convert(utf8.encode(accountId))}.sqlite';
   }
 
   /// Binds the helper to [accountId]. Closes the open database when the
@@ -90,9 +94,16 @@ class DbHelper {
   Future<Database> get db async {
     final requested = _resolveAccount();
     if (_db != null && _openedFor == requested) return _db!;
-    return _openingDb ??= _open().whenComplete(() {
+    final opening = _openingDb ??= _open().whenComplete(() {
       _openingDb = null;
     });
+    final result = await opening;
+    if (requested != _resolveAccount() ||
+        _openedFor != requested ||
+        !result.isOpen) {
+      throw StateError('Database account changed');
+    }
+    return result;
   }
 
   Future<Database> _open() async {
@@ -107,12 +118,15 @@ class DbHelper {
     if (kIsWeb) {
       // Web: the ffi-web factory stores the database in IndexedDB. A bare
       // relative path is required there (path_provider is unavailable).
-      // IndexedDB databases cannot be renamed, so web keeps the shared file.
+      // Never assign a shared browser history to an unknown account.
+      final prefs = await SharedPreferences.getInstance();
+      final known = target != null && target == prefs.getString(_legacyOwnerKey);
       _db = await openDatabase(
-        _legacyFileName,
+        known ? _legacyFileName : fileNameFor(target),
         version: _latestVersion,
         onCreate: _onCreate,
         onUpgrade: _onUpgrade,
+        onOpen: _checkOwnerColumn,
       );
       _openedFor = target;
       return _db!;
@@ -122,14 +136,29 @@ class DbHelper {
     if (target != null && target.isNotEmpty) {
       await _adoptLegacyDatabase(dir.path, path, target);
     }
-    _db = await openDatabase(
+    final openLocal = Platform.isAndroid || Platform.isIOS ? ChatVault.open : openDatabase;
+    _db = await openLocal(
       path,
       version: _latestVersion,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
+      onOpen: _checkOwnerColumn,
     );
     _openedFor = target;
     return _db!;
+  }
+
+  // A previously shipped database can already be at the current version.
+  // Repair only the missing column, without claiming any existing rows.
+  Future<void> _checkOwnerColumn(Database db) async {
+    final columns = await db.rawQuery('PRAGMA table_info(conversations)');
+    if (columns.any((column) => column['name'] == 'ownerUid')) return;
+    await db.transaction((txn) async {
+      await txn.execute('ALTER TABLE conversations ADD COLUMN ownerUid TEXT');
+      for (final sql in _ownerIndexStatements) {
+        await txn.execute(sql);
+      }
+    });
   }
 
   /// Moves the pre-sync shared database to the first account that signs in,

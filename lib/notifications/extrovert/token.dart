@@ -26,6 +26,7 @@ extension ExtrovertTokenManager on ExtrovertNotificationService {
       }
 
       final prefs = await SharedPreferences.getInstance();
+      final cached = await NotificationToken.read(prefs);
       if (!_listening) {
         _listening = true;
         FirebaseMessaging.onMessageOpenedApp.listen(
@@ -34,11 +35,10 @@ extension ExtrovertTokenManager on ExtrovertNotificationService {
         _fcm.onTokenRefresh.listen(
           (newToken) async {
             debugPrint("[Extrovert] Token refreshed");
-            await prefs.setString('fcm_token', newToken);
             await _saveTokenToDatabase(newToken);
           },
           onError: (err) {
-            debugPrint("[Extrovert] Token refresh stream error: $err");
+            debugPrint("[Extrovert] Token refresh stream error.");
           },
         );
 
@@ -69,7 +69,11 @@ extension ExtrovertTokenManager on ExtrovertNotificationService {
         return;
       }
 
-      final String? cachedToken = prefs.getString('fcm_token');
+      final String? cachedToken =
+          prefs.getString('fcm_owner') == _auth.currentUser?.uid &&
+              _auth.currentUser != null
+          ? cached
+          : null;
 
       String? token;
       int retryCount = 0;
@@ -93,7 +97,7 @@ extension ExtrovertTokenManager on ExtrovertNotificationService {
             retryCount++;
             if (retryCount < maxRetries) {
               debugPrint(
-                "[Extrovert] FCM Token fetch failed ($errorStr). Retrying ($retryCount/$maxRetries) in ${retryCount * 2} seconds...",
+                "[Extrovert] FCM Token fetch failed. Retrying ($retryCount/$maxRetries) in ${retryCount * 2} seconds...",
               );
               await Future.delayed(Duration(seconds: retryCount * 2));
             } else {
@@ -103,9 +107,7 @@ extension ExtrovertTokenManager on ExtrovertNotificationService {
               token = cachedToken;
             }
           } else {
-            debugPrint(
-              "[Extrovert] Unrecoverable error fetching FCM token: $e",
-            );
+            debugPrint("[Extrovert] Unrecoverable error fetching FCM token.");
             break;
           }
         }
@@ -120,7 +122,6 @@ extension ExtrovertTokenManager on ExtrovertNotificationService {
 
       if (cachedToken != token ||
           prefs.getString('fcm_owner') != _auth.currentUser?.uid) {
-        await prefs.setString('fcm_token', token);
         await _saveTokenToDatabase(token);
         debugPrint("[Extrovert] Token saved/updated successfully.");
       } else {
@@ -129,12 +130,12 @@ extension ExtrovertTokenManager on ExtrovertNotificationService {
     } catch (e, s) {
       if (e.toString().contains("SERVICE_NOT_AVAILABLE")) {
         debugPrint(
-          "[Extrovert] FCM Service Not Available (Ignored in Crashlytics): $e",
+          "[Extrovert] FCM Service Not Available (Ignored in Crashlytics).",
         );
       } else {
-        debugPrint("[Extrovert] UNEXPECTED ERROR during FCM init: $e");
+        debugPrint("[Extrovert] UNEXPECTED ERROR during FCM init.");
         FirebaseCrashlytics.instance.recordError(
-          e,
+          e.runtimeType.toString(),
           s,
           reason: "FCM Initialization Failed (Fatal)",
         );
@@ -170,7 +171,7 @@ extension ExtrovertTokenManager on ExtrovertNotificationService {
       final currentSettings = await _fcm.getNotificationSettings();
       final prefs = await SharedPreferences.getInstance();
       if (_hasNotificationPermission(currentSettings)) {
-        if (!prefs.containsKey('fcm_token') ||
+        if (!prefs.containsKey('fcm_owner') ||
             prefs.getString('fcm_owner') != _auth.currentUser?.uid) {
           await syncTokenAfterLogin();
         }
@@ -207,10 +208,10 @@ extension ExtrovertTokenManager on ExtrovertNotificationService {
       await requestPermission();
     } catch (e, s) {
       debugPrint(
-        "[ExtrovertNotificationService] Error while evaluating notification permission prompt: $e",
+        "[ExtrovertNotificationService] Error while evaluating notification permission prompt.",
       );
       FirebaseCrashlytics.instance.recordError(
-        e,
+        e.runtimeType.toString(),
         s,
         reason: "Notification Permission Prompt Evaluation Failed",
         fatal: false,
@@ -255,12 +256,10 @@ extension ExtrovertTokenManager on ExtrovertNotificationService {
         "[ExtrovertNotificationService] Token fetched on login/register",
       );
 
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setString('fcm_token', token);
       await _saveTokenToDatabase(token);
     } catch (e) {
       debugPrint(
-        "[ExtrovertNotificationService] Error during syncTokenAfterLogin: $e",
+        "[ExtrovertNotificationService] Error during syncTokenAfterLogin.",
       );
     }
   }
@@ -274,9 +273,7 @@ extension ExtrovertTokenManager on ExtrovertNotificationService {
     _revoking = true;
     try {
       final prefs = await SharedPreferences.getInstance();
-      final String? localToken = prefs.getString('fcm_token');
-      await prefs.remove('fcm_token');
-      await prefs.remove('fcm_owner');
+      final String? localToken = await NotificationToken.clear(prefs);
       debugPrint(
         "[ExtrovertNotificationService] Local FCM token cleared on sign out.",
       );
@@ -291,7 +288,7 @@ extension ExtrovertTokenManager on ExtrovertNotificationService {
           tokenToRemove = await _fcm.getToken();
         } catch (e) {
           debugPrint(
-            "[ExtrovertNotificationService] Ignored error while fetching token during sign-out: \$e",
+            "[ExtrovertNotificationService] Ignored error while fetching token during sign-out.",
           );
         }
       }
@@ -319,10 +316,10 @@ extension ExtrovertTokenManager on ExtrovertNotificationService {
         return;
       }
       debugPrint(
-        "[ExtrovertNotificationService] Error removing FCM token on sign-out: $e",
+        "[ExtrovertNotificationService] Error removing FCM token on sign-out.",
       );
       FirebaseCrashlytics.instance.recordError(
-        e,
+        e.runtimeType.toString(),
         s,
         reason: "FCM Token Cleanup Failed",
       );
@@ -357,8 +354,9 @@ extension ExtrovertTokenManager on ExtrovertNotificationService {
           return;
         }
         if (_auth.currentUser?.uid == user.uid) {
-          await (await SharedPreferences.getInstance()).setString(
-            'fcm_owner',
+          await NotificationToken.save(
+            await SharedPreferences.getInstance(),
+            token,
             user.uid,
           );
         }
@@ -369,14 +367,14 @@ extension ExtrovertTokenManager on ExtrovertNotificationService {
       } catch (e, s) {
         attempts++;
         debugPrint(
-          "[ExtrovertNotificationService] Attempt $attempts to save FCM token failed: $e",
+          "[ExtrovertNotificationService] Attempt $attempts to save FCM token failed.",
         );
         if (attempts >= maxAttempts) {
           debugPrint(
             "[ExtrovertNotificationService] CRITICAL: Failed to save FCM token to Firestore after $maxAttempts attempts.",
           );
           FirebaseCrashlytics.instance.recordError(
-            e,
+            e.runtimeType.toString(),
             s,
             reason: "FCM Token Database Save Exhausted Retries",
           );
@@ -429,10 +427,10 @@ extension ExtrovertTokenManager on ExtrovertNotificationService {
     } catch (e, s) {
       if (e is! FirebaseException || e.code != 'failed-precondition') {
         debugPrint(
-          "[ExtrovertNotificationService] Error requesting notification permission: $e",
+          "[ExtrovertNotificationService] Error requesting notification permission.",
         );
         FirebaseCrashlytics.instance.recordError(
-          e,
+          e.runtimeType.toString(),
           s,
           reason: "FCM Permission Request Failed",
         );

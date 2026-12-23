@@ -1,5 +1,6 @@
 // lib/chat/services/send/saver.dart
 
+import 'package:cortex/security/media_vault.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
@@ -51,6 +52,7 @@ class MediaSaver {
       allowedExtensions: allowedExtensions,
       fallbackExtension: fallbackExtension,
     );
+    final owner = MediaVault.owner;
     final dir = await getApplicationDocumentsDirectory();
     final localPath = '${dir.path}/${_uuid.v4()}.$ext';
 
@@ -60,10 +62,10 @@ class MediaSaver {
         if (commaIndex <= 0 || commaIndex >= url.length - 1) return url;
         final encoded = url.substring(commaIndex + 1);
         final bytes = base64Decode(encoded);
-        await File(localPath).writeAsBytes(bytes);
-        return localPath;
+        final working = await MediaVault.saveBytes(bytes, File(localPath), owner);
+        return working.path;
       } catch (e) {
-        debugPrint("Media data URI decode failed. Falling back to raw URL: $e");
+        debugPrint("Media decoding or storage failed.");
         return url;
       }
     }
@@ -75,7 +77,6 @@ class MediaSaver {
       // will expire. Retry with timeouts so transient network hiccups don't
       // silently degrade to the non-durable URL fallback — that fallback is
       // the primary cause of "generated media disappears after app restart".
-      Object? lastError;
       for (var attempt = 1; attempt <= 3; attempt++) {
         HttpClient? client;
         try {
@@ -94,15 +95,14 @@ class MediaSaver {
           }
           final bytes = await consolidateHttpClientResponseBytes(response)
               .timeout(const Duration(seconds: 120));
-          await File(localPath).writeAsBytes(bytes);
+          final working = await MediaVault.saveBytes(bytes, File(localPath), owner);
           debugPrint('[MediaSaver] Persisted generated media locally: '
               '${localPath.split('/').last} (${bytes.length} bytes, '
               'attempt $attempt).');
-          return localPath;
+          return working.path;
         } catch (e) {
-          lastError = e;
           debugPrint(
-              '[MediaSaver] Media download attempt $attempt failed: $e');
+              '[MediaSaver] Media download attempt $attempt failed.');
           if (attempt < 3) {
             await Future.delayed(Duration(milliseconds: 400 * attempt));
           }
@@ -112,8 +112,7 @@ class MediaSaver {
       }
       debugPrint(
           'Media download failed after 3 attempts. Falling back to remote '
-          'URL (NON-DURABLE — this item will not survive app restart): '
-          '$lastError');
+          'URL (non-durable).');
       return url;
     }
 

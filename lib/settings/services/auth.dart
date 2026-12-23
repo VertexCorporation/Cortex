@@ -1,3 +1,6 @@
+import 'package:cortex/security/devices.dart';
+import 'package:cortex/security/lock.dart';
+import 'package:cortex/security/identity.dart';
 // lib/settings/services/auth.dart
 
 import 'package:firebase_auth/firebase_auth.dart';
@@ -79,7 +82,7 @@ class AuthService {
         email: currentUser!.email!,
         password: password,
       );
-      await currentUser!.reauthenticateWithCredential(credential);
+      await withSecondFactor(() => currentUser!.reauthenticateWithCredential(credential));
     } on FirebaseAuthException catch (e) {
       debugPrint("AuthService: Re-authentication error: ${e.code}");
       throw AuthException(e.code);
@@ -109,6 +112,12 @@ class AuthService {
   }
 
   Future<void> signOutFromProviders() async {
+    final account = currentUser;
+    if (mobileSecurity && account != null && !account.isAnonymous) {
+      try {
+        await Devices.call(account, 'logout').timeout(const Duration(seconds: 2));
+      } catch (_) { /* Local sign-out must also work offline. */ }
+    }
     // Best-effort provider cleanup.
     try {
       await _googleSignIn.signOut().timeout(const Duration(seconds: 2));

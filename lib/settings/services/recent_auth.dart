@@ -2,7 +2,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
-import '../../sheet.dart';
+import '../../security/identity.dart';
 import '../widgets/panel.dart';
 
 /// Keep the UID selected before confirmation through the whole operation.
@@ -14,28 +14,7 @@ class RecentAuth {
     }
     bool active() =>
         context.mounted && FirebaseAuth.instance.currentUser?.uid == user.uid;
-    final providers = user.providerData.map((e) => e.providerId).toSet();
-    if (providers.contains('password') && user.email != null) {
-      final l = AppLocalizations.of(context)!;
-      final credential = await showPreferencePanel<AuthCredential>(
-        context,
-        l.verifyAgain,
-        (_) => PasswordChallenge(user.email!),
-      );
-      if (credential == null || !active()) return false;
-      await user.reauthenticateWithCredential(credential);
-    } else if (providers.contains('google.com')) {
-      await user.reauthenticateWithProvider(
-        GoogleAuthProvider()..setCustomParameters({'prompt': 'select_account'}),
-      );
-    } else if (providers.contains('apple.com')) {
-      await user.reauthenticateWithProvider(AppleAuthProvider());
-    } else {
-      throw FirebaseAuthException(code: 'requires-recent-login');
-    }
-    if (!active()) return false;
-    await user.getIdToken(true);
-    return active();
+    return await verifyIdentity(context, expected: user) && active();
   }
 }
 

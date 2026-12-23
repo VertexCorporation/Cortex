@@ -3,3 +3,4 @@
 "NSPhotoLibraryAddUsageDescription" = "Cortex saves AI-generated images and conversation exports to your photo library when you choose to download them.";
 "NSMicrophoneUsageDescription" = "Cortex uses your microphone to enable voice conversations with AI. Your voice is processed to understand your questions and provide spoken responses in real-time.";
 "NSSpeechRecognitionUsageDescription" = "Cortex uses speech recognition to convert your spoken words into text, enabling hands-free conversations with AI models. Voice data is processed securely to provide accurate transcription.";
+"NSFaceIDUsageDescription" = "Use Face ID to unlock Cortex and protect your conversations.";

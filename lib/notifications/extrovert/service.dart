@@ -29,6 +29,8 @@ import 'package:cortex/library/backend/data/service.dart';
 import 'package:cortex/maintenance.dart';
 import 'package:cortex/funds/funds.dart';
 
+import 'package:cortex/security/notification_token.dart';
+
 part 'localization.dart';
 part 'handlers.dart';
 part 'scheduler.dart';

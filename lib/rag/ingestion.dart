@@ -3,6 +3,7 @@
 // Orchestrates document ingestion: text extraction -> chunking -> storage.
 // Concurrent requests for the same path share one indexing operation.
 
+import 'package:cortex/security/media_vault.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -81,7 +82,7 @@ class RagIngestionService {
     required String filePath,
     String? title,
   }) async {
-    final file = File(filePath);
+    final file = await MediaVault.open(File(filePath));
     final FileStat stat;
     try {
       stat = await file.stat();
@@ -95,14 +96,14 @@ class RagIngestionService {
 
     final now = DateTime.now().millisecondsSinceEpoch;
     final fileName = filePath.split('/').last;
-    final prior = await _storage.getDocumentByPath(filePath);
+    final prior = await _storage.getDocumentByPath(MediaVault.persistent(filePath));
     final documentId = prior?.id ?? _uuid.v4();
     final displayTitle = title ?? _stripExtension(fileName);
 
     final doc = RagDocument(
       id: documentId,
       title: displayTitle,
-      filePath: filePath,
+      filePath: MediaVault.persistent(filePath),
       sizeBytes: stat.size,
       mimeType: lookupMimeType(filePath) ?? 'application/octet-stream',
       status: RagDocumentStatus.pending,
@@ -116,7 +117,7 @@ class RagIngestionService {
 
     try {
       final text = await _extractor.extractText(
-        filePath,
+        file.path,
         serverFallback: _parseViaServer,
       );
 
@@ -167,7 +168,7 @@ class RagIngestionService {
         chunkCount: chunkEntities.length,
       );
     } catch (e) {
-      debugLog('Indexing failed for $filePath: $e');
+      debugLog('Document indexing failed.');
       await _storage.updateDocumentStatus(
         id: documentId,
         status: RagDocumentStatus.failed,
@@ -182,7 +183,7 @@ class RagIngestionService {
       if (user == null) return null;
 
       final token = await user.getIdToken();
-      final file = File(filePath);
+      final file = await MediaVault.open(File(filePath));
       final bytes = await file.readAsBytes();
       final mimeType = lookupMimeType(filePath, headerBytes: bytes) ??
           'application/octet-stream';

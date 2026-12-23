@@ -3,6 +3,8 @@
 // On-device storage breakdown for Settings > Data & Sync, cache cleanup and
 // management of files downloaded by cloud sync.
 
+import 'package:cortex/security/media_vault.dart';
+import 'package:cortex/security/chat_vault.dart';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -204,7 +206,7 @@ class StorageUsageService {
       try {
         final stat = await f.stat();
         if (stat.modified.isAfter(cutoff)) continue;
-        if (inUse.contains(p.basename(f.path))) continue;
+        if (MediaVault.inUse(f.path) || inUse.contains(p.basename(f.path))) continue;
         await f.delete();
         freed += stat.size;
       } catch (_) {}
@@ -234,15 +236,13 @@ class StorageUsageService {
     final docs = await getApplicationDocumentsDirectory();
     await for (final f in _files(docs, maxDepth: 0)) {
       final name = p.basename(f.path);
-      if (!RegExp(r'^chat(_.+)?\.sqlite$').hasMatch(name) ||
+      if (!RegExp(r'^chat([_.].+)?\.sqlite$').hasMatch(name) ||
           p.equals(f.path, own.path)) {
         continue;
       }
-      final other = await openDatabase(
-        f.path,
-        readOnly: true,
-        singleInstance: false,
-      );
+      final other = MediaVault.enabled && !await ChatVault.plaintext(f)
+          ? await ChatVault.readOnly(f)
+          : await openDatabase(f.path, readOnly: true, singleInstance: false);
       try {
         await collect(other);
       } finally {
@@ -411,8 +411,7 @@ class StorageUsageService {
     });
     for (final path in paths) {
       try {
-        final f = File(path);
-        if (await f.exists()) await f.delete();
+        await MediaVault.remove(path);
       } catch (_) {}
     }
   }

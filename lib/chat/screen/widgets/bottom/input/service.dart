@@ -1,5 +1,6 @@
 // lib/chat/screen/selected/widgets/input/service.dart
 
+import 'package:cortex/security/media_vault.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'package:cortex/chat/providers/input.dart';
@@ -263,14 +264,14 @@ class InputService {
       // app restarts, so the file is copied into app Documents before it
       // becomes an attachment.
       final durableFile = await _copyToDurableStorage(file);
-      await SpaceSource.remember(durableFile.path, identifier);
+      await SpaceSource.remember(MediaVault.persistent(durableFile.path), identifier);
 
       // Add to provider
       debugPrint(
-          "InputService: File validated. Adding to provider: ${durableFile.path}");
+          "InputService: File validated.");
       inputProvider.addAttachment(durableFile, isImage: isImage);
     } catch (e) {
-      debugPrint("Error validating file: $e");
+      debugPrint("Error validating file.");
     }
   }
 
@@ -280,6 +281,7 @@ class InputService {
   /// fails, so a valid pick is never lost to disk trouble.
   Future<File> _copyToDurableStorage(File source) async {
     try {
+      final owner = MediaVault.owner;
       final dir = await getApplicationDocumentsDirectory();
       final attachmentsDir = Directory('${dir.path}/attachments');
       if (!await attachmentsDir.exists()) {
@@ -290,10 +292,12 @@ class InputService {
       final String ext = (lastDot > lastSlash && lastDot >= 0)
           ? source.path.substring(lastDot)
           : '';
-      return await source
-          .copy('${attachmentsDir.path}/${const Uuid().v4()}$ext');
+      final target = File('${attachmentsDir.path}/${const Uuid().v4()}$ext');
+      await MediaVault.store(source, target, owner);
+      return await MediaVault.open(target, expected: owner);
     } catch (e) {
-      debugPrint("InputService: Durable copy failed, keeping original: $e");
+      if (MediaVault.enabled) rethrow;
+      debugPrint("InputService: Durable copy failed.");
       return source;
     }
   }

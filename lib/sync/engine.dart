@@ -30,6 +30,7 @@ import 'package:cortex/chat/flux.dart';
 //     `_prepare` enforces this for every queued change, because the triggers
 //     do not know who is signed in.
 
+import 'package:cortex/security/media_vault.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -595,7 +596,7 @@ class SyncEngine {
         ? const <String>[]
         : SyncCodec.decodeAttachmentPaths(existing.first['photoPath']);
 
-    final urls = SyncCodec.urlsOf(payload);
+    final urls = prefs.syncMedia ? SyncCodec.urlsOf(payload) : const <String>[];
     final media = SyncCodec.mediaOf(payload);
     List<String> paths;
     if (urls.isEmpty && media.isEmpty) {
@@ -983,12 +984,12 @@ class SyncEngine {
     Database db,
     String localPath,
   ) async {
-    final file = File(localPath);
+    final file = await MediaVault.open(File(localPath), expected: uid);
     if (!await file.exists()) return null;
-    final stat = await file.stat();
-    final size = stat.size;
+    final size = await file.length();
     if (size >= 50 * 1024 * 1024) throw StateError('sync-media-size');
-    final modified = stat.modified.millisecondsSinceEpoch;
+    final stored = File(MediaVault.persistent(localPath));
+    final modified = (await stored.lastModified()).millisecondsSinceEpoch;
     final mime = lookupMimeType(localPath) ?? 'application/octet-stream';
     final name = p.basename(localPath);
 
@@ -1098,7 +1099,7 @@ class SyncEngine {
       final dest = File(p.join(dir.path, ext.isEmpty ? sha : '$sha.$ext'));
       try {
         if (!await dest.exists()) {
-          await remote.downloadMedia(r['remotePath'] as String, dest);
+          await MediaVault.download(dest, uid, (file) => remote.downloadMedia(r['remotePath'] as String, file));
           count++;
         }
       } catch (e) {
@@ -1274,8 +1275,7 @@ class SyncEngine {
     for (final path in paths) {
       if (used.contains(path)) continue;
       try {
-        final f = File(path);
-        if (await f.exists()) await f.delete();
+        await MediaVault.remove(path);
       } catch (e) {
         debugPrint('[Sync] could not delete local media');
       }

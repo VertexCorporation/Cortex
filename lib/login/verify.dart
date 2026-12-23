@@ -21,14 +21,12 @@ class EmailVerificationScreen extends StatefulWidget {
   final String email;
   final String username;
   final String userId;
-  final String? password;
 
   const EmailVerificationScreen({
     super.key,
     required this.email,
     required this.username,
     required this.userId,
-    this.password,
   });
 
   @override
@@ -52,8 +50,8 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
     final secureStorage = const FlutterSecureStorage();
     await secureStorage.write(key: 'remember_me', value: 'true');
     await secureStorage.write(key: 'email', value: widget.email);
-    await secureStorage.write(key: 'password', value: widget.password);
-    dev.log('[EmailVerification] Saved credentials securely for new user.',
+    await secureStorage.delete(key: 'password');
+    dev.log('[EmailVerification] Updated session preferences.',
         name: 'EmailVerification');
   }
 
@@ -79,8 +77,8 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
             .completeVerificationState();
       }
     } catch (e, st) {
-      dev.log('[Continue] Unexpected error during navigation: $e',
-          name: 'EmailVerification', error: e, stackTrace: st);
+      dev.log('[Continue] Unexpected error during navigation.',
+          name: 'EmailVerification', stackTrace: st);
       if (mounted) {
         final l10n = AppLocalizations.of(context)!;
         _notificationService.showNotification(
@@ -146,7 +144,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
           // Check the verification status on the fresh user object.
           if (freshUser != null && freshUser.emailVerified) {
             dev.log(
-                '[EmailVerification] Email has been successfully verified for ${freshUser.email}.',
+                '[EmailVerification] Email has been successfully verified.',
                 name: 'EmailVerification');
             _handleVerified(); // Trigger navigation to the main app
             timer.cancel(); // Stop this timer as its job is done.
@@ -163,16 +161,14 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
             // Log other potential Firebase errors (e.g., 'user-token-expired') for diagnostics.
             dev.log(
                 '[EmailVerification] A Firebase error occurred during verification check: ${e.code}',
-                name: 'EmailVerification',
-                error: e);
+                name: 'EmailVerification');
           }
         } catch (e) {
           // This is a general catch-all for any other unexpected errors,
           // ensuring the application remains stable under all circumstances.
           dev.log(
               '[EmailVerification] A generic error occurred during verification check.',
-              name: 'EmailVerification',
-              error: e);
+              name: 'EmailVerification');
         }
       });
     });
@@ -184,7 +180,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
       setState(() => _isVerified = true);
       _cancelTimers();
       dev.log(
-          'Email ${widget.email} successfully verified. Preparing to navigate to MainScreen.',
+          'Email successfully verified. Preparing to navigate to MainScreen.',
           name: 'EmailVerification');
 
       _navigateToMainScreenAfterVerification();
@@ -237,7 +233,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
         }
       }
     } catch (e) {
-      dev.log('Error fetching user creation data: $e',
+      dev.log('Error fetching user creation data.',
           name: 'EmailVerification');
       if (mounted) {
         setState(() {
@@ -268,7 +264,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
         );
         return;
       }
-      dev.log('Attempting to resend verification email to ${user.email}...',
+      dev.log('Attempting to resend verification email...',
           name: 'EmailVerification');
       await user.sendEmailVerification();
       dev.log('Verification email sent successfully.',
@@ -285,7 +281,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
       );
     } on FirebaseAuthException catch (e) {
       dev.log('Error resending verification email: ${e.code}',
-          name: 'EmailVerification', error: e);
+          name: 'EmailVerification');
       if (e.code == 'too-many-requests') {
         _notificationService.showNotification(
             message: l10n.tooManyRequests,
@@ -296,8 +292,8 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
             type: NotificationType.error);
       }
     } catch (e) {
-      dev.log('Unknown error during resend: $e',
-          name: 'EmailVerification', error: e);
+      dev.log('Unknown error during resend.',
+          name: 'EmailVerification');
       _notificationService.showNotification(
           message: l10n.authError,
           type: NotificationType.error);
