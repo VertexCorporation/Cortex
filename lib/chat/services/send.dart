@@ -437,7 +437,7 @@ class SendService {
         ChatInputMode.imageGeneration => 'image',
         ChatInputMode.videoGeneration => 'video',
         ChatInputMode.audioGeneration => 'audio',
-        ChatInputMode.musicGeneration => 'audio',
+        ChatInputMode.musicGeneration => 'music',
         _ => null,
       };
 
@@ -537,28 +537,19 @@ class SendService {
       }
 
       if (activeMode == ChatInputMode.musicGeneration) {
-        final musicModel = _mediaRouter.findMusicGenerationModel(
+        // Fulcrum selects a composer even when the Fal catalog is offline.
+        apiModelIdForSend = 'cortex/auto';
+      } else {
+        final intentResolvedModelId = _mediaRouter.resolveAttachmentIntentModelId(
+          currentModelId: apiModelIdForSend ?? 'cortex/auto',
+          text: text,
+          attachments: currentAttachmentPaths,
           langCode: langCode,
           isUserSubscribed: sessionProvider.isUserSubscribed,
         );
-        if (musicModel == null) {
-          throw ApiException(
-            localizations.musicGenerationUnavailable,
-            code: 'MUSIC_MODEL_UNAVAILABLE',
-          );
+        if (intentResolvedModelId != null) {
+          apiModelIdForSend = intentResolvedModelId;
         }
-        apiModelIdForSend = musicModel.id;
-      }
-
-      final intentResolvedModelId = _mediaRouter.resolveAttachmentIntentModelId(
-        currentModelId: apiModelIdForSend ?? 'cortex/auto',
-        text: text,
-        attachments: currentAttachmentPaths,
-        langCode: langCode,
-        isUserSubscribed: sessionProvider.isUserSubscribed,
-      );
-      if (intentResolvedModelId != null) {
-        apiModelIdForSend = intentResolvedModelId;
       }
 
       // Smart Selection Logic
@@ -2490,7 +2481,7 @@ class SendService {
 
       final naturalReply = await _apiService.getCreditRecoveryMessage(
         failedUserText: failedUserText,
-        operation: generationTarget ?? 'text',
+        operation: generationTarget == 'music' ? 'audio' : generationTarget ?? 'text',
         code: code,
         spendable: credits.spendableNotifier.value ?? 0,
         debtFloor: credits.debtFloor,
