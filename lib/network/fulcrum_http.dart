@@ -29,7 +29,7 @@ void _removeToken(Map<String, dynamic> headers) =>
 class FulcrumAppCheckInterceptor extends Interceptor {
   FulcrumAppCheckInterceptor({
     Future<String?> Function()? readToken,
-    this.tokenWait = const Duration(seconds: 5),
+    this.tokenWait = const Duration(seconds: 8),
   }) : _readToken = readToken ?? (() => FirebaseAppCheck.instance.getToken());
 
   final Future<String?> Function() _readToken;
