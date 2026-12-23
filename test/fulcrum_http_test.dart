@@ -49,6 +49,15 @@ void main() {
     configureFulcrumHttp(dio);
   }
 
+  test('App Check accompanies realtime grants only on the exact origin', () async {
+    const route = 'https://getrealtimesttroute-o5h7dmtija-ew.a.run.app';
+    install(() async => 'fixture-token');
+    await dio.post(route);
+    expect(adapter.requests.last.headers['X-Firebase-AppCheck'], 'fixture-token');
+    await dio.post('$route.example.org');
+    expect(adapter.requests.last.headers.containsKey('X-Firebase-AppCheck'), isFalse);
+  });
+
   test('exact Fulcrum origins only, including callable HTTP URLs', () {
     expect(isFulcrumUri(Uri.parse(endpoint)), isTrue);
     expect(
