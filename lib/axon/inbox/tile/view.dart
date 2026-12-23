@@ -319,6 +319,11 @@ class _AxonConversationTileState extends State<AxonConversationTile>
     // PERFORMANCE: Use context.select instead of context.watch to prevent
     // rebuilding ALL sidebar tiles on every stream chunk (~30fps).
     // We only need rebuilds when conversationID or selectedIndex actually changes.
+    final generating = context.select<BackgroundTaskService, bool>(
+      (bg) => bg.isActive(widget.manager.conversationID),
+    ) || context.select<ConversationProvider, bool>(
+      (p) => p.conversationID == widget.manager.conversationID && p.isWaitingForResponse,
+    );
     final currentConversationId = context.select<ConversationProvider, String?>(
       (p) => p.conversationID,
     );
@@ -381,6 +386,7 @@ class _AxonConversationTileState extends State<AxonConversationTile>
           alignment: AlignmentDirectional.centerStart,
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
           child: AxonMobileTitle(
+            generating: generating,
             title: widget.manager.conversationTitle,
             starred: widget.manager.isStarred,
             wasStarred:widget.wasStarred,
@@ -480,6 +486,7 @@ class _AxonConversationTileState extends State<AxonConversationTile>
 
                   Expanded(
                     child: AnimatedChatTitle(
+                      generating: generating,
                       title: widget.manager.conversationTitle,
                       style: TextStyle(
                         fontFamily: 'Inter',

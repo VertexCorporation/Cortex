@@ -8,7 +8,6 @@ import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.os.Bundle
 import android.speech.RecognizerIntent
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -188,6 +187,13 @@ open class CortexWidgetAskActivity : ComponentActivity() {
             mutableStateOf(prefs.getString(CortexAppWidgetProvider.KEY_LAST_ANSWER, "") ?: "")
         }
         var isStreaming by remember { mutableStateOf(false) }
+        var copied by remember { mutableStateOf(false) }
+        LaunchedEffect(copied) {
+            if (copied) {
+                kotlinx.coroutines.delay(1500)
+                copied = false
+            }
+        }
         var errorMessage by remember { mutableStateOf<String?>(null) }
 
         val scope = rememberCoroutineScope()
@@ -282,11 +288,7 @@ open class CortexWidgetAskActivity : ComponentActivity() {
                 }
                 voiceLauncher.launch(intent)
             } catch (_: Exception) {
-                Toast.makeText(
-                    context,
-                    strVoiceUnavailable,
-                    Toast.LENGTH_SHORT
-                ).show()
+                errorMessage = strVoiceUnavailable
             }
         }
 
@@ -581,15 +583,11 @@ open class CortexWidgetAskActivity : ComponentActivity() {
                                             clipboard.setPrimaryClip(
                                                 ClipData.newPlainText("Cortex AI", answerText)
                                             )
-                                            Toast.makeText(
-                                                context,
-                                                strCopied,
-                                                Toast.LENGTH_SHORT
-                                            ).show()
+                                            copied = true
                                         }
                                     ) {
                                         Text(
-                                            text = strCopy,
+                                            text = if (copied) strCopied else strCopy,
                                             color = Color.White.copy(alpha = 0.8f),
                                             fontSize = 13.sp
                                         )

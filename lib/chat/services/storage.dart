@@ -270,7 +270,9 @@ class ChatStorageService {
           c.lastMessageDate,
           m.text as lastMessageText,
           m.photoPath as lastMessagePhoto,
-          m.ts as realLastMessageTs
+          CASE WHEN m.ts IS NULL THEN NULL
+               ELSE MAX(m.ts, COALESCE(c.lastMessageDate, 0))
+          END AS realLastMessageTs
         FROM conversations c
         LEFT JOIN messages m ON m.conversationId = c.id AND m.idx = (
             SELECT idx FROM messages 
@@ -278,7 +280,8 @@ class ChatStorageService {
               AND ((text IS NOT NULL AND length(text) > 0) OR (photoPath IS NOT NULL AND length(photoPath) > 0))
             ORDER BY idx DESC LIMIT 1
         )
-        -- ORDER FIX: The Dart inbox re-sorts by (last visible message ts,
+        -- Preserve completion time even when a streamed message began earlier.
+        -- The Dart inbox sorts by (last visible activity,
         -- else conversations.lastMessageDate, else 0) — see
         -- compareConversationManagers. The SQL must feed rows in that same
         -- order, or the (unstable) Dart sort receives a differently-ordered
@@ -286,7 +289,7 @@ class ChatStorageService {
         -- conversations.lastMessageDate defaults to 0 (schema + migration),
         -- so message-less legacy rows all tie at 0: break ties by id for a
         -- fully deterministic result order.
-        ORDER BY COALESCE(m.ts, c.lastMessageDate, 0) DESC, c.id ASC
+        ORDER BY COALESCE(realLastMessageTs, c.lastMessageDate, 0) DESC, c.id ASC
       ''');
       return results;
     } catch (e) {

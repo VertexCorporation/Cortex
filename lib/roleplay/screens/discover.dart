@@ -410,7 +410,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   void _openCharacter(RoleplayCharacter character) {
     CortexHaptics.lightImpact();
     Navigator.of(context).push(
-      MaterialPageRoute(
+      cortexPanelRoute(
         builder: (_) => RoleplayChatScreen(character: character),
       ),
     );
@@ -419,7 +419,7 @@ class _DiscoverScreenState extends State<DiscoverScreen>
   void _openCreateCharacter() {
     CortexHaptics.lightImpact();
     Navigator.of(context).push(
-      MaterialPageRoute(
+      cortexPanelRoute(
         builder: (_) => const CreateCharacterScreen(),
       ),
     );
@@ -649,7 +649,7 @@ class _MyBotsSheet extends StatelessWidget {
                   onTap: () {
                     Navigator.pop(context);
                     Navigator.of(context).push(
-                      MaterialPageRoute(
+                      cortexPanelRoute(
                         builder: (_) => const CreateCharacterScreen(),
                       ),
                     );
@@ -799,7 +799,7 @@ class _UserBotTile extends StatelessWidget {
                   onTap: () {
                     Navigator.pop(context);
                     Navigator.of(context).push(
-                      MaterialPageRoute(
+                      cortexPanelRoute(
                         builder: (_) =>
                             RoleplayChatScreen(character: character),
                       ),

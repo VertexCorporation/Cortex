@@ -1,3 +1,4 @@
+import '../notifications/introvert.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -122,15 +123,11 @@ Future<void> recoverAuthenticator(BuildContext context) async {
     );
   } catch (_) {
     if (context.mounted) {
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        SnackBar(
-          content: Text(
-            t(
-              'Kurtarma tamamlanamadı. Bilgilerini kontrol edip tekrar dene.',
-              'Recovery failed. Check your details and try again.',
-            ),
-          ),
-        ),
+      IntrovertNotificationService.show(
+        context,
+        t('Kurtarma tamamlanamadı. Bilgilerini kontrol edip tekrar dene.',
+            'Recovery failed. Check your details and try again.'),
+        type: NotificationType.error,
       );
     }
   }

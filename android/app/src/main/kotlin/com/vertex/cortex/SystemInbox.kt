@@ -9,7 +9,6 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.widget.Toast
 import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
@@ -45,9 +44,10 @@ internal object SystemInbox {
         .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or
             Intent.FLAG_ACTIVITY_SINGLE_TOP)
 
-    fun offer(text: String = "", image: File? = null) {
+    fun offer(text: String = "", image: File? = null, importFailed: Boolean = false) {
         if (queue.size >= 8) queue.removeFirst()["image"]?.let { File(it).delete() }
         queue.addLast(buildMap {
+            if (importFailed) put("error", "import")
             put("text", text.take(32000))
             if (image != null) put("image", image.absolutePath)
         })
@@ -131,7 +131,8 @@ class AskCortexActivity : Activity() {
                 if (isDestroyed || isFinishing) file?.delete()
                 else if (file != null) open(text, file)
                 else {
-                    Toast.makeText(this, R.string.import_failed, Toast.LENGTH_LONG).show()
+                    SystemInbox.offer(importFailed = true)
+                    startActivity(SystemInbox.launch(this))
                     finish()
                 }
             }

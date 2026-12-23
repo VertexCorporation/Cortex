@@ -1,3 +1,4 @@
+import 'package:cortex/sheet.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
@@ -391,7 +392,7 @@ class _CharacterProfileScreenState extends State<CharacterProfileScreen> {
           CortexHaptics.mediumImpact();
           Navigator.pushReplacement(
             context,
-            MaterialPageRoute(
+            cortexPanelRoute(
               builder: (_) => RoleplayChatScreen(character: char),
             ),
           );

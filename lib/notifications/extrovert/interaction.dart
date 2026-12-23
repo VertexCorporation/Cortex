@@ -21,6 +21,10 @@ extension ExtrovertInteraction on ExtrovertNotificationService {
   }
 
   /// Centralized logic for handling a tap from any notification source.
+  void openChatNotice(String id) => _handleTapLogic({
+    'type': 'background_chat', 'screen': 'chat', 'conversation_id': id,
+  });
+
   void _handleTapLogic(Map<String, dynamic> data) {
     debugPrint(
         "[ExtrovertNotificationService] Handling notification tap.");
@@ -50,7 +54,7 @@ extension ExtrovertInteraction on ExtrovertNotificationService {
             'notificationWelcomeOfferTitle') {
       debugPrint("[Extrovert] Navigating to FundsScreen (Special Offer)");
       navigatorKey.currentState
-          ?.push(PageRouteBuilder(pageBuilder: (_, _, _) => const FundsScreen()));
+          ?.push(cortexPanelRoute<void>(builder: (_) => const FundsScreen()));
     } else if (screen == 'tasks') {
       _openTasksFromNotification();
     } else if (finalData['notification_title_key'] ==

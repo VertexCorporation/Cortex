@@ -1,6 +1,4 @@
 import 'package:cortex/design.dart';
-import 'package:cortex/glass.dart';
-import 'package:cortex/sheet.dart';
 // lib/axon/view.dart
 
 import 'package:cortex/axon/inbox/logic/general.dart';
@@ -113,34 +111,7 @@ class _AxonState extends State<Axon> with SingleTickerProviderStateMixin {
   void _handleSettingsTap() async {
     ActionPanelController.closeCurrent(); // Close context menu
 
-    final screenWidth = MediaQuery.of(context).size.width;
-
-    // For Desktop sizes, open Settings in a centered dialog.
-    if (screenWidth >= CortexDesign.expanded) {
-      await showCortexDialog(
-        context: context,
-        builder: (context) {
-          return Dialog(
-            backgroundColor: AppColors.background,
-            shape: CortexGlass.shape,
-            clipBehavior: Clip.antiAlias,
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                maxWidth: 680,
-                maxHeight: MediaQuery.of(context).size.height * 0.9,
-              ),
-              child: const SettingsScreen(),
-            ),
-          );
-        },
-      );
-    } else {
-      // Mobile behavior: Push Route without closing Axon
-      await navigateToScreen(
-        const SettingsScreen(),
-        direction: const Offset(1.0, 0.0), // Slide from right to left
-      );
-    }
+    await navigateToScreen(const SettingsScreen(), direction: const Offset(0, 1));
   }
 
   void _handleExitSearchMode() {

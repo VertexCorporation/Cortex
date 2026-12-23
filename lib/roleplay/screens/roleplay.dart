@@ -593,7 +593,7 @@ class _RoleplayChatScreenState extends State<RoleplayChatScreen>
   void _openProfile() {
     Navigator.push(
       context,
-      MaterialPageRoute(
+      cortexPanelRoute(
         builder: (_) => CharacterProfileScreen(character: widget.character),
       ),
     );

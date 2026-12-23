@@ -10,6 +10,36 @@ import 'dart:ui' show ImageFilter;
 import 'package:cortex/glass.dart';
 import 'package:flutter/material.dart';
 
+/// Bounded host for secondary views with their own toolbar and scrolling.
+/// Keep Navigator results, back handling and provider scopes intact.
+ModalBottomSheetRoute<T> cortexPanelRoute<T>({
+  required WidgetBuilder builder,
+  RouteSettings? settings,
+}) => ModalBottomSheetRoute<T>(
+  settings: settings,
+  isScrollControlled: true,
+  useSafeArea: true,
+  backgroundColor: Colors.transparent,
+  modalBarrierColor: Colors.black.withValues(alpha: .33),
+  elevation: 0,
+  constraints: const BoxConstraints(maxWidth: CortexDesign.sheetWidth),
+  sheetAnimationStyle: const AnimationStyle(
+    duration: CortexMotion.crossFade,
+    reverseDuration: CortexMotion.fade,
+  ),
+  builder: (context) => FractionallySizedBox(
+    heightFactor: .94,
+    child: ScaledBottomSheet(
+      child: Column(
+        children: [
+          const PanelGrip(),
+          Expanded(child: Builder(builder: builder)),
+        ],
+      ),
+    ),
+  ),
+);
+
 /// One route for all bottom sheets. Keep Material's native dismissal, safe
 /// areas, scroll handoff, focus traversal and accessibility announcements.
 Future<T?> showCortexSheet<T>({
@@ -254,6 +284,7 @@ Future<T?> showPreferencePanel<T>(
     useSafeArea: true,
     isScrollControlled: true,
     builder: (ctx) => KeyboardInset(
+      smoothJumps: true,
       child: SafeArea(
         top: false,
         child: Column(

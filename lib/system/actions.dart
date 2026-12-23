@@ -12,14 +12,16 @@ sealed class ChatAction {
 }
 
 final class ComposeAction extends ChatAction {
-  const ComposeAction(super.text, {this.image});
+  const ComposeAction(super.text, {this.image, this.importFailed = false});
+  final bool importFailed;
   final String? image;
 
   static ComposeAction? fromPlatform(Object? value) {
     if (value is! Map || value['text'] is! String) return null;
     final path = value['image'];
     if (path != null && (path is! String || path.isEmpty)) return null;
-    return ComposeAction(value['text'] as String, image: path as String?);
+    return ComposeAction(value['text'] as String, image: path as String?,
+        importFailed: value['error'] == 'import');
   }
 }
 

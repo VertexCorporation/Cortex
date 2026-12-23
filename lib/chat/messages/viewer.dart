@@ -47,16 +47,9 @@ class PhotoViewer extends StatefulWidget {
   const PhotoViewer({super.key, required this.imageFile, this.onEditImage});
 
   static Route route(File imageFile, {void Function(File)? onEditImage}) {
-    return PageRouteBuilder(
-      transitionDuration: CortexMotion.fade,
-      reverseTransitionDuration: CortexMotion.fade,
-      opaque: false,
-      barrierDismissible: false,
-      pageBuilder: (_, _, _) =>
-          PhotoViewer(imageFile: imageFile, onEditImage: onEditImage),
-      transitionsBuilder: CortexMotion.viewer,
+    return cortexPanelRoute<void>(
+      builder: (_) => PhotoViewer(imageFile: imageFile, onEditImage: onEditImage),
       settings: const RouteSettings(name: 'PhotoViewer'),
-      barrierColor: Colors.black.withValues(alpha: 0.5),
     );
   }
 
@@ -418,16 +411,9 @@ class VideoViewer extends StatefulWidget {
   const VideoViewer({super.key, required this.videoPath, this.onEditVideo});
 
   static Route route(String videoPath, {void Function(String)? onEditVideo}) {
-    return PageRouteBuilder(
-      transitionDuration: CortexMotion.fade,
-      reverseTransitionDuration: CortexMotion.fade,
-      opaque: false,
-      barrierDismissible: false,
-      pageBuilder: (_, _, _) =>
-          VideoViewer(videoPath: videoPath, onEditVideo: onEditVideo),
-      transitionsBuilder: CortexMotion.viewer,
+    return cortexPanelRoute<void>(
+      builder: (_) => VideoViewer(videoPath: videoPath, onEditVideo: onEditVideo),
       settings: const RouteSettings(name: 'VideoViewer'),
-      barrierColor: Colors.black.withValues(alpha: 0.6),
     );
   }
 
@@ -774,16 +760,9 @@ class AudioViewer extends StatefulWidget {
   const AudioViewer({super.key, required this.audioPath, this.onEditAudio});
 
   static Route route(String audioPath, {void Function(String)? onEditAudio}) {
-    return PageRouteBuilder(
-      transitionDuration: CortexMotion.fade,
-      reverseTransitionDuration: CortexMotion.fade,
-      opaque: false,
-      barrierDismissible: false,
-      pageBuilder: (_, _, _) =>
-          AudioViewer(audioPath: audioPath, onEditAudio: onEditAudio),
-      transitionsBuilder: CortexMotion.viewer,
+    return cortexPanelRoute<void>(
+      builder: (_) => AudioViewer(audioPath: audioPath, onEditAudio: onEditAudio),
       settings: const RouteSettings(name: 'AudioViewer'),
-      barrierColor: Colors.black.withValues(alpha: 0.6),
     );
   }
 

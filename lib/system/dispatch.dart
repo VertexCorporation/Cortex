@@ -10,6 +10,11 @@ extension _SystemDispatch on MainScreenState {
     final conversation = context.read<ConversationProvider>();
     final session = context.read<ChatSessionProvider>();
     final strings = AppLocalizations.of(context)!;
+    if (action is ComposeAction && action.importFailed) {
+      IntrovertNotificationService.show(context, strings.requestFailed,
+          type: NotificationType.error);
+      return;
+    }
     final route = ModalRoute.of(context);
     if (route != null && route.isActive && !route.isCurrent) {
       Navigator.of(context).popUntil((r) => r == route || r.isFirst);

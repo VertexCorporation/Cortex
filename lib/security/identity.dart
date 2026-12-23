@@ -1,3 +1,4 @@
+import '../notifications/introvert.dart';
 import 'recovery.dart';
 
 import 'package:firebase_auth/firebase_auth.dart';
@@ -130,6 +131,10 @@ Future<UserCredential> withSecondFactor(
   }
 }
 
+List<String> verificationMethods(Iterable<String> providers, {required bool hasEmail}) =>
+    [for (final id in ['google.com', 'apple.com', if (hasEmail) 'password'])
+      if (providers.contains(id)) id];
+
 Future<bool> verifyIdentity(BuildContext c, {User? expected}) async {
   final user = FirebaseAuth.instance.currentUser;
   if (user == null ||
@@ -137,9 +142,33 @@ Future<bool> verifyIdentity(BuildContext c, {User? expected}) async {
       expected != null && user.uid != expected.uid) {
     return false;
   }
-  final providers = user.providerData.map((p) => p.providerId);
+  final methods = verificationMethods(
+    user.providerData.map((p) => p.providerId),
+    hasEmail: user.email != null,
+  );
   try {
-    if (providers.contains('password') && user.email != null) {
+    final method = methods.length > 1
+        ? await showPreferencePanel<String>(
+            c,
+            securityText(c, 'Kimliğini doğrula', 'Verify your identity'),
+            (ctx) => SettingGroup([
+              for (final id in methods)
+                SettingRow(
+                  switch (id) {
+                    'google.com' => 'Google',
+                    'apple.com' => 'Apple',
+                    _ => AppLocalizations.of(ctx)!.password,
+                  },
+                  () => Navigator.pop(ctx, id),
+                ),
+            ]),
+          )
+        : methods.firstOrNull;
+    if (!c.mounted || FirebaseAuth.instance.currentUser?.uid != user.uid) {
+      return false;
+    }
+    if (method == null && methods.isNotEmpty) return false;
+    if (method == 'password') {
       final password = await _ask(c, password: true);
       if (password == null) return false;
       await withSecondFactor(
@@ -147,17 +176,17 @@ Future<bool> verifyIdentity(BuildContext c, {User? expected}) async {
           EmailAuthProvider.credential(email: user.email!, password: password),
         ),
       );
-    } else if (providers.contains('google.com') && mobileSecurity) {
+    } else if (method == 'google.com' && mobileSecurity) {
       final credential = await requestGoogleCredential();
       if (FirebaseAuth.instance.currentUser?.uid != user.uid) return false;
       await withSecondFactor(
         () => user.reauthenticateWithCredential(credential),
       );
-    } else if (providers.contains('apple.com') ||
-        providers.contains('google.com')) {
+    } else if (method == 'apple.com' ||
+        method == 'google.com') {
       await withSecondFactor(
         () => user.reauthenticateWithProvider(
-          providers.contains('apple.com')
+          method == 'apple.com'
               ? AppleAuthProvider()
               : GoogleAuthProvider(),
         ),
@@ -169,23 +198,18 @@ Future<bool> verifyIdentity(BuildContext c, {User? expected}) async {
     return FirebaseAuth.instance.currentUser?.uid == user.uid;
   } catch (_) {
     if (c.mounted) {
-      ScaffoldMessenger.maybeOf(c)?.showSnackBar(
-        SnackBar(
-          content: Text(
-            securityText(
-              c,
-              'Kimliğin doğrulanamadı. Tekrar giriş yapıp dene.',
-              'Verification failed. Sign in again and retry.',
-            ),
-          ),
-        ),
+      IntrovertNotificationService.show(
+        c,
+        securityText(c, 'Kimliğin doğrulanamadı. Tekrar giriş yapıp dene.',
+            'Verification failed. Sign in again and retry.'),
+        type: NotificationType.error,
       );
     }
     return false;
   }
 }
 
-Future<void> manageFactor(
+Future<bool> manageFactor(
   BuildContext c,
   User user,
   TotpMultiFactorInfo? factor,
@@ -193,7 +217,7 @@ Future<void> manageFactor(
   if (!user.emailVerified) {
     throw FirebaseAuthException(code: 'unverified-email');
   }
-  if (!await verifyIdentity(c, expected: user) || !c.mounted) return;
+  if (!await verifyIdentity(c, expected: user) || !c.mounted) return false;
   if (factor != null) {
     final yes = await showPreferencePanel<bool>(
       c,
@@ -206,15 +230,17 @@ Future<void> manageFactor(
     );
     if (yes == true && FirebaseAuth.instance.currentUser?.uid == user.uid) {
       await user.multiFactor.unenroll(multiFactorInfo: factor);
+    } else {
+      return false;
     }
   } else {
     final key = await TotpMultiFactorGenerator.generateSecret(
       await user.multiFactor.getSession(),
     );
-    if (!c.mounted) return;
+    if (!c.mounted) return false;
     final code = await _ask(c, secret: key.secretKey);
     if (code == null || FirebaseAuth.instance.currentUser?.uid != user.uid) {
-      return;
+      return false;
     }
     final assertion = await TotpMultiFactorGenerator.getAssertionForEnrollment(
       key,
@@ -225,4 +251,5 @@ Future<void> manageFactor(
       displayName: 'Cortex Authenticator',
     );
   }
+  return FirebaseAuth.instance.currentUser?.uid == user.uid;
 }

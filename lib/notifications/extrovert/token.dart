@@ -47,6 +47,13 @@ extension ExtrovertTokenManager on ExtrovertNotificationService {
             if (await _showLocalizedNotification(
               msg.data,
               original: msg.notification,
+              foreground: (message) {
+                final context = navigatorKey.currentContext;
+                context?.read<IntrovertNotificationService>().showNotification(
+                  message: message,
+                  onTap: () => _handleTapLogic(msg.data),
+                );
+              },
             )) {
               await _reportNotificationReceipt(msg.data);
             }
