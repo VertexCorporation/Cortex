@@ -170,6 +170,7 @@ class MediaVault {
   static final _opening = <String, Future<File>>{};
   static Future<void> _cleanup = Future.value();
   static int _epoch = 0;
+  static bool _hidden = false;
   static bool inUse(String path) => _paths.containsKey(path);
   static String persistent(String path) => _paths[path] ?? path;
   static List<String> paths(Iterable<String> values) =>
@@ -181,6 +182,7 @@ class MediaVault {
   // Keep the mapping so messages saved while locked still reference ciphertext.
   static Future<void> hidePreviews() async {
     if (!enabled) return;
+    _hidden = true;
     final pending = _opening.values.toList();
     for (final task in pending) {
       try { await task; } catch (_) {}
@@ -196,9 +198,10 @@ class MediaVault {
   }
 
   static Future<void> resumePreviews() async {
+    _hidden = false;
     final epoch = _epoch;
     for (final original in _paths.values.toSet()) {
-      if (_epoch != epoch) return;
+      if (_hidden || _epoch != epoch) return;
       await display(original);
     }
   }
@@ -270,6 +273,7 @@ class MediaVault {
 
   static Future<File> open(File file, {String? expected}) async {
     if (!enabled || !p.isAbsolute(file.path)) return file;
+    if (_hidden) throw StateError('Previews locked');
     final uid = expected ?? owner;
     if (uid != owner) throw StateError('Account changed');
     final epoch = _epoch;

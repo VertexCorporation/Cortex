@@ -126,6 +126,7 @@ class DbHelper {
         version: _latestVersion,
         onCreate: _onCreate,
         onUpgrade: _onUpgrade,
+        onOpen: _checkOwnerColumn,
       );
       _openedFor = target;
       return _db!;
@@ -141,9 +142,23 @@ class DbHelper {
       version: _latestVersion,
       onCreate: _onCreate,
       onUpgrade: _onUpgrade,
+      onOpen: _checkOwnerColumn,
     );
     _openedFor = target;
     return _db!;
+  }
+
+  // A previously shipped database can already be at the current version.
+  // Repair only the missing column, without claiming any existing rows.
+  Future<void> _checkOwnerColumn(Database db) async {
+    final columns = await db.rawQuery('PRAGMA table_info(conversations)');
+    if (columns.any((column) => column['name'] == 'ownerUid')) return;
+    await db.transaction((txn) async {
+      await txn.execute('ALTER TABLE conversations ADD COLUMN ownerUid TEXT');
+      for (final sql in _ownerIndexStatements) {
+        await txn.execute(sql);
+      }
+    });
   }
 
   /// Moves the pre-sync shared database to the first account that signs in,

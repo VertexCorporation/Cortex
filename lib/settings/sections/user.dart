@@ -12,6 +12,7 @@ import '../../notifications/introvert.dart';
 import '../../sheet.dart';
 import 'account.dart';
 import '../../security/screen.dart' show openSecurity;
+import '../../security/lock.dart' show securityText;
 import '../../notifications/preferences.dart';
 import '../../notifications/extrovert/service.dart';
 import '../widgets/panel.dart';
@@ -144,7 +145,7 @@ class SecurityRows extends StatelessWidget {
         SettingGroup([
           if (showTitle)
             SettingRow(
-              l.security,
+              securityText(context, 'Giriş ve cihaz güvenliği', 'Sign-in and device security'),
               () => openSecurity(context),
               icon: Icons.shield_outlined,
             ),

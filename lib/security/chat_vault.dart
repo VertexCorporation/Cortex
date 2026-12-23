@@ -66,6 +66,7 @@ class ChatVault {
   static Future<cipher.Database> open(
     String path, {
     required int version,
+    Future<void> Function(cipher.Database)? onOpen,
     required cipher.OnDatabaseCreateFn onCreate,
     required cipher.OnDatabaseVersionChangeFn onUpgrade,
   }) async {
@@ -85,6 +86,7 @@ class ChatVault {
         password: key,
         version: version,
         onConfigure: _checkDriver,
+        onOpen: onOpen,
         onCreate: onCreate,
         onUpgrade: onUpgrade,
       );

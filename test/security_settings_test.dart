@@ -68,8 +68,9 @@ void main() {
           );
           await t.pumpAndSettle();
           final rows = find.byType(SettingRow);
-          expect(rows, findsNWidgets(n));
-          if (n == 3) await t.tap(rows.at(1));
+          expect(t.widget<SettingRow>(rows.first).icon, Icons.shield_outlined);
+          expect(rows, findsNWidgets(n + 1));
+          if (n == 3) await t.tap(rows.at(2));
           await t.tap(rows.last);
           await t.pumpAndSettle();
           expect(find.byType(PanelButton), findsOneWidget);

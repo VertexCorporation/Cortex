@@ -147,7 +147,7 @@ void main() {
     Future<void> Function(Database) fill,
   ) async {
     final db = await databaseFactoryFfi.openDatabase(
-      p.join(root.path, DbHelper.fileNameFor(account)),
+      p.join(root.path, account.isEmpty ? 'chat.sqlite' : DbHelper.fileNameFor(account)),
       options: OpenDatabaseOptions(
         version: version,
         onCreate: (d, _) => create(d),
@@ -234,6 +234,17 @@ void main() {
       ]),
     );
     await expectUsable(db);
+  });
+
+  test('a version 16 database missing ownerUid can save new chats', () async {
+    final db = await open('partial');
+    await fillChat(db);
+    await db.execute('DROP INDEX idx_conversations_owner');
+    await db.execute('ALTER TABLE conversations DROP COLUMN ownerUid');
+    await DbHelper().bindAccount(null);
+    final repaired = await open('partial');
+    expect((await repaired.query('conversations')).single['ownerUid'], isNull);
+    await expectUsable(repaired);
   });
 
   final starts = {

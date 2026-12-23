@@ -1,4 +1,3 @@
-import 'package:cortex/security/identity.dart';
 // lib/settings/providers/actions.dart
 
 import 'package:flutter/material.dart';
@@ -220,7 +219,6 @@ class SettingsActionProvider with ChangeNotifier {
       throw Exception(localizations.noInternetConnection);
     }
 
-    if (!await verifyIdentity(context) || !context.mounted) return;
     _isDeletingAccount = true;
     notifyListeners();
 
