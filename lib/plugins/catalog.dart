@@ -870,7 +870,7 @@ class _PluginPageState extends State<PluginPage> {
                                           ? _loadingCards(
                                               cols,
                                               width / cols < 240,
-                                            constraints.maxHeight,
+                                              constraints.maxHeight,
                                               more: true,
                                             )
                                           : catalog.failed

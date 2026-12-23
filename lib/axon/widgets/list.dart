@@ -63,6 +63,7 @@ class _AxonConversationListState extends State<AxonConversationList>
         }
       });
   final _rows = <({String id, bool outgoing, bool moving, bool pinned})>[];
+  final _beforeMove = <String, bool>{};
   final _pinState = <String, bool>{};
   void _track(List<String> ids, InboxViewModel vm, {bool animate = false}) {
     final pins = {
@@ -71,6 +72,17 @@ class _AxonConversationListState extends State<AxonConversationList>
     final changed = ids
         .where((id) => _pinState.containsKey(id) && _pinState[id] != pins[id])
         .toSet();
+    _beforeMove
+      ..clear()
+      ..addAll(_pinState);
+    // A new reply moves only the most recent unpinned conversation.
+    // The same outgoing/incoming transition also handles a new first row.
+    if (animate && changed.isEmpty && vm.appliedQuery.isEmpty) {
+      final first = ids.where((id) => pins[id] == false).firstOrNull;
+      if (first != null && _displayedIds.indexOf(first) != ids.indexOf(first)) {
+        changed.add(first);
+      }
+    }
     _rows.clear();
     if (animate &&
         changed.isNotEmpty &&
@@ -122,7 +134,7 @@ class _AxonConversationListState extends State<AxonConversationList>
       vm,
       l,
       rowId: r.id,
-      wasStarred: r.moving ? !r.pinned : null,
+      wasStarred: r.moving ? _beforeMove[r.id] : null,
     );
     if (!r.moving) return child;
     return IgnorePointer(

@@ -240,8 +240,10 @@ class _ConnectionState extends State<_Connection> with WidgetsBindingObserver {
       if (plugin.description.isNotEmpty) _hint(plugin.description),
       if (plugin.tools > 0) _hint('${l.pluginsActions} · ${plugin.tools}'),
       const SizedBox(height: 18),
-      CortexSwap(
-        child: Column(
+      SizedBox(
+        width: double.infinity,
+        child: CortexSwap(
+          child: Column(
           key: ValueKey((phase, installed)),
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -306,6 +308,7 @@ class _ConnectionState extends State<_Connection> with WidgetsBindingObserver {
               ),
             ],
           ],
+          ),
         ),
       ),
     ], busy: busy || waiting);

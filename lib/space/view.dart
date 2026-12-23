@@ -201,7 +201,11 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
   });
 
   Future<void> _favorite(SpaceFile file) => _run((store) async {
-    await store.favorite(file, !_stars.contains(file.key));
+    final removing = _stars.contains(file.key);
+    await store.favorite(file, !removing);
+    if (mounted && store.uid == _uid && _tab == 1 && removing) {
+      await _fadeOut([file]);
+    }
     if (mounted && store.uid == _uid) {
       setState(() => _stars = store.favorites);
     }

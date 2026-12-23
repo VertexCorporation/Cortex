@@ -27,18 +27,26 @@ ModalBottomSheetRoute<T> cortexPanelRoute<T>({
     duration: CortexMotion.crossFade,
     reverseDuration: CortexMotion.fade,
   ),
-  builder: (context) => FractionallySizedBox(
+  builder: (context) => CortexPanelBody(child: builder(context)),
+);
+
+class CortexPanelBody extends StatelessWidget {
+  const CortexPanelBody({super.key, required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => FractionallySizedBox(
     heightFactor: .94,
     child: ScaledBottomSheet(
       child: Column(
         children: [
           const PanelGrip(),
-          Expanded(child: Builder(builder: builder)),
+          Expanded(child: child),
         ],
       ),
     ),
-  ),
-);
+  );
+}
 
 /// One route for all bottom sheets. Keep Material's native dismissal, safe
 /// areas, scroll handoff, focus traversal and accessibility announcements.

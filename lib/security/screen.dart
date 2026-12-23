@@ -33,6 +33,7 @@ class SecurityPanel extends StatefulWidget {
 class _SecurityState extends State<SecurityPanel> {
   User? get account => widget.account;
   final lock = DeviceLock.instance;
+  String? sessionFailure;
   bool busy = false, unavailable = false, loading = true;
   Map? data;
   bool? passkeysSupported;
@@ -72,9 +73,11 @@ class _SecurityState extends State<SecurityPanel> {
         if (!mounted) return;
         data = await Devices.call(user, 'list');
       }
+      sessionFailure = null;
       unavailable = false;
     } catch (e) {
       data = null;
+      sessionFailure = e is FirebaseFunctionsException ? e.code : null;
       unavailable = true;
       debugPrint('Session list: ${e is FirebaseFunctionsException ? e.code : e.runtimeType}');
     } finally {
@@ -513,10 +516,14 @@ class _SecurityState extends State<SecurityPanel> {
               if (unavailable)
                 SettingGroup([
                   SettingRow(
-                    t(
-                      'Oturumlar yüklenemedi. Tekrar dene',
-                      'Sessions unavailable. Retry',
-                    ),
+                    switch (sessionFailure) {
+                      'not-found' => t('Oturum hizmeti henüz etkin değil. Tekrar dene',
+                          'Session service is not deployed. Retry'),
+                      'unauthenticated' => t('Oturumu doğrulamak için yeniden giriş yap.',
+                          'Sign in again to verify this session.'),
+                      _ => t('Oturumlar yüklenemedi. Tekrar dene',
+                          'Sessions unavailable. Retry'),
+                    },
                     () => run(() => _sessions(user)),
                     icon: Icons.refresh,
                   ),
