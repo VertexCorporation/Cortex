@@ -1,3 +1,4 @@
+import 'package:cortex/sheet.dart';
 // test/settings_test.dart
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cortex/internet.dart';
@@ -63,7 +64,9 @@ class FakeAuthService implements AuthService {
   User? get currentUser => _fakeUser; // Returns non-null user
 
   @override
-  bool hasPasswordProvider() => true;
+  bool hasPasswordProvider() => password;
+
+  bool password = true;
 
   @override
   bool get isLoggedIn => true;
@@ -157,7 +160,7 @@ class FakeUserProvider extends UserProvider {
 }
 
 void main() {
-  testWidgets('Security section shows account status and password action',
+  testWidgets('Settings has one security entry and password requires a password provider',
       (tester) async {
     final auth = FakeAuthService();
     final profile = FakeProfileService();
@@ -194,9 +197,21 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Security'), findsOneWidget);
-    expect(find.text('test@example.com'), findsOneWidget);
-    expect(find.text('Email verified'), findsNothing);expect(find.byIcon(Icons.verified), findsOneWidget);
-    expect(find.text('Change password'), findsOneWidget);
+    expect(find.text('Sign-in and device security'), findsOneWidget);
+    expect(find.text('test@example.com'), findsNothing);
+    expect(find.text('Change password'), findsNothing);
+    for (final enabled in [true, false]) {
+      auth.password = enabled;
+      showPreferencePanel<void>(
+        tester.element(find.byType(SecuritySection)),
+        'Security',
+        (_) => const PasswordSection(),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Change password'), enabled ? findsOneWidget : findsNothing);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+    }
   });
 
   group('SettingsGeneralProvider Tests', () {
