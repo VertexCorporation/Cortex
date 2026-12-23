@@ -107,9 +107,10 @@ Future<UserCredential> withSecondFactor(
             (c) => Column(
               children: [
                 for (final f in factors)
-                  ListTile(
-                    title: Text(f.displayName ?? 'Authenticator'),
-                    onTap: () => Navigator.pop(c, f),
+                  SettingRow(
+                    f.displayName ?? securityText(c, 'Doğrulayıcı', 'Authenticator'),
+                    () => Navigator.pop(c, f),
+                    icon: Icons.security_rounded,
                   ),
               ],
             ),

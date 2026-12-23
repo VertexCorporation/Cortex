@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import 'package:flutter/material.dart';
 
 import '../glass.dart';
@@ -46,10 +47,10 @@ class DeviceSummary extends StatelessWidget {
         padding: const EdgeInsets.all(18),
         child: Row(
           children: [
-            Icon(
+            VertexIcon(
               minutes == null
                   ? Icons.lock_open_rounded
-                  : Icons.lock_outline_rounded,
+                  : Icons.lock_outline,
               color: CortexGlass.ink,
             ),
             const SizedBox(width: 14),

@@ -15,6 +15,7 @@ bool isFulcrumUri(Uri uri) =>
       'generatefasttitle-o5h7dmtija-ew.a.run.app',
       'executetool-o5h7dmtija-ew.a.run.app',
       'getspeechtoken-o5h7dmtija-ew.a.run.app',
+      'getrealtimesttroute-o5h7dmtija-ew.a.run.app',
       'getassemblytoken-o5h7dmtija-ew.a.run.app',
       'settlespeechusage-o5h7dmtija-ew.a.run.app',
       'synthesizespeech-o5h7dmtija-ew.a.run.app',
@@ -28,7 +29,7 @@ void _removeToken(Map<String, dynamic> headers) =>
 class FulcrumAppCheckInterceptor extends Interceptor {
   FulcrumAppCheckInterceptor({
     Future<String?> Function()? readToken,
-    this.tokenWait = const Duration(milliseconds: 500),
+    this.tokenWait = const Duration(seconds: 8),
   }) : _readToken = readToken ?? (() => FirebaseAppCheck.instance.getToken());
 
   final Future<String?> Function() _readToken;

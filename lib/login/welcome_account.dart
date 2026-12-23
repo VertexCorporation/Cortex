@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import '../security/passkeys.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
@@ -231,7 +232,7 @@ class _WelcomeAccountState extends State<WelcomeAccount>
               ),
               if (login) PasskeyEntry(builder:(text)=>Padding(
                 padding:EdgeInsets.only(top:7+gap*.35),
-                child:social(const Icon(Icons.key_rounded,size:22),text,
+                child:social(const VertexIcon(Icons.key_rounded,size:22),text,
                   ()=>_auth.signInWithPasskey(context)),
               )),
             ],

@@ -51,6 +51,9 @@ void main() {
 
   test('exact Fulcrum origins only, including callable HTTP URLs', () {
     expect(isFulcrumUri(Uri.parse(endpoint)), isTrue);
+    expect(isFulcrumUri(Uri.parse(
+      'https://getrealtimesttroute-o5h7dmtija-ew.a.run.app',
+    )), isTrue);
     expect(
       isFulcrumUri(
         Uri.parse(

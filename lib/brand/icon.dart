@@ -13,6 +13,16 @@ class VertexIcon extends Icon {
     super.textDirection,
   });
   static final assets = <IconData, String>{
+    Icons.key_rounded: 'assets/icons/key.svg',
+    Icons.shield_outlined: 'assets/icons/shield.svg',
+    Icons.timer_outlined: 'assets/icons/clock.svg',
+    Icons.verified_user_outlined: 'assets/icons/on/verified.svg',
+    Icons.security_rounded: 'assets/icons/shield.svg',
+    Icons.devices: 'assets/icons/mobile.svg',
+    Icons.smartphone_rounded: 'assets/icons/mobile.svg',
+    Icons.refresh: 'assets/icons/regenerate.svg',
+    Icons.logout: 'assets/icons/logout.svg',
+    Icons.lock_open_rounded: 'assets/icons/lockreset.svg',
     Icons.alternate_email: 'assets/icons/mention.svg',
     Icons.calendar_today_outlined: 'assets/icons/off/calendar.svg',
     Icons.person_outline: 'assets/icons/off/self.svg',
