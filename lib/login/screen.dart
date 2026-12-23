@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import 'package:cortex/overflow.dart';
 import '../security/passkeys.dart';
 import 'view/fields.dart';
@@ -292,7 +293,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                 child: SizedBox(width:double.infinity,child:ElevatedButton.icon(
                   style:elegantButtonStyle,
                   onPressed:()=>_controller.signInWithPasskey(context),
-                  icon:const Icon(Icons.key_rounded),
+                  icon:const VertexIcon(Icons.key_rounded),
                   label:Text(text),
                 )),
               )),

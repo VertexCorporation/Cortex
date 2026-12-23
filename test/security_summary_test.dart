@@ -1,3 +1,4 @@
+import 'package:cortex/brand/icon.dart';
 import 'package:cortex/security/device_summary.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -34,6 +35,7 @@ void main() {
             ),
           );
           await tester.pumpAndSettle();
+          expect(find.byType(VertexIcon), findsOneWidget);
           expect(tester.takeException(), isNull);
           expect(
             find.text(

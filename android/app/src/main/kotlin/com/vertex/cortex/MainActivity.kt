@@ -37,6 +37,37 @@ class MainActivity : FlutterFragmentActivity() {
     private var maskPreview = false
     private var addedSecureFlag = false
 
+    private var previewCover: android.view.View? = null
+
+    private fun fadePreview(hide: Boolean) {
+        val root = window.decorView as android.view.ViewGroup
+        val cover = previewCover ?: if (hide) {
+            android.view.View(this).apply {
+                alpha = 0f
+                setBackgroundColor(Color.BLACK)
+                importantForAccessibility = android.view.View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                root.addView(this, -1, -1)
+                previewCover = this
+            }
+        } else return
+        cover.animate().cancel()
+        cover.animate().alpha(if (hide) 1f else 0f).setDuration(165L)
+            .withEndAction {
+                if (!hide && previewCover === cover) {
+                    root.removeView(cover)
+                    previewCover = null
+                }
+            }.start()
+    }
+
+    override fun onStop() {
+        previewCover?.apply {
+            animate().cancel()
+            alpha = 1f
+        }
+        super.onStop()
+    }
+
     override fun onPause() {
         if (maskPreview && Build.VERSION.SDK_INT < 33) {
             val flag = android.view.WindowManager.LayoutParams.FLAG_SECURE
@@ -45,11 +76,13 @@ class MainActivity : FlutterFragmentActivity() {
                 addedSecureFlag = true
             }
         }
+        if (maskPreview) fadePreview(true)
         super.onPause()
     }
 
     override fun onResume() {
         super.onResume()
+        fadePreview(false)
         if (addedSecureFlag) {
             window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
             addedSecureFlag = false
@@ -157,6 +190,7 @@ class MainActivity : FlutterFragmentActivity() {
                 when (call.method) {
                     "maskPreview" -> {
                         maskPreview = call.arguments == true
+                        if (!maskPreview) fadePreview(false)
                         if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(!maskPreview)
                         result.success(null)
                     }

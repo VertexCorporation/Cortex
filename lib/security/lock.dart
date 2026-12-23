@@ -1,3 +1,5 @@
+import '../settings/widgets/panel.dart' show PanelButton;
+import 'package:cortex/brand/icon.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -239,15 +241,18 @@ class _SecurityGateState extends State<SecurityGate>
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    Icons.lock_outline_rounded,
+                  VertexIcon(
+                    Icons.lock_outline,
                     size: 42,
                     color: CortexGlass.ink,
                   ),
                   const SizedBox(height: 20),
-                  FilledButton(
-                    onPressed: busy ? null : unlock,
-                    child: Text(securityText(context, 'Kilidi aç', 'Unlock')),
+                  SizedBox(
+                    width: 220,
+                    child: PanelButton(
+                      securityText(context, 'Kilidi aç', 'Unlock'),
+                      busy ? null : unlock,
+                    ),
                   ),
                 ],
               ),

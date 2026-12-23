@@ -17,15 +17,30 @@ import flutter_downloader
             .compactMap { $0 as? UIWindowScene }.flatMap { $0.windows }
         for window in windows where !window.isHidden && window.windowLevel == .normal {
             let cover = UIView(frame: window.bounds)
-            cover.backgroundColor = .systemBackground
+            cover.backgroundColor = .black
+            cover.alpha = UIAccessibility.isReduceMotionEnabled ? 1 : 0
             cover.autoresizingMask = [.flexibleHeight, .flexibleWidth]
             window.addSubview(cover)
             covers.append(cover)
+            UIView.animate(withDuration: 0.165) { cover.alpha = 1 }
+
+        }
+    }
+
+    @objc private func sealPreview() {
+        hidePreview()
+        for cover in covers {
+            cover.layer.removeAllAnimations()
+            cover.alpha = 1
         }
     }
 
     @objc private func restorePreview() {
-        covers.forEach { $0.removeFromSuperview() }
+        let outgoing = covers
+        UIView.animate(withDuration: UIAccessibility.isReduceMotionEnabled ? 0 : 0.165,
+                       delay: 0, options: [.beginFromCurrentState], animations: {
+            outgoing.forEach { $0.alpha = 0 }
+        }, completion: { _ in outgoing.forEach { $0.removeFromSuperview() } })
         covers.removeAll()
     }
 
@@ -44,6 +59,8 @@ import flutter_downloader
         let center = NotificationCenter.default
         center.addObserver(self, selector: #selector(hidePreview),
             name: UIApplication.willResignActiveNotification, object: nil)
+        center.addObserver(self, selector: #selector(sealPreview),
+            name: UIApplication.didEnterBackgroundNotification, object: nil)
         center.addObserver(self, selector: #selector(restorePreview),
             name: UIApplication.didBecomeActiveNotification, object: nil)
         FlutterDownloaderPlugin.setPluginRegistrantCallback(registerPlugins)

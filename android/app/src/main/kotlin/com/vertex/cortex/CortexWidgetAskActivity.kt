@@ -652,7 +652,7 @@ open class CortexWidgetAskActivity : ComponentActivity() {
 
         val appCheckToken = try {
             withContext(Dispatchers.IO) {
-                withTimeout(1_500) {
+                withTimeout(8_000) {
                     FirebaseAppCheck.getInstance().getAppCheckToken(false).await().token
                 }
             }
@@ -663,6 +663,7 @@ open class CortexWidgetAskActivity : ComponentActivity() {
         withContext(Dispatchers.IO) {
             val url = URL(PROXY_URL)
             val conn = (url.openConnection() as HttpURLConnection).apply {
+                instanceFollowRedirects = false
                 requestMethod = "POST"
                 connectTimeout = 20_000
                 readTimeout = 120_000

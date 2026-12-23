@@ -1,3 +1,8 @@
+import '../appbar.dart';
+import '../design.dart';
+import '../fog.dart';
+import '../glass.dart';
+import 'package:cortex/brand/icon.dart';
 import 'passkeys.dart';
 
 import 'package:firebase_auth/firebase_auth.dart';
@@ -36,6 +41,14 @@ class SecurityScreen extends StatefulWidget {
 }
 
 class _SecurityState extends State<SecurityScreen> {
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
   final lock = DeviceLock.instance;
   final account = FirebaseAuth.instance.currentUser;
   bool busy = false, unavailable = false, loading = true;
@@ -217,7 +230,7 @@ class _SecurityState extends State<SecurityScreen> {
               interval(n),
               () => Navigator.pop(ctx, n),
               trailing: n == lock.minutes
-                  ? const Icon(Icons.check_rounded)
+                  ? const VertexIcon(Icons.check_rounded)
                   : const SizedBox.shrink(),
             ),
         ],
@@ -237,6 +250,12 @@ class _SecurityState extends State<SecurityScreen> {
     icon: icon,
     trailing: Switch.adaptive(value: value, onChanged: (_) => run(onTap)),
   );
+  Widget get progress => LinearProgressIndicator(
+    minHeight: 2,
+    color: AppColors.action,
+    backgroundColor: Colors.transparent,
+  );
+
   Widget note(String text) => Padding(
     padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
     child: Text(
@@ -263,7 +282,10 @@ class _SecurityState extends State<SecurityScreen> {
         ? t('Bu cihaz', 'This device')
         : null;
     return ListTile(
-      leading: const Icon(Icons.smartphone_rounded),
+      contentPadding: const EdgeInsetsDirectional.only(start: 16, end: 8),
+      iconColor: CortexGlass.ink,
+      textColor: CortexGlass.ink,
+      leading: const VertexIcon(Icons.smartphone_rounded, size: CortexDesign.icon),
       title: Text(entry['label'] as String),
       subtitle: Text(
         [
@@ -279,7 +301,7 @@ class _SecurityState extends State<SecurityScreen> {
           : IconButton(
               tooltip: t('Oturumu kapat', 'End session'),
               onPressed: () => run(() => action('revoke', device: entry)),
-              icon: const Icon(Icons.logout_rounded),
+              icon: const VertexIcon(Icons.logout_rounded),
             ),
     );
   }
@@ -291,26 +313,42 @@ class _SecurityState extends State<SecurityScreen> {
     final signed = user != null && !user.isAnonymous;
     final d = data;
     final minutes = lock.minutes;
+    AppColors.watch(context);
+    final gutter = CortexDesign.gutter(MediaQuery.sizeOf(context).width);
     final privacy = Pref.privacy.enabled;
     return Scaffold(
       backgroundColor: AppColors.background,
-      appBar: AppBar(
-        title: Text(l.security),
-        centerTitle: true,
-        backgroundColor: AppColors.background,
+      extendBodyBehindAppBar: true,
+      appBar: CortexAppBar(
+        titleText: l.security,
+        leadingMode: CortexLeadingMode.back,
+        scrollController: _scroll,
       ),
-      body: SafeArea(
-        child: Align(
+      body: ScrollFog(
+        scrollController: _scroll,
+        showTop: false,
+        bottomFogHeight: 20,
+        child: SafeArea(
+          bottom: false,
+          child: Align(
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 620),
             child: AbsorbPointer(
               absorbing: busy,
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(18, 0, 18, 42),
+                controller: _scroll,
+                padding: EdgeInsets.fromLTRB(
+                  gutter, 8, gutter, MediaQuery.paddingOf(context).bottom + 24,
+                ),
                 physics: const ClampingScrollPhysics(),
                 children: [
-                  if (busy) const LinearProgressIndicator(),
+                  AnimatedSwitcher(
+                    duration: MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero
+                        : CortexMotion.fade,
+                    child: busy ? progress : const SizedBox(height: 2),
+                  ),
                   if (mobileSecurity) ...[
                     DeviceSummary(
                       lockedOnExit: minutes,
@@ -415,7 +453,7 @@ class _SecurityState extends State<SecurityScreen> {
                         ),
                       SettingLabel(t('Geçiş anahtarları', 'Passkeys')),
                       if (passkeysSupported == null)
-                        const LinearProgressIndicator()
+                        progress
                       else if (passkeysSupported == false)
                         note(
                           t(
@@ -471,7 +509,7 @@ class _SecurityState extends State<SecurityScreen> {
                           ),
                       ],
                       SettingLabel(t('Aktif oturumlar', 'Active sessions')),
-                      if (loading) const LinearProgressIndicator(),
+                      if (loading) progress,
                       if (unavailable)
                         SettingGroup([
                           SettingRow(
@@ -569,6 +607,7 @@ class _SecurityState extends State<SecurityScreen> {
                 ],
               ),
             ),
+          ),
           ),
         ),
       ),
