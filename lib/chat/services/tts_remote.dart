@@ -341,7 +341,6 @@ class RemoteTtsService {
     }
   }
 
-  /// Cuts playback short — used when the user interrupts.
   Future<void> releaseDuplex() async {
     if (_duplex != true) return;
     _duplex = null;
@@ -352,6 +351,7 @@ class RemoteTtsService {
     }
   }
 
+  /// Cuts playback short — used when the user interrupts.
   Future<void> stop() async {
     _generation++;
     outputLevel.value = 0;
@@ -371,6 +371,7 @@ class RemoteTtsService {
       await _player?.dispose();
     } catch (_) {}
     _player = null;
+    _duplex = null;
   }
 
   static const int _pcmSampleRate = 16000;

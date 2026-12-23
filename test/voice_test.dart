@@ -190,6 +190,11 @@ void main() {
   });
 
   setUp(() {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('com.vertex.cortex/voice_audio'),
+          (call) async => null,
+        );
     // Mock the channel used by FlutterTts
     const MethodChannel channel = MethodChannel('flutter_tts');
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
