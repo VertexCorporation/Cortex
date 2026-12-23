@@ -44,6 +44,28 @@ class RemoteTtsService {
     ),
   );
 
+  /// Read only the published picker fields if the Firestore SDK cannot
+  /// reach the server. Older functions reject this action without billing.
+  Future<Map<String, dynamic>?> publishedCatalog() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return null;
+    final token = await user.getIdToken();
+    if (token == null || FirebaseAuth.instance.currentUser?.uid != user.uid) {
+      return null;
+    }
+    final response = await _dio.post<Map<String, dynamic>>(
+      _endpoint,
+      data: const {'action': 'catalog'},
+      options: Options(
+        headers: {'Authorization': 'Bearer $token'},
+        receiveTimeout: const Duration(seconds: 5),
+      ),
+    );
+    return FirebaseAuth.instance.currentUser?.uid == user.uid
+        ? response.data
+        : null;
+  }
+
   AudioPlayer? _player;
   bool _contextConfigured = false;
   final Set<CancelToken> _requests = {};

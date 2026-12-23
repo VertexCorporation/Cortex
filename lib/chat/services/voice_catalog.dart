@@ -10,6 +10,7 @@
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -120,6 +121,30 @@ List<CortexVoice> parseVoices(Object? raw) {
 
 typedef VoiceSnapshot = ({Map<String, dynamic>? data, bool cached});
 
+Future<VoiceSnapshot> readPublishedVoices(
+  Future<VoiceSnapshot> Function() primary,
+  Future<Map<String, dynamic>?> Function() fallback,
+) async {
+  VoiceSnapshot? snapshot;
+  Object? failure;
+  try {
+    snapshot = await primary().timeout(const Duration(seconds: 5));
+    if (parseVoices(snapshot.data?['voices']).isNotEmpty) return snapshot;
+  } catch (error) {
+    failure = error;
+  }
+  try {
+    final data = await fallback().timeout(const Duration(seconds: 6));
+    if (parseVoices(data?['voices']).isNotEmpty) {
+      return (data: data, cached: false);
+    }
+  } catch (error) {
+    failure ??= error;
+  }
+  if (failure != null) throw failure;
+  return snapshot!;
+}
+
 Future<VoiceSnapshot> _readCatalog() async {
   final doc = await FirebaseFirestore.instance
       .collection('server')
@@ -130,7 +155,25 @@ Future<VoiceSnapshot> _readCatalog() async {
 
 class VoiceCatalogProvider extends ChangeNotifier {
   VoiceCatalogProvider({Future<VoiceSnapshot> Function()? read})
-    : _read = read ?? _readCatalog;
+    : _read = read ??
+          (() => readPublishedVoices(
+            _readCatalog,
+            RemoteTtsService.instance.publishedCatalog,
+          )) {
+    if (read == null) {
+      _auth = FirebaseAuth.instance.authStateChanges().listen((user) {
+        if (user == null || _disposed || _hasLoaded) return;
+        if (_isLoading) {
+          _retryAfterAuth = true;
+        } else {
+          unawaited(load());
+        }
+      });
+    }
+  }
+
+  StreamSubscription<User?>? _auth;
+  bool _retryAfterAuth = false;
   final Future<VoiceSnapshot> Function() _read;
 
   static const String _prefsKey = 'selected_voice_id';
@@ -145,6 +188,7 @@ class VoiceCatalogProvider extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    unawaited(_auth?.cancel());
     super.dispose();
   }
 
@@ -201,7 +245,9 @@ class VoiceCatalogProvider extends ChangeNotifier {
       final data = snapshot.data;
       if (snapshot.cached) error = VoiceLoadError.network;
       final parsed = parseVoices(data?['voices']);
-      if (error == null || _voices.isEmpty) {
+      if (parsed.isEmpty && _voices.isNotEmpty) {
+        error ??= VoiceLoadError.server;
+      } else if (error == null || _voices.isEmpty) {
         _voices = parsed;
         final id = data?['defaultVoiceId'];
         _defaultVoiceId = id is String && id.trim().isNotEmpty
@@ -245,6 +291,12 @@ class VoiceCatalogProvider extends ChangeNotifier {
     _publish();
     _isLoading = false;
     if (!_disposed) notifyListeners();
+    if (_retryAfterAuth && !_disposed) {
+      _retryAfterAuth = false;
+      if (!_hasLoaded && error == VoiceLoadError.server) {
+        unawaited(load(force: true));
+      }
+    }
   }
 
   /// Voice mode reads the id off the TTS service rather than this provider, so

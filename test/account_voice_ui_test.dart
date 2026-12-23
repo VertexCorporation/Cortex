@@ -26,6 +26,36 @@ void main() {
     expect(parseVoices({'A': 'Ada'}).single.name, 'Ada');
     expect(() => parseVoices([{}]), throwsFormatException);
   });
+  test('published voices recover from unavailable or empty Firestore', () async {
+    final published = {
+      'voices': [
+        {'id': 'a', 'name': 'Ada'},
+      ],
+    };
+    for (final data in [null, <String, dynamic>{'voices': []}]) {
+      final result = await readPublishedVoices(
+        () async => (data: data, cached: false),
+        () async => published,
+      );
+      expect(result.data, published);
+    }
+    final recovered = await readPublishedVoices(
+      () async => throw TimeoutException('offline'),
+      () async => published,
+    );
+    expect(recovered.data, published);
+    var calls = 0;
+    final cached = await readPublishedVoices(
+      () async => (data: published, cached: true),
+      () async {
+        calls++;
+        return null;
+      },
+    );
+    expect(cached.cached, isTrue);
+    expect(calls, 0);
+  });
+
   test('retry, cache, selection, restart and retirement reach TTS', () async {
     VoiceSnapshot response = (data: {'voices': []}, cached: false);
     var offline = false;
