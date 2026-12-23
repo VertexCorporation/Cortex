@@ -73,7 +73,7 @@ class IntrovertNotificationService {
   static final composer = GlobalKey(debugLabel: 'notice composer');
   static final footer = GlobalKey(debugLabel: 'notice footer');
 
-  static ({bool sheet, bool drawer, Rect? bounds}) _placement() {
+  static ({bool fromTop, bool drawer, Rect? bounds}) _placement() {
     final route = NoticeRoutes.instance.top;
     final sheet = route is ModalBottomSheetRoute || route is WelcomeRoute;
     final main = mainScreenKey.currentState;
@@ -84,18 +84,17 @@ class IntrovertNotificationService {
         ActionPanelController.visible ||
         _panels.isNotEmpty ||
         route?.isFirst == false) {
-      return (sheet: sheet, drawer: false, bounds: null);
+      return (fromTop: sheet, drawer: false, bounds: null);
     }
-    final anchor = drawer
-        ? footer
-        : main.chatVisible
-        ? composer
-        : null;
+    if (!drawer && main.noticesFromTop) {
+      return (fromTop: true, drawer: false, bounds: null);
+    }
+    final anchor = drawer ? footer : null;
     final box = anchor?.currentContext?.findRenderObject();
     final rect = box is RenderBox && box.attached && box.hasSize
         ? box.localToGlobal(Offset.zero) & box.size
         : null;
-    return (sheet: false, drawer: drawer, bounds: rect);
+    return (fromTop: false, drawer: drawer, bounds: rect);
   }
 
   final GlobalKey<NavigatorState> navigatorKey;
@@ -238,7 +237,7 @@ class IntrovertNotificationService {
         return Builder(
           builder: (context) {
             final media = MediaQuery.of(context);
-            final top = placement.sheet;
+            final top = placement.fromTop;
             final bounds = placement.bounds;
             final isAxonMode = placement.drawer;
             final inset = media.viewInsets.bottom + media.padding.bottom;
@@ -384,7 +383,7 @@ class _AnimatedNotificationState extends State<_AnimatedNotification>
       vsync: this,
     );
 
-    // Mirror the entrance above an open bottom sheet.
+    // Slide in from the selected screen edge.
     _slideAnimation = Tween<Offset>(
       begin: Offset(0, widget.fromTop ? -.5 : .5),
       end: Offset.zero,

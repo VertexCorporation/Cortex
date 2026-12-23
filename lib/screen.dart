@@ -71,7 +71,12 @@ enum MainScreenView {
   documents,
   tasks,
   plugins,
-  space,
+  space;
+
+  bool get noticesFromTop =>
+      this == MainScreenView.chat ||
+      this == MainScreenView.space ||
+      this == MainScreenView.plugins;
 }
 
 class MainScreen extends StatefulWidget {
@@ -91,7 +96,8 @@ class MainScreenState extends State<MainScreen>
   final GlobalKey<LibraryScreenState> libraryScreenKey =
       GlobalKey<LibraryScreenState>();
 
-  bool get chatVisible=>_currentView==MainScreenView.chat;
+  bool get chatVisible => _currentView == MainScreenView.chat;
+  bool get noticesFromTop => _currentView.noticesFromTop;
   MainScreenView _currentView = MainScreenView.chat;
 
   Animation<double> get axonAnimation => _axonController;
