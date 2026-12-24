@@ -27,6 +27,78 @@ class MediaCipher {
     }
   }
 
+  static Future<Uint8List> preview(File source, SecretKey key, String name) async {
+    final reader = await source.open();
+    final result = BytesBuilder(copy: false);
+    try {
+      await _process(reader, key, name, true, (bytes) async {
+        result.add(bytes);
+      });
+      return result.takeBytes();
+    } finally {
+      await reader.close();
+    }
+  }
+
+  static Future<void> _process(
+    RandomAccessFile reader,
+    SecretKey key,
+    String name,
+    bool decrypt,
+    Future<void> Function(List<int>) write,
+  ) async {
+    final length = await reader.length();
+    final headerLength = _magic.length + 12 + 8;
+    final header = decrypt
+        ? await reader.read(headerLength)
+        : Uint8List.fromList([
+            ..._magic,
+            ..._aes.newNonce(),
+            ...(ByteData(8)..setUint64(0, length)).buffer.asUint8List(),
+          ]);
+    if (header.length != headerLength ||
+        !listEquals(header.sublist(0, _magic.length), _magic)) {
+      throw const FormatException('Invalid media header');
+    }
+    final size = ByteData.sublistView(header).getUint64(headerLength - 8);
+    if (size < 0 || size > length) {
+      throw const FormatException('Invalid media size');
+    }
+    final count = size == 0 ? 1 : (size + block - 1) ~/ block;
+    if (decrypt && length != headerLength + size + count * 28) {
+      throw const FormatException('Incomplete media');
+    }
+    if (!decrypt) await write(header);
+    for (int i = 0; i < count; i++) {
+      final n = (size - i * block).clamp(0, block).toInt();
+      final chunk = await reader.read(n + (decrypt ? 28 : 0));
+      if (chunk.length != n + (decrypt ? 28 : 0)) {
+        throw const FormatException('Short media read');
+      }
+      final aad = [
+        ...header,
+        ...(ByteData(8)..setUint64(0, i)).buffer.asUint8List(),
+        ...utf8.encode(name),
+      ];
+      if (decrypt) {
+        final box = SecretBox.fromConcatenation(
+          chunk,
+          nonceLength: 12,
+          macLength: 16,
+        );
+        await write(
+          await _aes.decrypt(box, secretKey: key, aad: aad),
+        );
+      } else {
+        final box = await _aes.encrypt(chunk, secretKey: key, aad: aad);
+        await write(box.concatenation());
+      }
+    }
+    if (await reader.length() != length) {
+      throw StateError('Media changed');
+    }
+  }
+
   static Future<void> transform(
     File source,
     File destination,
@@ -45,56 +117,9 @@ class MediaCipher {
       try {
         final writer = await tmp.open(mode: FileMode.write);
         try {
-          final length = await reader.length();
-          final headerLength = _magic.length + 12 + 8;
-          final header = decrypt
-              ? await reader.read(headerLength)
-              : Uint8List.fromList([
-                  ..._magic,
-                  ..._aes.newNonce(),
-                  ...(ByteData(8)..setUint64(0, length)).buffer.asUint8List(),
-                ]);
-          if (header.length != headerLength ||
-              !listEquals(header.sublist(0, _magic.length), _magic)) {
-            throw const FormatException('Invalid media header');
-          }
-          final size = ByteData.sublistView(header).getUint64(headerLength - 8);
-          if (size < 0 || size > length) {
-            throw const FormatException('Invalid media size');
-          }
-          final count = size == 0 ? 1 : (size + block - 1) ~/ block;
-          if (decrypt && length != headerLength + size + count * 28) {
-            throw const FormatException('Incomplete media');
-          }
-          if (!decrypt) await writer.writeFrom(header);
-          for (int i = 0; i < count; i++) {
-            final n = (size - i * block).clamp(0, block).toInt();
-            final chunk = await reader.read(n + (decrypt ? 28 : 0));
-            if (chunk.length != n + (decrypt ? 28 : 0)) {
-              throw const FormatException('Short media read');
-            }
-            final aad = [
-              ...header,
-              ...(ByteData(8)..setUint64(0, i)).buffer.asUint8List(),
-              ...utf8.encode(name),
-            ];
-            if (decrypt) {
-              final box = SecretBox.fromConcatenation(
-                chunk,
-                nonceLength: 12,
-                macLength: 16,
-              );
-              await writer.writeFrom(
-                await _aes.decrypt(box, secretKey: key, aad: aad),
-              );
-            } else {
-              final box = await _aes.encrypt(chunk, secretKey: key, aad: aad);
-              await writer.writeFrom(box.concatenation());
-            }
-          }
-          if (await reader.length() != length) {
-            throw StateError('Media changed');
-          }
+          await _process(reader, key, name, decrypt, (bytes) async {
+            await writer.writeFrom(bytes);
+          });
           await writer.flush();
         } finally {
           await writer.close();
@@ -148,6 +173,34 @@ class MediaVault {
     }
   }
 
+  static Future<Uint8List> thumbnail(String path) async {
+    final source = File(persistent(path));
+    if (!enabled) return source.readAsBytes();
+    final uid = owner;
+    final epoch = _epoch;
+    final generation = visibility.value;
+    void check() {
+      if (_hidden || epoch != _epoch || uid != owner ||
+          generation != visibility.value) {
+        throw StateError('Preview expired');
+      }
+    }
+
+    check();
+    await _cleanup;
+    check();
+    if (await source.length() > 32 * 1024 * 1024) {
+      throw const FormatException('Image too large for thumbnail');
+    }
+    final bytes = await _ensureSealed(source, uid, epoch)
+        ? await MediaCipher.preview(
+            source, await _key(uid, true), p.basename(source.path),
+          )
+        : await source.readAsBytes();
+    check();
+    return bytes;
+  }
+
   static Future<String?> display(String path) async {
     if (!enabled || !p.isAbsolute(path)) return path;
     try {
@@ -171,6 +224,8 @@ class MediaVault {
   static Future<void> _cleanup = Future.value();
   static int _epoch = 0;
   static bool _hidden = false;
+  static final visibility = ValueNotifier<int>(0);
+  static bool get previewsHidden => _hidden;
   static bool inUse(String path) => _paths.containsKey(path);
   static String persistent(String path) => _paths[path] ?? path;
   static List<String> paths(Iterable<String> values) =>
@@ -183,6 +238,7 @@ class MediaVault {
   static Future<void> hidePreviews() async {
     if (!enabled) return;
     _hidden = true;
+    visibility.value++;
     final pending = _opening.values.toList();
     for (final task in pending) {
       try { await task; } catch (_) {}
@@ -198,7 +254,9 @@ class MediaVault {
   }
 
   static Future<void> resumePreviews() async {
+    if (!_hidden) return;
     _hidden = false;
+    visibility.value++;
     final epoch = _epoch;
     for (final original in _paths.values.toSet()) {
       if (_hidden || _epoch != epoch) return;
@@ -209,6 +267,7 @@ class MediaVault {
   static Future<void> clear() async {
     if (!enabled) return;
     _epoch++;
+    visibility.value++;
     _keys.clear();
     _opening.clear();
     _paths.clear();
@@ -284,10 +343,7 @@ class MediaVault {
     });
   }
 
-  static Future<File> _read(File file, String uid, int epoch) async {
-    await _cleanup;
-    if (uid != owner || epoch != _epoch) throw StateError('Account changed');
-    if (!await file.exists()) return file;
+  static Future<bool> _ensureSealed(File file, String uid, int epoch) async {
     if (!await MediaCipher.sealed(file)) {
       // Never rewrite picker originals or external paths.
       final docs = (await getApplicationDocumentsDirectory()).path;
@@ -297,7 +353,7 @@ class MediaVault {
             r'^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}\.[a-zA-Z0-9]{1,12}$',
           ).hasMatch(p.basename(file.path)) ||
           await FileSystemEntity.isLink(file.path)) {
-        return file;
+        return false;
       }
       final legacy = File('${file.path}.protected');
       await MediaCipher.transform(
@@ -310,6 +366,14 @@ class MediaVault {
       if (uid != owner || epoch != _epoch) throw StateError('Account changed');
       await legacy.rename(file.path);
     }
+    return true;
+  }
+
+  static Future<File> _read(File file, String uid, int epoch) async {
+    await _cleanup;
+    if (uid != owner || epoch != _epoch) throw StateError('Account changed');
+    if (!await file.exists()) return file;
+    if (!await _ensureSealed(file, uid, epoch)) return file;
     final name = p.basename(file.path);
     final cache = await _cache();
     final output = File(
