@@ -76,6 +76,7 @@ class PluginCatalog extends ChangeNotifier {
         ({List<Plugin> items, String? cursor, DateTime expires})
       >{};
   bool ready = false;
+  bool accountsUnavailable = false;
   bool moreLoading = false;
   final items = <String, Plugin>{};
   final installed = <String, Plugin>{};
@@ -136,6 +137,7 @@ class PluginCatalog extends ChangeNotifier {
     final key = (search, category);
     final cached = _pages[key];
     if (!more &&
+        !accountsUnavailable &&
         (filter != null || query != null) &&
         cached != null &&
         cached.expires.isAfter(DateTime.now())) {
@@ -164,6 +166,7 @@ class PluginCatalog extends ChangeNotifier {
           'lang': language,
           'limit': 40,
           'compact': 1,
+          'allowPartial': 1,
           'search': search,
           'category': category,
           if (more) 'cursor': cursor,
@@ -174,12 +177,20 @@ class PluginCatalog extends ChangeNotifier {
         throw const FormatException('Missing plugin list');
       }
       final page = _read(data['items']).toList();
+      if (page.isEmpty && search.isEmpty && category.isEmpty && !more) {
+        throw const FormatException('Empty default catalog');
+      }
       if (prepare != null) {
         _prepare([...page, ..._read(data['installed'])]);
       }
       if (_closed || version != _generation || !api.current) return;
-      if (accounts == _accounts && data['installed'] is List) {
-        _updateInstalled(data);
+      if (accounts == _accounts) {
+        accountsUnavailable = data['accountsUnavailable'] == true;
+        if (accountsUnavailable) {
+          _pages.clear();
+        } else if (data['installed'] is List) {
+          _updateInstalled(data);
+        }
       }
       if (!more) items.clear();
       displayedQuery = search;
@@ -191,6 +202,11 @@ class PluginCatalog extends ChangeNotifier {
       final next = data['nextCursor']?.toString();
       cursor = cursor == next || next == '' ? null : next;
       ready = true;
+      if (accountsUnavailable) {
+        failed = true;
+        cursor = null;
+        return;
+      }
       if (_pages.length >= 12) _pages.remove(_pages.keys.first);
       if (items.length <= 200) {
         _pages[key] = (
@@ -262,6 +278,7 @@ class PluginCatalog extends ChangeNotifier {
     _prepare(_read(data['installed']));
     if (_closed || version != _accounts || !api.current) return;
     _updateInstalled(data);
+    if (accountsUnavailable) failed = accountsUnavailable = false;
     notifyListeners();
   }
 
