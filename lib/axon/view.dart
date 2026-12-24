@@ -111,7 +111,11 @@ class _AxonState extends State<Axon> with SingleTickerProviderStateMixin {
   void _handleSettingsTap() async {
     ActionPanelController.closeCurrent(); // Close context menu
 
-    await navigateToScreen(const SettingsScreen(), direction: const Offset(0, 1));
+    await navigateToScreen(
+      const SettingsScreen(),
+      direction: const Offset(0, 1),
+      fullScreen: true,
+    );
   }
 
   void _handleExitSearchMode() {
