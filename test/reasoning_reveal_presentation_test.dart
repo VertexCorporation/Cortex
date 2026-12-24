@@ -158,6 +158,20 @@ Future<void> _streamFrames(WidgetTester tester, {int frames = 24}) async {
 }
 
 void main() {
+  testWidgets('auto chat uses one stable initial status then inline reasoning', (tester) async {
+    final message = Message(text: '', isUserMessage: false, isThinking: true, model: 'cortex/auto');
+    await _pumpTile(tester, message: message);
+    await _streamFrames(tester);
+    expect(find.text('Thinking'), findsOneWidget);
+    expect(find.byType(ThinkingWidget), findsNothing);
+    final x = tester.getTopLeft(find.text('Thinking')).dx;
+    message.notifier.value = 'Here is what I know. <think>Checking</think>Done.';
+    await _streamFrames(tester, frames: 50);
+    expect(find.byType(ThinkingWidget), findsOneWidget);
+    expect(find.text('Cortex'), findsOneWidget);
+    expect(tester.getTopLeft(find.text('Cortex')).dx, closeTo(x, 1));
+  });
+
   testWidgets('a tool stays between the original progress note and the answer',
       (tester) async {
     const intro = 'Let me check.';
