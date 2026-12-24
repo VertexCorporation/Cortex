@@ -1,4 +1,6 @@
-import 'package:cortex/overflow.dart';
+import 'package:cortex/glass.dart';
+import 'package:cortex/space/store.dart';
+import 'package:cortex/security/media_vault.dart';
 import 'package:cortex/chat/screen/widgets/playback_slider.dart';
 import 'package:cortex/loading.dart';
 import 'package:cortex/brand/icon.dart';
@@ -44,11 +46,13 @@ class PhotoViewer extends StatefulWidget {
   /// Receives the image file so the caller can inject it into the input field.
   final void Function(File imageFile)? onEditImage;
 
-  const PhotoViewer({super.key, required this.imageFile, this.onEditImage});
+  final Future<File> Function(File)? onSaveCopy;
 
-  static Route route(File imageFile, {void Function(File)? onEditImage}) {
+  const PhotoViewer({super.key, required this.imageFile, this.onEditImage, this.onSaveCopy});
+
+  static Route route(File imageFile, {void Function(File)? onEditImage, Future<File> Function(File)? onSaveCopy}) {
     return cortexPanelRoute<void>(
-      builder: (_) => PhotoViewer(imageFile: imageFile, onEditImage: onEditImage),
+      builder: (_) => PhotoViewer(imageFile: imageFile, onEditImage: onEditImage, onSaveCopy: onSaveCopy),
       settings: const RouteSettings(name: 'PhotoViewer'),
     );
   }
@@ -74,6 +78,7 @@ class PhotoViewerState extends State<PhotoViewer>
   @override
   void initState() {
     super.initState();
+    _owner = MediaVault.owner;
     _transformationController = TransformationController();
     _animationController =
         AnimationController(
@@ -165,6 +170,37 @@ class PhotoViewerState extends State<PhotoViewer>
     }
   }
 
+  late final String _owner;
+
+  Future<void> _accept(File file) async {
+    if (!mounted) return;
+    if (file.path == current.path) {
+      setState(() => drawing = false);
+      return;
+    }
+    if (MediaVault.owner != _owner) throw StateError('Account changed');
+    final send = drawing && removing;
+    if (send && mainScreenKey.currentState == null) throw StateError('No chat');
+    final save = widget.onSaveCopy;
+    final copy = save != null
+        ? await save(file)
+        : send ? await SpaceStore.savePng(file, _owner) : file;
+    if (!mounted || MediaVault.owner != _owner || ModalRoute.of(context)?.isCurrent != true) return;
+    _transformationController.value = Matrix4.identity();
+    setState(() {
+      current = copy;
+      drawing = false;
+      removing = false;
+    });
+    if (send) {
+      final main = mainScreenKey.currentState;
+      if (main == null) return;
+      final prompt = AppLocalizations.of(context)!.removeSelectionPrompt;
+      Navigator.of(context).popUntil((route) => route.isFirst);
+      main.startNewConversation(attachment: copy, imageAttachment: true, removalPrompt: prompt);
+    }
+  }
+
   Future<void> resize() async {
     final scale = await showPreferencePanel<double>(
       context,
@@ -181,7 +217,7 @@ class PhotoViewerState extends State<PhotoViewer>
     );
     if (scale == null) return;
     final next = await renderCopy(current, [], scale: scale);
-    if (mounted) setState(() => current = next);
+    await _accept(next);
   }
 
   Future<void> share() async {
@@ -211,24 +247,30 @@ class PhotoViewerState extends State<PhotoViewer>
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : CortexDesign.motion;
+    final ink = CortexGlass.ink;
+    final shape = RoundedRectangleBorder(
+      borderRadius: BorderRadius.circular(20),
+      side: BorderSide(color: CortexGlass.line),
+    );
+    final button = FilledButton.styleFrom(
+      foregroundColor: ink, backgroundColor: CortexGlass.fill,
+      shape: shape, side: shape.side, padding: const EdgeInsets.symmetric(horizontal: 8),
+      minimumSize: const Size(44, 44),
+    );
     Widget action(IconData icon, String label, VoidCallback tap) => Expanded(
-      child: InkWell(
-        onTap: tap,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            CircleAvatar(
-              radius: 22,
-              backgroundColor: Colors.white12,
-              child: VertexIcon(icon, size: 21, color: Colors.white),
-            ),
-            const SizedBox(height: 6),
-            OverflowText(
-              text: label,
-              maxLines: 1,
-              style: const TextStyle(color: Colors.white, fontSize: 12),
-            ),
-          ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 3),
+        child: FilledButton(
+          style: button,
+          onPressed: busy ? null : tap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              VertexIcon(icon, size: 22, color: ink),
+              const SizedBox(height: 7),
+              FittedBox(fit: BoxFit.scaleDown, child: Text(label, style: const TextStyle(fontSize: 12))),
+            ]),
+          ),
         ),
       ),
     );
@@ -238,9 +280,15 @@ class PhotoViewerState extends State<PhotoViewer>
         if (!didPop && drawing) setState(() => drawing = false);
       },
       child: Scaffold(
-        backgroundColor: Colors.black,
+        backgroundColor: AppColors.background,
         body: Theme(
-          data: ThemeData.dark(useMaterial3: true),
+          data: Theme.of(context).copyWith(
+            filledButtonTheme: FilledButtonThemeData(style: button),
+            iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(
+              backgroundColor: CortexGlass.fill, foregroundColor: ink,
+              shape: shape, side: shape.side,
+            )),
+          ),
           child: SafeArea(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -259,10 +307,7 @@ class PhotoViewerState extends State<PhotoViewer>
                 child: drawing
                     ? MarkupCanvas(
                         current,
-                        (file) => setState(() {
-                          current = file;
-                          drawing = false;
-                        }),
+                        _accept,
                         remove: removing,
                       )
                     : Stack(
@@ -312,10 +357,7 @@ class PhotoViewerState extends State<PhotoViewer>
                                 const SizedBox(width: 6),
                                 Flexible(
                                   child: FilledButton(
-                                    style: FilledButton.styleFrom(
-                                      backgroundColor: Colors.white,
-                                      foregroundColor: Colors.black,
-                                    ),
+                                    style: button,
                                     onPressed: () => perform(share),
                                     child: FittedBox(child: Text(l.share)),
                                   ),
@@ -359,7 +401,7 @@ class PhotoViewerState extends State<PhotoViewer>
                             ),
                           ),
                           if (busy)
-                            const Center(child: ActionShimmer(preview: true, color: Colors.white)),
+                            Center(child: ActionShimmer(preview: true, color: ink)),
                         ],
                       ),
               ),

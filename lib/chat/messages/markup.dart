@@ -123,7 +123,7 @@ class MarkupCanvas extends StatefulWidget {
   });
   final bool remove;
   final File file;
-  final ValueChanged<File> onChange;
+  final Future<void> Function(File) onChange;
   @override
   State<MarkupCanvas> createState() => _MarkupCanvasState();
 }
@@ -163,6 +163,7 @@ class _MarkupCanvasState extends State<MarkupCanvas> {
   }
 
   Future<void> save() async {
+    if (saving || strokes.isEmpty) return;
     setState(() => saving = true);
     try {
       final copy = await renderCopy(
@@ -170,7 +171,7 @@ class _MarkupCanvasState extends State<MarkupCanvas> {
         strokes,
         remove: widget.remove,
       );
-      if (mounted) widget.onChange(copy);
+      if (mounted) await widget.onChange(copy);
     } catch (_) {
       if (mounted) {
         IntrovertNotificationService.show(
@@ -249,7 +250,8 @@ class _MarkupCanvasState extends State<MarkupCanvas> {
                 BackButton(onPressed: () => widget.onChange(widget.file)),
                 DecoratedBox(
                   decoration: BoxDecoration(
-                    color: Colors.white12,
+                    color: CortexGlass.fill,
+                    border: Border.all(color: CortexGlass.line),
                     borderRadius: BorderRadius.circular(32),
                   ),
                   child: Row(
@@ -261,7 +263,7 @@ class _MarkupCanvasState extends State<MarkupCanvas> {
                           isSelected: tool == t,
                           style: IconButton.styleFrom(
                             backgroundColor: tool == t
-                                ? Colors.white24
+                                ? CortexGlass.raised
                                 : Colors.transparent,
                           ),
                           icon: VertexIcon(
@@ -279,7 +281,15 @@ class _MarkupCanvasState extends State<MarkupCanvas> {
                 Flexible(
                   child: FilledButton(
                     onPressed: strokes.isEmpty ? null : save,
-                    child: FittedBox(child: Text(l.save)),
+                    child: FittedBox(
+                      child: widget.remove
+                          ? Row(mainAxisSize: MainAxisSize.min, children: [
+                              Text(l.removeTool),
+                              const SizedBox(width: 6),
+                              const Icon(Icons.send_rounded, size: 18),
+                            ])
+                          : Text(l.save),
+                    ),
                   ),
                 ),
               ],

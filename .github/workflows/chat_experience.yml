@@ -32,6 +32,14 @@ jobs:
       - run: flutter gen-l10n
       - name: Analyze the application
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - name: Render chat activity examples
+        run: flutter test --no-pub --dart-define=EXPORT_CHAT=true test/chat_activity_preview_test.dart
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chat-activity-examples
+          path: build/chat-examples/*.png
+          if-no-files-found: error
+          retention-days: 3
       - name: Adaptive layout, fog, composer and theme regressions
         run: >-
           flutter test test/adaptive_surface_test.dart

@@ -101,7 +101,7 @@ class AxonHeader extends StatelessWidget {
                 // --- NORMAL MODE: Logo (Left) + Dual Pill (Right) ---
                 Positioned.fill(
                   child: Opacity(
-                    opacity: (1.0 - searchProgress * 2.0).clamp(0.0, 1.0),
+                    opacity: 1 - searchModeAnimation.value,
                     child: IgnorePointer(
                       ignoring: searchProgress > 0.3,
                       child: Stack(
@@ -147,41 +147,7 @@ class AxonHeader extends StatelessWidget {
                                 child: Row(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    // LEFT: SEARCH BUTTON
-                                    SizedBox(
-                                      width: bubbleHeight,
-                                      height: bubbleHeight,
-                                      child: InkWell(
-                                        onTap: () {
-                                          CortexHaptics.lightImpact();
-                                          searchFocusNode.requestFocus();
-                                        },
-                                        borderRadius: BorderRadius.only(
-                                          topLeft: Radius.circular(radius),
-                                          bottomLeft: Radius.circular(radius),
-                                        ),
-                                        splashColor: splashColor,
-                                        highlightColor:
-                                            splashColor.withValues(alpha: 0.05),
-                                        child: Center(
-                                          child: VertexIcon(
-                                            Icons.search_rounded,
-                                            size: CortexDesign.icon,
-                                            color:
-                                                AppColors.primaryColor.inverted,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-
-                                    // MIDDLE: DIVIDER
-                                    Container(
-                                      width: 1,
-                                      height: bubbleHeight * 0.6,
-                                      color: borderColor,
-                                    ),
-
-                                    // RIGHT: USER AVATAR (directly, no extra frame)
+                                    // LEFT: USER AVATAR (directly, no extra frame)
                                     SizedBox(
                                       width: bubbleHeight,
                                       height: bubbleHeight,
@@ -210,9 +176,9 @@ class AxonHeader extends StatelessWidget {
                                                   onSettingsTap();
                                                 },
                                                 borderRadius: BorderRadius.only(
-                                                  topRight:
+                                                  topLeft:
                                                       Radius.circular(radius),
-                                                  bottomRight:
+                                                  bottomLeft:
                                                       Radius.circular(radius),
                                                 ),
                                                 splashColor: splashColor,
@@ -222,6 +188,39 @@ class AxonHeader extends StatelessWidget {
                                             ),
                                           ),
                                         ],
+                                      ),
+                                    ),
+                                    // MIDDLE: DIVIDER
+                                    Container(
+                                      width: 1,
+                                      height: bubbleHeight * 0.6,
+                                      color: borderColor,
+                                    ),
+
+                                    // RIGHT: SEARCH BUTTON
+                                    SizedBox(
+                                      width: bubbleHeight,
+                                      height: bubbleHeight,
+                                      child: InkWell(
+                                        onTap: () {
+                                          CortexHaptics.lightImpact();
+                                          searchFocusNode.requestFocus();
+                                        },
+                                        borderRadius: BorderRadius.only(
+                                          topRight: Radius.circular(radius),
+                                          bottomRight: Radius.circular(radius),
+                                        ),
+                                        splashColor: splashColor,
+                                        highlightColor:
+                                            splashColor.withValues(alpha: 0.05),
+                                        child: Center(
+                                          child: VertexIcon(
+                                            Icons.search_rounded,
+                                            size: CortexDesign.icon,
+                                            color:
+                                                AppColors.primaryColor.inverted,
+                                          ),
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -238,7 +237,7 @@ class AxonHeader extends StatelessWidget {
                 // --- SEARCH MODE: Full-width search bar ---
                 Positioned.fill(
                   child: Opacity(
-                    opacity: searchProgress,
+                    opacity: searchModeAnimation.value,
                     child: IgnorePointer(
                       ignoring: searchProgress < 0.3,
                       child: CortexSearchBar(

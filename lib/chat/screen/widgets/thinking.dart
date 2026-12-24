@@ -519,7 +519,10 @@ class ToolActivityWidget extends StatelessWidget {
   }
 
   Widget _line(ChatActivity step, bool tr) {
-    final name = step.name;
+    // Older conversations store a middle dot or bullet in the display label.
+    final name = step.name.startsWith('plugin:')
+        ? step.name.replaceFirst(RegExp(r' [·•] '), ' | ')
+        : step.name;
     final active = step.state == ActivityState.running;
     final plugin = name.startsWith('plugin:');
     final discover = name.startsWith('discover:');
@@ -584,7 +587,7 @@ class ToolActivityWidget extends StatelessWidget {
     final base = plugin
         ? name.substring(7)
         : discover
-        ? (tr ? '$app · Araçlar' : '$app · Tools')
+        ? (tr ? '$app | Araçlar' : '$app | Tools')
         : (tr ? turkish : english)[active ? 0 : 1];
     final status = switch (step.state) {
       ActivityState.approval => tr ? 'Onay bekliyor' : 'Awaiting approval',
@@ -597,7 +600,7 @@ class ToolActivityWidget extends StatelessWidget {
     };
     final label = status.isEmpty
         ? base
-        : (plugin || discover ? '$base · $status' : status);
+        : (plugin || discover ? '$base | $status' : status);
     return _ActivityLine(
       plugin || discover
           ? pluginActivityIcon(discover ? 'plugin:$app' : name)
@@ -641,7 +644,7 @@ class _WebActivityWidgetState extends State<WebActivityWidget> {
       }
       final title = source is Map ? source['title'] : null;
       links[uri.toString()] = title is String && title.trim().isNotEmpty
-          ? '$title · ${uri.host}'
+          ? '$title | ${uri.host}'
           : uri.host;
     }
     if (!widget.active && links.isEmpty) return const SizedBox.shrink();
@@ -689,7 +692,7 @@ class _WebActivityWidgetState extends State<WebActivityWidget> {
                 const Icon(Icons.public),
                 widget.active
                     ? l.searching
-                    : '${l.featureWebSearchTitle} · ${l.webSearchSources} (${links.length})',
+                    : '${l.featureWebSearchTitle} | ${l.webSearchSources} (${links.length})',
                 widget.scale,
                 live: widget.active,
                 trailing: links.isEmpty

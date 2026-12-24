@@ -63,13 +63,15 @@ void main() {
     await tester.pumpWidget(
       host(
         const ToolActivityWidget(
-          steps: ['plugin:Gmail · Inbox', 'plugin:GitHub · Issues'],
+          steps: ['plugin:Gmail · Inbox', 'plugin:GitHub • Issues'],
         ),
       ),
     );
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.mail_outline), findsOneWidget);
     expect(find.byType(FaIcon), findsOneWidget);
+    expect(find.text('Gmail | Inbox'), findsOneWidget);
+    expect(find.text('GitHub | Issues'), findsOneWidget);
   });
 
   testWidgets('every completed step stays visible, even repeated tools', (
@@ -101,7 +103,7 @@ void main() {
     expect(find.byIcon(Icons.calculate_outlined), findsNWidgets(2));
     expect(find.byType(PluginIcon), findsNWidgets(2));
     expect(find.textContaining('İzin verilmedi'), findsOneWidget);
-    expect(find.textContaining('Onay bekliyor'), findsOneWidget);
+    expect(find.text('Gmail | Search | Onay bekliyor'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -126,7 +128,7 @@ void main() {
       expect(find.textContaining('example.org'), findsNothing);
       await tester.tap(find.byIcon(Icons.public));
       await tester.pumpAndSettle();
-      expect(find.textContaining('example.org'), findsOneWidget);
+      expect(find.text('Örnek | example.org'), findsOneWidget);
       for (final ink in tester.widgetList<InkWell>(find.byType(InkWell))) {
         expect(ink.splashFactory, NoSplash.splashFactory);
       }

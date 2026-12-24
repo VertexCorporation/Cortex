@@ -6,6 +6,32 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('notice replacement waits for exit and keeps only the latest', (tester) async {
+    final nav = GlobalKey<NavigatorState>();
+    final service = IntrovertNotificationService(navigatorKey: nav);
+    await tester.pumpWidget(MaterialApp(navigatorKey: nav, home: const Scaffold()));
+    service.showNotification(message: 'First');
+    await tester.pumpAndSettle();
+    service.showNotification(message: 'Second');
+    service.showNotification(message: 'Third');
+    await tester.pump(const Duration(milliseconds: 20));
+    expect(find.text('First'), findsOneWidget);
+    expect(find.text('Third'), findsNothing);
+    await tester.pumpAndSettle();
+    expect(find.text('First'), findsNothing);
+    expect(find.text('Second'), findsNothing);
+    expect(find.text('Third'), findsOneWidget);
+    service.dismissCurrentNotification();
+    await tester.pumpAndSettle();
+    service.showNotification(message: 'Early');
+    service.showNotification(message: 'Latest');
+    await tester.pumpAndSettle();
+    expect(find.text('Latest'), findsOneWidget);
+    expect(find.text('Early'), findsNothing);
+    service.dismissCurrentNotification();
+    await tester.pumpAndSettle();
+  });
+
   testWidgets(
     'a single keyboard metric jump is bridged while native frames stay exact',
     (tester) async {

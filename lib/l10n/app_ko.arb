@@ -1116,6 +1116,7 @@
   "pluginsAccess": "Composio로 연결합니다. 작업 세부 정보와 결과를 모델과 공유합니다.",
   "markupTool": "그리기",
   "resizeTool": "크기 조정",
+  "removeSelectionPrompt": "투명하게 표시된 선택 영역의 내용을 지우고 해당 픽셀을 완전히 투명하게 유지하세요(알파 0). 나머지는 변경하지 말고 같은 크기의 PNG로 반환하세요.",
   "removeTool": "제거",
   "autoMemory": "자동 메모리 저장",
   "pastMemory": "이전 채팅의 메모리 참조",

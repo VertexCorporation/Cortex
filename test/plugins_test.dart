@@ -31,6 +31,7 @@ class FakeApi implements PluginApi {
   Stream<bool> session = const Stream.empty();
   int executions = 0;
   bool linked = true, opened = false, fail = false;
+  bool losePermissionReply = false;
   String account = 'acct1', permission = 'ask';
   Json? sent;
   final calls = <String>[];
@@ -92,7 +93,8 @@ class FakeApi implements PluginApi {
         };
       case 'setIntegrationPermission':
         permission = body!['permission'];
-        return {};
+        if (losePermissionReply) throw TimeoutException('Response lost');
+        return {'toolkitSlug': 'gmail', 'permission': permission};
       case 'disconnectIntegration':
         linked = false;
         return {};
@@ -345,6 +347,7 @@ void main() {
         Scaffold(
           body: Column(
             children: [
+              const Spacer(),
               PluginPicker(
                 controller: controller,
                 focus: focus,
@@ -361,9 +364,12 @@ void main() {
     await tester.enterText(find.byType(TextField), 'hi x@foo');
     await tester.pumpAndSettle();
     expect(api.calls, isEmpty);
+    final before = tester.getRect(find.byType(TextField));
     await tester.enterText(find.byType(TextField), 'hi @gm');
     await tester.pumpAndSettle();
     expect(find.text('Gmail'), findsOneWidget);
+    expect(tester.getRect(find.byType(TextField)), before);
+    expect(tester.getBottomLeft(find.text('Gmail')).dy, lessThan(before.top));
     await tester.tap(find.text('Gmail'));
     await tester.pumpAndSettle();
     expect(controller.text, 'hi @Gmail ');
@@ -413,6 +419,22 @@ void main() {
       expect(api.linked, false);
     },
   );
+  testWidgets('lost permission response reconciles once without replaying the write', (tester) async {
+    final api = FakeApi()..losePermissionReply = true;
+    await tester.pumpWidget(host(PluginPage(api: api)));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Gmail'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Read only'));
+    await tester.pump();
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    await tester.pumpAndSettle();
+    expect(api.permission, 'read_only');
+    expect(api.calls.where((c) => c == 'setIntegrationPermission'), hasLength(1));
+    expect(api.calls.last, 'getIntegrations');
+    expect(find.text(AppLocalizationsEn().pluginsFailed), findsNothing);
+  });
+
   testWidgets('a dismissed preview does not grant permission', (tester) async {
     late BuildContext parent;
     await tester.pumpWidget(

@@ -2812,6 +2812,10 @@ class AppLocalizationsNo extends AppLocalizations {
   String get resizeTool => 'Endre størrelse';
 
   @override
+  String get removeSelectionPrompt =>
+      'Fjern innholdet i områdene som er markert med gjennomsiktighet. La de valgte pikslene være helt gjennomsiktige (alfa 0). Behold resten og returner en PNG i samme størrelse.';
+
+  @override
   String get removeTool => 'Fjern';
 
   @override

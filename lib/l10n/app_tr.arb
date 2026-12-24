@@ -1127,6 +1127,7 @@
   "pluginsAccess": "Composio üzerinden bağlan. Eklentiyi kullandığında işlem ayrıntıları ve sonuçlar sohbet modeliyle paylaşılır.",
   "markupTool": "Çiz",
   "resizeTool": "Boyutlandır",
+  "removeSelectionPrompt": "Bu PNG görselindeki saydam olarak işaretlediğim alanların içeriğini sil. Seçili pikseller tamamen saydam kalsın (alfa 0). Geri kalan her şeyi koru ve aynı boyutta PNG olarak döndür.",
   "removeTool": "Kaldır",
   "autoMemory": "Hafızayı otomatik güncelle",
   "pastMemory": "Geçmiş sohbetlerden kaydedilen bilgileri kullan",

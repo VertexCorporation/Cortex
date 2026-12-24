@@ -37,7 +37,7 @@ class PluginTurn {
     }
     final tool = _actions[name];
     if (tool == null) return name;
-    return "plugin:${apps[tool['toolkitSlug']]!.name} · ${tool['name']}";
+    return "plugin:${apps[tool['toolkitSlug']]!.name} | ${tool['name']}";
   }
 
   bool get started => _attempts.isNotEmpty;

@@ -899,6 +899,7 @@
   "pluginsAccess": "Koble til via Composio. Detaljer og resultater deles med modellen.",
   "markupTool": "Tegn",
   "resizeTool": "Endre størrelse",
+  "removeSelectionPrompt": "Fjern innholdet i områdene som er markert med gjennomsiktighet. La de valgte pikslene være helt gjennomsiktige (alfa 0). Behold resten og returner en PNG i samme størrelse.",
   "removeTool": "Fjern",
   "autoMemory": "Automatisk minne",
   "pastMemory": "Bruk minner fra tidligere samtaler",

@@ -83,6 +83,7 @@ class _ConnectionState extends State<_Connection> with WidgetsBindingObserver {
   }
 
   Future<void> _connect() async {
+    if (phase == _Phase.busy || phase == _Phase.waiting) return;
     final id = ++generation;
     setState(() => phase = _Phase.busy);
     try {
@@ -152,6 +153,8 @@ class _ConnectionState extends State<_Connection> with WidgetsBindingObserver {
   }
 
   Future<void> _change(String? mode) async {
+    if (phase == _Phase.busy || !installed) return;
+    final target = plugin;
     if (mode == null) {
       final l = _l(context);
       final ok = await showCortexDialog<bool>(
@@ -159,7 +162,7 @@ class _ConnectionState extends State<_Connection> with WidgetsBindingObserver {
         builder: (ctx) => AlertDialog(
           backgroundColor: CortexGlass.dialog,
           shape: CortexGlass.shape,
-          title: Text('${l.pluginsDisconnect} · ${plugin.name}'),
+          title: Text('${l.pluginsDisconnect} | ${plugin.name}'),
           content: Text(l.pluginsDisconnectHint),
           actions: [
             TextButton(
@@ -175,38 +178,51 @@ class _ConnectionState extends State<_Connection> with WidgetsBindingObserver {
       );
       if (ok != true || !mounted || !api.current) return;
     }
+    if (plugin.account != target.account || !installed || phase == _Phase.busy) return;
     final id = ++generation;
     setState(() => phase = _Phase.busy);
+    bool matches() => mode == null
+        ? !installed
+        : installed && plugin.account == target.account && plugin.permission == mode;
+    bool confirmed = false;
     try {
-      await PluginGrants(api.uid, plugin, () => _live(id)).clear();
+      await PluginGrants(api.uid, target, () => _live(id)).clear();
       if (!_live(id)) return;
-      await api.request(
-        mode == null ? 'disconnectIntegration' : 'setIntegrationPermission',
-        body: mode == null
-            ? {'connectedAccountId': plugin.account}
-            : {
-                'toolkitSlug': plugin.slug,
-                'permission': mode,
-                'connectedAccountId': plugin.account,
-              },
-        active: () => _live(id),
-      );
-      await widget.catalog.refreshAccounts();
-      if (!mounted || !_live(id)) return;
-      if (mode == null) {
-        Navigator.pop(context);
-      } else if (widget.pick &&
-          plugin.connected &&
-          plugin.permission == mode &&
-          mode != 'off' &&
-          widget.catalog.installed[plugin.slug]?.account ==
-              widget.plugin.account) {
-        Navigator.pop(context, plugin);
-      } else {
-        _finish(_Phase.idle);
+      if (installed && plugin.account == target.account) {
+        final result = await api.request(
+          mode == null ? 'disconnectIntegration' : 'setIntegrationPermission',
+          body: {
+            'connectedAccountId': target.account,
+            if (mode != null) ...{'toolkitSlug': target.slug, 'permission': mode},
+          },
+          active: () => _live(id),
+        );
+        if (!_live(id)) return;
+        final accepted = mode == null
+            ? result['success'] == true
+            : result['toolkitSlug'] == target.slug && result['permission'] == mode;
+        if (accepted) confirmed = widget.catalog.applyAccountChange(target, mode);
       }
     } catch (_) {
-      if (_live(id)) _finish(_Phase.failed);
+      // A lost response is ambiguous. Reconcile with a read, never replay a write.
+    }
+    if (!_live(id)) return;
+    if (!confirmed) {
+      try {
+        await widget.catalog.refreshAccounts();
+        confirmed = matches();
+      } catch (_) {
+        confirmed = false;
+      }
+    }
+    if (!mounted || !_live(id)) return;
+    if (!confirmed || !matches()) return _finish(_Phase.failed);
+    if (mode == null) {
+      Navigator.pop(context);
+    } else if (widget.pick && mode != 'off') {
+      Navigator.pop(context, plugin);
+    } else {
+      _finish(_Phase.idle);
     }
   }
 
@@ -238,7 +254,7 @@ class _ConnectionState extends State<_Connection> with WidgetsBindingObserver {
       ),
 
       if (plugin.description.isNotEmpty) _hint(plugin.description),
-      if (plugin.tools > 0) _hint('${l.pluginsActions} · ${plugin.tools}'),
+      if (plugin.tools > 0) _hint('${l.pluginsActions} | ${plugin.tools}'),
       const SizedBox(height: 18),
       SizedBox(
         width: double.infinity,
@@ -251,14 +267,7 @@ class _ConnectionState extends State<_Connection> with WidgetsBindingObserver {
             if (failed)
               _hint(phase == _Phase.timeout ? l.pluginsTimeout : l.pluginsFailed),
             if (busy || waiting) ...[
-              if (busy)
-                const Padding(
-                  padding: EdgeInsets.all(12),
-                  child: SizedBox.square(
-                    dimension: 22,
-                    child: CircularProgressIndicator(strokeWidth: 2),
-                  ),
-                ),
+              if (busy) const SizedBox(height: 24),
               if (waiting) ...[
                 _hint(l.pluginsWait),
                 TextButton(
@@ -383,7 +392,7 @@ Future<bool> confirmPluginAction(
     useSafeArea: true,
     builder: (ctx) => _Panel([
       PluginIcon(plugin, size: 56),
-      _hint('${plugin.name} · ${l.pluginsReview}'),
+      _hint('${plugin.name} | ${l.pluginsReview}'),
       const SizedBox(height: 8),
       Text(
         tool['name'],
@@ -432,7 +441,7 @@ Future<bool> confirmPluginAction(
           builder: (_, update) => CheckboxListTile(
             value: remember,
             title: Text(l.pluginsAllow),
-            subtitle: Text('${plugin.name} · ${tool['slug']}'),
+            subtitle: Text('${plugin.name} | ${tool['slug']}'),
             onChanged: (value) => update(() => remember = value == true),
           ),
         ),

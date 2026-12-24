@@ -1232,6 +1232,7 @@
   "pluginsAccess": "Connect via Composio. When you use this plugin, action details and results are shared with the chat model.",
   "markupTool": "Draw",
   "resizeTool": "Resize",
+  "removeSelectionPrompt": "Edit this PNG. Remove the content in the selected transparent areas and keep those pixels fully transparent (alpha 0). Preserve everything else and return a PNG of the same size.",
   "removeTool": "Remove",
   "autoMemory": "Save memories automatically",
   "pastMemory": "Reference memories from past chats",

@@ -2839,6 +2839,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get resizeTool => 'Átméretezés';
 
   @override
+  String get removeSelectionPrompt =>
+      'Töröld az átlátszóként megjelölt területek tartalmát. A kijelölt képpontok maradjanak teljesen átlátszók (alfa 0). Minden mást őrizz meg, és azonos méretű PNG-t adj vissza.';
+
+  @override
   String get removeTool => 'Eltávolítás';
 
   @override

@@ -129,7 +129,7 @@ class PluginCatalog extends ChangeNotifier {
       return;
     }
     final version = ++_generation;
-    final accounts = ++_accounts;
+    final accounts = _accounts;
     if (query != null) search = query;
     if (filter != null) category = filter;
     if (!api.current) return;
@@ -228,6 +228,28 @@ class PluginCatalog extends ChangeNotifier {
     }
   }
 
+  /// A successful write is authoritative even if the next catalog read fails.
+  /// Invalidate older in-flight reads and never transfer a grant to a new link.
+  bool applyAccountChange(Plugin target, String? mode) {
+    if (_closed || !api.current || !target.connected ||
+        installed[target.slug]?.account != target.account) {
+      return false;
+    }
+    _accounts++;
+    if (mode == null) {
+      installed.remove(target.slug);
+      disconnected.add(target.slug);
+    } else {
+      installed[target.slug] = Plugin(
+        target.slug, target.name, description: target.description,
+        logo: target.logo, categories: target.categories, tools: target.tools,
+        account: target.account, permission: mode,
+      );
+    }
+    notifyListeners();
+    return true;
+  }
+
   Future<void> refreshAccounts() async {
     if (_closed) return;
     final version = ++_accounts;
@@ -236,6 +258,7 @@ class PluginCatalog extends ChangeNotifier {
       query: {'lang': language, 'installedOnly': 1, 'compact': 1},
     );
     if (_closed || version != _accounts || !api.current) return;
+    if (data['installed'] is! List) throw const FormatException('Missing accounts');
     _prepare(_read(data['installed']));
     if (_closed || version != _accounts || !api.current) return;
     _updateInstalled(data);

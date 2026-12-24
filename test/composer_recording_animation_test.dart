@@ -122,6 +122,51 @@ Future<void> _pumpComposer(
 }
 
 void main() {
+  testWidgets('seven lines and vertical fog track hidden text on each side', (tester) async {
+    final input = InputProvider();
+    final text = TextEditingController();
+    final focus = FocusNode();
+    addTearDown(input.dispose);
+    addTearDown(text.dispose);
+    addTearDown(focus.dispose);
+    await _pumpComposer(tester, input: input, text: text, focus: focus);
+    final finder = find.byKey(const ValueKey('chat_input_field'));
+    final field = tester.widget<TextField>(finder);
+    expect(field.maxLines, 7);
+    final scroll = field.scrollController!;
+    Offset fog() {
+      final root = tester.element(finder);
+      var result = Offset.zero;
+      root.visitAncestorElements((element) {
+        if (element is RenderObjectElement && element.renderObject is RenderScrollFog) {
+          result = (element.renderObject as RenderScrollFog).edgeWidths;
+          return false;
+        }
+        return true;
+      });
+      return result;
+    }
+    text.text = List.filled(14, 'line').join('\n');
+    await tester.pumpAndSettle();
+    final end = scroll.position.maxScrollExtent;
+    expect(end, greaterThan(0));
+    scroll.jumpTo(0);
+    await tester.pumpAndSettle();
+    expect(fog().dx, 0);
+    expect(fog().dy, greaterThan(0));
+    scroll.jumpTo(end / 2);
+    await tester.pumpAndSettle();
+    expect(fog().dx, greaterThan(0));
+    expect(fog().dy, greaterThan(0));
+    scroll.jumpTo(end);
+    await tester.pumpAndSettle();
+    expect(fog().dx, greaterThan(0));
+    expect(fog().dy, 0);
+    text.clear();
+    await tester.pumpAndSettle();
+    expect(fog(), Offset.zero);
+  });
+
   for (final palette in ['light', 'dark']) {
     testWidgets('composer resizes in $palette without losing the draft', (tester) async {
       final input = InputProvider();

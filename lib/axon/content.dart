@@ -129,7 +129,15 @@ class AxonContent extends StatelessWidget {
   Widget build(BuildContext context) {
     AppColors.watch(context);
     final body = _buildBody(context);
-    return RepaintBoundary(child: body);
+    // Only Axon search owns this inset. Ignore a departing chat keyboard.
+    return MediaQuery(
+      data: isSearchActive ? MediaQuery.of(context)
+          : MediaQuery.of(context).removeViewInsets(removeBottom: true),
+      child: KeyboardInset(
+        smoothJumps: true,
+        child: RepaintBoundary(child: body),
+      ),
+    );
   }
 
   Widget _mobile(BuildContext context) {
@@ -411,12 +419,7 @@ class AxonContent extends StatelessWidget {
       ),
     );
 
-    return Padding(
-      // Ignore the outgoing composer IME, including the first launch frame.
-      padding: EdgeInsets.only(
-        bottom: isSearchActive ? MediaQuery.viewInsetsOf(context).bottom : 0,
-      ),
-      child: Stack(
+    return Stack(
         children: [
           AxonBody(
             child: Stack(
@@ -592,7 +595,6 @@ class AxonContent extends StatelessWidget {
             ),
           ],
         ],
-      ),
     );
   }
 
@@ -1195,7 +1197,7 @@ class AxonSearchControl extends StatelessWidget {
             builder: (context, editor) {
               final t = Curves.easeInOutCubic.transform(animation.value);
               final reveal = const Interval(.22, .95).transform(t);
-              final x = selecting ? 1.0 : const Interval(.08, .80).transform(t);
+              final x = selecting ? 1.0 : animation.value;
               return SizedBox(
                 height: _side,
                 width: _side + (width - _side) * t,
@@ -1235,7 +1237,7 @@ class AxonSearchControl extends StatelessWidget {
                             alignment: Alignment.center,
                             children: [
                               Opacity(
-                                opacity: 1 - x,
+                                opacity: (1.4 * (1 - x)).clamp(0.0, 1.0),
                                 child: VertexIcon(
                                   Icons.search_rounded,
                                   size: 22,
@@ -1245,7 +1247,7 @@ class AxonSearchControl extends StatelessWidget {
                               Transform.rotate(
                                 angle: (x - 1) * .785398,
                                 child: Opacity(
-                                  opacity: x,
+                                  opacity: (1.4 * x).clamp(0.0, 1.0),
                                   child: VertexIcon(
                                     Icons.close,
                                     size: 20,

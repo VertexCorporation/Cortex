@@ -2748,6 +2748,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get resizeTool => 'サイズ変更';
 
   @override
+  String get removeSelectionPrompt =>
+      '透明にマークした領域の内容を消し、選択したピクセルを完全に透明（アルファ値0）にしてください。ほかは変更せず、同じサイズのPNGで返してください。';
+
+  @override
   String get removeTool => '削除';
 
   @override

@@ -28,6 +28,7 @@ class PluginPickerState extends State<PluginPicker>
     parent: animation,
     curve: Curves.easeOutCubic,
   );
+  final _portal = OverlayPortalController()..show();
   PluginCatalog? catalog;
   StreamSubscription<bool>? session;
   Timer? debounce;
@@ -212,18 +213,18 @@ class PluginPickerState extends State<PluginPicker>
   Widget build(BuildContext context) {
     final model = catalog;
     if (mention == null && animation.isDismissed) {
-      return const SizedBox.shrink();
+      return const SizedBox(width: double.infinity, height: 0);
     }
     final l = _l(context);
     final available =
         MediaQuery.sizeOf(context).height -
         MediaQuery.viewInsetsOf(context).bottom;
-    return TextFieldTapRegion(
+    final panel = TextFieldTapRegion(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (mention != null || !animation.isDismissed)
-            SizeTransition(
+            Flexible(child: SizeTransition(
               sizeFactor: curve,
               alignment: Alignment.bottomCenter,
               child: FadeTransition(
@@ -343,9 +344,37 @@ class PluginPickerState extends State<PluginPicker>
                   ),
                 ),
               ),
-            ),
+            )),
         ],
       ),
+    );
+    // Reserve no vertical space in the composer. Recompute the anchor in
+    // overlay coordinates as the keyboard and the multiline field move.
+    return OverlayPortal.overlayChildLayoutBuilder(
+      controller: _portal,
+      overlayChildBuilder: (context, info) {
+        final origin = MatrixUtils.transformPoint(info.childPaintTransform, Offset.zero);
+        final top = MediaQuery.viewPaddingOf(context).top;
+        final above = origin.dy - top;
+        final below = above < 68;
+        return Stack(
+          children: [
+            Positioned(
+              left: origin.dx,
+              width: info.childSize.width,
+              bottom: below ? null : info.overlaySize.height - origin.dy,
+              top: below ? origin.dy + 56 : null,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxHeight: math.max(0.0, below ? available - origin.dy - 56 : above),
+                ),
+                child: Material(type: MaterialType.transparency, child: panel),
+              ),
+            ),
+          ],
+        );
+      },
+      child: const SizedBox(width: double.infinity, height: 0),
     );
   }
 }

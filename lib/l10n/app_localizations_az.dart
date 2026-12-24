@@ -2831,6 +2831,10 @@ class AppLocalizationsAz extends AppLocalizations {
   String get resizeTool => 'Ölçü';
 
   @override
+  String get removeSelectionPrompt =>
+      'Bu PNG şəklində şəffaf işarələnmiş sahələrin məzmununu sil. Seçilmiş piksellər tam şəffaf qalsın (alfa 0). Qalan hissəni dəyişmədən eyni ölçüdə PNG qaytar.';
+
+  @override
   String get removeTool => 'Sil';
 
   @override

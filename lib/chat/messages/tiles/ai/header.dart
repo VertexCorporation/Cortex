@@ -131,7 +131,7 @@ class _AiHeader extends StatelessWidget {
     );
     if (participant != null) {
       textToDisplay =
-          '${participant.localizedName(AppLocalizations.of(context)!)} · '
+          '${participant.localizedName(AppLocalizations.of(context)!)} | '
           '$textToDisplay';
     }
     return _HeaderData(
@@ -173,7 +173,7 @@ class _AiHeader extends StatelessWidget {
                   if (!isCortexDynamic) SizedBox(width: 6 * scale),
                   if (!isCortexDynamic)
                     Text(
-                      "•",
+                      "|",
                       style: TextStyle(
                         color: identityColor.withValues(alpha: 0.5),
                         fontSize: 14 * scale,

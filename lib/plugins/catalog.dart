@@ -238,7 +238,7 @@ class _Logo {
 // Public branding only. Never retain credentials or connected account IDs.
 final _activityIcons = <String, Plugin>{};
 Widget pluginActivityIcon(String step) {
-  final name = step.substring(7).split(' · ').first;
+  final name = step.substring(7).split(' | ').first;
   return PluginIcon(_activityIcons[name] ?? Plugin('', name), size: 20, inline: true);
 }
 
@@ -490,8 +490,11 @@ class _PluginPageState extends State<PluginPage> {
 
   Future<void> _details(Plugin plugin) async {
     FocusScope.of(context).unfocus();
+    final before = catalog.installed[plugin.slug];
     await _showConnection(context, catalog, plugin);
-    if (mounted && widget.api.current) {
+    // Permission saves, disconnects and completed links already reconciled the
+    // account. A second request may fail or return an older provider snapshot.
+    if (mounted && widget.api.current && identical(before, catalog.installed[plugin.slug])) {
       try {
         await catalog.refreshAccounts();
       } catch (_) {

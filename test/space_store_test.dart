@@ -78,6 +78,22 @@ void main() {
     expect(reopened.favorites, isEmpty);
   });
 
+  test('edits survive cache deletion and never replace the original', () async {
+    await message(image.path);
+    final temp = await File(p.join(root.path, 'copy.png')).writeAsString('first');
+    final first = await store.addEdit(temp, root: root);
+    await temp.writeAsString('second');
+    final second = await store.addEdit(temp, root: root);
+    await temp.delete();
+    final reopened = SpaceStore(db, prefs, 'alice', store.resolveDocument);
+    expect((await reopened.load()).map((f) => f.path),
+        unorderedEquals([image.path, first.path, second.path]));
+    expect(await first.readAsString(), 'first');
+    expect(await second.readAsString(), 'second');
+    expect(await image.readAsString(), 'original');
+    expect(await SpaceStore(db, prefs, 'bob', store.resolveDocument).load(), isEmpty);
+  });
+
   test('manual files stay private and track local deletion', () async {
     expect(await store.add(['https://example.org/item.pdf']), isFalse);
     expect(await store.add([doc.path]), isTrue);

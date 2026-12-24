@@ -1116,6 +1116,7 @@
   "pluginsAccess": "Via Composio. Details en resultaten van acties worden met het model gedeeld.",
   "markupTool": "Tekenen",
   "resizeTool": "Formaat",
+  "removeSelectionPrompt": "Verwijder de inhoud van de transparant gemarkeerde gebieden. Laat de geselecteerde pixels volledig transparant (alfa 0). Behoud de rest en geef een PNG van dezelfde grootte terug.",
   "removeTool": "Verwijderen",
   "autoMemory": "Automatisch onthouden",
   "pastMemory": "Herinneringen uit eerdere chats gebruiken",

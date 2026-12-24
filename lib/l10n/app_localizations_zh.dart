@@ -2688,6 +2688,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get resizeTool => '调整大小';
 
   @override
+  String get removeSelectionPrompt =>
+      '删除标记为透明的选区内容，让选中的像素保持完全透明（Alpha 为 0）。保留其余部分，返回相同尺寸的 PNG 图片。';
+
+  @override
   String get removeTool => '移除';
 
   @override

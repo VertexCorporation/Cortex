@@ -7,6 +7,7 @@ class WelcomeRoute extends PopupRoute<void> {
     : super(settings: const RouteSettings(name: '/welcome'));
   final WidgetBuilder builder;
   final bool compact;
+  final noticeAnchor = GlobalKey(debugLabel: 'welcome sheet');
   bool locked = false;
   bool arriving = true;
   @override

@@ -869,6 +869,7 @@
   "pluginsAccess": "Anslut via Composio. Åtgärdsdetaljer och resultat delas med modellen.",
   "markupTool": "Rita",
   "resizeTool": "Ändra storlek",
+  "removeSelectionPrompt": "Ta bort innehållet i de områden som markerats med transparens. Låt de valda pixlarna vara helt genomskinliga (alfa 0). Behåll resten och returnera en PNG i samma storlek.",
   "removeTool": "Ta bort",
   "autoMemory": "Automatiskt minne",
   "pastMemory": "Använd minnen från tidigare chattar",

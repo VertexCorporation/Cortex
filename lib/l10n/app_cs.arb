@@ -869,6 +869,7 @@
   "pluginsAccess": "Připojení přes Composio. Podrobnosti a výsledky akcí se sdílí s modelem.",
   "markupTool": "Kreslit",
   "resizeTool": "Velikost",
+  "removeSelectionPrompt": "Odstraň obsah průhledně označených oblastí. Vybrané pixely ponech zcela průhledné (alfa 0). Vše ostatní zachovej a vrať PNG stejných rozměrů.",
   "removeTool": "Odebrat",
   "autoMemory": "Automatická paměť",
   "pastMemory": "Použít vzpomínky z předchozích chatů",

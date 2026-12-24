@@ -1116,6 +1116,7 @@
   "pluginsAccess": "Conexão via Composio. Detalhes e resultados das ações são enviados ao modelo.",
   "markupTool": "Desenhar",
   "resizeTool": "Redimensionar",
+  "removeSelectionPrompt": "Remova o conteúdo das áreas marcadas com transparência. Deixe os pixels selecionados totalmente transparentes (alfa 0). Preserve o restante e devolva um PNG do mesmo tamanho.",
   "removeTool": "Remover",
   "autoMemory": "Memória automática",
   "pastMemory": "Usar memórias de conversas anteriores",

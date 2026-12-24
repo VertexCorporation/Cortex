@@ -1,3 +1,4 @@
+import 'package:cortex/notifications/introvert.dart';
 import 'package:cortex/app.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/l10n/app_localizations.dart';
@@ -11,6 +12,40 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('Consent wraps only into balanced lines on small phones', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    Future<void> check(double width, String label, String expected) async {
+      tester.view.physicalSize = Size(width, 568);
+      await tester.pumpWidget(MaterialApp(
+        home: Center(child: SizedBox(width: 105, child: ConsentLabel(label))),
+      ));
+      expect(find.text(expected), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    }
+    await check(320, 'aaaaaa bbbbbb', 'aaaaaa\nbbbbbb');
+    await check(320, 'a bbbbbbbb', 'a bbbbbbbb');
+    await check(390, 'aaaaaa bbbbbb', 'aaaaaa bbbbbb');
+  });
+
+  testWidgets('Tall content fits a short fixed viewport without scrolling', (tester) async {
+    await tester.pumpWidget(const MaterialApp(
+      home: Center(child: SizedBox(
+        width: 300, height: 250,
+        child: FixedAuthLayout(child: Column(children: [
+          Text('First'), SizedBox(height: 500), Text('Last'),
+        ])),
+      )),
+    ));
+    final last = find.text('Last');
+    expect(last.hitTestable(), findsOneWidget);
+    final before = tester.getCenter(last);
+    await tester.drag(last, const Offset(0, -120));
+    await tester.pumpAndSettle();
+    expect(tester.getCenter(last), before);
+    expect(find.byType(Scrollable), findsNothing);
+  });
+
   for (final compact in [true, false]) {
     testWidgets('Account panel rises and reverses, compact=$compact', (tester) async {
       tester.view.devicePixelRatio = 1;
@@ -47,6 +82,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(top(), start);
       expect(find.byType(SingleChildScrollView), findsNothing);
+      expect(find.byType(CustomScrollView), findsNothing);
       registering.value = true;
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 80));
@@ -59,6 +95,39 @@ void main() {
       expect(top(), closeTo(start, .1));
     });
   }
+
+  testWidgets('Notification follows the welcome panel above the keyboard', (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(390, 844);
+    addTearDown(tester.view.reset);
+    final nav = GlobalKey<NavigatorState>();
+    final motion = WelcomeMotion();
+    addTearDown(motion.dispose);
+    await tester.pumpWidget(MaterialApp(
+      navigatorKey: nav,
+      navigatorObservers: [NoticeRoutes.instance],
+      home: const Scaffold(),
+    ));
+    final route = WelcomeRoute((_) => Welcome(
+      motion: motion, intro: 'Hi', invitation: 'Start',
+      busy: false, form: const Text('Panel'),
+    ));
+    nav.currentState!.push(route);
+    await tester.pumpAndSettle();
+    final notices = IntrovertNotificationService(navigatorKey: nav);
+    notices.showNotification(message: 'Connection lost', type: NotificationType.error);
+    await tester.pumpAndSettle();
+    final notice = find.text('Connection lost');
+    final panel = find.byKey(route.noticeAnchor);
+    double gap() => tester.getTopLeft(panel).dy - tester.getBottomLeft(notice).dy;
+    expect(gap(), inInclusiveRange(10, 40));
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    await tester.pumpAndSettle();
+    expect(gap(), inInclusiveRange(10, 40));
+    notices.dismissCurrentNotification();
+    await tester.pumpAndSettle();
+    expect(notice, findsNothing);
+  });
 
   testWidgets('Password visibility animates and errors move the following action', (tester) async {
     final motion = WelcomeMotion();
@@ -125,7 +194,10 @@ void main() {
             initialEmail: 'a@example.org',
             isLoading: false,
             agreeToTerms: consent,
-            onSubmit: (_, _, _) async { submitted++; },
+            onSubmit: (_, _, password) async {
+              expect(password, ' sample-password ');
+              submitted++;
+            },
             onInputChanged: () {},
             usernameShakeController: shake,
             emailShakeController: shake,
@@ -144,7 +216,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(fields.last.hitTestable(), findsOneWidget);
     expect(tester.getBottomLeft(fields.last).dy, lessThanOrEqualTo(308));
-    await tester.enterText(fields.last, 'sample-password');
+    await tester.enterText(fields.last, ' sample-password ');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
     expect(submitted, 0);

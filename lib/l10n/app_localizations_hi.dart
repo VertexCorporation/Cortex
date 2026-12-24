@@ -2827,6 +2827,10 @@ class AppLocalizationsHi extends AppLocalizations {
   String get resizeTool => 'आकार बदलें';
 
   @override
+  String get removeSelectionPrompt =>
+      'पारदर्शी चिह्नित हिस्सों की सामग्री मिटाएँ और चुने हुए पिक्सेल पूरी तरह पारदर्शी रखें (अल्फ़ा 0)। बाकी छवि को बदले बिना उसी आकार में PNG लौटाएँ।';
+
+  @override
   String get removeTool => 'हटाएँ';
 
   @override

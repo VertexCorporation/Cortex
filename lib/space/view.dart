@@ -250,7 +250,13 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
         }
         final nav = Navigator.of(context);
         if (file.image) {
-          await nav.push(PhotoViewer.route(File(file.path)));
+          await nav.push(PhotoViewer.route(
+            File(file.path),
+            onSaveCopy: (copy) async {
+              if (!mounted || store.uid != _uid) throw StateError('Account changed');
+              return store.addEdit(copy);
+            },
+          ));
         } else if (file.video) {
           await nav.push(VideoViewer.route(file.path));
         } else if (file.audio) {

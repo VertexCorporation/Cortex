@@ -1,3 +1,5 @@
+import 'package:path_provider/path_provider.dart';
+import 'package:uuid/uuid.dart';
 import 'package:cortex/security/media_vault.dart';
 import 'dart:convert';
 import 'dart:io';
@@ -29,7 +31,7 @@ class SpaceFile {
   }.contains(extension);
 }
 
-/// A view over existing local files. Only preferences change, never source files or messages.
+/// Edits are independent attachments. The original and its message stay intact.
 class SpaceStore {
   SpaceStore(this.db, this.prefs, this.uid, this.resolveDocument);
   final Database db;
@@ -69,6 +71,31 @@ class SpaceStore {
 
   Future<void> hide(SpaceFile file) => _set('hidden', _read('hidden')..add(file.key));
   Future<void> restore(SpaceFile file) => _set('hidden', _read('hidden')..remove(file.key));
+
+  static Future<File> savePng(File source, String owner, {Directory? root}) async {
+    final documents = root ?? await getApplicationDocumentsDirectory();
+    final folder = await Directory(p.join(documents.path, 'attachments')).create(recursive: true);
+    final file = File(p.join(folder.path, '${const Uuid().v4()}.png'));
+    try {
+      await MediaVault.store(source, file, owner);
+      return await MediaVault.open(file, expected: owner);
+    } catch (_) {
+      if (await file.exists()) await file.delete();
+      rethrow;
+    }
+  }
+
+  Future<File> addEdit(File source, {Directory? root}) async {
+    final copy = await savePng(source, uid ?? '', root: root);
+    final path = MediaVault.persistent(copy.path);
+    try {
+      await _set('added', _read('added')..add(path));
+      return copy;
+    } catch (_) {
+      await MediaVault.remove(path);
+      rethrow;
+    }
+  }
 
   Future<bool> add(Iterable<String> paths) async {
     var accepted = false;
@@ -156,7 +183,8 @@ class SpaceStore {
     for (final path in _read('added')) {
       final stat = await FileStat.stat(path);
       if (stat.type == FileSystemEntityType.file) {
-        record(path, '', stat.modified.millisecondsSinceEpoch);
+        final shown = await MediaVault.display(path);
+        if (shown != null) record(shown, '', stat.modified.millisecondsSinceEpoch);
       }
     }
     final visible = <SpaceFile>[];
