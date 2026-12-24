@@ -2100,6 +2100,18 @@ class SendService {
                 .join('\n\n');
 
         if (pluginTurn != null && !isMediaModel && loopCount < maxLoops) {
+          if (loopCount == 1 && pluginTurn.live && pluginTurn.apps.length == 1) {
+            setToolActivity(PluginTurn.discover);
+            final discovery = await pluginTurn.prepare();
+            if (!pluginTurn.live) {
+              setToolActivity('');
+              throw UserCancelledException();
+            }
+            setToolActivity(PluginTurn.discover,
+                state: ChatActivity.result(PluginTurn.discover, discovery));
+            stepNumber++;
+            stepOffset = null;
+          }
           offeredPlugins = pluginTurn.definitions;
         }
         await _apiService.getOnlineModelResponse(
