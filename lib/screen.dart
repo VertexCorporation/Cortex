@@ -209,9 +209,6 @@ class MainScreenState extends State<MainScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    WidgetsBinding.instance.addPostFrameCallback((_){
-      if(mounted && _currentView!=MainScreenView.plugins)warmPluginCatalog(Localizations.localeOf(context).languageCode);
-    });
     if (defaultTargetPlatform == TargetPlatform.android) {
       _widgetChannel.setMethodCallHandler((call) async {
         if (call.method == 'onWidgetContinue' && call.arguments is Map) {
@@ -386,6 +383,8 @@ class MainScreenState extends State<MainScreen>
 
   String? _pluginUid;
   void openPlugins(String uid) {
+    // Prefetch on navigation intent instead of every signed-in app launch.
+    warmPluginCatalog(Localizations.localeOf(context).languageCode);
     _pluginUid = uid;
     closeAxon();
     _updateCurrentView(MainScreenView.plugins);
