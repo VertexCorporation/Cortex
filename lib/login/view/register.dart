@@ -98,7 +98,7 @@ class _RegisterFormState extends State<RegisterForm> {
       return;
     }
     CortexHaptics.lightImpact();
-    widget.onSubmit(username.toLowerCase(), email, password.trim());
+    widget.onSubmit(username.toLowerCase(), email, password);
   }
 
   @override

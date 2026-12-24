@@ -78,7 +78,7 @@ class _LoginFormState extends State<LoginForm> {
       return;
     }
     CortexHaptics.lightImpact();
-    widget.onSubmit(email, password.trim(), _remember);
+    widget.onSubmit(email, password, _remember);
   }
 
   @override
@@ -123,6 +123,8 @@ class _LoginFormState extends State<LoginForm> {
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Checkbox(
+                activeColor: Theme.of(context).colorScheme.onSurface,
+                checkColor: Theme.of(context).colorScheme.surface,
                 value: _remember,
                 onChanged: disabled
                     ? null

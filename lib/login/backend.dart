@@ -4,7 +4,9 @@ import 'package:cortex/security/identity.dart';
 // It's good practice to have a more generic name if it might handle more than just login in the future.
 
 import 'dart:async';
+
 import 'package:cortex/security/google.dart';
+
 import 'dart:developer' as dev;
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -139,7 +141,6 @@ class AppleSignInNetworkError extends AppleSignInResult {}
 class LoginBackendService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-  final GoogleSignIn _googleSignIn = GoogleSignIn.instance;
 
   final FirebaseFunctions _functions = FirebaseFunctions.instanceFor(
     region: 'europe-west1',
@@ -161,10 +162,10 @@ class LoginBackendService {
     }
 
     try {
-      final userCredential = await withSecondFactor(() => _auth.signInWithEmailAndPassword(
-        email: email,
-        password: password,
-      ));
+      final userCredential = await withSecondFactor(
+        () =>
+            _auth.signInWithEmailAndPassword(email: email, password: password),
+      );
       final user = userCredential.user;
       if (user == null) {
         throw FirebaseAuthException(code: 'user-not-found-after-signin');
@@ -253,8 +254,6 @@ class LoginBackendService {
     try {
       initializer.setRegistrationStatus(true);
 
-      // --- ASYNC GAP 1 ---
-      // --- ASYNC GAP 1 ---
       final availability = await _checkUsernameAvailability(username);
 
       if (availability == UsernameStatus.invalid) {
@@ -281,6 +280,8 @@ class LoginBackendService {
         throw FirebaseAuthException(code: 'user-creation-returned-null');
       }
 
+      // Fulcrum polls briefly after account creation. Start the write first.
+      _postUsernameSuggestion(uid: user.uid, username: username).ignore();
       userProvider.listenToUserData(user);
       CreditsManager.instance.listenToCredits(userProvider);
       dev.log(
@@ -291,11 +292,10 @@ class LoginBackendService {
       _safeTokenSync(extrovertNotificationService);
 
       // Fire and forget independent network tasks to reduce waiting time.
-      _postUsernameSuggestion(uid: user.uid, username: username).ignore();
       user.sendEmailVerification().ignore();
 
       dev.log(
-        '[Auth.Register] Verification email sent & suggestion posted.',
+        '[Auth.Register] Verification email and profile suggestion requested.',
         name: 'LoginBackend',
       );
 
@@ -373,13 +373,17 @@ class LoginBackendService {
               '[Auth.Google] Credential already in use. Falling back to signIn.',
               name: 'LoginBackend',
             );
-            userCredential = await withSecondFactor(() => _auth.signInWithCredential(credential));
+            userCredential = await withSecondFactor(
+              () => _auth.signInWithCredential(credential),
+            );
           } else {
             rethrow;
           }
         }
       } else {
-        userCredential = await withSecondFactor(() => _auth.signInWithCredential(credential));
+        userCredential = await withSecondFactor(
+          () => _auth.signInWithCredential(credential),
+        );
       }
 
       final User? user = userCredential.user;
@@ -399,13 +403,9 @@ class LoginBackendService {
 
       _safeTokenSync(extrovertNotificationService);
 
-      dev.log(
-        '[Auth.Google] Sign-in complete.',
-        name: 'LoginBackend',
-      );
+      dev.log('[Auth.Google] Sign-in complete.', name: 'LoginBackend');
       return GoogleSignInSuccess(user);
     } catch (e, st) {
-
       if (isMissingSocialAccount(e)) return GoogleAccountMissing();
 
       if (e is PlatformException && e.code == 'network_error') {
@@ -488,10 +488,7 @@ class LoginBackendService {
       await AnonymousDeviceEntitlement.instance.registerIfAnonymous(user);
       _safeTokenSync(extrovertNotificationService);
 
-      dev.log(
-        '[Auth.Anonymous] Signed in anonymously.',
-        name: 'LoginBackend',
-      );
+      dev.log('[Auth.Anonymous] Signed in anonymously.', name: 'LoginBackend');
 
       return AnonymousSignInSuccess(user);
     } catch (e, st) {
@@ -548,17 +545,17 @@ class LoginBackendService {
               '[Auth.Apple] Credential already in use. Falling back to signIn.',
               name: 'LoginBackend',
             );
-            userCredential = await withSecondFactor(() => FirebaseAuth.instance.signInWithCredential(
-              e.credential!,
-            ));
+            userCredential = await withSecondFactor(
+              () => FirebaseAuth.instance.signInWithCredential(e.credential!),
+            );
           } else {
             rethrow;
           }
         }
       } else {
-        userCredential = await withSecondFactor(() => FirebaseAuth.instance.signInWithProvider(
-          appleProvider,
-        ));
+        userCredential = await withSecondFactor(
+          () => FirebaseAuth.instance.signInWithProvider(appleProvider),
+        );
       }
 
       final User? user = userCredential.user;
@@ -592,10 +589,7 @@ class LoginBackendService {
       // 4) Token sync (non-blocking)
       _safeTokenSync(extrovertNotificationService);
 
-      dev.log(
-        '[Auth.Apple] Sign-in complete.',
-        name: 'LoginBackend',
-      );
+      dev.log('[Auth.Apple] Sign-in complete.', name: 'LoginBackend');
 
       return AppleSignInSuccess(user);
     } catch (e, st) {
@@ -660,8 +654,12 @@ class LoginBackendService {
       if (availability == UsernameStatus.invalid) {
         return RegistrationInvalidUsername();
       }
-      if (availability == UsernameStatus.error) return RegistrationUnknownError();
-      if (availability == UsernameStatus.taken) return RegistrationUsernameTaken();
+      if (availability == UsernameStatus.error) {
+        return RegistrationUnknownError();
+      }
+      if (availability == UsernameStatus.taken) {
+        return RegistrationUsernameTaken();
+      }
 
       final credential = EmailAuthProvider.credential(
         email: email,
@@ -672,7 +670,7 @@ class LoginBackendService {
       final callable = _functions.httpsCallable(
         'completeAnonymousRegistration',
       );
-      await callable.call();
+      await callable.call({'username': username});
 
       _safeTokenSync(extrovertNotificationService);
 
@@ -736,10 +734,7 @@ class LoginBackendService {
       return available ? UsernameStatus.available : UsernameStatus.taken;
     } on FirebaseFunctionsException catch (e) {
       if (e.code == 'invalid-argument') {
-        dev.log(
-          '[UsernameCheck] Invalid argument',
-          name: 'LoginBackend',
-        );
+        dev.log('[UsernameCheck] Invalid argument', name: 'LoginBackend');
         return UsernameStatus.invalid;
       }
       dev.log(
@@ -753,10 +748,7 @@ class LoginBackendService {
     }
   }
 
-  Future<void> _handleSessionPersistence(
-    String email,
-    bool rememberMe,
-  ) async {
+  Future<void> _handleSessionPersistence(String email, bool rememberMe) async {
     if (rememberMe) {
       await _secureStorage.write(key: 'email', value: email);
       await _secureStorage.delete(key: 'password');

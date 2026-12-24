@@ -210,7 +210,7 @@ class LoginController extends ChangeNotifier {
         break;
       case LoginInvalidCredentials():
         onRejected?.call();
-        _loginEmailError = l10n.invalidCredentials;
+        _loginPasswordError = l10n.invalidCredentials;
         loginEmailShakeController.forward(from: 0);
         loginPasswordShakeController.forward(from: 0);
         _setLoading(false);
@@ -323,7 +323,11 @@ class LoginController extends ChangeNotifier {
       if (!context.mounted) return;
       _setLoading(false);
       _notificationService.showNotification(
-        message: securityText(context,'Geçiş anahtarıyla giriş yapılamadı. Kayıtlı giriş yöntemini kullan.','Could not use the passkey. Use your usual sign-in method.'),
+        message: securityText(
+          context,
+          'Geçiş anahtarıyla giriş yapılamadı. Kayıtlı giriş yöntemini kullan.',
+          'Could not use the passkey. Use your usual sign-in method.',
+        ),
         type: NotificationType.error,
       );
       return;

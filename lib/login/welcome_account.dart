@@ -1,5 +1,12 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+import '../glass.dart';
+import '../theme.dart';
+
 import 'package:cortex/brand/icon.dart';
+
 import '../security/passkeys.dart';
+
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/material.dart';
@@ -51,7 +58,7 @@ class _WelcomeAccountState extends State<WelcomeAccount>
     final lang = Localizations.localeOf(context).languageCode;
     if (_locale == lang) return;
     _locale = lang;
-    // Freeze the active copy during this presentation. No startup fetch.
+    // Use local copy immediately, including offline launches.
     String copy(String key, String fallback, int limit) {
       try {
         final value = FirebaseRemoteConfig.instance
@@ -66,6 +73,34 @@ class _WelcomeAccountState extends State<WelcomeAccount>
 
     _intro = copy('intro', l.welcomeIntro, 165);
     _invite = copy('invite', l.welcomeInvite, 65);
+    if (!_route.compact && (lang == 'tr' || lang == 'en')) {
+      _loadCopy(lang);
+    }
+  }
+
+  Future<void> _loadCopy(String lang) async {
+    try {
+      final snapshot = await FirebaseFirestore.instance
+          .doc('publicContent/cortexWelcome')
+          .get();
+      if (!mounted || _locale != lang || !snapshot.exists) return;
+      final data = snapshot.data()!;
+      String read(String key, String fallback, int limit) {
+        final value = data['${key}_$lang'];
+        return value is String &&
+                value.trim().isNotEmpty &&
+                value.length <= limit
+            ? value.trim()
+            : fallback;
+      }
+
+      setState(() {
+        _intro = read('intro', _intro, 165);
+        _invite = read('invite', _invite, 65);
+      });
+    } on FirebaseException {
+      // Copy updates must never block authentication.
+    }
   }
 
   Future<void> _success() async {
@@ -90,16 +125,13 @@ class _WelcomeAccountState extends State<WelcomeAccount>
     super.dispose();
   }
 
-  final _panelTheme = ThemeData.dark(useMaterial3: true).copyWith(
-    textButtonTheme: TextButtonThemeData(
-      style: TextButton.styleFrom(foregroundColor: Colors.white),
-    ),
-  );
-
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
     final tr = Localizations.localeOf(context).languageCode == 'tr';
+    AppColors.watch(context);
+    final ink = CortexGlass.ink;
+    final muted = ink.withValues(alpha: .68);
     final busy = _auth.isLoading;
     final gap =
         ((MediaQuery.sizeOf(context).height -
@@ -113,10 +145,10 @@ class _WelcomeAccountState extends State<WelcomeAccount>
     final socialEnabled = !busy && (login || _auth.agreeToTerms);
     Widget social(Widget icon, String text, VoidCallback action) => SizedBox(
       width: double.infinity,
-      child: FilledButton.icon(
+      child: FilledButton(
         style: FilledButton.styleFrom(
-          backgroundColor: const Color(0xff242426),
-          foregroundColor: Colors.white,
+          backgroundColor: CortexGlass.raised,
+          foregroundColor: ink,
           minimumSize: const Size(0, 48),
           textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
         ),
@@ -126,153 +158,184 @@ class _WelcomeAccountState extends State<WelcomeAccount>
                 action();
               }
             : null,
-        icon: icon,
-        label: Text(text, textAlign: TextAlign.center),
+        child: ProviderLabel(icon, text),
       ),
     );
     return Theme(
-      data: _panelTheme,
+      data: Theme.of(context).copyWith(
+        textButtonTheme: TextButtonThemeData(
+          style: TextButton.styleFrom(foregroundColor: ink),
+        ),
+      ),
       child: Welcome(
         motion: _motion,
         intro: _intro,
         invitation: _invite,
         busy: busy,
         registering: !login,
-        form: Column(
-          children: [
-            SizedBox(height: gap),
-            if (login) ...[
-              AccountHeading(l.welcomeHeading, l.welcomeAccount),
-              WelcomeFields(
-                initialEmail: _email,
-                emailChanged: (email) => _email = email,
-                motion: _motion,
-                emailLabel: l.email,
-                passwordLabel: l.password,
-                forgot: tr ? 'Şifremi unuttum' : l.forgotPassword,
-                login: tr ? 'Giriş yap' : l.logIn,
-                invalidEmail: l.invalidEmail,
-                emptyPassword: l.passwordRequired,
-                busy: busy,
-                emailError: _auth.loginEmailError,
-                error: _auth.loginPasswordError,
-                submit: (email, password) =>
-                    _auth.submitLogin(context, email, password, false),
-                reset: () => _auth.launchResetPasswordURL(context),
-                changed: _auth.clearErrorsOnInput,
-              ),
-            ] else ...[
-              RegisterForm(
-                isLoading: busy,
-                agreeToTerms: _auth.agreeToTerms,
-                usernameError: _auth.registerUsernameError,
-                emailError: _auth.registerEmailError,
-                passwordError: _auth.registerPasswordError,
-                usernameShakeController: _auth.registerUsernameShakeController,
-                emailShakeController: _auth.registerEmailShakeController,
-                passwordShakeController: _auth.registerPasswordShakeController,
-                initialEmail: _email,
-                emailChanged: (email) => _email = email,
-                onInputChanged: _auth.clearErrorsOnInput,
-                onSubmit: (u, e, p) =>
-                    FirebaseAuth.instance.currentUser?.isAnonymous == true
-                    ? _auth.submitUpgrade(context, u, e, p)
-                    : _auth.submitRegister(context, u, e, p),
-              ),
-              Row(
-                children: [
-                  Checkbox(
-                    value: _auth.agreeToTerms,
-                    onChanged: busy ? null : (_) => _auth.toggleAgreeToTerms(),
+        form: AnimatedSwitcher(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero
+              : const Duration(milliseconds: 160),
+          switchInCurve: Curves.easeOut,
+          switchOutCurve: Curves.easeIn,
+          layoutBuilder: (current, previous) => Stack(
+            alignment: Alignment.center,
+            children: [
+              for (final old in previous)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  child: ExcludeSemantics(child: IgnorePointer(child: old)),
+                ),
+              ?current,
+            ],
+          ),
+          child: Column(
+            key: ValueKey(login),
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(height: gap),
+              if (login) ...[
+                AccountHeading(l.welcomeHeading, l.welcomeAccount),
+                WelcomeFields(
+                  initialEmail: _email,
+                  emailChanged: (email) => _email = email,
+                  motion: _motion,
+                  emailLabel: l.email,
+                  passwordLabel: l.password,
+                  forgot: tr ? 'Şifremi unuttum' : l.forgotPassword,
+                  login: tr ? 'Giriş yap' : l.logIn,
+                  invalidEmail: l.invalidEmail,
+                  emptyPassword: l.passwordRequired,
+                  busy: busy,
+                  emailError: _auth.loginEmailError,
+                  error: _auth.loginPasswordError,
+                  submit: (email, password) =>
+                      _auth.submitLogin(context, email, password, false),
+                  reset: () => _auth.launchResetPasswordURL(context),
+                  changed: _auth.clearErrorsOnInput,
+                ),
+              ] else ...[
+                RegisterForm(
+                  isLoading: busy,
+                  agreeToTerms: _auth.agreeToTerms,
+                  usernameError: _auth.registerUsernameError,
+                  emailError: _auth.registerEmailError,
+                  passwordError: _auth.registerPasswordError,
+                  usernameShakeController:
+                      _auth.registerUsernameShakeController,
+                  emailShakeController: _auth.registerEmailShakeController,
+                  passwordShakeController:
+                      _auth.registerPasswordShakeController,
+                  initialEmail: _email,
+                  emailChanged: (email) => _email = email,
+                  onInputChanged: _auth.clearErrorsOnInput,
+                  onSubmit: (u, e, p) =>
+                      FirebaseAuth.instance.currentUser?.isAnonymous == true
+                      ? _auth.submitUpgrade(context, u, e, p)
+                      : _auth.submitRegister(context, u, e, p),
+                ),
+                Row(
+                  children: [
+                    Checkbox(
+                      activeColor: ink,
+                      checkColor: AppColors.primaryColor,
+                      value: _auth.agreeToTerms,
+                      onChanged: busy
+                          ? null
+                          : (_) => _auth.toggleAgreeToTerms(),
+                    ),
+                    Expanded(
+                      child: TextButton(
+                        onPressed: () => _auth.showTermsAndPolicy(context),
+                        style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                        child: ConsentLabel(l.iHaveReadAndAgree),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+              if (!typing) ...[
+                Padding(
+                  padding: EdgeInsets.symmetric(vertical: 11 + gap * .6),
+                  child: Row(
+                    children: [
+                      const Expanded(child: Divider()),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: Text(l.or, style: TextStyle(color: muted)),
+                      ),
+                      const Expanded(child: Divider()),
+                    ],
                   ),
-                  Expanded(
-                    child: TextButton(
-                      onPressed: () => _auth.showTermsAndPolicy(context),
-                      child: Text(l.iHaveReadAndAgree),
+                ),
+                social(
+                  SvgPicture.asset(
+                    'assets/icons/google.svg',
+                    width: 22,
+                    height: 22,
+                    colorFilter: ColorFilter.mode(ink, BlendMode.srcIn),
+                  ),
+                  tr ? 'Google ile devam et' : l.continueWithGoogle,
+                  () => _auth.signInWithGoogle(context),
+                ),
+                SizedBox(height: 7 + gap * .35),
+                social(
+                  const Icon(Icons.apple, size: 22),
+                  tr ? 'Apple ile devam et' : l.continueWithApple,
+                  () => _auth.signInWithApple(context),
+                ),
+                if (login)
+                  PasskeyEntry(
+                    builder: (text) => Padding(
+                      padding: EdgeInsets.only(top: 7 + gap * .35),
+                      child: social(
+                        const VertexIcon(Icons.key_rounded, size: 22),
+                        text,
+                        () => _auth.signInWithPasskey(context),
+                      ),
+                    ),
+                  ),
+              ],
+              SizedBox(height: gap),
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                alignment: WrapAlignment.center,
+                children: [
+                  Text(
+                    login ? l.dontHaveAccount : l.alreadyHaveAccount,
+                    style: TextStyle(color: muted),
+                  ),
+                  TextButton(
+                    onPressed: busy
+                        ? null
+                        : () {
+                            FocusScope.of(context).unfocus();
+                            _motion.show(Expression.idle);
+                            _auth.switchAuthMode();
+                          },
+                    child: Text(
+                      login ? (tr ? 'Kayıt ol' : l.signUp) : l.logIn,
+                      style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                   ),
                 ],
               ),
-            ],
-            if (!typing) ...[
-              Padding(
-                padding: EdgeInsets.symmetric(vertical: 11 + gap * .6),
-                child: Row(
-                  children: [
-                    const Expanded(child: Divider()),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Text(
-                        l.or,
-                        style: const TextStyle(color: Colors.white60),
-                      ),
-                    ),
-                    const Expanded(child: Divider()),
-                  ],
-                ),
-              ),
-              social(
-                SvgPicture.asset(
-                  'assets/icons/google.svg',
-                  width: 20,
-                  height: 20,
-                  colorFilter: const ColorFilter.mode(
-                    Colors.white,
-                    BlendMode.srcIn,
-                  ),
-                ),
-                tr ? 'Google ile devam et' : l.continueWithGoogle,
-                () => _auth.signInWithGoogle(context),
-              ),
-              SizedBox(height: 7 + gap * .35),
-              social(
-                const Icon(Icons.apple, size: 23),
-                tr ? 'Apple ile devam et' : l.continueWithApple,
-                () => _auth.signInWithApple(context),
-              ),
-              if (login) PasskeyEntry(builder:(text)=>Padding(
-                padding:EdgeInsets.only(top:7+gap*.35),
-                child:social(const VertexIcon(Icons.key_rounded,size:22),text,
-                  ()=>_auth.signInWithPasskey(context)),
-              )),
-            ],
-            SizedBox(height: gap),
-            Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              alignment: WrapAlignment.center,
-              children: [
-                Text(
-                  login ? l.dontHaveAccount : l.alreadyHaveAccount,
-                  style: const TextStyle(color: Colors.white60),
-                ),
+              SizedBox(height: gap),
+              if (login && !typing)
                 TextButton(
                   onPressed: busy
                       ? null
-                      : () {
-                          FocusScope.of(context).unfocus();
-                          _motion.show(Expression.idle);
-                          _auth.switchAuthMode();
-                        },
+                      : () => _auth.showTermsAndPolicy(context),
                   child: Text(
-                    login ? (tr ? 'Kayıt ol' : l.signUp) : l.logIn,
-                    style: const TextStyle(fontWeight: FontWeight.bold),
+                    l.welcomeLegal,
+                    style: TextStyle(fontSize: 11.5, color: muted),
+                    textAlign: TextAlign.center,
                   ),
                 ),
-              ],
-            ),
-            SizedBox(height: gap),
-            if (login && !typing)
-              TextButton(
-                onPressed: busy
-                    ? null
-                    : () => _auth.showTermsAndPolicy(context),
-                child: Text(
-                  l.welcomeLegal,
-                  style: const TextStyle(fontSize: 11.5, color: Colors.white70),
-                  textAlign: TextAlign.center,
-                ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );

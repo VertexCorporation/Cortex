@@ -1,5 +1,4 @@
 import 'package:cortex/brand/icon.dart';
-import 'package:cortex/overflow.dart';
 import '../security/passkeys.dart';
 import 'view/fields.dart';
 import 'package:cortex/glass.dart';
@@ -297,59 +296,35 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                   label:Text(text),
                 )),
               )),
-              // --- Apple Sign-In Button ---
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  style: elegantButtonStyle,
-                  onPressed: () {
-                    CortexHaptics.lightImpact();
-                    _controller.signInWithApple(context);
-                  },
-                  icon: Icon(Icons.apple, size: CortexDesign.icon),
-                  label: Text(
-                    l10n.continueWithApple,
-                    style: TextStyle(
-                        fontSize: 16 * fontScale, fontWeight: FontWeight.w600),
+              for (final apple in [true, false]) ...[
+                if (!apple) SizedBox(height: 12 * fontScale),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    style: elegantButtonStyle,
+                    onPressed: () {
+                      CortexHaptics.lightImpact();
+                      if (apple) {
+                        _controller.signInWithApple(context);
+                      } else {
+                        _controller.signInWithGoogle(context);
+                      }
+                    },
+                    child: ProviderLabel(
+                      apple
+                          ? const Icon(Icons.apple, size: 22)
+                          : SvgPicture.asset(
+                              'assets/icons/google.svg',
+                              colorFilter: ColorFilter.mode(CortexGlass.ink, BlendMode.srcIn),
+                              width: 22,
+                              height: 22,
+                            ),
+                      apple ? l10n.continueWithApple : l10n.continueWithGoogle,
+                      style: TextStyle(fontSize: 16 * fontScale, fontWeight: FontWeight.w600),
+                    ),
                   ),
                 ),
-              ),
-
-              SizedBox(height: 12 * fontScale),
-
-              // --- Google Sign-In Button ---
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  style: elegantButtonStyle,
-                  onPressed: () {
-                    CortexHaptics.lightImpact();
-                    _controller.signInWithGoogle(context);
-                  },
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      SvgPicture.asset(
-                        'assets/icons/google.svg',
-                        colorFilter: ColorFilter.mode(
-                            AppColors.primaryColor.inverted, BlendMode.srcIn),
-                        width: CortexDesign.icon,
-                        height: CortexDesign.icon,
-                      ),
-                      SizedBox(width: 12 * fontScale),
-                      Flexible(
-                        child: Text(
-                          l10n.continueWithGoogle,
-                          style: TextStyle(
-                              fontSize: 16 * fontScale,
-                              fontWeight: FontWeight.w600),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+              ],
             ],
           ),
         ),
@@ -370,17 +345,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                 CortexHaptics.lightImpact();
                 _controller.showTermsAndPolicy(context);
               },
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.centerLeft,
-                child: OverflowText(
-                  text: l10n.iHaveReadAndAgree,
-                  style: TextStyle(
-                      color: Theme.of(context).textTheme.bodyLarge?.color,
-                      fontSize: 12.6 * fontScale),
-                  maxLines: 1,
-                ),
-              ),
+              child: ConsentLabel(l10n.iHaveReadAndAgree),
             ),
           ),
           SizedBox(
@@ -422,7 +387,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
             _controller.authMode == AuthMode.login ? l10n.signUp : l10n.logIn,
             style: TextStyle(
                 fontSize: 16 * fontScale,
-                color: AppColors.action,
+                color: CortexGlass.ink,
                 fontWeight: FontWeight.bold),
           ),
         ),

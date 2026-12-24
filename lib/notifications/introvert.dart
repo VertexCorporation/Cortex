@@ -75,6 +75,16 @@ class IntrovertNotificationService {
 
   static ({bool fromTop, bool drawer, Rect? bounds}) _placement() {
     final route = NoticeRoutes.instance.top;
+    if (route is WelcomeRoute) {
+      final panel = route.noticeAnchor.currentContext?.findRenderObject();
+      if (panel is RenderBox && panel.attached && panel.hasSize) {
+        return (
+          fromTop: false,
+          drawer: false,
+          bounds: panel.localToGlobal(Offset.zero) & panel.size,
+        );
+      }
+    }
     final sheet = route is ModalBottomSheetRoute || route is WelcomeRoute;
     final main = mainScreenKey.currentState;
     final drawer = main != null && main.axonAnimation.value > 0;
@@ -240,6 +250,7 @@ class IntrovertNotificationService {
             final top = placement.fromTop;
             final bounds = placement.bounds;
             final isAxonMode = placement.drawer;
+            final aboveSheet = bounds != null && !isAxonMode;
             final inset = media.viewInsets.bottom + media.padding.bottom;
             final bottomPosition = top
                 ? inset
@@ -254,56 +265,65 @@ class IntrovertNotificationService {
                   left: isAxonMode ? bounds?.left ?? 0 : 0,
                   right: isAxonMode && bounds != null ? null : 0,
                   width: isAxonMode ? bounds?.width : null,
-                  child: Align(
-                    alignment: Alignment.center,
-                    child: Padding(
-                      padding: EdgeInsets.zero,
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          maxWidth: maxWidthConstraint.clamp(0, 440).toDouble(),
-                          maxHeight:
-                              (screenH - bottomPosition - media.padding.top - 8)
-                                  .clamp(0, screenH)
-                                  .toDouble(),
-                        ),
-                        child: Semantics(
-                          liveRegion: true,
-                          child: _AnimatedNotification(
-                            fromTop: top,
-                            label: label,
-                            iconColor: type == NotificationType.neutral
-                                ? CortexGlass.ink
-                                : style.backgroundColor,
-                            message: message,
-                            backgroundColor: CortexGlass.dialog,
-                            icon: style.icon,
-                            textColor: CortexGlass.ink,
-                            duration: duration,
-                            fontSize: 13.5,
-                            // Fixed Style
-                            oneLine: oneLine,
-                            registerDismiss: (dismissFn) {
-                              _activeNotification = _ActiveNotificationHandle(
-                                entry: entry,
-                                dismiss: dismissFn,
-                                isAxonMode: isAxonMode,
-                              );
-                            },
-                            onRemove: () {
-                              try {
-                                entry.remove();
-                                entry.dispose();
-                              } catch (_) {}
-                              if (_activeNotification?.entry == entry) {
-                                _activeNotification = null;
-                                _visible = null;
-                                _next();
-                              }
-                            },
-                            onTap: () {
-                              dismissCurrentNotification();
-                              onTap?.call();
-                            },
+                  child: ClipRect(
+                    clipBehavior: aboveSheet ? Clip.hardEdge : Clip.none,
+                    child: Align(
+                      alignment: Alignment.center,
+                      child: Padding(
+                        padding: EdgeInsets.zero,
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxWidth: maxWidthConstraint
+                                .clamp(0, 440)
+                                .toDouble(),
+                            maxHeight:
+                                (screenH -
+                                        bottomPosition -
+                                        media.padding.top -
+                                        8)
+                                    .clamp(0, screenH)
+                                    .toDouble(),
+                          ),
+                          child: Semantics(
+                            liveRegion: true,
+                            child: _AnimatedNotification(
+                              fromTop: top,
+                              aboveSheet: aboveSheet,
+                              label: label,
+                              iconColor: type == NotificationType.neutral
+                                  ? CortexGlass.ink
+                                  : style.backgroundColor,
+                              message: message,
+                              backgroundColor: CortexGlass.dialog,
+                              icon: style.icon,
+                              textColor: CortexGlass.ink,
+                              duration: duration,
+                              fontSize: 13.5,
+                              // Fixed Style
+                              oneLine: oneLine,
+                              registerDismiss: (dismissFn) {
+                                _activeNotification = _ActiveNotificationHandle(
+                                  entry: entry,
+                                  dismiss: dismissFn,
+                                  isAxonMode: isAxonMode,
+                                );
+                              },
+                              onRemove: () {
+                                try {
+                                  entry.remove();
+                                  entry.dispose();
+                                } catch (_) {}
+                                if (_activeNotification?.entry == entry) {
+                                  _activeNotification = null;
+                                  _visible = null;
+                                  _next();
+                                }
+                              },
+                              onTap: () {
+                                dismissCurrentNotification();
+                                onTap?.call();
+                              },
+                            ),
                           ),
                         ),
                       ),
@@ -346,8 +366,10 @@ class _AnimatedNotification extends StatefulWidget {
   final VoidCallback onTap;
 
   final bool fromTop;
+  final bool aboveSheet;
   const _AnimatedNotification({
     required this.fromTop,
+    required this.aboveSheet,
     required this.message,
     required this.label,
     required this.iconColor,
@@ -385,7 +407,14 @@ class _AnimatedNotificationState extends State<_AnimatedNotification>
 
     // Slide in from the selected screen edge.
     _slideAnimation = Tween<Offset>(
-      begin: Offset(0, widget.fromTop ? -.5 : .5),
+      begin: Offset(
+        0,
+        widget.fromTop
+            ? -.5
+            : widget.aboveSheet
+            ? 1.0
+            : .5,
+      ),
       end: Offset.zero,
     ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeOutBack));
 

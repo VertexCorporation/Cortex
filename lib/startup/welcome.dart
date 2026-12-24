@@ -1,3 +1,5 @@
+import '../glass.dart';
+
 import 'package:cortex/sheet.dart';
 import 'package:cortex/login/view/fields.dart';
 
@@ -109,16 +111,17 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
       available * .40,
       lerpDouble(
         landscape ? 78.0 : math.max(174.0, available * .28),
-        landscape ? 48.0 : 68.0,
+        landscape ? 68.0 : 82.0,
         collapse,
       )!,
     );
     final height = math.max(28.0, available - header);
     final width = math.min(520.0, mq.size.width);
     final top = mq.padding.top;
-    final centerY = top + header * (landscape ? .5 : lerpDouble(.26, .5, collapse)!);
+    final centerY =
+        top + header * (landscape ? .5 : lerpDouble(.26, .5, collapse)!);
     final compactHeight = math.min(
-      available,
+      available - math.min(82.0, available * .3),
       lerpDouble(
         math.min(640.0, screen * .79),
         math.min(740.0, screen * .94),
@@ -127,7 +130,8 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
     );
     final panelHeight = route.compact ? compactHeight : height;
     final form = Material(
-      color: const Color(0xff141416),
+      key: route.noticeAnchor,
+      color: CortexGlass.panel,
       clipBehavior: Clip.antiAlias,
       borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
       child: Column(
@@ -142,7 +146,7 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
               onVerticalDragUpdate: (d) => route.drag(d.delta.dy, panelHeight),
               onVerticalDragEnd: (d) => route.settle(d.primaryVelocity ?? 0),
               onVerticalDragCancel: () => route.settle(),
-              child: PanelGrip(busy: widget.busy, ink: Colors.white),
+              child: PanelGrip(busy: widget.busy),
             ),
           ),
           Expanded(
@@ -300,9 +304,12 @@ class _WelcomeState extends State<Welcome> with SingleTickerProviderStateMixin {
                   height: height,
                   left: (mq.size.width - width) / 2,
                   width: width,
-                  child: IgnorePointer(
-                    ignoring: slide < .85 || route.popGestureInProgress,
-                    child: form,
+                  child: ExcludeSemantics(
+                    excluding: slide < .85 || back < 1 || route.popGestureInProgress,
+                    child: IgnorePointer(
+                      ignoring: slide < .85 || route.popGestureInProgress,
+                      child: form,
+                    ),
                   ),
                 ),
               ],
@@ -447,8 +454,12 @@ class _WelcomeFieldsState extends State<WelcomeFields> {
 
   @override
   Widget build(BuildContext context) {
+    final invalid = _problem == widget.invalidEmail;
+    final emailError = invalid ? _problem : widget.emailError;
+    final error = invalid ? null : _problem ?? widget.error;
     Widget field(bool pass) => AccountField(
       key: pass ? null : _key,
+      error: pass ? error : emailError,
       kind: pass ? AccountFieldKind.password : AccountFieldKind.email,
       label: pass ? widget.passwordLabel : widget.emailLabel,
       controller: pass ? _password : _email,
@@ -461,9 +472,6 @@ class _WelcomeFieldsState extends State<WelcomeFields> {
         widget.changed();
       },
     );
-    final invalid = _problem == widget.invalidEmail;
-    final emailError = invalid ? _problem : widget.emailError;
-    final error = invalid ? null : _problem ?? widget.error;
     return AutofillGroup(
       onDisposeAction: AutofillContextAction.cancel,
       child: Column(
