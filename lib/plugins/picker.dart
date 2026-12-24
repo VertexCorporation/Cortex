@@ -150,7 +150,7 @@ class PluginPickerState extends State<PluginPicker>
     final draft = composer.value;
     final token = mention;
     final model = catalog;
-    if (token == null || model == null || choosing || !model.api.current) {
+    if (token == null || model == null || model.accountsUnavailable || choosing || !model.api.current) {
       return;
     }
     choosing = true;
@@ -281,6 +281,11 @@ class PluginPickerState extends State<PluginPicker>
                                         vertical: 4,
                                       ),
                                       children: [
+                                        if (model.accountsUnavailable && !pending)
+                                          TextButton(
+                                            onPressed: () => model.load(),
+                                            child: Text(l.retry),
+                                          ),
                                         for (final p in results)
                                           ListTile(
                                             leading: PluginIcon(p, size: 32),
@@ -304,14 +309,14 @@ class PluginPickerState extends State<PluginPicker>
                                                     color: _muted,
                                                   )
                                                 : null,
-                                            onTap: pending
+                                            onTap: pending || model.accountsUnavailable
                                                 ? null
                                                 : () => _select(
                                                     model.installed[p.slug] ??
                                                         p,
                                                   ),
                                           ),
-                                        if (model.failed)
+                                        if (model.failed && !model.accountsUnavailable)
                                           TextButton(
                                             onPressed: () =>
                                                 model.load(query: query),
