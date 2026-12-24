@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - 'lib/chat/**'
+      - 'lib/plugins/**'
       - 'lib/news/**'
       - 'lib/l10n/*.arb'
       - 'test/**'
@@ -43,6 +44,8 @@ jobs:
       - name: Plugin, search and offline catalog regressions
         run: >-
           flutter test test/plugins_test.dart test/search_offline_regression_test.dart
+          test/chat_activity_test.dart test/reasoning_reveal_presentation_test.dart
+          test/integration_permission_account_test.dart
           test/catalog_sync_rules_test.dart test/catalog_persistence_granularity_test.dart
           test/offline_catalog_grouping_test.dart
       - name: News snapshot regression

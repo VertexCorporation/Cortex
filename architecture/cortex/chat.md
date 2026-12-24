@@ -133,3 +133,19 @@ iteration is reserved for synthesis on the plugin path.
    accepted by the provider may finish.
 5. Revoke access and switch users. A stale draft must never reach the old
    account. Confirm the installed list independently of the search page.
+
+### Message activity
+
+The assistant tile shows activity before the first answer token. A completed
+row stores a display label, outcome, turn-local identifier and UTF-16 offset
+in the existing toolSteps string list. Legacy labels render at the top.
+Arguments, account identifiers and result data stay out of the activity
+record. Running and approval states are transient. A repeated call creates
+another row even when its name matches an earlier step.
+
+The SSE parser accepts a maximum of eight calls per batch. Every call needs a
+unique ID, a name offered for that turn and complete object arguments. Invalid
+batches, truncation and missing terminal events cannot dispatch an action.
+The fifth request omits executable tools for all online conversations.
+Source links use the existing confirmation sheet. Only HTTP(S) URLs with a
+host and no embedded user information appear in the expandable list.

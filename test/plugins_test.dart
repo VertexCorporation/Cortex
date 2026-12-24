@@ -466,6 +466,58 @@ void main() {
       );
     },
   );
+  test('approval suspends execution, then resumes exactly once', () async {
+    final api = FakeApi();
+    final decision = Completer<bool>();
+    final requested = Completer<void>();
+    final turn = await discover(api, approve: (_, _, _, _) {
+      requested.complete();
+      return decision.future;
+    });
+    final stages = <bool>[];
+    turn.onApproval = (name, waiting) => stages.add(waiting);
+    final result = turn.call(action, '{"to":"test@example.org"}');
+    await requested.future;
+    expect(stages, [true]);
+    expect(api.executions, 0);
+    decision.complete(true);
+    await result;
+    expect(stages, [true, false]);
+    expect(api.executions, 1);
+  });
+
+  test('incomplete or unoffered SSE batches never reach the dispatcher', () async {
+    final auth = TestAuth()..user = TestUser('u', (_) async => 'token');
+    final dio = Dio();
+    addTearDown(() => dio.close(force: true));
+    final api = ApiService(auth: auth, dio: dio);
+    const done = 'event: done\ndata: {"truncated":false}\n\n';
+    const batch = 'event: tool_calls\ndata: [{"index":0,"id":"a","function":{"name":"calculate","arguments":"{}"}}]\n\n';
+    var events = '';
+    dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
+      handler.resolve(Response(requestOptions: options, data: ResponseBody.fromString(events, 200)));
+    }));
+    for (final input in [
+      batch,
+      batch + done.replaceAll('false', 'true'),
+      batch + batch.replaceAll('index":0', 'index":1') + done,
+      batch.replaceAll('calculate', action) + done,
+      '${batch}event: tool_calls\ndata: [\n\n$done',
+    ]) {
+      events = input;
+      var interrupted = false;
+      var dispatched = false;
+      await api.getOnlineModelResponse(
+        modelId: 'cortex/auto', userInput: 'calculate', context: [],
+        localizations: AppLocalizationsEn(), langCode: 'en',
+        onToolCall: (_) { dispatched = true; },
+        onStreamDone: (value) { interrupted = value; },
+      );
+      expect(interrupted, isTrue);
+      expect(dispatched, isFalse);
+    }
+  });
+
   test('real SSE parser carries turn-only discovery, schemas and split calls', () async {
     final client = FakeApi();
     final turn = PluginTurn(
@@ -531,7 +583,8 @@ void main() {
           interrupted = value;
         },
       );
-      expect(interrupted, false);
+      expect(interrupted, i == 2);
+      if (i == 2) expect(calls, isNull);
       final offered = (bodies.last['tools'] as List).map(
         (t) => t['function']['name'],
       );

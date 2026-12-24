@@ -12,6 +12,7 @@
 //     closes. The settled "Thought" label never shimmers.
 //  3. Both labels come from localization keys (no hardcoded strings).
 //  4. A regenerated response restarts the lifecycle and shimmers again.
+import 'package:cortex/chat/messages/activity.dart';
 import 'package:cortex/chat/messages/messages.dart';
 import 'package:cortex/chat/messages/tiles/ai.dart';
 import 'package:cortex/chat/messages/tiles/ai/reveal_text.dart';
@@ -157,6 +158,34 @@ Future<void> _streamFrames(WidgetTester tester, {int frames = 24}) async {
 }
 
 void main() {
+  testWidgets('a tool stays between the original progress note and the answer',
+      (tester) async {
+    const intro = 'Let me check.';
+    await _pumpTile(tester, message: Message(
+      text: '${intro}Done.', isUserMessage: false,
+      toolSteps: [ChatActivity('calculate', ActivityState.done,
+          id: 'op', offset: intro.length).encode()],
+    ));
+    await _streamFrames(tester);
+    final paragraphs = find.byType(RevealText);
+    expect(paragraphs, findsNWidgets(2));
+    final toolY = tester.getCenter(find.byIcon(Icons.calculate_outlined)).dy;
+    expect(tester.getCenter(paragraphs.first).dy, lessThan(toolY));
+    expect(tester.getCenter(paragraphs.last).dy, greaterThan(toolY));
+  });
+
+  testWidgets('activity is visible before the first answer token', (tester) async {
+    await _pumpTile(tester, message: Message(text: '', isUserMessage: false,
+        isThinking: true, toolActivity: 'get_weather'));
+    await _streamFrames(tester);
+    final row = find.byIcon(Icons.cloud_outlined);
+    expect(row, findsOneWidget);
+    for (final fade in tester.widgetList<FadeTransition>(
+        find.ancestor(of: row, matching: find.byType(FadeTransition)))) {
+      expect(fade.opacity.value, greaterThan(0));
+    }
+  });
+
   testWidgets('shows the failure inline with an accessible Turkish retry action',
       (tester) async {
     var retries = 0;

@@ -1,3 +1,4 @@
+import 'package:cortex/chat/messages/activity.dart';
 import 'package:cortex/chat/flux.dart';
 import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuth;
 import 'package:cortex/notifications/introvert.dart';
@@ -1084,7 +1085,12 @@ class SendService {
           } catch (e) {
             if (e is UserCancelledException) rethrow;
             if (pluginTurn?.started == true) {
-              throw ApiException(localizations.requestFailed, code: 'PLUGIN_ACTION_STARTED');
+              throw ApiException(
+                langCode == 'tr'
+                    ? 'Eklenti yanıtı tamamlanamadı. Tekrar denemeden önce bağlı uygulamadaki sonucu kontrol et.'
+                    : 'The plugin response was interrupted. Check the connected app before trying again.',
+                code: 'PLUGIN_ACTION_STARTED',
+              );
             }
             if (currentAttachmentPaths.isNotEmpty || retryUserMessage != null) rethrow;
             if (e is ApiException &&
@@ -1655,13 +1661,22 @@ class SendService {
       );
     }
 
-    // Tool execution is a separate, transient UI channel. Keep it on the
-    // message so the tile can show a localized, expandable trace while the
-    // response loop is waiting for a tool result. It never enters the model
-    // context or the persisted assistant text.
+    // Store display metadata separately from markdown and model context.
+    // Only settled rows persist. Repeated calls get distinct display IDs.
     final toolSteps = <String>[];
-    void setToolActivity(String toolName, {bool completed = false}) {
-      toolName = pluginTurn?.activity(toolName) ?? toolName;
+    var stepNumber = 0;
+    int? stepOffset;
+    void setToolActivity(String name, {ActivityState state = ActivityState.running}) {
+      final completed = state != ActivityState.running && state != ActivityState.approval;
+      final toolName = name.isEmpty ? '' : ChatActivity(
+        pluginTurn?.activity(name) ?? name,
+        state,
+        id: '$turnId:$stepNumber',
+        offset: stepOffset ??= Message(
+          text: _backgroundTaskService.peekBuffer(targetConvId),
+          isUserMessage: false,
+        ).displayableText.length,
+      ).encode();
       // Durable step recording happens BEFORE the active guard: completed
       // steps are facts about the turn and must survive the chat being
       // backgrounded and the in-memory message being replaced on re-entry.
@@ -1723,6 +1738,9 @@ class SendService {
       }
     }
 
+    pluginTurn?.onApproval = (name, waiting) => setToolActivity(name,
+        state: waiting ? ActivityState.approval : ActivityState.running);
+
     // --- THE LOOP ---
     while (shouldContinue && loopCount < maxLoops) {
       shouldContinue = false; // Stop unless tools are called
@@ -1730,6 +1748,7 @@ class SendService {
 
       List<dynamic> turnToolCalls = [];
       var interrupted = false;
+      final turnText = StringBuffer();
       var offeredPlugins = <Map<String, dynamic>>[];
       if (pluginTurn != null &&
           (!pluginTurn.api.current ||
@@ -1785,6 +1804,7 @@ class SendService {
           return;
         }
 
+        turnText.write(text);
         appendStreamChunk(text, sendToVoice: true, scrollIfNeeded: true);
       }
 
@@ -1958,6 +1978,9 @@ class SendService {
         onMediaGenerating('video');
       } else if (generationTarget == 'image') {
         onMediaGenerating('image');
+      } else if (generationTarget == 'audio' || generationTarget == 'music' ||
+          modelData.category == 'audio') {
+        onMediaGenerating('audio');
       }
 
       // Execute Request
@@ -2105,7 +2128,7 @@ class SendService {
           enableWebSearch: enableWebSearch,
           enableRag: ragActive,
           generationTarget: generationTarget,
-          useTools: !isMediaModel && !_voiceService.isFlowActive,
+          useTools: !isMediaModel && !_voiceService.isFlowActive && loopCount < maxLoops,
           // Disable tools in Flow Mode
           flowMode: flowMode,
           onTextChunk: onTextChunk,
@@ -2155,7 +2178,14 @@ class SendService {
 
       // Post-Response: Check for Tools. A reply stopped by the output guard
       // never executes the tool calls it requested.
-      if (turnToolCalls.isNotEmpty && !outputGuard.tripped) {
+      if (turnToolCalls.isNotEmpty &&
+          (interrupted || outputGuard.tripped || loopCount >= maxLoops ||
+           generationTarget != null || _voiceService.isFlowActive)) {
+        setToolActivity('');
+        _backgroundTaskService.setTruncated(targetConvId, true);
+        break;
+      }
+      if (turnToolCalls.isNotEmpty) {
         shouldContinue = true; // We need to loop again to send results
 
         // Close reasoning block before tool execution if it's still open.
@@ -2164,10 +2194,11 @@ class SendService {
           isfeatureReasoningBlockActive = false;
         }
 
+        if (turnText.isNotEmpty) appendStreamChunk("\n\n");
         // 1. Add Assistant Request to History
         contextMessages.add({
           "role": "assistant",
-          "content": "", // Usually empty when calling tools
+          "content": turnText.toString(),
           "tool_calls": turnToolCalls,
         });
 
@@ -2182,6 +2213,10 @@ class SendService {
               ? (function['arguments'] ?? '{}').toString()
               : '{}';
 
+          if (_apiService.cancelEpoch != pluginCancelEpoch ||
+              (_isConversationActive(targetConvId) && _conversationProvider.wasResponseStopped)) {
+            throw UserCancelledException();
+          }
           setToolActivity(name);
 
           String result;
@@ -2244,7 +2279,9 @@ class SendService {
             result = "Tool not found.";
           }
 
-          setToolActivity(name, completed: true);
+          setToolActivity(name, state: ChatActivity.result(name, result));
+          stepNumber++;
+          stepOffset = null;
 
           // Add Tool Result to History. FIREWALL: tool output (documents,
           // web content) is untrusted third-party data.
@@ -2267,6 +2304,7 @@ class SendService {
       isfeatureReasoningBlockActive = false;
     }
 
+    setToolActivity('');
     // Clear documents context after processing
     ToolRegistry.clearDocumentsContext();
     setWebSearchActive(false);
@@ -2329,7 +2367,12 @@ class SendService {
     // CHECK FOR EMPTY RESPONSE
     final cleanResponse = finalResponseText.replaceAll(memoryExp, '').trim();
     if (cleanResponse.isEmpty && !hasGeneratedMedia) {
-      throw ApiException(localizations.errorServer, code: 'EMPTY_RESPONSE');
+      throw ApiException(
+        generationTarget != null ? localizations.chatMediaFailed
+            : pluginTurn != null ? localizations.chatServiceBusy
+            : localizations.errorServer,
+        code: 'EMPTY_RESPONSE',
+      );
     }
   }
 

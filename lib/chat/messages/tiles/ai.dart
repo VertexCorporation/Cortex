@@ -1,3 +1,4 @@
+import 'package:cortex/chat/messages/activity.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
@@ -15,7 +16,6 @@ import 'package:cortex/local_media.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:provider/provider.dart';
-import 'package:shimmer/shimmer.dart';
 
 import '../../../library/utils.dart';
 import '../../../theme.dart';
@@ -192,10 +192,8 @@ class _AIMessageTileState extends State<AIMessageTile>
     );
     _regenerationExitCtl.addStatusListener(_onRegenerationExitStatus);
 
-    if (widget.message.isThinking &&
-        !widget.message.isError &&
-        (widget.message.displayableText.isNotEmpty ||
-            widget.embeddedMedia != null)) {
+    // Activity and approval can precede the first text token by seconds.
+    if (widget.message.isThinking && !widget.message.isError) {
       _headerEntryCtl.forward();
     }
 
@@ -211,6 +209,8 @@ class _AIMessageTileState extends State<AIMessageTile>
 
     if (!widget.message.isThinking &&
         (widget.message.displayableText.isNotEmpty ||
+            widget.message.toolSteps.isNotEmpty ||
+            widget.message.webSearchSources?.isNotEmpty == true ||
             widget.message.hasAttachments ||
             widget.embeddedMedia != null)) {
       _headerEntryCtl.value = 1.0;
@@ -275,7 +275,7 @@ class _AIMessageTileState extends State<AIMessageTile>
       _thinkPulseCtl.repeat(reverse: true);
       _thinkRotateCtl.repeat();
     }
-    if (pendingText.isNotEmpty || widget.embeddedMedia != null) {
+    if (widget.message.isThinking || pendingText.isNotEmpty || widget.embeddedMedia != null) {
       _headerEntryCtl.forward();
     }
     _startRevealClock();

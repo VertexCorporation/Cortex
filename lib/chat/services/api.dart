@@ -196,6 +196,11 @@ class ApiService {
       // (connection drop, gateway process timeout) — an INTERRUPTED
       // generation, which must not masquerade as a complete response.
       bool sawDoneEvent = false;
+      bool malformedToolBatch = false;
+      final offered = {
+        for (final tool in tools ?? const <Map<String, dynamic>>[])
+          tool['function']?['name'],
+      };
 
       void trackCallback(FutureOr<void>? callbackResult) {
         if (callbackResult is Future) {
@@ -304,6 +309,7 @@ class ApiService {
       }
 
       bool containsWebSearchToolCall(dynamic value) {
+        if (value is List) return containsWebSearchToolCall({'tool_calls': value});
         if (value is! Map) return false;
         try {
           final map = value;
@@ -533,6 +539,11 @@ class ApiService {
                       userMsg = localizations.chatServiceBusy;
                       break;
                     case 'AI_SERVICE_ERROR':
+                      userMsg = offered.any((name) =>
+                              name is String && name.startsWith('cortex_plugin_'))
+                          ? localizations.chatServiceBusy
+                          : localizations.errorServer;
+                      break;
                     case 'MODERATION_UNAVAILABLE':
                       // Always use localized error — never show raw backend messages
                       userMsg = localizations.errorServer;
@@ -658,10 +669,21 @@ class ApiService {
                         : (data is Map && data['tool_calls'] is List
                             ? data['tool_calls'] as List
                             : null);
-                    if (toolCallDeltas != null) {
+                    if (toolCallDeltas == null || toolCallDeltas.isEmpty || sawDoneEvent) {
+                      malformedToolBatch = true;
+                      break;
+                    }
+                    if (!malformedToolBatch) {
                       for (var item in toolCallDeltas) {
-                        if (item is! Map) continue;
+                        if (item is! Map) {
+                          malformedToolBatch = true;
+                          break;
+                        }
                         final index = item['index'] as int? ?? 0;
+                        if (index < 0 || index >= 8) {
+                          malformedToolBatch = true;
+                          break;
+                        }
                         if (!toolCallBuffer.containsKey(index)) {
                           toolCallBuffer[index] = {
                             'id': '',
@@ -671,6 +693,11 @@ class ApiService {
                         }
 
                         if (item['id'] != null) {
+                          final previous = toolCallBuffer[index]!['id'];
+                          if (previous != '' && previous != item['id']) {
+                            malformedToolBatch = true;
+                            break;
+                          }
                           toolCallBuffer[index]!['id'] = item['id'];
                         }
 
@@ -681,9 +708,13 @@ class ApiService {
                                 func['name'];
                           }
                           if (func['arguments'] != null) {
-                            final hadArgs = (toolCallBuffer[index]!['function']
-                                    ['arguments'] as String)
-                                .isNotEmpty;
+                            final prior = toolCallBuffer[index]!['function']['arguments'] as String;
+                            if (func['arguments'] is! String ||
+                                prior.length + (func['arguments'] as String).length > 64000) {
+                              malformedToolBatch = true;
+                              break;
+                            }
+                            final hadArgs = prior.isNotEmpty;
                             toolCallBuffer[index]!['function']['arguments'] +=
                                 func['arguments'];
                             // LIVE TOOL ANNOUNCEMENT: arguments only start
@@ -717,7 +748,9 @@ class ApiService {
                     // actually finished; the client no longer has to guess
                     // from HTTP EOF.
                     sawDoneEvent = true;
-                    if (data is Map && data['truncated'] == true) {
+                    if (data is! Map || data['truncated'] == true ||
+                        data['finishReason'] == 'content_filter' ||
+                        data['finishReason'] == 'length') {
                       streamTruncated = true;
                     }
                     break;
@@ -736,7 +769,8 @@ class ApiService {
                     break;
                 }
               } catch (e) {
-                // JSON parse error - likely incomplete chunk, will be handled next
+                if (currentEvent == 'tool_calls') malformedToolBatch = true;
+                // A malformed tool frame invalidates the whole batch.
                 if (kDebugMode) {
                   debugPrint("[SSE] JSON parse error");
                 }
@@ -765,21 +799,32 @@ class ApiService {
                   await Future.wait(pendingEventTasks);
                 }
 
-                // Trigger onToolCall with fully accumulated tools if any exist
-                if (toolCallBuffer.isNotEmpty && onToolCall != null) {
-                  final List<dynamic> finalTools =
-                      toolCallBuffer.values.toList();
-                  onToolCall(finalTools);
+                // Validate the entire batch before exposing any executable
+                // call. A broken sibling or missing terminal event is fatal.
+                final ids = <String>{};
+                for (final item in toolCallBuffer.values) {
+                  final id = item['id'];
+                  final fn = item['function'];
+                  final args = fn['arguments'] as String;
+                  if (id is! String || id.trim().isEmpty || !ids.add(id) ||
+                      !offered.contains(fn['name']) || args.length > 64000) {
+                    malformedToolBatch = true;
+                    break;
+                  }
+                  try {
+                    if (jsonDecode(args) is! Map) malformedToolBatch = true;
+                  } on FormatException {
+                    malformedToolBatch = true;
+                  }
                 }
-                // Propagate the server's explicit completion status so the
-                // orchestrator can mark the response instead of treating a
-                // bare EOF as "complete". An EOF without the terminal done
-                // event is an interrupted transport, not a completion —
-                // [ApiService.streamInterrupted] owns that classification.
-                onStreamDone?.call(ApiService.streamInterrupted(
-                  serverReportedTruncation: streamTruncated,
+                final interrupted = ApiService.streamInterrupted(
+                  serverReportedTruncation: streamTruncated || malformedToolBatch,
                   sawDoneEvent: sawDoneEvent,
-                ));
+                );
+                onStreamDone?.call(interrupted);
+                if (!interrupted && toolCallBuffer.isNotEmpty) {
+                  onToolCall?.call(toolCallBuffer.values.toList());
+                }
                 completer.complete(finalContent.toString());
               }();
             }

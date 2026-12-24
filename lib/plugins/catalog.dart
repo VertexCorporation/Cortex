@@ -238,11 +238,12 @@ class _Logo {
 final _activityIcons = <String, Plugin>{};
 Widget pluginActivityIcon(String step) {
   final name = step.substring(7).split(' · ').first;
-  return PluginIcon(_activityIcons[name] ?? Plugin('', name), size: 24);
+  return PluginIcon(_activityIcons[name] ?? Plugin('', name), size: 20, inline: true);
 }
 
 class PluginIcon extends StatelessWidget {
-  const PluginIcon(this.plugin, {super.key, this.size = 40});
+  const PluginIcon(this.plugin, {super.key, this.size = 40, this.inline = false});
+  final bool inline;
   final Plugin plugin;
   final double size;
   @override
@@ -251,9 +252,11 @@ class PluginIcon extends StatelessWidget {
     final fallback = VertexIcon(
       Icons.extension_outlined,
       color: _muted,
-      size: size * .56,
+      size: size * (inline ? .94 : .56),
     );
-    Widget tile(Widget child, Color? frame) => Container(
+    Widget tile(Widget child, Color? frame) => inline
+        ? SizedBox.square(dimension: size, child: child)
+        : Container(
       width: size,
       height: size,
       padding: EdgeInsets.all(size * .16),
