@@ -343,7 +343,17 @@ class MediaVault {
     });
   }
 
-  static Future<bool> _ensureSealed(File file, String uid, int epoch) async {
+  // Grid tiles and the full-screen viewer can request the same legacy file.
+  static final _sealing = <(int, String, String), Future<bool>>{};
+
+  static Future<bool> _ensureSealed(File file, String uid, int epoch) {
+    final id = (epoch, uid, file.path);
+    return _sealing[id] ??= _migrate(file, uid, epoch).whenComplete(() {
+      _sealing.remove(id);
+    });
+  }
+
+  static Future<bool> _migrate(File file, String uid, int epoch) async {
     if (!await MediaCipher.sealed(file)) {
       // Never rewrite picker originals or external paths.
       final docs = (await getApplicationDocumentsDirectory()).path;
