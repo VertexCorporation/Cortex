@@ -7,15 +7,18 @@ class CountedField extends StatelessWidget {
     super.key,
     required this.controller,
     required this.limit,
+    this.reserveCounterSpace = false,
     required this.child,
   });
   final TextEditingController controller;
   final int? limit;
+  final bool reserveCounterSpace;
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    if (limit == null || limit! <= 0) return child;
+    final counted = limit != null && limit! > 0;
+    if (!counted && !reserveCounterSpace) return child;
     final colors = Theme.of(context).colorScheme;
     final style = TextStyle(
       inherit: false,
@@ -24,6 +27,17 @@ class CountedField extends StatelessWidget {
       fontWeight: FontWeight.w500,
       color: colors.onSurfaceVariant,
     );
+    if (!counted) {
+      // Match the other fields without imposing an email limit or drawing a counter.
+      final measure = TextPainter(
+        text: TextSpan(text: '0/00', style: style),
+        textDirection: TextDirection.ltr,
+        textScaler: MediaQuery.textScalerOf(context),
+      )..layout();
+      final inset = measure.height / 2;
+      measure.dispose();
+      return Padding(padding: EdgeInsets.only(top: inset), child: child);
+    }
     return ValueListenableBuilder(
       valueListenable: controller,
       child: child,
