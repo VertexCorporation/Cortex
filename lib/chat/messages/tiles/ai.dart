@@ -586,7 +586,15 @@ class _AIMessageTileState extends State<AIMessageTile>
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _AiHeader(
+                  AnimatedBuilder(
+                    animation: _reveal,
+                    builder: (context, _) => _AiHeader(
+                    waiting: headerData.isCortexDynamic && displayedMessage.flowParticipant == null &&
+                        displayedMedia == null && displayedMessage.isThinking &&
+                        !displayedMessage.isError && !displayedMessage.isWebSearchActive &&
+                        (displayedMessage.webSearchSources?.isEmpty ?? true) &&
+                        displayedMessage.toolActivity.isEmpty && displayedMessage.toolSteps.isEmpty &&
+                        _reveal.visibleText.isEmpty,
                     message: displayedMessage,
                     avatarPath: widget.avatarPath,
                     scale: scale,
@@ -595,10 +603,12 @@ class _AIMessageTileState extends State<AIMessageTile>
                     headerEntryAnim: _headerEntryAnim,
                     modelDetailsAnim: _isRegenerating
                         ? _regenerationExitAnim
-                        : _headerEntryAnim,
+                        : headerData.isCortexDynamic
+                            ? const AlwaysStoppedAnimation<double>(1)
+                            : _headerEntryAnim,
                     textToDisplay: headerData.textToDisplay,
                     isCortexDynamic: headerData.isCortexDynamic,
-                  ),
+                  )),
                   FadeTransition(
                     opacity: _headerEntryAnim,
                     child: Column(
@@ -610,6 +620,7 @@ class _AIMessageTileState extends State<AIMessageTile>
                           child: AnimatedBuilder(
                             animation: _reveal,
                             builder: (context, _) => _AiBodyContent(
+                              dynamicHeader: headerData.isCortexDynamic && displayedMessage.flowParticipant == null,
                               message: displayedMessage,
                               embeddedMedia: displayedMedia,
                               mediaAboveText: widget.mediaAboveText,
