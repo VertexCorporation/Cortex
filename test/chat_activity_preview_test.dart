@@ -190,11 +190,46 @@ void main() {
     input.dispose();
     status.dispose();
 
+    final searching = ValueNotifier(true);
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('tr'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      theme: ThemeData(brightness: Brightness.dark, fontFamily: 'Inter'),
+      home: Scaffold(body: Center(child: RepaintBoundary(key: clip, child: Container(
+        width: 390, height: 214, padding: const EdgeInsets.all(18),
+        color: const Color(0xff0b0b0b),
+        child: ValueListenableBuilder<bool>(valueListenable: searching,
+          builder: (context, active, _) => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('İki kaynağı karşılaştırıyorum.', style: TextStyle(fontSize: 16)),
+              const SizedBox(height: 8),
+              WebActivityWidget(active: active, sources: active ? const [] : const [
+                {'title': 'Flutter', 'url': 'https://flutter.dev'},
+                {'title': 'Dart', 'url': 'https://dart.dev'},
+              ]),
+            ],
+          )),
+      )))),
+    ));
+    await frames('web', 111, (i) {
+      if (i == 32) searching.value = false;
+      if (i == 55 || i == 94) {
+        final ink = find.ancestor(of: find.byIcon(Icons.public), matching: find.byType(InkWell));
+        tester.widget<InkWell>(ink.first).onTap!();
+      }
+    });
+    searching.dispose();
+
     final api = plugins.FakeApi();
     final pending = api.waits[''] = Completer<Json>();
     await tester.pumpWidget(plugins.host(Builder(builder: (context) =>
       Localizations.override(context: context, locale: const Locale('tr'),
-        child: RepaintBoundary(key: clip, child: PluginPage(api: api))))));
+        child: Theme(
+          data: ThemeData(brightness: Brightness.dark, fontFamily: 'Inter',
+              colorScheme: const ColorScheme.dark(primary: Colors.white)),
+          child: RepaintBoundary(key: clip, child: PluginPage(api: api)))))));
     await tester.pump();
     await frames('catalog', 99, (i) {
       if (i == 48) pending.completeError(TimeoutException('offline'));
