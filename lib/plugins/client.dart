@@ -108,7 +108,10 @@ class PluginClient implements PluginApi {
     try {
       final result = await pending;
       if (!current) throw const PluginFailure('cancelled');
-      if (identical(_initial[key], pending) && result['items'] is List) {
+      if (identical(_initial[key], pending) &&
+          result['accountsUnavailable'] != true &&
+          result['items'] is List &&
+          (result['items'] as List).isNotEmpty) {
         _pages[key] = (
           data: result,
           expires: DateTime.now().add(const Duration(minutes: 3)),
@@ -126,6 +129,30 @@ class PluginClient implements PluginApi {
     Json? body,
     bool Function()? active,
   }) async {
+    // One deadline covers auth, App Check, transport and the single GET retry.
+    // Connection and tool operations retain their original timeout and no replay.
+    if (endpoint != 'getIntegrations' || body != null) {
+      return _sendRequest(endpoint, query: query, body: body, active: active);
+    }
+    final cancel = CancelToken();
+    return _sendRequest(
+      endpoint,
+      query: query,
+      active: () => !cancel.isCancelled && (active?.call() ?? true),
+      cancel: cancel,
+    ).timeout(const Duration(seconds: 18), onTimeout: () {
+      cancel.cancel('Catalog deadline');
+      throw const PluginFailure('unavailable');
+    });
+  }
+
+  Future<Json> _sendRequest(
+    String endpoint, {
+    Json? query,
+    Json? body,
+    bool Function()? active,
+    CancelToken? cancel,
+  }) async {
     void check() {
       if (!current || active?.call() == false) {
         throw const PluginFailure('cancelled');
@@ -141,6 +168,7 @@ class PluginClient implements PluginApi {
       check();
       final response = await _http.request<Json>(
         endpoint,
+        cancelToken: cancel,
         queryParameters: query,
         data: body,
         options: Options(
@@ -164,7 +192,8 @@ class PluginClient implements PluginApi {
         if (status == 401) {
           token = await user.getIdToken(true);
           if (token == null) throw const PluginFailure('auth');
-        } else if (status == 502 || status == 503 || status == 504 ||
+        } else if ((status == 429 && e.response?.headers.value('retry-after') == null) ||
+            status == 502 || status == 503 || status == 504 ||
             status == 408 || e.type == DioExceptionType.connectionTimeout ||
             e.type == DioExceptionType.connectionError ||
             e.type == DioExceptionType.receiveTimeout) {
