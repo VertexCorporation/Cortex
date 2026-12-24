@@ -218,9 +218,9 @@ class PluginPickerState extends State<PluginPicker>
   @override
   Widget build(BuildContext context) {
     final model = catalog;
-    if (mention == null && animation.isDismissed) {
-      return const SizedBox(width: double.infinity, height: 0);
-    }
+    // Keep the portal attached across opens. A controller shown before its
+    // first attachment loses that pending show when the portal is disposed.
+    final hidden = mention == null && animation.isDismissed;
     final l = _l(context);
     final available =
         MediaQuery.sizeOf(context).height -
@@ -366,6 +366,7 @@ class PluginPickerState extends State<PluginPicker>
     return OverlayPortal.overlayChildLayoutBuilder(
       controller: _portal,
       overlayChildBuilder: (context, info) {
+        if (hidden) return const SizedBox.shrink();
         final origin = MatrixUtils.transformPoint(info.childPaintTransform, Offset.zero);
         final top = MediaQuery.viewPaddingOf(context).top;
         final above = origin.dy - top;
