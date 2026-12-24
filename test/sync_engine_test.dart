@@ -30,6 +30,8 @@ class FakeRemote implements SyncRemote {
   int docBytes = 0;
   int mediaBytes = 0;
   final Set<String> media = {};
+  final blobs = <String, List<int>>{};
+  bool failDownload = false;
 
   @override
   Future<RemoteState> readState() async {
@@ -97,11 +99,15 @@ class FakeRemote implements SyncRemote {
   Future<bool> mediaExists(String remotePath) async =>
       media.contains(remotePath);
   @override
-  Future<void> uploadMedia(File file, String remotePath, String mime) async =>
-      media.add(remotePath);
+  Future<void> uploadMedia(File file, String remotePath, String mime) async {
+    blobs[remotePath] = await file.readAsBytes();
+    media.add(remotePath);
+  }
   @override
-  Future<void> downloadMedia(String remotePath, File destination) async =>
-      destination.writeAsString('x');
+  Future<void> downloadMedia(String remotePath, File destination) async {
+    if (failDownload) throw const FileSystemException('offline');
+    await destination.writeAsBytes(blobs[remotePath]!);
+  }
 
   @override
   Future<void> deleteCloudData({required bool wipeEverywhere}) async {
@@ -217,6 +223,64 @@ void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     OpenConversationTracker.set(null);
+  });
+
+  test('large video retains its retry without blocking a new text revision', () async {
+    final remote = FakeRemote();
+    final a = Device('a', remote);
+    await a.open();
+    addTearDown(a.db.close);
+    final dir = await Directory.systemTemp.createTemp('limit');
+    addTearDown(() => dir.delete(recursive: true));
+    final video = File('${dir.path}/clip.mp4');
+    final handle = await video.open(mode: FileMode.write);
+    await handle.truncate(50 * 1024 * 1024);
+    await handle.close();
+    a.prefs.syncMedia = true;
+    await a.saveChat('c', [('m', 'My video')], attachment: video.path);
+    await expectLater(a.engine.run(), throwsStateError);
+    expect(remote.cols[SyncRemote.messages]!['m']!['text'], 'My video');
+    expect(remote.media, isEmpty);
+    expect(await a.engine.pendingCount(), 1);
+    expect(a.prefs.lastSuccessAt, isNull);
+    expect(await video.length(), 50 * 1024 * 1024);
+    await video.writeAsBytes([1, 2, 3]);
+    await a.engine.run(manual: true);
+    expect(remote.media, hasLength(1));
+    expect(SyncCodec.mediaOf(remote.cols[SyncRemote.messages]!['m']!).single.mime, 'video/mp4');
+    expect(await a.engine.pendingCount(), 0);
+  });
+
+  test('image and video round trip after failed download without false success', () async {
+    final remote = FakeRemote();
+    final a = Device('a', remote);
+    final b = Device('b', remote);
+    await a.open();
+    await b.open();
+    addTearDown(a.db.close);
+    addTearDown(b.db.close);
+    final dir = await Directory.systemTemp.createTemp('upload');
+    addTearDown(() => dir.delete(recursive: true));
+    final photo = await File('${dir.path}/photo.png').writeAsBytes([1, 2, 3]);
+    final video = await File('${dir.path}/clip.mp4').writeAsBytes([4, 5, 6]);
+    a.prefs.syncMedia = b.prefs.syncMedia = true;
+    await a.saveChat('c', [('m', 'Both')],
+        attachment: SyncCodec.encodeAttachmentPaths([photo.path, video.path]));
+    await a.engine.run();
+    expect(remote.media, hasLength(2));
+    remote.failDownload = true;
+    await expectLater(b.engine.run(), throwsA(isA<FileSystemException>()));
+    expect(b.prefs.lastSuccessAt, isNull);
+    expect(await b.engine.pendingCount(), 2);
+    expect(await b.texts('c'), ['Both']);
+    remote.failDownload = false;
+    await b.engine.run();
+    expect(await b.engine.pendingCount(), 0);
+    final paths = SyncCodec.decodeAttachmentPaths((await b.db.query('messages')).single['photoPath']);
+    expect(paths, hasLength(2));
+    expect(paths.map((path) => File(path).readAsBytesSync().join()),
+        unorderedEquals(['123', '456']));
+    await File(paths.first).parent.delete(recursive: true);
   });
 
   test('attachment URLs require separate media consent', () async {

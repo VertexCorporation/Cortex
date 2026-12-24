@@ -228,7 +228,10 @@ class SyncEngine {
   Future<int> pendingCount() async {
     final db = await database();
     return Sqflite.firstIntValue(
-          await db.rawQuery('SELECT COUNT(*) FROM sync_outbox'),
+          await db.rawQuery(prefs.syncMedia
+              ? 'SELECT (SELECT COUNT(*) FROM sync_outbox) + '
+                '(SELECT COUNT(DISTINCT sha256) FROM remote_media WHERE localPath IS NULL)'
+              : 'SELECT COUNT(*) FROM sync_outbox'),
         ) ??
         0;
   }
@@ -267,10 +270,10 @@ class SyncEngine {
       where: 'attempts > 0 AND lastError IS NOT NULL',
       limit: 1,
     );
-    if (failures.isNotEmpty) throw StateError('Pending sync failures');
     if (prefs.syncMedia) {
       report.mediaDownloaded += await _downloadPendingMedia(limit: 40);
     }
+    if (failures.isNotEmpty) throw StateError('Pending sync failures');
     prefs.lastSuccessAt = DateTime.now();
     await prefs.save(uid);
     debugPrint('[Sync] run complete: $report');
@@ -757,6 +760,12 @@ class SyncEngine {
               deleted: p.deleted,
             );
           }
+          if (p.mediaFailure != null) {
+            // Store the successful text revision and retain the attachment
+            // retry in the very same transaction. Never clear a newer edit.
+            await _backoff(txn, [p.entry], p.mediaFailure!);
+            continue;
+          }
           // Only remove the queue row if no newer change arrived meanwhile.
           await txn.delete(
             'sync_outbox',
@@ -904,14 +913,26 @@ class SyncEngine {
         : const <String>[];
     final media = <SyncMediaRef>[];
     var mediaAdded = 0;
+    Object? mediaFailure;
     if (prefs.syncMedia) {
       for (final path in paths.where((p) => !SyncCodec.isRemoteUrl(p))) {
-        if (media.length >= 20) throw StateError('sync-media-count');
-        final uploaded = await _ensureUploaded(db, path);
-        if (uploaded == null) continue; // file no longer on disk
-        media.add(uploaded.ref);
-        mediaAdded += uploaded.newBytes;
-        if (uploaded.newBytes > 0) report.mediaUploaded++;
+        try {
+          if (media.length >= 20) throw StateError('sync-media-count');
+          final uploaded = await _ensureUploaded(db, path);
+          if (uploaded == null) continue; // file no longer on disk
+          media.add(uploaded.ref);
+          mediaAdded += uploaded.newBytes;
+          if (uploaded.newBytes > 0) report.mediaUploaded++;
+        } on SyncPermanentError {
+          rethrow;
+        } catch (error) {
+          _checkActive();
+          // Only create a first text revision. An incomplete edit must
+          // never replace a message already backed up with all its files.
+          if (state != null || (row['text'] as String? ?? '').isEmpty) rethrow;
+          mediaFailure = error;
+          break;
+        }
       }
     }
 
@@ -933,6 +954,7 @@ class SyncEngine {
       previousBytes: previousBytes,
       deleted: false,
       mediaBytesAdded: mediaAdded,
+      mediaFailure: mediaFailure,
     );
   }
 
@@ -952,7 +974,7 @@ class SyncEngine {
   }
 
   Future<void> _backoff(
-    Database db,
+    DatabaseExecutor db,
     List<_OutboxEntry> entries,
     Object error,
   ) async {
@@ -1087,6 +1109,7 @@ class SyncEngine {
     final dir = await mediaDirectory();
     final changed = <String>{};
     var count = 0;
+    Object? downloadFailure;
     for (final r in pending) {
       if (_disposed) break;
       final sha = r['sha256'] as String;
@@ -1103,6 +1126,7 @@ class SyncEngine {
           count++;
         }
       } catch (e) {
+        downloadFailure ??= e;
         debugPrint('[Sync] media download failed');
         continue;
       }
@@ -1154,6 +1178,7 @@ class SyncEngine {
       });
     }
     if (changed.isNotEmpty) onLocalDataChanged(changed);
+    if (downloadFailure != null) throw downloadFailure;
     return count;
   }
 
@@ -1407,6 +1432,7 @@ class _Prepared {
     required this.previousBytes,
     required this.deleted,
     this.mediaBytesAdded = 0,
+    this.mediaFailure,
   });
 
   /// Nothing to send (unchanged, or never reached the server).
@@ -1416,7 +1442,8 @@ class _Prepared {
       bytes = 0,
       previousBytes = 0,
       deleted = false,
-      mediaBytesAdded = 0;
+      mediaBytesAdded = 0,
+      mediaFailure = null;
 
   final _OutboxEntry entry;
   final RemoteWrite? write;
@@ -1425,4 +1452,5 @@ class _Prepared {
   final int previousBytes;
   final bool deleted;
   final int mediaBytesAdded;
+  final Object? mediaFailure;
 }
