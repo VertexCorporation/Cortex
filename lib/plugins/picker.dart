@@ -81,12 +81,18 @@ class PluginPickerState extends State<PluginPicker>
     if (!widget.enabled || !widget.focus.hasFocus || value.text != _browsing) {
       _browsing = null;
     }
-    final next = _browsing != null
+    var next = _browsing != null
         ? PluginMention(value.text.length, value.text.length, '')
         : widget.enabled && widget.focus.hasFocus
         ? PluginMention.at(value)
         : null;
     widget.draft.retain(value.text);
+    // Backspacing the auto-space to add a suffix is not a new search.
+    if (_browsing == null && next != null && widget.draft.displayNames.isNotEmpty) {
+      final at = next.start;
+      if (pluginPattern(widget.draft.displayNames).allMatches(value.text)
+          .any((m) => m.end - m[1]!.length == at)) next = null;
+    }
     if (next == null && mention == null) {
       return;
     }
