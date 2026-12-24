@@ -48,7 +48,7 @@ class PluginTurn {
       : [
           _function(
             discover,
-            'Find actions in the selected app. Use short English capability keywords, never private data.',
+            'Use already discovered cortex_plugin_action functions directly when suitable. Otherwise find more actions in the selected app using short English capability keywords, never private data.',
             {
               'type': 'object',
               'properties': {
@@ -106,8 +106,25 @@ class PluginTurn {
     }
   }
 
-  Future<String> _discover(Json args) async {
-    final plugin = apps[args['app']];
+  // Resolve the explicitly chosen toolkit before asking the model. No prompt
+  // text, old conversation data or action arguments go to the search endpoint.
+  Future<String>? _preparation;
+  Future<String> prepare() => _preparation ??= _prepare();
+
+  Future<String> _prepare() async {
+    if (!live || apps.length != 1) return stopped;
+    final slug = apps.keys.single;
+    try {
+      return await _discover({'app': slug, 'query': slug}, initial: true);
+    } catch (_) {
+      // The regular discovery function remains available for a targeted search.
+      return stopped;
+    }
+  }
+
+  Future<String> _discover(Json args, {bool initial = false}) async {
+    final app = args['app'];
+    final plugin = app is String ? apps[app.trim().toLowerCase()] : null;
     final query = args['query'];
     if (plugin == null ||
         _blocked.contains(plugin.slug) ||
@@ -117,11 +134,12 @@ class PluginTurn {
         args.length != 2) {
       return stopped;
     }
-    final result = await api.request(
+    final request = api.request(
       'discoverIntegrationTools',
       query: {'preferredToolkit': plugin.slug, 'query': query},
       active: () => live,
     );
+    final result = initial ? await request.timeout(const Duration(seconds: 4)) : await request;
     if (!live) return stopped;
     final found = <String, String>{};
     for (final tool in (result['tools'] as List).whereType<Json>()) {
@@ -139,11 +157,17 @@ class PluginTurn {
       if (previous == null && _actions.length >= 16) break;
       final alias =
           previous?.key ?? 'cortex_plugin_action_${_actions.length + 1}';
-      _actions[alias] = tool;
+      _actions[alias] = {
+        ...tool,
+        'inputParameters': {'type': 'object', ...(tool['inputParameters'] as Json)},
+      };
       found[alias] = tool['name'];
       if (found.length == 5) break;
     }
-    return jsonEncode({'actions': found});
+    return jsonEncode({
+      'actions': found,
+      if (found.isEmpty) 'hint': 'No matching allowed actions. Try a shorter English capability keyword. Do not claim the app is disconnected.',
+    });
   }
 
   Future<String> _execute(
