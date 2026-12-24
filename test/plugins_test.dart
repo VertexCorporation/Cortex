@@ -156,6 +156,73 @@ Widget host(Widget child) => ChangeNotifierProvider(
 );
 
 void main() {
+  testWidgets('plugin failure stays grouped above search and retry recovers', (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final api = FakeApi();
+    final pending = api.waits[''] = Completer<Json>();
+    await tester.pumpWidget(host(PluginPage(api: api)));
+    await tester.pump();
+    final viewport = find.byType(CustomScrollView);
+    final search = find.byType(TextField);
+    expect(find.byKey(const ValueKey('plugin-skeleton-0')), findsOneWidget);
+    expect(tester.getTopLeft(search).dy - tester.getBottomLeft(viewport).dy,
+        closeTo(16, 3));
+    expect(844 - tester.getBottomLeft(search).dy, closeTo(16, 3));
+    pending.completeError(TimeoutException('network'));
+    await tester.pumpAndSettle();
+    final group = find.byKey(const ValueKey('plugin-empty'));
+    final error = find.text(AppLocalizationsEn().pluginsError);
+    final retry = find.text(AppLocalizationsEn().retry);
+    expect(find.descendant(of: group, matching: error), findsOneWidget);
+    expect(find.descendant(of: group, matching: retry), findsOneWidget);
+    expect(tester.getSize(group).height, lessThan(220));
+    expect(tester.getCenter(group).dx, closeTo(195, 1));
+    expect(tester.getCenter(group).dy, closeTo(422, 60));
+    expect(tester.getTopLeft(retry).dy, greaterThan(tester.getBottomLeft(error).dy));
+    api.waits.clear();
+    await tester.tap(retry);
+    await tester.pumpAndSettle();
+    expect(find.text('Gmail'), findsOneWidget);
+    expect(api.calls, hasLength(2));
+  });
+
+  test('partial catalog is usable for display only and retry fetches accounts', () async {
+    final api = FakeApi();
+    final catalog = PluginCatalog(api, 'tr');
+    api.waits[''] = Completer<Json>()..complete({
+      'items': [{'slug': 'gmail', 'name': 'Gmail'}],
+      'accountsUnavailable': true,
+    });
+    await catalog.load();
+    expect(catalog.items.keys, ['gmail']);
+    expect(catalog.accountsUnavailable, isTrue);
+    expect(catalog.installed, isEmpty);
+    expect(catalog.failed, isTrue);
+    api.waits.clear();
+    await catalog.load(query: '');
+    expect(catalog.failed, isFalse);
+    expect(catalog.accountsUnavailable, isFalse);
+    expect(catalog.installed['gmail']?.account, 'acct1');
+    expect(api.calls, hasLength(2));
+    catalog.dispose();
+  });
+
+  test('empty default catalog is retryable but empty searches are valid', () async {
+    final api = FakeApi();
+    final catalog = PluginCatalog(api, 'en');
+    api.waits[''] = api.waits['none'] = Completer<Json>()..complete({
+      'installed': [], 'items': [],
+    });
+    await catalog.load();
+    expect(catalog.failed, isTrue);
+    await catalog.load(query: 'none');
+    expect(catalog.failed, isFalse);
+    expect(catalog.items, isEmpty);
+    catalog.dispose();
+  });
+
   test(
     'slow artwork does not block a page and filters reuse cached results',
     () async {
