@@ -1,3 +1,4 @@
+import 'package:cortex/chat/messages/plugin_activity_label.dart';
 import 'package:cortex/chat/messages/activity.dart';
 import 'package:cortex/chat/messages/markdown/utils.dart' show openLink;
 import 'package:cortex/plugins/catalog.dart' show pluginActivityIcon;
@@ -500,7 +501,7 @@ class ToolActivityWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tr = Localizations.localeOf(context).languageCode == 'tr';
+    final language = Localizations.localeOf(context).languageCode;
     final rows = [
       ?activity,
       for (final step in steps) ChatActivity.decode(step),
@@ -512,17 +513,15 @@ class ToolActivityWidget extends StatelessWidget {
         for (final (index, step) in rows.indexed)
           ActivityFade(
             key: ValueKey(step.id.isEmpty ? 'legacy-$index' : step.id),
-            child: _line(step, tr),
+            child: _line(step, language),
           ),
       ],
     );
   }
 
-  Widget _line(ChatActivity step, bool tr) {
-    // Older conversations store a middle dot or bullet in the display label.
-    final name = step.name.startsWith('plugin:')
-        ? step.name.replaceFirst(RegExp(r' [·•] '), ' | ')
-        : step.name;
+  Widget _line(ChatActivity step, String language) {
+    final tr = language == 'tr';
+    final name = step.name;
     final active = step.state == ActivityState.running;
     final plugin = name.startsWith('plugin:');
     final discover = name.startsWith('discover:');
@@ -583,27 +582,23 @@ class ToolActivityWidget extends StatelessWidget {
         ['Using a tool', 'Used a tool'],
       ),
     };
-    final app = discover ? name.substring(9) : '';
-    final base = plugin
-        ? name.substring(7)
-        : discover
-        ? (tr ? '$app | Araçlar' : '$app | Tools')
-        : (tr ? turkish : english)[active ? 0 : 1];
-    final status = switch (step.state) {
-      ActivityState.approval => tr ? 'Onay bekliyor' : 'Awaiting approval',
-      ActivityState.failed => tr ? 'Tamamlanamadı' : 'Failed',
-      ActivityState.denied => tr ? 'İzin verilmedi' : 'Declined',
-      ActivityState.uncertain => tr ? 'Sonuç doğrulanamadı' : 'Outcome unknown',
-      ActivityState.running when discover => tr ? 'İnceleniyor' : 'Checking',
-      ActivityState.running when plugin => tr ? 'Çalışıyor' : 'Running',
-      _ => '',
-    };
-    final label = status.isEmpty
-        ? base
-        : (plugin || discover ? '$base | $status' : status);
+    // Names in older databases may use a pipe, middle dot or bullet.
+    final parts = (plugin ? name.substring(7) : discover ? name.substring(9) : '')
+        .split(RegExp(r' *[|·•] *'));
+    final app = parts.first.trim();
+    final action = parts.skip(1).join(', ').trim();
+    final label = plugin || discover
+        ? pluginActivityLabel(language, app, action, step.state, discovery: discover)
+        : switch (step.state) {
+            ActivityState.approval => tr ? 'Onay bekliyor' : 'Awaiting approval',
+            ActivityState.failed => tr ? 'Tamamlanamadı' : 'Failed',
+            ActivityState.denied => tr ? 'İzin verilmedi' : 'Declined',
+            ActivityState.uncertain => tr ? 'Sonuç doğrulanamadı' : 'Outcome unknown',
+            _ => (tr ? turkish : english)[active ? 0 : 1],
+          };
     return _ActivityLine(
       plugin || discover
-          ? pluginActivityIcon(discover ? 'plugin:$app' : name)
+          ? pluginActivityIcon('plugin:$app')
           : Icon(icon),
       label,
       scale,
@@ -645,7 +640,7 @@ class _WebActivityWidgetState extends State<WebActivityWidget> {
       final title = source is Map ? source['title'] : null;
       final url = uri.toString();
       if (title is String && title.trim().isNotEmpty) {
-        links[url] = '${title.trim()} | ${uri.host}';
+        links[url] = '${title.trim()} (${uri.host})';
       } else {
         links[url] ??= uri.host;
       }
@@ -695,7 +690,7 @@ class _WebActivityWidgetState extends State<WebActivityWidget> {
                 const Icon(Icons.public),
                 widget.active
                     ? l.searching
-                    : '${l.featureWebSearchTitle} | ${l.webSearchSources} (${links.length})',
+                    : '${l.webSearchSources} (${links.length})',
                 widget.scale,
                 live: widget.active,
                 trailing: links.isEmpty
