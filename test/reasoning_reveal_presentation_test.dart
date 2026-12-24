@@ -100,11 +100,12 @@ class _Introvert implements IntrovertNotificationService {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
-Future<void> _pumpTile(
+Future<void> pumpChatTile(
   WidgetTester tester, {
   required Message message,
   String language = 'en',
   VoidCallback? retry,
+  Key? capture,
 }) async {
   await tester.pumpWidget(MultiProvider(
     providers: [
@@ -118,12 +119,19 @@ Future<void> _pumpTile(
     ],
     child: MaterialApp(
       locale: Locale(language),
+      theme: capture == null ? null : ThemeData(brightness: Brightness.dark, fontFamily: 'Inter'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: Align(
-          alignment: Alignment.bottomCenter,
-          child: SizedBox(
+          alignment: capture == null ? Alignment.bottomCenter : Alignment.topLeft,
+          child: RepaintBoundary(
+            key: capture,
+            child: Container(
+              height: capture == null ? null : 192,
+              color: capture == null ? null : const Color(0xff0b0b0b),
+              padding: capture == null ? null : const EdgeInsets.all(12),
+              child: SizedBox(
             width: 400,
             child: AIMessageTile(
               message: message,
@@ -131,6 +139,8 @@ Future<void> _pumpTile(
               onRegenerate: ({String? newModelId}) => retry?.call(),
               onReport: () {},
               onStop: () {},
+            ),
+            ),
             ),
           ),
         ),
@@ -158,10 +168,24 @@ Future<void> _streamFrames(WidgetTester tester, {int frames = 24}) async {
 }
 
 void main() {
+  testWidgets('auto chat uses one stable initial status then inline reasoning', (tester) async {
+    final message = Message(text: '', isUserMessage: false, isThinking: true, model: 'cortex/auto');
+    await pumpChatTile(tester, message: message);
+    await _streamFrames(tester);
+    expect(find.text('Thinking'), findsOneWidget);
+    expect(find.byType(ThinkingWidget), findsNothing);
+    final x = tester.getTopLeft(find.text('Thinking')).dx;
+    message.notifier.value = 'Here is what I know. <think>Checking</think>Done.';
+    await _streamFrames(tester, frames: 50);
+    expect(find.byType(ThinkingWidget), findsOneWidget);
+    expect(find.text('Cortex'), findsOneWidget);
+    expect(tester.getTopLeft(find.text('Cortex')).dx, closeTo(x, 1));
+  });
+
   testWidgets('a tool stays between the original progress note and the answer',
       (tester) async {
     const intro = 'Let me check.';
-    await _pumpTile(tester, message: Message(
+    await pumpChatTile(tester, message: Message(
       text: '${intro}Done.', isUserMessage: false,
       toolSteps: [ChatActivity('calculate', ActivityState.done,
           id: 'op', offset: intro.length).encode()],
@@ -175,7 +199,7 @@ void main() {
   });
 
   testWidgets('activity is visible before the first answer token', (tester) async {
-    await _pumpTile(tester, message: Message(text: '', isUserMessage: false,
+    await pumpChatTile(tester, message: Message(text: '', isUserMessage: false,
         isThinking: true, toolActivity: 'get_weather'));
     await _streamFrames(tester);
     final row = find.byIcon(Icons.cloud_outlined);
@@ -191,14 +215,14 @@ void main() {
     var retries = 0;
     final failure = Message(text: 'Görsel düzenlenemedi.', isUserMessage: false,
         isError: true, errorCode: 'IMAGE_EDIT_FAILED');
-    await _pumpTile(tester, message: failure, language: 'tr',
+    await pumpChatTile(tester, message: failure, language: 'tr',
         retry: () => retries++);
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Görsel düzenlenemedi.'), findsOneWidget);
     expect(find.text('Detayları görmek için dokunun.'), findsNothing);
     await tester.tap(find.text('Tekrar Dene'));
     expect(retries, 1);
-    await _pumpTile(tester, language: 'tr',
+    await pumpChatTile(tester, language: 'tr',
         message: failure.copyWith(errorCode: 'CONTENT_FLAGGED'));
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('Tekrar Dene'), findsNothing);
@@ -209,7 +233,7 @@ void main() {
       (tester) async {
     final message =
         Message(text: '', isUserMessage: false, isThinking: true, model: null);
-    await _pumpTile(tester, message: message);
+    await pumpChatTile(tester, message: message);
 
     // First reasoning tokens arrive (the offline shape: the stream opens
     // with the think tag and the reasoning streams token by token).
@@ -247,7 +271,7 @@ void main() {
       (tester) async {
     final message =
         Message(text: '', isUserMessage: false, isThinking: true, model: null);
-    await _pumpTile(tester, message: message);
+    await pumpChatTile(tester, message: message);
 
     message.notifier.value = '<think>Working through the answer';
     await _streamFrames(tester);
@@ -260,7 +284,7 @@ void main() {
           'Hello! I am doing great, thanks for asking.',
       isThinking: false,
     );
-    await _pumpTile(tester, message: completed);
+    await pumpChatTile(tester, message: completed);
     await _streamFrames(tester);
 
     // Past the 400ms cross-fade the settled label reads "Thought" and the
@@ -285,7 +309,7 @@ void main() {
       isThinking: false,
       model: null,
     );
-    await _pumpTile(tester, message: finished);
+    await pumpChatTile(tester, message: finished);
     await _streamFrames(tester, frames: 2);
     expect(find.text('Thought'), findsOneWidget);
     expect(_thinkShimmer(), findsNothing);
@@ -293,7 +317,7 @@ void main() {
     // Regeneration: the same slot flips back to a live reasoning stream.
     final regen =
         Message(text: '', isUserMessage: false, isThinking: true, model: null);
-    await _pumpTile(tester, message: regen);
+    await pumpChatTile(tester, message: regen);
     await tester.pump(const Duration(milliseconds: 600));
     regen.notifier.value = '<think>Fresh reasoning for the new answer';
     await _streamFrames(tester);
@@ -311,7 +335,7 @@ void main() {
       (tester) async {
     final message =
         Message(text: '', isUserMessage: false, isThinking: true, model: null);
-    await _pumpTile(tester, message: message, language: 'tr');
+    await pumpChatTile(tester, message: message, language: 'tr');
 
     message.notifier.value = '<think>Merhaba, cevabı düşünüyorum';
     await _streamFrames(tester);

@@ -5,6 +5,7 @@ class _AiBodyContent extends StatelessWidget {
   static final _thinkStart = RegExp(r'<think\b[^>]*>', caseSensitive: false);
   static final _thinkEnd = RegExp(r'</think\s*>', caseSensitive: false);
 
+  final bool dynamicHeader;
   final Message message;
   final Widget? embeddedMedia;
   final bool mediaAboveText;
@@ -14,6 +15,7 @@ class _AiBodyContent extends StatelessWidget {
   final VoidCallback? onContinue;
 
   const _AiBodyContent({
+    required this.dynamicHeader,
     required this.message,
     this.embeddedMedia,
     required this.mediaAboveText,
@@ -117,7 +119,7 @@ class _AiBodyContent extends StatelessWidget {
       );
     }
     through(text.length);
-    if (blocks.isEmpty &&
+    if (!dynamicHeader && blocks.isEmpty &&
         !hasSearch &&
         !hasMedia &&
         message.isThinking &&
@@ -170,6 +172,8 @@ class _AiBodyContent extends StatelessWidget {
     PreferenceScope.watch(context);
     s *= Preferences.instance.font;
     final baseStyle = TextStyle(
+      // Match the fresh glyph painter when the text settles into RichText.
+      fontFamily: DefaultTextStyle.of(context).style.fontFamily,
       fontSize: 17 * s,
       height: Preferences.instance.leading,
       color: AppColors.primaryColor.inverted,

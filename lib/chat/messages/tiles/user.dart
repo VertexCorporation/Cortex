@@ -1,3 +1,4 @@
+import 'package:cortex/plugins/catalog.dart' show pluginActivityIcon;
 import 'package:cortex/design.dart';
 import 'package:cortex/plugins/model.dart' show pluginSpan, savedPluginNames;
 import 'package:cortex/settings/preferences.dart';
@@ -131,7 +132,7 @@ class UserMessageTileState extends State<UserMessageTile>
                           color: AppColors.primaryColor.inverted,
                           fontSize: 16 * scale * Preferences.instance.font,
                           height: Preferences.instance.leading,
-                        ))),
+                        ), icon: (name) => pluginActivityIcon('plugin:$name'))),
                         if (Pref.times.enabled && widget.message.sentAt != null)
                           MessageClock(widget.message.sentAt!),
                         ],

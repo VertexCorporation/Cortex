@@ -314,8 +314,9 @@ class PluginMention {
   }
 
   TextEditingValue insert(String text, String slug) {
+    final suffix = end < text.length && "'’ʼ".contains(text[end]);
     final trailing = end < text.length && RegExp(r'\s').hasMatch(text[end]);
-    final token = '@$slug${trailing ? '' : ' '}';
+    final token = '@$slug${trailing || suffix ? '' : ' '}';
     return TextEditingValue(
       text: text.replaceRange(start, end, token),
       selection: TextSelection.collapsed(
@@ -364,7 +365,7 @@ RegExp pluginPattern(Iterable<String> names) {
   return RegExp(
     r'(?:^|[\s(\[{])(@(?:' +
         sorted.map(RegExp.escape).join('|') +
-        r'))(?=$|[\s,.!?;:)\]}])',
+        r"))(?=$|[\s,.!?;:)\]}'’ʼ])",
     caseSensitive: false,
   );
 }
@@ -388,29 +389,80 @@ Iterable<String> savedPluginNames(String? metadata) sync* {
   }
 }
 
-TextSpan pluginSpan(String text, Iterable<String> names, TextStyle? style) {
+TextSpan pluginSpan(String text, Iterable<String> names, TextStyle? style, {
+  Widget Function(String name)? icon,
+  TextRange? composing,
+}) {
   if (names.isEmpty || !text.contains('@')) {
     return TextSpan(text: text, style: style);
   }
   final spans = <InlineSpan>[];
   var cursor = 0;
+  void plain(int start, int end) {
+    final range = composing;
+    if (range == null || range.start >= end || range.end <= start) {
+      spans.add(TextSpan(text: text.substring(start, end)));
+      return;
+    }
+    if (start < range.start) spans.add(TextSpan(text: text.substring(start, range.start)));
+    spans.add(TextSpan(
+      text: text.substring(range.start.clamp(start, end).toInt(), range.end.clamp(start, end).toInt()),
+      style: const TextStyle(decoration: TextDecoration.underline),
+    ));
+    if (range.end < end) spans.add(TextSpan(text: text.substring(range.end, end)));
+  }
+
   for (final m in pluginPattern(names).allMatches(text)) {
     final token = m[1]!;
-    spans.add(TextSpan(text: text.substring(cursor, m.end - token.length)));
+    final start = m.end - token.length;
+    if (composing != null && composing.start < m.end && composing.end > start) continue;
+    plain(cursor, start);
+    // A placeholder takes exactly the UTF-16 slot of @ in RenderEditable.
+    if (icon != null) {
+      spans.add(WidgetSpan(
+        alignment: PlaceholderAlignment.middle,
+        child: ExcludeSemantics(child: Padding(
+          padding: const EdgeInsetsDirectional.only(end: 4),
+          child: icon(token.substring(1)),
+        )),
+      ));
+    }
     spans.add(
       TextSpan(
-        text: token,
-        style: TextStyle(color: AppColors.action),
+        text: icon == null ? token : token.substring(1),
+        style: TextStyle(color: icon == null ? AppColors.action : null, fontWeight: FontWeight.bold),
       ),
     );
     cursor = m.end;
   }
-  spans.add(TextSpan(text: text.substring(cursor)));
+  plain(cursor, text.length);
   return TextSpan(style: style, children: spans);
 }
 
 class PluginTextController extends TextEditingController {
-  PluginTextController(this.draft);
+  PluginTextController(this.draft, {this.icon});
+  final Widget Function(String name)? icon;
+
+  @override
+  set value(TextEditingValue next) {
+    final old = super.value;
+    final i = old.selection.extentOffset;
+    // Join a typed suffix across the separator inserted by the picker.
+    if (i > 0 && i <= old.text.length && old.selection.isCollapsed &&
+        old.text[i - 1] == ' ' && next.text.length == old.text.length + 1 &&
+        next.selection.isCollapsed && next.selection.extentOffset == i + 1 &&
+        next.composing.isCollapsed && "'’ʼ".contains(next.text[i]) &&
+        next.text.replaceRange(i, i + 1, '') == old.text &&
+        draft.displayNames.isNotEmpty &&
+        pluginPattern(draft.displayNames).allMatches(old.text).any((m) => m.end == i - 1)) {
+      next = TextEditingValue(
+        text: next.text.replaceRange(i - 1, i, ''),
+        selection: TextSelection.collapsed(offset: i),
+      );
+    }
+    super.value = next;
+  }
+
   final PluginDraft draft;
   @override
   TextSpan buildTextSpan({
@@ -418,15 +470,15 @@ class PluginTextController extends TextEditingController {
     TextStyle? style,
     required bool withComposing,
   }) {
-    if (withComposing &&
-        value.isComposingRangeValid &&
-        !value.composing.isCollapsed) {
+    if (!text.contains('@') || draft.displayNames.isEmpty) {
       return super.buildTextSpan(
         context: context,
         style: style,
-        withComposing: true,
+        withComposing: withComposing,
       );
     }
-    return pluginSpan(text, draft.displayNames, style);
+    return pluginSpan(text, draft.displayNames, style, icon: icon,
+        composing: withComposing && value.isComposingRangeValid && !value.composing.isCollapsed
+            ? value.composing : null);
   }
 }

@@ -1,3 +1,9 @@
+import 'dart:async';
+import 'package:cortex/chat/messages/messages.dart';
+import 'package:cortex/plugins/catalog.dart';
+import 'package:cortex/plugins/model.dart';
+import 'plugins_test.dart' as plugins;
+import 'reasoning_reveal_presentation_test.dart' show pumpChatTile;
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -104,5 +110,130 @@ void main() {
       gap,
       Text('Kullanıcı hareketi azaltmayı seçtiğinde kaynak listesini animasyonsuz açabilirsin.'),
     ], expand: true);
+    if (!export) return;
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const clip = ValueKey('motion-frame');
+    Future<void> frames(String name, int count, void Function(int) step) async {
+      for (var i = 0; i < count; i++) {
+        step(i);
+        await tester.pump(const Duration(microseconds: 33333));
+        expect(tester.takeException(), isNull);
+        final boundary = tester.renderObject<RenderRepaintBoundary>(find.byKey(clip));
+        await tester.runAsync(() async {
+          final image = await boundary.toImage(pixelRatio: 2);
+          try {
+            final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+            await File('build/chat-examples/$name-$i.png')
+                .writeAsBytes(bytes!.buffer.asUint8List());
+          } finally {
+            image.dispose();
+          }
+        });
+      }
+      await tester.pumpWidget(const SizedBox());
+    }
+
+    final reply = Message(text: '', isUserMessage: false, isThinking: true, model: 'cortex/auto');
+    await pumpChatTile(tester, message: reply, language: 'tr', capture: clip);
+    await frames('header', 120, (i) {
+      if (i == 49) reply.notifier.value = 'İşte bugünkü planın.';
+      if (i == 80) reply.notifier.value = 'İşte bugünkü planın. <think>Saatleri kontrol ediyorum.</think>';
+    });
+
+    final draft = PluginDraft();
+    final input = PluginTextController(draft, icon: (name) => pluginActivityIcon('plugin:$name'));
+    final status = ValueNotifier<ActivityState?>(null);
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('tr'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      theme: ThemeData(brightness: Brightness.dark, fontFamily: 'Inter'),
+      home: Scaffold(body: Center(child: RepaintBoundary(key: clip, child: Container(
+        width: 390, height: 204, padding: const EdgeInsets.all(18),
+        color: const Color(0xff0b0b0b),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          TextField(controller: input, readOnly: true, showCursor: false,
+            style: const TextStyle(fontSize: 16, fontFamily: 'Inter'),
+            decoration: InputDecoration(
+              filled: true, fillColor: const Color(0xff1b1b1b),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+              border: OutlineInputBorder(borderRadius: BorderRadius.circular(28),
+                borderSide: const BorderSide(color: Color(0xff383838))),
+            )),
+          const SizedBox(height: 14),
+          ValueListenableBuilder<ActivityState?>(valueListenable: status,
+            builder: (_, state, _) => state != null
+              ? ToolActivityWidget(activity: ChatActivity('plugin:Gmail | Gelen kutusu', state, id: 'example'))
+              : const SizedBox.shrink()),
+        ]),
+      )))),
+    ));
+    await frames('plugin', 168, (i) {
+      if (i == 4) input.text = '@';
+      if (i == 9) input.text = '@g';
+      if (i == 13) input.text = '@gm';
+      if (i == 23) {
+        draft.select('u', plugins.gmail);
+        input.value = plugins.value('@Gmail ');
+      }
+      if (i == 34) input.value = plugins.value('@Gmail ’');
+      const suffix = 'den son iletiyi göster';
+      if (i >= 36 && i < 36 + suffix.length) {
+        input.value = plugins.value('@Gmail’${suffix.substring(0, i - 35)}');
+      }
+      if (i == 36 + suffix.length) status.value = ActivityState.approval;
+      if (i == 89) status.value = ActivityState.running;
+      if (i == 123) status.value = ActivityState.failed;
+    });
+    input.dispose();
+    status.dispose();
+
+    final searching = ValueNotifier(true);
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('tr'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      theme: ThemeData(brightness: Brightness.dark, fontFamily: 'Inter'),
+      home: Scaffold(body: Center(child: RepaintBoundary(key: clip, child: Container(
+        width: 390, height: 214, padding: const EdgeInsets.all(18),
+        color: const Color(0xff0b0b0b),
+        child: ValueListenableBuilder<bool>(valueListenable: searching,
+          builder: (context, active, _) => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('İki kaynağı karşılaştırıyorum.', style: TextStyle(fontSize: 16)),
+              const SizedBox(height: 8),
+              WebActivityWidget(active: active, sources: active ? const [] : const [
+                {'title': 'Flutter', 'url': 'https://flutter.dev'},
+                {'title': 'Dart', 'url': 'https://dart.dev'},
+              ]),
+            ],
+          )),
+      )))),
+    ));
+    await frames('web', 111, (i) {
+      if (i == 32) searching.value = false;
+      if (i == 55 || i == 94) {
+        final ink = find.ancestor(of: find.byIcon(Icons.public), matching: find.byType(InkWell));
+        tester.widget<InkWell>(ink.first).onTap!();
+      }
+    });
+    searching.dispose();
+
+    final api = plugins.FakeApi();
+    final pending = api.waits[''] = Completer<Json>();
+    await tester.pumpWidget(plugins.host(Builder(builder: (context) =>
+      Localizations.override(context: context, locale: const Locale('tr'),
+        child: Theme(
+          data: ThemeData(brightness: Brightness.dark, fontFamily: 'Inter',
+              colorScheme: const ColorScheme.dark(primary: Colors.white)),
+          child: RepaintBoundary(key: clip, child: PluginPage(api: api)))))));
+    await tester.pump();
+    await frames('catalog', 99, (i) {
+      if (i == 48) pending.completeError(TimeoutException('offline'));
+    });
+
   });
 }

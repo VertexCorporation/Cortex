@@ -156,6 +156,55 @@ Widget host(Widget child) => ChangeNotifierProvider(
 );
 
 void main() {
+  testWidgets('selected app keeps one editable slot for the icon and joins suffixes', (tester) async {
+    final draft = PluginDraft()..select('u', gmail);
+    final controller = PluginTextController(draft, icon: (_) => const Icon(Icons.mail_outline));
+    controller.value = value('💬 @Gmail ');
+    await tester.pumpWidget(host(Scaffold(body: TextField(controller: controller))));
+    controller.value = value("💬 @Gmail '");
+    expect(controller.text, "💬 @Gmail'");
+    controller.value = value("💬 @Gmail'den");
+    await tester.pump();
+    expect(find.byIcon(Icons.mail_outline), findsOneWidget);
+    final span = controller.buildTextSpan(context: tester.element(find.byType(TextField)),
+        style: null, withComposing: true);
+    expect(span.toPlainText().length, controller.text.length);
+    expect(span.toPlainText(), isNot(contains('@')));
+    expect((span.children![2] as TextSpan).style!.fontWeight, FontWeight.bold);
+    for (final suffix in ["'den", '’de', 'ʼi']) {
+      expect(draft.snapshot('u', '@Gmail$suffix'), [gmail]);
+    }
+    expect(draft.snapshot('u', '@GmailXYZ'), isEmpty);
+    await tester.pumpWidget(const SizedBox());
+    controller.dispose();
+  });
+
+  test('two selected sends discover independently and deduplicate only within a turn', () async {
+    final api = FakeApi();
+    final ids = <String>{};
+    final draft = PluginDraft();
+    var approvals = 0;
+    for (var i = 0; i < 2; i++) {
+      expect(draft.snapshot('u', '@Gmail’den'), isEmpty);
+      draft.select('u', gmail);
+      final turn = PluginTurn(api, draft.snapshot('u', '@Gmail’den'), () => true,
+          (_, _, _, _) async { approvals++; return true; });
+      draft.clear();
+      await Future.wait([turn.prepare(), turn.prepare()]);
+      expect(turn.definitions.last['function']['name'], action);
+      expect(api.executions, 2 * i);
+      for (final recipient in ['one', 'one', 'two']) {
+        final output = await turn.call(action, jsonEncode({'to': recipient}));
+        expect(jsonDecode(output)['success'], true);
+      }
+      ids.add(api.sent!['turnId'] as String);
+    }
+    expect(ids.length, 2);
+    expect(api.calls.where((c) => c == 'discoverIntegrationTools'), hasLength(2));
+    expect(approvals, 4);
+    expect(api.executions, 4);
+  });
+
   testWidgets('plugin failure stays grouped above search and retry recovers', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
@@ -440,6 +489,13 @@ void main() {
     await tester.tap(find.text('Gmail'));
     await tester.pumpAndSettle();
     expect(controller.text, 'hi @Gmail ');
+    expect(draft.snapshot('u', controller.text).single.account, 'acct1');
+    controller.clear();
+    draft.clear();
+    await tester.enterText(find.byType(TextField), '@gm');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Gmail'));
+    await tester.pumpAndSettle();
     expect(draft.snapshot('u', controller.text).single.account, 'acct1');
     await tester.pumpWidget(const SizedBox());
     controller.dispose();

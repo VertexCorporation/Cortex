@@ -81,12 +81,18 @@ class PluginPickerState extends State<PluginPicker>
     if (!widget.enabled || !widget.focus.hasFocus || value.text != _browsing) {
       _browsing = null;
     }
-    final next = _browsing != null
+    var next = _browsing != null
         ? PluginMention(value.text.length, value.text.length, '')
         : widget.enabled && widget.focus.hasFocus
         ? PluginMention.at(value)
         : null;
     widget.draft.retain(value.text);
+    // Backspacing the auto-space to add a suffix is not a new search.
+    if (_browsing == null && next != null && widget.draft.displayNames.isNotEmpty) {
+      final at = next.start;
+      if (pluginPattern(widget.draft.displayNames).allMatches(value.text)
+          .any((m) => m.end - m[1]!.length == at)) next = null;
+    }
     if (next == null && mention == null) {
       return;
     }
@@ -212,8 +218,14 @@ class PluginPickerState extends State<PluginPicker>
   @override
   Widget build(BuildContext context) {
     final model = catalog;
+    // Keep the portal attached across opens. A controller shown before its
+    // first attachment loses that pending show when the portal is disposed.
     if (mention == null && animation.isDismissed) {
-      return const SizedBox(width: double.infinity, height: 0);
+      return OverlayPortal.overlayChildLayoutBuilder(
+        controller: _portal,
+        overlayChildBuilder: (_, _) => const SizedBox.shrink(),
+        child: const SizedBox(width: double.infinity, height: 0),
+      );
     }
     final l = _l(context);
     final available =
@@ -254,8 +266,10 @@ class PluginPickerState extends State<PluginPicker>
                                     model.search != query;
                                 final results =
                                     {
-                                      ...model.items,
                                       ...model.installed,
+                                      for (final entry in model.items.entries)
+                                        if (!model.installed.containsKey(entry.key))
+                                          entry.key: entry.value,
                                     }.values.where(
                                       (p) =>
                                           p.matches(model.displayedQuery) ||

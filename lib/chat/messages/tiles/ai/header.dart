@@ -1,6 +1,7 @@
 part of '../ai.dart';
 
 class _AiHeader extends StatelessWidget {
+  final bool waiting;
   final Message message;
   final String avatarPath;
   final double scale;
@@ -14,6 +15,7 @@ class _AiHeader extends StatelessWidget {
   static final _nameSplitter = RegExp(r'[-_]');
 
   const _AiHeader({
+    required this.waiting,
     required this.message,
     required this.avatarPath,
     required this.scale,
@@ -181,8 +183,9 @@ class _AiHeader extends StatelessWidget {
                       ),
                     ),
                   if (!isCortexDynamic) SizedBox(width: 6 * scale),
-                  Text(
-                    ModelDataUtils.formatModelName(textToDisplay),
+                  _IdentityLabel(
+                    waiting: waiting,
+                    name: ModelDataUtils.formatModelName(textToDisplay),
                     style: TextStyle(
                       color: identityColor.withValues(alpha: 0.7),
                       fontSize: 12 * scale,
@@ -305,4 +308,64 @@ class _HeaderData {
     required this.textToDisplay,
     required this.isCortexDynamic,
   });
+}
+
+
+class _IdentityLabel extends StatefulWidget {
+  const _IdentityLabel({required this.waiting, required this.name, required this.style});
+  final bool waiting;
+  final String name;
+  final TextStyle style;
+
+  @override
+  State<_IdentityLabel> createState() => _IdentityLabelState();
+}
+
+class _IdentityLabelState extends State<_IdentityLabel> {
+  bool entered = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.waiting) {
+      entered = true;
+    } else {
+      // Let the parent tile fade in before sending its label into the icon.
+      Future<void>.delayed(const Duration(milliseconds: 130), () {
+        if (mounted) setState(() => entered = true);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final reduced = MediaQuery.disableAnimationsOf(context);
+    final busy = widget.waiting && (entered || reduced);
+    final label = busy ? (AppLocalizations.of(context)?.thinking ?? 'Thinking') : widget.name;
+    final text = Text(label, key: ValueKey(busy), style: widget.style, maxLines: 1,
+        overflow: TextOverflow.ellipsis);
+    if (reduced) return text;
+    return ClipRect(
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 210),
+        reverseDuration: const Duration(milliseconds: 115),
+        switchInCurve: const Interval(.22, 1, curve: Curves.easeOutCubic),
+        switchOutCurve: Curves.easeIn,
+        layoutBuilder: (current, previous) => Stack(
+          alignment: AlignmentDirectional.centerStart,
+          children: [...previous, if (current != null) current],
+        ),
+        transitionBuilder: (child, animation) => FadeTransition(
+          opacity: animation,
+          child: SlideTransition(
+            textDirection: Directionality.of(context),
+            position: Tween<Offset>(begin: const Offset(-1, 0), end: Offset.zero)
+                .animate(animation),
+            child: child,
+          ),
+        ),
+        child: text,
+      ),
+    );
+  }
 }

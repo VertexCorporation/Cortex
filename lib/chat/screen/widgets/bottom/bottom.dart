@@ -1,3 +1,4 @@
+import 'package:cortex/plugins/catalog.dart' show pluginActivityIcon;
 import 'package:cortex/plugins/client.dart';
 import 'package:cortex/plugins/model.dart' show PluginTextController;
 // lib/chat/parts/bottom.dart
@@ -54,6 +55,7 @@ class _ChatInputPanelState extends State<ChatInputPanel>
   // Local controllers for the InputField
   late final TextEditingController _textController = PluginTextController(
     _inputProvider.pluginDraft,
+    icon: (name) => pluginActivityIcon('plugin:$name'),
   );
   final FocusNode _focusNode = FocusNode();
   late final InputProvider _inputProvider;

@@ -1,3 +1,4 @@
+import 'package:cortex/chat/messages/plugin_activity_label.dart';
 import 'package:cortex/chat/messages/activity.dart';
 import 'package:cortex/chat/screen/widgets/thinking.dart';
 import 'package:cortex/l10n/app_localizations.dart';
@@ -22,6 +23,25 @@ Widget host(Widget child) => MaterialApp(
 );
 
 void main() {
+  test('all interface languages have sentences for every plugin outcome', () {
+    for (final locale in AppLocalizations.supportedLocales) {
+      for (final state in ActivityState.values) {
+        for (final discover in [true, false]) {
+          String label(String code) => pluginActivityLabel(
+              code, 'Gmail', discover ? '' : 'Inbox', state, discovery: discover);
+          final value = label(locale.languageCode);
+          expect(value, contains('Gmail'));
+          expect(value, isNot(contains('|')));
+          if (locale.languageCode != 'en') expect(value, isNot(label('en')));
+        }
+      }
+    }
+    expect(pluginActivityLabel('en', 'Gmail', '', ActivityState.failed),
+        'Tried Gmail but the action failed');
+    expect(pluginActivityLabel('tr', 'Gmail', '', ActivityState.failed),
+        'Gmail ile işlem başlatıldı ancak tamamlanamadı');
+  });
+
   test('legacy rows and outcome states survive a round trip', () {
     for (final state in ActivityState.values) {
       final row = ChatActivity(
@@ -70,8 +90,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.mail_outline), findsOneWidget);
     expect(find.byType(FaIcon), findsOneWidget);
-    expect(find.text('Gmail | Inbox'), findsOneWidget);
-    expect(find.text('GitHub | Issues'), findsOneWidget);
+    expect(find.text('Gmail kullanıldı (Inbox)'), findsOneWidget);
+    expect(find.text('GitHub kullanıldı (Issues)'), findsOneWidget);
   });
 
   testWidgets('every completed step stays visible, even repeated tools', (
@@ -102,8 +122,8 @@ void main() {
     expect(find.byIcon(Icons.terminal), findsOneWidget);
     expect(find.byIcon(Icons.calculate_outlined), findsNWidgets(2));
     expect(find.byType(PluginIcon), findsNWidgets(2));
-    expect(find.textContaining('İzin verilmedi'), findsOneWidget);
-    expect(find.text('Gmail | Search | Onay bekliyor'), findsOneWidget);
+    expect(find.textContaining('izin verilmedi'), findsOneWidget);
+    expect(find.text('Gmail için onay bekleniyor (Search)'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -128,7 +148,7 @@ void main() {
       expect(find.textContaining('example.org'), findsNothing);
       await tester.tap(find.byIcon(Icons.public));
       await tester.pumpAndSettle();
-      expect(find.text('Örnek | example.org'), findsOneWidget);
+      expect(find.text('Örnek (example.org)'), findsOneWidget);
       for (final ink in tester.widgetList<InkWell>(find.byType(InkWell))) {
         expect(ink.splashFactory, NoSplash.splashFactory);
       }
