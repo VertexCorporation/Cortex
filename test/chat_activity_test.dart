@@ -4,6 +4,7 @@ import 'package:cortex/l10n/app_localizations.dart';
 import 'package:cortex/plugins/catalog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 Widget host(Widget child) => MaterialApp(
   locale: const Locale('tr'),
@@ -54,6 +55,21 @@ void main() {
       ChatActivity.result('calculate', 'Error: timeout'),
       ActivityState.failed,
     );
+  });
+
+  testWidgets('reopened plugin rows get distinct offline icons', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      host(
+        const ToolActivityWidget(
+          steps: ['plugin:Gmail · Inbox', 'plugin:GitHub · Issues'],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.mail_outline), findsOneWidget);
+    expect(find.byType(FaIcon), findsOneWidget);
   });
 
   testWidgets('every completed step stays visible, even repeated tools', (

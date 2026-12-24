@@ -30,6 +30,7 @@ import 'package:cortex/sheet.dart';
 import 'package:cortex/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 
 import 'client.dart';
 import 'grants.dart';
@@ -246,14 +247,44 @@ class PluginIcon extends StatelessWidget {
   final bool inline;
   final Plugin plugin;
   final double size;
+  // Reopened messages have a display name but no account or logo URL.
+  // Resolve common brands offline without refreshing any connections.
+  Widget _fallback() {
+    if (inline) {
+      final name = plugin.name.trim().toLowerCase();
+      final brand = switch (name) {
+        'github' => FontAwesomeIcons.github,
+        'google drive' => FontAwesomeIcons.googleDrive,
+        'slack' => FontAwesomeIcons.slack,
+        'discord' => FontAwesomeIcons.discord,
+        'notion' => FontAwesomeIcons.notion,
+        'dropbox' => FontAwesomeIcons.dropbox,
+        'figma' => FontAwesomeIcons.figma,
+        'jira' => FontAwesomeIcons.jira,
+        'trello' => FontAwesomeIcons.trello,
+        'youtube' => FontAwesomeIcons.youtube,
+        'spotify' => FontAwesomeIcons.spotify,
+        _ => null,
+      };
+      if (brand != null) {
+        return Center(child: FaIcon(brand, size: size * .88, color: _ink));
+      }
+      final icon = switch (name) {
+        'gmail' || 'outlook' => Icons.mail_outline,
+        'google calendar' => Icons.calendar_month_outlined,
+        'google sheets' => Icons.table_chart_outlined,
+        'google docs' => Icons.description_outlined,
+        _ => Icons.extension_outlined,
+      };
+      return Icon(icon, size: size * .94, color: _muted);
+    }
+    return VertexIcon(Icons.extension_outlined, color: _muted, size: size * .56);
+  }
+
   @override
   Widget build(BuildContext context) {
     final url = plugin.logo;
-    final fallback = VertexIcon(
-      Icons.extension_outlined,
-      color: _muted,
-      size: size * (inline ? .94 : .56),
-    );
+    final fallback = _fallback();
     Widget tile(Widget child, Color? frame) => inline
         ? SizedBox.square(dimension: size, child: child)
         : Container(
