@@ -330,7 +330,8 @@ class _IdentityLabelState extends State<_IdentityLabel> {
     if (!widget.waiting) {
       entered = true;
     } else {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
+      // Let the parent tile fade in before sending its label into the icon.
+      Future<void>.delayed(const Duration(milliseconds: 130), () {
         if (mounted) setState(() => entered = true);
       });
     }
