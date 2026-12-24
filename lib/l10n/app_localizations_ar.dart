@@ -2814,6 +2814,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get resizeTool => 'تغيير الحجم';
 
   @override
+  String get removeSelectionPrompt =>
+      'احذف محتوى المناطق المحددة بالشفافية في هذه الصورة واترك بكسلاتها شفافة تمامًا (ألفا 0). حافظ على سائر التفاصيل وأعد الصورة بصيغة PNG بالأبعاد نفسها.';
+
+  @override
   String get removeTool => 'إزالة';
 
   @override

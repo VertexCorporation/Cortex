@@ -1116,6 +1116,7 @@
   "pluginsAccess": "Conexión mediante Composio. Los detalles y resultados se comparten con el modelo.",
   "markupTool": "Dibujar",
   "resizeTool": "Redimensionar",
+  "removeSelectionPrompt": "Elimina el contenido de las zonas marcadas con transparencia. Deja esos píxeles totalmente transparentes (alfa 0). Conserva todo lo demás y devuelve un PNG del mismo tamaño.",
   "removeTool": "Quitar",
   "autoMemory": "Memoria automática",
   "pastMemory": "Usar recuerdos de chats anteriores",

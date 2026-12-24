@@ -1116,6 +1116,7 @@
   "pluginsAccess": "Composio で接続します。操作の詳細と結果をモデルと共有します。",
   "markupTool": "描画",
   "resizeTool": "サイズ変更",
+  "removeSelectionPrompt": "透明にマークした領域の内容を消し、選択したピクセルを完全に透明（アルファ値0）にしてください。ほかは変更せず、同じサイズのPNGで返してください。",
   "removeTool": "削除",
   "autoMemory": "メモリを自動保存",
   "pastMemory": "過去のチャットのメモリを参照",

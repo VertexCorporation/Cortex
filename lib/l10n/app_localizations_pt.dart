@@ -2846,6 +2846,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get resizeTool => 'Redimensionar';
 
   @override
+  String get removeSelectionPrompt =>
+      'Remova o conteúdo das áreas marcadas com transparência. Deixe os pixels selecionados totalmente transparentes (alfa 0). Preserve o restante e devolva um PNG do mesmo tamanho.';
+
+  @override
   String get removeTool => 'Remover';
 
   @override

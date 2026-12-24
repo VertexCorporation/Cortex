@@ -1116,6 +1116,7 @@
   "pluginsAccess": "Hubungkan melalui Composio. Detail dan hasil tindakan dibagikan ke model.",
   "markupTool": "Gambar",
   "resizeTool": "Ubah ukuran",
+  "removeSelectionPrompt": "Hapus isi area yang ditandai transparan. Biarkan piksel terpilih sepenuhnya transparan (alfa 0). Pertahankan bagian lain dan kembalikan PNG berukuran sama.",
   "removeTool": "Hapus",
   "autoMemory": "Memori otomatis",
   "pastMemory": "Gunakan memori obrolan sebelumnya",

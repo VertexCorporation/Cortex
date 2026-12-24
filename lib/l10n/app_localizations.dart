@@ -5172,6 +5172,12 @@ abstract class AppLocalizations {
   /// **'Resize'**
   String get resizeTool;
 
+  /// No description provided for @removeSelectionPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit this PNG. Remove the content in the selected transparent areas and keep those pixels fully transparent (alpha 0). Preserve everything else and return a PNG of the same size.'**
+  String get removeSelectionPrompt;
+
   /// No description provided for @removeTool.
   ///
   /// In en, this message translates to:

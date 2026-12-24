@@ -2826,6 +2826,10 @@ class AppLocalizationsCs extends AppLocalizations {
   String get resizeTool => 'Velikost';
 
   @override
+  String get removeSelectionPrompt =>
+      'Odstraň obsah průhledně označených oblastí. Vybrané pixely ponech zcela průhledné (alfa 0). Vše ostatní zachovej a vrať PNG stejných rozměrů.';
+
+  @override
   String get removeTool => 'Odebrat';
 
   @override

@@ -2824,6 +2824,10 @@ class AppLocalizationsTr extends AppLocalizations {
   String get resizeTool => 'Boyutlandır';
 
   @override
+  String get removeSelectionPrompt =>
+      'Bu PNG görselindeki saydam olarak işaretlediğim alanların içeriğini sil. Seçili pikseller tamamen saydam kalsın (alfa 0). Geri kalan her şeyi koru ve aynı boyutta PNG olarak döndür.';
+
+  @override
   String get removeTool => 'Kaldır';
 
   @override

@@ -127,9 +127,6 @@ class FakeNotificationService implements IntrovertNotificationService {
   }
 
   @override
-  void dismissAxonNotification() {}
-
-  @override
   void dismissCurrentNotification() {}
 
   @override

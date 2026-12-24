@@ -869,6 +869,7 @@
   "pluginsAccess": "Kapcsolódás a Composio segítségével. A modell megkapja a részleteket és az eredményeket.",
   "markupTool": "Rajz",
   "resizeTool": "Átméretezés",
+  "removeSelectionPrompt": "Töröld az átlátszóként megjelölt területek tartalmát. A kijelölt képpontok maradjanak teljesen átlátszók (alfa 0). Minden mást őrizz meg, és azonos méretű PNG-t adj vissza.",
   "removeTool": "Eltávolítás",
   "autoMemory": "Automatikus memória",
   "pastMemory": "Korábbi beszélgetések emlékeinek használata",

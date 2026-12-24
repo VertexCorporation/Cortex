@@ -1116,6 +1116,7 @@
   "pluginsAccess": "Connexion via Composio. Le modèle reçoit les détails et résultats des actions.",
   "markupTool": "Dessiner",
   "resizeTool": "Redimensionner",
+  "removeSelectionPrompt": "Efface le contenu des zones marquées en transparence. Laisse ces pixels entièrement transparents (alpha 0). Préserve le reste et renvoie un PNG aux mêmes dimensions.",
   "removeTool": "Retirer",
   "autoMemory": "Mémorisation automatique",
   "pastMemory": "Utiliser les souvenirs des anciens chats",

@@ -2838,6 +2838,10 @@ class AppLocalizationsId extends AppLocalizations {
   String get resizeTool => 'Ubah ukuran';
 
   @override
+  String get removeSelectionPrompt =>
+      'Hapus isi area yang ditandai transparan. Biarkan piksel terpilih sepenuhnya transparan (alfa 0). Pertahankan bagian lain dan kembalikan PNG berukuran sama.';
+
+  @override
   String get removeTool => 'Hapus';
 
   @override

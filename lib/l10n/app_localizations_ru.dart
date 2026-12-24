@@ -2844,6 +2844,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get resizeTool => 'Размер';
 
   @override
+  String get removeSelectionPrompt =>
+      'Удали содержимое отмеченных прозрачных областей. Оставь выбранные пиксели полностью прозрачными (альфа 0). Сохрани всё остальное и верни PNG исходного размера.';
+
+  @override
   String get removeTool => 'Убрать';
 
   @override

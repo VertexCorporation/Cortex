@@ -48,12 +48,10 @@ class _NotificationStyle {
 class _ActiveNotificationHandle {
   final OverlayEntry entry;
   final VoidCallback dismiss;
-  final bool isAxonMode;
 
   _ActiveNotificationHandle({
     required this.entry,
     required this.dismiss,
-    required this.isAxonMode,
   });
 }
 
@@ -88,6 +86,7 @@ class IntrovertNotificationService {
     final sheet = route is ModalBottomSheetRoute || route is WelcomeRoute;
     final main = mainScreenKey.currentState;
     final drawer = main != null && main.axonAnimation.value > 0;
+    if (drawer) return (fromTop: true, drawer: true, bounds: null);
     if (main == null ||
         sheet ||
         route is PopupRoute ||
@@ -96,15 +95,7 @@ class IntrovertNotificationService {
         route?.isFirst == false) {
       return (fromTop: sheet, drawer: false, bounds: null);
     }
-    if (!drawer && main.noticesFromTop) {
-      return (fromTop: true, drawer: false, bounds: null);
-    }
-    final anchor = drawer ? footer : null;
-    final box = anchor?.currentContext?.findRenderObject();
-    final rect = box is RenderBox && box.attached && box.hasSize
-        ? box.localToGlobal(Offset.zero) & box.size
-        : null;
-    return (fromTop: false, drawer: drawer, bounds: rect);
+    return (fromTop: main.noticesFromTop, drawer: false, bounds: null);
   }
 
   final GlobalKey<NavigatorState> navigatorKey;
@@ -113,7 +104,7 @@ class IntrovertNotificationService {
 
   _ActiveNotificationHandle? _activeNotification;
 
-  final _pending = <({String message, VoidCallback show, bool action})>[];
+  ({String message, VoidCallback show})? _pending;
   String? _visible;
   static void show(
     BuildContext context,
@@ -153,21 +144,13 @@ class IntrovertNotificationService {
     if (message.trim().isEmpty || navigatorKey.currentState?.overlay == null) {
       return;
     }
-    if (onTap == null &&
-        (_visible == message || _pending.any((e) => e.message == message))) {
+    if (onTap == null && (_pending?.message == message ||
+        (_pending == null && _visible == message))) {
       return;
     }
-    if (_pending.length >= 4) {
-      final i = _pending.indexWhere((e) => !e.action);
-      if (i >= 0) {
-        _pending.removeAt(i);
-      } else if (onTap == null) {
-        return;
-      }
-    }
-    _pending.add((
+    // Keep only the latest replacement, including bursts before the first frame.
+    _pending = (
       message: message,
-      action: onTap != null,
       show: () => _showOverlayNotification(
         message: message,
         type: type,
@@ -177,17 +160,19 @@ class IntrovertNotificationService {
         oneLine: oneLine,
         onTap: onTap,
       ),
-    ));
-    _next();
+    );
+    if (_visible != null) {
+      dismissCurrentNotification();
+    } else {
+      _next();
+    }
   }
 
   void _next() {
-    if (_visible != null || _pending.isEmpty) return;
-    if (navigatorKey.currentState?.overlay == null) {
-      _pending.clear();
-      return;
-    }
-    final item = _pending.removeAt(0);
+    final item = _pending;
+    if (_visible != null || item == null) return;
+    _pending = null;
+    if (navigatorKey.currentState?.overlay == null) return;
     _visible = item.message;
     item.show();
   }
@@ -230,7 +215,7 @@ class IntrovertNotificationService {
     // Observe only frames Flutter already scheduled, and only while visible.
     void track(Duration _) {
       if (!entry.mounted) return;
-      final next = _placement();
+      final next = placement.drawer ? placement : _placement();
       if (next != placement) {
         placement = next;
         entry.markNeedsBuild();
@@ -302,10 +287,14 @@ class IntrovertNotificationService {
                               // Fixed Style
                               oneLine: oneLine,
                               registerDismiss: (dismissFn) {
+                                if (_pending != null) {
+                                  WidgetsBinding.instance.addPostFrameCallback((_) {
+                                    if (_activeNotification?.entry == entry) dismissFn();
+                                  });
+                                }
                                 _activeNotification = _ActiveNotificationHandle(
                                   entry: entry,
                                   dismiss: dismissFn,
-                                  isAxonMode: isAxonMode,
                                 );
                               },
                               onRemove: () {
@@ -342,12 +331,6 @@ class IntrovertNotificationService {
 
   void dismissCurrentNotification() {
     _activeNotification?.dismiss();
-  }
-
-  void dismissAxonNotification() {
-    if (_activeNotification?.isAxonMode == true) {
-      dismissCurrentNotification();
-    }
   }
 }
 

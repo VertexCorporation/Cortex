@@ -1116,6 +1116,7 @@
   "pluginsAccess": "Composio ilə qoşul. Əməliyyatın təfərrüatları və nəticələri modellə paylaşılır.",
   "markupTool": "Çək",
   "resizeTool": "Ölçü",
+  "removeSelectionPrompt": "Bu PNG şəklində şəffaf işarələnmiş sahələrin məzmununu sil. Seçilmiş piksellər tam şəffaf qalsın (alfa 0). Qalan hissəni dəyişmədən eyni ölçüdə PNG qaytar.",
   "removeTool": "Sil",
   "autoMemory": "Avtomatik yaddaş",
   "pastMemory": "Əvvəlki söhbətlərin yaddaşından istifadə et",

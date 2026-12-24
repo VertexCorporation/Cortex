@@ -1116,6 +1116,7 @@
   "pluginsAccess": "通过 Composio 连接。操作详情和结果会分享给聊天模型。",
   "markupTool": "绘制",
   "resizeTool": "调整大小",
+  "removeSelectionPrompt": "删除标记为透明的选区内容，让选中的像素保持完全透明（Alpha 为 0）。保留其余部分，返回相同尺寸的 PNG 图片。",
   "removeTool": "移除",
   "autoMemory": "自动保存记忆",
   "pastMemory": "使用过去聊天中的记忆",

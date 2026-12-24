@@ -3,6 +3,7 @@ part of 'input.dart';
 class _TextFieldSection extends StatelessWidget {
   final TextEditingController controller;
   final FocusNode focusNode;
+  final ScrollController scroll;
   final AppLocalizations localizations;
   final double screenWidth;
   final bool isTablet;
@@ -28,6 +29,7 @@ class _TextFieldSection extends StatelessWidget {
     super.key,
     required this.controller,
     required this.focusNode,
+    required this.scroll,
     required this.localizations,
     required this.screenWidth,
     required this.isTablet,
@@ -108,7 +110,13 @@ class _TextFieldSection extends StatelessWidget {
               showStart: false,
               showEnd: showFog,
               endFogWidth: fontSize * 0.75,
-              child: TextField(
+              child: ScrollFog(
+                scrollController: scroll,
+                topFogHeight: fontSize,
+                bottomFogHeight: fontSize,
+                scrollThreshold: .5,
+                child: TextField(
+                scrollController: scroll,
                 key: const ValueKey('chat_input_field'),
                 focusNode: focusNode,
                 cursorColor: AppColors.action,
@@ -123,7 +131,7 @@ class _TextFieldSection extends StatelessWidget {
                 cursorRadius: Radius.circular(fontSize * 0.02),
                 maxLength: 4000,
                 minLines: 1,
-                maxLines: 6,
+                maxLines: 7,
                 keyboardType: TextInputType.multiline,
                 textInputAction: Pref.enter.enabled
                     ? TextInputAction.send : TextInputAction.newline,
@@ -176,6 +184,7 @@ class _TextFieldSection extends StatelessWidget {
                 onSubmitted: (_) {
                   if (Pref.enter.enabled && !isDictating && !isVoiceLocked) onEnterPressed();
                 },
+              ),
               ),
             );
           },

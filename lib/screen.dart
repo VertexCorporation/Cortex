@@ -402,10 +402,6 @@ class MainScreenState extends State<MainScreen>
   }
 
   void _closeAxonWithAnimation() {
-    if (mounted) {
-      context.read<IntrovertNotificationService>().dismissAxonNotification();
-    }
-
     // Close any open context menu (Long Press Panel)
     ActionPanelController.closeCurrent();
 
@@ -775,12 +771,14 @@ class MainScreenState extends State<MainScreen>
   void startNewConversation({
     File? attachment,
     bool imageAttachment = false,
+    String? removalPrompt,
     bool closeSidebar = true,
     bool autoFocus = false,
     bool restoreDefaultModel = true,
     bool preserveVoiceMode = false,
   }) {
     final interaction = _axonInteraction;
+    final owner = removalPrompt == null ? null : FirebaseAuth.instance.currentUser?.uid;
     _launchConsumed = true;
     if (!autoFocus) {
       _forceCloseKeyboard();
@@ -814,6 +812,7 @@ class MainScreenState extends State<MainScreen>
       }
 
       if (!mounted || interaction != _axonInteraction) return;
+      if (removalPrompt != null && FirebaseAuth.instance.currentUser?.uid != owner) return;
       conv.clearConversation();
       input.resetInputState();
       if (attachment != null) {
@@ -823,6 +822,31 @@ class MainScreenState extends State<MainScreen>
 
       if (closeSidebar) {
         closeAxon();
+      }
+
+      if (removalPrompt != null && imageAttachment && attachment != null) {
+        final strings = AppLocalizations.of(context)!;
+        final sender = context.read<SendService>();
+        final guest = context.read<UserProvider>().isAnonymous;
+        if (guest && !await sender.checkGuestLimit(context, strings)) return;
+        if (!mounted || FirebaseAuth.instance.currentUser?.uid != owner ||
+            _currentView != MainScreenView.chat || conv.conversationID != null ||
+            conv.isWaitingForResponse || input.attachments.length != 1 ||
+            input.attachments.single.file.path != attachment.path) {
+          return;
+        }
+        // SendService snapshots the image and mode before its first await.
+        // Never include the user's existing text draft in this operation.
+        input.setFeatureMode(ChatInputMode.imageGeneration);
+        final request = sender.sendMessage(
+          context: context,
+          localizations: strings,
+          messageText: removalPrompt,
+          overrideModelId: 'cortex/auto',
+        );
+        input.setFeatureMode(ChatInputMode.none);
+        await request;
+        return;
       }
 
       // AUTO-FOCUS: Request focus ONLY if we are navigating to the chat screen
@@ -1073,9 +1097,9 @@ class MainScreenState extends State<MainScreen>
           resizeToAvoidBottomInset: false,
           body: Listener(
             onPointerDown: (_) {
-              context
-                  .read<IntrovertNotificationService>()
-                  .dismissCurrentNotification();
+              if (!_axonIsPresent) {
+                context.read<IntrovertNotificationService>().dismissCurrentNotification();
+              }
             },
             child: pinned
                 ? Row(

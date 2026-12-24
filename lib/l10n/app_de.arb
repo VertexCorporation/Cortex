@@ -1116,6 +1116,7 @@
   "pluginsAccess": "Über Composio verbinden. Aktionsdetails und Ergebnisse werden bei der Nutzung mit dem Chatmodell geteilt.",
   "markupTool": "Zeichnen",
   "resizeTool": "Größe",
+  "removeSelectionPrompt": "Entferne den Inhalt der transparent markierten Bereiche. Lass die ausgewählten Pixel vollständig transparent (Alpha 0). Behalte alles andere bei und gib ein PNG derselben Größe zurück.",
   "removeTool": "Entfernen",
   "autoMemory": "Automatisch speichern",
   "pastMemory": "Erinnerungen aus früheren Chats nutzen",

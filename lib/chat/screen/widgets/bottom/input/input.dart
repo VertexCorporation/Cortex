@@ -153,6 +153,7 @@ class InputField extends StatefulWidget {
 }
 
 class InputFieldState extends State<InputField> with TickerProviderStateMixin {
+  final _textScroll = ScrollController();
   final _plugins = GlobalKey<PluginPickerState>();
   final InputService _inputService = InputService();
 
@@ -259,6 +260,7 @@ class InputFieldState extends State<InputField> with TickerProviderStateMixin {
 
   @override
   void dispose() {
+    _textScroll.dispose();
     _expandController.dispose();
     _voiceMorphController.dispose();
     _speechService?.removeListener(_onSpeechStatusChange);
@@ -777,6 +779,7 @@ class InputFieldState extends State<InputField> with TickerProviderStateMixin {
                       child: Stack(
                         children: [
                           _TextFieldSection(
+                            scroll: _textScroll,
                             key: const ValueKey('textfield'),
                             controller: widget.controller,
                             focusNode: widget.textFieldFocusNode,

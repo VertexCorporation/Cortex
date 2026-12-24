@@ -2828,6 +2828,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get resizeTool => 'Ändra storlek';
 
   @override
+  String get removeSelectionPrompt =>
+      'Ta bort innehållet i de områden som markerats med transparens. Låt de valda pixlarna vara helt genomskinliga (alfa 0). Behåll resten och returnera en PNG i samma storlek.';
+
+  @override
   String get removeTool => 'Ta bort';
 
   @override

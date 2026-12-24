@@ -2843,6 +2843,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get resizeTool => 'Formaat';
 
   @override
+  String get removeSelectionPrompt =>
+      'Verwijder de inhoud van de transparant gemarkeerde gebieden. Laat de geselecteerde pixels volledig transparant (alfa 0). Behoud de rest en geef een PNG van dezelfde grootte terug.';
+
+  @override
   String get removeTool => 'Verwijderen';
 
   @override

@@ -2753,6 +2753,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get resizeTool => '크기 조정';
 
   @override
+  String get removeSelectionPrompt =>
+      '투명하게 표시된 선택 영역의 내용을 지우고 해당 픽셀을 완전히 투명하게 유지하세요(알파 0). 나머지는 변경하지 말고 같은 크기의 PNG로 반환하세요.';
+
+  @override
   String get removeTool => '제거';
 
   @override
