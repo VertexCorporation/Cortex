@@ -32,12 +32,13 @@ class ProviderLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    mainAxisAlignment: MainAxisAlignment.center,
+    textDirection: TextDirection.ltr,
     children: [
       SizedBox.square(dimension: 22, child: Center(child: icon)),
-      Expanded(
-        child: Text(label, textAlign: TextAlign.center, style: style),
-      ),
-      const SizedBox(width: 22),
+      const SizedBox(width: 8),
+      Flexible(child: Text(label, textAlign: TextAlign.center, style: style)),
     ],
   );
 }
@@ -175,6 +176,7 @@ class _AccountFieldState extends State<AccountField> {
     return CountedField(
       controller: widget.controller,
       limit: widget.maxLength,
+      reserveCounterSpace: widget.registering && widget.kind == AccountFieldKind.email,
       child: TextField(
         controller: widget.controller,
         focusNode: widget.focusNode,
