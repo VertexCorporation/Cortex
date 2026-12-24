@@ -239,6 +239,7 @@ class InboxViewModel extends ChangeNotifier {
       // Newest starred first (descending by starred date)
       final comparison = dateB.compareTo(dateA);
       if (comparison != 0) return comparison;
+      return a.conversationID.compareTo(b.conversationID);
     }
 
     // 2. Then sort by Date (Newest first)

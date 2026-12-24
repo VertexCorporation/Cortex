@@ -1,3 +1,4 @@
+import 'package:shimmer/shimmer.dart';
 import 'package:cortex/overflow.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:flutter/material.dart';
@@ -6,6 +7,7 @@ class AxonMobileTitle extends StatelessWidget {
   const AxonMobileTitle({
     super.key,
     required this.title,
+    this.generating = false,
     required this.starred,
     this.wasStarred,
     required this.active,
@@ -13,6 +15,7 @@ class AxonMobileTitle extends StatelessWidget {
   });
 
   final String title;
+  final bool generating;
   final bool starred;
   final bool? wasStarred;
   final bool active;
@@ -55,6 +58,7 @@ class AxonMobileTitle extends StatelessWidget {
         Expanded(
           child: AnimatedChatTitle(
             title: title,
+            generating: generating,
             style: TextStyle(
               fontFamily: 'Inter',
               fontSize: 16,
@@ -72,12 +76,43 @@ class AnimatedChatTitle extends StatelessWidget {
   const AnimatedChatTitle({
     super.key,
     required this.title,
+    this.generating = false,
     required this.style,
   });
   final String title;
+  final bool generating;
   final TextStyle style;
   @override
-  Widget build(BuildContext context) => AnimatedSwitcher(
+  Widget build(BuildContext context) {
+    final reduced = MediaQuery.disableAnimationsOf(context);
+    final ink = style.color ?? DefaultTextStyle.of(context).style.color ?? Colors.white;
+    final text = _title(context);
+    return AnimatedSwitcher(
+      duration: reduced ? Duration.zero : const Duration(milliseconds: 240),
+      switchInCurve: Curves.easeOut,
+      switchOutCurve: Curves.easeIn,
+      layoutBuilder: (current, old) => Stack(
+        alignment: AlignmentDirectional.centerStart,
+        fit: StackFit.passthrough,
+        children: [...old, ?current],
+      ),
+      child: generating && !reduced
+          ? RepaintBoundary(
+              key: const ValueKey('reply-shimmer'),
+              child: Shimmer.fromColors(
+                period: const Duration(milliseconds: 1550),
+                direction: Directionality.of(context) == TextDirection.rtl
+                    ? ShimmerDirection.rtl : ShimmerDirection.ltr,
+                baseColor: ink.withValues(alpha: .48),
+                highlightColor: ink,
+                child: text,
+              ),
+            )
+          : text,
+    );
+  }
+
+  Widget _title(BuildContext context) => AnimatedSwitcher(
     duration: MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : const Duration(milliseconds: 200),

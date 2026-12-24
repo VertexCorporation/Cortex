@@ -1,10 +1,14 @@
+import 'package:cortex/main.dart' show navigatorKey;
+import 'package:cortex/notifications/introvert.dart';
+import 'package:cortex/notifications/extrovert/service.dart';
+import 'package:flutter/widgets.dart';
+import 'package:provider/provider.dart';
 // lib/chat/services/send/notify.dart
 
 import 'dart:convert';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cortex/system/replies.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:cortex/chat/services/storage.dart';
 import 'package:cortex/l10n/app_localizations.dart';
@@ -30,6 +34,20 @@ class BackgroundNotifier {
   }) async {
     try {
       if (owner == null || FirebaseAuth.instance.currentUser?.uid != owner) {
+        return;
+      }
+      if (WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed) {
+        final context = navigatorKey.currentContext;
+        if (context == null) return;
+        final service = context.read<ExtrovertNotificationService>();
+        context.read<IntrovertNotificationService>().showNotification(
+          message: '$chatTitle\n${localizations.backgroundChatNotificationTitle}',
+          onTap: () {
+            if (FirebaseAuth.instance.currentUser?.uid == owner) {
+              service.openChatNotice(convId);
+            }
+          },
+        );
         return;
       }
       final ticket = await ChatReplies.issue(owner, convId);

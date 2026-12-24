@@ -50,7 +50,9 @@ class _TasksScreenState extends State<TasksScreen> {
     DateTime? reminder;
     final title = await showCortexDialog<String>(
       context: context,
-      builder: (dialogContext) => StatefulBuilder(
+      builder: (dialogContext) => KeyboardInset(
+        smoothJumps: true,
+        child: StatefulBuilder(
         builder: (context, refresh) {
           final textColor = AppColors.primaryColor.inverted;
           final accent = AppColors.action;
@@ -203,6 +205,7 @@ class _TasksScreenState extends State<TasksScreen> {
             ),
           );
         },
+      ),
       ),
     );
     controller.dispose();

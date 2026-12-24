@@ -1,3 +1,4 @@
+import 'package:cortex/design.dart';
 import 'package:cortex/overflow.dart';
 import 'package:cortex/search_results.dart';
 import 'package:cortex/notifications/introvert.dart';
@@ -54,6 +55,15 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
   SpaceStore? _store;
   List<SpaceFile> _items = [];
   Set<String> _stars = {};
+  final _leaving = <String>{};
+
+  Future<void> _fadeOut(Iterable<SpaceFile> files) async {
+    final keys = files.map((f) => f.key).toSet();
+    if (keys.isEmpty || MediaQuery.disableAnimationsOf(context)) return;
+    setState(() => _leaving.addAll(keys));
+    await Future<void>.delayed(CortexMotion.fade);
+    if (mounted) setState(() => _leaving.removeAll(keys));
+  }
   int _tab = 0, _version = 0;
   bool _byName = false, _failed = false, _checking = false;
   String? get _uid => FirebaseAuth.instance.currentUser?.uid;
@@ -68,6 +78,7 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
       if (!mounted) return;
       _version++;
       setState(() {
+        _leaving.clear();
         _items = [];
         _stars = {};
         _store = null;
@@ -111,6 +122,8 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
         if (!await store.isVisible(item)) missing.add(item);
       }
       if (mounted && version == _version && missing.isNotEmpty) {
+        await _fadeOut(missing);
+        if (!mounted || version != _version) return;
         setState(
           () => _items = _items.where((e) => !missing.contains(e)).toList(),
         );
@@ -131,6 +144,9 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
         DocumentArtifactService.resolveShareableArtifact,
       );
       final files = await store.load();
+      if (!mounted || version != _version || uid != _uid) return;
+      final next = files.map((f) => f.key).toSet();
+      await _fadeOut(_items.where((f) => !next.contains(f.key)));
       if (!mounted || version != _version || uid != _uid) return;
       setState(() {
         _failed = false;
@@ -153,12 +169,12 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
     }
   }
 
-  void _notice(String message, {SnackBarAction? action}) {
+  void _notice(String message, {String? label, VoidCallback? onPressed}) {
     IntrovertNotificationService.show(
       context,
       message,
-      label: action?.label,
-      onPressed: action?.onPressed,
+      label: label,
+      onPressed: onPressed,
     );
   }
 
@@ -185,7 +201,11 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
   });
 
   Future<void> _favorite(SpaceFile file) => _run((store) async {
-    await store.favorite(file, !_stars.contains(file.key));
+    final removing = _stars.contains(file.key);
+    await store.favorite(file, !removing);
+    if (mounted && store.uid == _uid && _tab == 1 && removing) {
+      await _fadeOut([file]);
+    }
     if (mounted && store.uid == _uid) {
       setState(() => _stars = store.favorites);
     }
@@ -194,19 +214,18 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
   Future<void> _hide(SpaceFile file) => _run((store) async {
     await store.hide(file);
     if (!mounted || store.uid != _uid) return;
+    await _fadeOut([file]);
+    if (!mounted || store.uid != _uid) return;
     _version++;
     setState(() => _items = _items.where((e) => e.key != file.key).toList());
     _notice(
       l.spaceHidden,
-      action: SnackBarAction(
-        textColor: AppColors.action,
         label: l.spaceUndo,
         onPressed: () => _run((current) async {
           if (current.uid != store.uid) return;
           await current.restore(file);
           if (mounted) await _reload();
         }),
-      ),
     );
   });
 
@@ -238,7 +257,7 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
           await nav.push(AudioViewer.route(file.path));
         } else {
           await nav.push(
-            MaterialPageRoute<void>(
+            cortexPanelRoute<void>(
               builder: (_) =>
                   _Document(file: file, share: () => _open(file, share: true)),
             ),
@@ -443,11 +462,22 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
                                     itemCount: files.length,
                                     itemBuilder: (_, i) {
                                       final file = files[i];
-                                      return _Tile(
+                                      final leaving = _leaving.contains(file.key);
+                                      return TweenAnimationBuilder<double>(
+                                        key: ValueKey(file.key),
+                                        tween: Tween(begin: 0, end: leaving ? 0 : 1),
+                                        duration: CortexMotion.of(context, CortexMotion.fade),
+                                        curve: Curves.easeInOut,
+                                        builder: (_, opacity, child) => IgnorePointer(
+                                          ignoring: leaving,
+                                          child: Opacity(opacity: opacity, child: child),
+                                        ),
+                                        child: _Tile(
                                         file: file,
                                         starred: _stars.contains(file.key),
                                         open: () => _open(file),
                                         options: () => _options(file),
+                                        ),
                                       );
                                     },
                                   ),

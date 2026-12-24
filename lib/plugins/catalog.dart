@@ -365,6 +365,11 @@ void warmPluginCatalog(String language) {
   unawaited(model.load());
 }
 
+int pluginSkeletonRows(double height, double rowHeight, {bool more = false}) {
+  final rows = math.max(1, (height / rowHeight).ceil());
+  return more ? (rows + 1) ~/ 2 : rows;
+}
+
 class _PluginPageState extends State<PluginPage> {
   late final PluginCatalog catalog;
   late final StreamSubscription<bool> session;
@@ -485,7 +490,7 @@ class _PluginPageState extends State<PluginPage> {
     ),
   );
 
-  Widget _loadingCards(int columns, bool compact) {
+  Widget _loadingCards(int columns, bool compact, double height, {bool more = false}) {
     Widget bar(double width, double height) => FractionallySizedBox(
       widthFactor: width,
       child: Container(
@@ -498,6 +503,9 @@ class _PluginPageState extends State<PluginPage> {
     );
     final scale = MediaQuery.textScalerOf(context);
     final line = scale.scale(compact ? 12 : 13) * 1.35;
+    final rowHeight = 24 + math.max(20, scale.scale(compact ? 14 : 16) * 1.2)
+        + 4 + scale.scale(12) * 1.2 + 3 * line;
+    final rows = pluginSkeletonRows(height, rowHeight, more: more);
     return ExcludeSemantics(
       child: Shimmer.fromColors(
         enabled: !MediaQuery.disableAnimationsOf(context),
@@ -505,7 +513,7 @@ class _PluginPageState extends State<PluginPage> {
         highlightColor: _ink.withValues(alpha: .18),
         child: Column(
           children: [
-            for (int r = 0; r < 6 ~/ columns; r++)
+            for (int r = 0; r < rows; r++)
               Row(
                 spacing: 18,
                 children: [
@@ -806,6 +814,7 @@ class _PluginPageState extends State<PluginPage> {
                                           child: _loadingCards(
                                             cols,
                                             width / cols < 240,
+                                            constraints.maxHeight,
                                           ),
                                         )
                                       : SliverList.builder(
@@ -861,6 +870,8 @@ class _PluginPageState extends State<PluginPage> {
                                           ? _loadingCards(
                                               cols,
                                               width / cols < 240,
+                                              constraints.maxHeight,
+                                              more: true,
                                             )
                                           : catalog.failed
                                           ? Column(

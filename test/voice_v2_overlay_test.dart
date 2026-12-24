@@ -1,3 +1,4 @@
+import 'package:cortex/sheet.dart';
 // Voice entry owns the composer; orb taps only change presentation.
 
 import 'dart:async';
@@ -316,12 +317,9 @@ void main() {
     await tester.tap(find.byType(VoiceOrb));
     expect(voice.startListeningCalls, 0);
     expect(input.isVoiceOverlayExpanded, isFalse);
-    final route = observer.last as PageRouteBuilder;
-    final page = route.pageBuilder(
-      tester.element(find.byType(VoiceOrb)),
-      const AlwaysStoppedAnimation(1),
-      const AlwaysStoppedAnimation(0),
-    );
+    final route = observer.last as ModalBottomSheetRoute;
+    final body = route.builder(tester.element(find.byType(VoiceOrb)));
+    final page = (body as CortexPanelBody).child;
     expect(page, isA<FundsScreen>());
     expect((page as FundsScreen).initialPlanType, 'plus');
     await tester.pumpWidget(const SizedBox.shrink());
@@ -362,12 +360,9 @@ void main() {
     await tester.tap(find.byType(VoiceOrb));
     expect(voice.startListeningCalls, 0);
     expect(input.isVoiceOverlayExpanded, isFalse);
-    final route = observer.last as PageRouteBuilder;
-    final page = route.pageBuilder(
-      tester.element(find.byType(VoiceOrb)),
-      const AlwaysStoppedAnimation(1),
-      const AlwaysStoppedAnimation(0),
-    );
+    final route = observer.last as ModalBottomSheetRoute;
+    final body = route.builder(tester.element(find.byType(VoiceOrb)));
+    final page = (body as CortexPanelBody).child;
     expect(page, isA<FundsScreen>());
     // The sheet pre-selects the plan ABOVE the one the user holds.
     expect((page as FundsScreen).initialPlanType, 'pro');

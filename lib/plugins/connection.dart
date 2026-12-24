@@ -124,19 +124,7 @@ class _ConnectionState extends State<_Connection> with WidgetsBindingObserver {
     }
     checking = true;
     try {
-      final data = await api.request(
-        'getIntegrations',
-        query: {'installedOnly': 1, 'compact': 1},
-      );
-      if (!mounted || !_live(id)) return;
-      if (!(data['installed'] as List).any(
-        (p) =>
-            p['slug'] == plugin.slug &&
-            p['connected'] == true &&
-            p['connectedAccountId'] == expected,
-      )) {
-        return;
-      }
+      // One fresh account snapshot is enough. Never accept a different link.
       await widget.catalog.refreshAccounts();
       if (!_live(id) ||
           widget.catalog.installed[widget.plugin.slug]?.account != expected) {
@@ -248,69 +236,81 @@ class _ConnectionState extends State<_Connection> with WidgetsBindingObserver {
         textAlign: TextAlign.center,
         style: CortexDesign.typography.headlineSmall?.copyWith(color: _ink),
       ),
-      if (success) Text(l.pluginsConnected, style: TextStyle(color: _ink)),
+
       if (plugin.description.isNotEmpty) _hint(plugin.description),
       if (plugin.tools > 0) _hint('${l.pluginsActions} · ${plugin.tools}'),
       const SizedBox(height: 18),
-      if (failed)
-        _hint(phase == _Phase.timeout ? l.pluginsTimeout : l.pluginsFailed),
-      if (busy || waiting) ...[
-        if (busy)
-          const Padding(
-            padding: EdgeInsets.all(12),
-            child: SizedBox.square(
-              dimension: 22,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            ),
-          ),
-        if (waiting) ...[
-          _hint(l.pluginsWait),
-          TextButton(
-            onPressed: () => _finish(_Phase.idle),
-            child: Text(l.cancel),
-          ),
-        ],
-      ] else if (!installed) ...[
-        Text(
-          'Cortex × ${plugin.name}',
-          style: TextStyle(color: _ink, fontWeight: FontWeight.w600),
-        ),
-        const SizedBox(height: 8),
-        _hint(l.pluginsAccess),
-        const SizedBox(height: 14),
-        _button(failed ? l.retry : l.pluginsConnect, _connect),
-      ] else ...[
-        Text(l.pluginsPermission, style: TextStyle(color: _muted)),
-        const SizedBox(height: 10),
-        _Glass(
-          Column(
-            children: [
-              for (final entry in {
-                'ask': l.pluginsAsk,
-                'read_only': l.pluginsRead,
-                'allow': l.pluginsAllow,
-                'off': l.pluginsOff,
-              }.entries)
-                ListTile(
-                  title: Text(entry.value, style: TextStyle(color: _ink)),
-                  trailing: plugin.permission == entry.key
-                      ? VertexIcon(Icons.check_rounded, color: _ink)
-                      : null,
-                  onTap: () => _change(entry.key),
+      SizedBox(
+        width: double.infinity,
+        child: CortexSwap(
+          child: Column(
+          key: ValueKey((phase, installed)),
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (success) Text(l.pluginsConnected, style: TextStyle(color: _ink)),
+            if (failed)
+              _hint(phase == _Phase.timeout ? l.pluginsTimeout : l.pluginsFailed),
+            if (busy || waiting) ...[
+              if (busy)
+                const Padding(
+                  padding: EdgeInsets.all(12),
+                  child: SizedBox.square(
+                    dimension: 22,
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
                 ),
+              if (waiting) ...[
+                _hint(l.pluginsWait),
+                TextButton(
+                  onPressed: () => _finish(_Phase.idle),
+                  child: Text(l.cancel),
+                ),
+              ],
+            ] else if (!installed) ...[
+              Text(
+                'Cortex × ${plugin.name}',
+                style: TextStyle(color: _ink, fontWeight: FontWeight.w600),
+              ),
+              const SizedBox(height: 8),
+              _hint(l.pluginsAccess),
+              const SizedBox(height: 14),
+              _button(failed ? l.retry : l.pluginsConnect, _connect),
+            ] else ...[
+              Text(l.pluginsPermission, style: TextStyle(color: _muted)),
+              const SizedBox(height: 10),
+              _Glass(
+                Column(
+                  children: [
+                    for (final entry in {
+                      'ask': l.pluginsAsk,
+                      'read_only': l.pluginsRead,
+                      'allow': l.pluginsAllow,
+                      'off': l.pluginsOff,
+                    }.entries)
+                      ListTile(
+                        title: Text(entry.value, style: TextStyle(color: _ink)),
+                        trailing: plugin.permission == entry.key
+                            ? VertexIcon(Icons.check_rounded, color: _ink)
+                            : null,
+                        onTap: () => _change(entry.key),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              if (plugin.permission == 'ask')
+                TextButton(onPressed: () => _change('ask'), child: Text(l.prefReset)),
+              if (widget.pick && plugin.permission != 'off')
+                _button(l.pluginsUse, () => Navigator.pop(context, plugin)),
+              TextButton(
+                onPressed: () => _change(null),
+                child: Text(l.pluginsDisconnect, style: TextStyle(color: _ink)),
+              ),
             ],
+          ],
           ),
         ),
-        const SizedBox(height: 12),
-        if (plugin.permission == 'ask')
-          TextButton(onPressed: () => _change('ask'), child: Text(l.prefReset)),
-        if (widget.pick && plugin.permission != 'off')
-          _button(l.pluginsUse, () => Navigator.pop(context, plugin)),
-        TextButton(
-          onPressed: () => _change(null),
-          child: Text(l.pluginsDisconnect, style: TextStyle(color: _ink)),
-        ),
-      ],
+      ),
     ], busy: busy || waiting);
   }
 }

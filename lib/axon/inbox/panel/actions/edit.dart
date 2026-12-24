@@ -73,6 +73,7 @@ Future<String?> showEditTitleDialog({
             return Material(
               color: Colors.transparent,
               child: KeyboardInset(
+                smoothJumps: true,
                 child: Center(
                   child: SingleChildScrollView(
                     child: Material(

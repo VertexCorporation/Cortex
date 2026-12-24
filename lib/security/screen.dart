@@ -1,3 +1,5 @@
+import 'package:cloud_functions/cloud_functions.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
 import '../design.dart';
 import '../glass.dart';
 import 'package:cortex/brand/icon.dart';
@@ -31,6 +33,7 @@ class SecurityPanel extends StatefulWidget {
 class _SecurityState extends State<SecurityPanel> {
   User? get account => widget.account;
   final lock = DeviceLock.instance;
+  String? sessionFailure;
   bool busy = false, unavailable = false, loading = true;
   Map? data;
   bool? passkeysSupported;
@@ -47,33 +50,91 @@ class _SecurityState extends State<SecurityPanel> {
   Future<void> load() async {
     final user = account;
     if (user == null || user.isAnonymous || !mobileSecurity) return;
-    failed = await Devices.failures(user.email);
-    if (!mounted) return;
+    if (!loading) setState(() => loading = true);
+    await Future.wait([_sessions(user), _factors(user), _keys(user)]);
+  }
+
+  Future<void> _sessions(User user) async {
+    try {
+      failed = await Devices.failures(user.email);
+      if (!mounted) return;
+      try {
+        data = await Devices.call(user, 'list');
+      } on FirebaseFunctionsException catch (e) {
+        if (e.details is Map && e.details['reason'] == 'session-revoked') rethrow;
+        if (e.code == 'unauthenticated') {
+          await user.getIdToken(true);
+          await FirebaseAppCheck.instance.getToken(true);
+        } else if (e.code == 'unavailable' || e.code == 'deadline-exceeded') {
+          await Future<void>.delayed(const Duration(milliseconds: 650));
+        } else {
+          rethrow;
+        }
+        if (!mounted) return;
+        data = await Devices.call(user, 'list');
+      }
+      sessionFailure = null;
+      unavailable = false;
+    } catch (e) {
+      data = null;
+      sessionFailure = e is FirebaseFunctionsException ? e.code : null;
+      unavailable = true;
+      debugPrint('Session list: ${e is FirebaseFunctionsException ? e.code : e.runtimeType}');
+    } finally {
+      if (mounted) setState(() => loading = false);
+    }
+  }
+
+  Future<void> _factors(User user) async {
     try {
       factors = (await user.multiFactor.getEnrolledFactors())
-          .whereType<TotpMultiFactorInfo>()
-          .toList();
+          .whereType<TotpMultiFactorInfo>().toList();
     } catch (_) {
       factors = null;
     }
     if (mounted) setState(() {});
+  }
+
+  Future<void> _keys(User user) async {
     try {
-      data = await Devices.call(user, 'list');
-      unavailable = false;
-    } catch (_) {
-      unavailable = true;
-    }
-    if (mounted) setState(() => loading = false);
-    if (!mounted) return;
-    passkeysSupported = await CortexPasskeys.supported();
-    if (passkeysSupported == true) {
-      try {
+      passkeysSupported = await CortexPasskeys.supported();
+      if (passkeysSupported == true && mounted) {
         passkeys = await CortexPasskeys.list(user);
-      } catch (_) {
-        passkeys = null;
       }
+    } catch (_) {
+      passkeysSupported ??= false;
+      passkeys = null;
     }
     if (mounted) setState(() {});
+  }
+
+  Future<void> _changeFactor(User user, TotpMultiFactorInfo? factor) async {
+    try {
+      if (!await manageFactor(context, user, factor) || !mounted) return;
+    } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
+      final message = switch (e.code) {
+        'invalid-verification-code' || 'invalid-argument' =>
+          t('Kodu kontrol edip tekrar dene.', 'Check your code and try again.'),
+        'operation-not-allowed' || 'configuration-not-found' =>
+          t('Doğrulayıcı hizmeti etkin değil.', 'Authenticator service is not enabled.'),
+        'requires-recent-login' =>
+          t('Tekrar giriş yapıp dene.', 'Sign in again and retry.'),
+        _ => t('Doğrulayıcı güncellenemedi.', 'Could not update authenticator.'),
+      };
+      debugPrint('Authenticator: ${e.code}');
+      IntrovertNotificationService.show(context, message, type: NotificationType.error);
+      return;
+    }
+    IntrovertNotificationService.show(
+      context,
+      factor == null
+          ? t('Doğrulayıcı eklendi. Kurtarma kodlarını kaydet.', 'Authenticator added. Save your recovery codes.')
+          : t('Doğrulayıcı kaldırıldı.', 'Authenticator removed.'),
+      type: NotificationType.success,
+    );
+    await _factors(user);
+    if (mounted) await _sessions(user);
   }
 
   Future<void> manageKey([String? id]) async {
@@ -369,30 +430,17 @@ class _SecurityState extends State<SecurityPanel> {
                         'Doğrulayıcı uygulama ekle',
                         'Add authenticator',
                       ),
-                      () => run(() async {
-                        await manageFactor(context, user, null);
-                        if (!mounted) return;
-                        await load();
-                        if (mounted &&
-                            factors?.isNotEmpty == true &&
-                            data != null &&
-                            !unavailable) {
-                          await action('codes');
-                        }
-                      }),
+                      () => run(() => _changeFactor(user, null)),
                       icon: Icons.security_rounded,
                     ),
                   for (final f in factors!)
                     SettingRow(
                       f.displayName ?? 'Authenticator',
-                      () => run(() async {
-                        await manageFactor(context, user, f);
-                        await load();
-                      }),
+                      () => run(() => _changeFactor(user, f)),
                       value: t('Yönet', 'Manage'),
                       icon: Icons.verified_user_outlined,
                     ),
-                  if (factors!.isNotEmpty && d != null)
+                  if (factors!.isNotEmpty)
                     SettingRow(
                       t('Kurtarma kodları', 'Recovery codes'),
                       () => run(() => action('codes')),
@@ -468,11 +516,15 @@ class _SecurityState extends State<SecurityPanel> {
               if (unavailable)
                 SettingGroup([
                   SettingRow(
-                    t(
-                      'Oturumlar yüklenemedi. Tekrar dene',
-                      'Sessions unavailable. Retry',
-                    ),
-                    () => run(load),
+                    switch (sessionFailure) {
+                      'not-found' => t('Oturum hizmeti henüz etkin değil. Tekrar dene',
+                          'Session service is not deployed. Retry'),
+                      'unauthenticated' => t('Oturumu doğrulamak için yeniden giriş yap.',
+                          'Sign in again to verify this session.'),
+                      _ => t('Oturumlar yüklenemedi. Tekrar dene',
+                          'Sessions unavailable. Retry'),
+                    },
+                    () => run(() => _sessions(user)),
                     icon: Icons.refresh,
                   ),
                 ]),

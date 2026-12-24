@@ -43,6 +43,7 @@ Future<bool> _showLocalizedNotification(
   Map<String, dynamic> data, {
   bool background = false,
   RemoteNotification? original,
+  void Function(String)? foreground,
 }) async {
   if (!(await NoticePolicy.read(FirebaseAuth.instance.currentUser?.uid))
       .permits(DateTime.now())) {
@@ -62,6 +63,12 @@ Future<bool> _showLocalizedNotification(
   if (title.isEmpty) {
     debugPrint('[Notification Displayer] No notification text available.');
     return false;
+  }
+
+  if (!background) {
+    if (foreground == null) return false;
+    foreground(body.isEmpty ? title : '$title\n$body');
+    return true;
   }
 
   final String channelId = data['channel_id'] ?? 'cortex_notifications';

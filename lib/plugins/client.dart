@@ -164,7 +164,10 @@ class PluginClient implements PluginApi {
         if (status == 401) {
           token = await user.getIdToken(true);
           if (token == null) throw const PluginFailure('auth');
-        } else if (status == 502 || status == 503 || status == 504) {
+        } else if (status == 502 || status == 503 || status == 504 ||
+            status == 408 || e.type == DioExceptionType.connectionTimeout ||
+            e.type == DioExceptionType.connectionError ||
+            e.type == DioExceptionType.receiveTimeout) {
           await Future<void>.delayed(const Duration(milliseconds: 400));
         } else {
           rethrow;
