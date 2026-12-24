@@ -172,6 +172,8 @@ class _AiBodyContent extends StatelessWidget {
     PreferenceScope.watch(context);
     s *= Preferences.instance.font;
     final baseStyle = TextStyle(
+      // Match the fresh glyph painter when the text settles into RichText.
+      fontFamily: DefaultTextStyle.of(context).style.fontFamily,
       fontSize: 17 * s,
       height: Preferences.instance.leading,
       color: AppColors.primaryColor.inverted,
