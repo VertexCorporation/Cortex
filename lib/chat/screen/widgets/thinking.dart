@@ -643,9 +643,12 @@ class _WebActivityWidgetState extends State<WebActivityWidget> {
         continue;
       }
       final title = source is Map ? source['title'] : null;
-      links[uri.toString()] = title is String && title.trim().isNotEmpty
-          ? '$title | ${uri.host}'
-          : uri.host;
+      final url = uri.toString();
+      if (title is String && title.trim().isNotEmpty) {
+        links[url] = '${title.trim()} | ${uri.host}';
+      } else {
+        links[url] ??= uri.host;
+      }
     }
     if (!widget.active && links.isEmpty) return const SizedBox.shrink();
     final l = AppLocalizations.of(context)!;
