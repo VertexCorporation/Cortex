@@ -23,6 +23,7 @@ class PluginTurn {
   final PluginApi api;
   final bool Function() active;
   final PluginApproval approve;
+  void Function(String name, bool waiting)? onApproval;
   final Map<String, Plugin> apps;
   final String id = const Uuid().v4();
   final _actions = <String, Json>{};
@@ -31,9 +32,12 @@ class PluginTurn {
   static const discover = 'cortex_plugin_discover';
   static const stopped = 'Action not available. Do not retry or claim success.';
   String activity(String name) {
+    if (name == discover && apps.length == 1) {
+      return 'discover:${apps.values.single.name}';
+    }
     final tool = _actions[name];
     if (tool == null) return name;
-    return "plugin:${apps[tool['toolkitSlug']]!.name} · ${tool['name']}";
+    return "plugin:${apps[tool['toolkitSlug']]!.name} | ${tool['name']}";
   }
 
   bool get started => _attempts.isNotEmpty;
@@ -91,7 +95,7 @@ class PluginTurn {
       final key = jsonEncode([action['slug'], _sorted(args)]);
       return await _attempts.putIfAbsent(
         key,
-        () => _execute(plugin, action, args),
+        () => _execute(name, plugin, action, args),
       );
     } on FormatException {
       return 'Invalid JSON arguments.';
@@ -142,7 +146,12 @@ class PluginTurn {
     return jsonEncode({'actions': found});
   }
 
-  Future<String> _execute(Plugin plugin, Json action, Json args) async {
+  Future<String> _execute(
+    String name,
+    Plugin plugin,
+    Json action,
+    Json args,
+  ) async {
     final detail = await api.request(
       'getIntegrationTool',
       query: {'toolSlug': action['slug']},
@@ -161,9 +170,16 @@ class PluginTurn {
       return stopped;
     }
     final ask = plugin.permission == 'ask';
-    if (ask && !await approve(plugin, tool, args, () => live)) {
-      _blocked.add(plugin.slug);
-      return 'User declined. $stopped';
+    if (ask) {
+      onApproval?.call(name, true);
+      try {
+        if (!await approve(plugin, tool, args, () => live)) {
+          _blocked.add(plugin.slug);
+          return 'User declined. $stopped';
+        }
+      } finally {
+        if (live) onApproval?.call(name, false);
+      }
     }
     if (!live) return stopped;
     try {

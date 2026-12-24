@@ -131,7 +131,7 @@ class _AiHeader extends StatelessWidget {
     );
     if (participant != null) {
       textToDisplay =
-          '${participant.localizedName(AppLocalizations.of(context)!)} · '
+          '${participant.localizedName(AppLocalizations.of(context)!)} | '
           '$textToDisplay';
     }
     return _HeaderData(
@@ -142,7 +142,6 @@ class _AiHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isSearching = message.isWebSearchActive && message.isThinking;
     final participant = FlowParticipantMetadata.fromKey(
       message.flowParticipant,
     );
@@ -162,29 +161,6 @@ class _AiHeader extends StatelessWidget {
             inlineSize: 16 * scale,
             identityColor: identityColor,
           ),
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 260),
-            switchInCurve: Curves.easeOutCubic,
-            switchOutCurve: Curves.easeInCubic,
-            transitionBuilder: (child, animation) {
-              final offset = Tween<Offset>(
-                begin: const Offset(-0.35, 0),
-                end: Offset.zero,
-              ).animate(animation);
-              return ClipRect(
-                child: FadeTransition(
-                  opacity: animation,
-                  child: SlideTransition(position: offset, child: child),
-                ),
-              );
-            },
-            child: isSearching
-                ? _SearchingLabel(
-                    key: const ValueKey('searching'),
-                    scale: scale,
-                  )
-                : const SizedBox.shrink(key: ValueKey('not_searching')),
-          ),
           // Opacity keeps the header width stable while its metadata appears.
           FadeTransition(
             opacity: modelDetailsAnim,
@@ -197,7 +173,7 @@ class _AiHeader extends StatelessWidget {
                   if (!isCortexDynamic) SizedBox(width: 6 * scale),
                   if (!isCortexDynamic)
                     Text(
-                      "•",
+                      "|",
                       style: TextStyle(
                         color: identityColor.withValues(alpha: 0.5),
                         fontSize: 14 * scale,
@@ -320,34 +296,6 @@ class _AiCortexIcon extends StatelessWidget {
     color: identityColor,
     pose: isThinking ? CortexPose.thinking : CortexPose.idle,
   );
-}
-
-class _SearchingLabel extends StatelessWidget {
-  final double scale;
-  const _SearchingLabel({super.key, required this.scale});
-
-  @override
-  Widget build(BuildContext context) {
-    final text = AppLocalizations.of(context)!.searching;
-    return Padding(
-      padding: EdgeInsets.only(left: 8 * scale),
-      child: Shimmer.fromColors(
-        baseColor: AppColors.primaryColor.inverted.withValues(alpha: 0.38),
-        highlightColor: AppColors.primaryColor.inverted.withValues(alpha: 0.90),
-        period: const Duration(milliseconds: 1250),
-        child: Text(
-          text,
-          style: TextStyle(
-            color: AppColors.primaryColor.inverted.withValues(alpha: 0.55),
-            fontSize: 14 * scale,
-            fontFamily: 'Inter',
-            fontWeight: FontWeight.w400,
-            letterSpacing: 0,
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 class _HeaderData {

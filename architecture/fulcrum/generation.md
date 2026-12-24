@@ -75,3 +75,18 @@ Cloudflare Workers AI (and occasionally OpenRouter) may return a complete `appli
 - **OpenRouter text** — an upfront default cost is deducted before streaming. After the stream ends, the real generation cost is fetched from OpenRouter. If the real cost is lower, the delta is refunded; if higher, the delta is charged (capped by the user's remaining balance).
 - **Provider fallback** — when a text request falls back from OpenRouter to Groq or Workers AI, the upfront OpenRouter estimate is refunded in full (`[DYNAMIC_COST] ... Refunded OpenRouter upfront estimate`).
 - **Failure refunds** — any upstream error that terminates the stream (SSE break, API error, final fallback exhaustion) triggers `refundUserCredits` for the amount already deducted. The `creditsDeducted` boolean prevents double refunds.
+
+### Bedrock tool turns
+
+Eligible dynamic text requests use ConverseStream. The adapter converts
+function definitions and the paired tool_use and tool_result history to
+Bedrock content blocks. It emits the normal tool_calls SSE array only after
+the entire batch closes with tool_use. The mobile client owns the approval
+pause and returns matched tool results on the next request. Each request
+retains its moderation, credit and cancellation checks. Routing stays anchored
+to the user's request while the last message is a tool result.
+
+The extreme_chat lane tries the configured Opus profile before Nova Lite.
+CORTEX_OPUS_MODEL_ID selects the runtime profile and CORTEX_OPUS_ENABLED=false
+skips this attempt. Verify role access and region eligibility before rollout.
+Fallback stops once any text or complete tool batch reaches the client.

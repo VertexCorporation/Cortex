@@ -1,6 +1,10 @@
+import 'package:cortex/chat/messages/activity.dart';
+import 'package:cortex/chat/messages/markdown/utils.dart' show openLink;
 import 'package:cortex/plugins/catalog.dart' show pluginActivityIcon;
 import 'package:cortex/design.dart';
+
 import 'dart:async';
+
 import 'package:cortex/app.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -69,7 +73,9 @@ class _ThinkingWidgetState extends State<ThinkingWidget>
     super.initState();
     // Arrow rotation controller
     _arrowController = AnimationController(
-        duration: const Duration(milliseconds: 300), vsync: this);
+      duration: const Duration(milliseconds: 300),
+      vsync: this,
+    );
     _arrowTurns = Tween<double>(begin: 0.0, end: 0.5).animate(
       CurvedAnimation(parent: _arrowController, curve: Curves.easeInOut),
     );
@@ -79,12 +85,17 @@ class _ThinkingWidgetState extends State<ThinkingWidget>
       duration: const Duration(milliseconds: 200),
       vsync: this,
     );
-    _contentFade =
-        Tween<double>(begin: 0.0, end: 1.0).animate(_contentController);
+    _contentFade = Tween<double>(
+      begin: 0.0,
+      end: 1.0,
+    ).animate(_contentController);
     _contentSlide =
         Tween<Offset>(begin: const Offset(0.0, -0.1), end: Offset.zero).animate(
-            CurvedAnimation(
-                parent: _contentController, curve: Curves.easeOutQuad));
+          CurvedAnimation(
+            parent: _contentController,
+            curve: Curves.easeOutQuad,
+          ),
+        );
 
     // Label transition animation (Thinking -> Thought)
     _labelTransitionController = AnimationController(
@@ -127,8 +138,12 @@ class _ThinkingWidgetState extends State<ThinkingWidget>
       return _cachedParsedContent!;
     }
     _cachedContentText = widget.content;
-    _cachedParsedContent = parseText(context, widget.content,
-        fontSize: 12 * widget.scale, isFinished: widget.isFinished);
+    _cachedParsedContent = parseText(
+      context,
+      widget.content,
+      fontSize: 12 * widget.scale,
+      isFinished: widget.isFinished,
+    );
     return _cachedParsedContent!;
   }
 
@@ -179,7 +194,9 @@ class _ThinkingWidgetState extends State<ThinkingWidget>
     if (widget.content.isEmpty) return;
     setState(() {
       _isExpanded = !_isExpanded;
-      if (_isExpanded) {
+      if (MediaQuery.disableAnimationsOf(context)) {
+        _arrowController.value = _contentController.value = _isExpanded ? 1 : 0;
+      } else if (_isExpanded) {
         _arrowController.forward();
         _contentController.forward();
       } else {
@@ -201,6 +218,7 @@ class _ThinkingWidgetState extends State<ThinkingWidget>
 
     final localizations = AppLocalizations.of(context);
     final hasContent = widget.content.isNotEmpty;
+    final reduced = MediaQuery.disableAnimationsOf(context);
 
     // Label texts for both states
     final thinkingLabel =
@@ -216,67 +234,80 @@ class _ThinkingWidgetState extends State<ThinkingWidget>
           Material(
             color: Colors.transparent,
             child: InkWell(
+              splashFactory: NoSplash.splashFactory,
+              highlightColor: Colors.transparent,
               onTap: hasContent ? _toggleExpand : null,
               borderRadius: BorderRadius.circular(8),
               child: Padding(
                 padding: EdgeInsets.symmetric(
-                    vertical: 8.0 * widget.scale,
-                    horizontal: 4.0 * widget.scale),
+                  vertical: 8.0 * widget.scale,
+                  horizontal: 0,
+                ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
+                    Icon(
+                      Icons.psychology_outlined,
+                      size: 19 * widget.scale,
+                      color: AppColors.tertiaryColor,
+                    ),
+                    SizedBox(width: 10 * widget.scale),
                     // Animated text transition from "Thinking" -> "Thought"
-                    AnimatedBuilder(
-                      animation: _labelTransitionController,
-                      builder: (context, child) {
-                        // Show "Thinking" with shimmer when fading out, "Thought" when fading in
-                        final showThinking =
-                            _labelTransitionController.value < 0.5;
-                        final opacity = showThinking
-                            ? _labelFadeOut.value
-                            : _labelFadeIn.value;
+                    Flexible(
+                      child: AnimatedBuilder(
+                        animation: _labelTransitionController,
+                        builder: (context, child) {
+                          // Show "Thinking" with shimmer when fading out, "Thought" when fading in
+                          final showThinking =
+                              _labelTransitionController.value < 0.5;
+                          final opacity = showThinking
+                              ? _labelFadeOut.value
+                              : _labelFadeIn.value;
 
-                        final labelText =
-                            showThinking ? thinkingLabel : thoughtLabel;
+                          final labelText = showThinking
+                              ? thinkingLabel
+                              : thoughtLabel;
 
-                        // Shimmer while the reasoning stream is open — and
-                        // keep it mounted while the label fades out so the
-                        // shimmer melts away with the fade instead of
-                        // snapping to a flat label. The settled "Thought"
-                        // state never shimmers.
-                        final showShimmer = showThinking &&
-                            (!widget.isFinished ||
-                                _labelTransitionController.isAnimating);
+                          // Shimmer while the reasoning stream is open — and
+                          // keep it mounted while the label fades out so the
+                          // shimmer melts away with the fade instead of
+                          // snapping to a flat label. The settled "Thought"
+                          // state never shimmers.
+                          final showShimmer =
+                              showThinking &&
+                              (!widget.isFinished ||
+                                  _labelTransitionController.isAnimating);
 
-                        return Opacity(
-                          opacity: opacity.clamp(0.0, 1.0),
-                          child: showShimmer
-                              ? Shimmer.fromColors(
-                                  baseColor: AppColors.tertiaryColor,
-                                  highlightColor: AppColors.primaryColor
-                                      .withValues(alpha: 0.5),
-                                  period: const Duration(milliseconds: 2000),
-                                  child: Text(
+                          return Opacity(
+                            opacity: opacity.clamp(0.0, 1.0),
+                            child: showShimmer && !reduced
+                                ? Shimmer.fromColors(
+                                    baseColor: AppColors.tertiaryColor,
+                                    highlightColor: AppColors.primaryColor
+                                        .withValues(alpha: 0.5),
+                                    period: const Duration(milliseconds: 2000),
+                                    child: Text(
+                                      labelText,
+                                      style: TextStyle(
+                                        fontSize: 15 * widget.scale,
+                                        fontFamily: 'Inter',
+                                        fontWeight: FontWeight.w400,
+                                        color: AppColors.tertiaryColor,
+                                      ),
+                                    ),
+                                  )
+                                : Text(
                                     labelText,
                                     style: TextStyle(
-                                      fontSize: 14 * widget.scale,
+                                      fontSize: 15 * widget.scale,
                                       fontFamily: 'Inter',
                                       fontWeight: FontWeight.w400,
                                       color: AppColors.tertiaryColor,
                                     ),
                                   ),
-                                )
-                              : Text(
-                                  labelText,
-                                  style: TextStyle(
-                                    fontSize: 14 * widget.scale,
-                                    fontFamily: 'Inter',
-                                    fontWeight: FontWeight.w400,
-                                    color: AppColors.tertiaryColor,
-                                  ),
-                                ),
-                        );
-                      },
+                          );
+                        },
+                      ),
                     ),
 
                     const SizedBox(width: 8),
@@ -314,11 +345,14 @@ class _ThinkingWidgetState extends State<ThinkingWidget>
                 position: _contentSlide,
                 child: Container(
                   margin: EdgeInsets.only(
-                      left: 4 * widget.scale, bottom: 8 * widget.scale),
+                    left: 4 * widget.scale,
+                    bottom: 8 * widget.scale,
+                  ),
                   padding: EdgeInsets.only(
-                      left: 12 * widget.scale,
-                      top: 4 * widget.scale,
-                      bottom: 4 * widget.scale),
+                    left: 12 * widget.scale,
+                    top: 4 * widget.scale,
+                    bottom: 4 * widget.scale,
+                  ),
                   decoration: BoxDecoration(
                     border: Border(
                       left: BorderSide(
@@ -327,9 +361,7 @@ class _ThinkingWidgetState extends State<ThinkingWidget>
                       ),
                     ),
                   ),
-                  child: SelectionArea(
-                    child: _buildContentText(context),
-                  ),
+                  child: SelectionArea(child: _buildContentText(context)),
                 ),
               ),
             ),
@@ -365,207 +397,331 @@ class _ThinkingWidgetState extends State<ThinkingWidget>
   }
 }
 
-/// A compact tool trace shown inside an AI message while the server-side
-/// tool loop is running. It deliberately shares the same arrow and
-/// expand/collapse language as the reasoning block, while keeping tool
-/// details out of the assistant's markdown text.
-class ToolActivityWidget extends StatefulWidget {
-  final String activeTool;
-  final List<String> steps;
-
-  const ToolActivityWidget({
-    super.key,
-    this.activeTool = '',
-    this.steps = const [],
-  });
-
-  @override
-  State<ToolActivityWidget> createState() => _ToolActivityWidgetState();
-}
-
-class _ToolActivityWidgetState extends State<ToolActivityWidget>
-    with TickerProviderStateMixin {
-  bool _expanded = false;
-  late final AnimationController _arrowController;
-  late final Animation<double> _arrowTurns;
-
-  @override
-  void initState() {
-    super.initState();
-    _arrowController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 260),
-    );
-    _arrowTurns = Tween<double>(begin: 0, end: 0.5).animate(
-      CurvedAnimation(parent: _arrowController, curve: Curves.easeInOut),
-    );
-  }
-
-  @override
-  void dispose() {
-    _arrowController.dispose();
-    super.dispose();
-  }
-
-  String _label(BuildContext context, String name, {bool active = false}) {
-    final isTurkish = Localizations.localeOf(context).languageCode == 'tr';
-    if (name.startsWith('plugin:')) return name.substring(7);
-    if (name == 'cortex_plugin_discover') {
-      return isTurkish
-          ? (active ? 'Eklentiler inceleniyor' : 'Eklenti araması')
-          : (active ? 'Checking plugins' : 'Plugin search');
-    }
-    final labels = <String, List<String>>{
-      'run_python_code': ['Kod çalıştırılıyor', 'Kod çalıştırıldı'],
-      'get_weather': ['Hava durumu aranıyor', 'Hava durumu getirildi'],
-      'get_stock_price': ['Piyasa verisi aranıyor', 'Piyasa verisi getirildi'],
-      'read_document': ['Belge okunuyor', 'Belge okundu'],
-      'render_chart': ['Grafik hazırlanıyor', 'Grafik hazırlandı'],
-      'calculate': ['Hesaplanıyor', 'Hesaplandı'],
-      'need_web_search': ['Web aranıyor', 'Web araması tamamlandı'],
-      'web_search': ['Web aranıyor', 'Web araması tamamlandı'],
-    };
-    final pair = labels[name] ??
-        (isTurkish
-            ? ['Araç çalıştırılıyor', 'Araç tamamlandı']
-            : ['Using a tool', 'Tool completed']);
-    if (isTurkish) return active ? pair[0] : pair[1];
-
-    final english = <String, List<String>>{
-      'run_python_code': ['Running code', 'Code executed'],
-      'get_weather': ['Checking weather', 'Weather checked'],
-      'get_stock_price': ['Checking market data', 'Market data checked'],
-      'read_document': ['Reading document', 'Document read'],
-      'render_chart': ['Preparing chart', 'Chart prepared'],
-      'calculate': ['Calculating', 'Calculated'],
-      'need_web_search': ['Searching the web', 'Web search complete'],
-      'web_search': ['Searching the web', 'Web search complete'],
-    };
-    final englishPair = english[name] ?? ['Using a tool', 'Tool completed'];
-    return active ? englishPair[0] : englishPair[1];
-  }
-
-  void _toggle() {
-    if (widget.steps.isEmpty && widget.activeTool.isEmpty) return;
-    setState(() => _expanded = !_expanded);
-    if (_expanded) {
-      _arrowController.forward();
-    } else {
-      _arrowController.reverse();
-    }
-  }
+class ActivityFade extends StatelessWidget {
+  const ActivityFade({super.key, required this.child});
+  final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    final hasActivity = widget.activeTool.isNotEmpty || widget.steps.isNotEmpty;
-    if (!hasActivity) return const SizedBox.shrink();
+    if (MediaQuery.disableAnimationsOf(context)) return child;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 190),
+      curve: Curves.easeOutCubic,
+      child: child,
+      builder: (_, value, child) => Opacity(
+        opacity: value,
+        child: Transform.translate(
+          offset: Offset(0, 4 * (1 - value)),
+          child: child,
+        ),
+      ),
+    );
+  }
+}
 
-    final visibleSteps = <String>[...widget.steps];
-    if (widget.activeTool.isNotEmpty &&
-        (visibleSteps.isEmpty || visibleSteps.last != widget.activeTool)) {
-      visibleSteps.add(widget.activeTool);
+class _ActivityLine extends StatelessWidget {
+  const _ActivityLine(
+    this.icon,
+    this.label,
+    this.scale, {
+    this.live = false,
+    this.trailing,
+  });
+  final Widget icon;
+  final String label;
+  final double scale;
+  final bool live;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final reduced = MediaQuery.disableAnimationsOf(context);
+    final color = AppColors.primaryColor.inverted.withValues(alpha: .69);
+    return Semantics(
+      liveRegion: live,
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: 8 * scale),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox.square(
+              dimension: 21 * scale,
+              child: Center(
+                child: IconTheme(
+                  data: IconThemeData(size: 18 * scale, color: color),
+                  child: icon,
+                ),
+              ),
+            ),
+            SizedBox(width: 9 * scale),
+            Flexible(
+              child: AnimatedSwitcher(
+                duration: reduced
+                    ? Duration.zero
+                    : const Duration(milliseconds: 165),
+                layoutBuilder: (child, previous) => Stack(
+                  alignment: AlignmentDirectional.centerStart,
+                  children: [...previous, ?child],
+                ),
+                child: Text(
+                  label,
+                  key: ValueKey(label),
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: 15 * scale,
+                    height: 1.44,
+                    fontWeight: FontWeight.w400,
+                    color: color,
+                  ),
+                ),
+              ),
+            ),
+            if (trailing != null) ...[const SizedBox(width: 5), trailing!],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class ToolActivityWidget extends StatelessWidget {
+  const ToolActivityWidget({
+    super.key,
+    this.activity,
+    this.activeTool = '',
+    this.steps = const [],
+    this.scale = 1,
+  });
+  final ChatActivity? activity;
+  final String activeTool;
+  final List<String> steps;
+  final double scale;
+
+  @override
+  Widget build(BuildContext context) {
+    final tr = Localizations.localeOf(context).languageCode == 'tr';
+    final rows = [
+      ?activity,
+      for (final step in steps) ChatActivity.decode(step),
+      if (activeTool.isNotEmpty) ChatActivity.decode(activeTool, active: true),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final (index, step) in rows.indexed)
+          ActivityFade(
+            key: ValueKey(step.id.isEmpty ? 'legacy-$index' : step.id),
+            child: _line(step, tr),
+          ),
+      ],
+    );
+  }
+
+  Widget _line(ChatActivity step, bool tr) {
+    // Older conversations store a middle dot or bullet in the display label.
+    final name = step.name.startsWith('plugin:')
+        ? step.name.replaceFirst(RegExp(r' [·•] '), ' | ')
+        : step.name;
+    final active = step.state == ActivityState.running;
+    final plugin = name.startsWith('plugin:');
+    final discover = name.startsWith('discover:');
+    final (icon, turkish, english) = switch (name) {
+      'read_document' => (
+        Icons.description_outlined,
+        ['Belge okunuyor', 'Belge okundu'],
+        ['Reading document', 'Read document'],
+      ),
+      'create_document' => (
+        Icons.note_add_outlined,
+        ['Belge oluşturuluyor', 'Belge oluşturuldu'],
+        ['Creating document', 'Created document'],
+      ),
+      'edit_document' => (
+        Icons.edit_note,
+        ['Belge düzenleniyor', 'Belge düzenlendi'],
+        ['Editing document', 'Edited document'],
+      ),
+      'run_python_code' => (
+        Icons.terminal,
+        ['Kod çalıştırılıyor', 'Kod çalıştırıldı'],
+        ['Running code', 'Ran code'],
+      ),
+      'get_weather' => (
+        Icons.cloud_outlined,
+        ['Hava durumu kontrol ediliyor', 'Hava durumu kontrol edildi'],
+        ['Checking weather', 'Checked weather'],
+      ),
+      'get_stock_price' => (
+        Icons.show_chart,
+        ['Piyasalar inceleniyor', 'Piyasalar incelendi'],
+        ['Checking prices', 'Checked prices'],
+      ),
+      'render_chart' => (
+        Icons.bar_chart,
+        ['Grafik hazırlanıyor', 'Grafik hazırlandı'],
+        ['Preparing chart', 'Prepared chart'],
+      ),
+      'calculate' => (
+        Icons.calculate_outlined,
+        ['Hesaplanıyor', 'Hesaplandı'],
+        ['Calculating', 'Calculated'],
+      ),
+      'web_search' || 'need_web_search' => (
+        Icons.public,
+        ['Web’de aranıyor', 'Web araması'],
+        ['Searching the web', 'Web search'],
+      ),
+      'cortex_plugin_discover' => (
+        Icons.apps,
+        ['Eklentiler inceleniyor', 'Eklentiler incelendi'],
+        ['Checking plugins', 'Checked plugins'],
+      ),
+      _ => (
+        Icons.build_outlined,
+        ['Araç kullanılıyor', 'Araç kullanıldı'],
+        ['Using a tool', 'Used a tool'],
+      ),
+    };
+    final app = discover ? name.substring(9) : '';
+    final base = plugin
+        ? name.substring(7)
+        : discover
+        ? (tr ? '$app | Araçlar' : '$app | Tools')
+        : (tr ? turkish : english)[active ? 0 : 1];
+    final status = switch (step.state) {
+      ActivityState.approval => tr ? 'Onay bekliyor' : 'Awaiting approval',
+      ActivityState.failed => tr ? 'Tamamlanamadı' : 'Failed',
+      ActivityState.denied => tr ? 'İzin verilmedi' : 'Declined',
+      ActivityState.uncertain => tr ? 'Sonuç doğrulanamadı' : 'Outcome unknown',
+      ActivityState.running when discover => tr ? 'İnceleniyor' : 'Checking',
+      ActivityState.running when plugin => tr ? 'Çalışıyor' : 'Running',
+      _ => '',
+    };
+    final label = status.isEmpty
+        ? base
+        : (plugin || discover ? '$base | $status' : status);
+    return _ActivityLine(
+      plugin || discover
+          ? pluginActivityIcon(discover ? 'plugin:$app' : name)
+          : Icon(icon),
+      label,
+      scale,
+      live: active || step.state == ActivityState.approval,
+    );
+  }
+}
+
+class WebActivityWidget extends StatefulWidget {
+  const WebActivityWidget({
+    super.key,
+    required this.active,
+    required this.sources,
+    this.scale = 1,
+  });
+  final bool active;
+  final List<dynamic> sources;
+  final double scale;
+
+  @override
+  State<WebActivityWidget> createState() => _WebActivityWidgetState();
+}
+
+class _WebActivityWidgetState extends State<WebActivityWidget> {
+  bool expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final links = <String, String>{};
+    for (final source in widget.sources) {
+      final raw = source is Map ? (source['url'] ?? source['link']) : source;
+      final uri = raw is String ? Uri.tryParse(raw) : null;
+      if (uri == null ||
+          !['http', 'https'].contains(uri.scheme) ||
+          uri.host.isEmpty ||
+          uri.userInfo.isNotEmpty) {
+        continue;
+      }
+      final title = source is Map ? source['title'] : null;
+      final url = uri.toString();
+      if (title is String && title.trim().isNotEmpty) {
+        links[url] = '${title.trim()} | ${uri.host}';
+      } else {
+        links[url] ??= uri.host;
+      }
     }
-    final isActive = widget.activeTool.isNotEmpty;
-    final title = isActive
-        ? _label(context, widget.activeTool, active: true)
-        : (Localizations.localeOf(context).languageCode == 'tr'
-            ? 'Araç adımları'
-            : 'Tool steps');
-
-    return Padding(
-      padding: const EdgeInsets.only(top: 4, bottom: 4),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: _toggle,
-          borderRadius: BorderRadius.circular(8),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (widget.activeTool.startsWith('plugin:')) ...[
-                      pluginActivityIcon(widget.activeTool),
-                      const SizedBox(width: 6),
-                    ],
-                    Flexible(child: isActive ?
-                      Shimmer.fromColors(
-                        baseColor: AppColors.tertiaryColor,
-                        highlightColor:
-                            AppColors.primaryColor.withValues(alpha: 0.55),
-                        period: const Duration(milliseconds: 1500),
-                        child: Text(
-                          title,
-                          style: TextStyle(
-                            color: AppColors.tertiaryColor,
-                            fontSize: 14,
-                            fontFamily: 'Inter',
-                            fontWeight: FontWeight.w400,
-                          ),
-                        ),
-                      ) :
-                      Text(
-                        title,
-                        style: TextStyle(
-                          color: AppColors.tertiaryColor,
-                          fontSize: 14,
-                          fontFamily: 'Inter',
-                          fontWeight: FontWeight.w400,
-                        ),
-                      )),
-                    const SizedBox(width: 8),
-                    RotationTransition(
-                      turns: _arrowTurns,
-                      child: SvgPicture.asset(
-                        'assets/icons/arrov.svg',
-                        width: CortexDesign.icon,
-                        height: CortexDesign.icon,
-                        colorFilter: ColorFilter.mode(
-                          AppColors.tertiaryColor,
-                          BlendMode.srcIn,
-                        ),
+    if (!widget.active && links.isEmpty) return const SizedBox.shrink();
+    final l = AppLocalizations.of(context)!;
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 190);
+    final details = !expanded
+        ? const SizedBox.shrink()
+        : ActivityFade(
+            child: Padding(
+              padding: EdgeInsetsDirectional.only(start: 30 * widget.scale),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final entry in links.entries)
+                    InkWell(
+                      splashFactory: NoSplash.splashFactory,
+                      highlightColor: Colors.transparent,
+                      onTap: () => openLink(context, entry.key),
+                      child: _ActivityLine(
+                        const Icon(Icons.open_in_new),
+                        entry.value,
+                        widget.scale * .92,
                       ),
                     ),
-                  ],
-                ),
-                SizeTransition(
-                  sizeFactor: CurvedAnimation(
-                    parent: _arrowController,
-                    curve: Curves.easeInOut,
-                  ),
-                  alignment: Alignment.topLeft,
-                  child: Padding(
-                    padding: const EdgeInsets.only(left: 4, top: 5),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: visibleSteps
-                          .asMap()
-                          .entries
-                          .map(
-                            (entry) => Padding(
-                              padding: const EdgeInsets.only(bottom: 3),
-                              child: Text(
-                                '${entry.key + 1}. ${_label(context, entry.value, active: entry.value == widget.activeTool)}',
-                                style: TextStyle(
-                                  color: AppColors.primaryColor.inverted
-                                      .withValues(alpha: 0.62),
-                                  fontSize: 12,
-                                  height: 1.3,
-                                ),
-                              ),
-                            ),
-                          )
-                          .toList(),
-                    ),
-                  ),
-                ),
-              ],
+                ],
+              ),
+            ),
+          );
+    return ActivityFade(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            button: links.isNotEmpty,
+            expanded: links.isEmpty ? null : expanded,
+            child: InkWell(
+              splashFactory: NoSplash.splashFactory,
+              highlightColor: Colors.transparent,
+              onTap: links.isEmpty
+                  ? null
+                  : () => setState(() => expanded = !expanded),
+              child: _ActivityLine(
+                const Icon(Icons.public),
+                widget.active
+                    ? l.searching
+                    : '${l.featureWebSearchTitle} | ${l.webSearchSources} (${links.length})',
+                widget.scale,
+                live: widget.active,
+                trailing: links.isEmpty
+                    ? null
+                    : AnimatedRotation(
+                        turns: expanded ? .5 : 0,
+                        duration: duration,
+                        child: Icon(
+                          Icons.keyboard_arrow_down,
+                          size: 19 * widget.scale,
+                          color: AppColors.tertiaryColor,
+                        ),
+                      ),
+              ),
             ),
           ),
-        ),
+          if (duration == Duration.zero)
+            details
+          else
+            AnimatedSize(
+              duration: duration,
+              alignment: AlignmentDirectional.topStart,
+              curve: Curves.easeOutCubic,
+              child: details,
+            ),
+        ],
       ),
     );
   }

@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - 'lib/chat/**'
+      - 'lib/plugins/**'
       - 'lib/news/**'
       - 'lib/l10n/*.arb'
       - 'test/**'
@@ -31,6 +32,14 @@ jobs:
       - run: flutter gen-l10n
       - name: Analyze the application
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - name: Render chat activity examples
+        run: flutter test --no-pub --dart-define=EXPORT_CHAT=true test/chat_activity_preview_test.dart
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chat-activity-examples
+          path: build/chat-examples/*.png
+          if-no-files-found: error
+          retention-days: 3
       - name: Adaptive layout, fog, composer and theme regressions
         run: >-
           flutter test test/adaptive_surface_test.dart
@@ -43,6 +52,8 @@ jobs:
       - name: Plugin, search and offline catalog regressions
         run: >-
           flutter test test/plugins_test.dart test/search_offline_regression_test.dart
+          test/chat_activity_test.dart test/reasoning_reveal_presentation_test.dart
+          test/integration_permission_account_test.dart
           test/catalog_sync_rules_test.dart test/catalog_persistence_granularity_test.dart
           test/offline_catalog_grouping_test.dart
       - name: News snapshot regression

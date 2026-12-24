@@ -153,7 +153,7 @@ void main() {
     await tester.pumpWidget(field(null));
     expect(find.text('1/10'), findsNothing);
   });
-  testWidgets('root notices deduplicate and queue an undo action', (
+  testWidgets('root notices deduplicate and replace with an undo action', (
     tester,
   ) async {
     final key = GlobalKey<NavigatorState>();
@@ -167,6 +167,9 @@ void main() {
     );
     service.showNotification(message: 'Saved');
     service.showNotification(message: 'Saved');
+    await tester.pumpAndSettle();
+    expect(find.text('Saved'), findsOneWidget);
+    expect(find.text('Undo'), findsNothing);
     IntrovertNotificationService.show(
       key.currentContext!,
       'Hidden',
@@ -174,10 +177,9 @@ void main() {
       onPressed: () => taps++,
     );
     await tester.pumpAndSettle();
-    expect(find.text('Saved'), findsOneWidget);
-    expect(find.text('Undo'), findsNothing);
-    await tester.pump(const Duration(seconds: 4));
-    await tester.pumpAndSettle();
+    expect(find.text('Saved'), findsNothing);
+    expect(find.text('Hidden'), findsOneWidget);
+    expect(find.text('Undo'), findsOneWidget);
     await tester.tap(find.text('Undo'));
     await tester.pumpAndSettle();
     expect(taps, 1);

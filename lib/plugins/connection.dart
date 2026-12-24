@@ -162,7 +162,7 @@ class _ConnectionState extends State<_Connection> with WidgetsBindingObserver {
         builder: (ctx) => AlertDialog(
           backgroundColor: CortexGlass.dialog,
           shape: CortexGlass.shape,
-          title: Text('${l.pluginsDisconnect} · ${plugin.name}'),
+          title: Text('${l.pluginsDisconnect} | ${plugin.name}'),
           content: Text(l.pluginsDisconnectHint),
           actions: [
             TextButton(
@@ -254,7 +254,7 @@ class _ConnectionState extends State<_Connection> with WidgetsBindingObserver {
       ),
 
       if (plugin.description.isNotEmpty) _hint(plugin.description),
-      if (plugin.tools > 0) _hint('${l.pluginsActions} · ${plugin.tools}'),
+      if (plugin.tools > 0) _hint('${l.pluginsActions} | ${plugin.tools}'),
       const SizedBox(height: 18),
       SizedBox(
         width: double.infinity,
@@ -392,7 +392,7 @@ Future<bool> confirmPluginAction(
     useSafeArea: true,
     builder: (ctx) => _Panel([
       PluginIcon(plugin, size: 56),
-      _hint('${plugin.name} · ${l.pluginsReview}'),
+      _hint('${plugin.name} | ${l.pluginsReview}'),
       const SizedBox(height: 8),
       Text(
         tool['name'],
@@ -441,7 +441,7 @@ Future<bool> confirmPluginAction(
           builder: (_, update) => CheckboxListTile(
             value: remember,
             title: Text(l.pluginsAllow),
-            subtitle: Text('${plugin.name} · ${tool['slug']}'),
+            subtitle: Text('${plugin.name} | ${tool['slug']}'),
             onChanged: (value) => update(() => remember = value == true),
           ),
         ),

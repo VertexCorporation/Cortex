@@ -602,7 +602,8 @@ class ConversationProvider with ChangeNotifier {
         // Prevent duplicates
         bool exists = updatedSources.any((existing) {
           if (existing is Map && source is Map) {
-            return existing['url'] == source['url'];
+            final url = source['url'] ?? source['link'];
+            return url != null && (existing['url'] ?? existing['link']) == url;
           }
           return existing == source;
         });

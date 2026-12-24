@@ -25,132 +25,137 @@ class _AiBodyContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    String fullText = reveal.visibleText;
-    String thinkContent = '';
-
-    String mainText = fullText;
-
-    // Whether the reasoning stream has actually closed (the `</think>` tag
-    // has been revealed) — the true reasoning lifecycle, independent of the
-    // block's expand/collapse state below.
-    bool thinkClosed = false;
-
-    final thinkStartMatch = _thinkStart.firstMatch(fullText);
-    if (thinkStartMatch != null) {
-      final contentStart = thinkStartMatch.end;
-      final thinkEndMatch = _thinkEnd.firstMatch(
-        fullText.substring(contentStart),
-      );
-      final thinkEnd = thinkEndMatch == null
-          ? -1
-          : contentStart + thinkEndMatch.start;
-      final contentEnd = thinkEnd != -1 ? thinkEnd : fullText.length;
-
-      thinkContent = fullText.substring(contentStart, contentEnd).trim();
-      thinkClosed = thinkEnd != -1;
-
-      mainText = _withoutThinkingBlocks(fullText)
-          .replaceFirst(_leadingColons, '');
-    }
-
-    final bool hasMainText = mainText.isNotEmpty;
-    final bool hasThink = thinkContent.isNotEmpty;
-    final bool hasMedia = embeddedMedia != null;
-    final bool hasToolActivity =
-        message.toolActivity.isNotEmpty || message.toolSteps.isNotEmpty;
-    final bool hasIncompleteNotice =
+    final text = reveal.visibleText;
+    final searching = message.isWebSearchActive && message.isThinking;
+    final hasSearch =
+        searching || (message.webSearchSources?.isNotEmpty ?? false);
+    final hasMedia = embeddedMedia != null;
+    final hasIncompleteNotice =
         message.isIncomplete && !message.isThinking && !message.isError;
+    final reduced = MediaQuery.disableAnimationsOf(context);
+    final blocks = <Widget>[];
+    var cursor = 0;
 
-    if (!hasMainText &&
-        !hasMedia &&
-        !hasThink &&
-        !hasToolActivity &&
-        !hasIncompleteNotice) {
-      return const SizedBox.shrink();
+    void paragraph(int end) {
+      if (end <= cursor) return;
+      var value = text.substring(cursor, end);
+      if (cursor > 0 && text[cursor - 1] == '>') {
+        value = value.replaceFirst(_leadingColons, '');
+      } else if (cursor > 0) {
+        value = value.trimLeft();
+      }
+      if (value.trim().isNotEmpty) {
+        final content = _buildContent(context, scale, value);
+        blocks.add(
+          SizedBox(
+            key: ValueKey('text-$cursor'),
+            width: double.infinity,
+            child: Padding(
+              padding: EdgeInsets.only(top: 3 * scale, left: 2 * scale),
+              child: reduced
+                  ? content
+                  : AnimatedSize(
+                      alignment: AlignmentDirectional.topStart,
+                      duration: const Duration(milliseconds: 155),
+                      curve: Curves.easeOutCubic,
+                      child: content,
+                    ),
+            ),
+          ),
+        );
+      }
+      cursor = end;
     }
 
-    final thinkBlock = hasThink
-        ? Padding(
-            padding: EdgeInsets.only(
-              top: 8 * scale,
-              left: 2.0 * scale,
-              bottom: 4 * scale,
+    // Use display-text offsets, never inject control markers into markdown.
+    // Consume a reasoning block as a unit, even for stale saved offsets.
+    void through(int end) {
+      while (cursor < end) {
+        final start = _thinkStart.allMatches(text, cursor).firstOrNull;
+        if (start == null || start.start >= end) {
+          paragraph(end);
+          return;
+        }
+        paragraph(start.start);
+        final close = _thinkEnd.allMatches(text, start.end).firstOrNull;
+        final detail = text
+            .substring(start.end, close?.start ?? text.length)
+            .trim();
+        if (detail.isNotEmpty) {
+          blocks.add(
+            ActivityFade(
+              key: ValueKey('thought-${start.start}'),
+              child: ThinkingWidget(
+                content: detail,
+                isFinished: close != null || !message.isThinking,
+                scale: scale,
+                reveal: reveal,
+              ),
             ),
-            // The SAME presentation pipeline the markdown think blocks use
-            // (ThinkingWidget), driven here by the reasoning stream's real
-            // lifecycle: `isFinished` is true only once the `</think>` tag
-            // has been revealed (or the message itself finalized), so the
-            // label shimmers "Thinking" exactly while tokens are still
-            // arriving and then cross-fades to "Thought". Passing the tile's
-            // shared [reveal] timeline makes the reasoning text run through
-            // the same RevealText glyph animation as the main answer.
-            child: ThinkingWidget(
-              content: thinkContent,
-              isFinished: thinkClosed || !message.isThinking,
-              scale: scale,
-              reveal: reveal,
-            ),
-          )
-        : const SizedBox.shrink();
+          );
+        }
+        cursor = close?.end ?? text.length;
+      }
+    }
 
-    final mediaBlock = hasMedia
-        ? Padding(
-            padding: EdgeInsets.only(
-              top: 8 * scale,
-              left: 2.0 * scale,
-              right: 2.0 * scale,
-            ),
-            child: AnimatedSize(
+    final events = [
+      for (final raw in message.toolSteps) ChatActivity.decode(raw),
+      if (message.toolActivity.isNotEmpty)
+        ChatActivity.decode(message.toolActivity, active: true),
+    ];
+    for (final (index, event) in events.indexed) {
+      final offset = event.offset.clamp(0, text.length);
+      // A partial reveal can still be catching up to the tool boundary.
+      if (event.offset > text.length && !reveal.visualComplete) break;
+      through(offset);
+      blocks.add(
+        ToolActivityWidget(
+          key: ValueKey('tool-$index-${event.id}'),
+          activity: event,
+          scale: scale,
+        ),
+      );
+    }
+    through(text.length);
+    if (blocks.isEmpty &&
+        !hasSearch &&
+        !hasMedia &&
+        message.isThinking &&
+        !message.isError) {
+      blocks.add(
+        ActivityFade(
+          child: ThinkingWidget(content: '', scale: scale),
+        ),
+      );
+    }
+
+    final mediaBlock = Padding(
+      padding: EdgeInsets.only(
+        top: 8 * scale,
+        left: 2 * scale,
+        right: 2 * scale,
+      ),
+      child: reduced
+          ? embeddedMedia
+          : AnimatedSize(
               duration: const Duration(milliseconds: 320),
               curve: Curves.easeOutCubic,
               alignment: Alignment.centerLeft,
-              child: embeddedMedia!,
+              child: embeddedMedia,
             ),
-          )
-        : const SizedBox.shrink();
-
-    final toolBlock = hasToolActivity
-        ? Padding(
-            padding: EdgeInsets.only(
-              top: 4 * scale,
-              left: 2.0 * scale,
-              bottom: 2 * scale,
-            ),
-            child: ToolActivityWidget(
-              activeTool: message.toolActivity,
-              steps: message.toolSteps,
-            ),
-          )
-        : const SizedBox.shrink();
-
-    final textBlock = hasMainText
-        ? SizedBox(
-            // Keep the paragraph's horizontal constraint stable while its
-            // reveal grows. Without this, short prefixes repeatedly change
-            // their intrinsic width and the message tile appears to wobble.
-            width: double.infinity,
-            child: Padding(
-              padding: EdgeInsets.only(top: 3 * scale, left: 2.0 * scale),
-              child: AnimatedSize(
-                alignment: AlignmentDirectional.topStart,
-                duration: MediaQuery.disableAnimationsOf(context)
-                    ? Duration.zero
-                    : const Duration(milliseconds: 155),
-                curve: Curves.easeOutCubic,
-                child: _buildContent(context, scale, mainText),
-              ),
-            ),
-          )
-        : const SizedBox.shrink();
-
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (hasThink) thinkBlock,
-        if (hasToolActivity) toolBlock,
+        if (hasSearch)
+          WebActivityWidget(
+            active: searching,
+            sources: message.webSearchSources ?? const [],
+            scale: scale,
+          ),
         if (hasMedia && mediaAboveText) mediaBlock,
-        if (hasMainText) textBlock,
+        ...blocks,
         if (hasMedia && !mediaAboveText) mediaBlock,
         if (hasIncompleteNotice)
           Padding(
@@ -159,26 +164,6 @@ class _AiBodyContent extends StatelessWidget {
           ),
       ],
     );
-  }
-
-  String _withoutThinkingBlocks(String text) {
-    final result = StringBuffer();
-    var cursor = 0;
-    while (cursor < text.length) {
-      final start = _thinkStart.firstMatch(text.substring(cursor));
-      if (start == null) {
-        result.write(text.substring(cursor));
-        break;
-      }
-
-      final startOffset = cursor + start.start;
-      result.write(text.substring(cursor, startOffset));
-      final contentStart = cursor + start.end;
-      final end = _thinkEnd.firstMatch(text.substring(contentStart));
-      if (end == null) break;
-      cursor = contentStart + end.end;
-    }
-    return result.toString();
   }
 
   Widget _buildContent(BuildContext context, double s, String text) {
