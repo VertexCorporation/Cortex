@@ -31,6 +31,8 @@ void main() {
       await plain.writeAsBytes(data);
       await save();
       expect(await MediaCipher.sealed(sealed), true);
+      expect(await MediaCipher.preview(sealed, key, 'item.jpg'), data);
+      expect(await root.list().length, 2);
       await read();
       expect(await output.readAsBytes(), data);
       expect(await plain.readAsBytes(), data);
@@ -76,6 +78,10 @@ void main() {
       Uint8List.fromList(data)..last ^= 1,
     ]) {
       await sealed.writeAsBytes(bytes);
+      await expectLater(
+        MediaCipher.preview(sealed, key, 'item.jpg'),
+        throwsA(anything),
+      );
       await expectLater(read(), throwsA(anything));
       expect(await output.readAsString(), 'keep');
       expect(await root.list().length, 3);
