@@ -260,8 +260,10 @@ class PluginPickerState extends State<PluginPicker>
                                     model.search != query;
                                 final results =
                                     {
-                                      ...model.items,
                                       ...model.installed,
+                                      for (final entry in model.items.entries)
+                                        if (!model.installed.containsKey(entry.key))
+                                          entry.key: entry.value,
                                     }.values.where(
                                       (p) =>
                                           p.matches(model.displayedQuery) ||
