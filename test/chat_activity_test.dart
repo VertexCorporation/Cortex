@@ -23,6 +23,17 @@ Widget host(Widget child) => MaterialApp(
 );
 
 void main() {
+  testWidgets('settled reasoning matches the activity text color', (tester) async {
+    await tester.pumpWidget(host(const Column(children: [
+      ThinkingWidget(content: 'Details', isFinished: true),
+      ToolActivityWidget(steps: ['calculate']),
+    ])));
+    await tester.pumpAndSettle();
+    final thought = tester.widget<Text>(find.text('Düşündü'));
+    final tool = tester.widget<Text>(find.text('Hesaplandı'));
+    expect(thought.style?.color, tool.style?.color);
+  });
+
   for (final thought in [true, false]) {
     testWidgets('disclosure moves following text continuously and reverses ($thought)', (tester) async {
       await tester.pumpWidget(MaterialApp(

@@ -15,6 +15,8 @@ import 'package:cortex/chat/messages/markdown/parser.dart';
 import 'package:cortex/chat/messages/tiles/ai/reveal_text.dart';
 import 'package:cortex/chat/messages/tiles/ai/reveal_timeline.dart';
 
+Color get _activityInk => AppColors.primaryColor.inverted.withValues(alpha: .69);
+
 // Height, rotation and opacity use the same reversible clock. Clip the
 // details at the top edge so already visible rows never slide into place.
 mixin _Disclosure<T extends StatefulWidget> on State<T>, TickerProvider {
@@ -254,7 +256,7 @@ class _ThinkingWidgetState extends State<ThinkingWidget>
                       VertexIcon(
                         Icons.lightbulb_outline,
                         size: 21 * widget.scale,
-                        color: AppColors.tertiaryColor,
+                        color: _activityInk,
                       ),
                       SizedBox(width: 9 * widget.scale),
                       // Animated text transition from "Thinking" -> "Thought"
@@ -287,7 +289,7 @@ class _ThinkingWidgetState extends State<ThinkingWidget>
                               opacity: opacity.clamp(0.0, 1.0),
                               child: showShimmer && !reduced
                                   ? Shimmer.fromColors(
-                                      baseColor: AppColors.tertiaryColor,
+                                      baseColor: _activityInk,
                                       highlightColor: AppColors.primaryColor
                                           .withValues(alpha: 0.5),
                                       period: const Duration(milliseconds: 2000),
@@ -297,7 +299,7 @@ class _ThinkingWidgetState extends State<ThinkingWidget>
                                           fontSize: 15 * widget.scale,
                                           fontFamily: 'Inter',
                                           fontWeight: FontWeight.w400,
-                                          color: AppColors.tertiaryColor,
+                                          color: _activityInk,
                                         ),
                                       ),
                                     )
@@ -307,7 +309,7 @@ class _ThinkingWidgetState extends State<ThinkingWidget>
                                         fontSize: 15 * widget.scale,
                                         fontFamily: 'Inter',
                                         fontWeight: FontWeight.w400,
-                                        color: AppColors.tertiaryColor,
+                                        color: _activityInk,
                                       ),
                                     ),
                             );
@@ -418,7 +420,7 @@ class _ActivityLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final reduced = MediaQuery.disableAnimationsOf(context);
-    final color = AppColors.primaryColor.inverted.withValues(alpha: .69);
+    final color = _activityInk;
     return Semantics(
       liveRegion: live,
       child: Padding(
