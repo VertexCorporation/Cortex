@@ -1,4 +1,7 @@
 import 'dart:async';
+import 'dart:convert';
+
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:cortex/network/fulcrum_http.dart';
 import 'package:dio/dio.dart';
@@ -12,7 +15,7 @@ class PluginFailure implements Exception {
   final String code;
 }
 
-class PluginClient implements PluginApi {
+class PluginClient implements PluginApi, PluginPreview {
   PluginClient(this.uid);
   @override
   final String uid;
@@ -65,6 +68,49 @@ class PluginClient implements PluginApi {
   static final _initial = <(String, String), Future<Json>>{};
   static StreamSubscription<User?>? _session;
   static String? _owner;
+  static Json? freshPage(String uid, String language) {
+    final page = _pages[(uid, language)];
+    if (_owner != uid || page == null || !page.expires.isAfter(DateTime.now())) {
+      return null;
+    }
+    return page.data;
+  }
+
+  static String _key(String language) => 'plugin_public_v1_$language';
+
+  @override
+  Future<List<Plugin>> preview(String language) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_key(language));
+      if (raw == null || raw.length > 160000) return [];
+      final data = jsonDecode(raw) as Json;
+      final age = DateTime.now().millisecondsSinceEpoch - (data['saved'] as int);
+      if (age < 0 || age > const Duration(days: 1).inMilliseconds) return [];
+      return (data['items'] as List).whereType<Json>().map(Plugin.fromJson).toList();
+    } catch (_) {
+      return [];
+    }
+  }
+
+  static Future<void> _savePreview(String language, List<dynamic> items) async {
+    try {
+      final rows = [
+        for (final item in items.whereType<Json>().take(40))
+          {
+            for (final field in ['name', 'slug', 'description', 'logo', 'toolsCount'])
+              if (item[field] is String || item[field] is num) field: item[field],
+          },
+      ];
+      if (rows.isEmpty) return;
+      final data = jsonEncode({'saved': DateTime.now().millisecondsSinceEpoch, 'items': rows});
+      if (data.length > 160000) return;
+      await (await SharedPreferences.getInstance()).setString(_key(language), data);
+    } catch (_) {
+      // A disk error must not discard an otherwise valid network response.
+    }
+  }
+
   static void clearCatalog() {
     _initial.clear();
     _pages.clear();
@@ -88,6 +134,19 @@ class PluginClient implements PluginApi {
       });
     }
     if (body != null || query?['installedOnly'] != null) clearCatalog();
+    if (endpoint == 'getIntegrations' && body == null && active == null &&
+        query != null && query['compact'] == 1 && query['allowPartial'] == 1 &&
+        query['category'] == '' && query['cursor'] == null &&
+        query['search'] is String && (query['search'] as String).isNotEmpty) {
+      final term = (query['search'] as String).toLowerCase();
+      final page = freshPage(uid, query['lang'] as String);
+      final installed = page?['installed'];
+      if (installed is List && page != null) {
+        final matches = installed.whereType<Json>().where((row) =>
+            row['slug'] == term || row['name']?.toString().toLowerCase() == term).toList();
+        if (matches.isNotEmpty) return {'installed': installed, 'items': matches};
+      }
+    }
     if (endpoint != 'getIntegrations' ||
         body != null ||
         active != null ||
@@ -112,6 +171,7 @@ class PluginClient implements PluginApi {
           result['accountsUnavailable'] != true &&
           result['items'] is List &&
           (result['items'] as List).isNotEmpty) {
+        unawaited(_savePreview(key.$2, result['items'] as List));
         _pages[key] = (
           data: result,
           expires: DateTime.now().add(const Duration(minutes: 3)),

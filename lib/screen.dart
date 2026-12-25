@@ -250,6 +250,9 @@ class MainScreenState extends State<MainScreen>
       if (!mounted) return;
       context.read<ModelCatalogProvider>().initialize(context: context);
       context.read<ModelLocalStateProvider>().initialize(context: context);
+      context.read<AppInitializer>().onCoreServicesReady.then((_) {
+        if (mounted) warmPluginCatalog(Localizations.localeOf(context).languageCode);
+      });
     });
   }
 
@@ -383,7 +386,6 @@ class MainScreenState extends State<MainScreen>
 
   String? _pluginUid;
   void openPlugins(String uid) {
-    // Prefetch on navigation intent instead of every signed-in app launch.
     warmPluginCatalog(Localizations.localeOf(context).languageCode);
     _pluginUid = uid;
     closeAxon();

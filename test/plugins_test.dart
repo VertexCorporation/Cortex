@@ -22,6 +22,11 @@ import 'package:flutter_test/flutter_test.dart';
 const gmail = Plugin('gmail', 'Gmail', account: 'acct1');
 const action = 'cortex_plugin_action_1';
 
+class PreviewApi extends FakeApi implements PluginPreview {
+  @override
+  Future<List<Plugin>> preview(String language) async => [gmail];
+}
+
 class FakeApi implements PluginApi {
   @override
   bool current = true;
@@ -252,6 +257,21 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Gmail'), findsOneWidget);
     expect(api.calls, hasLength(2));
+  });
+
+  test('disk preview is locked until fresh account verification', () async {
+    final api = PreviewApi();
+    final catalog = PluginCatalog(api, 'tr');
+    final pending = api.waits[''] = Completer<Json>();
+    final load = catalog.load();
+    await Future<void>.delayed(Duration.zero);
+    expect(catalog.items['gmail']!.connected, isFalse);
+    expect(catalog.accountsUnavailable, isTrue);
+    expect(catalog.installed, isEmpty);
+    pending.complete({'items': [{'name':'Gmail', 'slug':'gmail'}], 'installed': []});
+    await load;
+    expect(catalog.accountsUnavailable, isFalse);
+    catalog.dispose();
   });
 
   test('partial catalog is usable for display only and retry fetches accounts', () async {
@@ -498,6 +518,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(api.calls, isEmpty);
     final before = tester.getRect(find.byType(TextField));
+    await tester.enterText(find.byType(TextField), 'gmailime erişebilir misin');
+    await tester.pumpAndSettle();
+    expect(draft.snapshot('u', controller.text), isEmpty);
+    await tester.tap(find.text('Gmail'));
+    await tester.pumpAndSettle();
+    expect(controller.text, '@Gmail’ime erişebilir misin');
+    expect(draft.snapshot('u', controller.text).single.account, 'acct1');
+    controller.clear();
+    draft.clear();
     await tester.enterText(find.byType(TextField), 'hi @gm');
     await tester.pumpAndSettle();
     expect(find.text('Gmail'), findsOneWidget);
