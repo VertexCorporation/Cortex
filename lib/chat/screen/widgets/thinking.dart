@@ -233,62 +233,75 @@ class _ThinkingWidgetState extends State<ThinkingWidget>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Material(
-            color: Colors.transparent,
-            child: InkWell(
-              splashFactory: NoSplash.splashFactory,
-              highlightColor: Colors.transparent,
-              onTap: hasContent ? _toggleExpand : null,
-              borderRadius: BorderRadius.circular(8),
-              child: Padding(
-                padding: EdgeInsets.symmetric(
-                  vertical: 8.0 * widget.scale,
-                  horizontal: 0,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    VertexIcon(
-                      Icons.lightbulb_outline,
-                      size: 19 * widget.scale,
-                      color: AppColors.tertiaryColor,
-                    ),
-                    SizedBox(width: 10 * widget.scale),
-                    // Animated text transition from "Thinking" -> "Thought"
-                    Flexible(
-                      child: AnimatedBuilder(
-                        animation: _labelTransitionController,
-                        builder: (context, child) {
-                          // Show "Thinking" with shimmer when fading out, "Thought" when fading in
-                          final showThinking =
-                              _labelTransitionController.value < 0.5;
-                          final opacity = showThinking
-                              ? _labelFadeOut.value
-                              : _labelFadeIn.value;
+          Semantics(
+            expanded: hasContent ? _isExpanded : null,
+            button: hasContent,
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                splashFactory: NoSplash.splashFactory,
+                highlightColor: Colors.transparent,
+                onTap: hasContent ? _toggleExpand : null,
+                borderRadius: BorderRadius.circular(8),
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    vertical: 8.0 * widget.scale,
+                    horizontal: 0,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      VertexIcon(
+                        Icons.lightbulb_outline,
+                        size: 21 * widget.scale,
+                        color: AppColors.tertiaryColor,
+                      ),
+                      SizedBox(width: 9 * widget.scale),
+                      // Animated text transition from "Thinking" -> "Thought"
+                      Flexible(
+                        child: AnimatedBuilder(
+                          animation: _labelTransitionController,
+                          builder: (context, child) {
+                            // Show "Thinking" with shimmer when fading out, "Thought" when fading in
+                            final showThinking =
+                                _labelTransitionController.value < 0.5;
+                            final opacity = showThinking
+                                ? _labelFadeOut.value
+                                : _labelFadeIn.value;
 
-                          final labelText = showThinking
-                              ? thinkingLabel
-                              : thoughtLabel;
+                            final labelText = showThinking
+                                ? thinkingLabel
+                                : thoughtLabel;
 
-                          // Shimmer while the reasoning stream is open — and
-                          // keep it mounted while the label fades out so the
-                          // shimmer melts away with the fade instead of
-                          // snapping to a flat label. The settled "Thought"
-                          // state never shimmers.
-                          final showShimmer =
-                              showThinking &&
-                              (!widget.isFinished ||
-                                  _labelTransitionController.isAnimating);
+                            // Shimmer while the reasoning stream is open — and
+                            // keep it mounted while the label fades out so the
+                            // shimmer melts away with the fade instead of
+                            // snapping to a flat label. The settled "Thought"
+                            // state never shimmers.
+                            final showShimmer =
+                                showThinking &&
+                                (!widget.isFinished ||
+                                    _labelTransitionController.isAnimating);
 
-                          return Opacity(
-                            opacity: opacity.clamp(0.0, 1.0),
-                            child: showShimmer && !reduced
-                                ? Shimmer.fromColors(
-                                    baseColor: AppColors.tertiaryColor,
-                                    highlightColor: AppColors.primaryColor
-                                        .withValues(alpha: 0.5),
-                                    period: const Duration(milliseconds: 2000),
-                                    child: Text(
+                            return Opacity(
+                              opacity: opacity.clamp(0.0, 1.0),
+                              child: showShimmer && !reduced
+                                  ? Shimmer.fromColors(
+                                      baseColor: AppColors.tertiaryColor,
+                                      highlightColor: AppColors.primaryColor
+                                          .withValues(alpha: 0.5),
+                                      period: const Duration(milliseconds: 2000),
+                                      child: Text(
+                                        labelText,
+                                        style: TextStyle(
+                                          fontSize: 15 * widget.scale,
+                                          fontFamily: 'Inter',
+                                          fontWeight: FontWeight.w400,
+                                          color: AppColors.tertiaryColor,
+                                        ),
+                                      ),
+                                    )
+                                  : Text(
                                       labelText,
                                       style: TextStyle(
                                         fontSize: 15 * widget.scale,
@@ -297,26 +310,17 @@ class _ThinkingWidgetState extends State<ThinkingWidget>
                                         color: AppColors.tertiaryColor,
                                       ),
                                     ),
-                                  )
-                                : Text(
-                                    labelText,
-                                    style: TextStyle(
-                                      fontSize: 15 * widget.scale,
-                                      fontFamily: 'Inter',
-                                      fontWeight: FontWeight.w400,
-                                      color: AppColors.tertiaryColor,
-                                    ),
-                                  ),
-                          );
-                        },
+                            );
+                          },
+                        ),
                       ),
-                    ),
 
-                    if (hasContent) ...[
-                      const SizedBox(width: 5),
-                      _chevron(widget.scale),
+                      if (hasContent) ...[
+                        const SizedBox(width: 5),
+                        _chevron(widget.scale),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -357,6 +361,7 @@ class _ThinkingWidgetState extends State<ThinkingWidget>
   /// fade duration, stagger, catch-up pacing and generation resets.
   Widget _buildContentText(BuildContext context) {
     final style = TextStyle(
+      fontFamily: DefaultTextStyle.of(context).style.fontFamily,
       color: AppColors.primaryColor.inverted.withValues(alpha: 0.8),
       fontSize: 12 * widget.scale,
       height: 1.4,
@@ -365,6 +370,7 @@ class _ThinkingWidgetState extends State<ThinkingWidget>
     final reveal = widget.reveal;
     if (reveal == null) {
       return RichText(
+        textScaler: MediaQuery.textScalerOf(context),
         text: TextSpan(children: spans, style: style),
       );
     }

@@ -193,7 +193,7 @@ class VertexIcon extends Icon {
     Icons.public: 'assets/icons/world.svg',
     Icons.lightbulb_outline: 'assets/icons/off/reasoning.svg',
     Icons.calculate_outlined: 'assets/icons/calculation.svg',
-    Icons.auto_stories_rounded: 'assets/icons/memory-update.svg',
+    Icons.auto_stories_rounded: 'assets/icons/memoryupdate.svg',
     Icons.terminal_rounded: 'assets/icons/terminal.svg',
     Icons.translate_rounded: 'assets/icons/language.svg',
     Icons.tune_rounded: 'assets/icons/settings.svg',
