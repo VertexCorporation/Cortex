@@ -1,3 +1,4 @@
+import 'reveal_preview.dart';
 import 'dart:async';
 import 'package:cortex/chat/messages/messages.dart';
 import 'package:cortex/plugins/catalog.dart';
@@ -18,6 +19,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 // Render the real activity components with synthetic content, offline.
 void main() {
+  registerRevealPreview();
   testWidgets('chat activity examples render at phone width', (tester) async {
     const export = bool.fromEnvironment('EXPORT_CHAT');
     final original = AppColors.currentTheme;

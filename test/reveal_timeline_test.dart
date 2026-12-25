@@ -26,15 +26,40 @@ void main() {
     expect(reveal.visualComplete, false);
   });
 
-  test('matches reference frame cadence and pressure thresholds', () {
-    for (final length in [10, 23, 49, 91]) {
-      reveal.reset('a' * length, complete: false);
-      frame();
-      expect(reveal.revealedLength, length > 48 ? 2 : 1);
-      frame();
-      expect(reveal.revealedLength, greaterThan(length > 48 ? 2 : 1));
-      expect(reveal.isSettled, false); // characters overlap for 280ms
+  test('equal elapsed time gives similar progress at 60 and 120 Hz', () {
+    int progress(int fps) {
+      reveal.reset('a' * 92, complete: false);
+      for (var i = 0; i < fps ~/ 4; i++) {
+        reveal.advance(Duration(microseconds: (1000000 / fps).round()));
+      }
+      return reveal.revealedLength;
     }
+    expect(progress(60), closeTo(progress(120), 2));
+  });
+
+  test('fast streams accelerate, idle time never banks unbounded credit', () {
+    reveal.reset('a' * 500, complete: false);
+    frame();
+    expect(reveal.revealedLength, greaterThan(8));
+    reveal.reset('', complete: false);
+    for (var i = 0; i < 100; i++) { frame(); }
+    reveal.accept('Bir sonraki kelime', complete: false);
+    frame();
+    expect(reveal.visibleText, 'Bir');
+  });
+
+  test('a split incoming word reaches layout as one piece', () {
+    reveal.reset('Kısa ', complete: false);
+    frame();
+    reveal.accept('Kısa ceva', complete: false);
+    frame(100);
+    expect(reveal.visibleText.trim(), 'Kısa');
+    reveal.accept('Kısa cevap burada', complete: true);
+    for (var i = 0; i < 15; i++) {
+      frame();
+      expect(reveal.visibleText, isNot(endsWith('ceva')));
+    }
+    expect(reveal.visibleText, contains('cevap'));
   });
 
   test('network completion waits for queue AND final fade', () {
@@ -70,8 +95,8 @@ void main() {
     reveal.accept('Hello world  ', complete: false);
     frame();
     reveal.accept('Hello world', complete: true);
-    expect(reveal.visibleText, 'H');
-    expect(reveal.pendingLength, 10);
+    expect(reveal.visibleText, 'Hello');
+    expect(reveal.pendingLength, 6);
     expect(reveal.visualComplete, false);
   });
 
@@ -111,7 +136,9 @@ void main() {
     reveal.accept('stream next', complete: false);
     expect(reveal.pendingLength, 5);
     frame();
-    expect(reveal.visibleText, 'stream ');
+    expect(reveal.visibleText, 'stream');
+    frame(100);
+    expect(reveal.visibleText, 'stream next');
   });
 
   test('restart discards old work and a background gap cannot flush a burst',
@@ -125,7 +152,7 @@ void main() {
     expect(reveal.generation, generation + 1);
     expect(reveal.visibleText, isEmpty);
     frame();
-    expect(reveal.visibleText, 'n');
+    expect(reveal.visibleText, 'new');
   });
 
   test('large bursts finish near one second without shortening glyph fades', () {
@@ -146,6 +173,6 @@ void main() {
     expect(elapsed + 280, lessThanOrEqualTo(1100));
     reveal.accept('${reveal.sourceText}new', complete: false);
     frame();
-    expect(reveal.pendingLength, 2);
+    expect(reveal.visibleText, endsWith('new'));
   });
 }

@@ -172,7 +172,7 @@ class _AiBodyContent extends StatelessWidget {
     PreferenceScope.watch(context);
     s *= Preferences.instance.font;
     final baseStyle = TextStyle(
-      // Match the fresh glyph painter when the text settles into RichText.
+      // Use a single paragraph style throughout the entire reveal.
       fontFamily: DefaultTextStyle.of(context).style.fontFamily,
       fontSize: 17 * s,
       height: Preferences.instance.leading,

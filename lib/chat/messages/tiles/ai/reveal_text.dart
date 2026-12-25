@@ -1,171 +1,73 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
-import 'dart:ui' as ui;
-
 import 'reveal_timeline.dart';
 
-/// Keeps normal RichText layout, selection and recognizers. Only the recent
-/// glyphs are painted separately; the shared clock never rebuilds Markdown.
+/// The real paragraph shapes, lays out and paints the text exactly once.
+/// A short opacity trail changes neither the glyph origins nor their advances.
 class RevealText extends StatefulWidget {
   final InlineSpan text;
   final RevealTimeline timeline;
-  final bool enableVerticalReveal;
   final bool anticipateWrap;
+
   const RevealText({
     super.key,
     required this.text,
     required this.timeline,
-    this.enableVerticalReveal = true,
     this.anticipateWrap = false,
   });
+
   @override
   State<RevealText> createState() => _RevealTextState();
 }
 
+typedef _Run = ({int start, int end, double birth});
+
 class _RevealTextState extends State<RevealText> {
-  String _previous = '';
-  List<double> _births = [];
   int _generation = -1;
-  static final _whitespace = RegExp(r'^\s+$');
+  String _previous = '';
+  final _runs = <_Run>[];
 
   @override
   Widget build(BuildContext context) {
-    if (MediaQuery.disableAnimationsOf(context)) {
-      return RichText(
-        text: widget.text,
-        textScaler: MediaQuery.textScalerOf(context),
-        selectionRegistrar: SelectionContainer.maybeOf(context),
-        selectionColor: DefaultSelectionStyle.of(context).selectionColor,
-      );
-    }
     final timeline = widget.timeline;
     final plain = widget.text.toPlainText(includeSemanticsLabels: false);
+    final reduced = MediaQuery.disableAnimationsOf(context);
     if (_generation != timeline.generation) {
+      _runs.clear();
       _previous = '';
-      _births = [];
       _generation = timeline.generation;
     }
-    // Markdown can remove delimiters while retaining the text between them.
-    // Preserve both unchanged ends so closing a delimiter never re-fades them.
-    var prefix = 0;
-    while (prefix < _previous.length &&
-        prefix < plain.length &&
-        _previous.codeUnitAt(prefix) == plain.codeUnitAt(prefix)) {
-      prefix++;
-    }
-    var suffix = 0;
-    while (suffix < _previous.length - prefix &&
-        suffix < plain.length - prefix &&
-        _previous.codeUnitAt(_previous.length - suffix - 1) ==
-            plain.codeUnitAt(plain.length - suffix - 1)) {
-      suffix++;
-    }
-    final births = List<double>.filled(plain.length, timeline.clock.value);
-    for (var i = 0; i < prefix; i++) {
-      births[i] = _births[i];
-    }
-    final newCount = (plain.length - suffix) - prefix;
     final now = timeline.clock.value;
-    for (var i = 0; i < newCount; i++) {
-      final stagger = newCount > 1 ? (i / newCount) * 50.0 : 0.0;
-      births[prefix + i] = now - 50.0 + stagger;
+    if (reduced || timeline.isSettled) {
+      _runs.clear();
+    } else {
+      _runs.removeWhere((run) => now - run.birth >= RevealTimeline.fadeMilliseconds);
+      if (plain.startsWith(_previous)) {
+        if (plain.length > _previous.length) {
+          _runs.add((start: _previous.length, end: plain.length, birth: now));
+        }
+      } else {
+        // Markdown can replace delimiters with styled spans or a widget.
+        // Keep the unchanged prefix, never fade the whole paragraph again.
+        var prefix = 0;
+        while (prefix < _previous.length && prefix < plain.length &&
+            plain.codeUnitAt(prefix) == _previous.codeUnitAt(prefix)) {
+          prefix++;
+        }
+        _runs.removeWhere((run) => run.end > prefix);
+      }
     }
-    for (var i = 0; i < suffix; i++) {
-      births[plain.length - i - 1] = _births[_births.length - i - 1];
-    }
-    _births = births;
     _previous = plain;
-    var offset = 0;
-    final glyphs = <RevealGlyph>[];
-    final scaler = MediaQuery.textScalerOf(context);
-    final direction = Directionality.of(context);
-    InlineSpan visit(InlineSpan span, TextStyle inherited) {
-      final style = inherited.merge(span.style);
-      if (span is WidgetSpan) {
-        offset++;
-        // Preserve code blocks, citations and controls as real Flutter widgets.
-        return span;
-      }
-      if (span is! TextSpan) return span;
-      final children = <InlineSpan>[];
-      final source = span.text ?? '';
-      var stable = StringBuffer();
-      void flushStable() {
-        if (stable.isNotEmpty) {
-          children.add(
-            TextSpan(text: stable.toString(), recognizer: span.recognizer),
-          );
-          stable = StringBuffer();
-        }
-      }
-
-      for (final character in source.characters) {
-        final birth = births[offset];
-        final fresh =
-            offset >= plain.length - 64 &&
-            !timeline.isSettled &&
-            !_whitespace.hasMatch(character) &&
-            timeline.clock.value - birth < RevealTimeline.fadeMilliseconds;
-        if (fresh) {
-          flushStable();
-          glyphs.add(
-            RevealGlyph(
-              offset,
-              offset + character.length,
-              birth,
-              TextPainter(
-                text: TextSpan(text: character, style: style),
-                textDirection: direction,
-                textScaler: scaler,
-              )..layout(),
-            ),
-          );
-          // Transparent glyph still participates in shaping, wrapping, hit
-          // testing and accessibility at its final location.
-          children.add(
-            TextSpan(
-              text: character,
-              recognizer: span.recognizer,
-              style: TextStyle(
-                foreground: Paint()..color = Colors.transparent,
-                background: Paint()..color = Colors.transparent,
-                decorationColor: Colors.transparent,
-              ),
-            ),
-          );
-        } else {
-          stable.write(character);
-        }
-        offset += character.length;
-      }
-      flushStable();
-      for (final child in span.children ?? const <InlineSpan>[]) {
-        children.add(visit(child, style));
-      }
-      return TextSpan(
-        style: span.style,
-        children: children,
-        recognizer: span.recognizer,
-        mouseCursor: span.mouseCursor,
-        onEnter: span.onEnter,
-        onExit: span.onExit,
-        semanticsLabel: span.semanticsLabel,
-        locale: span.locale,
-        spellOut: span.spellOut,
-      );
-    }
-
-    final text = visit(widget.text, DefaultTextStyle.of(context).style);
-    return _GlyphPaint(
+    return _WordFade(
       clock: timeline.clock,
-      glyphs: glyphs,
-      next: widget.anticipateWrap ? timeline.layoutHint : '',
-      verticalReveal: widget.enableVerticalReveal && timeline.verticalReveal,
+      runs: List.of(_runs),
+      next: widget.anticipateWrap && !reduced ? timeline.layoutHint : '',
       child: RichText(
-        text: text,
-        textScaler: scaler,
-        textDirection: direction,
+        text: widget.text,
+        textScaler: MediaQuery.textScalerOf(context),
         selectionRegistrar: SelectionContainer.maybeOf(context),
         selectionColor: DefaultSelectionStyle.of(context).selectionColor,
       ),
@@ -173,70 +75,43 @@ class _RevealTextState extends State<RevealText> {
   }
 }
 
-class RevealGlyph {
-  final int start;
-  final int end;
-  final double bornAt;
-  final TextPainter painter;
-  List<Rect> boxes = const [];
-  RevealGlyph(this.start, this.end, this.bornAt, this.painter);
-}
-
-class _GlyphPaint extends SingleChildRenderObjectWidget {
+class _WordFade extends SingleChildRenderObjectWidget {
   final ValueNotifier<double> clock;
-  final List<RevealGlyph> glyphs;
-  final bool verticalReveal;
+  final List<_Run> runs;
   final String next;
-  const _GlyphPaint({
+  const _WordFade({
     required this.clock,
-    required this.glyphs,
-    required this.verticalReveal,
+    required this.runs,
     required this.next,
     required super.child,
   });
+
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderGlyphPaint(clock, glyphs, verticalReveal, next);
+      _RenderWordFade(clock, runs, next);
+
   @override
-  void updateRenderObject(
-    BuildContext context,
-    covariant _RenderGlyphPaint renderObject,
-  ) {
-    renderObject.update(clock, glyphs, verticalReveal, next);
+  void updateRenderObject(BuildContext context, _RenderWordFade renderObject) {
+    renderObject.update(clock, runs, next);
   }
 }
 
-class _RenderGlyphPaint extends RenderProxyBox {
+class _RenderWordFade extends RenderProxyBox {
   ValueNotifier<double> _clock;
-  List<RevealGlyph> _glyphs;
-  bool _verticalReveal;
+  List<_Run> _runs;
   String _next;
-  final Map<double, double> _lineBirths = {};
-  _RenderGlyphPaint(
-    this._clock,
-    this._glyphs,
-    this._verticalReveal,
-    this._next,
-  );
-  static const _curve = Cubic(.2, .8, .25, 1);
+  final _boxes = <({ui.TextBox box, double birth})>[];
 
-  void update(
-    ValueNotifier<double> clock,
-    List<RevealGlyph> glyphs,
-    bool verticalReveal,
-    String next,
-  ) {
-    _next = next;
-    _verticalReveal = verticalReveal;
+  _RenderWordFade(this._clock, this._runs, this._next);
+
+  void update(ValueNotifier<double> clock, List<_Run> runs, String next) {
     if (_clock != clock) {
       if (attached) _clock.removeListener(markNeedsPaint);
       _clock = clock;
       if (attached) _clock.addListener(markNeedsPaint);
     }
-    for (final glyph in _glyphs) {
-      glyph.painter.dispose();
-    }
-    _glyphs = glyphs;
+    _runs = runs;
+    _next = next;
     markNeedsLayout();
   }
 
@@ -253,125 +128,67 @@ class _RenderGlyphPaint extends RenderProxyBox {
   }
 
   @override
-  void dispose() {
-    for (final glyph in _glyphs) {
-      glyph.painter.dispose();
-    }
-    super.dispose();
-  }
-
-  @override
   void performLayout() {
     super.performLayout();
-    _lineBirths.clear();
+    _boxes.clear();
     final paragraph = child;
-    if (paragraph is RenderParagraph) {
-      // Reserve one line without placing pending data in semantics, copy or paint.
-      if (_next.isNotEmpty && constraints.hasBoundedWidth) {
-        final position = TextPosition(
-          offset: paragraph.text
-              .toPlainText(includeSemanticsLabels: false)
-              .length,
-        );
-        final caret = paragraph.getOffsetForCaret(position, Rect.zero);
-        final free = paragraph.textDirection == TextDirection.rtl
-            ? caret.dx
-            : size.width - caret.dx;
-        final probe = TextPainter(
-          text: TextSpan(text: _next, style: paragraph.text.style),
-          textDirection: paragraph.textDirection,
-          textScaler: paragraph.textScaler,
-        )..layout();
-        if (_next.startsWith('\n') || probe.width > free) {
-          size = constraints.constrain(
-            Size(size.width, size.height + probe.preferredLineHeight),
-          );
-        }
-        probe.dispose();
+    if (paragraph is! RenderParagraph) return;
+
+    // Preflight the received next word at the same width, direction and
+    // scale. Pending text is never added to selection, semantics or paint.
+    if (_next.isNotEmpty && constraints.hasBoundedWidth &&
+        paragraph.childCount == 0) {
+      final probe = TextPainter(
+        text: TextSpan(style: paragraph.text.style, children: [
+          paragraph.text,
+          TextSpan(text: _next),
+        ]),
+        textDirection: paragraph.textDirection,
+        textScaler: paragraph.textScaler,
+      )..layout(maxWidth: constraints.maxWidth);
+      if (probe.height > size.height) {
+        size = constraints.constrain(Size(size.width, probe.height));
       }
-      for (final glyph in _glyphs) {
-        glyph.boxes = paragraph
-            .getBoxesForSelection(
-              TextSelection(baseOffset: glyph.start, extentOffset: glyph.end),
-            )
-            .map((box) => box.toRect())
-            .toList(growable: false);
-        if (glyph.boxes.isNotEmpty) {
-          final top = glyph.boxes.first.top;
-          final previous = _lineBirths[top];
-          if (previous == null || glyph.bornAt < previous) {
-            _lineBirths[top] = glyph.bornAt;
-          }
-        }
+      probe.dispose();
+    }
+    for (final run in _runs) {
+      final boxes = paragraph.getBoxesForSelection(
+        TextSelection(baseOffset: run.start, extentOffset: run.end),
+        boxHeightStyle: ui.BoxHeightStyle.max,
+      );
+      for (final box in boxes) {
+        if (box.right > box.left) _boxes.add((box: box, birth: run.birth));
       }
     }
   }
 
   @override
-  Rect get paintBounds => super.paintBounds.inflate(6);
-  @override
   void paint(PaintingContext context, Offset offset) {
-    super.paint(context, offset);
-    // Share one shader per active line. The mask uses the existing small
-    // glyph layer, never a second offscreen surface covering the message.
-    final masks = <double, Paint>{};
-    // Only the leading edge is soft. Reuse two small kernels across glyphs.
-    final blur = <int, ui.ImageFilter>{};
-    final visibleBounds = context.canvas.getLocalClipBounds().inflate(6);
-    for (final glyph in _glyphs) {
-      final progress = _curve.transform(
-        ((_clock.value - glyph.bornAt) / RevealTimeline.fadeMilliseconds).clamp(
-          0.0,
-          1.0,
-        ),
-      );
-      if (progress == 0 || glyph.boxes.isEmpty) continue;
-      final box = glyph.boxes.first;
-      final position =
-          offset +
-          Offset(
-            box.left - 3.5 * (1 - progress),
-            box.top +
-                (box.height - glyph.painter.height) / 2 +
-                1.5 * (1 - progress),
-          );
-      final canvas = context.canvas;
-      // Old devices need not composite animated glyphs outside the viewport.
-      if (!visibleBounds.overlaps((position & glyph.painter.size).inflate(4))) {
-        continue;
-      }
-      if (progress < 1) {
-        final paint = Paint()..color = Color.fromRGBO(255, 255, 255, progress);
-        if (progress < .75 && _glyphs.length <= 28) {
-          final step = progress < .42 ? 2 : 1;
-          paint.imageFilter = blur.putIfAbsent(
-            step,
-            () => ui.ImageFilter.blur(sigmaX: .65 * step, sigmaY: .65 * step),
-          );
-        }
-        canvas.saveLayer((position & glyph.painter.size).inflate(4), paint);
-      }
-      glyph.painter.paint(canvas, position);
-      if (_verticalReveal && progress < 1) {
-        final mask = masks.putIfAbsent(box.top, () {
-          final age =
-              ((_clock.value - (_lineBirths[box.top] ?? glyph.bornAt)) /
-                      RevealTimeline.fadeMilliseconds)
-                  .clamp(0.0, 1.0);
-          // A full line-height feather moves from above to below the line.
-          // Opacity is continuous at both ends; there is no clipping edge.
-          final front = offset.dy + box.top + box.height * (2 * age - 1);
-          return Paint()
-            ..blendMode = BlendMode.dstIn
-            ..shader = ui.Gradient.linear(
-              Offset(0, front),
-              Offset(0, front + box.height),
-              const [Colors.white, Colors.transparent],
-            );
-        });
-        canvas.drawRect((position & glyph.painter.size).inflate(4), mask);
-      }
-      if (progress < 1) canvas.restore();
+    // Embedded platform layers must never be flattened into the text mask.
+    if (_boxes.isEmpty || child!.needsCompositing) {
+      super.paint(context, offset);
+      return;
     }
+    final canvas = context.canvas;
+    canvas.saveLayer(offset & size, Paint());
+    super.paint(context, offset);
+    final mask = Paint()..blendMode = BlendMode.dstOut;
+    for (final entry in _boxes) {
+      final t = ((_clock.value - entry.birth) / RevealTimeline.fadeMilliseconds)
+          .clamp(0.0, 1.0);
+      if (t >= 1) continue;
+      final rect = entry.box.toRect().shift(offset);
+      final left = entry.box.direction == TextDirection.ltr;
+      // A slight leading edge within each incoming batch, with no translation.
+      final start = Curves.easeOut.transform((t * 1.18).clamp(0.0, 1.0));
+      final end = Curves.easeOut.transform(((t - .14) / .86).clamp(0.0, 1.0));
+      mask.shader = ui.Gradient.linear(
+        left ? rect.centerLeft : rect.centerRight,
+        left ? rect.centerRight : rect.centerLeft,
+        [Colors.white.withValues(alpha: 1 - start), Colors.white.withValues(alpha: 1 - end)],
+      );
+      canvas.drawRect(rect, mask);
+    }
+    canvas.restore();
   }
 }

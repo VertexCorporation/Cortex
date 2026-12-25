@@ -3,7 +3,8 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart' show CharacterRange;
 
-/// The reference's requestAnimationFrame scheduler, separate from glyph fades.
+/// A time-based queue. Words enter layout together so the end of a word
+/// cannot push its already painted prefix down onto the next line.
 /// Positions are UTF-16 offsets, advanced only at grapheme boundaries.
 class RevealTimeline extends ChangeNotifier {
   static const fadeMilliseconds = 280.0;
@@ -13,7 +14,11 @@ class RevealTimeline extends ChangeNotifier {
   bool networkComplete = false;
   double _lastRevealAt = -fadeMilliseconds;
   double _catchUpRate = 0;
-  bool verticalReveal = false;
+  double _credit = 0;
+  double _rate = 0;
+  double? _waitingSince;
+  static final _word = RegExp(r'(?:[ \t]+|(?<![^\s<>]))[^\s<>\u3000-\u9fff]{1,36}(?=\s|[<>]|$)');
+
   int generation = 0;
   late CharacterRange _cursor = CharacterRange('');
 
@@ -55,7 +60,8 @@ class RevealTimeline extends ChangeNotifier {
     bool showImmediately = false,
   }) {
     generation++;
-    verticalReveal = false;
+    _credit = _rate = 0;
+    _waitingSince = null;
     _catchUpRate = 0;
     sourceText = text;
     networkComplete = complete;
@@ -78,6 +84,8 @@ class RevealTimeline extends ChangeNotifier {
         shared++;
       }
       revealedLength = shared;
+      _waitingSince = null;
+      _credit = 0;
     }
     sourceText = text;
     networkComplete = complete;
@@ -99,48 +107,56 @@ class RevealTimeline extends ChangeNotifier {
     _cursor = CharacterRange.at(sourceText, revealedLength);
   }
 
-  /// Same ceil/minimum-one policy and pressure thresholds as revealStep(delta).
-  /// Delta is capped at 100ms so returning from the background cannot dump text.
+  // Carry fractional work between ticks. When a complete word enters early,
+  // pay for its graphemes on the next ticks instead of rounding every frame up.
   void advance(Duration delta) {
     final ms = (delta.inMicroseconds / 1000).clamp(0.0, 100.0);
     if (ms <= 0) return;
     final wasComplete = visualComplete;
     final wasSettled = isSettled;
     clock.value += ms;
-    var changed = false;
+    final before = revealedLength;
     if (pendingLength > 0) {
-      if (pendingLength >= 180) verticalReveal = true;
       if (networkComplete && _catchUpRate == 0 && pendingLength > 100) {
-        _catchUpRate = pendingLength / 0.65;
+        _catchUpRate = pendingLength / .65;
       }
-      final pressure = pendingLength;
-      final double targetRate = _catchUpRate > 0
-          ? _catchUpRate
-          : pressure > 91
-          ? pressure / .32
-          : pressure > 48
-          ? 120.0
-          : pressure > 15
-          ? 55.0
-          : 35.0;
-      final count = math.max(1, (targetRate * ms / 1000).ceil());
-      for (var i = 0; i < count && _cursor.moveNext(); i++) {
-        revealedLength = _cursor.stringBeforeLength + _cursor.current.length;
+      final target = 27.0 + pendingLength * 1.7;
+      final weight = 1 - math.exp(-ms / 95);
+      _rate = _rate == 0 || wasSettled ? target : _rate + (target - _rate) * weight;
+      final rate = _catchUpRate > 0 ? _catchUpRate : _rate;
+      _credit += rate * ms / 1000;
+      while (pendingLength > 0 && _credit > 0) {
+        final word = _word.matchAsPrefix(sourceText, revealedLength);
+        if (!networkComplete && word?.end == sourceText.length &&
+            revealedLength > 0 && !wasSettled) {
+          // Give split network tokens a short window to finish a word.
+          _waitingSince ??= clock.value;
+          if (clock.value - _waitingSince! < 86) break;
+        }
+        _waitingSince = null;
+        final end = word?.end ?? revealedLength + 1;
+        var cost = 0;
+        while (revealedLength < end && _cursor.moveNext()) {
+          revealedLength = _cursor.stringBeforeLength + _cursor.current.length;
+          cost++;
+        }
+        if (cost == 0) break;
+        _credit -= math.min(cost, 9);
       }
-      _lastRevealAt = clock.value;
-      changed = true;
+      if (revealedLength != before) _lastRevealAt = clock.value;
       if (pendingLength == 0) {
-        _catchUpRate = 0;
+        _credit = _catchUpRate = 0;
+        _waitingSince = null;
       }
     }
-    if (changed || wasComplete != visualComplete || wasSettled != isSettled) {
-      if (isSettled) verticalReveal = false;
+    if (revealedLength != before || wasComplete != visualComplete || wasSettled != isSettled) {
       notifyListeners();
     }
   }
 
   void flush() {
-    verticalReveal = false;
+    _credit = _rate = 0;
+    _waitingSince = null;
     _catchUpRate = 0;
     revealedLength = sourceText.length;
     _lastRevealAt = clock.value - fadeMilliseconds;
