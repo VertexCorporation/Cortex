@@ -69,6 +69,13 @@ class _AxonConversationListState extends State<AxonConversationList>
     final pins = {
       for (final id in ids) id: vm.conversationManagers[id]?.isStarred == true,
     };
+    // The tile has already collapsed. Replaying it as an outgoing move
+    // would restore its full height and animate the next row a second time.
+    if (animate && _displayedIds.any((id) =>
+        !pins.containsKey(id) && vm.conversationManagers[id]?.isDeleted == true)) {
+      animate = false;
+      _move.stop();
+    }
     final changed = ids
         .where((id) => _pinState.containsKey(id) && _pinState[id] != pins[id])
         .toSet();
@@ -295,6 +302,11 @@ class _AxonConversationListState extends State<AxonConversationList>
         child: ListView.builder(
           controller: widget.scrollController,
           padding: const EdgeInsets.only(bottom: 88),
+          findChildIndexCallback: (key) {
+            if (_rows.isNotEmpty || key is! ValueKey<String>) return null;
+            final index = _displayedIds.indexOf(key.value);
+            return index < 0 ? null : index + 1; // Header occupies index zero.
+          },
           itemCount: _displayedIds.isEmpty
               ? 2
               : (_rows.isEmpty ? _displayedIds.length : _rows.length) + 1,

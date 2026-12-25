@@ -1,14 +1,17 @@
 import 'package:cortex/chat/services/keyboard_scroll.dart';
 import 'package:cortex/design.dart';
+import 'package:cortex/notifications/introvert.dart';
 import 'package:cortex/screen.dart' show MainScreenView;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('bottom controls leave the top edge for notices', () {
+  test('only chat uses top notices and each catalog owns its search anchor', () {
     expect(MainScreenView.values.where((v) => v.noticesFromTop), [
-      MainScreenView.chat, MainScreenView.plugins, MainScreenView.space,
+      MainScreenView.chat,
     ]);
+    expect(MainScreenView.space.noticeAnchor, IntrovertNotificationService.spaceSearch);
+    expect(MainScreenView.plugins.noticeAnchor, IntrovertNotificationService.pluginsSearch);
   });
 
   for (final gap in [0.0, 2.0, 180.0]) {

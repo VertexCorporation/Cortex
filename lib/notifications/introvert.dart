@@ -71,13 +71,19 @@ class IntrovertNotificationService {
   static final composer = GlobalKey(debugLabel: 'notice composer');
   static final footer = GlobalKey(debugLabel: 'notice footer');
 
-  @visibleForTesting
-  static ({bool fromTop, bool drawer, Rect? bounds}) axonPlacement() {
-    final box = footer.currentContext?.findRenderObject();
-    final bounds = box is RenderBox && box.attached && box.hasSize
+  static final spaceSearch = GlobalKey(debugLabel: 'Space search');
+  static final pluginsSearch = GlobalKey(debugLabel: 'Plugins search');
+
+  static Rect? _bounds(GlobalKey? key) {
+    final box = key?.currentContext?.findRenderObject();
+    return box is RenderBox && box.attached && box.hasSize
         ? box.localToGlobal(Offset.zero) & box.size
         : null;
-    return (fromTop: false, drawer: true, bounds: bounds);
+  }
+
+  @visibleForTesting
+  static ({bool fromTop, bool drawer, Rect? bounds}) axonPlacement() {
+    return (fromTop: false, drawer: true, bounds: _bounds(footer));
   }
 
   static ({bool fromTop, bool drawer, Rect? bounds}) _placement() {
@@ -95,7 +101,7 @@ class IntrovertNotificationService {
     final sheet = route is ModalBottomSheetRoute || route is WelcomeRoute;
     final main = mainScreenKey.currentState;
     final drawer = main != null && main.axonAnimation.value > 0;
-    if (drawer) return axonPlacement();
+    if (drawer && route?.isFirst != false) return axonPlacement();
     if (main == null ||
         sheet ||
         route is PopupRoute ||
@@ -104,7 +110,11 @@ class IntrovertNotificationService {
         route?.isFirst == false) {
       return (fromTop: sheet, drawer: false, bounds: null);
     }
-    return (fromTop: main.noticesFromTop, drawer: false, bounds: null);
+    return (
+      fromTop: main.noticesFromTop,
+      drawer: false,
+      bounds: _bounds(main.noticeAnchor),
+    );
   }
 
   final GlobalKey<NavigatorState> navigatorKey;

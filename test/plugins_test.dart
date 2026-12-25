@@ -1,3 +1,5 @@
+import 'package:cortex/brand/refresh.dart';
+import 'package:cortex/glass.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:cortex/theme.dart';
 import 'package:provider/provider.dart';
@@ -156,6 +158,37 @@ Widget host(Widget child) => ChangeNotifierProvider(
 );
 
 void main() {
+  testWidgets('pull to refresh stays below the app bar and retracts once', (tester) async {
+    var calls = 0;
+    final pending = Completer<void>();
+    await tester.pumpWidget(host(Scaffold(
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(),
+      body: CortexRefresh(
+        onRefresh: () {
+          calls++;
+          return pending.future;
+        },
+        child: ListView(physics: const AlwaysScrollableScrollPhysics()),
+      ),
+    )));
+    final glass = find.descendant(
+      of: find.byType(CortexRefresh), matching: find.byType(GlassClip),
+    );
+    expect(glass, findsNothing);
+    await tester.drag(find.byType(ListView), const Offset(0, 420));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(calls, 1);
+    expect(tester.getTopLeft(glass).dy,
+        greaterThanOrEqualTo(tester.getBottomLeft(find.byType(AppBar)).dy));
+    pending.complete();
+    await tester.pumpAndSettle();
+    expect(glass, findsNothing);
+    expect(calls, 1);
+  });
+
   testWidgets('selected app keeps one editable slot for the icon and joins suffixes', (tester) async {
     final draft = PluginDraft()..select('u', gmail);
     final controller = PluginTextController(draft, icon: (_) => const Icon(Icons.mail_outline));
