@@ -11,6 +11,7 @@ import 'package:cortex/chat/messages/messages.dart';
 
 import '../../cache.dart';
 import '../../sync/open_conversation.dart';
+import 'response_batch.dart';
 
 /// A dedicated provider responsible for managing the state of an active conversation.
 ///
@@ -46,31 +47,7 @@ class ConversationProvider with ChangeNotifier {
 
   int _lastCleanupToken = 0;
 
-  // Streaming performance: throttle UI updates and use StringBuffer for memory efficiency
-  Timer? _streamThrottleTimer;
-  bool _hasPendingStreamUpdate = false;
-  static const _streamThrottleDuration = Duration(milliseconds: 16); // ~60fps
-  // Only unpublished deltas. Metadata-only copies retain their notifier,
-  // while a replacement response gets an independent stream identity.
-  final _pendingText = StringBuffer();
-  ValueNotifier<String>? _pendingOwner;
-
-  void _discardPendingText() {
-    _pendingText.clear();
-    _pendingOwner = null;
-  }
-
-  void _publishPendingText() {
-    if (_pendingText.isEmpty) return;
-    final message = _messages.lastOrNull;
-    if (message == null || !identical(message.notifier, _pendingOwner)) {
-      _discardPendingText();
-      return;
-    }
-    final text = message.text + _pendingText.toString();
-    _discardPendingText();
-    _messages[_messages.length - 1] = message.copyWithText(text);
-  }
+  late final _responseBatch = ResponseBatch(() => _messages, notifyListeners);
 
   StreamSubscription? _authSub;
 
@@ -99,8 +76,7 @@ class ConversationProvider with ChangeNotifier {
 
   @override
   void dispose() {
-    _streamThrottleTimer?.cancel();
-    _discardPendingText();
+    _responseBatch.reset();
     _authSub?.cancel();
     super.dispose();
   }
@@ -168,11 +144,7 @@ class ConversationProvider with ChangeNotifier {
     bool startLoading = false,
   }) {
     // Cancel any pending stream updates
-    _streamThrottleTimer?.cancel();
-    _streamThrottleTimer = null;
-    _hasPendingStreamUpdate = false;
-
-    _discardPendingText();
+    _responseBatch.reset();
     _messages = [];
     _conversationID = null;
     _conversationTitle = null;
@@ -195,11 +167,7 @@ class ConversationProvider with ChangeNotifier {
   /// Strictly resets all conversation state for a complete sign-out, ensuring
   /// no memory leaks or persisting sessions leak into another user's account.
   void resetForLogout() {
-    _streamThrottleTimer?.cancel();
-    _streamThrottleTimer = null;
-    _hasPendingStreamUpdate = false;
-
-    _discardPendingText();
+    _responseBatch.reset();
     _messages = [];
     _conversationID = null;
     _conversationTitle = null;
@@ -230,7 +198,7 @@ class ConversationProvider with ChangeNotifier {
 
   /// Adds a full list of messages, typically when loading a conversation from history.
   void loadMessages(List<Message> loadedMessages) {
-    _discardPendingText();
+    _responseBatch.discardText();
     _messages = loadedMessages;
     _isLoadingMessages = false; // Loading complete
     _justFinishedLoading = true;
@@ -272,7 +240,7 @@ class ConversationProvider with ChangeNotifier {
       model: userMessage.model,
     );
 
-    _discardPendingText();
+    _responseBatch.discardText();
     _messages = [userMessage, thinkingMessage];
     _isWaitingForResponse = true;
     _responseStopped = false;
@@ -317,7 +285,7 @@ class ConversationProvider with ChangeNotifier {
       flowParticipant: userMessage.flowParticipant,
     );
 
-    _publishPendingText();
+    _responseBatch.publishText();
     _messages.add(userMessage);
     _messages.add(thinkingMessage);
 
@@ -350,7 +318,7 @@ class ConversationProvider with ChangeNotifier {
       model: model,
       flowParticipant: flowParticipant,
     );
-    _publishPendingText();
+    _responseBatch.publishText();
     _messages.add(message);
     _isWaitingForResponse = true;
     _responseStopped = false;
@@ -378,7 +346,7 @@ class ConversationProvider with ChangeNotifier {
       model: userMessage.model,
     );
 
-    _discardPendingText();
+    _responseBatch.discardText();
     _messages = [userMessage, thinkingMessage];
     _isWaitingForResponse = true;
     _responseStopped = false;
@@ -408,7 +376,7 @@ class ConversationProvider with ChangeNotifier {
       notifyListeners();
     }
 
-    _publishPendingText();
+    _responseBatch.publishText();
     final futures = <Future>[];
     for (int i = 0; i < _messages.length; i++) {
       futures.add(
@@ -429,9 +397,7 @@ class ConversationProvider with ChangeNotifier {
     String? modelTitle,
     String? modelImagePath,
   }) async {
-    _streamThrottleTimer?.cancel();
-    _streamThrottleTimer = null;
-    _hasPendingStreamUpdate = false;
+    _responseBatch.reset();
 
     final rawTitle = prompt.trim();
     final title = rawTitle.length > 36
@@ -451,7 +417,6 @@ class ConversationProvider with ChangeNotifier {
 
     _conversationID = id;
     _conversationTitle = title;
-    _discardPendingText();
     _messages = [userMessage, assistantMessage];
     _isWaitingForResponse = false;
     _responseStopped = false;
@@ -503,7 +468,7 @@ class ConversationProvider with ChangeNotifier {
 
     // Atomically truncate the list. If the index is out of bounds (for appending),
     // it effectively takes the whole list.
-    _publishPendingText();
+    _responseBatch.publishText();
     if (aiMessageIndex <= _messages.length) {
       _messages = _messages.sublist(0, aiMessageIndex);
     } else {
@@ -550,7 +515,7 @@ class ConversationProvider with ChangeNotifier {
       );
       return;
     }
-    _publishPendingText();
+    _responseBatch.publishText();
     final target = _messages[aiMessageIndex];
     if (target.isUserMessage) {
       debugPrint(
@@ -577,28 +542,7 @@ class ConversationProvider with ChangeNotifier {
 
   /// Appends a chunk of text to the last AI message in the list (for streaming responses).
   /// Uses throttling to prevent excessive UI rebuilds during fast streaming.
-  void appendToLastBotMessage(String chunk) {
-    if (chunk.isEmpty) return;
-    final last = _messages.lastOrNull;
-    if (last == null || last.isUserMessage) {
-      _discardPendingText();
-      final initial = chunk.startsWith('\n') ? chunk.trimLeft() : chunk;
-      _messages.add(Message(text: initial, isUserMessage: false, isThinking: true));
-    } else {
-      if (!identical(_pendingOwner, last.notifier)) _discardPendingText();
-      final first = last.text.isEmpty && _pendingText.isEmpty;
-      if (first && chunk.trimLeft().isEmpty) return;
-      _pendingOwner = last.notifier;
-      _pendingText.write(first && chunk.startsWith('\n') ? chunk.trimLeft() : chunk);
-      if (!first) {
-        _scheduleStreamUpdate();
-        return;
-      }
-    }
-    // First token bypasses throttling. Subsequent chunks share the UI timer.
-    _hasPendingStreamUpdate = true;
-    flushStreamUpdates();
-  }
+  void appendToLastBotMessage(String chunk) => _responseBatch.append(chunk);
 
   void updateLastBotMessageSources(List<dynamic> sources) {
     if (_messages.isNotEmpty && !_messages.last.isUserMessage) {
@@ -626,37 +570,12 @@ class ConversationProvider with ChangeNotifier {
       _messages[_messages.length - 1] = lastMessage.copyWith(
         webSearchSources: updatedSources.isNotEmpty ? updatedSources : null,
       );
-      _scheduleStreamUpdate(); // Reuse throttle logic
-    }
-  }
-
-  /// Schedules a throttled UI update for streaming.
-  void _scheduleStreamUpdate() {
-    _hasPendingStreamUpdate = true;
-
-    // If no timer is active, start a new throttle window
-    if (_streamThrottleTimer == null || !_streamThrottleTimer!.isActive) {
-      _streamThrottleTimer = Timer(_streamThrottleDuration, () {
-        if (_hasPendingStreamUpdate) {
-          _hasPendingStreamUpdate = false;
-          _publishPendingText();
-          notifyListeners();
-        }
-      });
+      _responseBatch.schedule(); // Reuse throttle logic
     }
   }
 
   /// Forces an immediate UI update, bypassing throttle.
-  /// Use this for important state changes like stream end.
-  void flushStreamUpdates() {
-    _streamThrottleTimer?.cancel();
-    _streamThrottleTimer = null;
-    if (_hasPendingStreamUpdate) {
-      _hasPendingStreamUpdate = false;
-      _publishPendingText();
-      notifyListeners();
-    }
-  }
+  void flushStreamUpdates() => _responseBatch.flush();
 
   /// Updates a specific message in the list with new data.
   void updateMessageAtIndex(int index, Message updatedMessage) {
@@ -764,7 +683,7 @@ class ConversationProvider with ChangeNotifier {
   /// Appends a message restored from a background stream (e.g., when the
   /// user left and came back to a chat that was still generating).
   void appendBackgroundRestoredMessage(Message message) {
-    _publishPendingText();
+    _responseBatch.publishText();
     _messages.add(message);
     _isWaitingForResponse = true;
     _responseStopped = false;
@@ -782,7 +701,7 @@ class ConversationProvider with ChangeNotifier {
   }) {
     if (index < 0 || index >= _messages.length) return;
 
-    _publishPendingText();
+    _responseBatch.publishText();
     final aiMessage = _messages[index];
 
     // REFACTORED: We want to show the error message to the user (e.g. "Check your internet")
@@ -922,7 +841,7 @@ class ConversationProvider with ChangeNotifier {
 
     final recoveryAiMessage = Message(text: recoveryText, isUserMessage: false);
 
-    _publishPendingText();
+    _responseBatch.publishText();
     _messages.add(userMessage);
     _messages.add(recoveryAiMessage);
 
