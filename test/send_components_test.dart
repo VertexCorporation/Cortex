@@ -7,9 +7,36 @@ import 'package:cortex/chat/services/firewall.dart';
 import 'package:cortex/chat/services/send/prompt_rules.dart';
 import 'package:cortex/chat/services/send/retry_policy.dart';
 import 'package:cortex/chat/services/send/tool_output.dart';
+import 'package:cortex/chat/services/send/variant.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('catalog order, local availability and vision constrain variants', () {
+    const variants = <dynamic>[
+      {'id': 'guard-small'},
+      {'id': 'paid', 'tier': 'Premium', 'modalities': {'image': true}},
+      {'id': 'standard'},
+      {'id': 'local'},
+    ];
+    String? select({Set<String>? installed, bool visual = false}) =>
+        selectVariantId(
+          variants,
+          offline: installed != null,
+          downloaded: (id) => installed!.contains(id),
+          visual: visual,
+          visionUnavailable: 'vision',
+        );
+    expect(select(), 'standard');
+    expect(select(visual: true), 'paid');
+    expect(select(installed: {'guard-small', 'local'}), 'local');
+    expect(select(installed: {'guard-small', 'paid'}), 'guard-small');
+    expect(select(installed: {}), isNull);
+    expect(
+      () => select(installed: {'standard'}, visual: true),
+      throwsA(isA<ApiException>().having((e) => e.code, 'code', 'VISION_UNAVAILABLE')),
+    );
+  });
+
   test('bounded history matches the old full scan including repeated turns', () {
     final rng = Random(42);
     const samples = ['', ' ', ' x', 'x ', 'x', '🙂', 'Şubat', 'abc\n'];

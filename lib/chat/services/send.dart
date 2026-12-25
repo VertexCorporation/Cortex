@@ -65,10 +65,12 @@ import 'send/policies.dart';
 import 'send/prompt_rules.dart';
 import 'send/retry_policy.dart';
 import 'send/tool_output.dart';
+import 'send/variant.dart';
 
 export 'send/policies.dart';
 
 part 'send/generated_media.dart';
+part 'send/memory.dart';
 part 'send/recovery.dart';
 part 'send/server_turn.dart';
 
@@ -283,7 +285,7 @@ class SendService {
       // 3. MODEL RESOLUTION
       // -----------------------------------------------------------------------
       String? apiModelIdForSend;
-      String errorMessage = localizations.errorNoModelsAvailable;
+      final errorMessage = localizations.errorNoModelsAvailable;
 
       final localState = context.read<ModelLocalStateProvider>();
       // Hoisted like generationTarget: the credit-recovery prompt needs the
@@ -407,60 +409,14 @@ class SendService {
           throw ApiException(localizations.visionUnavailable, code: 'VISION_UNAVAILABLE');
         }
         if (entity.variants != null && entity.variants!.isNotEmpty) {
-          final List<dynamic> variants = entity.variants!.values.toList();
-
-          List<dynamic> getPreferredCandidates(List<dynamic> sourceList) {
-            final filtered = sourceList.where((v) {
-              final String vid = v['id'].toString().toLowerCase();
-              final String vTier =
-                  v['tier']?.toString().toLowerCase() ?? 'free';
-              return !vid.contains('guard') && vTier != 'premium';
-            }).toList();
-            return filtered.isNotEmpty ? filtered : sourceList;
-          }
-
-          final bool mustRunOffline =
-              (entity.type == 'offline') ||
-              (!hasInternet && !entity.isServerSide);
-
-          if (mustRunOffline) {
-            final downloadedVariants = variants
-                .where((v) => localState.downloadCompleted[v['id']] == true)
-                .toList();
-
-            if (downloadedVariants.isEmpty) {
-              errorMessage = localizations.errorNoModelsAvailable;
-              apiModelIdForSend = null;
-            } else {
-              if (hasVisualContent) {
-                final visionModel = downloadedVariants.firstWhere(
-                  (v) => (v['modalities']?['image'] == true),
-                  orElse: () => null,
-                );
-                if (visionModel == null) {
-                  throw ApiException(localizations.visionUnavailable, code: 'VISION_UNAVAILABLE');
-                }
-                apiModelIdForSend = visionModel['id'];
-              } else {
-                apiModelIdForSend = getPreferredCandidates(downloadedVariants)
-                    .first['id'];
-              }
-            }
-          } else {
-            // Online Variants
-            if (hasVisualContent) {
-              final visionModel = variants.firstWhere(
-                (v) => (v['modalities']?['image'] == true),
-                orElse: () => null,
-              );
-              if (visionModel == null) {
-                throw ApiException(localizations.visionUnavailable, code: 'VISION_UNAVAILABLE');
-              }
-              apiModelIdForSend = visionModel['id'];
-            } else {
-              apiModelIdForSend = getPreferredCandidates(variants).first['id'];
-            }
-          }
+          apiModelIdForSend = selectVariantId(
+            entity.variants!.values.toList(),
+            offline: entity.type == 'offline' ||
+                (!hasInternet && !entity.isServerSide),
+            downloaded: (id) => localState.downloadCompleted[id] == true,
+            visual: hasVisualContent,
+            visionUnavailable: localizations.visionUnavailable,
+          );
         }
       }
 
@@ -671,55 +627,14 @@ class SendService {
         _inputProvider.clearAttachments();
       }
 
-      final ownerGeneration = _userMemoryProvider.generation;
-      final originChat = targetConvId;
-      // 🚀 ASYNC AI MEMORY EXTRACTION
-      if (!isFluxId(originChat) && isServerSide &&
-          _userMemoryProvider.ready &&
-          _userMemoryProvider.automatic &&
-          text.isNotEmpty &&
-          !isHidden &&
-          isMemoryWorthy(text) &&
-          // FIREWALL: an injection payload must never become a persistent
-          // memory that is re-injected into every future request.
-          PromptFirewall.inspect(text).action == FirewallAction.allow) {
-        debugPrint("[SendService] Triggering Memory Extraction...");
-        _apiService
-            .extractUserMemory(text, langCode)
-            .then((facts) async {
-              if (facts != null && facts.isNotEmpty) {
-                bool memoryAdded = false;
-                for (final fact in facts) {
-                  if (PromptFirewall.inspect(fact).action !=
-                      FirewallAction.allow) {
-                    continue;
-                  }
-                  if (!_userMemoryProvider.memoryList.contains(fact)) {
-                    if (ownerGeneration != _userMemoryProvider.generation ||
-                        !_userMemoryProvider.automatic) {
-                      return;
-                    }
-                    await _userMemoryProvider.addMemory(
-                      fact,
-                      source: 'chat',
-                      chat: originChat,
-                    );
-                    memoryAdded = true;
-                  }
-                }
-                if (memoryAdded && context.mounted) {
-                  IntrovertNotificationService.show(
-                    context,
-                    langCode == 'tr' ? 'Hafıza güncellendi' : 'Memory updated',
-                    type: NotificationType.memoryUpdated,
-                  );
-                }
-              }
-            })
-            .catchError((e) {
-              debugPrint("MemoryExtraction error");
-            });
-      }
+      _extractMemory(
+        context: context,
+        text: text,
+        langCode: langCode,
+        originChat: targetConvId,
+        isServerSide: isServerSide,
+        isHidden: isHidden,
+      );
 
       // -----------------------------------------------------------------------
       // 5. EXECUTION ROUTING
@@ -1077,93 +992,22 @@ class SendService {
           }
         }
 
-        // -------------------------------------------------------------------
-        // IMAGE TAG INTERCEPT: If the model responded with only "<image>"
-        // (or variants like "<image>prompt</image>"), it means the text model
-        // tried to delegate to image generation but can't do it itself.
-        // We intercept this, hide the tag, and re-route to an actual
-        // image-generating model.
-        // -------------------------------------------------------------------
-        if (_isConversationActive(convId)) {
-          final messages = _conversationProvider.messages;
-          if (aiMessageIndex >= 0 && aiMessageIndex < messages.length) {
-            final botText = messages[aiMessageIndex].text.trim();
-            // Match patterns: <image>, <image>some prompt</image>, <image />
-            final imageTagRegex = RegExp(
-              r'^\s*<image\s*/?\s*>.*$|^\s*<image>(.*?)</image>\s*$',
-              caseSensitive: false,
-              dotAll: true,
-            );
-            if (imageTagRegex.hasMatch(botText)) {
-              debugPrint(
-                "[SendService] <image> tag intercepted. Re-routing to image model...",
-              );
-
-              // Extract prompt from tag if present, otherwise use original user text
-              final tagMatch = RegExp(
-                r'<image>(.*?)</image>',
-                caseSensitive: false,
-                dotAll: true,
-              ).firstMatch(botText);
-              final imagePrompt =
-                  (tagMatch != null && tagMatch.group(1)!.trim().isNotEmpty)
-                  ? tagMatch.group(1)!.trim()
-                  : text; // fall back to original user prompt
-
-              // Clear the bot's <image> tag text
-              _conversationProvider.updateMessageAtIndex(
-                aiMessageIndex,
-                messages[aiMessageIndex].copyWith(text: ""),
-              );
-
-              // Find the first available image generation model (non-premium first)
-              final allModels = _modelService.getCachedModelsSync();
-              final imageModels = allModels
-                  .where(
-                    (m) =>
-                        m.category == 'image' &&
-                        m.outputs['image'] == true &&
-                        m.type == 'online',
-                  )
-                  .toList();
-
-              if (imageModels.isNotEmpty) {
-                // Prefer free models, then premium
-                final freeImageModels = imageModels
-                    .where((m) => !m.isPremium)
-                    .toList();
-                final chosenModel = freeImageModels.isNotEmpty
-                    ? freeImageModels.first
-                    : imageModels.first;
-
-                debugPrint(
-                  "[SendService] Re-routing to image model: ${chosenModel.id}",
-                );
-
-                if (!context.mounted) return false;
-
-                // Re-send using the image model (recursive call with override)
-                await sendMessage(
-                  messageText: imagePrompt,
-                  context: context,
-                  localizations: localizations,
-                  overrideModelId: chosenModel.id,
-                  isRegenerate: false,
-                );
-                return true; // Exit early — the re-routed call handles everything
-              } else {
-                debugPrint(
-                  "[SendService] No image generation models available. Showing fallback text.",
-                );
-                _conversationProvider.updateMessageAtIndex(
-                  aiMessageIndex,
-                  messages[aiMessageIndex].copyWith(
-                    text: localizations.errorNoModelsAvailable,
-                  ),
-                );
-              }
-            }
-          }
+        final redirect = _prepareImageRedirect(
+          convId,
+          aiMessageIndex,
+          text,
+          localizations,
+        );
+        if (redirect != null) {
+          if (!context.mounted) return false;
+          await sendMessage(
+            messageText: redirect.prompt,
+            context: context,
+            localizations: localizations,
+            overrideModelId: redirect.modelId,
+            isRegenerate: false,
+          );
+          return true;
         }
 
         if (_inputProvider.isVoiceModeActive && _isConversationActive(convId)) {

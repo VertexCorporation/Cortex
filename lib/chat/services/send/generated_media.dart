@@ -57,8 +57,12 @@ extension _SendMedia on SendService {
       return;
     }
     if (_conversationProvider.wasResponseStopped &&
-        _isConversationActive(targetConvId)) return;
-    if (!_isCurrentAiMessageForModel(targetConvId, aiMessageIndex, modelId)) return;
+        _isConversationActive(targetConvId)) {
+      return;
+    }
+    if (!_isCurrentAiMessageForModel(targetConvId, aiMessageIndex, modelId)) {
+      return;
+    }
     try {
       final finalPath = isFluxId(targetConvId) ? url : await _persistGeneratedMedia(
         url: url,
@@ -249,5 +253,65 @@ extension _SendMedia on SendService {
     dataPrefix: dataPrefix,
     allowedExtensions: allowedExtensions,
     fallbackExtension: fallbackExtension,
+  );
+
+  /// Replace a text model's image tag before re-entering the send pipeline.
+  ({String prompt, String modelId})? _prepareImageRedirect(
+    String convId,
+    int aiMessageIndex,
+    String text,
+    AppLocalizations localizations,
+  ) {
+    if (!_isConversationActive(convId)) return null;
+    final messages = _conversationProvider.messages;
+    if (aiMessageIndex < 0 || aiMessageIndex >= messages.length) return null;
+    final botText = messages[aiMessageIndex].text.trim();
+    if (!_imageTag.hasMatch(botText)) return null;
+
+    debugPrint(
+      "[SendService] <image> tag intercepted. Re-routing to image model...",
+    );
+    final embedded = _imagePrompt.firstMatch(botText)?.group(1)?.trim();
+    final prompt = embedded != null && embedded.isNotEmpty ? embedded : text;
+    _conversationProvider.updateMessageAtIndex(
+      aiMessageIndex,
+      messages[aiMessageIndex].copyWith(text: ""),
+    );
+
+    final candidates = _modelService.getCachedModelsSync().where(
+      (m) => m.category == 'image' &&
+          m.outputs['image'] == true &&
+          m.type == 'online',
+    ).toList();
+    if (candidates.isEmpty) {
+      debugPrint(
+        "[SendService] No image generation models available. Showing fallback text.",
+      );
+      _conversationProvider.updateMessageAtIndex(
+        aiMessageIndex,
+        messages[aiMessageIndex].copyWith(
+          text: localizations.errorNoModelsAvailable,
+        ),
+      );
+      return null;
+    }
+
+    final model = candidates.firstWhere(
+      (m) => !m.isPremium,
+      orElse: () => candidates.first,
+    );
+    debugPrint("[SendService] Re-routing to image model: ${model.id}");
+    return (prompt: prompt, modelId: model.id);
+  }
+
+  static final _imageTag = RegExp(
+    r'^\s*<image\s*/?\s*>.*$|^\s*<image>(.*?)</image>\s*$',
+    caseSensitive: false,
+    dotAll: true,
+  );
+  static final _imagePrompt = RegExp(
+    r'<image>(.*?)</image>',
+    caseSensitive: false,
+    dotAll: true,
   );
 }
