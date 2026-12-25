@@ -8,8 +8,8 @@ const _tags = [
   '<<<widget:', '<function', '<think', '</think', '<memory', '*using ',
 ];
 
-String streamFrontier(String text) {
-  var pos = 0;
+String streamFrontier(String text, {int start = 0}) {
+  var pos = start;
   while (pos < text.length) {
     final match = _special.firstMatchAfter(text, pos);
     if (match == null) break;
@@ -29,7 +29,10 @@ String streamFrontier(String text) {
     if (c == '<' || c == '*') {
       if (c == '*' && i > 0 && text[i - 1].trim().isNotEmpty) continue;
       final head = text.substring(i, (i + 10).clamp(i, text.length)).toLowerCase();
-      if (_tags.any((tag) => tag.startsWith(head))) return text.substring(0, i);
+      if (text.length - i <= head.length &&
+          _tags.any((tag) => tag.startsWith(head))) {
+        return text.substring(0, i);
+      }
       if (head.startsWith('<<<widget:') || head.startsWith('*using ')) {
         final closer = c == '<' ? '<<<END>>>' : '*';
         final end = text.indexOf(closer, pos);

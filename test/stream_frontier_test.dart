@@ -3,6 +3,21 @@ import 'package:cortex/chat/messages/tiles/ai/reveal_timeline.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('incremental display matches parsing after fragments and corrections', () {
+    final timeline = RevealTimeline()..reset('', complete: false);
+    addTearDown(timeline.dispose);
+    const message = r'İşlem <<<WIDGET:x>>>{}<<<END>>> \(y\) ve $x$';
+    for (var i = 1; i <= message.length; i++) {
+      final part = message.substring(0, i);
+      timeline.accept(part, complete: false);
+      timeline.flush();
+      expect(timeline.displayText, streamFrontier(part), reason: part);
+    }
+    timeline.accept('Yeni', complete: false);
+    timeline.flush();
+    expect(timeline.displayText, 'Yeni');
+  });
+
   test('fragmented equations and metadata never flash at the frontier', () {
     for (final span in [
       r'\(x+1\)', r'\[\frac{1}{2}\]', r'$$x^2$$', r'$x+y$',

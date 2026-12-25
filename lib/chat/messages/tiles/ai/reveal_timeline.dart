@@ -1,9 +1,9 @@
 import 'dart:math' as math;
 
-import 'stream_frontier.dart';
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart' show CharacterRange;
+
+import 'stream_frontier.dart';
 
 /// A time-based queue. Words enter layout together so the end of a word
 /// cannot push its already painted prefix down onto the next line.
@@ -22,7 +22,29 @@ class RevealTimeline extends ChangeNotifier {
   double _lastInput = 0;
   // Layout feedback is read on the next tick, never notified during layout.
   bool nearLineEnd = false;
-  String get displayText => visualComplete ? visibleText : streamFrontier(visibleText);
+  int _syntaxStart = 0;
+  int _displayEnd = -1;
+  String _display = '';
+
+  String get displayText {
+    if (visualComplete) return visibleText;
+    if (_displayEnd == revealedLength) return _display;
+    final raw = visibleText;
+    _display = streamFrontier(raw, start: _syntaxStart);
+    // Revisit only the unresolved suffix. Retain the first backtick as
+    // context for an open inline code span or a growing multiline fence.
+    final code = _display.indexOf('`', _syntaxStart);
+    _syntaxStart = code < 0 ? _display.length : code;
+    _displayEnd = revealedLength;
+    return _display;
+  }
+
+  void _invalidateDisplay() {
+    _syntaxStart = 0;
+    _displayEnd = -1;
+    _display = '';
+  }
+
 
   static final _word = RegExp(r'(?:[ \t]+|(?<![^\s<>]))[^\s<>\u3000-\u9fff]{1,36}(?=\s|[<>]|$)');
 
@@ -34,7 +56,7 @@ class RevealTimeline extends ChangeNotifier {
   // A bounded look-ahead uses only the received, unrevealed suffix.
   static final _command = RegExp(r'\\[A-Za-z]+');
   String get layoutHint {
-    if (pendingLength == 0) return '';
+    if (pendingLength == 0 || displayText.length < revealedLength) return '';
     final tail = sourceText.substring(
       revealedLength,
       math.min(sourceText.length, revealedLength + 48),
@@ -66,6 +88,7 @@ class RevealTimeline extends ChangeNotifier {
     required bool complete,
     bool showImmediately = false,
   }) {
+    _invalidateDisplay();
     generation++;
     nearLineEnd = false;
     _lastInput = 0;
@@ -89,6 +112,7 @@ class RevealTimeline extends ChangeNotifier {
     final appended = text.startsWith(sourceText);
     final stableBoundary = appended && revealedLength < sourceText.length;
     if (!appended) {
+      _invalidateDisplay();
       int shared = 0;
       while (shared < text.length &&
           shared < revealedLength &&
@@ -105,7 +129,9 @@ class RevealTimeline extends ChangeNotifier {
       // Appending cannot change a boundary inside the buffered prefix.
       _cursor = CharacterRange.at(sourceText, revealedLength);
     } else {
+      final prior = revealedLength;
       _resetCursor();
+      if (revealedLength < prior) _invalidateDisplay();
     }
     notifyListeners();
   }
