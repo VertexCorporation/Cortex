@@ -875,7 +875,7 @@ class SendService {
                   IntrovertNotificationService.show(
                     context,
                     langCode == 'tr' ? 'Hafıza güncellendi' : 'Memory updated',
-                    type: NotificationType.success,
+                    type: NotificationType.memoryUpdated,
                   );
                 }
               }

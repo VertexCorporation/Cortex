@@ -62,7 +62,7 @@ class _CodeExecutionWidgetState extends State<CodeExecutionWidget> {
               child: Row(
                 children: [
                   VertexIcon(
-                    Icons.terminal_rounded,
+                    Icons.terminal,
                     size: CortexDesign.icon,
                     color: hasError
                         ? AppColors.septenaryColor

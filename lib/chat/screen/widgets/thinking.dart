@@ -2,19 +2,72 @@ import 'package:cortex/chat/messages/plugin_activity_label.dart';
 import 'package:cortex/chat/messages/activity.dart';
 import 'package:cortex/chat/messages/markdown/utils.dart' show openLink;
 import 'package:cortex/plugins/catalog.dart' show pluginActivityIcon;
-import 'package:cortex/design.dart';
+import 'package:cortex/brand/icon.dart';
 
 import 'dart:async';
 
 import 'package:cortex/app.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:cortex/theme.dart';
 import 'package:cortex/l10n/app_localizations.dart';
 import 'package:cortex/chat/messages/markdown/parser.dart';
 import 'package:cortex/chat/messages/tiles/ai/reveal_text.dart';
 import 'package:cortex/chat/messages/tiles/ai/reveal_timeline.dart';
+
+// Height, rotation and opacity use the same reversible clock. Clip the
+// details at the top edge so already visible rows never slide into place.
+mixin _Disclosure<T extends StatefulWidget> on State<T>, TickerProvider {
+  bool _isExpanded = false;
+  late final _motion = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 280),
+  )..addStatusListener(_onStatus);
+  late final _progress = _motion.drive(CurveTween(curve: Curves.easeInOutCubic));
+  late final _turns = _progress.drive(Tween<double>(begin: 0, end: .5));
+  late final _opacity = _motion.drive(
+    CurveTween(curve: const Interval(.12, .94, curve: Curves.easeOut)),
+  );
+
+  void _onStatus(AnimationStatus status) {
+    if (status == AnimationStatus.dismissed && mounted) setState(() {});
+  }
+
+  void _toggleExpand() {
+    final reduced = MediaQuery.disableAnimationsOf(context);
+    setState(() => _isExpanded = !_isExpanded);
+    if (reduced) {
+      _motion.value = _isExpanded ? 1 : 0;
+    } else if (_isExpanded) {
+      _motion.forward();
+    } else {
+      _motion.reverse();
+    }
+  }
+
+  Widget _chevron(double scale) => RotationTransition(
+    turns: _turns,
+    child: Icon(Icons.keyboard_arrow_down, size: 19 * scale, color: AppColors.tertiaryColor),
+  );
+
+  Widget _details(Widget child) => IgnorePointer(
+    ignoring: !_isExpanded,
+    child: ExcludeSemantics(
+      excluding: !_isExpanded,
+      child: SizeTransition(
+        sizeFactor: _progress,
+        alignment: Alignment.topCenter,
+        child: FadeTransition(opacity: _opacity, child: child),
+      ),
+    ),
+  );
+
+  @override
+  void dispose() {
+    _motion.dispose();
+    super.dispose();
+  }
+}
 
 class ThinkingWidget extends StatefulWidget {
   final String content;
@@ -50,18 +103,11 @@ class ThinkingWidget extends StatefulWidget {
 }
 
 class _ThinkingWidgetState extends State<ThinkingWidget>
-    with TickerProviderStateMixin {
-  bool _isExpanded = false;
+    with TickerProviderStateMixin, _Disclosure<ThinkingWidget> {
   bool _isVisible = true;
   bool _wasFinished = false;
   List<InlineSpan>? _cachedParsedContent;
   String? _cachedContentText;
-
-  late AnimationController _arrowController;
-  late Animation<double> _arrowTurns;
-
-  late AnimationController _contentController;
-  late Animation<double> _contentFade;
 
   // Animation for the "Thinking" -> "Thought" text transition
   late AnimationController _labelTransitionController;
@@ -71,24 +117,6 @@ class _ThinkingWidgetState extends State<ThinkingWidget>
   @override
   void initState() {
     super.initState();
-    // Arrow rotation controller
-    _arrowController = AnimationController(
-      duration: const Duration(milliseconds: 300),
-      vsync: this,
-    );
-    _arrowTurns = Tween<double>(begin: 0.0, end: 0.5).animate(
-      CurvedAnimation(parent: _arrowController, curve: Curves.easeInOut),
-    );
-
-    // Content expand animation (Fade)
-    _contentController = AnimationController(
-      duration: const Duration(milliseconds: 200),
-      vsync: this,
-    );
-    _contentFade = Tween<double>(
-      begin: 0.0,
-      end: 1.0,
-    ).animate(_contentController);
     // Label transition animation (Thinking -> Thought)
     _labelTransitionController = AnimationController(
       duration: const Duration(milliseconds: 400),
@@ -176,26 +204,8 @@ class _ThinkingWidgetState extends State<ThinkingWidget>
 
   @override
   void dispose() {
-    _arrowController.dispose();
-    _contentController.dispose();
     _labelTransitionController.dispose();
     super.dispose();
-  }
-
-  void _toggleExpand() {
-    if (widget.content.isEmpty) return;
-    setState(() {
-      _isExpanded = !_isExpanded;
-      if (MediaQuery.disableAnimationsOf(context)) {
-        _arrowController.value = _contentController.value = _isExpanded ? 1 : 0;
-      } else if (_isExpanded) {
-        _arrowController.forward();
-        _contentController.forward();
-      } else {
-        _arrowController.reverse();
-        _contentController.reverse();
-      }
-    });
   }
 
   @override
@@ -238,8 +248,8 @@ class _ThinkingWidgetState extends State<ThinkingWidget>
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      Icons.psychology_outlined,
+                    VertexIcon(
+                      Icons.lightbulb_outline,
                       size: 19 * widget.scale,
                       color: AppColors.tertiaryColor,
                     ),
@@ -302,57 +312,36 @@ class _ThinkingWidgetState extends State<ThinkingWidget>
                       ),
                     ),
 
-                    const SizedBox(width: 8),
-
-                    // Arrow Icon
-                    if (hasContent)
-                      RotationTransition(
-                        turns: _arrowTurns,
-                        child: SvgPicture.asset(
-                          'assets/icons/arrov.svg',
-                          width: CortexDesign.icon,
-                          height: CortexDesign.icon,
-                          colorFilter: ColorFilter.mode(
-                            AppColors.tertiaryColor,
-                            BlendMode.srcIn,
-                          ),
-                        ),
-                      ),
+                    if (hasContent) ...[
+                      const SizedBox(width: 5),
+                      _chevron(widget.scale),
+                    ],
                   ],
                 ),
               ),
             ),
           ),
 
-          // Collapsible content with Fade
-          SizeTransition(
-            sizeFactor: CurvedAnimation(
-              parent: _contentController,
-              curve: Curves.easeInOut,
-            ),
-            alignment: Alignment.topCenter,
-            child: FadeTransition(
-              opacity: _contentFade,
-              child: Container(
-                margin: EdgeInsets.only(
-                  left: 4 * widget.scale,
-                  bottom: 8 * widget.scale,
-                ),
-                padding: EdgeInsets.only(
-                  left: 12 * widget.scale,
-                  top: 4 * widget.scale,
-                  bottom: 4 * widget.scale,
-                ),
-                decoration: BoxDecoration(
-                  border: Border(
-                    left: BorderSide(
-                      color: AppColors.tertiaryColor.withValues(alpha: 0.3),
-                      width: 2 * widget.scale,
-                    ),
+          _details(
+            Container(
+              margin: EdgeInsets.only(
+                left: 4 * widget.scale,
+                bottom: 8 * widget.scale,
+              ),
+              padding: EdgeInsets.only(
+                left: 12 * widget.scale,
+                top: 4 * widget.scale,
+                bottom: 4 * widget.scale,
+              ),
+              decoration: BoxDecoration(
+                border: Border(
+                  left: BorderSide(
+                    color: AppColors.tertiaryColor.withValues(alpha: 0.3),
+                    width: 2 * widget.scale,
                   ),
                 ),
-                child: SelectionArea(child: _buildContentText(context)),
               ),
+              child: SelectionArea(child: _buildContentText(context)),
             ),
           ),
         ],
@@ -584,7 +573,7 @@ class ToolActivityWidget extends StatelessWidget {
     return _ActivityLine(
       plugin || discover
           ? pluginActivityIcon('plugin:$app')
-          : Icon(icon),
+          : VertexIcon(icon),
       label,
       scale,
       live: active || step.state == ActivityState.approval,
@@ -607,8 +596,8 @@ class WebActivityWidget extends StatefulWidget {
   State<WebActivityWidget> createState() => _WebActivityWidgetState();
 }
 
-class _WebActivityWidgetState extends State<WebActivityWidget> {
-  bool expanded = false;
+class _WebActivityWidgetState extends State<WebActivityWidget>
+    with SingleTickerProviderStateMixin, _Disclosure<WebActivityWidget> {
 
   @override
   Widget build(BuildContext context) {
@@ -632,13 +621,10 @@ class _WebActivityWidgetState extends State<WebActivityWidget> {
     }
     if (!widget.active && links.isEmpty) return const SizedBox.shrink();
     final l = AppLocalizations.of(context)!;
-    final duration = MediaQuery.disableAnimationsOf(context)
-        ? Duration.zero
-        : const Duration(milliseconds: 190);
-    final details = !expanded
+    final details = _motion.isDismissed && !_isExpanded
         ? const SizedBox.shrink()
-        : ActivityFade(
-            child: Padding(
+        : _details(
+            Padding(
               padding: EdgeInsetsDirectional.only(start: 30 * widget.scale),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -664,43 +650,25 @@ class _WebActivityWidgetState extends State<WebActivityWidget> {
         children: [
           Semantics(
             button: links.isNotEmpty,
-            expanded: links.isEmpty ? null : expanded,
+            expanded: links.isEmpty ? null : _isExpanded,
             child: InkWell(
               splashFactory: NoSplash.splashFactory,
               highlightColor: Colors.transparent,
               onTap: links.isEmpty
                   ? null
-                  : () => setState(() => expanded = !expanded),
+                  : _toggleExpand,
               child: _ActivityLine(
-                const Icon(Icons.public),
+                const VertexIcon(Icons.public),
                 widget.active
                     ? l.searching
                     : '${l.webSearchSources} (${links.length})',
                 widget.scale,
                 live: widget.active,
-                trailing: links.isEmpty
-                    ? null
-                    : AnimatedRotation(
-                        turns: expanded ? .5 : 0,
-                        duration: duration,
-                        child: Icon(
-                          Icons.keyboard_arrow_down,
-                          size: 19 * widget.scale,
-                          color: AppColors.tertiaryColor,
-                        ),
-                      ),
+                trailing: links.isEmpty ? null : _chevron(widget.scale),
               ),
             ),
           ),
-          if (duration == Duration.zero)
-            details
-          else
-            AnimatedSize(
-              duration: duration,
-              alignment: AlignmentDirectional.topStart,
-              curve: Curves.easeOutCubic,
-              child: details,
-            ),
+          details,
         ],
       ),
     );

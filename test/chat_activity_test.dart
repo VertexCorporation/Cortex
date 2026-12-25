@@ -23,6 +23,42 @@ Widget host(Widget child) => MaterialApp(
 );
 
 void main() {
+  for (final thought in [true, false]) {
+    testWidgets('disclosure moves following text continuously and reverses ($thought)', (tester) async {
+      await tester.pumpWidget(MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(body: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          if (thought)
+            const ThinkingWidget(content: 'First line.\nSecond line.', isFinished: true)
+          else
+            const WebActivityWidget(active: false, sources: ['https://example.org']),
+          const Text('Following answer'),
+        ])),
+      ));
+      await tester.pumpAndSettle();
+      final arrow = find.byIcon(Icons.keyboard_arrow_down);
+      double top() => tester.getTopLeft(find.text('Following answer')).dy;
+      final closed = top();
+      await tester.tap(arrow);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 140));
+      final middle = top();
+      expect(middle, greaterThan(closed));
+      final fades = tester.widgetList<FadeTransition>(find.descendant(
+        of: find.byType(SizeTransition), matching: find.byType(FadeTransition),
+      ));
+      expect(fades.any((f) => f.opacity.value > 0 && f.opacity.value < 1), isTrue);
+      await tester.tap(arrow);
+      await tester.pump();
+      expect(top(), closeTo(middle, .01));
+      await tester.pumpAndSettle();
+      expect(top(), closed);
+      await tester.tap(arrow);
+      await tester.pumpAndSettle();
+      expect(top(), greaterThan(middle));
+    });
+  }
   test('all interface languages have sentences for every plugin outcome', () {
     for (final locale in AppLocalizations.supportedLocales) {
       for (final state in ActivityState.values) {

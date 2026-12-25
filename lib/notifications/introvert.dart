@@ -11,7 +11,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-enum NotificationType { success, error, warning, neutral }
+enum NotificationType { success, error, warning, neutral, memoryUpdated }
 
 class _NotificationStyle {
   final Color backgroundColor;
@@ -21,6 +21,11 @@ class _NotificationStyle {
 
   factory _NotificationStyle.fromType(NotificationType type) {
     switch (type) {
+      case NotificationType.memoryUpdated:
+        return _NotificationStyle(
+          backgroundColor: CortexGlass.ink,
+          icon: Icons.auto_stories_rounded,
+        );
       case NotificationType.success:
         return _NotificationStyle(
           backgroundColor: Colors.green.shade500,
