@@ -8,7 +8,7 @@ Input widgets -> InputProvider/ChatSessionProvider -> SendService -> Context/mem
 
 ## State ownership (chat/providers/)
 
-- `ConversationProvider` (conversation.dart) owns active messages and streaming flags.
+- `ConversationProvider` (conversation.dart) owns active messages and streaming flags. `ResponseBatch` (providers/response_batch.dart) publishes the first token immediately and groups subsequent text and source changes for 16 ms. It checks notifier identity before publishing. Reset it on logout or conversation clear.
 - `InputProvider` (input.dart) owns drafts, attachments and feature modes (`InputAttachment`, `ChatInputMode`, `AttachmentType`).
 - `ChatSessionProvider` (session.dart) owns model selection and dynamic-chat decisions.
 - `UserMemoryProvider` (memory.dart) owns extracted long-term user memory.
@@ -17,7 +17,9 @@ Input widgets -> InputProvider/ChatSessionProvider -> SendService -> Context/mem
 
 ## Send orchestration (chat/services/)
 
-`SendService` (send.dart) is the central orchestrator for validation, context, online/offline/media generation, streaming, persistence and UI state. Entry point `sendMessage`; guest limits via `checkGuestLimit`; RAG context via `_buildRagContext`; server sends loop with `_sendServerSideMessageWithLoop`; generated media attached and persisted (`_attachGeneratedMediaToAiMessage`, `_persistGeneratedMedia`); background completion/error are persisted and notified (`_persistBackgroundCompletion`, `_persistBackgroundError`).
+`SendService` (send.dart) coordinates validation, model selection, online and offline generation, streaming, persistence and UI state. Its public entry points remain `sendMessage` and `checkGuestLimit`. `send.dart` also exports the credit and title decisions in `send/policies.dart`.
+
+Under `chat/services/send/`, the server turn and RAG context live in `server_turn.dart`. `character_router.dart` resolves character models and `variant.dart` selects variants. `prompt_rules.dart` bounds the recent user history. `memory.dart` extracts facts with session and firewall checks. `tool_output.dart` separates widget markers from model summaries. `generated_media.dart` handles incoming media and image redirects. `BackgroundWriter` in `background_writer.dart` persists off-screen completions and errors. `retry_policy.dart` decides retry and fallback eligibility. `recovery.dart` handles failure UI and credit recovery.
 
 Sub-services under `chat/services/send/`: `CircuitBreaker` (circuit.dart), `MediaRouter`/`MediaIntent` (media.dart), `MediaSaver` (saver.dart), `StreamBuffer` (stream.dart), `BackgroundNotifier` (notify.dart).
 

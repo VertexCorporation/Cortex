@@ -2,7 +2,7 @@ part of '../send.dart';
 
 extension _TurnMemory on SendService {
   void _extractMemory({
-    required BuildContext context,
+    required VoidCallback onUpdated,
     required String text,
     required String langCode,
     required String? originChat,
@@ -43,13 +43,7 @@ extension _TurnMemory on SendService {
                   memoryAdded = true;
                 }
               }
-              if (memoryAdded && context.mounted) {
-                IntrovertNotificationService.show(
-                  context,
-                  langCode == 'tr' ? 'Hafıza güncellendi' : 'Memory updated',
-                  type: NotificationType.memoryUpdated,
-                );
-              }
+              if (memoryAdded) onUpdated();
             }
           })
           .catchError((e) {

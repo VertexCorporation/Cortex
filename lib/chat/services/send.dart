@@ -628,7 +628,14 @@ class SendService {
       }
 
       _extractMemory(
-        context: context,
+        onUpdated: () {
+          if (!context.mounted) return;
+          IntrovertNotificationService.show(
+            context,
+            langCode == 'tr' ? 'Hafıza güncellendi' : 'Memory updated',
+            type: NotificationType.memoryUpdated,
+          );
+        },
         text: text,
         langCode: langCode,
         originChat: targetConvId,
@@ -1249,4 +1256,3 @@ class SendService {
     localizations: localizations,
   );
 }
-
