@@ -99,6 +99,8 @@ class FakeApi implements PluginApi {
         linked = false;
         return {};
       case 'discoverIntegrationTools':
+        final discovery = waits[endpoint];
+        if (discovery != null) await discovery.future;
         return {
           'tools': [
             {...tool, 'toolkitSlug': 'other'},
@@ -177,6 +179,21 @@ void main() {
     expect(draft.snapshot('u', '@GmailXYZ'), isEmpty);
     await tester.pumpWidget(const SizedBox());
     controller.dispose();
+  });
+
+  testWidgets('slow App Check still allows initial tool discovery', (tester) async {
+    final api = FakeApi();
+    final pending = Completer<Json>();
+    api.waits['discoverIntegrationTools'] = pending;
+    final turn = PluginTurn(api, [gmail], () => true, (_, _, _, _) async => false);
+    final prepared = turn.prepare();
+    await tester.pump(const Duration(seconds: 5));
+    pending.complete({});
+    await tester.pump();
+    await prepared;
+    expect(turn.definitions.last['function']['name'], action);
+    expect(api.calls, ['discoverIntegrationTools']);
+    expect(api.executions, 0);
   });
 
   test('two selected sends discover independently and deduplicate only within a turn', () async {
