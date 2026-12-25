@@ -63,6 +63,35 @@ class CortexSkeleton extends StatelessWidget {
               if (!compact) ...[const SizedBox(width: 6), bar(12, 12)],
             ],
           );
+    if (compact) {
+      // Leave 24 on both sides of three 32-high rows with two 16-high gaps.
+      // The keyboard may cap the panel height. Only show whole rows.
+      return LayoutBuilder(
+        builder: (context, bounds) {
+          final rows = bounds.maxHeight >= 144 ? 3 : bounds.maxHeight >= 96 ? 2 : 1;
+          return SizedBox(
+            height: 48.0 * rows + 32,
+            child: _shimmer(
+              context,
+              ink,
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: showHeader ? 16 : 0),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    for (var i = 0; i < rows; i++) ...[
+                      if (i > 0) const SizedBox(height: 16),
+                      cell(i),
+                    ],
+                  ],
+                ),
+              ),
+              scroll: false,
+            ),
+          );
+        },
+      );
+    }
     final shape = Padding(
       padding: EdgeInsets.fromLTRB(showHeader ? 16 : 0, tasks ? 86 : 10, showHeader ? 16 : 0, 8),
       child: Column(
@@ -86,14 +115,10 @@ class CortexSkeleton extends StatelessWidget {
             const SizedBox(height: 24),
           ],
           if (tasks) ...[bar(null, 72, 20), const SizedBox(height: 24)],
-          for (var i = 0; i < (compact ? 3 : 12); i++)
+          for (var i = 0; i < 12; i++)
             Padding(
               padding: EdgeInsets.only(
-                bottom: plugins
-                    ? 36
-                    : compact
-                    ? 16
-                    : 20,
+                bottom: plugins ? 36 : 20,
               ),
               child: Row(
                 children: [
@@ -107,23 +132,30 @@ class CortexSkeleton extends StatelessWidget {
         ],
       ),
     );
+    return _shimmer(context, ink, shape);
+  }
+
+  Widget _shimmer(BuildContext context, Color ink, Widget shape, {bool scroll = true}) {
     final base = ink.withValues(alpha: .075);
+    final content = MediaQuery.disableAnimationsOf(context)
+        ? ColorFiltered(
+            colorFilter: ColorFilter.mode(base, BlendMode.srcIn),
+            child: shape,
+          )
+        : Shimmer.fromColors(
+            baseColor: base,
+            highlightColor: ink.withValues(alpha: .18),
+            child: shape,
+          );
     return IgnorePointer(
       child: ExcludeSemantics(
-        child: SingleChildScrollView(
-          primary: false,
-          physics: const NeverScrollableScrollPhysics(),
-          child: MediaQuery.disableAnimationsOf(context)
-              ? ColorFiltered(
-                  colorFilter: ColorFilter.mode(base, BlendMode.srcIn),
-                  child: shape,
-                )
-              : Shimmer.fromColors(
-                  baseColor: base,
-                  highlightColor: ink.withValues(alpha: .18),
-                  child: shape,
-                ),
-        ),
+        child: scroll
+            ? SingleChildScrollView(
+                primary: false,
+                physics: const NeverScrollableScrollPhysics(),
+                child: content,
+              )
+            : content,
       ),
     );
   }
