@@ -48,6 +48,7 @@ class StopService {
       debugPrint("[StopService] Cancellation signal sent to ApiService.");
     }
 
+    _conversationProvider.flushStreamUpdates();
     final messages = _conversationProvider.messages;
     final int lastMessageIndex =
         messages.lastIndexWhere((m) => !m.isUserMessage && m.isThinking);

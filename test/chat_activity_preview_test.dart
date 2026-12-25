@@ -1,3 +1,6 @@
+import 'package:cortex/brand/icon.dart';
+import 'package:cortex/brand/mascot.dart';
+import 'reveal_preview.dart';
 import 'dart:async';
 import 'package:cortex/chat/messages/messages.dart';
 import 'package:cortex/plugins/catalog.dart';
@@ -18,6 +21,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 // Render the real activity components with synthetic content, offline.
 void main() {
+  registerRevealPreview();
   testWidgets('chat activity examples render at phone width', (tester) async {
     const export = bool.fromEnvironment('EXPORT_CHAT');
     final original = AppColors.currentTheme;
@@ -221,6 +225,52 @@ void main() {
       }
     });
     searching.dispose();
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('tr'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      theme: ThemeData(brightness: Brightness.dark, fontFamily: 'Inter'),
+      home: Scaffold(body: Center(child: RepaintBoundary(
+        key: clip,
+        child: Container(
+          width: 390, height: 600, color: const Color(0xff0b0b0b),
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 30),
+          child: const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              CortexMascot(size: 20, color: Colors.white, pose: CortexPose.smile),
+              SizedBox(width: 9), Text('Cortex', style: TextStyle(fontSize: 16)),
+            ]),
+            SizedBox(height: 24),
+            Row(children: [
+              VertexIcon(Icons.auto_stories_rounded, size: 21, color: Colors.white70),
+              SizedBox(width: 9), Text('Hafıza güncellendi', style: TextStyle(fontSize: 15, color: Colors.white70)),
+            ]),
+            SizedBox(height: 9),
+            ThinkingWidget(isFinished: true, content: 'Önce dairenin alanını yarıçaptan hesapladım. Ardından sonucu kod çalıştırarak kontrol ettim.'),
+            WebActivityWidget(active: false, sources: [
+              {'title': 'Circle', 'url': 'https://mathworld.wolfram.com/Circle.html'},
+              {'title': 'Disk', 'url': 'https://en.wikipedia.org/wiki/Disk_(mathematics)'},
+            ]),
+            ToolActivityWidget(steps: ['calculate', 'run_python_code']),
+            SizedBox(height: 14),
+            Text('Yarıçapı 3 cm olan dairenin alanı yaklaşık 28,27 cm² olur.',
+              style: TextStyle(fontSize: 17, height: 1.45)),
+          ]),
+        ),
+      ))),
+    ));
+    await tester.pumpAndSettle();
+    await frames('disclosure', 240, (i) {
+      final thought = i == 24 || i == 138;
+      if (thought || i == 83 || i == 189) {
+        final ink = find.ancestor(
+          of: find.byIcon(thought ? Icons.lightbulb_outline : Icons.public),
+          matching: find.byType(InkWell),
+        );
+        tester.widget<InkWell>(ink.first).onTap!();
+      }
+    });
+
 
     final api = plugins.FakeApi();
     final pending = api.waits[''] = Completer<Json>();

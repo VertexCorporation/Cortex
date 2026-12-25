@@ -45,7 +45,9 @@ InlineSpan processBlockMatch(BuildContext context, MatchRange match,
               ? Map<String, dynamic>.from(decoded)
               : <String, dynamic>{};
           return WidgetSpan(
-            child: ToolWidgetFactory.build(type, data),
+            child: isFinished
+                ? ToolWidgetFactory.build(type, data)
+                : ActivityFade(child: ToolWidgetFactory.build(type, data)),
           );
         } catch (_) {
           return const WidgetSpan(child: SizedBox.shrink());

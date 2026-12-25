@@ -3,7 +3,10 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart' show CharacterRange;
 
-/// The reference's requestAnimationFrame scheduler, separate from glyph fades.
+import 'stream_frontier.dart';
+
+/// A time-based queue. Words enter layout together so the end of a word
+/// cannot push its already painted prefix down onto the next line.
 /// Positions are UTF-16 offsets, advanced only at grapheme boundaries.
 class RevealTimeline extends ChangeNotifier {
   static const fadeMilliseconds = 280.0;
@@ -13,7 +16,37 @@ class RevealTimeline extends ChangeNotifier {
   bool networkComplete = false;
   double _lastRevealAt = -fadeMilliseconds;
   double _catchUpRate = 0;
-  bool verticalReveal = false;
+  double _credit = 0;
+  double _rate = 0;
+  double? _waitingSince;
+  double _lastInput = 0;
+  // Layout feedback is read on the next tick, never notified during layout.
+  bool nearLineEnd = false;
+  int _syntaxStart = 0;
+  int _displayEnd = -1;
+  String _display = '';
+
+  String get displayText {
+    if (visualComplete) return visibleText;
+    if (_displayEnd == revealedLength) return _display;
+    final raw = visibleText;
+    _display = streamFrontier(raw, start: _syntaxStart);
+    // Revisit only the unresolved suffix. Retain the first backtick as
+    // context for an open inline code span or a growing multiline fence.
+    final code = _display.indexOf('`', _syntaxStart);
+    _syntaxStart = code < 0 ? _display.length : code;
+    _displayEnd = revealedLength;
+    return _display;
+  }
+
+  void _invalidateDisplay() {
+    _syntaxStart = 0;
+    _displayEnd = -1;
+    _display = '';
+  }
+
+  static final _word = RegExp(r'(?:[ \t]+|(?<![^\s<>]))[^\s<>\u3000-\u9fff]{1,36}(?=\s|[<>]|$)');
+
   int generation = 0;
   late CharacterRange _cursor = CharacterRange('');
 
@@ -22,7 +55,7 @@ class RevealTimeline extends ChangeNotifier {
   // A bounded look-ahead uses only the received, unrevealed suffix.
   static final _command = RegExp(r'\\[A-Za-z]+');
   String get layoutHint {
-    if (pendingLength == 0) return '';
+    if (pendingLength == 0 || displayText.length < revealedLength) return '';
     final tail = sourceText.substring(
       revealedLength,
       math.min(sourceText.length, revealedLength + 48),
@@ -54,8 +87,12 @@ class RevealTimeline extends ChangeNotifier {
     required bool complete,
     bool showImmediately = false,
   }) {
+    _invalidateDisplay();
     generation++;
-    verticalReveal = false;
+    nearLineEnd = false;
+    _lastInput = 0;
+    _credit = _rate = 0;
+    _waitingSince = null;
     _catchUpRate = 0;
     sourceText = text;
     networkComplete = complete;
@@ -69,8 +106,12 @@ class RevealTimeline extends ChangeNotifier {
   void accept(String text, {required bool complete}) {
     if (text == sourceText && complete == networkComplete) return;
     _catchUpRate = 0;
+    _lastInput = clock.value;
     // Final trimRight/memory cleanup must never flush the unseen suffix.
-    if (!text.startsWith(sourceText)) {
+    final appended = text.startsWith(sourceText);
+    final stableBoundary = appended && revealedLength < sourceText.length;
+    if (!appended) {
+      _invalidateDisplay();
       int shared = 0;
       while (shared < text.length &&
           shared < revealedLength &&
@@ -78,16 +119,29 @@ class RevealTimeline extends ChangeNotifier {
         shared++;
       }
       revealedLength = shared;
+      _waitingSince = null;
+      _credit = 0;
     }
     sourceText = text;
     networkComplete = complete;
-    _resetCursor();
+    if (stableBoundary) {
+      // Appending cannot change a boundary inside the buffered prefix.
+      _cursor = CharacterRange.at(sourceText, revealedLength);
+    } else {
+      final prior = revealedLength;
+      _resetCursor();
+      if (revealedLength < prior) _invalidateDisplay();
+    }
     notifyListeners();
   }
 
   void _resetCursor() {
     // Include the final cluster again: a network fragment can extend an emoji
     // or combining sequence that was already received.
+    if (revealedLength == sourceText.length || revealedLength == 0) {
+      _cursor = CharacterRange.at(sourceText, revealedLength);
+      return;
+    }
     final range = CharacterRange(sourceText);
     var safeEnd = 0;
     while (range.moveNext()) {
@@ -99,48 +153,66 @@ class RevealTimeline extends ChangeNotifier {
     _cursor = CharacterRange.at(sourceText, revealedLength);
   }
 
-  /// Same ceil/minimum-one policy and pressure thresholds as revealStep(delta).
-  /// Delta is capped at 100ms so returning from the background cannot dump text.
+  // Carry fractional work between ticks. When a complete word enters early,
+  // pay for its graphemes on the next ticks instead of rounding every frame up.
   void advance(Duration delta) {
     final ms = (delta.inMicroseconds / 1000).clamp(0.0, 100.0);
     if (ms <= 0) return;
     final wasComplete = visualComplete;
     final wasSettled = isSettled;
     clock.value += ms;
-    var changed = false;
+    final before = revealedLength;
     if (pendingLength > 0) {
-      if (pendingLength >= 180) verticalReveal = true;
       if (networkComplete && _catchUpRate == 0 && pendingLength > 100) {
-        _catchUpRate = pendingLength / 0.65;
+        _catchUpRate = pendingLength / .65;
       }
-      final pressure = pendingLength;
-      final double targetRate = _catchUpRate > 0
-          ? _catchUpRate
-          : pressure > 91
-          ? pressure / .32
-          : pressure > 48
-          ? 120.0
-          : pressure > 15
-          ? 55.0
-          : 35.0;
-      final count = math.max(1, (targetRate * ms / 1000).ceil());
-      for (var i = 0; i < count && _cursor.moveNext(); i++) {
-        revealedLength = _cursor.stringBeforeLength + _cursor.current.length;
+      final target = 27.0 + pendingLength * 1.7;
+      final weight = 1 - math.exp(-ms / 95);
+      _rate = _rate == 0 || wasSettled ? target : _rate + (target - _rate) * weight;
+      final rate = _catchUpRate > 0 ? _catchUpRate : _rate;
+      _credit += rate * ms / 1000;
+      while (pendingLength > 0 && _credit > 0) {
+        final word = _word.matchAsPrefix(sourceText, revealedLength);
+        if (!networkComplete && word?.end == sourceText.length &&
+            revealedLength > 0) {
+          // Give split network tokens a short window to finish a word.
+          _waitingSince ??= clock.value;
+          final grace = pendingLength <= 5 ? 235.0 : 115.0;
+          // A word can grow across several packets. At the line edge
+          // restart the idle timer per packet, with a hard latency cap.
+          final elapsed = clock.value - _waitingSince!;
+          final hold = nearLineEnd
+              ? elapsed < 620 && clock.value - _lastInput < 270
+              : elapsed < grace;
+          if (hold) {
+            _credit = math.min(_credit, 1.0);
+            break;
+          }
+        }
+        _waitingSince = null;
+        final end = word?.end ?? revealedLength + 1;
+        var cost = 0;
+        while (revealedLength < end && _cursor.moveNext()) {
+          revealedLength = _cursor.stringBeforeLength + _cursor.current.length;
+          cost++;
+        }
+        if (cost == 0) break;
+        _credit -= math.min(cost, 9);
       }
-      _lastRevealAt = clock.value;
-      changed = true;
+      if (revealedLength != before) _lastRevealAt = clock.value;
       if (pendingLength == 0) {
-        _catchUpRate = 0;
+        _credit = _catchUpRate = 0;
+        _waitingSince = null;
       }
     }
-    if (changed || wasComplete != visualComplete || wasSettled != isSettled) {
-      if (isSettled) verticalReveal = false;
+    if (revealedLength != before || wasComplete != visualComplete || wasSettled != isSettled) {
       notifyListeners();
     }
   }
 
   void flush() {
-    verticalReveal = false;
+    _credit = _rate = 0;
+    _waitingSince = null;
     _catchUpRate = 0;
     revealedLength = sourceText.length;
     _lastRevealAt = clock.value - fadeMilliseconds;

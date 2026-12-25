@@ -10,57 +10,69 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets(
-      'vertical mask composes with horizontal fade and vanishes at rest',
+  testWidgets('line edge is stable at narrow, wide and scaled widths', (tester) async {
+    for (final scale in [1.0, 1.6, 2.0]) {
+      for (final width in [280.0, 390.0, 600.0]) {
+        // The Flutter test Ahem font has one em per glyph.
+        final prefix = 'a' * ((width / (16 * scale)).floor() - 5);
+        final timeline = RevealTimeline()..reset(prefix, complete: false, showImmediately: true);
+        addTearDown(timeline.dispose);
+        await tester.pumpWidget(MaterialApp(home: MediaQuery(
+          data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+          child: Center(child: SizedBox(width: width, child: AnimatedBuilder(
+            animation: timeline,
+            builder: (_, _) => RevealText(timeline: timeline, anticipateWrap: true,
+              text: TextSpan(text: timeline.displayText, style: const TextStyle(fontSize: 16))),
+          ))),
+        )));
+        expect(timeline.nearLineEnd, isTrue);
+        for (final token in ['ala', 'alacakar', 'alacakaranlık ']) {
+          timeline.accept('$prefix $token', complete: false);
+          for (var i = 0; i < 11; i++) {
+            timeline.advance(const Duration(milliseconds: 17));
+            await tester.pump();
+            if (timeline.visibleText != prefix) {
+              expect(timeline.visibleText, startsWith('$prefix alacakaranlık'));
+            }
+          }
+        }
+        expect(timeline.visibleText, contains('alacakaranlık'));
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
+    }
+  });
+
+  testWidgets('wrap preflight reserves the line without exposing pending text',
       (tester) async {
-    final reveal = RevealTimeline()..reset('word ' * 120, complete: true);
-    final boundary = GlobalKey();
-    var shownText = '';
-    Future<void> build(bool vertical) => tester.pumpWidget(MaterialApp(
-          home: Center(
-              child: RepaintBoundary(
-                  key: boundary,
-                  child: SizedBox(
-                    width: 240,
-                    child: RevealText(
-                        timeline: reveal,
-                        enableVerticalReveal: vertical,
-                        text: TextSpan(
-                      text: shownText,
-                            style: const TextStyle(
-                                fontSize: 20, color: Colors.white))),
-                  ))),
-        ));
-    Future<List<int>> pixels() async => (await tester.runAsync(() async {
-          final image = await (boundary.currentContext!.findRenderObject()
-                  as RenderRepaintBoundary)
-              .toImage();
-          final bytes =
-              await image.toByteData(format: ui.ImageByteFormat.rawRgba);
-          final result = bytes!.buffer.asUint8List().toList();
-          image.dispose();
-          return result;
-        }))!;
-    reveal.advance(const Duration(milliseconds: 100));
-    shownText = reveal.visibleText;
-    expect(reveal.verticalReveal, true);
-    await build(false);
-    reveal.advance(const Duration(milliseconds: 70));
-    await tester.pump();
-    final horizontal = await pixels();
-    final size = tester.getSize(find.byType(RevealText));
-    await build(true);
-    final combined = await pixels();
-    expect(combined, isNot(horizontal));
-    expect(tester.getSize(find.byType(RevealText)), size);
-    reveal.flush();
-    await build(true);
-    final settled = await pixels();
-    await build(false);
-    expect(await pixels(), settled);
+    final reveal = RevealTimeline()..reset('one three', complete: true);
+    addTearDown(reveal.dispose);
+    reveal.advance(const Duration(milliseconds: 16));
+    await tester.pumpWidget(MaterialApp(home: Center(child: SizedBox(
+      width: 110,
+      child: AnimatedBuilder(
+        animation: reveal,
+        builder: (_, _) => RevealText(
+          timeline: reveal,
+          anticipateWrap: true,
+          text: TextSpan(text: reveal.visibleText, style: const TextStyle(fontSize: 20)),
+        ),
+      ),
+    ))));
+    final target = find.byType(RevealText);
+    final rich = find.descendant(of: target, matching: find.byType(RichText));
+    final paragraph = tester.renderObject<RenderParagraph>(rich);
+    expect(paragraph.text.toPlainText(), 'one');
+    final reserved = tester.getSize(target);
+    expect(reserved.height, greaterThan(paragraph.size.height));
+    final origin = paragraph.getOffsetForCaret(const TextPosition(offset: 0), Rect.zero);
+    while (reveal.needsFrames) {
+      reveal.advance(const Duration(milliseconds: 16));
+      await tester.pump();
+      expect(tester.getSize(target), reserved);
+      expect(paragraph.getOffsetForCaret(const TextPosition(offset: 0), Rect.zero), origin);
+    }
+    expect(paragraph.text.toPlainText(), 'one three');
     expect(tester.takeException(), isNull);
-    await tester.pumpWidget(const SizedBox.shrink());
-    reveal.dispose();
   });
 
   testWidgets('fades overlap, layout stays fixed and fade ticks do not rebuild',

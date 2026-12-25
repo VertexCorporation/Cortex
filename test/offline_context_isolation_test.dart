@@ -24,6 +24,8 @@
 // background-buffer repair (the kept partial is part of THIS turn's final
 // text, so a backgrounded completion persists partial + continuation).
 
+import 'dart:async';
+
 import 'package:cortex/chat/messages/messages.dart';
 import 'package:cortex/chat/providers/conversation.dart';
 import 'package:cortex/chat/providers/session.dart';
@@ -238,7 +240,19 @@ void main() {
 
       // --- Chat B's own generation streams normally.
       await h.deliverToken('Paris');
+      expect(h.conversation.messages.last.text, 'Paris');
+      // Wait for the normal UI batch, without forcing a flush or completing
+      // the response. The next publication must contain exactly chat B.
+      final published = Completer<String>();
+      void observe() {
+        if (!published.isCompleted) {
+          published.complete(h.conversation.messages.last.text);
+        }
+      }
+      h.conversation.addListener(observe);
       await h.deliverToken('.');
+      expect(await published.future.timeout(const Duration(seconds: 2)), 'Paris.');
+      h.conversation.removeListener(observe);
       expect(h.conversation.messages.last.text, 'Paris.');
 
       // --- And finalizes normally.

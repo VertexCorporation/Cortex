@@ -50,7 +50,28 @@ class ConversationProvider with ChangeNotifier {
   Timer? _streamThrottleTimer;
   bool _hasPendingStreamUpdate = false;
   static const _streamThrottleDuration = Duration(milliseconds: 16); // ~60fps
-  StringBuffer? _streamBuffer;
+  // Only unpublished deltas. Metadata-only copies retain their notifier,
+  // while a replacement response gets an independent stream identity.
+  final _pendingText = StringBuffer();
+  ValueNotifier<String>? _pendingOwner;
+
+  void _discardPendingText() {
+    _pendingText.clear();
+    _pendingOwner = null;
+  }
+
+  void _publishPendingText() {
+    if (_pendingText.isEmpty) return;
+    final message = _messages.lastOrNull;
+    if (message == null || !identical(message.notifier, _pendingOwner)) {
+      _discardPendingText();
+      return;
+    }
+    final text = message.text + _pendingText.toString();
+    _discardPendingText();
+    _messages[_messages.length - 1] = message.copyWithText(text);
+  }
+
   StreamSubscription? _authSub;
 
   // ===========================================================================
@@ -79,6 +100,7 @@ class ConversationProvider with ChangeNotifier {
   @override
   void dispose() {
     _streamThrottleTimer?.cancel();
+    _discardPendingText();
     _authSub?.cancel();
     super.dispose();
   }
@@ -150,6 +172,7 @@ class ConversationProvider with ChangeNotifier {
     _streamThrottleTimer = null;
     _hasPendingStreamUpdate = false;
 
+    _discardPendingText();
     _messages = [];
     _conversationID = null;
     _conversationTitle = null;
@@ -176,6 +199,7 @@ class ConversationProvider with ChangeNotifier {
     _streamThrottleTimer = null;
     _hasPendingStreamUpdate = false;
 
+    _discardPendingText();
     _messages = [];
     _conversationID = null;
     _conversationTitle = null;
@@ -206,6 +230,7 @@ class ConversationProvider with ChangeNotifier {
 
   /// Adds a full list of messages, typically when loading a conversation from history.
   void loadMessages(List<Message> loadedMessages) {
+    _discardPendingText();
     _messages = loadedMessages;
     _isLoadingMessages = false; // Loading complete
     _justFinishedLoading = true;
@@ -247,11 +272,11 @@ class ConversationProvider with ChangeNotifier {
       model: userMessage.model,
     );
 
+    _discardPendingText();
     _messages = [userMessage, thinkingMessage];
     _isWaitingForResponse = true;
     _responseStopped = false;
     _isLoadingMessages = false;
-    _streamBuffer = StringBuffer();
 
     // Persist the new conversation structure — await sequentially so the
     // inbox stream never fires before the DB row actually exists.
@@ -292,13 +317,13 @@ class ConversationProvider with ChangeNotifier {
       flowParticipant: userMessage.flowParticipant,
     );
 
+    _publishPendingText();
     _messages.add(userMessage);
     _messages.add(thinkingMessage);
 
     _isWaitingForResponse = true;
     _responseStopped = false;
     _isLoadingMessages = false;
-    _streamBuffer = StringBuffer();
 
     if (_conversationID != null) {
       ChatStorageService.upsertMessage(
@@ -325,11 +350,11 @@ class ConversationProvider with ChangeNotifier {
       model: model,
       flowParticipant: flowParticipant,
     );
+    _publishPendingText();
     _messages.add(message);
     _isWaitingForResponse = true;
     _responseStopped = false;
     _isLoadingMessages = false;
-    _streamBuffer = StringBuffer();
     notifyListeners();
     return _messages.length - 1;
   }
@@ -353,11 +378,11 @@ class ConversationProvider with ChangeNotifier {
       model: userMessage.model,
     );
 
+    _discardPendingText();
     _messages = [userMessage, thinkingMessage];
     _isWaitingForResponse = true;
     _responseStopped = false;
     _isLoadingMessages = false;
-    _streamBuffer = StringBuffer();
 
     notifyListeners();
   }
@@ -383,6 +408,7 @@ class ConversationProvider with ChangeNotifier {
       notifyListeners();
     }
 
+    _publishPendingText();
     final futures = <Future>[];
     for (int i = 0; i < _messages.length; i++) {
       futures.add(
@@ -425,6 +451,7 @@ class ConversationProvider with ChangeNotifier {
 
     _conversationID = id;
     _conversationTitle = title;
+    _discardPendingText();
     _messages = [userMessage, assistantMessage];
     _isWaitingForResponse = false;
     _responseStopped = false;
@@ -476,6 +503,7 @@ class ConversationProvider with ChangeNotifier {
 
     // Atomically truncate the list. If the index is out of bounds (for appending),
     // it effectively takes the whole list.
+    _publishPendingText();
     if (aiMessageIndex <= _messages.length) {
       _messages = _messages.sublist(0, aiMessageIndex);
     } else {
@@ -501,7 +529,6 @@ class ConversationProvider with ChangeNotifier {
     _isWaitingForResponse = true;
     _responseStopped = false;
     _isLoadingMessages = false;
-    _streamBuffer = StringBuffer();
 
     notifyListeners();
     debugPrint(
@@ -512,8 +539,7 @@ class ConversationProvider with ChangeNotifier {
   /// Marks a truncated AI message as the target of a continuation request.
   ///
   /// Unlike [prepareForRegeneration] the existing text is KEPT: the stream
-  /// buffer re-seeds from the message text ([appendToLastBotMessage] does
-  /// `??=` from the last message), so continuation chunks append to the
+  /// buffer holds only new deltas, so continuation chunks append to the
   /// partial answer instead of replacing it. The stale `isIncomplete`
   /// marker is cleared up front; the server's fresh terminal `done` event
   /// re-applies it if the continuation is cut short again.
@@ -524,6 +550,7 @@ class ConversationProvider with ChangeNotifier {
       );
       return;
     }
+    _publishPendingText();
     final target = _messages[aiMessageIndex];
     if (target.isUserMessage) {
       debugPrint(
@@ -541,8 +568,6 @@ class ConversationProvider with ChangeNotifier {
     _isWaitingForResponse = true;
     _responseStopped = false;
     _isLoadingMessages = false;
-    _streamBuffer =
-        null; // Lazily re-seeded from the (kept) text on first chunk
 
     notifyListeners();
     debugPrint(
@@ -553,40 +578,26 @@ class ConversationProvider with ChangeNotifier {
   /// Appends a chunk of text to the last AI message in the list (for streaming responses).
   /// Uses throttling to prevent excessive UI rebuilds during fast streaming.
   void appendToLastBotMessage(String chunk) {
-    final hadVisibleText =
-        _messages.isNotEmpty &&
-        !_messages.last.isUserMessage &&
-        _messages.last.displayableText.isNotEmpty;
-    if (_messages.isNotEmpty && !_messages.last.isUserMessage) {
-      final lastMessage = _messages.last;
-
-      String textToAppend = chunk;
-      if (lastMessage.text.isEmpty && textToAppend.trimLeft().isEmpty) {
+    if (chunk.isEmpty) return;
+    final last = _messages.lastOrNull;
+    if (last == null || last.isUserMessage) {
+      _discardPendingText();
+      final initial = chunk.startsWith('\n') ? chunk.trimLeft() : chunk;
+      _messages.add(Message(text: initial, isUserMessage: false, isThinking: true));
+    } else {
+      if (!identical(_pendingOwner, last.notifier)) _discardPendingText();
+      final first = last.text.isEmpty && _pendingText.isEmpty;
+      if (first && chunk.trimLeft().isEmpty) return;
+      _pendingOwner = last.notifier;
+      _pendingText.write(first && chunk.startsWith('\n') ? chunk.trimLeft() : chunk);
+      if (!first) {
+        _scheduleStreamUpdate();
         return;
       }
-      if (lastMessage.text.isEmpty && textToAppend.startsWith('\n')) {
-        textToAppend = textToAppend.trimLeft();
-      }
-      _streamBuffer ??= StringBuffer(lastMessage.text);
-      _streamBuffer!.write(textToAppend);
-
-      _messages[_messages.length - 1] = lastMessage.copyWithText(
-        _streamBuffer!.toString(),
-      );
-    } else {
-      String initialText = chunk;
-      if (initialText.startsWith('\n')) {
-        initialText = initialText.trimLeft();
-      }
-      _messages.add(
-        Message(text: initialText, isUserMessage: false, isThinking: true),
-      );
     }
-
-    _scheduleStreamUpdate();
-    if (!hadVisibleText && _messages.last.displayableText.isNotEmpty) {
-      flushStreamUpdates();
-    }
+    // First token bypasses throttling. Subsequent chunks share the UI timer.
+    _hasPendingStreamUpdate = true;
+    flushStreamUpdates();
   }
 
   void updateLastBotMessageSources(List<dynamic> sources) {
@@ -628,6 +639,7 @@ class ConversationProvider with ChangeNotifier {
       _streamThrottleTimer = Timer(_streamThrottleDuration, () {
         if (_hasPendingStreamUpdate) {
           _hasPendingStreamUpdate = false;
+          _publishPendingText();
           notifyListeners();
         }
       });
@@ -641,6 +653,7 @@ class ConversationProvider with ChangeNotifier {
     _streamThrottleTimer = null;
     if (_hasPendingStreamUpdate) {
       _hasPendingStreamUpdate = false;
+      _publishPendingText();
       notifyListeners();
     }
   }
@@ -682,7 +695,6 @@ class ConversationProvider with ChangeNotifier {
     // Guard against race conditions (e.g. StopService vs SendService completion)
     if (!_isWaitingForResponse) return;
     _isWaitingForResponse = false;
-    _streamBuffer = null; // Free up the buffer memory
 
     // Flush any pending stream updates before finalizing
     flushStreamUpdates();
@@ -752,6 +764,7 @@ class ConversationProvider with ChangeNotifier {
   /// Appends a message restored from a background stream (e.g., when the
   /// user left and came back to a chat that was still generating).
   void appendBackgroundRestoredMessage(Message message) {
+    _publishPendingText();
     _messages.add(message);
     _isWaitingForResponse = true;
     _responseStopped = false;
@@ -769,6 +782,7 @@ class ConversationProvider with ChangeNotifier {
   }) {
     if (index < 0 || index >= _messages.length) return;
 
+    _publishPendingText();
     final aiMessage = _messages[index];
 
     // REFACTORED: We want to show the error message to the user (e.g. "Check your internet")
@@ -908,6 +922,7 @@ class ConversationProvider with ChangeNotifier {
 
     final recoveryAiMessage = Message(text: recoveryText, isUserMessage: false);
 
+    _publishPendingText();
     _messages.add(userMessage);
     _messages.add(recoveryAiMessage);
 

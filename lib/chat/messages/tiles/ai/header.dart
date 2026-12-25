@@ -355,15 +355,41 @@ class _IdentityLabelState extends State<_IdentityLabel> {
           alignment: AlignmentDirectional.centerStart,
           children: [...previous, if (current != null) current],
         ),
-        transitionBuilder: (child, animation) => FadeTransition(
-          opacity: animation,
-          child: SlideTransition(
-            textDirection: Directionality.of(context),
+        transitionBuilder: (child, animation) {
+          final direction = Directionality.of(context);
+          final slide = SlideTransition(
+            textDirection: direction,
             position: Tween<Offset>(begin: const Offset(-1, 0), end: Offset.zero)
                 .animate(animation),
             child: child,
-          ),
-        ),
+          );
+          return FadeTransition(
+            opacity: animation,
+            // Keep the feather fixed beside the mascot while the name moves
+            // behind it. No mask on the incoming status or resting label.
+            child: child.key != const ValueKey(false)
+                ? slide
+                : AnimatedBuilder(
+                    animation: animation,
+                    child: slide,
+                    builder: (_, moving) {
+                      if (animation.status != AnimationStatus.reverse) {
+                        return moving!;
+                      }
+                      return ShaderMask(
+                        blendMode: BlendMode.dstIn,
+                        shaderCallback: (bounds) => const LinearGradient(
+                          begin: AlignmentDirectional.centerStart,
+                          end: AlignmentDirectional.centerEnd,
+                          colors: [Colors.transparent, Colors.white],
+                          stops: [0, .42],
+                        ).createShader(bounds, textDirection: direction),
+                        child: moving,
+                      );
+                    },
+                  ),
+          );
+        },
         child: text,
       ),
     );

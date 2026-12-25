@@ -27,7 +27,7 @@ class _AiBodyContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = reveal.visibleText;
+    final text = reveal.displayText;
     final searching = message.isWebSearchActive && message.isThinking;
     final hasSearch =
         searching || (message.webSearchSources?.isNotEmpty ?? false);
@@ -172,14 +172,14 @@ class _AiBodyContent extends StatelessWidget {
     PreferenceScope.watch(context);
     s *= Preferences.instance.font;
     final baseStyle = TextStyle(
-      // Match the fresh glyph painter when the text settles into RichText.
+      // Use a single paragraph style throughout the entire reveal.
       fontFamily: DefaultTextStyle.of(context).style.fontFamily,
       fontSize: 17 * s,
       height: Preferences.instance.leading,
       color: AppColors.primaryColor.inverted,
     );
     // Parsing runs only when the visible source changes. Fade-only ticks are
-    // listened to by the glyph painter and never rebuild this tree.
+    // handled by the paragraph opacity mask without rebuilding Markdown.
     final spans = _getParsedSpans(context, text, s);
     return RepaintBoundary(
       child: SelectionArea(
