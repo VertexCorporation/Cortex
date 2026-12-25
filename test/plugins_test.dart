@@ -274,6 +274,22 @@ void main() {
     catalog.dispose();
   });
 
+  test('partial refresh recovers accounts without another catalog read', () async {
+    final api = PreviewApi();
+    final catalog = PluginCatalog(api, 'tr');
+    api.waits[''] = Completer<Json>()..complete({
+      'items': [{'slug':'gmail', 'name':'Gmail'}],
+      'accountsUnavailable': true,
+    });
+    await catalog.load();
+    await Future<void>.delayed(Duration.zero);
+    expect(catalog.installed['gmail']?.account, 'acct1');
+    expect(catalog.accountsUnavailable, isFalse);
+    expect(catalog.failed, isFalse);
+    expect(api.calls, hasLength(2));
+    catalog.dispose();
+  });
+
   test('partial catalog is usable for display only and retry fetches accounts', () async {
     final api = FakeApi();
     final catalog = PluginCatalog(api, 'tr');
