@@ -35,7 +35,7 @@ void registerRevealPreview() {
     const white = Color(0xfff1f2f5);
     const muted = Color(0xffa4a9b3);
     Widget label(String text, double size, Color color) => Text(text,
-        style: TextStyle(fontFamily: 'Inter', color: color, fontSize: size));
+        style: TextStyle(fontFamily: 'Inter', color: color, fontSize: size, height: 1.12));
     Widget panel(bool fresh) {
       final color = fresh ? accent : muted;
       return Expanded(child: Container(
@@ -80,7 +80,9 @@ void registerRevealPreview() {
 
     await tester.pumpWidget(MaterialApp(
       theme: ThemeData.dark().copyWith(platform: TargetPlatform.android),
-      home: Center(child: RepaintBoundary(
+      home: DefaultTextStyle(
+        style: const TextStyle(fontFamily: 'Inter', fontSize: 16, height: 1.45, color: white),
+        child: Center(child: RepaintBoundary(
         key: capture,
         child: Container(
           color: const Color(0xff151619), width: 720, height: 405,
@@ -104,7 +106,7 @@ void registerRevealPreview() {
               const Spacer(), label('Flutter  •  1×', 11, muted)]),
           ]),
         ),
-      )),
+      ))),
     ));
     final boundary = tester.renderObject<RenderRepaintBoundary>(find.byKey(capture));
     const tick = Duration(microseconds: 16667);

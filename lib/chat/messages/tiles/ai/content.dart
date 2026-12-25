@@ -179,7 +179,7 @@ class _AiBodyContent extends StatelessWidget {
       color: AppColors.primaryColor.inverted,
     );
     // Parsing runs only when the visible source changes. Fade-only ticks are
-    // listened to by the glyph painter and never rebuild this tree.
+    // handled by the paragraph opacity mask without rebuilding Markdown.
     final spans = _getParsedSpans(context, text, s);
     return RepaintBoundary(
       child: SelectionArea(

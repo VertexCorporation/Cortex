@@ -138,6 +138,8 @@ void main() {
     frame();
     expect(reveal.visibleText, 'stream');
     frame(100);
+    frame(100);
+    frame(50);
     expect(reveal.visibleText, 'stream next');
   });
 
@@ -173,6 +175,9 @@ void main() {
     expect(elapsed + 280, lessThanOrEqualTo(1100));
     reveal.accept('${reveal.sourceText}new', complete: false);
     frame();
+    frame(100);
+    frame(100);
+    frame(50);
     expect(reveal.visibleText, endsWith('new'));
   });
 }

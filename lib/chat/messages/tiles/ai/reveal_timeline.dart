@@ -76,7 +76,9 @@ class RevealTimeline extends ChangeNotifier {
     if (text == sourceText && complete == networkComplete) return;
     _catchUpRate = 0;
     // Final trimRight/memory cleanup must never flush the unseen suffix.
-    if (!text.startsWith(sourceText)) {
+    final appended = text.startsWith(sourceText);
+    final stableBoundary = appended && revealedLength < sourceText.length;
+    if (!appended) {
       int shared = 0;
       while (shared < text.length &&
           shared < revealedLength &&
@@ -89,13 +91,22 @@ class RevealTimeline extends ChangeNotifier {
     }
     sourceText = text;
     networkComplete = complete;
-    _resetCursor();
+    if (stableBoundary) {
+      // Appending cannot change a boundary inside the buffered prefix.
+      _cursor = CharacterRange.at(sourceText, revealedLength);
+    } else {
+      _resetCursor();
+    }
     notifyListeners();
   }
 
   void _resetCursor() {
     // Include the final cluster again: a network fragment can extend an emoji
     // or combining sequence that was already received.
+    if (revealedLength == sourceText.length || revealedLength == 0) {
+      _cursor = CharacterRange.at(sourceText, revealedLength);
+      return;
+    }
     final range = CharacterRange(sourceText);
     var safeEnd = 0;
     while (range.moveNext()) {
@@ -128,10 +139,14 @@ class RevealTimeline extends ChangeNotifier {
       while (pendingLength > 0 && _credit > 0) {
         final word = _word.matchAsPrefix(sourceText, revealedLength);
         if (!networkComplete && word?.end == sourceText.length &&
-            revealedLength > 0 && !wasSettled) {
+            revealedLength > 0) {
           // Give split network tokens a short window to finish a word.
           _waitingSince ??= clock.value;
-          if (clock.value - _waitingSince! < 86) break;
+          final grace = pendingLength <= 5 ? 235.0 : 115.0;
+          if (clock.value - _waitingSince! < grace) {
+            _credit = math.min(_credit, 1.0);
+            break;
+          }
         }
         _waitingSince = null;
         final end = word?.end ?? revealedLength + 1;
