@@ -50,6 +50,13 @@ Uri? _resolveGeneratedFileUri(String rawUrl) {
   return uri;
 }
 
+Uri? webDestination(String url) {
+  final uri = Uri.tryParse(url);
+  if (uri == null || (uri.scheme != 'http' && uri.scheme != 'https') ||
+      uri.host.isEmpty || uri.userInfo.isNotEmpty) return null;
+  return uri;
+}
+
 bool isGeneratedFileLink(String url) => _resolveGeneratedFileUri(url) != null;
 
 String _generatedFileName(Uri uri) =>

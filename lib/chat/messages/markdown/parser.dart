@@ -1,5 +1,4 @@
 import 'package:cortex/chat/screen/widgets/sources.dart';
-import 'package:cortex/chat/screen/widgets/bottom/sources.dart';
 import 'package:cortex/app.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -45,6 +44,48 @@ final _widgetBlock = RegExp(r'<<<WIDGET:([A-Za-z0-9_-]+)>>>[\s\S]*?<<<END>>>',
     caseSensitive: false);
 
 final _usingToolLine = RegExp(r'\n?\*Using [^*]+\.\.\.[^*]*\*\s*[✅❌✓✗]?\s*\n?');
+
+// Collect once for the whole completed answer, even if tool events split
+// the rendered Markdown into several independent paragraphs.
+List<Source> messageSources(String text, List<dynamic>? citations) {
+  final byUrl = <String, Source>{};
+  void add(Object? raw, [Object? label]) {
+    if (raw is! String) return;
+    final url = raw.trim();
+    final uri = webDestination(url);
+    if (uri == null || isGeneratedFileLink(url)) return;
+    final key = uri.toString();
+    final previous = byUrl[key];
+    final title = label is String ? label.trim() : '';
+    if (previous != null && (previous.title.isNotEmpty || title.isEmpty)) return;
+    byUrl[key] = Source(index: previous?.index ?? byUrl.length + 1, url: url, title: title);
+  }
+
+  for (final item in citations ?? const []) {
+    if (item is Map) {
+      add(item['url'] ?? item['link'], item['title'] ?? item['name']);
+    } else if (item is Source) {
+      add(item.url, item.title);
+    } else {
+      add(item);
+    }
+  }
+  if (text.contains('://')) {
+    final prose = text
+        .replaceAll(RegexPatterns.codeBlock, ' ')
+        .replaceAll(RegexPatterns.inlineCode, ' ')
+        .replaceAll(RegexPatterns.thinking, ' ')
+        .replaceAll(_widgetBlock, ' ')
+        .replaceAll(_memoryOpen, ' ')
+        .replaceAll(_functionTag, ' ');
+    for (final match in _webLinks.allMatches(prose)) {
+      add(match.group(2) ?? match.group(3), match.group(1));
+    }
+  }
+  return byUrl.values.toList(growable: false);
+}
+
+final _webLinks = RegExp('${RegexPatterns.link.pattern}|${RegexPatterns.bareUrl.pattern}');
 
 List<InlineSpan> parseText(BuildContext context, String text,
     {double? fontSize, bool isFinished = false, List<dynamic>? citations}) {
@@ -175,7 +216,6 @@ List<InlineSpan> parseText(BuildContext context, String text,
       }
     }
 
-    final urlMap = <String, int>{};
     final inlinePatterns = RegexPatterns.inlinePatterns;
 
     final spans = <InlineSpan>[];
@@ -186,7 +226,7 @@ List<InlineSpan> parseText(BuildContext context, String text,
         final betweenText = text.substring(currentIndex, blockMatch.start);
         spans.addAll(processInlineElements(
             context, betweenText, inlinePatterns, fs,
-            urlMap: urlMap, citations: activeCitations));
+            citations: activeCitations));
       }
 
       if (blockMatch.type == 'bulletList') {
@@ -195,7 +235,7 @@ List<InlineSpan> parseText(BuildContext context, String text,
                 '';
         final inlineSpans = processInlineElements(
             context, content, inlinePatterns, fs,
-            urlMap: urlMap, citations: activeCitations);
+            citations: activeCitations);
 
         spans.add(TextSpan(
           text: '•  ',
@@ -209,7 +249,6 @@ List<InlineSpan> parseText(BuildContext context, String text,
       } else {
         spans.add(processBlockMatch(context, blockMatch, inlinePatterns, fs,
             isFinished: isFinished,
-            urlMap: urlMap,
             citations: activeCitations));
       }
 
@@ -220,25 +259,7 @@ List<InlineSpan> parseText(BuildContext context, String text,
       final remainingText = text.substring(currentIndex);
       spans.addAll(processInlineElements(
           context, remainingText, inlinePatterns, fs,
-          urlMap: urlMap, citations: activeCitations));
-    }
-
-    final displayedSources = <dynamic>[...?activeCitations];
-    for (final url in urlMap.keys) {
-      final uri = Uri.tryParse(url);
-      if (uri == null || !['http', 'https'].contains(uri.scheme) || uri.host.isEmpty) continue;
-      if (!displayedSources.any((source) =>
-          source == url || source is Map && source['url'] == url)) {
-        displayedSources.add(url);
-      }
-    }
-    if (isFinished && displayedSources.isNotEmpty) {
-      spans.add(WidgetSpan(
-        child: Padding(
-          padding: const EdgeInsets.only(top: 8.0),
-          child: WebSearchSourcesWidget(scale: 1.0, sources: displayedSources),
-        ),
-      ));
+          citations: activeCitations));
     }
 
     return spans;

@@ -23,6 +23,8 @@ import '../messages.dart';
 
 import 'package:cortex/chat/messages/markdown/parser.dart';
 import 'package:cortex/chat/screen/widgets/thinking.dart';
+import 'package:cortex/chat/screen/widgets/bottom/sources.dart';
+import 'package:cortex/chat/screen/widgets/sources.dart' show Source;
 import 'package:cortex/l10n/app_localizations.dart';
 
 import 'package:flutter/services.dart';
