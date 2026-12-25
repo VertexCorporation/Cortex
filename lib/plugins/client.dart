@@ -123,6 +123,11 @@ class PluginClient implements PluginApi {
     }
   }
 
+  static bool _retryableRead(String endpoint) =>
+      endpoint == 'getIntegrations' ||
+      endpoint == 'discoverIntegrationTools' ||
+      endpoint == 'getIntegrationTool';
+
   Future<Json> _request(
     String endpoint, {
     Json? query,
@@ -131,7 +136,7 @@ class PluginClient implements PluginApi {
   }) async {
     // One deadline covers auth, App Check, transport and the single GET retry.
     // Connection and tool operations retain their original timeout and no replay.
-    if (endpoint != 'getIntegrations' || body != null) {
+    if (!_retryableRead(endpoint) || body != null) {
       return _sendRequest(endpoint, query: query, body: body, active: active);
     }
     final cancel = CancelToken();
@@ -141,8 +146,8 @@ class PluginClient implements PluginApi {
       active: () => !cancel.isCancelled && (active?.call() ?? true),
       cancel: cancel,
     ).timeout(const Duration(seconds: 18), onTimeout: () {
-      cancel.cancel('Catalog deadline');
-      throw const PluginFailure('unavailable');
+      cancel.cancel('Metadata deadline');
+      throw PluginFailure(endpoint == 'getIntegrations' ? 'unavailable' : 'metadata_timeout');
     });
   }
 
@@ -185,8 +190,8 @@ class PluginClient implements PluginApi {
       try {
         return await send();
       } on DioException catch (e) {
-        // Only replay the read-only catalog. Never repeat connection or tool actions.
-        if (body != null || endpoint != 'getIntegrations') rethrow;
+        // Only replay explicitly allowed metadata reads. Never repeat connection or tool actions.
+        if (body != null || !_retryableRead(endpoint)) rethrow;
         check();
         final status = e.response?.statusCode;
         if (status == 401) {
