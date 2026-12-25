@@ -4,6 +4,7 @@ import 'package:cortex/notifications/extrovert/service.dart';
 import 'package:cortex/tasks/service.dart';
 import 'package:cortex/tasks/task.dart';
 import 'package:flutter/material.dart';
+import 'capacity.dart';
 import 'package:provider/provider.dart';
 
 /// Contextual, opt-in follow-up suggestions based on an upcoming commitment.
@@ -135,6 +136,9 @@ class ExamReminderSuggestion {
   ) async {
     if (!context.mounted || !reminder.isAfter(DateTime.now())) return;
     final l10n = AppLocalizations.of(context)!;
+    final taskService = TaskService();
+    final tasks = await taskService.load();
+    if (!context.mounted || !allowNewTask(context, tasks)) return;
     final title = _taskTitle(message);
     final notifications = context.read<ExtrovertNotificationService>();
     int? notificationId;
@@ -154,8 +158,6 @@ class ExamReminderSuggestion {
       notificationId = null;
     }
 
-    final taskService = TaskService();
-    final tasks = await taskService.load();
     tasks.insert(
       0,
       CortexTask(

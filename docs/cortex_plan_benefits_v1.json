@@ -1,0 +1,542 @@
+{
+  "tr": {
+    "plus": [
+      "2,5 kat Sohbet Hakkı",
+      "10 aktif görev",
+      "Günde 30 eklenti kullanımı",
+      "@models",
+      "Günde 20 dk sesli sohbet",
+      "@attachments"
+    ],
+    "pro": [
+      "5 kat Sohbet Hakkı",
+      "15 aktif görev",
+      "Günde 50 eklenti kullanımı",
+      "@models",
+      "Günde 30 dk sesli sohbet",
+      "@attachments"
+    ],
+    "ultra": [
+      "25 kat Sohbet Hakkı",
+      "20 aktif görev",
+      "@video",
+      "@plugins",
+      "@models",
+      "Günde 45 dk sesli sohbet",
+      "@attachments"
+    ]
+  },
+  "en": {
+    "plus": [
+      "2.5× chat allowance",
+      "10 active tasks",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ],
+    "pro": [
+      "5× chat allowance",
+      "15 active tasks",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ],
+    "ultra": [
+      "25× chat allowance",
+      "20 active tasks",
+      "@video",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ]
+  },
+  "de": {
+    "plus": [
+      "2,5-faches Chatkontingent",
+      "10 aktive Aufgaben",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ],
+    "pro": [
+      "5-faches Chatkontingent",
+      "15 aktive Aufgaben",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ],
+    "ultra": [
+      "25-faches Chatkontingent",
+      "20 aktive Aufgaben",
+      "@video",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ]
+  },
+  "es": {
+    "plus": [
+      "2,5 veces más capacidad de chat",
+      "10 tareas activas",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ],
+    "pro": [
+      "5 veces más capacidad de chat",
+      "15 tareas activas",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ],
+    "ultra": [
+      "25 veces más capacidad de chat",
+      "20 tareas activas",
+      "@video",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ]
+  },
+  "fr": {
+    "plus": [
+      "Quota de chat ×2,5",
+      "10 tâches actives",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ],
+    "pro": [
+      "Quota de chat ×5",
+      "15 tâches actives",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ],
+    "ultra": [
+      "Quota de chat ×25",
+      "20 tâches actives",
+      "@video",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ]
+  },
+  "it": {
+    "plus": [
+      "Quota chat ×2,5",
+      "10 attività attive",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ],
+    "pro": [
+      "Quota chat ×5",
+      "15 attività attive",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ],
+    "ultra": [
+      "Quota chat ×25",
+      "20 attività attive",
+      "@video",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ]
+  },
+  "pt": {
+    "plus": [
+      "Cota de chat ×2,5",
+      "10 tarefas ativas",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ],
+    "pro": [
+      "Cota de chat ×5",
+      "15 tarefas ativas",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ],
+    "ultra": [
+      "Cota de chat ×25",
+      "20 tarefas ativas",
+      "@video",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ]
+  },
+  "ru": {
+    "plus": [
+      "Лимит чата ×2,5",
+      "Активные задачи — 10",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ],
+    "pro": [
+      "Лимит чата ×5",
+      "Активные задачи — 15",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ],
+    "ultra": [
+      "Лимит чата ×25",
+      "Активные задачи — 20",
+      "@video",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ]
+  },
+  "ar": {
+    "plus": [
+      "حصة المحادثة ×2,5",
+      "المهام النشطة: 10",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ],
+    "pro": [
+      "حصة المحادثة ×5",
+      "المهام النشطة: 15",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ],
+    "ultra": [
+      "حصة المحادثة ×25",
+      "المهام النشطة: 20",
+      "@video",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ]
+  },
+  "zh": {
+    "plus": [
+      "2.5 倍聊天额度",
+      "10 个进行中的任务",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ],
+    "pro": [
+      "5 倍聊天额度",
+      "15 个进行中的任务",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ],
+    "ultra": [
+      "25 倍聊天额度",
+      "20 个进行中的任务",
+      "@video",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ]
+  },
+  "ja": {
+    "plus": [
+      "チャット上限が2.5倍",
+      "実行中のタスク上限 10 件",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ],
+    "pro": [
+      "チャット上限が5倍",
+      "実行中のタスク上限 15 件",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ],
+    "ultra": [
+      "チャット上限が25倍",
+      "実行中のタスク上限 20 件",
+      "@video",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ]
+  },
+  "ko": {
+    "plus": [
+      "채팅 한도 2.5배",
+      "활성 작업 10개",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ],
+    "pro": [
+      "채팅 한도 5배",
+      "활성 작업 15개",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ],
+    "ultra": [
+      "채팅 한도 25배",
+      "활성 작업 20개",
+      "@video",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ]
+  },
+  "nl": {
+    "plus": [
+      "2,5× chatlimiet",
+      "10 actieve taken",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ],
+    "pro": [
+      "5× chatlimiet",
+      "15 actieve taken",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ],
+    "ultra": [
+      "25× chatlimiet",
+      "20 actieve taken",
+      "@video",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ]
+  },
+  "sv": {
+    "plus": [
+      "2,5× chattutrymme",
+      "10 aktiva uppgifter",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ],
+    "pro": [
+      "5× chattutrymme",
+      "15 aktiva uppgifter",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ],
+    "ultra": [
+      "25× chattutrymme",
+      "20 aktiva uppgifter",
+      "@video",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ]
+  },
+  "no": {
+    "plus": [
+      "2,5× chattegrense",
+      "10 aktive oppgaver",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ],
+    "pro": [
+      "5× chattegrense",
+      "15 aktive oppgaver",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ],
+    "ultra": [
+      "25× chattegrense",
+      "20 aktive oppgaver",
+      "@video",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ]
+  },
+  "id": {
+    "plus": [
+      "Kuota chat 2,5×",
+      "10 tugas aktif",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ],
+    "pro": [
+      "Kuota chat 5×",
+      "15 tugas aktif",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ],
+    "ultra": [
+      "Kuota chat 25×",
+      "20 tugas aktif",
+      "@video",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ]
+  },
+  "hi": {
+    "plus": [
+      "2.5 गुना चैट सीमा",
+      "10 सक्रिय कार्य",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ],
+    "pro": [
+      "5 गुना चैट सीमा",
+      "15 सक्रिय कार्य",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ],
+    "ultra": [
+      "25 गुना चैट सीमा",
+      "20 सक्रिय कार्य",
+      "@video",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ]
+  },
+  "hu": {
+    "plus": [
+      "2,5× csevegési keret",
+      "10 aktív feladat",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ],
+    "pro": [
+      "5× csevegési keret",
+      "15 aktív feladat",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ],
+    "ultra": [
+      "25× csevegési keret",
+      "20 aktív feladat",
+      "@video",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ]
+  },
+  "cs": {
+    "plus": [
+      "2,5× limit chatu",
+      "Aktivní úkoly: 10",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ],
+    "pro": [
+      "5× limit chatu",
+      "Aktivní úkoly: 15",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ],
+    "ultra": [
+      "25× limit chatu",
+      "Aktivní úkoly: 20",
+      "@video",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ]
+  },
+  "az": {
+    "plus": [
+      "2,5 qat söhbət haqqı",
+      "10 aktiv tapşırıq",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ],
+    "pro": [
+      "5 qat söhbət haqqı",
+      "15 aktiv tapşırıq",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ],
+    "ultra": [
+      "25 qat söhbət haqqı",
+      "20 aktiv tapşırıq",
+      "@video",
+      "@plugins",
+      "@models",
+      "@voice",
+      "@attachments"
+    ]
+  }
+}

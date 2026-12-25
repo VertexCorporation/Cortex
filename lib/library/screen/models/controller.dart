@@ -189,7 +189,7 @@ class LibraryScreenState extends State<LibraryScreen>
         final userProvider = context.read<UserProvider>();
         if (!userProvider.subscription.isActive) {
           CortexHaptics.lightImpact();
-          navigateToScreen(const FundsScreen(),
+          navigateToScreen(const FundsScreen(initialPlanType: 'plus'),
               direction: const Offset(0.0, 1.0));
           return;
         }

@@ -1,3 +1,5 @@
+import 'package:cortex/brand/refresh.dart';
+import 'plan_copy.dart';
 import 'package:cortex/overflow.dart';
 import 'package:cortex/loading.dart';
 import 'package:cortex/sheet.dart';
@@ -31,29 +33,56 @@ import '../server/subscription.dart';
 import '../theme.dart';
 import 'backend.dart';
 
-class FundsScreen extends StatelessWidget {
+class FundsScreen extends StatelessWidget implements PanelSizing {
+  @override
+  double get panelHeight => .81;
+
   /// Optionally pre-select a plan tier when opening the screen.
   /// 'plus' | 'pro' | 'ultra'. Defaults to 'pro'.
   final String? initialPlanType;
+  final String? initialBilling;
 
-  const FundsScreen({super.key, this.initialPlanType});
+  const FundsScreen({super.key, this.initialPlanType, this.initialBilling});
 
   @override
   Widget build(BuildContext context) {
-    return FundsScreenView(initialPlanType: initialPlanType);
+    return FundsScreenView(initialPlanType: initialPlanType, initialBilling: initialBilling);
   }
 }
 
 class FundsScreenView extends StatefulWidget {
   final String? initialPlanType;
+  final String? initialBilling;
 
-  const FundsScreenView({super.key, this.initialPlanType});
+  const FundsScreenView({super.key, this.initialPlanType, this.initialBilling});
 
   @override
   State<FundsScreenView> createState() => _FundsScreenViewState();
 }
 
 class _FundsScreenViewState extends State<FundsScreenView> {
+  bool _refreshing = false;
+  bool get _sheet => ModalRoute.of(context) is ModalBottomSheetRoute;
+
+  Future<void> _refresh() async {
+    if (_refreshing || _backend.isLoading || _backend.isPurchasePending ||
+        _backend.isRestoringPurchases) return;
+    final reduced = MediaQuery.disableAnimationsOf(context);
+    setState(() => _refreshing = true);
+    final result = _backend.refreshCatalog();
+    await Future.wait<void>([
+      PlanCopy.refresh(),
+      if (!reduced) Future<void>.delayed(const Duration(milliseconds: 690)),
+    ]);
+    final ok = await result;
+    if (!mounted) return;
+    setState(() => _refreshing = false);
+    if (!ok) {
+      _showCustomNotification(message: AppLocalizations.of(context)!.anErrorOccurred,
+          isSuccess: NotificationType.error);
+    }
+  }
+
   // --- UI State ---
   final List<String> _planTypes = ['plus', 'pro', 'ultra'];
   late final PageController _pageController;
@@ -132,6 +161,10 @@ class _FundsScreenViewState extends State<FundsScreenView> {
       if (idx >= 0) _currentPage = idx;
     }
 
+    if (widget.initialBilling == 'annual') {
+      _selectedBillingOptions[_planTypes[_currentPage]] = 'annual';
+    }
+    PlanCopy.readActivated();
     // Access the provider synchronously — safe in initState with listen: false.
     _backend = Provider.of<FundsBackend>(context, listen: false);
 
@@ -660,21 +693,32 @@ class _FundsScreenViewState extends State<FundsScreenView> {
           alignment: Alignment.center,
           children: [
             Scaffold(
-              backgroundColor: AppColors.background,
-              extendBodyBehindAppBar: true,
-              appBar: CortexAppBar(
+              backgroundColor: _sheet ? Colors.transparent : AppColors.background,
+              extendBodyBehindAppBar: !_sheet,
+              appBar: _sheet ? null : CortexAppBar(
                 leadingMode: CortexLeadingMode.back,
-                title: ValueListenableBuilder<String>(
-                  valueListenable: _countdownNotifier,
-                  builder: (context, countdownText, _) {
-                    return _buildFixedDiscountBadge(context,
-                        MediaQuery.of(context).size.width, countdownText);
-                  },
+                titleText: 'Cortex',
+                scrollController: _scrollControllers[_currentPage],
+                actionButton: Tooltip(
+                  message: AppLocalizations.of(context)!.spaceRefresh,
+                  child: AppBarButton(
+                    onTap: _refresh,
+                    child: CortexRefreshGlyph(busy: _refreshing),
+                  ),
                 ),
               ),
               body: Stack(
                 children: [
-                  if (!backend.hasError) _buildMainContent(context, backend),
+                  if (!backend.hasError)
+                    IgnorePointer(
+                      ignoring: _refreshing,
+                      child: AnimatedOpacity(
+                        opacity: _refreshing ? .62 : 1,
+                        duration: MediaQuery.disableAnimationsOf(context)
+                            ? Duration.zero : const Duration(milliseconds: 220),
+                        child: _buildMainContent(context, backend),
+                      ),
+                    ),
                   // AnimatedSwitcher fully removes the skeleton from the tree
                   // after fade-out, stopping the internal Shimmer animation and
                   // preventing render-object lifecycle conflicts.
@@ -730,7 +774,7 @@ class _FundsScreenViewState extends State<FundsScreenView> {
     final localizations = AppLocalizations.of(context)!;
     final screenSize = MediaQuery.of(context).size;
     return Container(
-      color: AppColors.background,
+      color: _sheet ? Colors.transparent : AppColors.background,
       child: SafeArea(
         key: const ValueKey('error_screen'),
         child: Padding(
@@ -775,17 +819,7 @@ class _FundsScreenViewState extends State<FundsScreenView> {
                         shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12.0)),
                       ),
-                      onPressed: () async {
-                        CortexHaptics.lightImpact();
-                        final backend =
-                            Provider.of<FundsBackend>(context, listen: false);
-                        final notificationService =
-                            Provider.of<IntrovertNotificationService>(context,
-                                listen: false);
-                        await backend.initialize(
-                            notificationService: notificationService,
-                            localizations: localizations);
-                      },
+                      onPressed: _refreshing ? null : _refresh,
                       child: Text(localizations.retry,
                           style: TextStyle(
                               fontSize: screenSize.width * 0.04,
@@ -836,7 +870,12 @@ class _FundsScreenViewState extends State<FundsScreenView> {
         duration: const Duration(milliseconds: 500),
         child: Column(
           children: [
-            SizedBox(height: topPadding + kToolbarHeight),
+            if (!_sheet) SizedBox(height: topPadding + kToolbarHeight),
+            ValueListenableBuilder<String>(
+              valueListenable: _countdownNotifier,
+              builder: (context, countdownText, _) => _buildFixedDiscountBadge(
+                context, screenWidth, countdownText),
+            ),
             SizedBox(height: screenHeight * 0.015),
             Expanded(
               child: PageView(
@@ -846,6 +885,7 @@ class _FundsScreenViewState extends State<FundsScreenView> {
                   for (int i = 0; i < _planTypes.length; i++)
                     SubscriptionContentWidget(
                       planType: _planTypes[i],
+                      compact: _sheet,
                       availableProducts: backend.subscriptionProducts,
                       selectedBillingOption:
                           _selectedBillingOptions[_planTypes[i]]!,
@@ -989,11 +1029,21 @@ class _FundsScreenViewState extends State<FundsScreenView> {
                   ),
                   SizedBox(height: screenHeight * 0.002),
                   TextButton(
-                    onPressed: backend.isPurchasePending
+                    onPressed: backend.isPurchasePending || backend.isRestoringPurchases
                         ? null
                         : () async {
                             CortexHaptics.lightImpact();
-                            await backend.restorePurchases();
+                            if (_sheet) {
+                            navigateToScreen(
+                              FundsScreen(initialPlanType: _planTypes[_currentPage],
+                                initialBilling: _selectedBillingOptions[_planTypes[_currentPage]]),
+                              direction: const Offset(1, 0),
+                              fullScreen: true,
+                              isReplace: true,
+                            );
+                            return;
+                          }
+                          await backend.restorePurchases();
                           },
                     child: backend.isRestoringPurchases
                         ? Row(
@@ -1012,7 +1062,9 @@ class _FundsScreenViewState extends State<FundsScreenView> {
                             ],
                           )
                         : Text(
-                            localizations.restorePurchases,
+                            _sheet
+                              ? PlanCopy.local(Localizations.localeOf(context).languageCode)[2]
+                              : localizations.restorePurchases,
                             style: TextStyle(
                               color: AppColors.primaryColor.inverted,
                               fontSize: screenWidth * 0.035,
@@ -1064,6 +1116,7 @@ class _FundsScreenViewState extends State<FundsScreenView> {
 
     bool showFreeTrialBadge = false;
     if (!showSpecialOffer &&
+        _planTypes[_currentPage] == 'pro' &&
         !_isEmulator &&
         !backend.subscription.isPaid) {
       try {
@@ -1486,4 +1539,3 @@ class _TestPurchaseSheetState extends State<TestPurchaseSheet> {
     );
   }
 }
-

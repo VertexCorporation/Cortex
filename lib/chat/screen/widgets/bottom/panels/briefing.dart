@@ -90,6 +90,7 @@ class BriefingOverlay extends StatefulWidget {
   /// The panel itself never navigates, which keeps widget tests pure;
   /// `null` keeps the tap dismiss-only.
   final VoidCallback? onPremiumTap;
+  final VoidCallback? onVideoUpgrade;
 
   final bool isVideoModel;
   final SubscriptionTier userTier;
@@ -116,6 +117,7 @@ class BriefingOverlay extends StatefulWidget {
     required this.conversationId,
     this.onVisibleHeightChanged,
     this.onPremiumTap,
+    this.onVideoUpgrade,
   });
 
   // Credit briefing dismissal cooldowns live in `CreditsManager` (the
@@ -485,7 +487,10 @@ class _BriefingOverlayState extends State<BriefingOverlay>
 
   void _handleTap() {
     if (_isPremiumKind(_currentKind)) {
-      widget.onPremiumTap?.call();
+      final action = _currentKind == _BriefingKind.videoPremium
+          ? widget.onVideoUpgrade ?? widget.onPremiumTap
+          : widget.onPremiumTap;
+      action?.call();
     }
     // Navigation (when routed) and dismissal are not mutually exclusive:
     // the briefing leaves the screen either way, exactly as before.
