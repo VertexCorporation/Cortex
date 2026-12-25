@@ -62,7 +62,8 @@ class _RevealTextState extends State<RevealText> {
     }
     _previous = plain;
     return _WordFade(
-      clock: timeline.clock,
+      timeline: timeline,
+      length: plain.length,
       runs: List.of(_runs),
       next: widget.anticipateWrap && !reduced ? timeline.layoutHint : '',
       child: RichText(
@@ -76,11 +77,13 @@ class _RevealTextState extends State<RevealText> {
 }
 
 class _WordFade extends SingleChildRenderObjectWidget {
-  final ValueNotifier<double> clock;
+  final RevealTimeline timeline;
+  final int length;
   final List<_Run> runs;
   final String next;
   const _WordFade({
-    required this.clock,
+    required this.timeline,
+    required this.length,
     required this.runs,
     required this.next,
     required super.child,
@@ -88,26 +91,29 @@ class _WordFade extends SingleChildRenderObjectWidget {
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderWordFade(clock, runs, next);
+      _RenderWordFade(timeline, length, runs, next);
 
   @override
   void updateRenderObject(BuildContext context, _RenderWordFade renderObject) {
-    renderObject.update(clock, runs, next);
+    renderObject.update(timeline, length, runs, next);
   }
 }
 
 class _RenderWordFade extends RenderProxyBox {
-  ValueNotifier<double> _clock;
+  RevealTimeline _timeline;
+  int _length;
+  ValueNotifier<double> get _clock => _timeline.clock;
   List<_Run> _runs;
   String _next;
   final _boxes = <({ui.TextBox box, double birth})>[];
 
-  _RenderWordFade(this._clock, this._runs, this._next);
+  _RenderWordFade(this._timeline, this._length, this._runs, this._next);
 
-  void update(ValueNotifier<double> clock, List<_Run> runs, String next) {
-    if (_clock != clock) {
+  void update(RevealTimeline timeline, int length, List<_Run> runs, String next) {
+    _length = length;
+    if (_timeline != timeline) {
       if (attached) _clock.removeListener(markNeedsPaint);
-      _clock = clock;
+      _timeline = timeline;
       if (attached) _clock.addListener(markNeedsPaint);
     }
     _runs = runs;
@@ -134,22 +140,25 @@ class _RenderWordFade extends RenderProxyBox {
     final paragraph = child;
     if (paragraph is! RenderParagraph) return;
 
-    // Preflight the received next word at the same width, direction and
-    // scale. Pending text is never added to selection, semantics or paint.
-    if (_next.isNotEmpty && constraints.hasBoundedWidth &&
-        paragraph.childCount == 0) {
-      final probe = TextPainter(
-        text: TextSpan(style: paragraph.text.style, children: [
-          paragraph.text,
-          TextSpan(text: _next),
-        ]),
-        textDirection: paragraph.textDirection,
-        textScaler: paragraph.textScaler,
-      )..layout(maxWidth: constraints.maxWidth);
-      if (probe.height > size.height) {
-        size = constraints.constrain(Size(size.width, probe.height));
+    // Reuse the shaped paragraph. Only measure the bounded suffix, never
+    // a second copy of the entire response. Last laid-out block owns the edge.
+    if (constraints.hasBoundedWidth && _length > 0) {
+      final caret = paragraph.getOffsetForCaret(TextPosition(offset: _length), Rect.zero);
+      final rtl = paragraph.textDirection == TextDirection.rtl;
+      final room = rtl ? caret.dx : constraints.maxWidth - caret.dx;
+      final em = paragraph.textScaler.scale(paragraph.text.style?.fontSize ?? 16);
+      _timeline.nearLineEnd = room < 8 * em;
+      if (_next.isNotEmpty && paragraph.childCount == 0) {
+        final probe = TextPainter(
+          text: TextSpan(style: paragraph.text.style, text: _next.trimRight().isEmpty ? 'M' : _next),
+          textDirection: paragraph.textDirection,
+          textScaler: paragraph.textScaler,
+        )..layout();
+        if (_next == '\n' || probe.width > room) {
+          size = constraints.constrain(Size(size.width, size.height + probe.height));
+        }
+        probe.dispose();
       }
-      probe.dispose();
     }
     for (final run in _runs) {
       final boxes = paragraph.getBoxesForSelection(

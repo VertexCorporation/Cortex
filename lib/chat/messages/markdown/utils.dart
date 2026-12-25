@@ -1,3 +1,4 @@
+import '../tiles/ai/reveal_text.dart';
 import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:file_picker/file_picker.dart';
@@ -195,6 +196,9 @@ class SafeMathTex extends StatefulWidget {
 }
 
 class _SafeMathTexState extends State<SafeMathTex> {
+  late final bool _animate = context.findAncestorWidgetOfExactType<RevealText>()
+          ?.timeline.isSettled == false;
+
   final ScrollController _scrollController = ScrollController();
 
   @override
@@ -221,6 +225,16 @@ class _SafeMathTexState extends State<SafeMathTex> {
       );
     } catch (_) {
       content = Text(widget.latex, style: widget.textStyle);
+    }
+
+    if (_animate && !MediaQuery.disableAnimationsOf(context)) {
+      content = TweenAnimationBuilder<double>(
+        tween: Tween(begin: 0, end: 1),
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOutCubic,
+        builder: (_, value, child) => Opacity(opacity: value, child: child),
+        child: content,
+      );
     }
 
     if (!widget.display) {

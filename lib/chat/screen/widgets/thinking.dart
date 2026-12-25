@@ -62,7 +62,6 @@ class _ThinkingWidgetState extends State<ThinkingWidget>
 
   late AnimationController _contentController;
   late Animation<double> _contentFade;
-  late Animation<Offset> _contentSlide;
 
   // Animation for the "Thinking" -> "Thought" text transition
   late AnimationController _labelTransitionController;
@@ -81,7 +80,7 @@ class _ThinkingWidgetState extends State<ThinkingWidget>
       CurvedAnimation(parent: _arrowController, curve: Curves.easeInOut),
     );
 
-    // Content expand animation (Fade + Slide)
+    // Content expand animation (Fade)
     _contentController = AnimationController(
       duration: const Duration(milliseconds: 200),
       vsync: this,
@@ -90,14 +89,6 @@ class _ThinkingWidgetState extends State<ThinkingWidget>
       begin: 0.0,
       end: 1.0,
     ).animate(_contentController);
-    _contentSlide =
-        Tween<Offset>(begin: const Offset(0.0, -0.1), end: Offset.zero).animate(
-          CurvedAnimation(
-            parent: _contentController,
-            curve: Curves.easeOutQuad,
-          ),
-        );
-
     // Label transition animation (Thinking -> Thought)
     _labelTransitionController = AnimationController(
       duration: const Duration(milliseconds: 400),
@@ -333,7 +324,7 @@ class _ThinkingWidgetState extends State<ThinkingWidget>
             ),
           ),
 
-          // Collapsible content with Slide + Fade
+          // Collapsible content with Fade
           SizeTransition(
             sizeFactor: CurvedAnimation(
               parent: _contentController,
@@ -342,28 +333,25 @@ class _ThinkingWidgetState extends State<ThinkingWidget>
             alignment: Alignment.topCenter,
             child: FadeTransition(
               opacity: _contentFade,
-              child: SlideTransition(
-                position: _contentSlide,
-                child: Container(
-                  margin: EdgeInsets.only(
-                    left: 4 * widget.scale,
-                    bottom: 8 * widget.scale,
-                  ),
-                  padding: EdgeInsets.only(
-                    left: 12 * widget.scale,
-                    top: 4 * widget.scale,
-                    bottom: 4 * widget.scale,
-                  ),
-                  decoration: BoxDecoration(
-                    border: Border(
-                      left: BorderSide(
-                        color: AppColors.tertiaryColor.withValues(alpha: 0.3),
-                        width: 2 * widget.scale,
-                      ),
+              child: Container(
+                margin: EdgeInsets.only(
+                  left: 4 * widget.scale,
+                  bottom: 8 * widget.scale,
+                ),
+                padding: EdgeInsets.only(
+                  left: 12 * widget.scale,
+                  top: 4 * widget.scale,
+                  bottom: 4 * widget.scale,
+                ),
+                decoration: BoxDecoration(
+                  border: Border(
+                    left: BorderSide(
+                      color: AppColors.tertiaryColor.withValues(alpha: 0.3),
+                      width: 2 * widget.scale,
                     ),
                   ),
-                  child: SelectionArea(child: _buildContentText(context)),
                 ),
+                child: SelectionArea(child: _buildContentText(context)),
               ),
             ),
           ),
@@ -407,15 +395,12 @@ class ActivityFade extends StatelessWidget {
     if (MediaQuery.disableAnimationsOf(context)) return child;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
-      duration: const Duration(milliseconds: 190),
+      duration: const Duration(milliseconds: 180),
       curve: Curves.easeOutCubic,
       child: child,
       builder: (_, value, child) => Opacity(
         opacity: value,
-        child: Transform.translate(
-          offset: Offset(0, 4 * (1 - value)),
-          child: child,
-        ),
+        child: child,
       ),
     );
   }

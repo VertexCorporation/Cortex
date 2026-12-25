@@ -27,7 +27,7 @@ class _AiBodyContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final text = reveal.visibleText;
+    final text = reveal.displayText;
     final searching = message.isWebSearchActive && message.isThinking;
     final hasSearch =
         searching || (message.webSearchSources?.isNotEmpty ?? false);

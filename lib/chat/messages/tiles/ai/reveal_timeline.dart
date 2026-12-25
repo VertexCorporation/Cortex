@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 
+import 'stream_frontier.dart';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart' show CharacterRange;
 
@@ -17,6 +19,11 @@ class RevealTimeline extends ChangeNotifier {
   double _credit = 0;
   double _rate = 0;
   double? _waitingSince;
+  double _lastInput = 0;
+  // Layout feedback is read on the next tick, never notified during layout.
+  bool nearLineEnd = false;
+  String get displayText => visualComplete ? visibleText : streamFrontier(visibleText);
+
   static final _word = RegExp(r'(?:[ \t]+|(?<![^\s<>]))[^\s<>\u3000-\u9fff]{1,36}(?=\s|[<>]|$)');
 
   int generation = 0;
@@ -60,6 +67,8 @@ class RevealTimeline extends ChangeNotifier {
     bool showImmediately = false,
   }) {
     generation++;
+    nearLineEnd = false;
+    _lastInput = 0;
     _credit = _rate = 0;
     _waitingSince = null;
     _catchUpRate = 0;
@@ -75,6 +84,7 @@ class RevealTimeline extends ChangeNotifier {
   void accept(String text, {required bool complete}) {
     if (text == sourceText && complete == networkComplete) return;
     _catchUpRate = 0;
+    _lastInput = clock.value;
     // Final trimRight/memory cleanup must never flush the unseen suffix.
     final appended = text.startsWith(sourceText);
     final stableBoundary = appended && revealedLength < sourceText.length;
@@ -143,7 +153,13 @@ class RevealTimeline extends ChangeNotifier {
           // Give split network tokens a short window to finish a word.
           _waitingSince ??= clock.value;
           final grace = pendingLength <= 5 ? 235.0 : 115.0;
-          if (clock.value - _waitingSince! < grace) {
+          // A word can grow across several packets. At the line edge
+          // restart the idle timer per packet, with a hard latency cap.
+          final elapsed = clock.value - _waitingSince!;
+          final hold = nearLineEnd
+              ? elapsed < 620 && clock.value - _lastInput < 270
+              : elapsed < grace;
+          if (hold) {
             _credit = math.min(_credit, 1.0);
             break;
           }

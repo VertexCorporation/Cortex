@@ -8,6 +8,9 @@ import 'package:cortex/chat/messages/markdown/parser.dart';
 import 'package:cortex/chat/messages/tiles/ai/reveal_text.dart';
 import 'package:cortex/chat/messages/tiles/ai/reveal_timeline.dart';
 import 'package:cortex/theme.dart';
+import 'package:cortex/chat/screen/widgets/thinking.dart';
+import 'package:cortex/l10n/app_localizations.dart';
+import 'package:cortex/chat/messages/markdown/utils.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -127,6 +130,9 @@ void registerRevealPreview() {
       }
       before.advance(tick);
       after.advance(tick);
+      if (after.visibleText.contains('geçişe a')) {
+        expect(after.visibleText, contains('geçişe alacakaranlık'));
+      }
       await tester.pump(tick);
       if (i.isEven) continue;
       await tester.runAsync(() async {
@@ -138,6 +144,94 @@ void registerRevealPreview() {
     }
     expect(before.visibleText, answer);
     expect(after.visibleText, answer);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await (FontLoader('MaterialIcons')..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
+    const example = r'Çemberin yarıçapı \(r = 3\) cm olsun.' '\n'
+        r'Alanı şöyle hesaplarız.' '\n'
+        r'\[' '\n' r'A = \pi r^2 = 9\pi' '\n' r'\]' '\n'
+        r'Yaklaşık sonuç $28{,}27$ cm².';
+    after.reset('', complete: false);
+    frame.value = 0;
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('tr'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      theme: ThemeData(brightness: Brightness.dark, fontFamily: 'Inter'),
+      home: Scaffold(body: Center(child: RepaintBoundary(
+        key: capture,
+        child: Container(
+          color: const Color(0xff151619), width: 720, height: 405,
+          padding: const EdgeInsets.all(22),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(children: [
+              label('Araçlar ve matematik', 20, white),
+              const Spacer(), label('Flutter  •  1×', 12, muted),
+            ]),
+            const SizedBox(height: 18),
+            Expanded(child: Container(
+              padding: const EdgeInsets.all(22),
+              decoration: BoxDecoration(color: const Color(0xff0c0d0f),
+                borderRadius: BorderRadius.circular(18)),
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                SizedBox(width: 245, child: ValueListenableBuilder<int>(
+                  valueListenable: frame,
+                  builder: (_, i, _) => Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    label('İşlemler', 15, accent),
+                    const SizedBox(height: 20),
+                    if (i >= 12) const ActivityFade(child: ThinkingWidget(
+                      content: 'Alan formülünü kontrol ediyorum.', isFinished: true)),
+                    const SizedBox(height: 12),
+                    if (i >= 43) const WebActivityWidget(active: false, sources: [
+                      {'title': 'Circle', 'url': 'https://mathworld.wolfram.com/Circle.html'},
+                    ]),
+                    const SizedBox(height: 12),
+                    if (i >= 75) const ToolActivityWidget(steps: ['calculate']),
+                    const SizedBox(height: 12),
+                    if (i >= 101) const ToolActivityWidget(steps: ['run_python_code']),
+                  ]),
+                )),
+                const VerticalDivider(width: 40),
+                Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Row(children: [
+                    CortexMascot(size: 18, color: white, pose: CortexPose.smile),
+                    SizedBox(width: 8), Text('Cortex'),
+                  ]),
+                  const SizedBox(height: 20),
+                  AnimatedBuilder(animation: after, builder: (context, _) => SizedBox(
+                    width: double.infinity,
+                    child: RevealText(timeline: after, anticipateWrap: true,
+                      text: TextSpan(style: const TextStyle(fontFamily: 'Inter', fontSize: 17,
+                        height: 1.48, color: white), children: parseText(context, after.displayText,
+                        fontSize: 17, isFinished: after.visualComplete))),
+                  )),
+                ])),
+              ]),
+            )),
+            const SizedBox(height: 15),
+            ValueListenableBuilder<int>(valueListenable: frame, builder: (_, i, _) =>
+              LinearProgressIndicator(value: i / 299, minHeight: 2, color: accent,
+                backgroundColor: const Color(0xff373a41))),
+          ]),
+        ),
+      ))),
+    ));
+    final demo = tester.renderObject<RenderRepaintBoundary>(find.byKey(capture));
+    const dt = Duration(microseconds: 33333);
+    for (var i = 0; i < 300; i++) {
+      frame.value = i;
+      final end = ((i - 106) * 0.85).floor().clamp(0, example.length);
+      after.accept(example.substring(0, end), complete: end == example.length);
+      after.advance(dt);
+      await tester.pump(dt);
+      expect(tester.takeException(), isNull);
+      await tester.runAsync(() async {
+        final image = await demo.toImage(pixelRatio: 2);
+        final bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+        image.dispose();
+        await File('build/chat-examples/effects-$i.png').writeAsBytes(bytes!.buffer.asUint8List());
+      });
+    }
+    expect(find.byType(SafeMathTex), findsNWidgets(3));
     await tester.pumpWidget(const SizedBox.shrink());
     before.dispose();
     after.dispose();
