@@ -1,3 +1,6 @@
+
+part 'defaults/formats.dart';
+part 'defaults/families.dart';
 // lib/library/backend/data/defaults.dart
 
 // This file contains static configuration data and default fallbacks for models.
@@ -47,62 +50,8 @@ class ModelDefaults {
     'GPT Image': 'assets/producers/openai.webp',
   };
 
-  static String? _detectFamilyIdentity(String value) {
-    final text = value.toLowerCase();
-    // Match model tokens, not substrings of company names (e.g. mai in domain).
-    const names = {
-      'gpt[-_ ]?image': 'GPT Image',
-      'grok|xai[-_ ]image': 'Grok',
-      'minimax|hailuo': 'MiniMax',
-      'stable(?:[-_ ](?:diffusion|audio))?': 'Stable',
-      'muse': 'Muse',
-      'mai': 'MAI',
-      'nemotron': 'Nemotron',
-      'cosmos': 'Cosmos',
-      'nova': 'Nova',
-      'llama': 'Llama',
-      'phi': 'Phi',
-      'qwen': 'Qwen',
-      'gemma': 'Gemma',
-      'deepseek': 'DeepSeek',
-      'gpt[-_ ]oss': 'GPT OSS',
-      'whisper': 'Whisper',
-      'orpheus': 'Orpheus',
-      'hunyuan': 'Hunyuan',
-      'm2m100': 'M2M100',
-      'resnet': 'ResNet',
-      'musicgen': 'MusicGen',
-      'bark': 'Bark',
-      'aura': 'Aura',
-    };
-    for (final entry in names.entries) {
-      if (RegExp('(?:^|[^a-z0-9])(?:${entry.key})(?=[^a-z]|\$)')
-          .hasMatch(text)) {
-        return entry.value;
-      }
-    }
-    return null;
-  }
-
   static String resolveModelFamily(String series, String id,
-      [String title = '']) {
-    final key = _familyKey(series);
-    // Actual model identity takes precedence over an erroneous provider bucket.
-    final identity = _detectFamilyIdentity(id) ?? _detectFamilyIdentity(title);
-    if (_providerFamilies.contains(key)) {
-      if (identity != null) return identity;
-      // Unknown identities remain individual models, never a provider family.
-      final leaf =
-          id.split('/').where((p) => p.isNotEmpty).lastOrNull ?? 'Other';
-      return _providerFamilies.contains(_familyKey(leaf)) ? 'Other' : leaf;
-    }
-    if (_familyAliases.containsKey(key)) return _familyAliases[key]!;
-    if (identity != null &&
-        allowedOnlineFamilies.containsKey(_familyKey(identity))) {
-      return allowedOnlineFamilies[_familyKey(identity)]!;
-    }
-    return series;
-  }
+      [String title = '']) => _familiesResolveModelFamily(series, id, title);
 
   /// Approved online series; company names and unknown model slugs never become cards.
   static const allowedOnlineFamilies = {
@@ -174,107 +123,12 @@ class ModelDefaults {
     'runway': 'Runway',
   };
 
-  static String offlineModelFamily(Map<String, dynamic> model, String series) {
-    final id = '${model['id'] ?? ''}';
-    // Legacy curated IDs also belong to a base family (jannano128k -> Jan).
-    if (RegExp(r'(?:^|[^a-z])jan(?:[-_ ]?nano|(?=[^a-z]|$))',
-            caseSensitive: false)
-        .hasMatch(id)) {
-      return 'Jan';
-    }
-    if (id.toLowerCase().contains('supernova')) return 'SuperNova';
-    if (RegExp(r'(?:^|[^a-z])zeta(?=[^a-z]|$)', caseSensitive: false)
-        .hasMatch(id)) {
-      return 'Zeta';
-    }
-    // Priority matters: Llama-Nemotron is Nemotron; Qwen-Next remains Qwen.
-    const names = [
-      'glm',
-      'kimi',
-      'granite',
-      'ministral',
-      'magistral',
-      'devstral',
-      'codestral',
-      'pixtral',
-      'hermes',
-      'lfm',
-      'nemotron',
-      'tinyllama',
-      'gemma',
-      'llama',
-      'qwen',
-      'next',
-      'deepseek',
-      'mixtral',
-      'mistral',
-      'phi',
-      'command',
-      'aya'
-    ];
-    for (final name in names) {
-      if (RegExp('(?:^|[^a-z])$name(?=[^a-z]|\$)', caseSensitive: false)
-          .hasMatch(id)) {
-        return allowedOnlineFamilies[name] ?? (name == 'next' ? 'Next' : 'Aya');
-      }
-    }
-    if (id.toLowerCase().contains('gpt-oss')) return 'ChatGPT';
-    return series;
-  }
+  static String offlineModelFamily(Map<String, dynamic> model, String series) =>
+      _familiesOfflineModelFamily(model, series);
 
   static List<Map<String, dynamic>> normalizeModelFamilies(
-      List<Map<String, dynamic>> models) {
-    final untouched = <Map<String, dynamic>>[];
-    final groups = <String, Map<String, dynamic>>{};
-    for (final model in models) {
-      final id = '${model['id']}';
-      if (model['category'] == 'self' ||
-          model['category'] == 'roleplay' ||
-          model['type'] == 'roleplay' ||
-          id.startsWith('self_') ||
-          id.startsWith('local_') ||
-          id.startsWith('cortex/')) {
-        untouched.add(model);
-        continue;
-      }
-      final series = (model['series'] ?? model['title'] ?? id).toString();
-      final variants = model['variants'];
-      final entries = variants is Map && variants.isNotEmpty
-          ? variants.values.whereType<Map>()
-          : [model];
-      for (final entry in entries) {
-        final variant = <String, dynamic>{
-          ...model,
-          ...Map<String, dynamic>.from(entry)
-        }..remove('variants');
-        final variantId = '${variant['id']}';
-        final offline = variant['type'] == 'offline';
-        final resolved =
-            resolveModelFamily(series, variantId, '${variant['title'] ?? ''}');
-        final name = offline
-            ? offlineModelFamily(variant, series)
-            : allowedOnlineFamilies[_familyKey(resolved)];
-        if (name == null) continue;
-        variant['series'] = name;
-        final groupKey =
-            '${_familyKey(name)}:${offline ? 'offline' : 'online'}';
-        final group = groups.putIfAbsent(
-            groupKey,
-            () => {
-                  ...variant,
-                  'id':
-                      '${name.toLowerCase().replaceAll(' ', '-')}${offline ? '-offline' : ''}',
-                  'series': name,
-                  'title': name,
-                  'variants': <String, dynamic>{},
-                });
-        group.remove('details');
-        (group['variants'] as Map<String, dynamic>)[variantId] = variant;
-        if (group['id'] == variantId) group['id'] = '${group['id']}-family';
-      }
-    }
-    return [...untouched, ...groups.values];
-  }
+      List<Map<String, dynamic>> models) =>
+      _familiesNormalizeModelFamilies(models);
 
   /// A map of predefined local asset paths for common models, structured by matching priority.
   /// The matching logic will check these in order:
@@ -615,58 +469,16 @@ class ModelDefaults {
 
   /// Catalogs may specify a known template without serializing its tokens.
   /// Resolve exact aliases only. Unknown names still use the model fallback.
-  static Map<String, dynamic>? declaredFormat(String? name) {
-    return switch (name?.trim().toLowerCase()) {
-      'gemma4' || 'gemma-4' => _gemma4Format,
-      'gemma' => _gemmaFormat,
-      'llama3' || 'llama-3' => _llama3Format,
-      'llama2' || 'llama-2' => _llama2Format,
-      'phi3' || 'phi-3_glm' || 'phi-3' => _phi3Format,
-      'chatml' || 'qwen' => _chatmlFormat,
-      _ => null,
-    };
-  }
+  static Map<String, dynamic>? declaredFormat(String? name) =>
+      _formatsDeclaredFormat(name);
 
   /// Returns a smart fallback format based on the model ID, mirroring the
   /// canonical chat-template metadata that Synapse publishes in the catalog
   /// (`chatFormat.template`). This is only a LAST RESORT for models stored
   /// before the catalog carried `chatFormat` (or unknown models) — whenever
   /// the catalog provides a format, that metadata wins.
-  static Map<String, dynamic> getFallbackFormat(String modelId) {
-    final id = modelId.toLowerCase();
-
-    if (id.contains('llama-3') || id.contains('llama3')) {
-      return _llama3Format;
-    }
-    if (id.contains('llama-2') || id.contains('llama2')) {
-      return _llama2Format;
-    }
-    if (RegExp(r'(?:^|[^a-z0-9])gemma[-_ .]?4(?:$|[-_ ./])').hasMatch(id)) {
-      return _gemma4Format;
-    }
-    if (id.contains('gemma')) {
-      return _gemmaFormat;
-    }
-    if (id.contains('phi-3') || id.contains('phi3') ||
-        id.contains('phi-4') || id.contains('phi4') ||
-        id.contains('glm')) {
-      return _phi3Format;
-    }
-    // Hermes, Qwen, Next and friends are ChatML-trained; check BEFORE the
-    // generic Mistral rule so "Hermes-2-Pro-Mistral" is not mis-detected.
-    if (id.contains('hermes') || id.contains('qwen') || id.contains('next')) {
-      return _chatmlFormat;
-    }
-    if (id.contains('mistral') || id.contains('ministral') ||
-        id.contains('magistral') || id.contains('codestral') ||
-        id.contains('pixtral') || id.contains('devstral')) {
-      return _llama2Format;
-    }
-
-    // Default to ChatML: the safest general template (Qwen, Next, LFM, DeepSeek
-    // fine-tunes and most modern small models are trained on it or tolerate it).
-    return _chatmlFormat;
-  }
+  static Map<String, dynamic> getFallbackFormat(String modelId) =>
+      _formatsGetFallbackFormat(modelId);
 
   /// Expose generic ChatML for backward compatibility/direct usage
   static const Map<String, dynamic> defaultChatFormat = _chatmlFormat;

@@ -32,6 +32,9 @@ import 'package:flutter/services.dart';
 import 'package:cortex/server/user.dart';
 import 'package:cortex/server/credits.dart';
 
+part 'backend/account.dart';
+part 'backend/federated.dart';
+
 // --- Result Classes (Unchanged, they are perfect) ---
 
 /// Represents the exhaustive set of outcomes for an email/password login attempt.
@@ -153,84 +156,12 @@ class LoginBackendService {
     required String email,
     required String password,
     required bool rememberMe,
-  }) async {
-    final extrovertNotificationService = context
-        .read<ExtrovertNotificationService>();
-
-    if (!await InternetService().hasInternet()) {
-      return LoginNetworkError();
-    }
-
-    try {
-      final userCredential = await withSecondFactor(
-        () =>
-            _auth.signInWithEmailAndPassword(email: email, password: password),
-      );
-      final user = userCredential.user;
-      if (user == null) {
-        throw FirebaseAuthException(code: 'user-not-found-after-signin');
-      }
-
-      await _handleSessionPersistence(email, rememberMe);
-      // Removed redundant user.reload() for optimization.
-      // The user object from signInWithEmailAndPassword is fresh enough for our needs.
-
-      if (!user.emailVerified) {
-        dev.log(
-          '[Auth.Login] User email not verified. Triggering verification flow.',
-          name: 'LoginBackend',
-        );
-
-        final initializer = Provider.of<AppInitializer>(
-          navigatorKey.currentContext!,
-          listen: false,
-        );
-        initializer.requestEmailVerification(
-          email: user.email!,
-          userId: user.uid,
-        );
-
-        _safeTokenSync(extrovertNotificationService);
-
-        return LoginSuccess(user);
-      }
-
-      dev.log(
-        '[Auth.Login] User verified. Running post-login tasks.',
-        name: 'LoginBackend',
-      );
-
-      _safeTokenSync(extrovertNotificationService);
-
-      return LoginSuccess(user);
-    } on FirebaseAuthException catch (e) {
-      dev.log(
-        '[Auth.Login] FirebaseAuthException: ${e.code}',
-        name: 'LoginBackend',
-      );
-      switch (e.code) {
-        case 'invalid-credential':
-        case 'user-not-found':
-        case 'wrong-password':
-        case 'invalid-verification-code':
-          unawaited(Devices.recordFailure(email));
-          return LoginInvalidCredentials();
-        case 'user-disabled':
-          return LoginUserDisabled();
-        case 'network-request-failed':
-          return LoginNetworkError();
-        default:
-          return LoginUnknownError();
-      }
-    } catch (e, st) {
-      dev.log(
-        '[Auth.Login] Generic error',
-        name: 'LoginBackend',
-        stackTrace: st,
-      );
-      return LoginUnknownError();
-    }
-  }
+  }) => _accountLoginWithEmail(
+    context: context,
+    email: email,
+    password: password,
+    rememberMe: rememberMe,
+  );
 
   /// Handles the entire user registration flow.
   Future<RegistrationResult> registerWithEmail({
@@ -238,227 +169,21 @@ class LoginBackendService {
     required String username,
     required String email,
     required String password,
-  }) async {
-    final extrovertNotificationService = context
-        .read<ExtrovertNotificationService>();
-    final userProvider = context.read<UserProvider>();
-    final initializer = Provider.of<AppInitializer>(
-      navigatorKey.currentContext!,
-      listen: false,
-    );
-
-    if (!await InternetService().hasInternet()) {
-      return RegistrationNetworkError();
-    }
-
-    try {
-      initializer.setRegistrationStatus(true);
-
-      final availability = await _checkUsernameAvailability(username);
-
-      if (availability == UsernameStatus.invalid) {
-        initializer.setRegistrationStatus(false);
-        return RegistrationInvalidUsername();
-      }
-
-      if (availability != UsernameStatus.available) {
-        initializer.setRegistrationStatus(false);
-        if (availability == UsernameStatus.taken) {
-          return RegistrationUsernameTaken();
-        }
-        // Username check failed (functions/internal/network). Don't mislabel as "taken".
-        return RegistrationUnknownError();
-      }
-
-      // --- ASYNC GAP 2 ---
-      final userCredential = await _auth.createUserWithEmailAndPassword(
-        email: email,
-        password: password,
-      );
-      final user = userCredential.user;
-      if (user == null) {
-        throw FirebaseAuthException(code: 'user-creation-returned-null');
-      }
-
-      // Fulcrum polls briefly after account creation. Start the write first.
-      _postUsernameSuggestion(uid: user.uid, username: username).ignore();
-      userProvider.listenToUserData(user);
-      CreditsManager.instance.listenToCredits(userProvider);
-      dev.log(
-        '[Auth.Register] Manually attached UserProvider & CreditsManager listeners for new user.',
-        name: 'LoginBackend',
-      );
-
-      _safeTokenSync(extrovertNotificationService);
-
-      // Fire and forget independent network tasks to reduce waiting time.
-      user.sendEmailVerification().ignore();
-
-      dev.log(
-        '[Auth.Register] Verification email and profile suggestion requested.',
-        name: 'LoginBackend',
-      );
-
-      initializer.requestEmailVerification(
-        email: email,
-        userId: user.uid,
-        username: username,
-      );
-
-      return RegistrationSuccess();
-    } on FirebaseAuthException catch (e) {
-      dev.log(
-        '[Auth.Register] FirebaseAuthException: ${e.code}',
-        name: 'LoginBackend',
-      );
-      switch (e.code) {
-        case 'email-already-in-use':
-          return RegistrationEmailInUse();
-        case 'weak-password':
-          return RegistrationWeakPassword();
-        case 'network-request-failed':
-          return RegistrationNetworkError();
-        default:
-          return RegistrationUnknownError();
-      }
-    } catch (e, st) {
-      dev.log(
-        '[Auth.Register] Generic error',
-        name: 'LoginBackend',
-        stackTrace: st,
-      );
-      return RegistrationUnknownError();
-    } finally {
-      try {
-        initializer.setRegistrationStatus(false);
-      } catch (_) {
-        dev.log(
-          'Warning: Initializer disposed before registration lock could be released.',
-        );
-      }
-    }
-  }
+  }) => _accountRegisterWithEmail(
+    context: context,
+    username: username,
+    email: email,
+    password: password,
+  );
 
   /// Handles the entire Google Sign-In flow, aligned with the latest documentation.
   Future<GoogleSignInResult> signInWithGoogle({
     required BuildContext context,
     required IntrovertNotificationService notificationService,
-  }) async {
-    final l10n = AppLocalizations.of(context)!;
-    final extrovertNotificationService = context
-        .read<ExtrovertNotificationService>();
-
-    try {
-      final credential = await requestGoogleCredential();
-      UserCredential userCredential;
-      final currentUser = _auth.currentUser;
-      bool wasAnonymousLinked = false;
-
-      if (currentUser != null && currentUser.isAnonymous) {
-        try {
-          userCredential = await currentUser.linkWithCredential(credential);
-          wasAnonymousLinked = true;
-          dev.log(
-            '[Auth.Google] Successfully linked anonymous account.',
-            name: 'LoginBackend',
-          );
-
-          final callable = _functions.httpsCallable(
-            'completeAnonymousRegistration',
-          );
-          await callable.call();
-        } on FirebaseAuthException catch (e) {
-          if (e.code == 'credential-already-in-use') {
-            dev.log(
-              '[Auth.Google] Credential already in use. Falling back to signIn.',
-              name: 'LoginBackend',
-            );
-            userCredential = await withSecondFactor(
-              () => _auth.signInWithCredential(credential),
-            );
-          } else {
-            rethrow;
-          }
-        }
-      } else {
-        userCredential = await withSecondFactor(
-          () => _auth.signInWithCredential(credential),
-        );
-      }
-
-      final User? user = userCredential.user;
-      if (user == null) {
-        throw Exception("Firebase sign in with Google returned a null user.");
-      }
-
-      // --- Post-login logic ---
-      final bool isNewUser =
-          userCredential.additionalUserInfo?.isNewUser ?? false;
-      if (isNewUser || wasAnonymousLinked) {
-        _postUsernameSuggestion(uid: user.uid, username: user.displayName);
-      }
-
-      await _secureStorage.write(key: 'remember_me', value: 'true');
-      await _secureStorage.write(key: 'email', value: user.email);
-
-      _safeTokenSync(extrovertNotificationService);
-
-      dev.log('[Auth.Google] Sign-in complete.', name: 'LoginBackend');
-      return GoogleSignInSuccess(user);
-    } catch (e, st) {
-      if (isMissingSocialAccount(e)) return GoogleAccountMissing();
-
-      if (e is PlatformException && e.code == 'network_error') {
-        dev.log(
-          '[Auth.Google] Network error during Google Sign-In',
-          name: 'LoginBackend',
-          stackTrace: st,
-        );
-        notificationService.showNotification(
-          message: l10n.noInternetConnection,
-          type: NotificationType.error,
-        );
-        // A failed account-add attempt must not revoke the active session.
-        return GoogleSignInNetworkError();
-      }
-
-      if (e is GoogleSignInException &&
-          e.code == GoogleSignInExceptionCode.unknownError) {
-        dev.log(
-          '[Auth.Google] Credential Manager framework error. '
-          'User may retry.',
-          name: 'LoginBackend',
-        );
-        notificationService.showNotification(
-          message: l10n.authError,
-          type: NotificationType.error,
-        );
-        return GoogleSignInFailure();
-      }
-
-      if ((e is GoogleSignInException &&
-              e.code == GoogleSignInExceptionCode.canceled) ||
-          (e is PlatformException && e.code == 'sign_in_canceled') ||
-          (e is FirebaseAuthException && e.code == 'canceled')) {
-        dev.log(
-          '[Auth.Google] Sign-in cancelled by the user.',
-          name: 'LoginBackend',
-        );
-        return GoogleSignInCancelled();
-      }
-
-      dev.log(
-        '[Auth.Google] Unexpected error during Google Sign-In',
-        name: 'LoginBackend',
-        stackTrace: st,
-      );
-      notificationService.showNotification(
-        message: l10n.authError,
-        type: NotificationType.error,
-      );
-      return GoogleSignInFailure();
-    }
-  }
+  }) => _federatedSignInWithGoogle(
+    context: context,
+    notificationService: notificationService,
+  );
 
   /// Handles the anonymous sign-in flow.
   Future<AnonymousSignInResult> signInAnonymously({
@@ -511,125 +236,10 @@ class LoginBackendService {
   Future<AppleSignInResult> signInWithApple({
     required BuildContext context,
     required IntrovertNotificationService notificationService,
-  }) async {
-    final l10n = AppLocalizations.of(context)!;
-    final extrovertNotificationService = context
-        .read<ExtrovertNotificationService>();
-
-    try {
-      // 1) Use Firebase's native provider flow
-      final appleProvider = AppleAuthProvider()
-        ..addScope('email')
-        ..addScope('name');
-
-      final currentUser = FirebaseAuth.instance.currentUser;
-      UserCredential userCredential;
-      bool wasAnonymousLinked = false;
-
-      if (currentUser != null && currentUser.isAnonymous) {
-        try {
-          userCredential = await currentUser.linkWithProvider(appleProvider);
-          wasAnonymousLinked = true;
-          dev.log(
-            '[Auth.Apple] Successfully linked anonymous account.',
-            name: 'LoginBackend',
-          );
-
-          final callable = _functions.httpsCallable(
-            'completeAnonymousRegistration',
-          );
-          await callable.call();
-        } on FirebaseAuthException catch (e) {
-          if (e.code == 'credential-already-in-use' && e.credential != null) {
-            dev.log(
-              '[Auth.Apple] Credential already in use. Falling back to signIn.',
-              name: 'LoginBackend',
-            );
-            userCredential = await withSecondFactor(
-              () => FirebaseAuth.instance.signInWithCredential(e.credential!),
-            );
-          } else {
-            rethrow;
-          }
-        }
-      } else {
-        userCredential = await withSecondFactor(
-          () => FirebaseAuth.instance.signInWithProvider(appleProvider),
-        );
-      }
-
-      final User? user = userCredential.user;
-      if (user == null) {
-        throw Exception("Firebase sign in with Apple returned a null user.");
-      }
-
-      // 2) Post-login logic
-      final bool isNewUser =
-          userCredential.additionalUserInfo?.isNewUser ?? false;
-
-      if (isNewUser || wasAnonymousLinked) {
-        // Apple provider may set displayName (not guaranteed). Prefer Firebase user fields when available.
-        final String? displayName = user.displayName?.trim().isEmpty ?? true
-            ? null
-            : user.displayName?.trim();
-
-        _postUsernameSuggestion(uid: user.uid, username: displayName).ignore();
-
-        if (displayName != null && displayName.isNotEmpty) {
-          await user.updateDisplayName(displayName);
-        }
-      }
-
-      // 3) Persist session
-      await _secureStorage.write(key: 'remember_me', value: 'true');
-      if (user.email != null) {
-        await _secureStorage.write(key: 'email', value: user.email);
-      }
-
-      // 4) Token sync (non-blocking)
-      _safeTokenSync(extrovertNotificationService);
-
-      dev.log('[Auth.Apple] Sign-in complete.', name: 'LoginBackend');
-
-      return AppleSignInSuccess(user);
-    } catch (e, st) {
-      if (isMissingSocialAccount(e)) return AppleAccountMissing();
-      if (e is FirebaseAuthException &&
-          (e.code == 'network_request_failed' ||
-              e.code == 'network-request-failed')) {
-        dev.log(
-          '[Auth.Apple] Network error during Apple Sign-In.',
-          name: 'LoginBackend',
-        );
-        notificationService.showNotification(
-          message: l10n.noInternetConnection,
-          type: NotificationType.error,
-        );
-        return AppleSignInNetworkError();
-      }
-
-      if ((e is FirebaseAuthException && e.code == 'canceled') ||
-          (e is PlatformException && e.code == 'sign_in_canceled')) {
-        dev.log(
-          '[Auth.Apple] Sign-in cancelled by user.',
-          name: 'LoginBackend',
-        );
-        return AppleSignInCancelled();
-      }
-
-      dev.log(
-        '[Auth.Apple] Error during Apple Sign-In',
-        name: 'LoginBackend',
-        stackTrace: st,
-      );
-
-      notificationService.showNotification(
-        message: l10n.authError,
-        type: NotificationType.error,
-      );
-      return AppleSignInFailure();
-    }
-  }
+  }) => _federatedSignInWithApple(
+    context: context,
+    notificationService: notificationService,
+  );
 
   /// Upgrades an anonymous account by linking it with Email/Password.
   /// Triggers the Cloud Function 'completeAnonymousRegistration' upon success.

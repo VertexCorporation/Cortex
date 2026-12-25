@@ -13,6 +13,10 @@ import '../../cache.dart';
 import '../../sync/open_conversation.dart';
 import 'response_batch.dart';
 
+part 'conversation/responses.dart';
+part 'conversation/sessions.dart';
+part 'conversation/failures.dart';
+
 /// A dedicated provider responsible for managing the state of an active conversation.
 ///
 /// This provider's single responsibility is to manage the lifecycle of messages.
@@ -229,80 +233,18 @@ class ConversationProvider with ChangeNotifier {
     Message userMessage, {
     String? modelTitleForStorage,
     String? modelImagePathForStorage,
-  }) async {
-    _conversationID = id;
-    _conversationTitle = title;
-
-    final thinkingMessage = Message(
-      text: "",
-      isUserMessage: false,
-      isThinking: true,
-      model: userMessage.model,
-    );
-
-    _responseBatch.discardText();
-    _messages = [userMessage, thinkingMessage];
-    _isWaitingForResponse = true;
-    _responseStopped = false;
-    _isLoadingMessages = false;
-
-    // Persist the new conversation structure — await sequentially so the
-    // inbox stream never fires before the DB row actually exists.
-    notifyListeners();
-    await (() async {
-      try {
-        final persistedTitle = await ChatStorageService.saveConversation(
-          id,
-          title,
-          [],
-          modelId: modelIdForStorage,
-          modelTitle: modelTitleForStorage,
-          modelImagePath: modelImagePathForStorage,
-        );
-        if (persistedTitle != null && _conversationID == id) {
-          _conversationTitle = persistedTitle;
-          notifyListeners();
-        }
-        await ChatStorageService.upsertMessage(id, 0, userMessage);
-      } catch (e) {
-        debugPrint(
-          '[ConversationProvider] Failed to persist new conversation: $e',
-        );
-      }
-    })();
-    CacheService.invalidateConversationCache();
-
-    notifyListeners();
-  }
+  }) => _sessionsStartNewConversationSession(
+    id,
+    title,
+    modelIdForStorage,
+    userMessage,
+    modelTitleForStorage: modelTitleForStorage,
+    modelImagePathForStorage: modelImagePathForStorage,
+  );
 
   /// Appends a user message and a corresponding "thinking" bubble to an existing conversation.
-  void appendMessageToConversation(Message userMessage) {
-    final thinkingMessage = Message(
-      text: "",
-      isUserMessage: false,
-      isThinking: true,
-      model: userMessage.model,
-      flowParticipant: userMessage.flowParticipant,
-    );
-
-    _responseBatch.publishText();
-    _messages.add(userMessage);
-    _messages.add(thinkingMessage);
-
-    _isWaitingForResponse = true;
-    _responseStopped = false;
-    _isLoadingMessages = false;
-
-    if (_conversationID != null) {
-      ChatStorageService.upsertMessage(
-        _conversationID!,
-        _messages.length - 2,
-        userMessage,
-      );
-    }
-
-    notifyListeners();
-  }
+  void appendMessageToConversation(Message userMessage) =>
+      _sessionsAppendMessageToConversation(userMessage);
 
   /// Adds an assistant turn without inventing a user message. Flow uses this
   /// for Red/Green/Yellow (and later rounds) so every participant shares the
@@ -310,22 +252,10 @@ class ConversationProvider with ChangeNotifier {
   int appendAssistantThinking({
     required String model,
     required String flowParticipant,
-  }) {
-    final message = Message(
-      text: '',
-      isUserMessage: false,
-      isThinking: true,
-      model: model,
-      flowParticipant: flowParticipant,
-    );
-    _responseBatch.publishText();
-    _messages.add(message);
-    _isWaitingForResponse = true;
-    _responseStopped = false;
-    _isLoadingMessages = false;
-    notifyListeners();
-    return _messages.length - 1;
-  }
+  }) => _sessionsAppendAssistantThinking(
+    model: model,
+    flowParticipant: flowParticipant,
+  );
 
   /// Starts a session solely in memory. Does not save to storage yet.
   /// Used for Flow Mode hidden prompts.
@@ -334,59 +264,16 @@ class ConversationProvider with ChangeNotifier {
     String modelIdForStorage,
     Message userMessage, {
     String? title,
-  }) {
-    _conversationID = id;
-    _conversationTitle = title ?? "New Chat";
-    _isEphemeral = true;
-
-    final thinkingMessage = Message(
-      text: "",
-      isUserMessage: false,
-      isThinking: true,
-      model: userMessage.model,
-    );
-
-    _responseBatch.discardText();
-    _messages = [userMessage, thinkingMessage];
-    _isWaitingForResponse = true;
-    _responseStopped = false;
-    _isLoadingMessages = false;
-
-    notifyListeners();
-  }
+  }) => _sessionsStartEphemeralSession(
+    id,
+    modelIdForStorage,
+    userMessage,
+    title: title,
+  );
 
   /// Promotes an ephemeral session to a real stored conversation.
-  Future<void> promoteToPersistentSession() async {
-    if (!_isEphemeral || _conversationID == null || isFluxId(_conversationID)) return;
-
-    final conversationId = _conversationID!;
-
-    // We can use a generic title or generate one later.
-    // For Flow Mode, we might have set a specific title in startEphemeralSession
-    final title = _conversationTitle ?? "New Chat";
-
-    final persistedTitle = await ChatStorageService.saveConversation(
-      conversationId,
-      title,
-      [],
-      modelId: _messages.first.model,
-    );
-    if (persistedTitle != null && _conversationID == conversationId) {
-      _conversationTitle = persistedTitle;
-      notifyListeners();
-    }
-
-    _responseBatch.publishText();
-    final futures = <Future>[];
-    for (int i = 0; i < _messages.length; i++) {
-      futures.add(
-        ChatStorageService.upsertMessage(conversationId, i, _messages[i]),
-      );
-    }
-    await Future.wait(futures);
-
-    _isEphemeral = false;
-  }
+  Future<void> promoteToPersistentSession() =>
+      _sessionsPromoteToPersistentSession();
 
   /// Saves a short Q&A created from the Android home-screen quick-ask widget.
   Future<void> importWidgetQaSession({
@@ -396,55 +283,14 @@ class ConversationProvider with ChangeNotifier {
     required String modelId,
     String? modelTitle,
     String? modelImagePath,
-  }) async {
-    _responseBatch.reset();
-
-    final rawTitle = prompt.trim();
-    final title = rawTitle.length > 36
-        ? '${rawTitle.substring(0, 36)}…'
-        : (rawTitle.isEmpty ? 'Cortex Widget' : rawTitle);
-    final userMessage = Message(
-      text: prompt,
-      isUserMessage: true,
-      model: modelId,
-    );
-    final assistantMessage = Message(
-      text: answer,
-      isUserMessage: false,
-      isThinking: false,
-      model: modelId,
-    );
-
-    _conversationID = id;
-    _conversationTitle = title;
-    _messages = [userMessage, assistantMessage];
-    _isWaitingForResponse = false;
-    _responseStopped = false;
-    _isLoadingMessages = false;
-    _justFinishedLoading = true;
-    _isEphemeral = false;
-    notifyListeners();
-
-    try {
-      final savedTitle = await ChatStorageService.saveConversation(
-        id,
-        title,
-        const [],
-        modelId: modelId,
-        modelTitle: modelTitle,
-        modelImagePath: modelImagePath,
-      );
-      if (savedTitle != null && _conversationID == id) {
-        _conversationTitle = savedTitle;
-      }
-      await ChatStorageService.upsertMessage(id, 0, userMessage);
-      await ChatStorageService.upsertMessage(id, 1, assistantMessage);
-      CacheService.invalidateConversationCache();
-      notifyListeners();
-    } catch (error) {
-      debugPrint('[ConversationProvider] Widget Q&A save failed: $error');
-    }
-  }
+  }) => _sessionsImportWidgetQaSession(
+    id: id,
+    prompt: prompt,
+    answer: answer,
+    modelId: modelId,
+    modelTitle: modelTitle,
+    modelImagePath: modelImagePath,
+  );
 
   /// Prepares the conversation state for a regeneration action in a single, atomic operation.
   ///
@@ -458,48 +304,8 @@ class ConversationProvider with ChangeNotifier {
   /// - [aiMessageIndex]: The index where the new "thinking" bubble should be.
   ///   This is also the index at which the message list will be truncated.
   /// - [newModelId]: The model ID to associate with the new "thinking" message.
-  void prepareForRegeneration(int aiMessageIndex, String newModelId) {
-    if (aiMessageIndex < 0) {
-      debugPrint(
-        "[ConversationProvider] Invalid negative index for regeneration. Aborting.",
-      );
-      return;
-    }
-
-    // Atomically truncate the list. If the index is out of bounds (for appending),
-    // it effectively takes the whole list.
-    _responseBatch.publishText();
-    if (aiMessageIndex <= _messages.length) {
-      _messages = _messages.sublist(0, aiMessageIndex);
-    } else {
-      debugPrint(
-        "[ConversationProvider] Invalid index $aiMessageIndex for list of length ${_messages.length}. Aborting regeneration prep.",
-      );
-      return;
-    }
-
-    // Create and add the new "thinking" placeholder.
-    final thinkingPlaceholder = Message(
-      text: "",
-      isThinking: true,
-      isUserMessage: false,
-      isError: false,
-      opacity: 1.0,
-      // Ensure it's visible.
-      model: newModelId,
-    );
-    _messages.add(thinkingPlaceholder);
-
-    // Update the provider's state to reflect the new operation.
-    _isWaitingForResponse = true;
-    _responseStopped = false;
-    _isLoadingMessages = false;
-
-    notifyListeners();
-    debugPrint(
-      "[ConversationProvider] Atomically prepared for regeneration. List truncated to index $aiMessageIndex and 'thinking' bubble added.",
-    );
-  }
+  void prepareForRegeneration(int aiMessageIndex, String newModelId) =>
+      _responsesPrepareForRegeneration(aiMessageIndex, newModelId);
 
   /// Marks a truncated AI message as the target of a continuation request.
   ///
@@ -508,98 +314,29 @@ class ConversationProvider with ChangeNotifier {
   /// partial answer instead of replacing it. The stale `isIncomplete`
   /// marker is cleared up front; the server's fresh terminal `done` event
   /// re-applies it if the continuation is cut short again.
-  void prepareForContinuation(int aiMessageIndex) {
-    if (aiMessageIndex < 0 || aiMessageIndex >= _messages.length) {
-      debugPrint(
-        "[ConversationProvider] Invalid index $aiMessageIndex for continuation. Aborting.",
-      );
-      return;
-    }
-    _responseBatch.publishText();
-    final target = _messages[aiMessageIndex];
-    if (target.isUserMessage) {
-      debugPrint(
-        "[ConversationProvider] Continuation target is a user message. Aborting.",
-      );
-      return;
-    }
-
-    _messages[aiMessageIndex] = target.copyWith(
-      isThinking: true,
-      isIncomplete: false,
-      toolActivity: '',
-    );
-
-    _isWaitingForResponse = true;
-    _responseStopped = false;
-    _isLoadingMessages = false;
-
-    notifyListeners();
-    debugPrint(
-      "[ConversationProvider] Prepared for continuation at index $aiMessageIndex (${target.text.length} chars kept).",
-    );
-  }
+  void prepareForContinuation(int aiMessageIndex) =>
+      _responsesPrepareForContinuation(aiMessageIndex);
 
   /// Appends a chunk of text to the last AI message in the list (for streaming responses).
   /// Uses throttling to prevent excessive UI rebuilds during fast streaming.
-  void appendToLastBotMessage(String chunk) => _responseBatch.append(chunk);
+  void appendToLastBotMessage(String chunk) =>
+      _responsesAppendToLastBotMessage(chunk);
 
-  void updateLastBotMessageSources(List<dynamic> sources) {
-    if (_messages.isNotEmpty && !_messages.last.isUserMessage) {
-      final lastMessage = _messages.last;
-
-      // Merge with existing sources if they exist, or just use the new ones
-      List<dynamic> updatedSources = [];
-      if (lastMessage.webSearchSources != null) {
-        updatedSources.addAll(lastMessage.webSearchSources!);
-      }
-      for (var source in sources) {
-        // Prevent duplicates
-        bool exists = updatedSources.any((existing) {
-          if (existing is Map && source is Map) {
-            final url = source['url'] ?? source['link'];
-            return url != null && (existing['url'] ?? existing['link']) == url;
-          }
-          return existing == source;
-        });
-        if (!exists) {
-          updatedSources.add(source);
-        }
-      }
-
-      _messages[_messages.length - 1] = lastMessage.copyWith(
-        webSearchSources: updatedSources.isNotEmpty ? updatedSources : null,
-      );
-      _responseBatch.schedule(); // Reuse throttle logic
-    }
-  }
+  void updateLastBotMessageSources(List<dynamic> sources) =>
+      _responsesUpdateLastBotMessageSources(sources);
 
   /// Forces an immediate UI update, bypassing throttle.
-  void flushStreamUpdates() => _responseBatch.flush();
+  void flushStreamUpdates() => _responsesFlushStreamUpdates();
 
   /// Updates a specific message in the list with new data.
-  void updateMessageAtIndex(int index, Message updatedMessage) {
-    if (index >= 0 && index < _messages.length) {
-      _messages[index] = updatedMessage;
-      notifyListeners();
-    }
-  }
+  void updateMessageAtIndex(int index, Message updatedMessage) =>
+      _responsesUpdateMessageAtIndex(index, updatedMessage);
 
   /// Updates the opacity of a message to trigger a fade-out animation.
-  void fadeOutMessage(int index) {
-    if (index < 0 || index >= _messages.length) return;
-    _messages[index] = _messages[index].copyWith(opacity: 0.0);
-    _isWaitingForResponse = false;
-    notifyListeners();
-  }
+  void fadeOutMessage(int index) => _responsesFadeOutMessage(index);
 
   /// Removes a message at a specific index from the list.
-  void removeMessageAtIndex(int index) {
-    if (index >= 0 && index < _messages.length) {
-      _messages.removeAt(index);
-      notifyListeners();
-    }
-  }
+  void removeMessageAtIndex(int index) => _responsesRemoveMessageAtIndex(index);
 
   /// Removes all messages after [index] (inclusive).
   void removeMessagesAfter(int index) {
@@ -610,64 +347,7 @@ class ConversationProvider with ChangeNotifier {
   }
 
   /// Finalizes the AI response at a specific index, marking it as complete.
-  void finishBotResponse(int index) {
-    // Guard against race conditions (e.g. StopService vs SendService completion)
-    if (!_isWaitingForResponse) return;
-    _isWaitingForResponse = false;
-
-    // Flush any pending stream updates before finalizing
-    flushStreamUpdates();
-
-    if (index >= 0 && index < _messages.length) {
-      final msg = _messages[index];
-
-      // COSMETIC: Strip trailing markdown horizontal rules (---) that some
-      // models add at the end of their responses. Only strip standalone ---
-      // on its own line (not inside code blocks or inline).
-      String cleanedText = msg.text;
-      cleanedText = cleanedText.replaceAll(RegExp(r'\n---\s*$'), '');
-      cleanedText = cleanedText.trimRight();
-
-      if (msg.isThinking) {
-        _messages[index] = msg.copyWith(
-          text: cleanedText,
-          isThinking: false,
-          includeInContext: true,
-          pendingMediaType: MediaGenerationType.none,
-          toolActivity: '',
-        );
-      } else if (cleanedText != msg.text) {
-        _messages[index] = msg.copyWith(
-          text: cleanedText,
-          pendingMediaType: MediaGenerationType.none,
-          toolActivity: '',
-        );
-      } else if (msg.pendingMediaType != MediaGenerationType.none) {
-        _messages[index] = msg.copyWith(
-          pendingMediaType: MediaGenerationType.none,
-          toolActivity: '',
-        );
-      }
-      if (_conversationID != null) {
-        if (_isEphemeral) {
-          promoteToPersistentSession().then((_) {
-            ChatStorageService.upsertMessage(
-              _conversationID!,
-              index,
-              _messages[index],
-            );
-          });
-        } else {
-          ChatStorageService.upsertMessage(
-            _conversationID!,
-            index,
-            _messages[index],
-          );
-        }
-      }
-    }
-    notifyListeners();
-  }
+  void finishBotResponse(int index) => _responsesFinishBotResponse(index);
 
   /// Restores the waiting-for-response state when re-entering a conversation
   /// that has an active background stream. This ensures the UI shows the
@@ -698,71 +378,12 @@ class ConversationProvider with ChangeNotifier {
     String errorMessage,
     bool isContentFlagError, {
     String? errorCode,
-  }) {
-    if (index < 0 || index >= _messages.length) return;
-
-    _responseBatch.publishText();
-    final aiMessage = _messages[index];
-
-    // REFACTORED: We want to show the error message to the user (e.g. "Check your internet")
-    // instead of silently removing the bubble, which makes it look like the app is ignoring them.
-
-    // Only fade out if there is NO error message (which shouldn't happen usually)
-    if (aiMessage.isThinking &&
-        aiMessage.text.isEmpty &&
-        errorMessage.isEmpty) {
-      debugPrint(
-        "[ConversationProvider] Error/Stop occurred with empty message. Fading out.",
-      );
-      _messages[index] = aiMessage.copyWith(opacity: 0.0);
-      _isWaitingForResponse = false;
-      notifyListeners();
-
-      final cleanupToken = ++_lastCleanupToken;
-      Future.delayed(const Duration(milliseconds: 250), () {
-        if (cleanupToken != _lastCleanupToken) return;
-        if (index < _messages.length && _messages[index].opacity == 0.0) {
-          _messages.removeAt(index);
-          notifyListeners();
-        }
-      });
-      return;
-    }
-
-    _messages[index] = aiMessage.copyWith(
-      text: errorMessage,
-      isThinking: false,
-      isError: true,
-      errorCode: errorCode,
-      pendingMediaType: MediaGenerationType.none,
-      includeInContext: false,
-      toolActivity: '',
-    );
-
-    if (_conversationID != null && !_isEphemeral) {
-      ChatStorageService.upsertMessage(_conversationID!, index, _messages[index]);
-    }
-
-    if (isContentFlagError && index > 0) {
-      final userMessageIndex = index - 1;
-      final userMessage = _messages[userMessageIndex];
-      if (userMessage.isUserMessage) {
-        _messages[userMessageIndex] = userMessage.copyWith(
-          includeInContext: false,
-        );
-        if (_conversationID != null) {
-          ChatStorageService.updateStoredMessage(
-            _conversationID!,
-            _messages[userMessageIndex],
-            userMessageIndex,
-          );
-        }
-      }
-    }
-
-    _isWaitingForResponse = false;
-    notifyListeners();
-  }
+  }) => _failuresSetErrorMessage(
+    index,
+    errorMessage,
+    isContentFlagError,
+    errorCode: errorCode,
+  );
 
   /// Adds a new user message and a corresponding error message to the list.
   void showSendError(
@@ -770,42 +391,12 @@ class ConversationProvider with ChangeNotifier {
     String errorMessage,
     bool isContentFlagError, {
     String? errorCode,
-  }) {
-    if (_messages.isNotEmpty && _messages.last.isThinking) {
-      setErrorMessage(_messages.length - 1, errorMessage, isContentFlagError,
-          errorCode: errorCode);
-      return;
-    }
-
-    final finalUserMessage = userMessage.copyWith(
-      includeInContext: !isContentFlagError,
-    );
-    final errorAIMessage = Message(
-      text: errorMessage,
-      isUserMessage: false,
-      isError: true,
-      errorCode: errorCode,
-      pendingMediaType: MediaGenerationType.none,
-      includeInContext: false,
-    );
-
-    _messages.add(finalUserMessage);
-    _messages.add(errorAIMessage);
-
-    if (_conversationID != null) {
-      ChatStorageService.upsertMessage(
-        _conversationID!,
-        _messages.length - 2,
-        finalUserMessage,
-      );
-      ChatStorageService.upsertMessage(
-        _conversationID!, _messages.length - 1, errorAIMessage,
-      );
-    }
-
-    _isWaitingForResponse = false;
-    notifyListeners();
-  }
+  }) => _failuresShowSendError(
+    userMessage,
+    errorMessage,
+    isContentFlagError,
+    errorCode: errorCode,
+  );
 
   /// Adds a user message and ONE in-context assistant recovery reply for a
   /// recognized credit-limit refusal. Unlike [showSendError], the assistant
@@ -817,51 +408,8 @@ class ConversationProvider with ChangeNotifier {
   ///
   /// Returns the index of the assistant message for that refinement, or null
   /// when the conversation was torn down mid-flight (nothing inserted).
-  int? showCreditRecovery(Message userMessage, String recoveryText) {
-    // Mid-send failures leave the "thinking" bubble in place — convert it
-    // into the recovery reply instead of appending a duplicate pair.
-    if (_messages.isNotEmpty && _messages.last.isThinking) {
-      final index = _messages.length - 1;
-      _messages[index] = _messages.last.copyWith(
-        text: recoveryText,
-        isThinking: false,
-        isError: false,
-      );
-      if (_conversationID != null) {
-        ChatStorageService.updateStoredMessage(
-          _conversationID!,
-          _messages[index],
-          index,
-        );
-      }
-      _isWaitingForResponse = false;
-      notifyListeners();
-      return index;
-    }
-
-    final recoveryAiMessage = Message(text: recoveryText, isUserMessage: false);
-
-    _responseBatch.publishText();
-    _messages.add(userMessage);
-    _messages.add(recoveryAiMessage);
-
-    if (_conversationID != null) {
-      ChatStorageService.upsertMessage(
-        _conversationID!,
-        _messages.length - 2,
-        userMessage,
-      );
-      ChatStorageService.upsertMessage(
-        _conversationID!,
-        _messages.length - 1,
-        recoveryAiMessage,
-      );
-    }
-
-    _isWaitingForResponse = false;
-    notifyListeners();
-    return _messages.length - 1;
-  }
+  int? showCreditRecovery(Message userMessage, String recoveryText) =>
+      _failuresShowCreditRecovery(userMessage, recoveryText);
 
   /// Replaces a credit-recovery assistant bubble's deterministic copy with
   /// the refined natural reply. Guards: correct conversation, valid index,
@@ -872,24 +420,11 @@ class ConversationProvider with ChangeNotifier {
     int index,
     String text, {
     String? expectedConversationId,
-  }) {
-    if (expectedConversationId != null &&
-        _conversationID != expectedConversationId) {
-      return;
-    }
-    if (index < 0 || index >= _messages.length) return;
-    final message = _messages[index];
-    if (message.isUserMessage || message.isError || message.isThinking) return;
-    if (message.text == text) return;
+  }) => _failuresUpdateCreditRecoveryText(
+    index,
+    text,
+    expectedConversationId: expectedConversationId,
+  );
 
-    _messages[index] = message.copyWith(text: text);
-    if (_conversationID != null) {
-      ChatStorageService.updateStoredMessage(
-        _conversationID!,
-        _messages[index],
-        index,
-      );
-    }
-    notifyListeners();
-  }
+  void _publishChanges() => notifyListeners();
 }

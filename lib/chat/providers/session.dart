@@ -14,6 +14,9 @@ import '../../server/subscription.dart';
 import '../../variants.dart';
 import '../services/storage.dart';
 
+part 'session/restoration.dart';
+part 'session/model_selection.dart';
+
 class ChatSessionProvider with ChangeNotifier {
   // ===========================================================================
   // SECTION 1: PRIVATE STATE VARIABLES
@@ -314,56 +317,6 @@ class ChatSessionProvider with ChangeNotifier {
     }
   }
 
-  void _initializeWithStub(String modelId, String title) {
-    if (modelId == 'cortex/auto' || modelId == 'dynamic') {
-      startDynamicConversation(savePreference: false);
-    } else {
-      debugPrint(
-          "[ChatSessionProvider] Initialization fallback. Storing pending ID: $modelId");
-
-      // [FIX] Ensure title is never empty for the stub
-      String effectiveTitle = title;
-      if (effectiveTitle.isEmpty) {
-        if (modelId == 'cortex/auto') {
-          effectiveTitle = 'Cortex';
-        } else {
-          effectiveTitle = ModelDataUtils.formatModelName(modelId);
-        }
-      }
-
-      // Store for later resolution when catalog loads
-      _pendingModelId = modelId;
-
-      // Create stub with valid title if cached, otherwise empty
-      final stubEntity = ModelEntity(
-        id: modelId,
-        displayTitle: effectiveTitle,
-        producer: 'Vertex',
-        displaySummary: '',
-        displayDescription: '',
-        type: 'online',
-        source: 'openrouter',
-        category: 'general',
-        tier: 'free',
-        modalities: {'text': true},
-        outputs: {'text': true},
-        isFullyLocalized: true,
-        toolUse: false,
-      );
-      selectModel(stubEntity, savePreference: false);
-    }
-  }
-
-  void _onModelServiceUpdate() {
-    // Debug log to trace service updates
-    // debugPrint("[ChatSessionProvider] _onModelServiceUpdate. isLoading: ${_modelService.isLoading}, pendingId: $_pendingModelId");
-
-    // If models are loaded and we have a pending ID, try to resolve it
-    if (!_modelService.isLoading && _pendingModelId != null) {
-      unawaited(refreshModelAfterCatalogLoad());
-    }
-  }
-
   @override
   void dispose() {
     _modelService.removeListener(_onModelServiceUpdate);
@@ -372,191 +325,40 @@ class ChatSessionProvider with ChangeNotifier {
   }
 
   /// Called when model catalog finishes loading to resolve pending model
-  Future<void> refreshModelAfterCatalogLoad() async {
-    if (_pendingModelId == null) return;
-
-    final pendingId = _pendingModelId!;
-    debugPrint(
-        "[ChatSessionProvider] refreshModelAfterCatalogLoad: Attempting to resolve pending ID: $pendingId");
-
-    final langCode = _currentLocale.languageCode;
-    try {
-      // Check if service actually has data now
-      if (_modelService.getCachedModelsSync().isEmpty) {
-        debugPrint(
-            "[ChatSessionProvider] refreshModelAfterCatalogLoad: Service cache still empty. Aborting.");
-        return;
-      }
-
-      if (!_modelService.hasModelInCache(pendingId)) {
-        debugPrint(
-            "[ChatSessionProvider] Pending model '$pendingId' no longer exists. Falling back to dynamic.");
-        _pendingModelId = null;
-        startDynamicConversation(savePreference: true);
-        return;
-      }
-
-      final entity = await _resolveRestorableModelEntity(pendingId, langCode);
-
-      // Clear pending ID first so selectModel doesn't get confused or we don't retry unnecessarily
-      _pendingModelId = null;
-
-      if (!_canUseRestoredModel(entity)) {
-        debugPrint(
-            "[ChatSessionProvider] Pending model '$pendingId' is unavailable on this device. Falling back to dynamic.");
-        startDynamicConversation(savePreference: true);
-        return;
-      }
-
-      selectModel(entity, savePreference: false);
-      debugPrint(
-          "[ChatSessionProvider] Successfully resolved pending model: ${entity.displayTitle}");
-    } catch (e) {
-      debugPrint(
-          "[ChatSessionProvider] Failed to resolve pending model: $pendingId. Error: $e");
-      _pendingModelId = null;
-      startDynamicConversation(savePreference: true);
-    }
-  }
+  Future<void> refreshModelAfterCatalogLoad() =>
+      _modelRefreshModelAfterCatalogLoad();
 
   // ===========================================================================
   // SECTION 4: STATE MUTATION METHODS (ACTIONS)
   // ===========================================================================
 
-  void setLocale(Locale locale) {
-    _currentLocale = locale;
-  }
+  void setLocale(Locale locale) => _modelSetLocale(locale);
 
-  void setFluxMode(bool value) {
-    _isFluxMode = value;
-    notifyListeners();
-  }
+  void setFluxMode(bool value) => _modelSetFluxMode(value);
 
   /// Selects a specific model entity for the session.
   /// [savePreference]: If true, remembers this model as the default for future new chats.
-  void selectModel(ModelEntity entity, {bool savePreference = true}) {
-    final bool isSameModel = _selectedModel?.id == entity.id;
-    _isExitingChat = false;
-    _selectedModel = entity;
-
-    if (!entity.isServerSide && !isSameModel) {
-      _isLocalModelLoaded = false;
-    }
-
-    final bool shouldSave = savePreference &&
-        entity.category != 'roleplay' &&
-        entity.category != 'self';
-
-    if (shouldSave) {
-      _savePreference(entity.id, entity.displayTitle);
-    }
-
-    notifyListeners();
-  }
+  void selectModel(ModelEntity entity, {bool savePreference = true}) =>
+      _modelSelectModel(entity, savePreference: savePreference);
 
   /// Initializes the session based on the user's last selected preference.
   /// This is called when the app starts or "New Chat" is clicked.
-  Future<void> initializeDefaultSession() async {
-    final prefs = await _sharedPrefs;
-    String savedId = prefs.getString(_prefDefaultModelKey) ?? 'cortex/auto';
-    final langCode = _currentLocale.languageCode;
-    try {
-      final bool isCacheEmpty = _modelService.getCachedModelsSync().isEmpty;
-
-      // If cache is empty, we must wait for catalog to load before making a final decision.
-      if (isCacheEmpty) {
-        String savedTitle = 'Cortex';
-        _initializeWithStub(savedId, savedTitle);
-        return;
-      }
-
-      // Check internet explicitly for offline fallback
-      final hasInternet = await InternetConnection().hasInternetAccess;
-      if (!hasInternet) {
-        // Find if we have any downloaded offline models
-        final allCachedModels = _modelService.getCachedModelsSync();
-        final offlineModels = allCachedModels.where((m) => m.type == 'offline');
-        final downloadedOfflineModels = offlineModels.where((m) {
-          final provider = _localStateProvider;
-          if (provider == null) return false;
-          final path = provider.getFilePathById(m.id);
-          return provider.isModelOnDisk(path);
-        }).toList();
-
-        if (downloadedOfflineModels.isNotEmpty) {
-          // If the user's saved model is NOT one of the downloaded offline models, override it
-          final isSavedModelDownloadedOffline =
-              downloadedOfflineModels.any((m) => m.id == savedId);
-          if (!isSavedModelDownloadedOffline) {
-            savedId = downloadedOfflineModels.first.id;
-          }
-        }
-      }
-
-      if (!_modelService.hasModelInCache(savedId)) {
-        startDynamicConversation(savePreference: true);
-        return;
-      }
-
-      final entity = await _resolveRestorableModelEntity(savedId, langCode);
-      if (!_canUseRestoredModel(entity)) {
-        startDynamicConversation(savePreference: true);
-        return;
-      }
-      selectModel(entity, savePreference: false);
-    } catch (e) {
-      startDynamicConversation(savePreference: true);
-    }
-  }
+  Future<void> initializeDefaultSession() => _modelInitializeDefaultSession();
 
   /// Sets up the session for Dynamic Chat (Implicitly cortex/auto).
   /// This effectively just sets selectedModel to null.
-  void startDynamicConversation({bool savePreference = true}) {
-    _isExitingChat = false;
-    _selectedModel = null;
-    _isLocalModelLoaded = false;
-
-    if (savePreference) {
-      _savePreference('cortex/auto', '');
-    }
-
-    notifyListeners();
-  }
+  void startDynamicConversation({bool savePreference = true}) =>
+      _modelStartDynamicConversation(savePreference: savePreference);
 
   /// Updates the variant of the currently active model.
   void updateActiveModelVariant(String newModelId,
-      {bool savePreference = true}) {
-    final langCode = _currentLocale.languageCode;
-    _selectedModel =
-        _modelService.getPreciseModelData(newModelId, langCode: langCode);
-
-    final bool shouldSave = savePreference &&
-        _selectedModel?.category != 'roleplay' &&
-        _selectedModel?.category != 'self';
-
-    if (shouldSave) {
-      _savePreference(newModelId, _selectedModel!.displayTitle);
-    }
-
-    notifyListeners();
-  }
-
-  Future<void> _savePreference(String id, String title) async {
-    try {
-      final prefs = await _sharedPrefs;
-      await prefs.setString(_prefDefaultModelKey, id);
-      await prefs.setString('${_prefDefaultModelKey}_title', title);
-    } catch (e) {
-      debugPrint("Failed to save model preference: $e");
-    }
-  }
+      {bool savePreference = true}) =>
+      _modelUpdateActiveModelVariant(newModelId, savePreference: savePreference);
 
   void configureForStandardChat({
     required ModelEntity model,
     required bool isPremium,
-  }) {
-    selectModel(model, savePreference: false);
-  }
+  }) => _modelConfigureForStandardChat(model: model, isPremium: isPremium);
 
   /// A complete state wipe out for when the user logs out.
   void resetForLogout() {
@@ -617,89 +419,8 @@ class ChatSessionProvider with ChangeNotifier {
         localState.hasResolvedFilesDirectory;
   }
 
-  bool _isOfflineModelAvailableById(String id) {
-    final localState = _localStateProvider;
-    if (localState == null || !_hasResolvedLocalModelState) {
-      // Local file state is still booting. Defer the final decision so a
-      // valid saved offline selection does not briefly get overwritten.
-      return true;
-    }
-
-    if (localState.downloadCompleted[id] == true) {
-      return true;
-    }
-
-    final path = localState.getFilePathById(id);
-    return localState.isModelOnDisk(path);
-  }
-
-  void removeDownloadedModel(String id) {
-    _localStateProvider?.removeDownloadedModel(id);
-  }
-
-  bool _canUseRestoredModel(ModelEntity entity) {
-    if (entity.id == 'cortex/auto' || entity.id == 'dynamic') return true;
-    if (entity.isServerSide) return true;
-
-    final variants = entity.variants;
-    if (variants != null && variants.isNotEmpty) {
-      return variants.keys.any(_isOfflineModelAvailableById);
-    }
-
-    return _isOfflineModelAvailableById(entity.id);
-  }
-
-  Future<ModelEntity> _resolveRestorableModelEntity(
-    String savedId,
-    String langCode,
-  ) async {
-    final entity =
-        _modelService.getPreciseModelData(savedId, langCode: langCode);
-
-    final variants = entity.variants;
-    if (entity.isServerSide || variants == null || variants.isEmpty) {
-      return entity;
-    }
-
-    final candidateIds = <String>[];
-    final lastUsedId = await Variants.getLastSelectedVariant(entity.id);
-    if (lastUsedId.isNotEmpty && variants.containsKey(lastUsedId)) {
-      candidateIds.add(lastUsedId);
-    }
-    candidateIds.addAll(variants.keys.where((id) => id != lastUsedId));
-
-    for (final candidateId in candidateIds) {
-      if (_isOfflineModelAvailableById(candidateId)) {
-        return _modelService.getPreciseModelData(
-          candidateId,
-          langCode: langCode,
-        );
-      }
-    }
-
-    return entity;
-  }
-
-  Future<void> _reconcileSelectedModelAvailability() async {
-    final model = _selectedModel;
-    if (model == null || model.isServerSide || !_hasResolvedLocalModelState) {
-      return;
-    }
-
-    final langCode = _currentLocale.languageCode;
-    final resolved = await _resolveRestorableModelEntity(model.id, langCode);
-
-    if (!_canUseRestoredModel(resolved)) {
-      debugPrint(
-          "[ChatSessionProvider] Saved offline model '${model.id}' is no longer available. Falling back to Dynamic Chat.");
-      startDynamicConversation(savePreference: true);
-      return;
-    }
-
-    if (resolved.id != model.id) {
-      selectModel(resolved, savePreference: true);
-    }
-  }
+  void removeDownloadedModel(String id) =>
+      _restorationRemoveDownloadedModel(id);
 
   void setLocalModelLoaded(bool isLoaded) {
     if (_isLocalModelLoaded != isLoaded) {
@@ -731,4 +452,6 @@ class ChatSessionProvider with ChangeNotifier {
       notifyListeners();
     }
   }
+
+  void _publishChanges() => notifyListeners();
 }
