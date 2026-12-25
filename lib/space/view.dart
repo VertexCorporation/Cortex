@@ -1,3 +1,4 @@
+import 'package:cortex/brand/refresh.dart';
 import 'package:cortex/design.dart';
 import 'package:cortex/overflow.dart';
 import 'package:cortex/search_results.dart';
@@ -440,7 +441,7 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
                                 topFogHeight:
                                     MediaQuery.sizeOf(context).height * .02,
                                 showBottom: false,
-                                child: RefreshIndicator(
+                                child: CortexRefresh(
                                   onRefresh: _reload,
                                   child: GridView.builder(
                                     controller: _scroll,
@@ -494,6 +495,7 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
                   ),
                   const SizedBox(height: 8),
                   CortexSearchBar(
+                    key: IntrovertNotificationService.spaceSearch,
                     controller: _search,
                     hintText: l.spaceSearch,
                     onChanged: (_) => _select(_tab),

@@ -260,10 +260,13 @@ class _AxonConversationTileState extends State<AxonConversationTile>
           textColor: AppColors.septenaryColor,
           onPressed: () {
             _panelController?.close();
+            if (_deleteController.isAnimating || _deleteController.isDismissed) return;
+            if (MediaQuery.disableAnimationsOf(context)) {
+              widget.onDelete();
+              return;
+            }
             _deleteController.reverse().then((_) {
-              if (mounted) {
-                widget.onDelete();
-              }
+              if (mounted) widget.onDelete();
             });
           },
         ),

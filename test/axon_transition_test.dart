@@ -1,11 +1,35 @@
 import 'dart:ui' as ui;
 
 import 'package:cortex/axon/transition.dart';
+import 'package:cortex/notifications/introvert.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('Axon notices rise from the bottom above the footer', (tester) async {
+    final footerKey = IntrovertNotificationService.footer;
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: Align(
+          alignment: Alignment.bottomCenter,
+          child: SizedBox(key: footerKey, width: 320, height: 56),
+        ),
+      ),
+    );
+
+    final placement = IntrovertNotificationService.axonPlacement();
+    expect(placement.fromTop, isFalse);
+    expect(placement.drawer, isTrue);
+    expect(placement.bounds, tester.getRect(find.byKey(footerKey)));
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    final fallback = IntrovertNotificationService.axonPlacement();
+    expect(fallback.fromTop, isFalse);
+    expect(fallback.bounds, isNull);
+  });
+
   test('Axon opening takes 200 ms and respects partial drags and motion settings', () {
     expect(axonSettleDuration(from: 0, target: 1, reduced: false),
         const Duration(milliseconds: 200));

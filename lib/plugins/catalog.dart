@@ -1,3 +1,4 @@
+import 'package:cortex/brand/refresh.dart';
 import 'package:cortex/app.dart';
 import 'package:cortex/overflow.dart';
 
@@ -783,7 +784,7 @@ class _PluginPageState extends State<PluginPage> {
                           scrollController: scroll,
                           topFogHeight: MediaQuery.sizeOf(context).height * .02,
                           bottomFogHeight: searchGap,
-                          child: RefreshIndicator(
+                          child: CortexRefresh(
                             onRefresh: () {
                               PluginClient.clearCatalog();
                               return catalog.load();
@@ -947,6 +948,7 @@ class _PluginPageState extends State<PluginPage> {
                       Padding(
                         padding: EdgeInsets.symmetric(horizontal: gutter, vertical: searchGap),
                         child: CortexSearchBar(
+                          key: IntrovertNotificationService.pluginsSearch,
                           controller: search,
                           hintText: l.pluginsSearch,
                           onChanged: (_) =>

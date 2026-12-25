@@ -73,10 +73,13 @@ enum MainScreenView {
   plugins,
   space;
 
-  bool get noticesFromTop =>
-      this == MainScreenView.chat ||
-      this == MainScreenView.space ||
-      this == MainScreenView.plugins;
+  bool get noticesFromTop => this == MainScreenView.chat;
+
+  GlobalKey? get noticeAnchor => switch (this) {
+    MainScreenView.space => IntrovertNotificationService.spaceSearch,
+    MainScreenView.plugins => IntrovertNotificationService.pluginsSearch,
+    _ => null,
+  };
 }
 
 class MainScreen extends StatefulWidget {
@@ -98,6 +101,7 @@ class MainScreenState extends State<MainScreen>
 
   bool get chatVisible => _currentView == MainScreenView.chat;
   bool get noticesFromTop => _currentView.noticesFromTop;
+  GlobalKey? get noticeAnchor => _currentView.noticeAnchor;
   MainScreenView _currentView = MainScreenView.chat;
 
   Animation<double> get axonAnimation => _axonController;
