@@ -270,6 +270,7 @@ class ModelCatalogProvider extends ChangeNotifier {
     await navigateToScreen(
       ModelCreationHost(availableBaseModels: _allModels),
       direction: const Offset(1.0, 0.0),
+      fullScreen: true,
     );
 
     _onDataSourceChanged();
@@ -293,6 +294,7 @@ class ModelCatalogProvider extends ChangeNotifier {
         child: ModelDetailPage(id: modelEntity.id),
       ),
       direction: const Offset(1.0, 0.0),
+      fullScreen: true,
     );
 
     if (result == null || !context.mounted) return;
