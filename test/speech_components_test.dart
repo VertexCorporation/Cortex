@@ -1,0 +1,55 @@
+import 'dart:typed_data';
+
+import 'package:cortex/chat/services/stt/models.dart';
+import 'package:cortex/chat/services/stt/pcm.dart';
+import 'package:cortex/chat/services/voice/connection_policy.dart';
+import 'package:cortex/chat/services/voice/speech_text.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  test('PCM accepts unaligned views and ignores an incomplete sample', () {
+    final bytes = Uint8List.fromList([9, 0, 64, 0]);
+    final view = Uint8List.view(bytes.buffer, 1, 3);
+    expect(pcmPeakOf(view), 0.5);
+    expect(pcmLevelOf(view), 1);
+    for (final input in [Uint8List(0), Uint8List(1), Uint8List(10)]) {
+      expect(pcmPeakOf(input), 0);
+      expect(pcmLevelOf(input), 0);
+    }
+    expect(pcmPeakOf(Uint8List.fromList([0, 128])), 1);
+  });
+
+  test('only complete hidden spans are removed from streamed speech', () {
+    const hidden = '<think>hidden\ntext</think>: <memory>abc</memory>'
+        '<tool_call>{}</tool_call> <function>data</function> ';
+    expect(cleanSpeechText('$hidden**Merhaba**'), '**Merhaba**');
+    expect(speakableText('$hidden**Merhaba**'), 'Merhaba');
+    expect(cleanSpeechText('a<think>pending'), 'a<think>pending');
+    expect(speakableText('a```code\nb'), 'a\nb');
+  });
+
+  test('sentence queue retains exact punctuation and incomplete tail', () {
+    final spoken = <String>[];
+    final tail = splitSpeechSentences(
+      '```Sayı 3.14.\nİyi misin? はい。 Devam',
+      spoken.add,
+    );
+    expect(spoken, ['Sayı 3.14.', 'İyi misin?', 'はい。']);
+    expect(tail, ' Devam');
+    expect(splitSpeechSentences('$tail!', spoken.add), isEmpty);
+    expect(spoken.last, 'Devam!');
+    expect(adaptiveSplitIndex('a' * 250), isNull);
+    expect(adaptiveSplitIndex('${'a' * 42} son'), 42);
+  });
+
+  test('all reconnect classes have deterministic bounds', () {
+    int ms(SttCloseClass kind, int attempt, int jitter) =>
+        speechReconnectDelay(kind, attempt, jitter: jitter).inMilliseconds;
+    expect(ms(SttCloseClass.fatal, 1, 0), 0);
+    expect(ms(SttCloseClass.reconnectImmediate, 3, 249), 499);
+    expect(ms(SttCloseClass.reconnectExtended, 1, 249), 2996);
+    expect(ms(SttCloseClass.reconnectExtended, 6, 249), 6000);
+    expect(ms(SttCloseClass.reconnect, 2, 100), 1100);
+    expect(ms(SttCloseClass.reconnect, 4, 0), 3000);
+  });
+}
