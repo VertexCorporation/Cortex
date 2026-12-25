@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+import 'package:cortex/security/media_vault.dart';
 import 'package:cortex/loading.dart';
 import 'package:cortex/brand/icon.dart';
 
@@ -308,7 +310,11 @@ class _ArtTile extends StatelessWidget {
     switch (item.type) {
       case ArtType.image:
         return GestureDetector(
-          onTap: () {
+          onTap: () async {
+            final path = await MediaVault.display(item.path);
+            if (!context.mounted || path == null || MediaVault.previewsHidden) {
+              return;
+            }
             final inboxVM = context.read<InboxViewModel>();
             final inputProvider = context.read<InputProvider>();
             final modelService = context.read<ModelService>();
@@ -316,7 +322,7 @@ class _ArtTile extends StatelessWidget {
 
             Navigator.of(context).push(
               PhotoViewer.route(
-                File(item.path),
+                File(path),
                 onEditImage: (file) {
                   _openSourceChatAndAttach(
                     file: File(file.path),
@@ -330,14 +336,15 @@ class _ArtTile extends StatelessWidget {
               ),
             );
           },
-          child: Image.file(
-            File(item.path),
-            fit: BoxFit.cover,
-            width: double.infinity,
-            height: double.infinity,
-            cacheHeight: 300,
-            errorBuilder: (_, _, _) =>
-                _buildFallbackIcon(Icons.broken_image_rounded),
+          child: ValueListenableBuilder<int>(
+            valueListenable: MediaVault.visibility,
+            builder: (_, generation, child) => MediaVault.previewsHidden
+                ? const SizedBox.shrink()
+                : _GalleryImage(
+                    key: ValueKey((item.path, generation)),
+                    path: item.path,
+                    fallback: _buildFallbackIcon(Icons.broken_image_rounded),
+                  ),
           ),
         );
 
@@ -432,6 +439,44 @@ class _ArtTile extends StatelessWidget {
         color: AppColors.tertiaryColor.withValues(alpha: 0.5),
         size: CortexDesign.icon,
       ),
+    );
+  }
+}
+
+class _GalleryImage extends StatefulWidget {
+  const _GalleryImage({
+    super.key,
+    required this.path,
+    required this.fallback,
+  });
+
+  final String path;
+  final Widget fallback;
+
+  @override
+  State<_GalleryImage> createState() => _GalleryImageState();
+}
+
+class _GalleryImageState extends State<_GalleryImage> {
+  late final Future<Uint8List> _bytes = MediaVault.thumbnail(widget.path);
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<Uint8List>(
+      future: _bytes,
+      builder: (_, snapshot) {
+        if (snapshot.hasError) return widget.fallback;
+        final data = snapshot.data;
+        if (data == null) return const SizedBox.expand();
+        return Image.memory(
+          data,
+          fit: BoxFit.cover,
+          width: double.infinity,
+          height: double.infinity,
+          cacheHeight: 300,
+          errorBuilder: (_, _, _) => widget.fallback,
+        );
+      },
     );
   }
 }
