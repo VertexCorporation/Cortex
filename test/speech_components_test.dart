@@ -22,8 +22,8 @@ void main() {
   test('only complete hidden spans are removed from streamed speech', () {
     const hidden = '<think>hidden\ntext</think>: <memory>abc</memory>'
         '<tool_call>{}</tool_call> <function>data</function> ';
-    expect(cleanSpeechText('${hidden}**Merhaba**'), '**Merhaba**');
-    expect(speakableText('${hidden}**Merhaba**'), 'Merhaba');
+    expect(cleanSpeechText('$hidden**Merhaba**'), '**Merhaba**');
+    expect(speakableText('$hidden**Merhaba**'), 'Merhaba');
     expect(cleanSpeechText('a<think>pending'), 'a<think>pending');
     expect(speakableText('a```code\nb'), 'a\nb');
   });

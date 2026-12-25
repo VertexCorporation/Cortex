@@ -20,11 +20,16 @@ void main() {
     queue.prefetch(1, synthesize);
     queue.prefetch(1, synthesize);
     expect(calls, ['bir']);
-    final pending = queue.takeAudio(queue.removeFirst(), 1, () => fail('duplicate'));
+    final pending = queue.takeAudio(
+      queue.removeFirst(), 1, () => fail('duplicate'),
+    );
     queue.prefetch(1, synthesize);
     expect(calls, ['bir', 'iki']);
     expect(await pending, [1]);
-    expect(await queue.takeAudio(queue.removeFirst(), 1, () => fail('duplicate')), [2]);
+    expect(
+      await queue.takeAudio(queue.removeFirst(), 1, () => fail('duplicate')),
+      [2],
+    );
     expect(queue.isEmpty, isTrue);
   });
 
