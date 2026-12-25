@@ -1,5 +1,6 @@
 // Exported by the chat preview job only. Both implementations see exactly
 // the same append-only chunks and frame clock; no live user data is involved.
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -146,6 +147,17 @@ void registerRevealPreview() {
     expect(after.visibleText, answer);
     await tester.pumpWidget(const SizedBox.shrink());
     await (FontLoader('MaterialIcons')..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'))).load();
+    // Flutter tests default to Ahem. Load the same math families as the app.
+    final manifest = jsonDecode(await rootBundle.loadString('FontManifest.json')) as List;
+    for (final entry in manifest) {
+      final family = entry['family'] as String;
+      if (!family.contains('flutter_math') && !family.contains('KaTeX')) continue;
+      final loader = FontLoader(family);
+      for (final font in entry['fonts'] as List) {
+        loader.addFont(rootBundle.load(font['asset'] as String));
+      }
+      await loader.load();
+    }
     const example = r'Çemberin yarıçapı \(r = 3\) cm olsun.' '\n'
         r'Alanı şöyle hesaplarız.' '\n'
         r'\[' '\n' r'A = \pi r^2 = 9\pi' '\n' r'\]' '\n'

@@ -1688,6 +1688,7 @@ class SendService {
         _backgroundTaskService.addToolStep(targetConvId, toolName);
       }
       if (!_isConversationActive(targetConvId)) return;
+      _conversationProvider.flushStreamUpdates();
       final messages = _conversationProvider.messages;
       if (aiMessageIndex < 0 || aiMessageIndex >= messages.length) return;
 
@@ -2733,6 +2734,7 @@ class SendService {
   ) {
     if (!_isConversationActive(convId)) return;
 
+    _conversationProvider.flushStreamUpdates();
     final messages = _conversationProvider.messages;
     if (aiMessageIndex < 0 || aiMessageIndex >= messages.length) return;
 

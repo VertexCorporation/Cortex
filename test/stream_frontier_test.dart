@@ -7,14 +7,14 @@ void main() {
     for (final span in [
       r'\(x+1\)', r'\[\frac{1}{2}\]', r'$$x^2$$', r'$x+y$',
       '<<<WIDGET:test>>>{"value":2}<<<END>>>', '<think>', '</think>',
-      '*Using web...*',
+      '*Using web...*', '<function-call>data</function-call>', r'$28{,}27$',
     ]) {
       for (var i = 1; i < span.length; i++) {
         expect(streamFrontier('A '+span.substring(0,i)), 'A ', reason: '$span at $i');
       }
       expect(streamFrontier('A $span'), 'A $span');
     }
-    for (final literal in [r'$5, $10', r'\$5', 'x < y', '**hi**', r'`\(x`', r'```tex' '\n' r'\[']) {
+    for (final literal in [r'$5, $10 TL', r'\$5', 'x < y', '**hi**', r'`\(x`', r'```tex' '\n' r'\[']) {
       expect(streamFrontier(literal), literal);
     }
   });

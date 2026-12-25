@@ -10,6 +10,38 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('line edge is stable at narrow, wide and scaled widths', (tester) async {
+    for (final scale in [1.0, 1.6, 2.0]) {
+      for (final width in [280.0, 390.0, 600.0]) {
+        // The Flutter test Ahem font has one em per glyph.
+        final prefix = 'a' * ((width / (16 * scale)).floor() - 5);
+        final timeline = RevealTimeline()..reset(prefix, complete: false, showImmediately: true);
+        addTearDown(timeline.dispose);
+        await tester.pumpWidget(MaterialApp(home: MediaQuery(
+          data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+          child: Center(child: SizedBox(width: width, child: AnimatedBuilder(
+            animation: timeline,
+            builder: (_, _) => RevealText(timeline: timeline, anticipateWrap: true,
+              text: TextSpan(text: timeline.displayText, style: const TextStyle(fontSize: 16))),
+          ))),
+        )));
+        expect(timeline.nearLineEnd, isTrue);
+        for (final token in ['ala', 'alacakar', 'alacakaranlık ']) {
+          timeline.accept('$prefix $token', complete: false);
+          for (var i = 0; i < 11; i++) {
+            timeline.advance(const Duration(milliseconds: 17));
+            await tester.pump();
+            if (timeline.visibleText != prefix) {
+              expect(timeline.visibleText, startsWith('$prefix alacakaranlık'));
+            }
+          }
+        }
+        expect(timeline.visibleText, contains('alacakaranlık'));
+        await tester.pumpWidget(const SizedBox.shrink());
+      }
+    }
+  });
+
   testWidgets('wrap preflight reserves the line without exposing pending text',
       (tester) async {
     final reveal = RevealTimeline()..reset('one three', complete: true);

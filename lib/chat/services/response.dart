@@ -64,6 +64,7 @@ class ResponseService {
 
     debugPrint("[ResponseService] Finalizing response...");
 
+    _conversationProvider.flushStreamUpdates();
     final messages = _conversationProvider.messages;
 
     // Find the specific message that needs to be finalized. It should be the last

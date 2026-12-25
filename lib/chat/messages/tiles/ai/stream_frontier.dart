@@ -2,7 +2,8 @@
 // leaves the stored message, copying and the finalized parser untouched.
 final _special = RegExp(r'[`\\$<*]');
 final _singleDollar = RegExp(r'(?<!\\)\$(?![\d$])');
-final _price = RegExp(r'^\d+(?:[.,]\d*)?(?:\s|$)');
+final _price = RegExp(r'^\d+(?:[.,]\d*)?\s');
+final _functionEnd = RegExp(r'</function(?:-call)?[)>]', caseSensitive: false);
 const _tags = [
   '<<<widget:', '<function', '<think', '</think', '<memory', '*using ',
 ];
@@ -34,6 +35,10 @@ String streamFrontier(String text) {
         final end = text.indexOf(closer, pos);
         if (end < 0) return text.substring(0, i);
         pos = end + closer.length;
+      } else if (head.startsWith('<function')) {
+        final end = _functionEnd.firstMatchAfter(text, pos);
+        if (end == null) return text.substring(0, i);
+        pos = end.end;
       } else if (head.startsWith('<think') || head.startsWith('</think')) {
         if (text.indexOf('>', pos) < 0) return text.substring(0, i);
       }
