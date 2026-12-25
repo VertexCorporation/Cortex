@@ -329,26 +329,6 @@ class PluginCatalog extends ChangeNotifier {
   }
 }
 
-// Only a tap can turn a suggestion into a selected app. Never send the
-// message itself to catalog search or match an address such as x@gmail.com.
-PluginMention? suggestedPlugin(TextEditingValue value, Iterable<String> slugs) {
-  if (!value.selection.isCollapsed || !value.composing.isCollapsed ||
-      value.text.length > 4096 || value.text.contains('@')) return null;
-  for (final slug in slugs) {
-    if (slug.length < 4 || !RegExp(r'^[a-z0-9_-]+$').hasMatch(slug)) continue;
-    final match = RegExp(
-      r'(?:^|[\s(])(' + RegExp.escape(slug) +
-          r")(['’]?(?:ime|imi|imde|imden|im|ine|ini|den|de|e|i|a|dan|da|ı))?(?=$|[\s,!?)]|\.(?:\s|$))",
-      caseSensitive: false,
-    ).firstMatch(value.text);
-    if (match != null) {
-      final end = match.end - (match[2]?.length ?? 0);
-      return PluginMention(end - slug.length, end, slug);
-    }
-  }
-  return null;
-}
-
 class PluginMention {
   const PluginMention(this.start, this.end, this.query);
   final int start, end;

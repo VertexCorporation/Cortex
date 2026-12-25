@@ -2094,13 +2094,6 @@ class SendService {
                     Preferences.instance.instruction,
                   ),
                   flowInstruction,
-                  if (pluginTurn == null && !flowMode && !isMediaModel &&
-                      !_inputProvider.isVoiceModeActive &&
-                      initialText.toLowerCase().contains('gmail'))
-                    'If the user asks to access their Gmail, explain in their language '
-                    'that Gmail was not selected for this message. Ask them to type '
-                    '@Gmail, tap Gmail in the picker and send again. Do not infer '
-                    'their connection status or ask them to paste private emails.',
                 ]
                 .whereType<String>()
                 .where((value) => value.trim().isNotEmpty)

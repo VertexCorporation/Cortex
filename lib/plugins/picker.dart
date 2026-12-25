@@ -37,7 +37,6 @@ class PluginPickerState extends State<PluginPicker>
   bool choosing = false;
 
   String? _browsing;
-  bool _suggesting = false;
 
   /// Open from the + sheet without touching text, attachments or selection.
   void browse() {
@@ -93,25 +92,6 @@ class PluginPickerState extends State<PluginPicker>
       final at = next.start;
       if (pluginPattern(widget.draft.displayNames).allMatches(value.text)
           .any((m) => m.end - m[1]!.length == at)) next = null;
-    }
-    _suggesting = false;
-    if (next == null && widget.enabled && widget.focus.hasFocus &&
-        widget.draft.displayNames.isEmpty && !value.text.contains('@') &&
-        value.text.length >= 4) {
-      final uid = widget.api?.uid ?? PluginClient.signedIn;
-      if (uid != null) {
-        final language = Localizations.localeOf(context).languageCode;
-        final installed = PluginClient.freshPage(uid, language)?['installed'];
-        final slugs = <String>{
-          'gmail',
-          if (installed is List)
-            for (final row in installed.whereType<Json>())
-              if (row['permission'] != 'off' && row['slug'] is String)
-                row['slug'] as String,
-        };
-        next = suggestedPlugin(value, slugs);
-        _suggesting = next != null;
-      }
     }
     if (next == null && mention == null) {
       return;
@@ -211,16 +191,6 @@ class PluginPickerState extends State<PluginPicker>
             prefix.length,
             '',
           ).insert(prefix, selected.name);
-        } else if (_suggesting) {
-          final rest = draft.text.substring(token.end);
-          final suffix = RegExp(r'^[a-zA-Zıİ]').hasMatch(rest) ? '’' : '';
-          final updated = draft.text.replaceRange(
-            token.start, token.end, '@${selected.name}$suffix',
-          );
-          widget.controller.value = TextEditingValue(
-            text: updated,
-            selection: TextSelection.collapsed(offset: updated.length),
-          );
         } else {
           widget.controller.value = token.insert(draft.text, selected.name);
         }
@@ -302,7 +272,6 @@ class PluginPickerState extends State<PluginPicker>
                                           entry.key: entry.value,
                                     }.values.where(
                                       (p) =>
-                                          _suggesting ? p.slug == query :
                                           p.matches(model.displayedQuery) ||
                                           model.items.containsKey(p.slug),
                                     );
@@ -367,13 +336,13 @@ class PluginPickerState extends State<PluginPicker>
                                                 model.load(query: query),
                                             child: Text(l.retry),
                                           )
-                                        else if (!_suggesting && model.cursor != null)
+                                        else if (model.cursor != null)
                                           TextButton(
                                             onPressed: () =>
                                                 model.load(more: true),
                                             child: Text(l.pluginsMore),
                                           )
-                                        else if (!_suggesting && results.isEmpty)
+                                        else if (results.isEmpty)
                                           Center(
                                             child: VertexIcon(
                                               Icons.extension_outlined,

@@ -537,10 +537,8 @@ void main() {
     await tester.enterText(find.byType(TextField), 'gmailime erişebilir misin');
     await tester.pumpAndSettle();
     expect(draft.snapshot('u', controller.text), isEmpty);
-    await tester.tap(find.text('Gmail'));
-    await tester.pumpAndSettle();
-    expect(controller.text, '@Gmail’ime erişebilir misin');
-    expect(draft.snapshot('u', controller.text).single.account, 'acct1');
+    expect(find.text('Gmail'), findsNothing);
+    expect(api.calls, isEmpty);
     controller.clear();
     draft.clear();
     await tester.enterText(find.byType(TextField), 'hi @gm');
