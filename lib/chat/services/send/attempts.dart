@@ -25,7 +25,7 @@ extension _SendAttempts on SendService {
     required Future<void> Function(String)? receiveMediaTitle,
     required void Function(String model) onFallback,
   }) async {
-    String? apiModelIdForSend = requestedModel;
+    var apiModelIdForSend = requestedModel;
     final String preFallbackModelId = apiModelIdForSend;
     int attempt = 0;
     bool success = false;
@@ -73,7 +73,7 @@ extension _SendAttempts on SendService {
             );
       }
       debugPrint(
-        "SendService: Server fallback triggered. Model '${apiModelIdForSend ?? 'unknown'}' failed${reason == null ? '' : ' ($reason)'}. Retrying with dynamic chat...",
+        "SendService: Server fallback triggered. Model '$apiModelIdForSend' failed${reason == null ? '' : ' ($reason)'}. Retrying with dynamic chat...",
       );
 
       dynamicFallbackNotice = notice;
@@ -121,7 +121,7 @@ extension _SendAttempts on SendService {
           initialText: requestText,
           pluginTurn: pluginTurn,
           pluginCancelEpoch: cancelEpoch,
-          modelId: apiModelIdForSend!,
+          modelId: apiModelIdForSend,
           attachments: currentAttachmentPaths,
           localizations: localizations,
           aiMessageIndex: aiMessageIndex,
@@ -190,7 +190,7 @@ extension _SendAttempts on SendService {
           }
           await _delayed(const Duration(milliseconds: 500));
         } else if (e is ApiException && (e.code ?? '').startsWith('FAL_')) {
-          final failedModelId = apiModelIdForSend ?? 'cortex/auto';
+          final failedModelId = apiModelIdForSend;
           final failedModel = _modelService.getPreciseModelData(
             failedModelId,
             langCode: langCode,
@@ -265,7 +265,7 @@ extension _SendAttempts on SendService {
 
     // Circuit breaker: if the original model failed and fallback succeeded,
     // remember the failure so we skip the failing model next time.
-    if (preFallbackModelId != (apiModelIdForSend ?? 'cortex/auto') &&
+    if (preFallbackModelId != apiModelIdForSend &&
         preFallbackModelId != 'cortex/auto') {
       _circuitBreaker.recordFailure(preFallbackModelId);
       debugPrint(
@@ -278,7 +278,7 @@ extension _SendAttempts on SendService {
       _syncActiveMessageFromBackgroundBuffer(
         convId,
         aiMessageIndex,
-        apiModelIdForSend!,
+        apiModelIdForSend,
       );
       _applyStreamCompletionStatus(convId, aiMessageIndex);
       _conversationProvider.finishBotResponse(aiMessageIndex);
@@ -287,18 +287,18 @@ extension _SendAttempts on SendService {
       await _backgroundWriter.complete(
         convId,
         aiMessageIndex,
-        apiModelIdForSend!,
+        apiModelIdForSend,
       );
       if (_isConversationActive(convId)) {
         _syncActiveMessageFromBackgroundBuffer(
           convId,
           aiMessageIndex,
-          apiModelIdForSend!,
+          apiModelIdForSend,
         );
         _applyStreamCompletionStatus(convId, aiMessageIndex);
         _conversationProvider.finishBotResponse(aiMessageIndex);
       }
     }
-    return apiModelIdForSend!;
+    return apiModelIdForSend;
   }
 }
