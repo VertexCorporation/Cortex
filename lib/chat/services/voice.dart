@@ -1,6 +1,5 @@
 import 'package:cortex/settings/preferences.dart';
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:cortex/chat/providers/conversation.dart';
 import 'package:cortex/chat/providers/input.dart';
@@ -24,6 +23,8 @@ import 'package:cortex/chat/services/voice_turns.dart';
 import 'package:cortex/chat/services/flow.dart';
 
 import 'flow_text.dart';
+import 'voice/connection_policy.dart';
+import 'voice/speech_text.dart';
 
 /// The realtime Voice/Flow lifecycle. One enum, one truth: no combination of
 /// booleans can put the session in two states at once. UI-compat: the four
@@ -161,8 +162,6 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
   /// moment to update the turn buffer before submitting it.
   static const Duration _providerEndTurnSettle = Duration(milliseconds: 180);
   static const Duration _adaptiveSegmentPause = Duration(milliseconds: 400);
-  static const int _adaptiveSegmentMinimum = 42;
-  static const int _adaptiveSegmentMaximum = 220;
   Timer? _inactivityTimer;
 
   /// The realtime-speech window the server reserved for the CURRENT provider
@@ -1131,26 +1130,6 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
 
   // --- TTS Logic (Streaming) ---
 
-  /// Helper to clean raw streaming response for UI and TTS
-  String _cleanResponseText(String text) {
-    String cleaned = text;
-    cleaned = cleaned.replaceAll(
-      RegExp(r'<function[\s\S]*?</function>[\s:]*'),
-      '',
-    );
-    cleaned = cleaned.replaceAll(RegExp(r'<function[\s\S]*?>[\s:]*'), '');
-    cleaned = cleaned.replaceAll(
-      RegExp(r'<tool_call>[\s\S]*?</tool_call>[\s:]*'),
-      '',
-    );
-    cleaned = cleaned.replaceAll(
-      RegExp(r'<memory>[\s\S]*?</memory>[\s:]*'),
-      '',
-    );
-    cleaned = cleaned.replaceAll(RegExp(r'<think>[\s\S]*?</think>[\s:]*'), '');
-    return cleaned;
-  }
-
   String? _flowVoiceId() =>
       isFlowActive ? _flowVoiceIds[currentFlowParticipant.index] : null;
 
@@ -1177,7 +1156,7 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
     if (visible.startsWith(previous)) {
       _incomingTextBuffer.write(visible.substring(previous.length));
     }
-    _liveTranscript = _cleanResponseText(visible);
+    _liveTranscript = cleanSpeechText(visible);
     _isLiveUserMessage = false;
     notifyListeners();
     _armInactivityTimer(gen);
@@ -1192,7 +1171,7 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
     _adaptiveSegmentTimer = null;
     // Speak any remaining text in buffer
     if (_incomingTextBuffer.isNotEmpty) {
-      String text = _cleanResponseText(_incomingTextBuffer.toString());
+      String text = cleanSpeechText(_incomingTextBuffer.toString());
 
       if (text.trim().isNotEmpty) {
         _enqueueSentence(text);
@@ -1203,7 +1182,7 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   void _checkForSentences() {
-    String currentText = _cleanResponseText(_incomingTextBuffer.toString());
+    String currentText = cleanSpeechText(_incomingTextBuffer.toString());
 
     // If there is an unclosed tag wait for more chunks
     if (currentText.contains('<function') ||
@@ -1216,23 +1195,7 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
       return;
     }
 
-    currentText = currentText.replaceAll("```", "");
-
-    // Natural multilingual sentence boundaries: the punctuation must be
-    // followed by whitespace or the end of the currently streamed text so a
-    // decimal number or an abbreviation is not split prematurely.
-    RegExp delimiter = RegExp(r'[.?!：。](?=\s|$)');
-
-    while (true) {
-      final match = delimiter.firstMatch(currentText);
-      if (match == null) break;
-      final splitIndex = match.end; // Include the punctuation.
-      final sentence = currentText.substring(0, splitIndex).trim();
-      currentText = currentText.substring(splitIndex);
-      if (sentence.isNotEmpty) {
-        _enqueueSentence(sentence);
-      }
-    }
+    currentText = splitSpeechSentences(currentText, _enqueueSentence);
 
     _incomingTextBuffer
       ..clear()
@@ -1250,8 +1213,8 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
     final gen = _activeGeneration;
     if (gen == null || _aiGenerationComplete) return;
 
-    final current = _cleanResponseText(_incomingTextBuffer.toString()).trim();
-    if (current.length < _adaptiveSegmentMinimum) return;
+    final current = cleanSpeechText(_incomingTextBuffer.toString()).trim();
+    if (current.length < speechSegmentMinimum) return;
     final speechGeneration = _speechGeneration;
     _adaptiveSegmentTimer = Timer(_adaptiveSegmentPause, () {
       _adaptiveSegmentTimer = null;
@@ -1261,12 +1224,12 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
         return;
       }
 
-      final latest = _cleanResponseText(_incomingTextBuffer.toString()).trim();
-      final splitIndex = _adaptiveSplitIndex(latest);
+      final latest = cleanSpeechText(_incomingTextBuffer.toString()).trim();
+      final splitIndex = adaptiveSplitIndex(latest);
       if (splitIndex == null) return;
       final chunk = latest.substring(0, splitIndex).trim();
       final remaining = latest.substring(splitIndex).trimLeft();
-      if (chunk.length < _adaptiveSegmentMinimum) return;
+      if (chunk.length < speechSegmentMinimum) return;
 
       _incomingTextBuffer
         ..clear()
@@ -1279,20 +1242,9 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
     });
   }
 
-  int? _adaptiveSplitIndex(String text) {
-    if (text.length < _adaptiveSegmentMinimum) return null;
-    final limit = math.min(text.length, _adaptiveSegmentMaximum);
-    final bounded = text.substring(0, limit);
-    final whitespace = bounded.lastIndexOf(RegExp(r'\s'));
-    if (whitespace < _adaptiveSegmentMinimum) return null;
-    return whitespace;
-  }
-
   void _enqueueSentence(String sentence) {
     if (!Pref.read.enabled && !isFlowActive) return;
-    String speechText = _cleanResponseText(sentence);
-    speechText = speechText.replaceAll(RegExp(r'\`\`\`.*'), '');
-    speechText = speechText.replaceAll('*', '');
+    final speechText = speakableText(sentence);
 
     if (speechText.trim().isEmpty) return;
 
@@ -1741,19 +1693,7 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
   @visibleForTesting
   static Duration reconnectDelayFor(SttCloseInfo info, int attempt) {
     final jitter = DateTime.now().microsecondsSinceEpoch % 250;
-    switch (info.closeClass) {
-      case SttCloseClass.reconnectImmediate:
-        return Duration(milliseconds: 250 + jitter);
-      case SttCloseClass.reconnectExtended:
-        final total = 2000 + jitter * 4 + (attempt - 1) * 1000;
-        return Duration(milliseconds: total > 6000 ? 6000 : total);
-      case SttCloseClass.reconnect:
-        final base = 500 * (1 << (attempt - 1));
-        final total = base + jitter;
-        return Duration(milliseconds: total > 3000 ? 3000 : total);
-      case SttCloseClass.fatal:
-        return Duration.zero; // callers never reconnect on fatal
-    }
+    return speechReconnectDelay(info.closeClass, attempt, jitter: jitter);
   }
 
   Duration _backoffFor(SttCloseInfo info, int attempt) {
@@ -1862,10 +1802,8 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
   /// recycle the instant the lease arrived, tearing the session down before
   /// the user's first word — the immediate-recycle failure seen on device.
   @visibleForTesting
-  static int windowRecycleDelaySeconds(int window) {
-    assert(window > 0, 'a lease never reserves a non-positive window');
-    return window > 10 ? window - 10 : window;
-  }
+  static int windowRecycleDelaySeconds(int window) =>
+      speechRecycleDelaySeconds(window);
 
   /// Rotates the provider SOCKET at a TURN BOUNDARY once the reserved window
   /// is nearly exhausted — never mid-utterance (the user's first word must
