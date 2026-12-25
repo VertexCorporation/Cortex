@@ -45,7 +45,6 @@ class RevealTimeline extends ChangeNotifier {
     _display = '';
   }
 
-
   static final _word = RegExp(r'(?:[ \t]+|(?<![^\s<>]))[^\s<>\u3000-\u9fff]{1,36}(?=\s|[<>]|$)');
 
   int generation = 0;
