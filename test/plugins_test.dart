@@ -1,3 +1,4 @@
+import 'package:cortex/loading.dart' show CortexSkeleton, LoadingLayout;
 import 'package:cortex/brand/refresh.dart';
 import 'package:cortex/glass.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -165,6 +166,26 @@ Widget host(Widget child) => ChangeNotifierProvider(
 );
 
 void main() {
+  testWidgets('plugin loading rows have equal top and bottom insets', (tester) async {
+    for (final height in [176.0, 162.0, 110.0, 68.0]) {
+      await tester.pumpWidget(host(Center(child: SizedBox(
+        width: 250,
+        height: height,
+        child: const CortexSkeleton(LoadingLayout.picker),
+      ))));
+      final picker = find.byType(CortexSkeleton);
+      final rows = find.descendant(of: picker, matching: find.byType(Row));
+      final panel = tester.getRect(picker);
+      final top = tester.getTopLeft(rows.first).dy - panel.top;
+      final bottom = panel.bottom - tester.getBottomLeft(rows.last).dy;
+      expect(top, closeTo(bottom, .01));
+      expect(top, greaterThanOrEqualTo(8));
+      if (height == 176) expect(top, 24);
+      if (height >= 162) expect(rows, findsNWidgets(3));
+      expect(tester.takeException(), isNull);
+    }
+  });
+
   testWidgets('pull to refresh stays below the app bar and retracts once', (tester) async {
     var calls = 0;
     final pending = Completer<void>();
