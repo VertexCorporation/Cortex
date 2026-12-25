@@ -23,6 +23,7 @@ import 'package:cortex/library/backend/data/entity.dart';
 import 'package:cortex/library/backend/data/service.dart';
 import 'package:cortex/library/providers/local.dart';
 import 'package:cortex/funds/routing.dart';
+import 'package:cortex/server/subscription.dart';
 import 'package:cortex/server/credits.dart';
 import 'package:cortex/server/user.dart';
 import 'package:flutter/foundation.dart';
@@ -662,6 +663,8 @@ class _BriefingOverlayWrapper extends StatelessWidget {
           inappropriate: false,
           onVisibleHeightChanged: onVisibleHeightChanged,
           onPremiumTap: onPremiumTap,
+          onVideoUpgrade: () => openNextSubscriptionStep(
+            context, minimumTier: SubscriptionTier.ultra),
         );
       },
     );

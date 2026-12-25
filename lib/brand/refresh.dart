@@ -158,3 +158,55 @@ class _RefreshFace extends CustomPainter {
   @override
   bool shouldRepaint(_RefreshFace old) => old.phase != phase || old.color != color;
 }
+
+/// Same face as pull-to-refresh. A single turn follows the blink while the
+/// parent refreshes. Reduced motion keeps the button still.
+class CortexRefreshGlyph extends StatefulWidget {
+  const CortexRefreshGlyph({super.key, required this.busy});
+  final bool busy;
+
+  @override
+  State<CortexRefreshGlyph> createState() => _CortexRefreshGlyphState();
+}
+
+class _CortexRefreshGlyphState extends State<CortexRefreshGlyph>
+    with SingleTickerProviderStateMixin {
+  late final _motion = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 680),
+  );
+
+  @override
+  void didUpdateWidget(CortexRefreshGlyph oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.busy && !oldWidget.busy) _motion.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _motion.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final reduced = MediaQuery.disableAnimationsOf(context);
+    return AnimatedBuilder(
+      animation: _motion,
+      builder: (context, _) {
+        final t = reduced ? 0.0 : _motion.value;
+        final turn = const Interval(.29, 1, curve: Curves.easeInOutCubic).transform(t);
+        return Opacity(
+          opacity: 1 - .48 * math.sin(math.pi * turn),
+          child: Transform.rotate(
+            angle: turn * math.pi * 2,
+            child: CustomPaint(
+              size: const Size.square(26),
+              painter: _RefreshFace(CortexGlass.ink, const Interval(0, .32).transform(t)),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}

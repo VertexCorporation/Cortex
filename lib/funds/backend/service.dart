@@ -396,6 +396,37 @@ class FundsBackend with ChangeNotifier {
     }
   }
 
+  Future<bool>? _refreshingCatalog;
+
+  /// Refresh only product metadata, never reattach purchase listeners,
+  /// restart promotions, clear good prices or replay a purchase.
+  Future<bool> refreshCatalog() => _refreshingCatalog ??=
+      _reloadCatalog().whenComplete(() => _refreshingCatalog = null);
+
+  Future<bool> _reloadCatalog() async {
+    if (isPurchasePending || isRestoringPurchases || isLoading) return false;
+    try {
+      if (!kReleaseMode) {
+        _products = _mockProducts;
+      } else {
+        if (kIsWeb) return false;
+        final response = await _inAppPurchase.queryProductDetails(_subscriptionIds)
+            .timeout(const Duration(seconds: 10));
+        if (response.error != null || response.productDetails.isEmpty ||
+            isPurchasePending || isRestoringPurchases) return false;
+        final ids = response.productDetails.map((item) => item.id).toSet();
+        if (!_products.every((item) => ids.contains(item.id))) return false;
+        _products = response.productDetails;
+      }
+      CacheService.set(CacheKey.premiumProducts, _products);
+      _errorMessage = null;
+      _notify();
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   void _startListeningToPurchases() {
     _purchaseStreamSubscription?.cancel();
 

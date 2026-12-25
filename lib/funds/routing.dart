@@ -30,7 +30,9 @@ String? nextSubscriptionPlanType(SubscriptionTier currentTier) =>
 ///   plus      → funds screen with Pro pre-selected
 ///   pro       → funds screen with Ultra pre-selected
 ///   ultra     → no higher plan: nothing happens (dismiss-only)
-void openNextSubscriptionStep(BuildContext context) {
+void openNextSubscriptionStep(BuildContext context, {
+  SubscriptionTier? minimumTier,
+}) {
   final userProvider = context.read<UserProvider>();
 
   if (userProvider.isAnonymous) {
@@ -41,7 +43,7 @@ void openNextSubscriptionStep(BuildContext context) {
     return;
   }
 
-  final nextPlanType =
+  final nextPlanType = minimumTier?.value ??
       nextSubscriptionPlanType(userProvider.subscription.effectiveTier);
   if (nextPlanType == null) return;
 

@@ -15,6 +15,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:provider/provider.dart';
 
+import 'capacity.dart';
+
 class TasksScreen extends StatefulWidget {
   const TasksScreen({super.key});
 
@@ -44,7 +46,22 @@ class _TasksScreenState extends State<TasksScreen> {
 
   Future<void> _persist() => _service.save(_tasks);
 
-  Future<void> _addTask() async {
+  bool _mutating = false;
+
+  Future<void> _mutate(Future<void> Function() change) async {
+    if (_loading || _mutating) return;
+    _mutating = true;
+    try {
+      await change();
+    } finally {
+      _mutating = false;
+    }
+  }
+
+  Future<void> _addTask() => _mutate(_create);
+
+  Future<void> _create() async {
+    if (!allowNewTask(context, _tasks)) return;
     final l10n = AppLocalizations.of(context)!;
     final controller = TextEditingController();
     DateTime? reminder;
@@ -210,7 +227,7 @@ class _TasksScreenState extends State<TasksScreen> {
     );
     controller.dispose();
     final cleanTitle = title?.trim() ?? '';
-    if (cleanTitle.isEmpty || !mounted) return;
+    if (cleanTitle.isEmpty || !mounted || !allowNewTask(context, _tasks)) return;
 
     int? notificationId;
     var reminderScheduled = false;
@@ -263,7 +280,10 @@ class _TasksScreenState extends State<TasksScreen> {
     }
   }
 
-  Future<void> _toggle(CortexTask task) async {
+  Future<void> _toggle(CortexTask task) => _mutate(() => _toggleTask(task));
+
+  Future<void> _toggleTask(CortexTask task) async {
+    if (task.isDone && !allowNewTask(context, _tasks)) return;
     if (!task.isDone && task.notificationId != null) {
       await context.read<ExtrovertNotificationService>().cancelTaskReminder(
         task.notificationId!,
@@ -291,7 +311,9 @@ class _TasksScreenState extends State<TasksScreen> {
     await _persist();
   }
 
-  Future<void> _delete(CortexTask task) async {
+  Future<void> _delete(CortexTask task) => _mutate(() => _remove(task));
+
+  Future<void> _remove(CortexTask task) async {
     if (task.notificationId != null) {
       await context.read<ExtrovertNotificationService>().cancelTaskReminder(
         task.notificationId!,

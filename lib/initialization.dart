@@ -11,6 +11,7 @@ import 'dart:io';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cortex/funds/backend.dart';
+import 'package:cortex/funds/plan_copy.dart';
 import 'package:cortex/library/backend/data/service.dart';
 import 'package:cortex/reconcile.dart';
 import 'package:cortex/referral.dart';
@@ -283,6 +284,7 @@ class AppInitializer with ChangeNotifier {
       );
 
       await remoteConfig.fetchAndActivate();
+      PlanCopy.readActivated();
 
       final String minRequiredVersion = remoteConfig.getString(
         'min_required_version',
@@ -375,6 +377,10 @@ class AppInitializer with ChangeNotifier {
       // 1. Initialize Heavy Libraries (Only Timezones & Moderator now)
       await _initializeHeavyLibraries();
 
+      PlanCopy.readActivated();
+      if ((kIsWeb || kDebugMode) && _internetProvider.isConnected) {
+        unawaited(PlanCopy.refresh());
+      }
       // 2. Parallelize Remote Checks (Update & Maintenance)
       if (_internetProvider.isConnected) {
         final results = await Future.wait([

@@ -26,7 +26,8 @@ class FundsSkeletonLoader extends StatelessWidget {
     return Container(
       width: screenWidth,
       height: screenHeight,
-      color: AppColors.background,
+      color: ModalRoute.of(context) is ModalBottomSheetRoute
+          ? Colors.transparent : AppColors.background,
       child: Shimmer.fromColors(
         baseColor: AppColors.shimmerBase,
         highlightColor: AppColors.shimmerHighlight,

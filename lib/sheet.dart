@@ -10,6 +10,10 @@ import 'dart:ui' show ImageFilter;
 import 'package:cortex/glass.dart';
 import 'package:flutter/material.dart';
 
+abstract interface class PanelSizing {
+  double get panelHeight;
+}
+
 /// Bounded host for secondary views with their own toolbar and scrolling.
 /// Keep Navigator results, back handling and provider scopes intact.
 ModalBottomSheetRoute<T> cortexPanelRoute<T>({
@@ -36,7 +40,11 @@ class CortexPanelBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => FractionallySizedBox(
-    heightFactor: .94,
+    heightFactor: child is PanelSizing &&
+            MediaQuery.sizeOf(context).height >= 740 &&
+            MediaQuery.textScalerOf(context).scale(16) <= 18
+        ? (child as PanelSizing).panelHeight
+        : .94,
     child: ScaledBottomSheet(
       child: Column(
         children: [

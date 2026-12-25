@@ -17,6 +17,8 @@ import '../../fog.dart';
 import '../../server/subscription.dart';
 import '../../theme.dart';
 import '../backend.dart';
+import '../plan_copy.dart';
+import '../../tasks/limits.dart';
 
 extension StringVariant on String {
   String capitalize() {
@@ -27,6 +29,7 @@ extension StringVariant on String {
 
 class SubscriptionContentWidget extends StatefulWidget {
   final String planType;
+  final bool compact;
   final List<ProductDetails> availableProducts;
   final String selectedBillingOption;
   final SubscriptionEntitlement subscription;
@@ -39,6 +42,7 @@ class SubscriptionContentWidget extends StatefulWidget {
   const SubscriptionContentWidget({
     super.key,
     required this.planType,
+    this.compact = false,
     required this.availableProducts,
     required this.selectedBillingOption,
     required this.subscription,
@@ -320,7 +324,11 @@ class _SubscriptionContentWidgetState extends State<SubscriptionContentWidget>
                 ),
 
                 SizedBox(height: verticalSpacingLarge),
-                _buildBenefitsList(context, localizations, widget.planType),
+                ValueListenableBuilder<String>(
+                  valueListenable: PlanCopy.active,
+                  builder: (context, _, child) =>
+                      _buildBenefitsList(context, localizations, widget.planType),
+                ),
                 SizedBox(height: verticalSpacingLarge),
               ],
             ),
@@ -393,7 +401,7 @@ class _SubscriptionContentWidgetState extends State<SubscriptionContentWidget>
       width: double.infinity,
       duration: const Duration(milliseconds: 300),
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: widget.compact ? Colors.transparent : AppColors.background,
         borderRadius: BorderRadius.circular(CortexDesign.cardRadius),
         border: Border.all(
           color: isSelected
@@ -660,6 +668,29 @@ class _SubscriptionContentWidgetState extends State<SubscriptionContentWidget>
       ];
     }
 
+    final language = Localizations.localeOf(context).languageCode;
+    final copy = PlanCopy.local(language);
+    final factor = switch (planType) {
+      'plus' => const {'en','zh','ja','ko','hi'}.contains(language) ? '2.5' : '2,5',
+      'pro' => '5',
+      _ => '25',
+    };
+    final limit = activeTaskLimit(SubscriptionTier.fromValue(planType));
+    final allowance = copy[0].replaceFirst('#', factor);
+    final tasks = copy[1].replaceFirst('#', '$limit');
+    benefits = PlanCopy.resolve(PlanCopy.active.value, language, planType, [
+      allowance, tasks, localizations.benefitPremiumModels, pluginBenefit,
+      ...benefits.where((b) => b != localizations.benefit1 &&
+          b != localizations.benefit7 && b != localizations.benefitPremiumModels &&
+          b != pluginBenefit),
+    ], {
+      '@plugins': pluginBenefit,
+      '@models': localizations.benefitPremiumModels,
+      '@voice': localizations.benefitMoreVoiceChat,
+      '@attachments': localizations.benefit10,
+      '@video': localizations.benefitVideoGeneration,
+    });
+    if (widget.compact) benefits = benefits.take(4).toList();
     final bool shouldAnimate = widget.animateBenefits;
 
     if (shouldAnimate) {
@@ -680,7 +711,7 @@ class _SubscriptionContentWidgetState extends State<SubscriptionContentWidget>
         // Check if this benefit should be highlighted
         final bool isHighlighted =
             widget.isSpecialOfferActive &&
-            highlightedBenefits.contains(benefit);
+            (highlightedBenefits.contains(benefit) || benefit == allowance);
         final Color benefitColor = isHighlighted
             ? AppColors.premium
             : AppColors.primaryColor.inverted;
