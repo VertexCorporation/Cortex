@@ -115,14 +115,14 @@ class PluginTurn {
     if (!live || apps.length != 1) return stopped;
     final slug = apps.keys.single;
     try {
-      return await _discover({'app': slug, 'query': slug}, initial: true);
+      return await _discover({'app': slug, 'query': slug});
     } catch (_) {
       // The regular discovery function remains available for a targeted search.
       return stopped;
     }
   }
 
-  Future<String> _discover(Json args, {bool initial = false}) async {
+  Future<String> _discover(Json args) async {
     final app = args['app'];
     final plugin = app is String ? apps[app.trim().toLowerCase()] : null;
     final query = args['query'];
@@ -134,12 +134,11 @@ class PluginTurn {
         args.length != 2) {
       return stopped;
     }
-    final request = api.request(
+    final result = await api.request(
       'discoverIntegrationTools',
       query: {'preferredToolkit': plugin.slug, 'query': query},
       active: () => live,
     );
-    final result = initial ? await request.timeout(const Duration(seconds: 4)) : await request;
     if (!live) return stopped;
     final found = <String, String>{};
     for (final tool in (result['tools'] as List).whereType<Json>()) {

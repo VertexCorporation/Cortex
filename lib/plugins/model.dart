@@ -65,6 +65,11 @@ abstract interface class PluginApi {
   Future<void> open(Uri link);
 }
 
+// Disk previews are display-only. They never supply account bindings.
+abstract interface class PluginPreview {
+  Future<List<Plugin>> preview(String language);
+}
+
 class PluginCatalog extends ChangeNotifier {
   PluginCatalog(this.api, this.language, {this.prepare});
   final Future<void> Function(Iterable<Plugin>)? prepare;
@@ -159,6 +164,11 @@ class PluginCatalog extends ChangeNotifier {
     loading = true;
     failed = false;
     notifyListeners();
+    final source = api;
+    if (!more && items.isEmpty && search.isEmpty && category.isEmpty &&
+        source is PluginPreview) {
+      unawaited(_preview(source as PluginPreview, version));
+    }
     try {
       final data = await api.request(
         'getIntegrations',
@@ -204,6 +214,9 @@ class PluginCatalog extends ChangeNotifier {
       ready = true;
       if (accountsUnavailable) {
         failed = true;
+        if (api is PluginPreview && data['accountsUnavailable'] == true) {
+          unawaited(_recoverAccounts(version, accounts));
+        }
         cursor = null;
         return;
       }
@@ -233,6 +246,33 @@ class PluginCatalog extends ChangeNotifier {
         notifyListeners();
       }
     }
+  }
+
+  Future<void> _recoverAccounts(int version, int accounts) async {
+    try {
+      final response = await api.request('getIntegrations',
+          query: {'lang': language, 'installedOnly': 1, 'compact': 1});
+      if (_closed || !api.current || version != _generation ||
+          accounts != _accounts || response['installed'] is! List ||
+          response['accountsUnavailable'] == true) return;
+      _updateInstalled(response);
+      accountsUnavailable = failed = false;
+      notifyListeners();
+    } catch (_) {
+      // Leave the public preview locked and keep manual retry available.
+    }
+  }
+
+  Future<void> _preview(PluginPreview source, int version) async {
+    final rows = await source.preview(language);
+    if (_closed || version != _generation || !loading || !api.current ||
+        items.isNotEmpty || rows.isEmpty) return;
+    accountsUnavailable = true;
+    for (final row in rows) {
+      items[row.slug] = Plugin(row.slug, row.name, description: row.description,
+          logo: row.logo, tools: row.tools, categories: row.categories);
+    }
+    notifyListeners();
   }
 
   void _prepare(Iterable<Plugin> plugins) {
