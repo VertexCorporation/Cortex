@@ -1,3 +1,6 @@
+import 'package:cortex/brand/icon.dart';
+import 'package:cortex/l10n/app_localizations.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:cortex/chat/messages/markdown/parser.dart';
 import 'package:cortex/chat/screen/widgets/bottom/sources.dart';
 import 'package:flutter/material.dart';
@@ -40,33 +43,72 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets(
-      'embedded and bare links produce deduplicated sources only at completion',
+  test('one list combines server citations and visible links in answer order', () {
+    final sources = messageSources(
+      '[Guide](https://example.com/Function_(math)) and https://example.org/docs. '
+      '`https://code.example` <think>https://private.example</think>\n'
+      '```js\nhttps://code.example/hidden\n```\n'
+      'https://example.com/Function_(math) '
+      '[Download](https://executetool-o5h7dmtija-ew.a.run.app/files/test.pdf)',
+      ['https://example.org/docs', {'link': 'https://example.org/docs', 'title': 'Docs'},
+       {'url': 'javascript:void(0)'}, null],
+    );
+    expect(sources.map((s) => s.url), [
+      'https://example.org/docs',
+      'https://example.com/Function_(math)',
+    ]);
+    expect(sources.map((s) => s.title), ['Docs', 'Guide']);
+  });
+
+  testWidgets('named and raw links wrap with distinct Vertex arrows and no inline chip',
       (tester) async {
-    late BuildContext context;
-    await tester.pumpWidget(MaterialApp(home: Builder(builder: (value) {
-      context = value;
-      return const SizedBox();
-    })));
-    const text =
-        '[link](https://example.com/Function_(math)) and https://example.org/docs.';
-    for (final complete in [false, true]) {
-      final spans = parseText(context, text,
-          isFinished: complete, citations: ['https://example.org/docs']);
-      final sources = spans
-          .whereType<WidgetSpan>()
-          .map((s) => s.child)
-          .whereType<Padding>()
-          .map((p) => p.child)
-          .whereType<WebSearchSourcesWidget>()
-          .toList();
-      expect(sources.length, complete ? 1 : 0);
-      if (complete) {
-        expect(sources.single.sources, [
-          'https://example.org/docs',
-          'https://example.com/Function_(math)',
-        ]);
-      }
-    }
+    const label = 'A descriptive page title longer than thirty characters';
+    const raw = 'https://example.org/foo_(bar)/ara?q=örnek&lang=tr#bölüm';
+    await tester.pumpWidget(MaterialApp(home: Scaffold(body: SizedBox(
+      width: 180,
+      child: Builder(builder: (context) => Text.rich(TextSpan(
+        children: parseText(context, '[$label](https://example.org) and $raw.',
+            fontSize: 16, isFinished: true),
+      ))),
+    ))));
+    expect(find.byType(WebSearchSourcesWidget), findsNothing);
+    final links = tester.widgetList<Text>(find.byType(Text))
+        .map((t) => t.textSpan).whereType<TextSpan>()
+        .expand((s) => s.children ?? const <InlineSpan>[])
+        .whereType<TextSpan>()
+        .where((s) => s.style?.decoration == TextDecoration.underline).toList();
+    expect(links.map((s) => s.text), [label, raw]);
+    expect(links.first.style?.fontWeight, FontWeight.bold);
+    expect(links.last.style?.fontWeight, FontWeight.normal);
+    expect(find.byType(VertexIcon), findsNWidgets(2));
+    final arrows = tester.widgetList<Transform>(find.byType(Transform))
+        .where((t) => t.child is VertexIcon).toList();
+    expect(arrows.first.transform.entry(0, 0), 1);
+    expect(arrows.last.transform.entry(0, 0), closeTo(.707, .001));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('sources pill uses the offline globe and opens one localized sheet',
+      (tester) async {
+    final sources = messageSources('[Docs](https://example.org/docs)', null);
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('tr'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(body: Wrap(children: [
+        const Icon(Icons.copy),
+        WebSearchSourcesWidget(scale: 1, sources: sources),
+      ])),
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('Kaynaklar'), findsOneWidget);
+    expect(find.byType(SvgPicture), findsOneWidget);
+    final button = find.descendant(of: find.byType(WebSearchSourcesWidget),
+        matching: find.byType(InkWell));
+    expect(tester.widget<InkWell>(button).splashFactory, InkRipple.splashFactory);
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(find.text('example.org', findRichText: true), findsWidgets);
+    expect(tester.takeException(), isNull);
   });
 }

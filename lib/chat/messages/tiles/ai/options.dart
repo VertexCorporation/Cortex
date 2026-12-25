@@ -25,6 +25,8 @@ class _InlineOptionsRowState extends State<_InlineOptionsRow>
     with SingleTickerProviderStateMixin {
   late final AnimationController _animCtl;
   List<MessageOption> _visibleOptions = [];
+  Message? _sourceMessage;
+  List<Source> _sources = const [];
 
   @override
   void initState() {
@@ -236,7 +238,11 @@ class _InlineOptionsRowState extends State<_InlineOptionsRow>
     _visibleOptions.remove(MessageOption.stop);
     _visibleOptions.remove(MessageOption.changeModel);
 
-    if (_visibleOptions.isEmpty) return const SizedBox.shrink();
+    if (!identical(widget.message, _sourceMessage)) {
+      _sourceMessage = widget.message;
+      _sources = messageSources(widget.message.displayableText, widget.message.webSearchSources);
+    }
+    if (_visibleOptions.isEmpty && _sources.isEmpty) return const SizedBox.shrink();
 
     return AnimatedSize(
       duration: const Duration(milliseconds: 300),
@@ -245,12 +251,21 @@ class _InlineOptionsRowState extends State<_InlineOptionsRow>
       child: Padding(
         padding:
             EdgeInsets.only(top: 10.0 * widget.scale, left: 2.0 * widget.scale),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: List.generate(_visibleOptions.length, (index) {
-            return _buildIcon(_visibleOptions[index], widget.scale, index,
-                _visibleOptions.length);
-          }),
+        child: Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          runSpacing: 4 * widget.scale,
+          children: [
+            for (var i = 0; i < _visibleOptions.length; i++)
+              _buildIcon(_visibleOptions[i], widget.scale, i, _visibleOptions.length),
+            if (_sources.isNotEmpty)
+              FadeTransition(
+                opacity: _animCtl.drive(CurveTween(curve: const Interval(.45, 1))),
+                child: WebSearchSourcesWidget(
+                  scale: widget.scale.clamp(.95, 1.15).toDouble(),
+                  sources: _sources,
+                ),
+              ),
+          ],
         ),
       ),
     );

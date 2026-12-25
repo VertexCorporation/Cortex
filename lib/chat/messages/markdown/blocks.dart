@@ -29,7 +29,6 @@ final _widgetMarker = RegExp(
 InlineSpan processBlockMatch(BuildContext context, MatchRange match,
     Map<String, RegExp> inlinePatterns, double fs,
     {bool isFinished = false,
-    Map<String, int>? urlMap,
     List<dynamic>? citations}) {
   try {
     final matchText = match.text;
@@ -110,7 +109,6 @@ InlineSpan processBlockMatch(BuildContext context, MatchRange match,
                     content,
                     inlinePatterns,
                     fs,
-                    urlMap: urlMap,
                     citations: citations,
                   ),
                   style: TextStyle(
@@ -195,7 +193,7 @@ InlineSpan processBlockMatch(BuildContext context, MatchRange match,
               text: TextSpan(
                 children: processInlineElements(
                     context, text, inlinePatterns, fs,
-                    urlMap: urlMap, citations: citations),
+                    citations: citations),
                 style: TextStyle(
                     fontWeight: isHeader ? FontWeight.bold : FontWeight.normal,
                     color: AppColors.primaryColor.inverted),
@@ -297,7 +295,6 @@ InlineSpan processBlockMatch(BuildContext context, MatchRange match,
                 content,
                 inlinePatterns,
                 headingSize,
-                urlMap: urlMap,
                 citations: citations,
               ),
             ],

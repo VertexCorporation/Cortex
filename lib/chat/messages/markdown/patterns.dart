@@ -54,8 +54,10 @@ class RegexPatterns {
   // common links such as `/Function_(mathematics)` without swallowing prose.
   static final link =
       RegExp(r'(?<!\\)\[([^\]\r\n]+)\]\(((?:\\.|[^()\r\n]|\([^()\r\n]*\))*)\)');
+  // Keep balanced path segments, query strings and non-ASCII slugs together.
+  // Leave sentence punctuation and surrounding Markdown outside the link.
   static final bareUrl = RegExp(
-      r'(?<![\]\w])(https?://(?:[^\s<>()\[\]{}]*[A-Za-z0-9_~%#=/]|[^\s<>()\[\]{}]*\([^\s<>()\[\]{}]*\)))');
+      r'(?<![\]\w])([Hh][Tt][Tt][Pp][Ss]?://(?:[^\s<>()\[\]{}`]|\([^\s<>()\[\]{}`]*\))+(?<![.,;:!?*…。，！？]))');
   static final citation = RegExp(r'\[\s*(\d+)\s*\]|【\s*(.*?)\s*】');
   static final boldItalic = RegExp(
       r'(\*\*\*(?!\s).+?(?<!\s)\*\*\*|___(?!\s).+?(?<!\s)___)',
