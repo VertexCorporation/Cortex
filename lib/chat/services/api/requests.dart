@@ -386,7 +386,7 @@ extension _ApiServiceRequests on ApiService {
 
     // Attach Tools Definition
     final toolsJson = useTools
-        ? [...ToolRegistry.getLocalizedToolsJson(langCode, localizations), ...pluginTools]
+        ? [...pluginTools, ...ToolRegistry.getLocalizedToolsJson(langCode, localizations)]
         : <Map<String, dynamic>>[];
 
     return _getResponse(

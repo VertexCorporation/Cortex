@@ -137,7 +137,7 @@ extension _SendToolLoop on SendService {
       }
 
       // Execute Request
-      if (isCharacterModel) {
+      if (isCharacterModel && pluginTurn == null) {
         // Characters typically don't use tools in this architecture yet
         final characterBaseModel = _characterRouter.resolve(
           characterModel: modelData,
@@ -215,7 +215,10 @@ extension _SendToolLoop on SendService {
         }
         // --------------------------------------------------
 
-        final enableWebSearch = !isMediaModel && _inputProvider.enableWebSearch;
+        // A forced web route can replace the client functions. An explicit
+        // app selection takes precedence for this turn only.
+        final enableWebSearch = !isMediaModel && pluginTurn == null &&
+            _inputProvider.enableWebSearch;
         if (enableWebSearch) {
           setWebSearchActive(true);
         }
@@ -247,6 +250,8 @@ extension _SendToolLoop on SendService {
                     Preferences.instance.instruction,
                   ),
                   flowInstruction,
+                  if (pluginTurn != null && loopCount < maxLoops)
+                    pluginTurn.routingHint,
                 ]
                 .whereType<String>()
                 .where((value) => value.trim().isNotEmpty)
@@ -266,15 +271,22 @@ extension _SendToolLoop on SendService {
           }
           offeredPlugins = pluginTurn.definitions;
         }
+        if (pluginTurn != null && loopCount < maxLoops && offeredPlugins.isEmpty) {
+          if (!pluginTurn.live) throw UserCancelledException();
+          throw ApiException(localizations.pluginsPermission, code: 'PLUGIN_UNAVAILABLE');
+        }
+        final toolModel = isCharacterModel
+            ? _characterRouter.resolve(characterModel: modelData, langCode: langCode)
+            : null;
         await _apiService.getOnlineModelResponse(
           turnKey: '$turnId:$loopCount',
           pluginTools: offeredPlugins,
-          modelId: modelId,
+          modelId: toolModel?.id ?? modelId,
           isPremium: isPremium,
           userInput: "",
           // Already in context
           context: contextMessages,
-          source: modelData.source,
+          source: toolModel?.source ?? modelData.source,
           localizations: localizations,
           langCode: langCode,
           customInstruction: delegatedInstruction.isEmpty

@@ -6,6 +6,16 @@ import 'package:flutter/foundation.dart';
 /// Only marketing copy is configurable. Never accept a price, product ID,
 /// task allowance or purchase decision from this feed.
 abstract final class PlanCopy {
+  static final _wordStart = RegExp(r'(^|[\s(\-/])(\p{L})', unicode: true);
+  static String title(String value, String language) => value.replaceAllMapped(
+    _wordStart, (match) {
+      final letter = match[2]!;
+      final upper = (language == 'tr' || language == 'az') && letter == 'i'
+          ? 'İ' : letter.toUpperCase();
+      return '${match[1]}$upper';
+    },
+  );
+
   static const key = 'cortex_plan_benefits_v1';
   static final active = ValueNotifier<String>('');
   static const _local = <String, List<String>>{

@@ -33,6 +33,7 @@ extension StringVariant on String {
 class SubscriptionContentWidget extends StatefulWidget {
   final String planType;
   final bool compact;
+  final Widget? header;
   final List<ProductDetails> availableProducts;
   final String selectedBillingOption;
   final SubscriptionEntitlement subscription;
@@ -46,6 +47,7 @@ class SubscriptionContentWidget extends StatefulWidget {
     super.key,
     required this.planType,
     this.compact = false,
+    this.header,
     required this.availableProducts,
     required this.selectedBillingOption,
     required this.subscription,
@@ -264,6 +266,7 @@ class _SubscriptionContentWidgetState extends State<SubscriptionContentWidget>
             padding: EdgeInsets.symmetric(horizontal: horizontalPadding),
             child: Column(
               children: [
+                ?widget.header,
                 // Header Title
                 FittedBox(
                   child: Text(

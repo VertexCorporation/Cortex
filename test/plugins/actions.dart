@@ -1,6 +1,35 @@
 part of '../plugins_test.dart';
 
 void _registerActions() {
+  test('complete simultaneous plugin calls retain IDs and object arguments', () async {
+    final client = FakeApi();
+    final turn = await discover(client);
+    expect(turn.routingHint, contains('gmail'));
+    expect(turn.routingHint, isNot(contains(gmail.account!)));
+    final auth = TestAuth()..user = TestUser('u', (_) async => 'token');
+    final dio = Dio();
+    addTearDown(() => dio.close(force: true));
+    final batch = [
+      for (final id in ['a', 'b'])
+        {'id': id, 'function': {'name': action, 'arguments': {'to': id}}},
+    ];
+    final events = 'event: tool_calls\ndata: ${jsonEncode(batch)}\n\n'
+        'event: done\ndata: {"truncated":false}\n\n';
+    dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
+      handler.resolve(Response(requestOptions: options,
+          data: ResponseBody.fromString(events, 200)));
+    }));
+    List<dynamic>? result;
+    await ApiService(auth: auth, dio: dio).getOnlineModelResponse(
+      modelId: 'cortex/auto', userInput: '@gmail', context: [],
+      localizations: AppLocalizationsEn(), langCode: 'en',
+      pluginTools: turn.definitions, onToolCall: (calls) { result = calls; },
+    );
+    expect(result!.map((c) => c['id']), ['a', 'b']);
+    expect(jsonDecode(result!.last['function']['arguments']), {'to': 'b'});
+    expect(client.executions, 0);
+  });
+
   test('one app, validated arguments, approval and a single write across reordered retries', () async {
     final api = FakeApi();
     var prompts = 0;

@@ -134,7 +134,10 @@ class ModelsBody extends StatelessWidget {
       bottom: bottomPosition,
       left: horizontalMargin,
       right: horizontalMargin,
-      child: GestureDetector(
+      child: AnimatedOpacity(
+        opacity: showLocalizationWarning ? 1 : 0,
+        duration: _kWarningPanelAnimDuration,
+        child: GestureDetector(
         onTap: () {
           CortexHaptics.lightImpact();
           onDismissWarningPanel();
@@ -174,7 +177,7 @@ class ModelsBody extends StatelessWidget {
             ),
           ),
         ),
-      ),
+      )),
     );
   }
 

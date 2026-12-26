@@ -1,5 +1,7 @@
 import 'package:cortex/brand/refresh.dart';
 import 'plan_copy.dart';
+import '../glass.dart';
+import '../settings/widgets/panel.dart' show PanelButton;
 import 'package:cortex/overflow.dart';
 import 'package:cortex/loading.dart';
 import 'package:cortex/sheet.dart';
@@ -43,7 +45,7 @@ class FundsScreen extends StatelessWidget implements PanelSizing {
   double get panelHeight => .81;
 
   /// Optionally pre-select a plan tier when opening the screen.
-  /// 'plus' | 'pro' | 'ultra'. Defaults to 'pro'.
+  /// 'plus' | 'pro' | 'ultra'. Defaults to 'plus'.
   final String? initialPlanType;
   final String? initialBilling;
 
@@ -93,7 +95,7 @@ class _FundsScreenViewState extends State<FundsScreenView> {
   late final PageController _pageController;
 
   // Initial page 1 maps to "Pro" (0=Plus, 1=Pro, 2=Ultra)
-  int _currentPage = 1;
+  int _currentPage = 0;
 
   late final Map<String, String> _selectedBillingOptions = {
     'plus': 'monthly',
@@ -159,7 +161,7 @@ class _FundsScreenViewState extends State<FundsScreenView> {
   void initState() {
     super.initState();
 
-    // If opened with an explicit plan, jump there; default remains Pro (index 1).
+    // If opened with an explicit plan, jump there; default is Plus (index 0).
     final initialType = widget.initialPlanType;
     if (initialType != null) {
       final idx = _planTypes.indexOf(initialType);
@@ -413,6 +415,7 @@ class _FundsScreenViewState extends State<FundsScreenView> {
               appBar: _sheet ? null : CortexAppBar(
                 leadingMode: CortexLeadingMode.back,
                 titleText: 'Cortex',
+                showGradient: false,
                 scrollController: _scrollControllers[_currentPage],
                 actionButton: Tooltip(
                   message: AppLocalizations.of(context)!.spaceRefresh,
