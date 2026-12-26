@@ -1,14 +1,14 @@
-name: Android launch video
+name: Cortex 105 ARM64 verification
 
 on:
   push:
-    branches: [codex/cortex-core-mobile]
+    branches: [codex/105-arm64-validation]
     paths:
       - 'lib/**'
       - 'assets/**'
       - 'android/**'
       - 'pubspec.*'
-      - 'scripts/ci/record_android_launch.sh'
+      - 'scripts/ci/guest.py'
       - '.github/workflows/android-launch-video.yml'
   workflow_dispatch:
 
@@ -20,8 +20,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  record:
-    name: Pixel 6 • Android 15 • Cold start
+  physical:
+    name: ARM64 debug for Test Lab
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -38,13 +38,6 @@ jobs:
           flutter-version: '3.47.2'
           channel: stable
           cache: true
-      - name: Prepare emulator acceleration and video tools
-        run: |
-          sudo setfacl -m u:"$(whoami)":rw /dev/kvm
-          if ! command -v ffmpeg || ! command -v ffprobe; then
-            sudo apt-get update -qq
-            sudo apt-get install -y ffmpeg
-          fi
       - name: Prefer the Google Cloud Maven Central mirror on shared runners
         run: |
           mkdir -p "$HOME/.gradle/init.d"
@@ -66,29 +59,19 @@ jobs:
               }
           }
           GRADLE
-      - name: Build x86_64 debug APK without release credentials
+      - name: Build arm64 debug APK without release credentials
         run: |
           test -f vendor/llama.cpp/CMakeLists.txt
           flutter pub get
           flutter gen-l10n
-          flutter build apk --debug --target-platform android-x64
+          flutter build apk --debug --target-platform android-arm64
           test -s build/app/outputs/flutter-apk/app-debug.apk
           (cd android && ./gradlew --stop) || true
-      - name: Install and record two launches
-        uses: reactivecircus/android-emulator-runner@v2
+          cp build/app/outputs/flutter-apk/app-debug.apk Cortex-105-64af6a4-arm64.apk
+          sha256sum Cortex-105-64af6a4-arm64.apk
+      - uses: actions/upload-artifact@v7
         with:
-          api-level: 35
-          arch: x86_64
-          target: google_apis
-          profile: pixel_6
-          disable-animations: false
-          emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: bash scripts/ci/record_android_launch.sh
-      - name: Save recordings and launch diagnostics
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: cortex-android-launch-${{ github.run_id }}-${{ github.run_attempt }}
-          path: launch-review/
-          retention-days: 7
-          if-no-files-found: warn
+          path: Cortex-105-64af6a4-arm64.apk
+          archive: false
+          retention-days: 1
+          if-no-files-found: error
