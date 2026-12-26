@@ -259,7 +259,7 @@ class PluginClient implements PluginApi, PluginPreview {
           headers: {'Authorization': 'Bearer $token'},
           extra: {
             'valid': () => current && active?.call() != false,
-            if (trace != null) 'metadataClock': trace,
+            'metadataClock': ?trace,
           },
         ),
       );

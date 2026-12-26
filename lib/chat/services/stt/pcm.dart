@@ -47,6 +47,7 @@ class PendingPcm {
   final int maxBytes;
   final int maxChunks;
   final List<Uint8List> _chunks = [];
+  int get length => _chunks.length;
   int _bytes = 0;
   bool _full = false;
 

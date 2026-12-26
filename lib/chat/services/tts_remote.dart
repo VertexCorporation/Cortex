@@ -198,9 +198,15 @@ class RemoteTtsService {
         return null;
       }
 
+      int? firstByteMs;
       final response = await _dio.post<List<int>>(
         _endpoint,
         cancelToken: cancelToken,
+        onReceiveProgress: (received, total) {
+          if (received > 0 && firstByteMs == null) {
+            firstByteMs = DateTime.now().difference(synthStartedAt).inMilliseconds;
+          }
+        },
         data: {
           'text': trimmed,
           if (voice != null && voice.isNotEmpty) 'voiceId': voice,
@@ -226,6 +232,9 @@ class RemoteTtsService {
       }
       final bytes = Uint8List.fromList(response.data!);
       if (bytes.isEmpty) return null;
+      if (firstByteMs != null) {
+        VoiceTelemetry.mark('TTS first HTTP data after ${firstByteMs}ms');
+      }
       // The synthesis endpoint returns signed 16-bit mono PCM so the orb can
       // follow the same audio that is actually sent to the speaker.  Keep the
       // player contract stable by wrapping raw PCM in a small WAV container;

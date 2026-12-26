@@ -344,7 +344,9 @@ extension _MicrophoneCapture on RemoteSttService {
   void _flushPendingPcm(int epoch) {
     final socket = _socket;
     if (_closing || epoch != _epoch || socket == null ||
-        socket.readyState != WebSocket.open) return;
+        socket.readyState != WebSocket.open) {
+      return;
+    }
     final count = _pending.flush((chunk) => _sendPcmChunk(socket, chunk));
     if (count == 0) return;
     _lastAudioSentAt = DateTime.now();

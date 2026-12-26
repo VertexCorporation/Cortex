@@ -81,6 +81,7 @@ class _OverlayVoice extends ChangeNotifier implements VoiceService {
   }) {}
   @override
   Future<void> startSession({
+    DateTime? tappedAt,
     BuildContext? context,
     required String locale,
     required Function(String) onFinalSentence,
