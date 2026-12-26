@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   record:
-    name: Pixel 6 • Android 15 • Cold start
+    name: Pixel 6 • Android 15 • Guest, keyboard and offline restart
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -83,7 +83,7 @@ jobs:
           profile: pixel_6
           disable-animations: false
           emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: python3 scripts/ci/guest.py
+          script: python3 -u scripts/ci/guest.py
       - name: Save recordings and launch diagnostics
         if: always()
         uses: actions/upload-artifact@v4
