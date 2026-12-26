@@ -2,7 +2,7 @@ name: Android launch video
 
 on:
   push:
-    branches: [codex/cortex-core-mobile]
+    branches: [codex/android-reveal-review]
     paths:
       - 'lib/**'
       - 'assets/**'
@@ -71,7 +71,7 @@ jobs:
           test -f vendor/llama.cpp/CMakeLists.txt
           flutter pub get
           flutter gen-l10n
-          flutter build apk --debug --target-platform android-x64
+          flutter build apk -t test/review_android.dart --debug --target-platform android-x64
           test -s build/app/outputs/flutter-apk/app-debug.apk
           (cd android && ./gradlew --stop) || true
       - name: Install and record two launches
@@ -83,7 +83,15 @@ jobs:
           profile: pixel_6
           disable-animations: false
           emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: bash scripts/ci/record_android_launch.sh
+          script: |
+            mkdir -p launch-review
+            adb install -r build/app/outputs/flutter-apk/app-debug.apk
+            adb shell wm dismiss-keyguard
+            adb shell am start -W -n com.vertex.cortex/.MainActivity
+            adb shell screenrecord --size 720x1600 --time-limit 14 /sdcard/review.mp4
+            adb pull /sdcard/review.mp4 launch-review/review.mp4
+            adb logcat -d -s flutter > launch-review/log.txt
+            ffmpeg -v error -i launch-review/review.mp4 -vf "fps=5,scale=360:-1,tile=7x10" -frames:v 1 launch-review/frames.jpg
       - name: Save recordings and launch diagnostics
         if: always()
         uses: actions/upload-artifact@v4

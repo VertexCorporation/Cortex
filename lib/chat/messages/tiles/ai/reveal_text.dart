@@ -58,6 +58,9 @@ class _RevealTextState extends State<RevealText> {
           prefix++;
         }
         _runs.removeWhere((run) => run.end > prefix);
+        if (plain.length > prefix) {
+          _runs.add((start: prefix, end: plain.length, birth: now));
+        }
       }
     }
     _previous = plain;
@@ -174,8 +177,14 @@ class _RenderWordFade extends RenderProxyBox {
   @override
   void paint(PaintingContext context, Offset offset) {
     // Embedded platform layers must never be flattened into the text mask.
-    if (_boxes.isEmpty || child!.needsCompositing) {
+    if (_boxes.isEmpty || _timeline.isSettled) {
       super.paint(context, offset);
+      return;
+    }
+    // A selection handle or an inline widget can put the paragraph on
+    // separate layers. A canvas saveLayer cannot mask those descendants.
+    if (child!.needsCompositing) {
+      _paintLayers(context, offset, 0);
       return;
     }
     final canvas = context.canvas;
@@ -183,21 +192,41 @@ class _RenderWordFade extends RenderProxyBox {
     super.paint(context, offset);
     final mask = Paint()..blendMode = BlendMode.dstOut;
     for (final entry in _boxes) {
-      final t = ((_clock.value - entry.birth) / RevealTimeline.fadeMilliseconds)
-          .clamp(0.0, 1.0);
-      if (t >= 1) continue;
       final rect = entry.box.toRect().shift(offset);
-      final left = entry.box.direction == TextDirection.ltr;
-      // A slight leading edge within each incoming batch, with no translation.
-      final start = Curves.easeOut.transform((t * 1.18).clamp(0.0, 1.0));
-      final end = Curves.easeOut.transform(((t - .14) / .86).clamp(0.0, 1.0));
-      mask.shader = ui.Gradient.linear(
-        left ? rect.centerLeft : rect.centerRight,
-        left ? rect.centerRight : rect.centerLeft,
-        [Colors.white.withValues(alpha: 1 - start), Colors.white.withValues(alpha: 1 - end)],
-      );
+      mask.shader = _shader(entry, rect);
       canvas.drawRect(rect, mask);
     }
     canvas.restore();
+  }
+
+  void _paintLayers(PaintingContext context, Offset offset, int index) {
+    if (index >= _boxes.length) {
+      super.paint(context, offset);
+      return;
+    }
+    final entry = _boxes[index];
+    final rect = entry.box.toRect();
+    context.pushLayer(
+      ShaderMaskLayer(
+        shader: _shader(entry, Offset.zero & rect.size),
+        maskRect: rect.shift(offset),
+        blendMode: BlendMode.dstOut,
+      ),
+      (context, offset) => _paintLayers(context, offset, index + 1),
+      offset,
+    );
+  }
+
+  ui.Shader _shader(({ui.TextBox box, double birth}) entry, Rect rect) {
+    final t = ((_clock.value - entry.birth) / RevealTimeline.fadeMilliseconds)
+        .clamp(0.0, 1.0);
+    final left = entry.box.direction == TextDirection.ltr;
+    final start = Curves.easeInOut.transform((t * 1.18).clamp(0.0, 1.0));
+    final end = Curves.easeInOut.transform(((t - .14) / .86).clamp(0.0, 1.0));
+    return ui.Gradient.linear(
+      left ? rect.centerLeft : rect.centerRight,
+      left ? rect.centerRight : rect.centerLeft,
+      [Colors.white.withValues(alpha: 1 - start), Colors.white.withValues(alpha: 1 - end)],
+    );
   }
 }
