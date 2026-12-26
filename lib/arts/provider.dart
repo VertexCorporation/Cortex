@@ -170,14 +170,20 @@ class ArtsProvider extends ChangeNotifier {
   /// before giving up — that heals entries recorded before a container move
   /// instead of dropping them from the gallery entirely.
   Future<String?> _resolveExistingPath(String filePath) async {
-    if (await File(filePath).exists()) return MediaVault.display(filePath);
+    Future<String?> resolve(String path) async {
+      final ext = p.extension(path).toLowerCase().replaceFirst('.', '');
+      if (_imageExtensions.contains(ext)) return MediaVault.persistent(path);
+      return MediaVault.display(path);
+    }
+
+    if (await File(filePath).exists()) return resolve(filePath);
     try {
       final docsDir = await getApplicationDocumentsDirectory();
       final basename = p.basename(filePath);
       if (basename.isEmpty) return null;
       final candidate = p.join(docsDir.path, basename);
       if (candidate != filePath && await File(candidate).exists()) {
-        return await MediaVault.display(candidate);
+        return await resolve(candidate);
       }
     } catch (_) {}
     return null;
