@@ -1,14 +1,14 @@
-name: Android launch video
+name: Cortex 105 guest navigation
 
 on:
   push:
-    branches: [codex/cortex-core-mobile]
+    branches: [codex/105-guest-2843885]
     paths:
       - 'lib/**'
       - 'assets/**'
       - 'android/**'
       - 'pubspec.*'
-      - 'scripts/ci/record_android_launch.sh'
+      - 'scripts/ci/guest.py'
       - '.github/workflows/android-launch-video.yml'
   workflow_dispatch:
 
@@ -74,7 +74,7 @@ jobs:
           flutter build apk --debug --target-platform android-x64
           test -s build/app/outputs/flutter-apk/app-debug.apk
           (cd android && ./gradlew --stop) || true
-      - name: Install and record two launches
+      - name: Verify guest composer and capture real app navigation
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -83,7 +83,7 @@ jobs:
           profile: pixel_6
           disable-animations: false
           emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: bash scripts/ci/record_android_launch.sh
+          script: python3 scripts/ci/guest.py
       - name: Save recordings and launch diagnostics
         if: always()
         uses: actions/upload-artifact@v4
