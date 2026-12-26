@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../cache.dart';
+import '../main.dart' show mainScreenKey;
 import '../notifications/introvert.dart';
 import '../settings/providers/general.dart';
 import 'backend.dart';
@@ -34,6 +35,10 @@ class LoginController extends ChangeNotifier {
   VoidCallback? onRejected;
 
   Future<void> _finish(BuildContext context) async {
+    final route = ModalRoute.of(context);
+    route?.completed.then((_) {
+      mainScreenKey.currentState?.returnToChat(focus: true);
+    });
     final callback = onAuthenticated;
     if (callback != null) {
       await callback();

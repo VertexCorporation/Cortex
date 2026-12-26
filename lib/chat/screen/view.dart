@@ -256,8 +256,7 @@ class ChatViewState extends State<ChatView>
     if (!mounted ||
         _inputProvider.isVoiceModeActive ||
         editService.hasFocus ||
-        ModalRoute.isCurrentOf(context) == false ||
-        View.of(context).viewInsets.bottom > 0) {
+        ModalRoute.isCurrentOf(context) == false) {
       return;
     }
     editService.requestFocus();

@@ -97,7 +97,7 @@ class EditService {
 
     // Cleanup
     _inputProvider.finishEditing();
-    _controller.clear();
+    _controller.text = _inputProvider.globalDraft;
     await _panelController.reverse();
     _ensureKeyboardFocus();
 
@@ -162,7 +162,7 @@ class EditService {
     _panelController.reverse();
 
     _clearBackup();
-    _controller.clear();
+    _controller.text = _inputProvider.globalDraft;
 
     _ensureKeyboardFocus();
   }

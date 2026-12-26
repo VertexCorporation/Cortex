@@ -236,20 +236,10 @@ class IntrovertNotificationService {
 
     final style = _NotificationStyle.fromType(type);
 
-    var placement = _placement();
+    final placement = _placement();
+    final metrics = MediaQuery.of(overlay.context);
+    final inset = metrics.viewInsets.bottom + metrics.padding.bottom;
     late final OverlayEntry entry;
-    // Observe only frames Flutter already scheduled, and only while visible.
-    void track(Duration _) {
-      if (!entry.mounted) return;
-      final next = placement.drawer ? placement : _placement();
-      if (next != placement) {
-        placement = next;
-        entry.markNeedsBuild();
-      }
-      WidgetsBinding.instance.addPostFrameCallback(track);
-    }
-
-    WidgetsBinding.instance.addPostFrameCallback(track);
     entry = OverlayEntry(
       builder: (context) {
         final double screenH = MediaQuery.sizeOf(context).height;
@@ -262,7 +252,7 @@ class IntrovertNotificationService {
             final bounds = placement.bounds;
             final isAxonMode = placement.drawer;
             final aboveSheet = bounds != null && !isAxonMode;
-            final inset = media.viewInsets.bottom + media.padding.bottom;
+
             final bottomPosition = top
                 ? inset
                 : (screenH - (bounds?.top ?? screenH)).clamp(inset, screenH) +

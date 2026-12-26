@@ -110,6 +110,9 @@ class _AIMessageTileState extends State<AIMessageTile>
   late final Animation<double> _headerEntryAnim;
   late final AnimationController _regenerationExitCtl;
   late final Animation<double> _regenerationExitAnim;
+  // Provider updates can finish between two frames. Only the first
+  // mount of a fresh answer should animate, never scroll-back or history.
+  static final _seen = Expando<bool>();
   late final RevealTimeline _reveal;
   late final Ticker _revealTicker;
   Duration _previousFrame = Duration.zero;
@@ -130,13 +133,19 @@ class _AIMessageTileState extends State<AIMessageTile>
   void initState() {
     super.initState();
     _isInitialLoad = !widget.message.isThinking && !widget.message.isError;
+    final animateBurst = !widget.message.fromHistory &&
+        !widget.message.isError &&
+        !widget.message.isThinking &&
+        widget.message.displayableText.isNotEmpty &&
+        _seen[widget.message.notifier] != true;
+    _seen[widget.message.notifier] = true;
     _reveal = RevealTimeline()
       ..reset(
         widget.message.displayableText,
         complete: !widget.message.isThinking,
-        showImmediately: !widget.message.isThinking || widget.message.fromHistory,
+        showImmediately: !animateBurst && (!widget.message.isThinking || widget.message.fromHistory),
       );
-    _finishNotificationSent = !widget.message.isThinking;
+    _finishNotificationSent = !widget.message.isThinking && !animateBurst;
     _revealTicker = createTicker((elapsed) {
       final delta = elapsed - _previousFrame;
       _previousFrame = elapsed;
@@ -220,8 +229,8 @@ class _AIMessageTileState extends State<AIMessageTile>
             widget.embeddedMedia != null)) {
       _headerEntryCtl.value = 1.0;
       _entryCtl.value = 1.0;
-    } else if (widget.message.isThinking &&
-        widget.message.displayableText.isNotEmpty) {
+    }
+    if (_reveal.needsFrames) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) _startRevealClock();
       });
@@ -260,6 +269,7 @@ class _AIMessageTileState extends State<AIMessageTile>
   void didUpdateWidget(covariant AIMessageTile old) {
     super.didUpdateWidget(old);
     if (old.message.notifier != widget.message.notifier) {
+      _seen[widget.message.notifier] = true;
       old.message.notifier.removeListener(_onStreamToken);
       widget.message.notifier.addListener(_onStreamToken);
     }

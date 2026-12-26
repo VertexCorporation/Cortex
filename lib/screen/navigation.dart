@@ -71,7 +71,7 @@ extension _MainScreenStateNavigation on MainScreenState {
   }
 
   void _tryLaunchFocus() {
-    if (_launchConsumed || !_sessionReady || !_greetingReady) return;
+    if (_launchConsumed || _authFocusPending) return;
     _launchConsumed = true;
     final chat = context.read<ConversationProvider>();
     if (!Pref.keyboard.enabled ||

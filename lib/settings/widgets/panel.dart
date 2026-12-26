@@ -96,6 +96,18 @@ Widget settingIcon(IconData? icon, Color color, {double size = 21}) {
   );
 }
 
+class SelectionTick extends StatelessWidget {
+  const SelectionTick({super.key});
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween(begin: 0, end: 1),
+    duration: MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero : const Duration(milliseconds: 130),
+    builder: (_, value, child) => Opacity(opacity: value, child: child),
+    child: VertexIcon(Icons.check, color: AppColors.action),
+  );
+}
+
 class SettingRow extends StatelessWidget {
   const SettingRow(
     this.title,
@@ -210,7 +222,8 @@ class SettingRow extends StatelessWidget {
 }
 
 class PanelButton extends StatelessWidget {
-  const PanelButton(this.label, this.tap, {super.key, this.danger = false});
+  const PanelButton(this.label, this.tap, {super.key, this.danger = false, this.top = 18});
+  final double top;
   final String label;
   final VoidCallback? tap;
   final bool danger;
@@ -219,7 +232,7 @@ class PanelButton extends StatelessWidget {
     AppColors.watch(context);
     final color = danger ? const Color(0xffbc2738) : AppColors.action;
     return Padding(
-      padding: const EdgeInsets.only(top: 18),
+      padding: EdgeInsets.only(top: top),
       child: SizedBox(
         width: double.infinity,
         child: FilledButton(

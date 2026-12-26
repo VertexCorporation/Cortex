@@ -113,7 +113,7 @@ class _AxonState extends State<Axon> with SingleTickerProviderStateMixin {
 
     await navigateToScreen(
       const SettingsScreen(),
-      direction: const Offset(0, 1),
+      direction: const Offset(1, 0),
       fullScreen: true,
     );
   }

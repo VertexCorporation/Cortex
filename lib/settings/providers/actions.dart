@@ -1,6 +1,7 @@
 // lib/settings/providers/actions.dart
 
 import 'package:flutter/material.dart';
+import '../../main.dart' show mainScreenKey;
 import 'package:provider/provider.dart'; // Required for accessing GeneralProvider
 import '../../initialization.dart';
 import '../../internet.dart';
@@ -186,6 +187,7 @@ class SettingsActionProvider with ChangeNotifier {
     try {
       // 2. PERFORM LOGOUT
       await _appInitializer.signOut();
+      mainScreenKey.currentState?.returnToChat();
 
       // 3. NAVIGATION
       if (context.mounted) {
@@ -235,6 +237,7 @@ class SettingsActionProvider with ChangeNotifier {
           type: NotificationType.success);
 
       await _appInitializer.signOut();
+      mainScreenKey.currentState?.returnToChat();
 
       // Pop dialogs
       if (context.mounted) {

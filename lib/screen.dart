@@ -118,8 +118,14 @@ class MainScreenState extends State<MainScreen>
   bool _ignoreDrag = false;
   bool _isSearchFocused = false;
   bool _isDialogOpen = false;
-  bool _sessionReady = false;
-  bool _greetingReady = false;
+  bool _authFocusPending = false;
+  void returnToChat({bool focus = false}) {
+    if (!mounted) return;
+    _updateCurrentView(MainScreenView.chat);
+    closeAxon();
+    _authFocusPending = focus;
+    if (focus) setState(() {});
+  }
   bool _launchConsumed = false;
 
   @override
@@ -233,12 +239,10 @@ class MainScreenState extends State<MainScreen>
   void sessionReady() {
     if (!mounted) return;
     ChatActions.instance.attach(_handleChatAction);
-    _sessionReady = true;
-    _tryLaunchFocus();
+
   }
 
   void greetingReady() {
-    _greetingReady = true;
     _tryLaunchFocus();
   }
 
@@ -348,7 +352,13 @@ class MainScreenState extends State<MainScreen>
     // simultaneously in the background when the keyboard opens on the top screen!
     final isCurrentRoute = ModalRoute.of(context)?.isCurrent ?? true;
 
-    if (!isCurrentRoute && !StartupVisibility.coveredOf(context)) {
+    final covered = StartupVisibility.coveredOf(context);
+    if (isCurrentRoute && !covered && _authFocusPending) {
+      _authFocusPending = false;
+      _launchConsumed = true;
+      if (Pref.keyboard.enabled) _requestChatKeyboardFocus();
+    }
+    if (!isCurrentRoute && !covered) {
       _launchConsumed = true;
     }
     return Listener(

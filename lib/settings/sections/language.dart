@@ -127,7 +127,7 @@ class AppLanguageSection extends StatelessWidget {
             entry['native']!,
             () => Navigator.pop(ctx, entry['code']),
             trailing: entry['code'] == localeProvider.locale.languageCode
-                ? VertexIcon(Icons.check, color: AppColors.action)
+                ? const SelectionTick()
                 : const SizedBox.shrink(),
           ),
       ]),

@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../l10n/app_localizations.dart';
 import '../../sheet.dart';
 import '../../theme.dart';
+import '../../app.dart' show InvertedColor;
 import '../widgets/panel.dart';
 import '../../notifications/introvert.dart';
 import '../providers/general.dart';
@@ -138,27 +139,30 @@ class AppThemeSection extends StatelessWidget {
             leading: Builder(
               builder: (context) {
                 final code = item['code'] as String;
-                final dark = code == 'system'
-                    ? MediaQuery.platformBrightnessOf(context) ==
-                          Brightness.dark
-                    : code == 'dark';
-                final base = ['system', 'light', 'dark'].contains(code)
-                    ? (dark ? Colors.black : Colors.white)
-                    : AppColors.getThemeColors(code).background;
+                final resolved = ThemeProvider.resolve(code);
+                final colors = AppColors.getThemeColors(resolved);
                 return Container(
-                  width: 44,
-                  height: 34,
+                  width: 40,
+                  height: 32,
+                  padding: const EdgeInsets.all(3),
                   decoration: BoxDecoration(
-                    color: base,
-                    borderRadius: BorderRadius.circular(13),
-                    border: Border.all(color: AppColors.border),
+                    color: colors.primaryColor.inverted,
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                  child: VertexIcon(
-                    Icons.arrow_forward_ios,
-                    size: 18,
-                    color: base.computeLuminance() > .45
-                        ? Colors.black
-                        : Colors.white,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: colors.background,
+                      borderRadius: BorderRadius.circular(9),
+                    ),
+                    child: Center(
+                      child: Container(
+                        height: 9, width: 20,
+                        decoration: BoxDecoration(
+                          color: colors.primaryColor,
+                          borderRadius: BorderRadius.circular(5),
+                        ),
+                      ),
+                    ),
                   ),
                 );
               },
@@ -177,7 +181,7 @@ class AppThemeSection extends StatelessWidget {
             trailing: item['enabled'] != true
                 ? const VertexIcon(Icons.lock_outline_rounded, size: 18)
                 : item['code'] == themeProvider.selection
-                ? VertexIcon(Icons.check, color: AppColors.action)
+                ? const SelectionTick()
                 : const SizedBox.shrink(),
           ),
       ]),
