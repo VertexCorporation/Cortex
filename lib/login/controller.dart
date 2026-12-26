@@ -36,9 +36,11 @@ class LoginController extends ChangeNotifier {
 
   Future<void> _finish(BuildContext context) async {
     final route = ModalRoute.of(context);
-    route?.completed.then((_) {
-      mainScreenKey.currentState?.returnToChat(focus: true);
-    });
+    if (route != null && !route.isFirst) {
+      route.completed.then((_) {
+        mainScreenKey.currentState?.returnToChat(focus: true);
+      });
+    }
     final callback = onAuthenticated;
     if (callback != null) {
       await callback();

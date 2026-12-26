@@ -168,12 +168,6 @@ class _AccountFieldState extends State<AccountField> {
         widget.registering ? AutofillHints.newPassword : AutofillHints.password,
       ),
     };
-    final errorBorder = widget.error == null
-        ? null
-        : OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
-            borderSide: BorderSide(color: Theme.of(context).colorScheme.error),
-          );
     return CountedField(
       controller: widget.controller,
       limit: widget.maxLength,
@@ -200,8 +194,9 @@ class _AccountFieldState extends State<AccountField> {
             ? (_) => widget.submit?.call()
             : null,
         onChanged: (_) => widget.changed(),
-        decoration: InputDecoration(
-          counterText: '',
+        decoration: panelFieldDecoration(
+          context, invalid: widget.error != null,
+        ).copyWith(
           hintText: widget.label,
           prefixIcon: widget.kind == AccountFieldKind.text
               ? null
@@ -241,8 +236,6 @@ class _AccountFieldState extends State<AccountField> {
                   ),
                 )
               : null,
-          enabledBorder: errorBorder,
-          focusedBorder: errorBorder,
         ),
       ),
     );

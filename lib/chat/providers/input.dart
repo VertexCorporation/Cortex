@@ -119,7 +119,7 @@ class InputProvider with ChangeNotifier {
   // Keep unsent text in process memory only. A null key is the new chat.
   final _drafts = <String?, String>{};
   String? _draftId;
-  ConversationProvider? _conversations;
+  final ConversationProvider? _conversations;
   void _onChatChanged() {
     final chat = _conversations!;
     if (chat.conversationID == null && chat.isLoadingMessages) return;
@@ -147,8 +147,8 @@ class InputProvider with ChangeNotifier {
     try {
       var sessionUid = FirebaseAuth.instance.currentUser?.uid;
       _authSub = FirebaseAuth.instance.authStateChanges().listen((User? user) {
-        final previousUid=sessionUid;
-        sessionUid=user?.uid;
+        final previousUid = sessionUid;
+        sessionUid = user?.uid;
         if (user == null || (previousUid != null && previousUid != sessionUid)) {
           resetForLogout();
         }

@@ -262,7 +262,6 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
     final isDisabled =
         _controller.isLoading || (isRegisterMode && !_controller.agreeToTerms);
 
-    // Using fontScale for padding ensures icons don't get too big on iPad
     final elegantButtonStyle = ElevatedButton.styleFrom(
       backgroundColor: CortexGlass.raised,
       foregroundColor: CortexGlass.ink,

@@ -141,6 +141,7 @@ class TabProvider with ChangeNotifier {
 /// - Boots the [AppGatekeeper], which does the heavy lifting via a FutureBuilder.
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  AppColors.currentTheme = ThemeProvider.resolve('system');
 
   // PERFORMANCE: a large number of unguarded debugPrint calls in hot paths
   // ship console I/O in release builds, where it costs frame time (visible

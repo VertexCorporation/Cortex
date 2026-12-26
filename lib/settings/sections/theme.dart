@@ -129,63 +129,66 @@ class AppThemeSection extends StatelessWidget {
         }).toList();
     themesList = _sortThemes(themesList);
 
-    await showPreferencePanel<String>(
+    final code = await showPreferencePanel<String>(
       context,
       appLocalizations.theme,
-      (ctx) => SettingGroup([
-        for (final item in themesList)
-          SettingRow(
-            item['name'] as String,
-            leading: Builder(
-              builder: (context) {
-                final code = item['code'] as String;
-                final resolved = ThemeProvider.resolve(code);
-                final colors = AppColors.getThemeColors(resolved);
-                return Container(
-                  width: 40,
-                  height: 32,
-                  padding: const EdgeInsets.all(3),
-                  decoration: BoxDecoration(
-                    color: colors.primaryColor.inverted,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: DecoratedBox(
+      (_) => ChoiceRows(
+        initial: themeProvider.selection,
+        builder: (selected, select) => SettingGroup([
+          for (final item in themesList)
+            SettingRow(
+              item['name'] as String,
+              leading: Builder(
+                builder: (context) {
+                  final code = item['code'] as String;
+                  final resolved = ThemeProvider.resolve(code);
+                  final colors = AppColors.getThemeColors(resolved);
+                  return Container(
+                    width: 40,
+                    height: 32,
+                    padding: const EdgeInsets.all(3),
                     decoration: BoxDecoration(
-                      color: colors.background,
-                      borderRadius: BorderRadius.circular(9),
+                      color: colors.primaryColor.inverted,
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                    child: Center(
-                      child: Container(
-                        height: 9, width: 20,
-                        decoration: BoxDecoration(
-                          color: colors.primaryColor,
-                          borderRadius: BorderRadius.circular(5),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: colors.background,
+                        borderRadius: BorderRadius.circular(9),
+                      ),
+                      child: Center(
+                        child: Container(
+                          height: 9, width: 20,
+                          decoration: BoxDecoration(
+                            color: colors.primaryColor,
+                            borderRadius: BorderRadius.circular(5),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                );
+                  );
+                },
+              ),
+              () {
+                if (item['enabled'] != true) {
+                  notificationService.showNotification(
+                    message: appLocalizations.themeLocked,
+                    type: NotificationType.error,
+                  );
+                  return;
+                }
+                select(item['code'] as String);
               },
+              trailing: item['enabled'] != true
+                  ? const VertexIcon(Icons.lock_outline_rounded, size: 18)
+                  : item['code'] == selected
+                  ? const SelectionTick()
+                  : const SizedBox.shrink(),
             ),
-            () {
-              if (item['enabled'] != true) {
-                notificationService.showNotification(
-                  message: appLocalizations.themeLocked,
-                  type: NotificationType.error,
-                );
-                return;
-              }
-              themeProvider.changeTheme(item['code'] as String);
-              Navigator.pop(ctx, item['code'] as String);
-            },
-            trailing: item['enabled'] != true
-                ? const VertexIcon(Icons.lock_outline_rounded, size: 18)
-                : item['code'] == themeProvider.selection
-                ? const SelectionTick()
-                : const SizedBox.shrink(),
-          ),
-      ]),
+        ]),
+      ),
     );
+    if (context.mounted && code != null) await themeProvider.changeTheme(code);
   }
 
   @override

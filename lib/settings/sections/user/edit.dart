@@ -90,8 +90,7 @@ class _EditProfileDialogState extends State<_EditProfileDialog>
               controller: _nameController,
               maxLength: 20,
               enabled: !busy,
-              decoration: InputDecoration(
-                counterText: '',
+              decoration: panelFieldDecoration(context).copyWith(
                 hintText: l.username,
                 errorText: _errorText,
               ),

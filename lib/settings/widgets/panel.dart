@@ -96,6 +96,55 @@ Widget settingIcon(IconData? icon, Color color, {double size = 21}) {
   );
 }
 
+InputDecoration panelFieldDecoration(BuildContext context, {
+  bool invalid = false,
+}) {
+  final error = Theme.of(context).colorScheme.error;
+  OutlineInputBorder border(Color color) => OutlineInputBorder(
+    borderRadius: BorderRadius.circular(20),
+    borderSide: BorderSide(color: color),
+  );
+  return InputDecoration(
+    counterText: '',
+    filled: true,
+    fillColor: Theme.of(context).inputDecorationTheme.fillColor,
+    border: border(CortexGlass.line),
+    enabledBorder: border(invalid ? error : CortexGlass.line),
+    focusedBorder: border(invalid ? error : AppColors.action),
+    errorBorder: border(error),
+    focusedErrorBorder: border(error),
+  );
+}
+
+/// Paint the new selection before the panel closes. A back gesture
+/// cancels the delayed pop and cannot dismiss the route underneath.
+class ChoiceRows extends StatefulWidget {
+  const ChoiceRows({super.key, required this.initial, required this.builder});
+  final String initial;
+  final Widget Function(String, ValueChanged<String>) builder;
+  @override
+  State<ChoiceRows> createState() => _ChoiceRowsState();
+}
+
+class _ChoiceRowsState extends State<ChoiceRows> {
+  String? pending;
+  Future<void> select(String value) async {
+    if (pending != null) return;
+    if (value != widget.initial && !MediaQuery.disableAnimationsOf(context)) {
+      setState(() => pending = value);
+      await Future<void>.delayed(const Duration(milliseconds: 130));
+    }
+    if (mounted && ModalRoute.isCurrentOf(context) == true) {
+      Navigator.pop(context, value);
+    } else if (mounted) {
+      setState(() => pending = null);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.builder(pending ?? widget.initial, select);
+}
+
 class SelectionTick extends StatelessWidget {
   const SelectionTick({super.key});
   @override

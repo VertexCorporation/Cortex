@@ -31,8 +31,8 @@ void main() {
         ),
       );
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('Daha fazla sesli sohbet'), findsOneWidget);
-      expect(find.text('More voice chat'), findsNothing);
+      expect(find.text('Daha Fazla Sesli Sohbet'), findsOneWidget);
+      expect(find.text('More Voice Chat'), findsNothing);
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump(const Duration(seconds: 3));
       expect(tester.takeException(), isNull);

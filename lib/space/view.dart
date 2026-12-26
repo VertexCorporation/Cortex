@@ -281,8 +281,10 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
                             ),
                     ),
                   ),
-                  Padding(
-                    padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + 16),
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: MediaQuery.paddingOf(context).bottom + 16,
                     child: CortexSearchBar(
                     key: IntrovertNotificationService.spaceSearch,
                     controller: _search,

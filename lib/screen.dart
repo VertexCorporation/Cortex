@@ -239,7 +239,6 @@ class MainScreenState extends State<MainScreen>
   void sessionReady() {
     if (!mounted) return;
     ChatActions.instance.attach(_handleChatAction);
-
   }
 
   void greetingReady() {

@@ -462,8 +462,10 @@ class _PluginPageState extends State<PluginPage> {
                           ),
                         ),
                       ),
-                      Padding(
-                        padding: EdgeInsets.fromLTRB(gutter, 0, gutter, bottom + searchGap),
+                      Positioned(
+                        left: gutter,
+                        right: gutter,
+                        bottom: bottom + searchGap,
                         child: CortexSearchBar(
                           key: IntrovertNotificationService.pluginsSearch,
                           controller: search,

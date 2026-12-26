@@ -175,7 +175,7 @@ class _SecurityState extends State<SecurityPanel> {
               interval(n),
               () => Navigator.pop(ctx, n),
               trailing: n == lock.minutes
-                  ? const VertexIcon(Icons.check_rounded)
+                  ? const SelectionTick()
                   : const SizedBox.shrink(),
             ),
         ],
@@ -238,12 +238,18 @@ class _SecurityState extends State<SecurityPanel> {
           ),
           if (widget.page == SecurityPage.device) ...[
             SettingGroup([
-              if (mobileSecurity) toggle(
-                t('Uygulama kilidi', 'App lock'),
-                Icons.lock_outline,
-                minutes != null,
-                () => lock.change(context, minutes == null ? 0 : null),
-              ),
+              if (mobileSecurity)
+                SettingRow(
+                  t('Uygulama kilidi', 'App lock'),
+                  () => run(minutes == null ? () => lock.change(context, 0) : timeout),
+                  icon: Icons.lock_outline,
+                  value: minutes == null ? null : interval(minutes),
+                  trailing: Switch.adaptive(
+                    value: minutes != null,
+                    onChanged: (enabled) =>
+                        run(() => lock.change(context, enabled ? 0 : null)),
+                  ),
+                ),
               toggle(
                 l.prefPrivacy,
                 Icons.visibility_off_outlined,
