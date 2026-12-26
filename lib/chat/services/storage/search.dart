@@ -83,15 +83,6 @@ Future<List<String>> _searchSearchConversations({
   }
 }
 
-  // SQLite lower() only folds ASCII. Fold Turkish capitals on both
-  // sides before the literal substring comparison, including dotted I.
-  String _searchFold(String field) {
-    for (final pair in const ['İi', 'Üü', 'Öö', 'Ğğ', 'Şş', 'Çç', 'ıi']) {
-      field = "replace($field, '${pair[0]}', '${pair[1]}')";
-    }
-    return 'lower($field)';
-  }
-
   Future<List<SearchHit>> _searchSearchMessagesDeep(String query) async {
     if (query.trim().isEmpty) {
       return [];
@@ -100,7 +91,6 @@ Future<List<String>> _searchSearchConversations({
     try {
       final db = await DbHelper().db;
       if (query.trim().length < 2) return [];
-      final owner = ChatStorageService._currentOwnerUid;
 
       final results = await db.rawQuery(
         '''
@@ -111,14 +101,12 @@ Future<List<String>> _searchSearchConversations({
           c.title 
         FROM messages m 
         JOIN conversations c ON m.conversationId = c.id 
-        WHERE c.ownerUid IS ? AND m.text IS NOT NULL AND m.text != ''
-          AND instr(${_searchFold('m.text')}, ${_searchFold('?')}) > 0
+        WHERE instr(m.text, ?) > 0 AND m.text IS NOT NULL AND m.text != ''
         ORDER BY m.ts DESC 
         LIMIT 50
       ''',
-        [owner, query.trim()],
+        [query],
       );
-      if (owner != ChatStorageService._currentOwnerUid) return [];
 
       return results.map((row) {
         return SearchHit(

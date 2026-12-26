@@ -159,6 +159,9 @@ class SendService {
           for (final p in selectedPlugins) p.slug: {'account':p.account, 'name':p.name},
         }));
     final pluginOwner = retryPlugins == null ? null : PluginClient.signedIn;
+    // Capture on send. Switching chat or touching the next draft must
+    // never change this request or a later tool round.
+    final webSearchRequested = _inputProvider.enableWebSearch;
     final cancelEpoch = _apiService.cancelEpoch;
 
     // [VoiceLoop] boundary evidence (debug-only): the committed voice turn
@@ -256,6 +259,7 @@ class SendService {
       notificationOwner: notificationOwner,
       retryPlugins: retryPlugins,
       pluginOwner: pluginOwner,
+      webSearchRequested: webSearchRequested,
       cancelEpoch: cancelEpoch,
       text: text,
       currentAttachmentPaths: currentAttachmentPaths,

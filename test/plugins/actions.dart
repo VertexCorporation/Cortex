@@ -13,9 +13,15 @@ void _registerActions() {
       for (final id in ['a', 'b'])
         {'id': id, 'function': {'name': action, 'arguments': {'to': id}}},
     ];
-    final events = 'event: tool_calls\ndata: ${jsonEncode(batch)}\n\n'
+    final events = 'event: web_search_started\ndata: {"active":true}\n\n'
+        'event: citations\ndata: {"citations":[{"url":"https://example.org/"}]}\n\n'
+        'event: tool_calls\ndata: ${jsonEncode(batch)}\n\n'
         'event: done\ndata: {"truncated":false}\n\n';
+    final activity = <bool>[];
+    List<dynamic>? citations;
+    late Json request;
     dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
+      request = jsonDecode(options.data);
       handler.resolve(Response(requestOptions: options,
           data: ResponseBody.fromString(events, 200)));
     }));
@@ -23,8 +29,16 @@ void _registerActions() {
     await ApiService(auth: auth, dio: dio).getOnlineModelResponse(
       modelId: 'cortex/auto', userInput: '@gmail', context: [],
       localizations: AppLocalizationsEn(), langCode: 'en',
+      enableWebSearch: true,
+      onWebSearchActive: activity.add,
+      onCitations: (sources) { citations = sources; },
       pluginTools: turn.definitions, onToolCall: (calls) { result = calls; },
     );
+    expect(request['enableWebSearch'], isTrue);
+    final names = (request['tools'] as List).map((t) => t['function']['name']);
+    expect(names, containsAll([action, 'calculate', PluginTurn.discover]));
+    expect(activity, containsAllInOrder([true, false]));
+    expect(citations!.single['url'], 'https://example.org/');
     expect(result!.map((c) => c['id']), ['a', 'b']);
     expect(jsonDecode(result!.last['function']['arguments']), {'to': 'b'});
     expect(client.executions, 0);

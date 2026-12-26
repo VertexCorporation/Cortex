@@ -3,6 +3,7 @@ part of '../send.dart';
 extension _SendDispatch on SendService {
   Future<bool> _dispatchMessage({
     required BuildContext context,
+    required bool webSearchRequested,
     required AppLocalizations localizations,
     required List<Plugin> selectedPlugins,
     required bool isRegenerate,
@@ -366,6 +367,7 @@ extension _SendDispatch on SendService {
           flowMode: flowMode,
           isContinue: isContinue,
           enableThinkingMode: enableThinkingMode,
+          webSearchRequested: webSearchRequested,
           cancelEpoch: cancelEpoch,
           activeMode: activeMode,
           firewallVerdict: firewallVerdict,

@@ -3,6 +3,7 @@ part of '../send.dart';
 extension _SendToolLoop on SendService {
   Future<void> _runToolLoop({
     required String turnId,
+    required bool webSearchRequested,
     required PluginTurn? pluginTurn,
     required int pluginCancelEpoch,
     required String modelId,
@@ -137,7 +138,7 @@ extension _SendToolLoop on SendService {
       }
 
       // Execute Request
-      if (isCharacterModel && pluginTurn == null) {
+      if (isCharacterModel && pluginTurn == null && !webSearchRequested) {
         // Characters typically don't use tools in this architecture yet
         final characterBaseModel = _characterRouter.resolve(
           characterModel: modelData,
@@ -215,10 +216,9 @@ extension _SendToolLoop on SendService {
         }
         // --------------------------------------------------
 
-        // A forced web route can replace the client functions. An explicit
-        // app selection takes precedence for this turn only.
-        final enableWebSearch = !isMediaModel && pluginTurn == null &&
-            _inputProvider.enableWebSearch;
+        // Fulcrum selects a hosted search provider with function support
+        // when the same request carries explicitly selected applications.
+        final enableWebSearch = !isMediaModel && webSearchRequested;
         if (enableWebSearch) {
           setWebSearchActive(true);
         }
