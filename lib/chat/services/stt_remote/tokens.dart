@@ -77,11 +77,11 @@ extension _RemoteSttServiceTokens on RemoteSttService {
     _languageState = state;
   }
 
-  Future<SttRoute?> _fetchDynamicRoute({String? mode}) async {
+  Future<SttRoute?> _fetchDynamicRoute({String? mode, String? token}) async {
     try {
       final user = FirebaseAuth.instance.currentUser;
       if (user == null) return null;
-      final idToken = await user.getIdToken();
+      final idToken = token ?? await user.getIdToken();
       if (idToken == null) return null;
       final route = _stickyRoute;
       final response = await requestSpeechToken(

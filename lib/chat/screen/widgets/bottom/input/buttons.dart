@@ -281,6 +281,7 @@ class ActionButtonWidget extends StatelessWidget {
     bool isEnabled,
   ) {
     Future<void> openVoice([String? greeting]) async {
+      final tappedAt = DateTime.now();
       CortexHaptics.lightImpact();
 
       // Voice Mode takes the screen — kill the keyboard
@@ -369,6 +370,7 @@ class ActionButtonWidget extends StatelessWidget {
 
       // Start Voice Session
       await voiceService.startSession(
+        tappedAt: tappedAt,
         context: context,
         locale: localeCode,
         greeting: greeting,

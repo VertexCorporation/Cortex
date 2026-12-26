@@ -265,7 +265,7 @@ extension _MicrophoneCapture on RemoteSttService {
         (chunk) {
           // A microphone owned by a superseded session must not feed a
           // successor's socket.
-          if (epoch != _epoch) return;
+          if (epoch != _epoch || _closing || chunk.length < 2) return;
           // Frame RECEIVED from the recorder — independent of the socket, so
           // the watchdog can tell a dead capture from a dead socket.
           _lastMicFrameAt = DateTime.now();
@@ -280,12 +280,6 @@ extension _MicrophoneCapture on RemoteSttService {
 
           final socket = _socket;
           if (socket != null && socket.readyState == WebSocket.open) {
-            if (_pending.isNotEmpty) {
-              for (final held in _pending) {
-                _sendPcmChunk(socket, held);
-              }
-              _pending.clear();
-            }
             _sendPcmChunk(socket, chunk);
             if (!_pcmForwarded) {
               _pcmForwarded = true;
@@ -294,7 +288,7 @@ extension _MicrophoneCapture on RemoteSttService {
             // Active streaming: mark the line as flowing so the keep-alive
             // tick stays suppressed while audio frames move.
             _lastAudioSentAt = DateTime.now();
-          } else if (_pending.length < RemoteSttService._maxPendingChunks) {
+          } else {
             _pending.add(chunk);
           }
         },
@@ -321,6 +315,7 @@ extension _MicrophoneCapture on RemoteSttService {
         gotAudio = false;
       }
 
+      if (_closing || epoch != _epoch) return false;
       if (gotAudio) return true;
 
       var recording = false;
@@ -343,6 +338,18 @@ extension _MicrophoneCapture on RemoteSttService {
     }
 
     return false;
+  }
+
+  // Flush even if the user has already paused and no new frame arrives.
+  void _flushPendingPcm(int epoch) {
+    final socket = _socket;
+    if (_closing || epoch != _epoch || socket == null ||
+        socket.readyState != WebSocket.open) return;
+    final count = _pending.flush((chunk) => _sendPcmChunk(socket, chunk));
+    if (count == 0) return;
+    _lastAudioSentAt = DateTime.now();
+    _pcmForwarded = true;
+    VoiceTelemetry.mark('first PCM forwarded to socket ($count buffered)');
   }
 
   void _sendPcmChunk(WebSocket socket, Uint8List chunk) {

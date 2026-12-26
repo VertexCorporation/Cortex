@@ -295,10 +295,15 @@ class RemoteTtsService {
         }
       });
 
-      // Subscribe before play: short clips can finish before play() returns.
-      VoiceTelemetry.mark('TTS playback start');
+      final rate = Preferences.instance.rate;
+      var advanced = false;
+      VoiceTelemetry.mark('TTS playback requested');
       // Subscribe before play: short clips can finish before play() returns.
       onPosition = player.onPositionChanged.listen((value) {
+        if (!advanced && value > Duration.zero && generation == _generation) {
+          advanced = true;
+          VoiceTelemetry.mark('TTS playback start (position advanced)');
+        }
         if (envelope.isEmpty) {
           outputLevel.value = 0;
           return;
@@ -313,7 +318,8 @@ class RemoteTtsService {
           .then((_) async {
             if (!completer.isCompleted && player.state == PlayerState.playing) {
               try {
-                await player.setPlaybackRate(Preferences.instance.rate);
+                await player.setPlaybackRate(rate);
+                VoiceTelemetry.mark('TTS rate applied ($rate)');
               } catch (_) {
                 // Unsupported playback rate must not replay the sentence.
               }
@@ -324,7 +330,9 @@ class RemoteTtsService {
         // Darwin player setup can stall without completing or reporting an
         // error. Bound the wait by the PCM duration plus time to prepare.
         final duration = Duration(
-          milliseconds: 1000 * envelope.length ~/ _envelopeRateHz,
+          // Slower playback must not trigger a timeout and a native replay.
+          milliseconds: (1000 * envelope.length /
+                  (_envelopeRateHz * math.min(1.0, rate))).ceil(),
         );
         await playback.timeout(
           (duration > Duration.zero ? duration : const Duration(minutes: 1)) +

@@ -397,12 +397,14 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
   /// is a no-op — rapid repeated presses of the Voice button can never create
   /// a second microphone, a second STT connection, or a second callback set.
   Future<void> startSession({
+    DateTime? tappedAt,
     BuildContext? context,
     required String locale,
     required Function(String) onFinalSentence,
     String? systemPrompt,
     String? greeting,
   }) => _lifecycleStartSession(
+    tappedAt: tappedAt,
     context: context,
     locale: locale,
     onFinalSentence: onFinalSentence,

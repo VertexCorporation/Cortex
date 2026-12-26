@@ -118,6 +118,7 @@ extension _VoiceServiceLifecycle on VoiceService {
   }
 
   Future<void> _lifecycleStartSession({
+    DateTime? tappedAt,
     BuildContext? context,
     required String locale,
     required Function(String) onFinalSentence,
@@ -147,7 +148,7 @@ extension _VoiceServiceLifecycle on VoiceService {
     // used to sit on the critical path of the FIRST sentence. The warmup
     // request is rejected by the server within milliseconds — it boots the
     // container while the user is still speaking.
-    VoiceTelemetry.begin();
+    VoiceTelemetry.begin(tappedAt: tappedAt);
     _listeningCuePlayed = false;
     VoiceTelemetry.mark('voice session opening');
     unawaited(_remoteTts.warmup());

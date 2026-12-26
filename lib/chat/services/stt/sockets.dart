@@ -102,6 +102,7 @@ extension _ProviderSockets on RemoteSttService {
     // anything buffered in _pending while the socket was opening) flows to
     // AssemblyAI from here on without restarting the recorder.
     _startCaptureWatchdog(epoch);
+    _flushPendingPcm(epoch);
     VoiceTelemetry.mark('STT socket open (assemblyai)');
     return true;
   }
@@ -192,6 +193,7 @@ extension _ProviderSockets on RemoteSttService {
       cancelOnError: true,
     );
     _startCaptureWatchdog(epoch);
+    _flushPendingPcm(epoch);
     VoiceTelemetry.mark('STT socket open (elevenlabs)');
     return true;
   }
@@ -248,6 +250,7 @@ extension _ProviderSockets on RemoteSttService {
     );
     _startKeepAlive(epoch);
     _startCaptureWatchdog(epoch);
+    _flushPendingPcm(epoch);
     VoiceTelemetry.mark('STT socket open (deepgram)');
     return true;
   }

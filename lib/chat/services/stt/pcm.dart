@@ -38,3 +38,41 @@ double pcmLevelOf(Uint8List chunk) {
   final rms = math.sqrt(sum / sampleCount);
   return (rms * 3.0).clamp(0.0, 1.0);
 }
+
+/// Keep the beginning of speech while a socket opens. Recorder frame sizes
+/// vary by device. Bound both the bytes and the number of retained objects.
+class PendingPcm {
+  PendingPcm({this.maxBytes = 320000, this.maxChunks = 500});
+
+  final int maxBytes;
+  final int maxChunks;
+  final List<Uint8List> _chunks = [];
+  int _bytes = 0;
+  bool _full = false;
+
+  void add(Uint8List chunk) {
+    if (_full || chunk.length < 2) return;
+    if (_chunks.length >= maxChunks || _bytes + chunk.length > maxBytes) {
+      _full = true;
+      return;
+    }
+    // A recorder may reuse its backing store on the next callback.
+    _chunks.add(Uint8List.fromList(chunk));
+    _bytes += chunk.length;
+  }
+
+  int flush(void Function(Uint8List) send) {
+    final count = _chunks.length;
+    for (final chunk in _chunks) {
+      send(chunk);
+    }
+    clear();
+    return count;
+  }
+
+  void clear() {
+    _chunks.clear();
+    _bytes = 0;
+    _full = false;
+  }
+}
