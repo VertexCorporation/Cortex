@@ -1,4 +1,4 @@
-name: Android launch video
+name: Cortex 105 device checks
 
 on:
   push:
@@ -74,7 +74,7 @@ jobs:
           flutter build apk --debug --target-platform android-x64
           test -s build/app/outputs/flutter-apk/app-debug.apk
           (cd android && ./gradlew --stop) || true
-      - name: Install and record two launches
+      - name: Verify guest composer and capture real app navigation
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
