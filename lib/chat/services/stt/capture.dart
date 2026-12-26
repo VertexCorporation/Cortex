@@ -219,7 +219,10 @@ extension _MicrophoneCapture on RemoteSttService {
     //    paused, muted or re-opened by this, and AEC/NS stay on. The `plain`
     //    fallback keeps the stock config so a device that rejects the
     //    communication routing still gets a working capture.
-    final InputDevice? device = await _resolveInputDevice(recorder);
+    final prepared = _builtIn;
+    _builtIn = null;
+    final InputDevice? device = prepared ?? await _resolveInputDevice(recorder);
+    if (epoch != _epoch) return false;
     final withEffects = RecordConfig(
       encoder: AudioEncoder.pcm16bits,
       sampleRate: RemoteSttService._sampleRate,
@@ -237,7 +240,7 @@ extension _MicrophoneCapture on RemoteSttService {
       encoder: AudioEncoder.pcm16bits,
       sampleRate: RemoteSttService._sampleRate,
       numChannels: 1,
-      device: device,
+      device: prepared == null ? device : null,
       audioInterruption: AudioInterruptionMode.none,
     );
 

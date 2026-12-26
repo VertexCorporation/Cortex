@@ -166,7 +166,7 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
   /// Gives the transcript callback paired with a provider endpoint event a
   /// moment to update the turn buffer before submitting it.
   static const Duration _providerEndTurnSettle = Duration(milliseconds: 180);
-  static const Duration _adaptiveSegmentPause = Duration(milliseconds: 400);
+  static const Duration _adaptiveSegmentPause = Duration(milliseconds: 240);
   Timer? _inactivityTimer;
 
   /// The realtime-speech window the server reserved for the CURRENT provider

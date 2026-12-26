@@ -238,6 +238,9 @@ class PluginClient implements PluginApi, PluginPreview {
         data: body,
         options: Options(
           method: body == null ? 'GET' : 'POST',
+          // A 95s transport wait otherwise consumes the entire 18s metadata
+          // deadline, leaving the retry unreachable on a stalled response.
+          receiveTimeout: cancel == null ? null : const Duration(seconds: 8),
           headers: {'Authorization': 'Bearer $token'},
           extra: {'valid': () => current && active?.call() != false},
         ),

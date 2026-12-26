@@ -21,6 +21,8 @@ import 'package:cortex/l10n/app_localizations.dart';
 import 'package:cortex/chat/services/speech.dart';
 
 import '../../wave.dart';
+import '../../voice_orb.dart';
+import 'package:cortex/chat/services/stt_remote.dart';
 
 import 'package:cortex/chat/screen/widgets/bottom/input/buttons.dart';
 import 'package:cortex/chat/screen/widgets/bottom/input/service.dart';
@@ -202,6 +204,12 @@ class InputFieldState extends State<InputField> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      unawaited(RemoteSttService.instance.prepareInput());
+      VoiceOrbController.prewarm().ignore();
+    });
 
     // Composer expand/collapse animation (ChatGPT-style morph)
     _expandController = AnimationController(

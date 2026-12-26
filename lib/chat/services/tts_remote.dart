@@ -14,6 +14,7 @@
 // on-device voice.
 
 import 'dart:async';
+import 'package:cortex/settings/preferences.dart';
 import 'dart:math' as math;
 
 import 'package:audioplayers/audioplayers.dart';
@@ -309,7 +310,16 @@ class RemoteTtsService {
           .play(
             BytesSource(bytes, mimeType: _isWave(bytes) ? 'audio/wav' : null),
           )
-          .then((_) => completer.future);
+          .then((_) async {
+            if (!completer.isCompleted && player.state == PlayerState.playing) {
+              try {
+                await player.setPlaybackRate(Preferences.instance.rate);
+              } catch (_) {
+                // Unsupported playback rate must not replay the sentence.
+              }
+            }
+            await completer.future;
+          });
       if (IosVoiceAudioSession.isSupported) {
         // Darwin player setup can stall without completing or reporting an
         // error. Bound the wait by the PCM duration plus time to prepare.

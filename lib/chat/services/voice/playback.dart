@@ -6,6 +6,7 @@ extension _VoicePlayback on VoiceService {
 
     // If there is an unclosed tag wait for more chunks
     if (currentText.contains('<function') ||
+        currentText.contains('<tool_call') ||
         currentText.contains('<memory>') ||
         currentText.contains('<think>')) {
       _adaptiveSegmentTimer?.cancel();
@@ -15,6 +16,17 @@ extension _VoicePlayback on VoiceService {
       return;
     }
 
+    if (!_firstSentenceSeen && !_aiGenerationComplete &&
+        !currentText.contains('```') && !currentText.contains('<')) {
+      final boundary = firstSpeechBoundary(currentText);
+      if (boundary != null) {
+        final prefix = currentText.substring(0, boundary);
+        if (!RegExp(r'[.?!：。](?=\s|$)').hasMatch(prefix)) {
+          _enqueueSentence(prefix.trim());
+          currentText = currentText.substring(boundary);
+        }
+      }
+    }
     currentText = splitSpeechSentences(currentText, _enqueueSentence);
 
     _incomingTextBuffer

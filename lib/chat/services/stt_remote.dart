@@ -26,6 +26,7 @@ import 'package:flutter/foundation.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:record/record.dart';
+import 'package:permission_handler/permission_handler.dart' as permissions;
 
 import 'stt_route.dart';
 import 'voice_audio_session.dart';
@@ -234,6 +235,27 @@ class RemoteSttService {
   /// stale WebSocket's late onDone used to stop() whatever session had
   /// replaced it.
   int _epoch = 0;
+  InputDevice? _builtIn;
+  bool _checkedInput = false;
+
+  // Only enumerate hardware after an existing grant. No permission prompt,
+  // audio session, recording, provider lease or network traffic on chat entry.
+  Future<void> prepareInput() async {
+    if (kIsWeb || !Platform.isAndroid || _checkedInput || _recorder != null) return;
+    _checkedInput = true;
+    try {
+      if (!await permissions.Permission.microphone.isGranted || _recorder != null) return;
+      final probe = AudioRecorder();
+      try {
+        final device = await _resolveInputDevice(probe);
+        if (device?.type == InputDeviceType.builtIn) _builtIn = device;
+      } finally {
+        await probe.dispose();
+      }
+    } catch (_) {
+      // Resolve normally at capture time.
+    }
+  }
 
   /// Socket generation, bumped every time a socket is intentionally retired
   /// or replaced. The epoch alone cannot make an INTENTIONALLY closed
