@@ -2,7 +2,7 @@ name: Android launch video
 
 on:
   push:
-    branches: [codex/cortex-core-mobile]
+    branches: [codex/guest-device-check]
     paths:
       - 'lib/**'
       - 'assets/**'
@@ -74,7 +74,7 @@ jobs:
           flutter build apk --debug --target-platform android-x64
           test -s build/app/outputs/flutter-apk/app-debug.apk
           (cd android && ./gradlew --stop) || true
-      - name: Install and record two launches
+      - name: Cold start, guest typing, drawer and offline relaunch
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -83,7 +83,8 @@ jobs:
           profile: pixel_6
           disable-animations: false
           emulator-options: -no-window -no-snapshot -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: bash scripts/ci/record_android_launch.sh
+          script: |
+            bash scripts/ci/checkguest.sh
       - name: Save recordings and launch diagnostics
         if: always()
         uses: actions/upload-artifact@v4
