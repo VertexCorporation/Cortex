@@ -1,4 +1,5 @@
 import 'package:cortex/plugins/model.dart';
+import 'conversation.dart';
 // lib/chat/providers/input.dart
 
 import 'dart:async';
@@ -115,19 +116,39 @@ class InputProvider with ChangeNotifier {
   bool _ragEnabled = false;
   final List<String> _ragDocumentIds = [];
 
-  // --- Global Draft (Persist across chats) ---
+  // Keep unsent text in process memory only. A null key is the new chat.
+  final _drafts = <String?, String>{};
+  String? _draftId;
+  final ConversationProvider? _conversations;
+  void _onChatChanged() {
+    final chat = _conversations!;
+    if (chat.conversationID == null && chat.isLoadingMessages) return;
+    switchDraft(chat.conversationID);
+  }
+
+  void switchDraft(String? id) {
+    if (id == _draftId) return;
+    if (_globalDraft.isNotEmpty) _drafts[_draftId] = _globalDraft;
+    _draftId = id;
+    _globalDraft = _drafts.remove(id) ?? '';
+    pluginDraft.clear();
+    notifyListeners();
+  }
+
   String _globalDraft = '';
 
   // ===========================================================================
   // SECTION 1.5: INITIALIZATION
   // ===========================================================================
 
-  InputProvider() {
+  InputProvider([this._conversations]) {
+    _draftId = _conversations?.conversationID;
+    _conversations?.addListener(_onChatChanged);
     try {
       var sessionUid = FirebaseAuth.instance.currentUser?.uid;
       _authSub = FirebaseAuth.instance.authStateChanges().listen((User? user) {
-        final previousUid=sessionUid;
-        sessionUid=user?.uid;
+        final previousUid = sessionUid;
+        sessionUid = user?.uid;
         if (user == null || (previousUid != null && previousUid != sessionUid)) {
           resetForLogout();
         }
@@ -139,6 +160,7 @@ class InputProvider with ChangeNotifier {
 
   @override
   void dispose() {
+    _conversations?.removeListener(_onChatChanged);
     _authSub?.cancel();
     super.dispose();
   }
@@ -395,6 +417,7 @@ class InputProvider with ChangeNotifier {
   // -------------------- Global Draft Management --------------------
 
   void updateGlobalDraft(String text) {
+    if (_isEditingMode) return;
     pluginDraft.retain(text);
     if (_globalDraft != text) {
       _globalDraft = text;
@@ -433,6 +456,8 @@ class InputProvider with ChangeNotifier {
   /// Strictly resets everything including the global draft for a complete sign-out,
   /// ensuring no drafts leak into another user's account.
   void resetForLogout() {
+    _drafts.clear();
+    _draftId = null;
     _globalDraft = '';
     resetInputState();
   }

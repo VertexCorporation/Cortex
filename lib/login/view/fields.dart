@@ -3,6 +3,7 @@ import 'package:cortex/counted_field.dart';
 import 'package:flutter/material.dart';
 
 import '../../brand/icon.dart';
+import '../../settings/widgets/panel.dart';
 
 /// Measure at the sheet width before scaling, so fields retain bounded widths.
 /// Compact layouts drop the heading before reducing the whole form.
@@ -167,12 +168,6 @@ class _AccountFieldState extends State<AccountField> {
         widget.registering ? AutofillHints.newPassword : AutofillHints.password,
       ),
     };
-    final errorBorder = widget.error == null
-        ? null
-        : OutlineInputBorder(
-            borderRadius: BorderRadius.circular(10),
-            borderSide: BorderSide(color: Theme.of(context).colorScheme.error),
-          );
     return CountedField(
       controller: widget.controller,
       limit: widget.maxLength,
@@ -199,17 +194,10 @@ class _AccountFieldState extends State<AccountField> {
             ? (_) => widget.submit?.call()
             : null,
         onChanged: (_) => widget.changed(),
-        style: TextStyle(color: ink, fontSize: 15),
-        cursorColor: ink,
-        decoration: InputDecoration(
-          counterText: '',
-          filled: true,
-          fillColor: Theme.of(context).inputDecorationTheme.fillColor,
+        decoration: panelFieldDecoration(
+          context, invalid: widget.error != null,
+        ).copyWith(
           hintText: widget.label,
-          contentPadding: const EdgeInsets.symmetric(
-            vertical: 13,
-            horizontal: 12,
-          ),
           prefixIcon: widget.kind == AccountFieldKind.text
               ? null
               : VertexIcon(icon, size: 20, color: ink.withValues(alpha: .72)),
@@ -248,8 +236,6 @@ class _AccountFieldState extends State<AccountField> {
                   ),
                 )
               : null,
-          enabledBorder: errorBorder,
-          focusedBorder: errorBorder,
         ),
       ),
     );
@@ -314,20 +300,7 @@ class AccountSubmit extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    return SizedBox(
-      width: double.infinity,
-      child: FilledButton(
-        style: FilledButton.styleFrom(
-          backgroundColor: dark ? Colors.white : Colors.black,
-          foregroundColor: dark ? Colors.black : Colors.white,
-          minimumSize: const Size(0, 46),
-          textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
-        ),
-        onPressed: onPressed,
-        child: Text(label),
-      ),
-    );
+    return PanelButton(label, onPressed, top: 0);
   }
 }
 

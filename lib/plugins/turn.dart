@@ -43,6 +43,20 @@ class PluginTurn {
   bool get started => _attempts.isNotEmpty;
   bool get live => api.current && active();
 
+  // Use the actual selected slugs, never a pasted @mention, a previous
+  // turn, account IDs or user-supplied display names as instructions.
+  String get routingHint {
+    if (!live || apps.isEmpty) return '';
+    final names = apps.keys.where((slug) =>
+        RegExp(r'^[a-z0-9][a-z0-9_-]{0,79}$').hasMatch(slug)).join(', ');
+    if (names.isEmpty) return '';
+    return 'Connected apps selected for this turn: $names. '
+        'For an app request, call the matching cortex_plugin_action function. '
+        'If none matches, call cortex_plugin_discover with the app slug and '
+        'a short English capability query. Use only returned results. '
+        'Do not perform any action the user did not request.';
+  }
+
   List<Json> get definitions => !live || apps.isEmpty
       ? []
       : [
@@ -124,7 +138,8 @@ class PluginTurn {
 
   Future<String> _discover(Json args) async {
     final app = args['app'];
-    final plugin = app is String ? apps[app.trim().toLowerCase()] : null;
+    final key = app is String ? app.trim().toLowerCase() : '';
+    final plugin = apps[key];
     final query = args['query'];
     if (plugin == null ||
         _blocked.contains(plugin.slug) ||

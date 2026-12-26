@@ -102,8 +102,7 @@ class _CortexRefreshState extends State<CortexRefresh>
       Positioned(
         top: inset, left: 0, right: 0, height: 64,
         child: IgnorePointer(
-          child: ClipRect(
-            child: AnimatedBuilder(
+          child: AnimatedBuilder(
               animation: Listenable.merge([_pull, _blink, _spin]),
               builder: (_, _) {
                 final p = _pull.value;
@@ -111,8 +110,8 @@ class _CortexRefreshState extends State<CortexRefresh>
                 final closing = _blink.isCompleted;
                 final turns = closing ? 1 + _spin.value + (1 - p) * .5 : p;
                 return Center(
-                  child: Transform.translate(
-                    offset: Offset(0, reduced ? 0 : (p - 1) * 56),
+                  child: Opacity(opacity: p.clamp(0.0, 1.0), child: Transform.translate(
+                    offset: Offset(0, reduced ? 0 : (p - 1) * 30),
                     child: GlassClip(
                       radius: BorderRadius.circular(24),
                       child: Container(
@@ -132,11 +131,10 @@ class _CortexRefreshState extends State<CortexRefresh>
                         ),
                       ),
                     ),
-                  ),
+                  )),
                 );
               },
             ),
-          ),
         ),
       ),
     ]);

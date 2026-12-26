@@ -26,6 +26,7 @@ import 'package:flutter/foundation.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:record/record.dart';
+import 'package:permission_handler/permission_handler.dart' as permissions;
 
 import 'stt_route.dart';
 import 'voice_audio_session.dart';
@@ -132,15 +133,10 @@ class RemoteSttService {
   /// hundred milliseconds, and nothing waits on the full window when it does.
   static const Duration _audioProbe = Duration(milliseconds: 1500);
 
-  /// Speech captured while the socket is still being opened, so the opening
-  /// words are not lost. Bounded: a socket that never arrives must not grow
-  /// this without limit. 200 buffers of 16 kHz mono is a few seconds.
-  static const int _maxPendingChunks = 200;
-
   AudioRecorder? _recorder;
   WebSocket? _socket;
   StreamSubscription<Uint8List>? _micSubscription;
-  final List<Uint8List> _pending = [];
+  final _pending = PendingPcm();
   Completer<void>? _firstChunk;
   bool _closing = false;
 
@@ -234,6 +230,27 @@ class RemoteSttService {
   /// stale WebSocket's late onDone used to stop() whatever session had
   /// replaced it.
   int _epoch = 0;
+  InputDevice? _builtIn;
+  bool _checkedInput = false;
+
+  // Only enumerate hardware after an existing grant. No permission prompt,
+  // audio session, recording, provider lease or network traffic on chat entry.
+  Future<void> prepareInput() async {
+    if (kIsWeb || !Platform.isAndroid || _checkedInput || _recorder != null) return;
+    _checkedInput = true;
+    try {
+      if (!await permissions.Permission.microphone.isGranted || _recorder != null) return;
+      final probe = AudioRecorder();
+      try {
+        final device = await _resolveInputDevice(probe);
+        if (device?.type == InputDeviceType.builtIn) _builtIn = device;
+      } finally {
+        await probe.dispose();
+      }
+    } catch (_) {
+      // Resolve normally at capture time.
+    }
+  }
 
   /// Socket generation, bumped every time a socket is intentionally retired
   /// or replaced. The epoch alone cannot make an INTENTIONALLY closed
@@ -440,7 +457,7 @@ class RemoteSttService {
   /// outgoing socket is settled, closed and replaced by a freshly minted
   /// one — WITHOUT touching the microphone capture. The recorder keeps
   /// streaming through the rotation, chunks buffer in [_pending] while no
-  /// socket is open, and the first live frame flushes them to the new
+  /// socket is open, and socket setup flushes them to the new
   /// socket, so a rotation costs a provider token, never the user's words.
   ///
   /// Different from [reconnectSocket] (which runs after a socket died on
@@ -461,6 +478,9 @@ class RemoteSttService {
     // Serialized with start: a stop issued while a start is still connecting
     // waits its turn and then tears the session down, and repeated stops are
     // safe by construction.
+    // Stop accepting PCM immediately, including while a provider connects.
+    _closing = true;
+    _pending.clear();
     return _exclusive(_stopInternal);
   }
 

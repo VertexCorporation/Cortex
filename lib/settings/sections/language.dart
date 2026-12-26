@@ -1,4 +1,3 @@
-import 'package:cortex/brand/icon.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -121,16 +120,19 @@ class AppLanguageSection extends StatelessWidget {
     final selectedLangCode = await showPreferencePanel<String>(
       context,
       appLocalizations.language,
-      (ctx) => SettingGroup([
-        for (final entry in languages)
-          SettingRow(
-            entry['native']!,
-            () => Navigator.pop(ctx, entry['code']),
-            trailing: entry['code'] == localeProvider.locale.languageCode
-                ? VertexIcon(Icons.check, color: AppColors.action)
-                : const SizedBox.shrink(),
-          ),
-      ]),
+      (_) => ChoiceRows(
+        initial: localeProvider.locale.languageCode,
+        builder: (selected, select) => SettingGroup([
+          for (final entry in languages)
+            SettingRow(
+              entry['native']!,
+              () => select(entry['code']!),
+              trailing: entry['code'] == selected
+                  ? const SelectionTick()
+                  : const SizedBox.shrink(),
+            ),
+        ]),
+      ),
     );
     if (!context.mounted) return;
     if (selectedLangCode == null ||

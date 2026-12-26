@@ -175,17 +175,30 @@ extension _SessionTests on _VoiceSuite {
     );
 
     test(
-      'adaptive TTS starts a long clause after a shorter stream pause',
+      'adaptive TTS waits 240 ms and keeps the unfinished last word',
       () async {
         await startTestSession();
-        voiceService.onAiStreamCallback(
-          'This is a long response clause that can be spoken before generation ends',
+        // Observe the actual timer requested by the service. Keep platform
+        // futures on the normal test clock and avoid a wall-clock race.
+        final timers = <Duration>[];
+        runZoned(
+          () => voiceService.onAiStreamCallback(
+            'This is a long response clause that can be spoken before generation ends',
+          ),
+          zoneSpecification: ZoneSpecification(
+            createTimer: (self, parent, zone, duration, callback) {
+              timers.add(duration);
+              return parent.createTimer(zone, duration, callback);
+            },
+          ),
         );
-
-        await Future<void>.delayed(const Duration(milliseconds: 250));
+        expect(timers, contains(const Duration(milliseconds: 240)));
         expect(mockFlutterTts.lastSpokenText, isNull);
-        await Future<void>.delayed(const Duration(milliseconds: 250));
-        expect(mockFlutterTts.lastSpokenText, isNotNull);
+        await Future<void>.delayed(const Duration(milliseconds: 500));
+        expect(
+          mockFlutterTts.lastSpokenText,
+          'This is a long response clause that can be spoken before generation',
+        );
       },
     );
 

@@ -149,7 +149,9 @@ class _WelcomeAccountState extends State<WelcomeAccount>
         style: FilledButton.styleFrom(
           backgroundColor: CortexGlass.raised,
           foregroundColor: ink,
-          minimumSize: const Size(0, 48),
+          minimumSize: const Size(48, 49),
+          shape: const StadiumBorder(),
+          side: BorderSide.none,
           textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
         ),
         onPressed: socialEnabled

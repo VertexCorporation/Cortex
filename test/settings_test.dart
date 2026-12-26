@@ -157,7 +157,7 @@ class FakeUserProvider extends UserProvider {
 }
 
 void main() {
-  testWidgets('Settings has one security entry and password requires a password provider',
+  testWidgets('Settings exposes account security actions and password requires a password provider',
       (tester) async {
     final auth = FakeAuthService();
     final profile = FakeProfileService();
@@ -194,9 +194,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Security'), findsOneWidget);
-    expect(find.text('Sign-in and device security'), findsOneWidget);
-    expect(find.text('test@example.com'), findsNothing);
-    expect(find.text('Change password'), findsNothing);
+    expect(find.text('Device security'), findsOneWidget);
+    expect(find.text('test@example.com'), findsOneWidget);
+    expect(find.text('Change password'), findsOneWidget);
     for (final enabled in [true, false]) {
       auth.password = enabled;
       showPreferencePanel<void>(
@@ -205,7 +205,7 @@ void main() {
         (_) => const PasswordSection(),
       );
       await tester.pumpAndSettle();
-      expect(find.text('Change password'), enabled ? findsOneWidget : findsNothing);
+      expect(find.descendant(of: find.byType(BottomSheet), matching: find.text('Change password')), enabled ? findsOneWidget : findsNothing);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
     }

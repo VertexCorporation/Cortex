@@ -32,60 +32,46 @@ class _WarningOverlaysState extends State<WarningOverlays> {
     final localizations = AppLocalizations.of(context)!;
     final provider = widget.provider;
     final mainModel = provider.mainModel;
-    final warningWidgets = <Widget>[];
-
-    // Populate the list of warnings based on the current model state.
-    if (!provider.isLoading && mainModel != null) {
-      if (provider.shouldShowPremiumWarning) {
-        warningWidgets.add(_buildPremiumWarningBanner(localizations));
-      }
-      if (!mainModel.isFullyLocalized) {
-        warningWidgets.add(_buildLocalizationWarningBanner(localizations));
-      }
-      // Only show the experimental banner if it hasn't been dismissed this session.
-      if (!mainModel.isServerSide && !_experimentalBannerDismissed) {
-        warningWidgets.add(_buildExperimentalWarningBanner(localizations));
-      }
-    }
-
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 200),
-      transitionBuilder: (Widget child, Animation<double> animation) {
-        if (child.key == const ValueKey('empty')) {
-          return FadeTransition(opacity: animation, child: child);
-        }
-        return FadeTransition(
+    final ready = !provider.isLoading && mainModel != null;
+    Widget slot(String key, Widget? banner) => AnimatedSwitcher(
+      duration: CortexMotion.of(context, const Duration(milliseconds: 220)),
+      switchInCurve: Curves.easeOutCubic,
+      switchOutCurve: Curves.easeIn,
+      layoutBuilder: (current, previous) => Stack(
+        alignment: Alignment.bottomCenter,
+        children: [...previous, ?current],
+      ),
+      transitionBuilder: (child, animation) => SizeTransition(
+        sizeFactor: animation,
+        alignment: Alignment.bottomCenter,
+        child: FadeTransition(
           opacity: animation,
           child: SlideTransition(
-            position: Tween<Offset>(
-              begin: const Offset(0.0, 0.3),
-              end: Offset.zero,
-            ).animate(animation),
+            position: Tween(begin: const Offset(0, .75), end: Offset.zero)
+                .animate(animation),
             child: child,
           ),
-        );
-      },
-      child: warningWidgets.isEmpty
-          ? const SizedBox.shrink(key: ValueKey('empty'))
-          : Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: MediaQuery.sizeOf(context).width * 0.04,
-              ),
-              child: Column(
-                key: const ValueKey('warnings'),
-                mainAxisSize: MainAxisSize.min,
-                children: List.generate(
-                  warningWidgets.length,
-                  (index) => Padding(
-                    padding: EdgeInsets.only(top: index > 0 ? 8.0 : 0.0),
-                    child: LiquidGlassPanel(
-                      borderRadius: BorderRadius.circular(22),
-                      child: warningWidgets[index],
-                    ),
-                  ),
-                ),
-              ),
-            ),
+        ),
+      ),
+      child: banner == null ? null : Padding(
+        key: ValueKey(key),
+        padding: const EdgeInsets.only(top: 8),
+        child: LiquidGlassPanel(
+          borderRadius: BorderRadius.circular(22),
+          child: banner,
+        ),
+      ),
+    );
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: MediaQuery.sizeOf(context).width * .04),
+      child: Column(mainAxisSize: MainAxisSize.min, children: [
+        slot('premium', ready && provider.shouldShowPremiumWarning
+            ? _buildPremiumWarningBanner(localizations) : null),
+        slot('language', ready && !mainModel.isFullyLocalized
+            ? _buildLocalizationWarningBanner(localizations) : null),
+        slot('offline', ready && !mainModel.isServerSide && !_experimentalBannerDismissed
+            ? _buildExperimentalWarningBanner(localizations) : null),
+      ]),
     );
   }
 
@@ -223,32 +209,24 @@ class _WarningOverlaysState extends State<WarningOverlays> {
     );
   }
 
-  /// Builds the specific banner for experimental offline models, wrapped in a Dismissible and GestureDetector.
   Widget _buildExperimentalWarningBanner(AppLocalizations localizations) {
-    return Dismissible(
-      key: const ValueKey('experimental_banner'),
-      direction: DismissDirection.down,
-      onDismissed: (direction) {
-        if (mounted) {
-          setState(() {
-            _experimentalBannerDismissed = true;
-          });
-        }
-      },
-      child: GestureDetector(
+    void dismiss() {
+      if (!_experimentalBannerDismissed && mounted) {
+        setState(() => _experimentalBannerDismissed = true);
+      }
+    }
+    return GestureDetector(
+        onVerticalDragEnd: (event) {
+          if ((event.primaryVelocity ?? 0) > 0) dismiss();
+        },
         onTap: () {
           CortexHaptics.lightImpact();
-          if (mounted) {
-            setState(() {
-              _experimentalBannerDismissed = true;
-            });
-          }
+          dismiss();
         },
         child: _buildWarningBanner(
           localizations,
           localizations.experimentalOfflineWarning,
         ),
-      ),
     );
   }
 }

@@ -262,20 +262,13 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
     final isDisabled =
         _controller.isLoading || (isRegisterMode && !_controller.agreeToTerms);
 
-    // Using fontScale for padding ensures icons don't get too big on iPad
-    final buttonPadding = EdgeInsets.symmetric(vertical: 14 * fontScale);
-    final buttonShape = RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24 * fontScale));
-
-    final ButtonStyle elegantButtonStyle = ElevatedButton.styleFrom(
-      backgroundColor: CortexGlass.fill,
-      foregroundColor: AppColors.primaryColor.inverted,
-      disabledBackgroundColor: AppColors.background,
-      disabledForegroundColor: AppColors.primaryColor.inverted,
-      padding: buttonPadding,
-      shape: buttonShape,
+    final elegantButtonStyle = ElevatedButton.styleFrom(
+      backgroundColor: CortexGlass.raised,
+      foregroundColor: CortexGlass.ink,
+      minimumSize: const Size(48, 49),
+      shape: const StadiumBorder(),
+      side: BorderSide.none,
       elevation: 0,
-      side: BorderSide(color: AppColors.quinaryColor.withValues(alpha: 0.3)),
     );
 
     return AnimatedOpacity(

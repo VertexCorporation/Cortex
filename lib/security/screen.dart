@@ -15,17 +15,20 @@ import '../l10n/app_localizations.dart';
 import '../sheet.dart';
 import '../theme.dart';
 import '../settings/preferences.dart';
-import '../settings/sections/user.dart';
+
 import '../settings/widgets/panel.dart';
 import 'lock.dart';
 import 'identity.dart';
 import 'devices.dart';
-import 'device_summary.dart';
+
 
 part 'screen/sessions.dart';
 
+enum SecurityPage { device, factors, sessions }
+
 class SecurityPanel extends StatefulWidget {
-  const SecurityPanel({super.key, required this.account});
+  const SecurityPanel({super.key, required this.account, this.page = SecurityPage.device});
+  final SecurityPage page;
   final User? account;
 
   @override
@@ -53,7 +56,12 @@ class _SecurityState extends State<SecurityPanel> {
     final user = account;
     if (user == null || user.isAnonymous || !mobileSecurity) return;
     if (!loading) setState(() => loading = true);
-    await Future.wait([_sessions(user), _factors(user), _keys(user)]);
+    if (widget.page == SecurityPage.sessions) {
+      await _sessions(user);
+    } else if (widget.page == SecurityPage.factors) {
+      await Future.wait([_factors(user), _keys(user)]);
+      if (mounted) setState(() => loading = false);
+    }
   }
 
   Future<void> manageKey([String? id]) => _sessionsManageKey(id);
@@ -167,7 +175,7 @@ class _SecurityState extends State<SecurityPanel> {
               interval(n),
               () => Navigator.pop(ctx, n),
               trailing: n == lock.minutes
-                  ? const VertexIcon(Icons.check_rounded)
+                  ? const SelectionTick()
                   : const SizedBox.shrink(),
             ),
         ],
@@ -228,25 +236,19 @@ class _SecurityState extends State<SecurityPanel> {
                 : CortexMotion.fade,
             child: busy ? progress : const SizedBox(height: 2),
           ),
-          if (mobileSecurity) ...[
-            DeviceSummary(
-              lockedOnExit: minutes,
-              privatePreview: privacy,
-            ),
-            SettingLabel(t('Bu cihaz', 'This device')),
+          if (widget.page == SecurityPage.device) ...[
             SettingGroup([
-              toggle(
-                t('Uygulama kilidi', 'App lock'),
-                Icons.lock_outline,
-                minutes != null,
-                () => lock.change(context, minutes == null ? 0 : null),
-              ),
-              if (minutes != null)
+              if (mobileSecurity)
                 SettingRow(
-                  t('Otomatik kilit', 'Auto-lock'),
-                  () => run(timeout),
-                  value: interval(minutes),
-                  icon: Icons.timer_outlined,
+                  t('Uygulama kilidi', 'App lock'),
+                  () => run(minutes == null ? () => lock.change(context, 0) : timeout),
+                  icon: Icons.lock_outline,
+                  value: minutes == null ? null : interval(minutes),
+                  trailing: Switch.adaptive(
+                    value: minutes != null,
+                    onChanged: (enabled) =>
+                        run(() => lock.change(context, enabled ? 0 : null)),
+                  ),
                 ),
               toggle(
                 l.prefPrivacy,
@@ -257,14 +259,8 @@ class _SecurityState extends State<SecurityPanel> {
                 }),
               ),
             ]),
-            note(
-              t(
-                'Kilit için parmak izi, yüz tanıma veya cihaz ekran kilidini kullan. Anında seçeneği, uygulamadan ayrıldığında kilitler.',
-                'Use biometrics or the device screen lock. Immediately locks Cortex when you leave the app.',
-              ),
-            ),
           ],
-          if (!signed)
+          if (!signed && widget.page != SecurityPage.device)
             note(
               t(
                 'Hesap güvenliğini yönetmek için giriş yap.',
@@ -272,8 +268,7 @@ class _SecurityState extends State<SecurityPanel> {
               ),
             ),
           if (signed) ...[
-            const PasswordSection(),
-            if (mobileSecurity) ...[
+            if (mobileSecurity && widget.page == SecurityPage.factors) ...[
               SettingLabel(
                 t('İki aşamalı doğrulama', 'Two-step verification'),
               ),
@@ -373,7 +368,8 @@ class _SecurityState extends State<SecurityPanel> {
                     ),
                   ),
               ],
-              SettingLabel(t('Aktif oturumlar', 'Active sessions')),
+            ],
+            if (mobileSecurity && widget.page == SecurityPage.sessions) ...[
               if (loading) progress,
               if (unavailable)
                 SettingGroup([

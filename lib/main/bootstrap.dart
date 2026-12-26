@@ -180,7 +180,10 @@ class AppBootstrap {
 
     // 6. Determine Theme.
     final savedTheme = activePrefs.getString('selectedTheme');
-    final String initialTheme = savedTheme ?? 'system';
+    final initialTheme = AppColors.themeDefinitions.containsKey(savedTheme)
+        ? savedTheme!
+        : 'system';
+    AppColors.currentTheme = ThemeProvider.resolve(initialTheme);
 
     final String? savedLanguage = activePrefs.getString('language_code');
 

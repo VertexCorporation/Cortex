@@ -295,8 +295,8 @@ void main() {
     final viewport = find.byType(CustomScrollView);
     final search = find.byType(TextField);
     expect(find.byKey(const ValueKey('plugin-skeleton-0')), findsOneWidget);
-    expect(tester.getTopLeft(search).dy - tester.getBottomLeft(viewport).dy,
-        closeTo(16, 3));
+    expect(tester.getBottomLeft(viewport).dy, closeTo(844, 1));
+    expect(tester.getBottomLeft(search).dy, lessThan(tester.getBottomLeft(viewport).dy));
     expect(844 - tester.getBottomLeft(search).dy, closeTo(16, 3));
     pending.completeError(TimeoutException('network'));
     await tester.pumpAndSettle();

@@ -12,8 +12,8 @@ import '../widgets/grouped_button.dart';
 import '../../notifications/introvert.dart';
 import '../../sheet.dart';
 import 'account.dart';
-import '../../security/screen.dart' show SecurityPanel;
-import '../../security/lock.dart' show securityText;
+import '../../security/screen.dart' show SecurityPage, SecurityPanel;
+import '../../security/lock.dart' show securityText, mobileSecurity;
 import '../../notifications/preferences.dart';
 import '../../notifications/extrovert/service.dart';
 import '../widgets/panel.dart';
@@ -91,18 +91,19 @@ class SecuritySection extends StatelessWidget {
   const SecuritySection({super.key, this.auth});
   final FirebaseAuth? auth;
 
-  void _open(BuildContext context) {
+  void _open(BuildContext context, SecurityPage page, String title) {
     final source = auth ?? FirebaseAuth.instance;
     final changes = source.authStateChanges();
     showPreferencePanel<void>(
       context,
-      AppLocalizations.of(context)!.security,
+      title,
       (_) => StreamBuilder<User?>(
         stream: changes,
         initialData: source.currentUser,
         builder: (_, snap) => SecurityPanel(
           key: ValueKey(snap.data?.uid),
           account: snap.data,
+          page: page,
         ),
       ),
     );
@@ -111,19 +112,35 @@ class SecuritySection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
+    final service = auth == null ? context.read<AuthService>() : null;
+    final general = auth == null ? context.watch<SettingsGeneralProvider>() : null;
+    final user = auth?.currentUser ?? service?.currentUser;
+    final signed = user != null && !(general?.isAnonymous ?? user.isAnonymous);
+    final email = user?.email;
+    final device = securityText(context, 'Cihaz güvenliği', 'Device security');
+    final factors = securityText(context, 'Doğrulayıcı uygulama', 'Authenticator app');
+    final sessions = securityText(context, 'Aktif oturumlar', 'Active sessions');
     return Column(
       children: [
         SettingLabel(l.security),
         SettingGroup([
-          SettingRow(
-            securityText(
-              context,
-              'Giriş ve cihaz güvenliği',
-              'Sign-in and device security',
+          if (signed && email != null && email.isNotEmpty)
+            SettingRow(
+              email,
+              () => showPreferencePanel<void>(context, l.profile, (_) => const AccountPanel()),
+              verified: general?.isVerified ?? user.emailVerified,
+              icon: Icons.alternate_email,
             ),
-            () => _open(context),
-            icon: Icons.shield_outlined,
-          ),
+          if (signed && service?.hasPasswordProvider() == true)
+            const PasswordSection(inline: true),
+          if (signed && mobileSecurity) ...[
+            SettingRow(factors, () => _open(context, SecurityPage.factors, factors),
+                icon: Icons.security_rounded),
+            SettingRow(sessions, () => _open(context, SecurityPage.sessions, sessions),
+                icon: Icons.devices_outlined),
+          ],
+          SettingRow(device, () => _open(context, SecurityPage.device, device),
+              icon: Icons.shield_outlined),
         ]),
       ],
     );
@@ -131,7 +148,8 @@ class SecuritySection extends StatelessWidget {
 }
 
 class PasswordSection extends StatelessWidget {
-  const PasswordSection({super.key});
+  const PasswordSection({super.key, this.inline = false});
+  final bool inline;
 
   @override
   Widget build(BuildContext context) {
@@ -158,6 +176,7 @@ class PasswordSection extends StatelessWidget {
       );
     }
 
+    if (inline) return SettingRow(l.changePassword, change, icon: Icons.lock_outline_rounded);
     return Padding(
       padding: const EdgeInsets.only(top: 20),
       child: SettingGroup([

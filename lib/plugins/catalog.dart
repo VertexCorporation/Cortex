@@ -261,7 +261,7 @@ class _PluginPageState extends State<PluginPage> {
         leadingMode: CortexLeadingMode.axon,
       ),
       body: SafeArea(
-        top: false,
+        bottom: false, top: false,
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: CortexDesign.pageWidth),
@@ -290,13 +290,15 @@ class _PluginPageState extends State<PluginPage> {
                       : 2;
                   final all = catalog.category.isEmpty;
                   const searchGap = 16.0;
-                  return Column(
+                  final bottom = MediaQuery.paddingOf(context).bottom;
+                  return Stack(
+                    alignment: Alignment.bottomCenter,
                     children: [
-                      Expanded(
+                      Positioned.fill(
                         child: ScrollFog(
                           scrollController: scroll,
                           topFogHeight: MediaQuery.sizeOf(context).height * .02,
-                          bottomFogHeight: searchGap,
+                          bottomFogHeight: bottom + searchGap,
                           child: CortexRefresh(
                             onRefresh: () {
                               PluginClient.clearCatalog();
@@ -362,7 +364,9 @@ class _PluginPageState extends State<PluginPage> {
                                     child: plugins.isEmpty && !skeleton
                                         ? SliverFillRemaining(
                                             hasScrollBody: false,
-                                            child: Center(
+                                            child: Padding(
+                                              padding: EdgeInsets.only(bottom: bottom + 88),
+                                              child: Center(
                                               child: Column(
                                                 key: const ValueKey('plugin-empty'),
                                                 mainAxisSize: MainAxisSize.min,
@@ -378,7 +382,7 @@ class _PluginPageState extends State<PluginPage> {
                                                     _retry(l),
                                                   ],
                                                 ],
-                                              ),
+                                              )),
                                             ),
                                           )
                                         : skeleton
@@ -452,14 +456,16 @@ class _PluginPageState extends State<PluginPage> {
                                       ),
                                     ),
                                   ),
+                                if (plugins.isNotEmpty) SliverToBoxAdapter(child: SizedBox(height: bottom + 100)),
                               ],
                             ),
                           ),
                         ),
                       ),
-                      // Reserve the actual search surface plus equal gaps on both sides.
-                      Padding(
-                        padding: EdgeInsets.symmetric(horizontal: gutter, vertical: searchGap),
+                      Positioned(
+                        left: gutter,
+                        right: gutter,
+                        bottom: bottom + searchGap,
                         child: CortexSearchBar(
                           key: IntrovertNotificationService.pluginsSearch,
                           controller: search,

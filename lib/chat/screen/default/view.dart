@@ -90,13 +90,6 @@ class _ChatEmptyStateState extends State<ChatEmptyState>
       vsync: this,
       duration: const Duration(milliseconds: 600),
     );
-    _entranceController.addStatusListener((status) {
-      if (status != AnimationStatus.completed) return;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) mainScreenKey.currentState?.greetingReady();
-      });
-    });
-
     _swapController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 150),
@@ -137,6 +130,9 @@ class _ChatEmptyStateState extends State<ChatEmptyState>
 
     final reduced = MediaQuery.disableAnimationsOf(context);
     if (!StartupVisibility.coveredOf(context) && _entranceController.isDismissed) {
+      // The composer is attached on this frame, independently of the
+      // model catalogue, core services and greeting animation.
+      mainScreenKey.currentState?.greetingReady();
       if (reduced) {
         _entranceController.value = 1;
       } else {

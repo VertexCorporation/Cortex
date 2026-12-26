@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:cortex/network/fulcrum_http.dart';
@@ -46,6 +47,12 @@ class PluginClient implements PluginApi, PluginPreview {
         ..interceptors.add(
           InterceptorsWrapper(
             onRequest: (options, handler) {
+              final trace = options.extra.remove('metadataClock') as Stopwatch?;
+              if (kDebugMode && trace != null) {
+                debugPrint('[Plugins] ${options.path} App Check interceptor '
+                    '${trace.elapsedMilliseconds}ms');
+                trace.reset();
+              }
               // App Check may have awaited token refresh since the initial session check.
               final valid = options.extra.remove('valid') as bool Function();
               if (!valid()) {
@@ -206,6 +213,7 @@ class PluginClient implements PluginApi, PluginPreview {
       active: () => !cancel.isCancelled && (active?.call() ?? true),
       cancel: cancel,
     ).timeout(const Duration(seconds: 18), onTimeout: () {
+      if (kDebugMode) debugPrint('[Plugins] $endpoint metadata deadline');
       cancel.cancel('Metadata deadline');
       throw PluginFailure(endpoint == 'getIntegrations' ? 'unavailable' : 'metadata_timeout');
     });
@@ -226,11 +234,18 @@ class PluginClient implements PluginApi, PluginPreview {
 
     check();
     final user = FirebaseAuth.instance.currentUser!;
+    // Restrict diagnostics to known metadata paths. Never log queries,
+    // credentials, account details, tool arguments or response bodies.
+    final trace = kDebugMode && cancel != null ? (Stopwatch()..start()) : null;
     var token = await user.getIdToken();
+    if (trace != null) {
+      debugPrint('[Plugins] $endpoint auth ${trace.elapsedMilliseconds}ms');
+    }
     check();
     if (token == null) throw const PluginFailure('auth');
     Future<Json> send() async {
       check();
+      trace?.reset();
       final response = await _http.request<Json>(
         endpoint,
         cancelToken: cancel,
@@ -238,10 +253,20 @@ class PluginClient implements PluginApi, PluginPreview {
         data: body,
         options: Options(
           method: body == null ? 'GET' : 'POST',
+          // A 95s transport wait otherwise consumes the entire 18s metadata
+          // deadline, leaving the retry unreachable on a stalled response.
+          receiveTimeout: cancel == null ? null : const Duration(seconds: 8),
           headers: {'Authorization': 'Bearer $token'},
-          extra: {'valid': () => current && active?.call() != false},
+          extra: {
+            'valid': () => current && active?.call() != false,
+            'metadataClock': ?trace,
+          },
         ),
       );
+      if (trace != null) {
+        debugPrint('[Plugins] $endpoint response ${response.statusCode} '
+            '${trace.elapsedMilliseconds}ms');
+      }
       check();
       return response.data!;
     }
@@ -254,6 +279,10 @@ class PluginClient implements PluginApi, PluginPreview {
         if (body != null || !_retryableRead(endpoint)) rethrow;
         check();
         final status = e.response?.statusCode;
+        if (trace != null) {
+          debugPrint('[Plugins] $endpoint ${e.type.name} status=$status '
+              '${trace.elapsedMilliseconds}ms');
+        }
         if (status == 401) {
           token = await user.getIdToken(true);
           if (token == null) throw const PluginFailure('auth');

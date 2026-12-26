@@ -304,12 +304,14 @@ extension _ApiEvents on ApiService {
                   break;
                 }
                 if (!malformedToolBatch) {
-                  for (var item in toolCallDeltas) {
+                  for (final (position, item) in toolCallDeltas.indexed) {
                     if (item is! Map) {
                       malformedToolBatch = true;
                       break;
                     }
-                    final index = item['index'] as int? ?? 0;
+                    // Some providers send a completed parallel batch without
+                    // indices, others send indexed string fragments.
+                    final index = item['index'] as int? ?? position;
                     if (index < 0 || index >= 8) {
                       malformedToolBatch = true;
                       break;
@@ -339,14 +341,14 @@ extension _ApiEvents on ApiService {
                       }
                       if (func['arguments'] != null) {
                         final prior = toolCallBuffer[index]!['function']['arguments'] as String;
-                        if (func['arguments'] is! String ||
-                            prior.length + (func['arguments'] as String).length > 64000) {
+                        final raw = func['arguments'];
+                        final fragment = raw is Map && prior.isEmpty ? jsonEncode(raw) : raw;
+                        if (fragment is! String || prior.length + fragment.length > 64000) {
                           malformedToolBatch = true;
                           break;
                         }
                         final hadArgs = prior.isNotEmpty;
-                        toolCallBuffer[index]!['function']['arguments'] +=
-                            func['arguments'];
+                        toolCallBuffer[index]!['function']['arguments'] += fragment;
                         // LIVE TOOL ANNOUNCEMENT: arguments only start
                         // streaming after the function name is complete,
                         // so this is the first moment the tool is fully

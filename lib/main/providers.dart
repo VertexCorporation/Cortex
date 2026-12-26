@@ -326,7 +326,7 @@ List<SingleChildWidget> _buildChatAndLibraryProviders(String initialModelId,
       create: (_) => ConversationProvider(),
     ),
     ChangeNotifierProvider<InputProvider>(
-      create: (_) => InputProvider(),
+      create: (context) => InputProvider(context.read<ConversationProvider>()),
     ),
     ChangeNotifierProvider<UserMemoryProvider>(
       create: (_) => UserMemoryProvider(),

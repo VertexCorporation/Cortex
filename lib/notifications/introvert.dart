@@ -236,19 +236,22 @@ class IntrovertNotificationService {
 
     final style = _NotificationStyle.fromType(type);
 
+    final route = NoticeRoutes.instance.top;
     var placement = _placement();
     late final OverlayEntry entry;
-    // Observe only frames Flutter already scheduled, and only while visible.
+    // Follow the keyboard while the originating panel is current. Keep
+    // its last anchor through reverse animation, pop and route replacement.
     void track(Duration _) {
-      if (!entry.mounted) return;
-      final next = placement.drawer ? placement : _placement();
+      if (!entry.mounted || placement.drawer ||
+          route != NoticeRoutes.instance.top ||
+          (route != null && !route.isCurrent)) return;
+      final next = _placement();
       if (next != placement) {
         placement = next;
         entry.markNeedsBuild();
       }
       WidgetsBinding.instance.addPostFrameCallback(track);
     }
-
     WidgetsBinding.instance.addPostFrameCallback(track);
     entry = OverlayEntry(
       builder: (context) {
@@ -262,6 +265,7 @@ class IntrovertNotificationService {
             final bounds = placement.bounds;
             final isAxonMode = placement.drawer;
             final aboveSheet = bounds != null && !isAxonMode;
+
             final inset = media.viewInsets.bottom + media.padding.bottom;
             final bottomPosition = top
                 ? inset

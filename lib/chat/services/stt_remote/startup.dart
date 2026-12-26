@@ -86,6 +86,11 @@ extension _RemoteSttServiceStartup on RemoteSttService {
     void Function(SttLease lease)? onLease,
     String? mode,
   }) async {
+    // Tear down before installing new callbacks: stop invalidates the
+    // capture epoch and clears the active route and listeners.
+    if (_socket != null || _recorder != null || _micSubscription != null) {
+      await _stopInternal();
+    }
     final int epoch = ++_epoch;
     dailyVoiceLimitReached = false;
     fallbackBlocked = false;
@@ -117,17 +122,11 @@ extension _RemoteSttServiceStartup on RemoteSttService {
     _recoveringCapture = false;
     _pcmForwarded = false;
     _peakSinceHealth = 0.0;
-    // Defense in depth: a previous session that somehow survived is torn
-    // down before anything new opens — exactly one recorder and one socket
-    // may exist at any moment.
-    if (_socket != null || _recorder != null || _micSubscription != null) {
-      await _stopInternal();
-      if (epoch != _epoch) return false;
-    }
     _closing = false;
     _pending.clear();
     _failedRouteProviders.clear();
 
+    VoiceTelemetry.mark('STT permission check');
     final recorder = AudioRecorder();
     try {
       if (!await recorder.hasPermission()) {
@@ -148,6 +147,15 @@ extension _RemoteSttServiceStartup on RemoteSttService {
     }
 
     _recorder = recorder;
+    if (_closing) {
+      await _stopInternal();
+      return false;
+    }
+    VoiceTelemetry.mark('STT permission granted');
+    // Overlap only Firebase authentication with mic setup. No provider
+    // request or usage reservation until the first PCM sample arrives.
+    final owner = FirebaseAuth.instance.currentUser;
+    final auth = owner?.getIdToken().catchError((Object _) => null);
 
     // ── 1. A microphone that is actually recording ──
     if (!await _openMicrophone(recorder, epoch: epoch, onClosed: onClosed)) {
@@ -163,7 +171,17 @@ extension _RemoteSttServiceStartup on RemoteSttService {
     // ── 2. Ask the role-based router for a sticky provider/model route. ──
     // The legacy provider endpoints remain the migration fallback while
     // deployments converge on the generic route function.
-    final dynamicRoute = await _fetchDynamicRoute(mode: mode);
+    final token = await auth;
+    if (_closing || owner?.uid != FirebaseAuth.instance.currentUser?.uid) {
+      await _stopInternal();
+      return false;
+    }
+    VoiceTelemetry.mark('STT route auth ready');
+    final dynamicRoute = await _fetchDynamicRoute(mode: mode, token: token);
+    if (fallbackBlocked || (_closing && dynamicRoute == null)) {
+      await _stopInternal();
+      return false;
+    }
     if (dynamicRoute != null) {
       final opened = await _openDynamicRoute(
         dynamicRoute,

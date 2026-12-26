@@ -96,7 +96,7 @@ class _ChatInputPanelState extends State<ChatInputPanel>
   }
 
   void _syncGlobalDraft() {
-    if (!mounted) return;
+    if (!mounted || _inputProvider.isEditingMode) return;
     final draft = _inputProvider.globalDraft;
     if (_textController.text == draft) return;
     _textController.value = TextEditingValue(

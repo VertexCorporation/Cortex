@@ -23,6 +23,7 @@ extension _ServerTurn on SendService {
   /// 5. Loops back to step 1 if tools were used.
   Future<void> _sendServerSideMessageWithLoop({
     required String turnId,
+    required bool webSearchRequested,
     required String initialText,
     PluginTurn? pluginTurn,
     required int pluginCancelEpoch,
@@ -280,6 +281,7 @@ extension _ServerTurn on SendService {
       isPremium: isPremium,
       isCharacterModel: isCharacterModel,
       enablefeatureReasoning: enablefeatureReasoning,
+      webSearchRequested: webSearchRequested,
       contextMessages: contextMessages,
       ragActive: ragActive,
       setWebSearchActive: setWebSearchActive,

@@ -3,63 +3,29 @@ part of '../funds.dart';
 extension _FundsScreenViewStateLayout on _FundsScreenViewState {
   Widget _buildErrorScreen(BuildContext context, String message) {
     final localizations = AppLocalizations.of(context)!;
-    final screenSize = MediaQuery.of(context).size;
-    return Container(
-      color: _sheet ? Colors.transparent : AppColors.background,
-      child: SafeArea(
-        key: const ValueKey('error_screen'),
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-              horizontal: screenSize.width * 0.05,
-              vertical: screenSize.height * 0.01),
-          child: Column(
-            children: [
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    SvgPicture.asset(
-                      height: CortexDesign.icon,
-                      'assets/icons/warning.svg',
-                      width: CortexDesign.icon,
-                      colorFilter: ColorFilter.mode(
-                          AppColors.septenaryColor, BlendMode.srcIn),
-                    ),
-                    SizedBox(height: screenSize.height * 0.04),
-                    Padding(
-                      padding: EdgeInsets.symmetric(
-                          horizontal: screenSize.width * 0.05),
-                      child: Text(
-                        message,
-                        style: TextStyle(
-                            color: AppColors.primaryColor.inverted,
-                            fontSize: screenSize.width * 0.045,
-                            height: 1.4),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                    SizedBox(height: screenSize.height * 0.05),
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppColors.primaryColor.inverted
-                            .withValues(alpha: 0.1),
-                        foregroundColor: AppColors.primaryColor.inverted,
-                        padding: EdgeInsets.symmetric(
-                            horizontal: screenSize.width * 0.1,
-                            vertical: screenSize.height * 0.018),
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12.0)),
-                      ),
-                      onPressed: _refreshing ? null : _refresh,
-                      child: Text(localizations.retry,
-                          style: TextStyle(
-                              fontSize: screenSize.width * 0.04,
-                              fontWeight: FontWeight.bold)),
-                    )
-                  ],
+    return SafeArea(
+      key: const ValueKey('error_screen'),
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 340),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SvgPicture.asset(
+                  'assets/icons/warning.svg',
+                  height: 72, width: 72,
+                  colorFilter: ColorFilter.mode(
+                    CortexGlass.ink.withValues(alpha: .38), BlendMode.srcIn,
+                  ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 16),
+                Text(message, textAlign: TextAlign.center,
+                    style: TextStyle(color: CortexGlass.ink, fontSize: 16, height: 1.4)),
+                PanelButton(localizations.retry, _refreshing ? null : _refresh),
+              ],
+            ),
           ),
         ),
       ),
@@ -101,13 +67,6 @@ extension _FundsScreenViewStateLayout on _FundsScreenViewState {
         duration: const Duration(milliseconds: 500),
         child: Column(
           children: [
-            if (!_sheet) SizedBox(height: topPadding + kToolbarHeight),
-            ValueListenableBuilder<String>(
-              valueListenable: _countdownNotifier,
-              builder: (context, countdownText, _) => _buildFixedDiscountBadge(
-                context, screenWidth, countdownText),
-            ),
-            SizedBox(height: screenHeight * 0.015),
             Expanded(
               child: PageView(
                 controller: _pageController,
@@ -116,6 +75,17 @@ extension _FundsScreenViewStateLayout on _FundsScreenViewState {
                   for (int i = 0; i < _planTypes.length; i++)
                     SubscriptionContentWidget(
                       planType: _planTypes[i],
+                      header: Padding(
+                        padding: EdgeInsets.only(
+                          top: _sheet ? 0 : topPadding,
+                          bottom: screenHeight * .015,
+                        ),
+                        child: ValueListenableBuilder<String>(
+                          valueListenable: _countdownNotifier,
+                          builder: (context, countdownText, _) =>
+                              _buildFixedDiscountBadge(context, screenWidth, countdownText),
+                        ),
+                      ),
                       compact: _sheet,
                       availableProducts: backend.subscriptionProducts,
                       selectedBillingOption:

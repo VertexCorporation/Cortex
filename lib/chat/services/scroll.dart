@@ -1,4 +1,3 @@
-import 'dart:ui' show ImageFilter;
 import 'package:cortex/glass.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
@@ -259,11 +258,7 @@ class ScrollService {
     required double keyboardHeight,
     Offset slideOffset = Offset.zero,
   }) {
-    final themeColors = AppColors.getThemeColors(AppColors.currentTheme);
-    final Color iconColor =
-        themeColors.statusBarIconBrightness == Brightness.light
-        ? Colors.white.withValues(alpha: 0.9)
-        : Colors.black.withValues(alpha: 0.8);
+    final iconColor = CortexGlass.ink;
 
     // Add extra padding so it perfectly clears the input field edge and shadow
     const double extraMargin = 24.0;
@@ -305,12 +300,16 @@ class ScrollService {
                     highlightColor: AppColors.primaryColor.withValues(
                       alpha: 0.1,
                     ),
-                    child: ClipOval(
-                      child: BackdropFilter(
-                        filter: ImageFilter.blur(sigmaX:32,sigmaY:32),
-                        child: Container(
-                          padding: EdgeInsets.all(screenWidth * 0.025),
-                          color: CortexGlass.panel.withValues(alpha: Pref.contrast.enabled ? 1 : .42),
+                    child: GlassClip(
+                      radius: BorderRadius.circular(24),
+                      child: Container(
+                        alignment: Alignment.center,
+                        width: 46, height: 46,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: CortexGlass.fill.withValues(alpha: .54),
+                          border: Border.all(color: CortexGlass.line),
+                        ),
                           child: SvgPicture.asset(
                             'assets/icons/arrov.svg',
                             width: CortexDesign.icon,
@@ -320,7 +319,6 @@ class ScrollService {
                               BlendMode.srcIn,
                             ),
                           ),
-                        ),
                       ),
                     ),
                   ),

@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../l10n/app_localizations.dart';
 import '../../sheet.dart';
 import '../../theme.dart';
+import '../../app.dart' show InvertedColor;
 import '../widgets/panel.dart';
 import '../../notifications/introvert.dart';
 import '../providers/general.dart';
@@ -128,60 +129,66 @@ class AppThemeSection extends StatelessWidget {
         }).toList();
     themesList = _sortThemes(themesList);
 
-    await showPreferencePanel<String>(
+    final code = await showPreferencePanel<String>(
       context,
       appLocalizations.theme,
-      (ctx) => SettingGroup([
-        for (final item in themesList)
-          SettingRow(
-            item['name'] as String,
-            leading: Builder(
-              builder: (context) {
-                final code = item['code'] as String;
-                final dark = code == 'system'
-                    ? MediaQuery.platformBrightnessOf(context) ==
-                          Brightness.dark
-                    : code == 'dark';
-                final base = ['system', 'light', 'dark'].contains(code)
-                    ? (dark ? Colors.black : Colors.white)
-                    : AppColors.getThemeColors(code).background;
-                return Container(
-                  width: 44,
-                  height: 34,
-                  decoration: BoxDecoration(
-                    color: base,
-                    borderRadius: BorderRadius.circular(13),
-                    border: Border.all(color: AppColors.border),
-                  ),
-                  child: VertexIcon(
-                    Icons.arrow_forward_ios,
-                    size: 18,
-                    color: base.computeLuminance() > .45
-                        ? Colors.black
-                        : Colors.white,
-                  ),
-                );
+      (_) => ChoiceRows(
+        initial: themeProvider.selection,
+        builder: (selected, select) => SettingGroup([
+          for (final item in themesList)
+            SettingRow(
+              item['name'] as String,
+              leading: Builder(
+                builder: (context) {
+                  final code = item['code'] as String;
+                  final resolved = ThemeProvider.resolve(code);
+                  final colors = AppColors.getThemeColors(resolved);
+                  return Container(
+                    width: 40,
+                    height: 32,
+                    padding: const EdgeInsets.all(3),
+                    decoration: BoxDecoration(
+                      color: colors.primaryColor.inverted,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: colors.background,
+                        borderRadius: BorderRadius.circular(9),
+                      ),
+                      child: Center(
+                        child: Container(
+                          height: 9, width: 20,
+                          decoration: BoxDecoration(
+                            color: colors.primaryColor,
+                            borderRadius: BorderRadius.circular(5),
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+              () {
+                if (item['enabled'] != true) {
+                  notificationService.showNotification(
+                    message: appLocalizations.themeLocked,
+                    type: NotificationType.error,
+                  );
+                  return;
+                }
+                select(item['code'] as String);
               },
+              trailing: item['enabled'] != true
+                  ? const VertexIcon(Icons.lock_outline_rounded, size: 18)
+                  : item['code'] == selected
+                  ? const SelectionTick()
+                  : const SizedBox.shrink(),
             ),
-            () {
-              if (item['enabled'] != true) {
-                notificationService.showNotification(
-                  message: appLocalizations.themeLocked,
-                  type: NotificationType.error,
-                );
-                return;
-              }
-              themeProvider.changeTheme(item['code'] as String);
-              Navigator.pop(ctx, item['code'] as String);
-            },
-            trailing: item['enabled'] != true
-                ? const VertexIcon(Icons.lock_outline_rounded, size: 18)
-                : item['code'] == themeProvider.selection
-                ? VertexIcon(Icons.check, color: AppColors.action)
-                : const SizedBox.shrink(),
-          ),
-      ]),
+        ]),
+      ),
     );
+    if (context.mounted && code != null) await themeProvider.changeTheme(code);
   }
 
   @override

@@ -124,6 +124,11 @@ void main() {
     tester.view.viewInsets = const FakeViewPadding(bottom: 300);
     await tester.pumpAndSettle();
     expect(gap(), inInclusiveRange(10, 40));
+    final anchor = tester.getTopLeft(notice);
+    nav.currentState!.pop();
+    tester.view.viewInsets = const FakeViewPadding();
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(notice), anchor);
     notices.dismissCurrentNotification();
     await tester.pumpAndSettle();
     expect(notice, findsNothing);

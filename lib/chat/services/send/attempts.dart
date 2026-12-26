@@ -4,6 +4,7 @@ extension _SendAttempts on SendService {
   Future<String> _executeServerTurn({
     required String requestedModel,
     required String convId,
+    required bool webSearchRequested,
     required PluginTurn? pluginTurn,
     required ChatSessionProvider sessionProvider,
     required AppLocalizations localizations,
@@ -127,6 +128,7 @@ extension _SendAttempts on SendService {
           aiMessageIndex: aiMessageIndex,
           langCode: langCode,
           enableThinkingMode: enableThinkingMode,
+          webSearchRequested: webSearchRequested,
           targetConvId: convId,
           generationTarget: generationTarget,
           flowParticipant: flowParticipant,

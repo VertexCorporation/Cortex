@@ -7,7 +7,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../chat/providers/memory.dart';
-import '../../glass.dart';
 import '../../main.dart' show mainScreenKey;
 import '../../axon/inbox/logic/manager.dart';
 import '../../library/backend/data/service.dart';
@@ -311,27 +310,12 @@ class _TextEditorState extends State<_TextEditor> {
                 ? null
                 : UserMemoryProvider.memoryCharLimit,
             onChanged: (_) => setState(() => error = null),
-            decoration: InputDecoration(
-              counterText: '',
-              filled: true,
-              fillColor: Theme.of(context).inputDecorationTheme.fillColor,
+            decoration: panelFieldDecoration(context).copyWith(
               errorText: error,
               hintText: widget.custom
                   ? l.prefExampleCustom
                   : l.prefExampleMemory,
               hintMaxLines: 4,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(20),
-                borderSide: BorderSide.none,
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(20),
-                borderSide: BorderSide(color: CortexGlass.line),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(20),
-                borderSide: BorderSide(color: AppColors.action),
-              ),
             ),
           ),
         ),

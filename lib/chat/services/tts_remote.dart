@@ -14,6 +14,7 @@
 // on-device voice.
 
 import 'dart:async';
+import 'package:cortex/settings/preferences.dart';
 import 'dart:math' as math;
 
 import 'package:audioplayers/audioplayers.dart';
@@ -197,9 +198,15 @@ class RemoteTtsService {
         return null;
       }
 
+      int? firstByteMs;
       final response = await _dio.post<List<int>>(
         _endpoint,
         cancelToken: cancelToken,
+        onReceiveProgress: (received, total) {
+          if (received > 0 && firstByteMs == null) {
+            firstByteMs = DateTime.now().difference(synthStartedAt).inMilliseconds;
+          }
+        },
         data: {
           'text': trimmed,
           if (voice != null && voice.isNotEmpty) 'voiceId': voice,
@@ -225,6 +232,9 @@ class RemoteTtsService {
       }
       final bytes = Uint8List.fromList(response.data!);
       if (bytes.isEmpty) return null;
+      if (firstByteMs != null) {
+        VoiceTelemetry.mark('TTS first HTTP data after ${firstByteMs}ms');
+      }
       // The synthesis endpoint returns signed 16-bit mono PCM so the orb can
       // follow the same audio that is actually sent to the speaker.  Keep the
       // player contract stable by wrapping raw PCM in a small WAV container;
@@ -294,10 +304,15 @@ class RemoteTtsService {
         }
       });
 
-      // Subscribe before play: short clips can finish before play() returns.
-      VoiceTelemetry.mark('TTS playback start');
+      final rate = Preferences.instance.rate;
+      var advanced = false;
+      VoiceTelemetry.mark('TTS playback requested');
       // Subscribe before play: short clips can finish before play() returns.
       onPosition = player.onPositionChanged.listen((value) {
+        if (!advanced && value > Duration.zero && generation == _generation) {
+          advanced = true;
+          VoiceTelemetry.mark('TTS playback start (position advanced)');
+        }
         if (envelope.isEmpty) {
           outputLevel.value = 0;
           return;
@@ -309,12 +324,24 @@ class RemoteTtsService {
           .play(
             BytesSource(bytes, mimeType: _isWave(bytes) ? 'audio/wav' : null),
           )
-          .then((_) => completer.future);
+          .then((_) async {
+            if (!completer.isCompleted && player.state == PlayerState.playing) {
+              try {
+                await player.setPlaybackRate(rate);
+                VoiceTelemetry.mark('TTS rate applied ($rate)');
+              } catch (_) {
+                // Unsupported playback rate must not replay the sentence.
+              }
+            }
+            await completer.future;
+          });
       if (IosVoiceAudioSession.isSupported) {
         // Darwin player setup can stall without completing or reporting an
         // error. Bound the wait by the PCM duration plus time to prepare.
         final duration = Duration(
-          milliseconds: 1000 * envelope.length ~/ _envelopeRateHz,
+          // Slower playback must not trigger a timeout and a native replay.
+          milliseconds: (1000 * envelope.length /
+                  (_envelopeRateHz * math.min(1.0, rate))).ceil(),
         );
         await playback.timeout(
           (duration > Duration.zero ? duration : const Duration(minutes: 1)) +

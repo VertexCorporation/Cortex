@@ -7,6 +7,43 @@ import 'package:cortex/chat/services/voice/speech_text.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('PCM drains the captured prefix once without waiting for a live frame', () {
+    final pending = PendingPcm(maxBytes: 6);
+    final frame = Uint8List.fromList([1, 2]);
+    pending.add(Uint8List(0));
+    pending.add(frame);
+    frame[0] = 3;
+    pending.add(frame);
+    pending.add(Uint8List(4)); // Cannot fit a whole frame.
+    pending.add(Uint8List(2)); // Never splice a later frame onto a gap.
+    final sent = <int>[];
+    expect(pending.flush(sent.addAll), 2);
+    expect(pending.flush(sent.addAll), 0);
+    expect(sent, [1, 2, 3, 2]);
+  });
+
+  test('closing capture discards old PCM and resets its bounds', () {
+    final pending = PendingPcm(maxChunks: 1);
+    pending.add(Uint8List.fromList([1, 2]));
+    pending.clear();
+    pending.add(Uint8List.fromList([3, 4]));
+    pending.add(Uint8List.fromList([5, 6]));
+    final sent = <int>[];
+    expect(pending.flush(sent.addAll), 1);
+    expect(sent, [3, 4]);
+  });
+
+  test('first audio can start during a continuous Turkish clause', () {
+    const clause = 'İstanbul sokaklarında yürürken duyduğun sesler,';
+    expect(firstSpeechBoundary('$clause bir'), clause.length);
+    expect(firstSpeechBoundary('a' * 100), isNull);
+    expect(firstSpeechBoundary('Çok kısa, bekle'), isNull);
+    final stream = 'uzun cümle ' * 15;
+    final cut = firstSpeechBoundary(stream)!;
+    expect(stream[cut], ' ');
+    expect(cut, inInclusiveRange(42, 82));
+  });
+
   test('PCM accepts unaligned views and ignores an incomplete sample', () {
     final bytes = Uint8List.fromList([9, 0, 64, 0]);
     final view = Uint8List.view(bytes.buffer, 1, 3);

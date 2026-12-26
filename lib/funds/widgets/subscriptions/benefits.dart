@@ -157,7 +157,7 @@ extension _SubscriptionContentWidgetStateBenefits on _SubscriptionContentWidgetS
               SizedBox(width: screenWidth * 0.03),
               Expanded(
                 child: Text(
-                  benefit,
+                  PlanCopy.title(benefit, language),
                   style: TextStyle(
                     fontSize: screenWidth * 0.034,
                     fontWeight: isHighlighted

@@ -165,15 +165,16 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
         ),
       ),
       body: SafeArea(
-        top: false,
+        bottom: false, top: false,
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 940),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(18, 0, 18, 10),
-              child: Column(
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+              child: Stack(
+                alignment: Alignment.bottomCenter,
                 children: [
-                  Expanded(
+                  Positioned.fill(
                     child: SearchResults(
                       (_search.text,_store==null,_failed),
                       child: _failed
@@ -227,7 +228,7 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
                                 scrollController: _scroll,
                                 topFogHeight:
                                     MediaQuery.sizeOf(context).height * .02,
-                                showBottom: false,
+                                bottomFogHeight: MediaQuery.paddingOf(context).bottom + 16,
                                 child: CortexRefresh(
                                   onRefresh: _reload,
                                   child: GridView.builder(
@@ -241,7 +242,7 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
                                       top:
                                           MediaQuery.paddingOf(context).top +
                                           10,
-                                      bottom: 16,
+                                      bottom: MediaQuery.paddingOf(context).bottom + 100,
                                     ),
                                     gridDelegate:
                                         SliverGridDelegateWithFixedCrossAxisCount(
@@ -280,8 +281,11 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
                             ),
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  CortexSearchBar(
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: MediaQuery.paddingOf(context).bottom + 16,
+                    child: CortexSearchBar(
                     key: IntrovertNotificationService.spaceSearch,
                     controller: _search,
                     hintText: l.spaceSearch,
@@ -326,7 +330,7 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
                         PopupMenuItem(value: 5, child: Text(l.spaceRefresh)),
                       ],
                     ),
-                  ),
+                  )),
                 ],
               ),
             ),

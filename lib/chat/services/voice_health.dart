@@ -17,6 +17,8 @@ class VoiceTelemetry {
   VoiceTelemetry._();
 
   static DateTime? _anchor;
+  static DateTime? _firstPcm;
+  static bool _played = false;
   static final Map<String, int> _marks = {};
   static DateTime? _endpointAt;
   static DateTime? _sttFinalAt;
@@ -28,8 +30,10 @@ class VoiceTelemetry {
 
   /// Starts a new timing window (voice session open). All subsequent marks
   /// are reported as deltas from this instant.
-  static void begin() {
-    _anchor = DateTime.now();
+  static void begin({DateTime? tappedAt}) {
+    _anchor = tappedAt ?? DateTime.now();
+    _firstPcm = null;
+    _played = false;
     _marks.clear();
     _endpointAt = null;
     _sttFinalAt = null;
@@ -61,7 +65,17 @@ class VoiceTelemetry {
   /// these calculations here makes logcat measurements consistent across the
   /// remote and native speech paths without adding work to the UI.
   static void _recordDerivedLatency(String label, DateTime now) {
-    if (label == 'user speech endpoint detected') {
+    if (label.startsWith('mic frames flowing') && _firstPcm == null) {
+      _firstPcm = now;
+      if (_anchor != null) {
+        debugPrint('[VT] metric open→first-PCM '
+            '${now.difference(_anchor!).inMilliseconds}ms');
+      }
+    } else if (label.startsWith('STT socket open') && _firstPcm != null) {
+      debugPrint('[VT] metric first-PCM→socket '
+          '${now.difference(_firstPcm!).inMilliseconds}ms');
+      _firstPcm = null;
+    } else if (label == 'user speech endpoint detected') {
       _endpointAt = now;
     } else if (label == 'STT final received') {
       _sttFinalAt = now;
@@ -83,6 +97,7 @@ class VoiceTelemetry {
       }
     } else if (label == 'first AI token received') {
       _firstTokenAt = now;
+      _played = false;
       final start = _sendAt;
       if (start != null) {
         debugPrint(
@@ -119,6 +134,11 @@ class VoiceTelemetry {
         );
       }
     } else if (label.startsWith('TTS playback start')) {
+      if (!_played && _firstTokenAt != null) {
+        _played = true;
+        debugPrint('[VT] metric first-token→player-progress '
+            '${now.difference(_firstTokenAt!).inMilliseconds}ms');
+      }
       final start = _ttsBytesAt;
       if (start != null) {
         debugPrint(

@@ -14,13 +14,13 @@ class ThemeProvider extends ChangeNotifier with WidgetsBindingObserver {
   late String _currentTheme;
   String get currentTheme => _currentTheme;
 
+  static String resolve(String selection) => selection == 'system'
+      ? (WidgetsBinding.instance.platformDispatcher.platformBrightness ==
+              Brightness.dark ? 'dark' : 'light')
+      : selection;
+
   void _publish() {
-    _currentTheme = _selection == 'system'
-        ? (WidgetsBinding.instance.platformDispatcher.platformBrightness ==
-                  Brightness.dark
-              ? 'dark'
-              : 'light')
-        : _selection;
+    _currentTheme = resolve(_selection);
     AppColors.currentTheme = _currentTheme;
     updateSystemUIOverlayStyle();
     notifyListeners();
