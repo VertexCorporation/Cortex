@@ -98,6 +98,7 @@ class Review extends StatefulWidget {
   State<Review> createState() => _ReviewState();
 }
 class _ReviewState extends State<Review> {
+  int attempt = 0;
   Message message = Message(text:'', isUserMessage:false, model:'cortex/auto', isThinking:true);
   @override
   void initState() {
@@ -112,6 +113,15 @@ class _ReviewState extends State<Review> {
         await Future<void>.delayed(const Duration(milliseconds: 370));
       }
       setState(() => message = message.copyWith(isThinking:false));
+      await Future<void>.delayed(const Duration(seconds: 3));
+      setState(() {
+        attempt++;
+        message = Message(
+          text: 'Bütün yanıt tek seferde geldiğinde de kelimeler sırayla görünmeli. Önce bu cümleyi, sonra ikinci satırı izleyebilirsin. **Kalın yazı** da aynı şekilde yumuşakça beliriyor.',
+          isUserMessage: false,
+          model: 'cortex/auto',
+        );
+      });
     });
   }
   @override
@@ -127,13 +137,14 @@ class _ReviewState extends State<Review> {
     ],
     child: MaterialApp(
       locale: const Locale('tr'),
+      debugShowCheckedModeBanner: false,
       theme: ThemeData(brightness: Brightness.dark, fontFamily: 'Inter'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
 
         body: SafeArea(child: SingleChildScrollView(child: AIMessageTile(
-          message: message, avatarPath: 'assets/icons/self.svg',
+          key: ValueKey(attempt), message: message, avatarPath: 'assets/icons/self.svg',
         ))),
       ),
     ),

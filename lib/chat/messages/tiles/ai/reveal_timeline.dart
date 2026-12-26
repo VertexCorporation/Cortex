@@ -166,7 +166,7 @@ class RevealTimeline extends ChangeNotifier {
       if (networkComplete && _catchUpRate == 0 && pendingLength > 100) {
         _catchUpRate = math.min(pendingLength / .65, 590.0 + pendingLength / 2.4);
       }
-      final target = 27.0 + math.min(pendingLength * 1.7, 165.0 + pendingLength * .45);
+      final target = 27.0 + math.min(pendingLength * 1.7, 315.0 + pendingLength * .45);
       final weight = 1 - math.exp(-ms / 95);
       _rate = _rate == 0 || wasSettled ? target : _rate + (target - _rate) * weight;
       final rate = _catchUpRate > 0 ? _catchUpRate : _rate;

@@ -74,7 +74,7 @@ jobs:
           flutter build apk -t test/review_android.dart --debug --target-platform android-x64
           test -s build/app/outputs/flutter-apk/app-debug.apk
           (cd android && ./gradlew --stop) || true
-      - name: Install and record two launches
+      - name: Record streamed bursts and a one-shot completed message
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
@@ -86,12 +86,14 @@ jobs:
           script: |
             mkdir -p launch-review
             adb install -r build/app/outputs/flutter-apk/app-debug.apk
+            adb shell wm size 540x1200
+            adb shell wm density 210
             adb shell wm dismiss-keyguard
             adb shell am start -W -n com.vertex.cortex/.MainActivity
-            adb shell screenrecord --size 720x1600 --time-limit 14 /sdcard/review.mp4
+            adb shell screenrecord --size 540x1200 --time-limit 21 /sdcard/review.mp4
             adb pull /sdcard/review.mp4 launch-review/review.mp4
             adb logcat -d -s flutter > launch-review/log.txt
-            ffmpeg -v error -i launch-review/review.mp4 -vf "fps=5,scale=360:-1,tile=7x10" -frames:v 1 launch-review/frames.jpg
+            ffmpeg -v error -i launch-review/review.mp4 -vf "fps=5,scale=360:-1,tile=7x15" -frames:v 1 launch-review/frames.jpg
       - name: Save recordings and launch diagnostics
         if: always()
         uses: actions/upload-artifact@v4
