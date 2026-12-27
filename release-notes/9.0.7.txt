@@ -1,0 +1,33 @@
+<en-US>
+CORTEX 9.0.7
+CHAT: Faster new chats and smoother transitions between conversations.
+FLUX: Save temporary chats whenever you want.
+PLUGINS: Instant @ filtering and smoother category transitions.
+VOICE: More natural pauses and improved interruption detection.
+MEDIA: Redesigned image viewer with elastic zoom and glass controls.
+INTERFACE: Refined Space loading, offline setup and animations.
+
+Update now for an even better Cortex experience.
+</en-US>
+<de-DE>
+CORTEX 9.0.7
+CHAT: Schnellere neue Chats und sanftere Übergänge.
+FLUX: Temporäre Chats jederzeit speichern.
+PLUGINS: Sofortige @-Filterung und flüssigere Kategorieübergänge.
+SPRACHE: Natürlichere Pausen und bessere Erkennung von Unterbrechungen.
+MEDIEN: Neuer Bildbetrachter mit elastischem Zoom und Glaseffekten.
+DESIGN: Verbesserte Ladeanimationen, Offline-Einrichtung und Übergänge.
+
+Jetzt aktualisieren und Cortex neu erleben.
+</de-DE>
+<tr-TR>
+CORTEX 9.0.7
+SOHBET: Daha hızlı yeni sohbet oluşturma ve akıcı sohbet geçişleri.
+FLUX: Geçici sohbetlerinizi dilediğiniz zaman kaydedin.
+EKLENTİLER: Anında @ filtreleme ve akıcı kategori geçişleri.
+SES: Daha doğal duraksamalar ve gelişmiş söz kesme algılama.
+MEDYA: Esnek yakınlaştırma ve camsı butonlarla yenilenen görsel görüntüleyici.
+ARAYÜZ: Space yükleme ekranı, çevrimdışı kurulum ve animasyonlar iyileştirildi.
+
+Daha iyi bir Cortex deneyimi için şimdi güncelleyin.
+</tr-TR>
