@@ -22,7 +22,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 void registerReview() {
   if (!const bool.fromEnvironment('EXPORT_CHAT')) return;
-  testWidgets('9.4.0 component review at phone width', (t) async {
+  testWidgets('9.0.4 component review at phone width', (t) async {
     final initial = AppColors.currentTheme;
     addTearDown(() => AppColors.currentTheme = initial);
     t.view.physicalSize = const Size(390, 780);

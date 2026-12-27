@@ -3,7 +3,7 @@ description: "Core of Artificial Intelligence"
 
 publish_to: 'none'
 
-version: 9.4.0+927
+version: 9.0.4+928
 
 environment:
   sdk: '>=3.13.0 <4.0.0'
