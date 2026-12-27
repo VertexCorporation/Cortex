@@ -95,15 +95,15 @@ class DbHelper {
   Future<Database> get db async {
     final requested = _resolveAccount();
     if (_db?.isOpen == true && _openedFor == requested) return _db!;
-    final previous = _openingDb;
-    if (previous != null && _openingFor != requested) {
+    while (_openingDb != null && _openingFor != requested) {
+      final previous = _openingDb!;
       try {
         await previous;
       } catch (_) {
         // The previous account's open failure is unrelated to this account.
       }
       if (_resolveAccount() != requested) throw StateError('Database account changed');
-      return db;
+      if (_db?.isOpen == true && _openedFor == requested) return _db!;
     }
     _openingFor = requested;
     final opening = _openingDb ??= _open().whenComplete(() {
@@ -189,7 +189,9 @@ class DbHelper {
           'sync_state', 'media_blobs', 'remote_media', 'message_meta',
           'trg_message_meta_ins', 'trg_message_meta_conv_del',
           'trg_sync_conv_ins', 'trg_sync_conv_upd', 'trg_sync_conv_del',
-          'trg_sync_msg_ins', 'trg_sync_msg_upd', 'trg_sync_msg_del'])) return;
+          'trg_sync_msg_ins', 'trg_sync_msg_upd', 'trg_sync_msg_del'])) {
+      return;
+    }
     await db.transaction((txn) async {
       for (final field in conversationFields.entries) {
         if (!chats.contains(field.key)) {

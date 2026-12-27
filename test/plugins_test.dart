@@ -235,6 +235,14 @@ void main() {
     expect(span.toPlainText().length, controller.text.length);
     expect(span.toPlainText(), isNot(contains('@')));
     expect((span.children![2] as TextSpan).style!.fontWeight, FontWeight.bold);
+    final before = tester.getRect(find.byIcon(Icons.mail_outline));
+    controller.value = controller.value.copyWith(
+      composing: TextRange(start: 3, end: controller.text.length),
+    );
+    await tester.pump();
+    expect(tester.getRect(find.byIcon(Icons.mail_outline)), before);
+    expect(controller.buildTextSpan(context: tester.element(find.byType(TextField)),
+        style: null, withComposing: true).toPlainText().length, controller.text.length);
     for (final suffix in ["'den", '’de', 'ʼi']) {
       expect(draft.snapshot('u', '@Gmail$suffix'), [gmail]);
     }

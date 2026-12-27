@@ -64,6 +64,7 @@ class SyncRunReport {
   int skippedUnchanged = 0;
   int mediaUploaded = 0;
   int mediaDownloaded = 0;
+  bool pending = false;
 
   @override
   String toString() =>
@@ -281,13 +282,20 @@ class SyncEngine {
     final failures = await db.query(
       'sync_outbox',
       columns: ['kind'],
-      where: manual ? null : 'attempts > 0 AND lastError IS NOT NULL',
+      where: 'attempts > 0 AND lastError IS NOT NULL',
       limit: 1,
     );
     if (prefs.syncMedia) {
       report.mediaDownloaded += await _downloadPendingMedia(limit: 40);
     }
     if (failures.isNotEmpty) throw StateError('Pending sync failures');
+    _checkActive();
+    // A settling open message or a capped batch is pending, not a failure.
+    // Do not report a new success timestamp until the queue is drained.
+    if (await pendingCount() > 0) {
+      report.pending = true;
+      return report;
+    }
     prefs.lastSuccessAt = DateTime.now();
     await prefs.save(uid);
     debugPrint('[Sync] run complete: $report');

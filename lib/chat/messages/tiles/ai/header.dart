@@ -353,7 +353,7 @@ class _IdentityLabelState extends State<_IdentityLabel> {
         switchOutCurve: Curves.easeIn,
         layoutBuilder: (current, previous) => Stack(
           alignment: AlignmentDirectional.centerStart,
-          children: [...previous, if (current != null) current],
+          children: [...previous, ?current],
         ),
         transitionBuilder: (child, animation) {
           final direction = Directionality.of(context);

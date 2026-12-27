@@ -1,6 +1,27 @@
 part of '../plugins_test.dart';
 
 void _registerActions() {
+  test('plain web queries allow native grounding and keep file tools when scoped', () async {
+    final auth = TestAuth()..user = TestUser('u', (_) async => 'token');
+    final dio = Dio();
+    addTearDown(() => dio.close(force: true));
+    late Json request;
+    dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
+      request = jsonDecode(options.data);
+      handler.resolve(Response(requestOptions: options, data: ResponseBody.fromString(
+        'event: done\ndata: {"truncated":false}\n\n', 200)));
+    }));
+    for (final query in ['search', 'search document_scope']) {
+      await ApiService(auth: auth, dio: dio).getOnlineModelResponse(
+        modelId: 'cortex/auto', userInput: query, context: [],
+        localizations: AppLocalizationsEn(), langCode: 'en', enableWebSearch: true,
+      );
+      expect(request['enableWebSearch'], isTrue);
+      expect(request.containsKey('tools'), query.contains('document_scope'));
+      expect(request.containsKey('tool_choice'), query.contains('document_scope'));
+    }
+  });
+
   test('complete simultaneous plugin calls retain IDs and object arguments', () async {
     final client = FakeApi();
     final turn = await discover(client);

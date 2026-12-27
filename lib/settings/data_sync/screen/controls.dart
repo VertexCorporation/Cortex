@@ -31,9 +31,9 @@ class _StatusCard extends StatelessWidget {
         Icons.sync,
       ),
       SyncPhase.idle => (
-        l10n.dataSyncStateIdle,
+        sync.pendingChanges > 0 ? l10n.dataSyncPending(sync.pendingChanges) : l10n.dataSyncStateIdle,
         StoragePalette.documents,
-        Icons.cloud_done,
+        sync.pendingChanges > 0 ? Icons.cloud_queue : Icons.cloud_done,
       ),
       SyncPhase.waitingForWifi => (
         l10n.dataSyncStateWaitingWifi,
@@ -120,7 +120,7 @@ class _StatusCard extends StatelessWidget {
                       ),
                   ],
                 ),
-                if (sync.enabled && sync.pendingChanges > 0) ...[
+                if (sync.enabled && sync.pendingChanges > 0 && sync.phase != SyncPhase.idle) ...[
                   const SizedBox(height: 8),
                   _DialogText(
                     l10n.dataSyncPending(sync.pendingChanges),

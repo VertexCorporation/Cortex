@@ -316,7 +316,7 @@ class CaptureControls extends StatelessWidget {
       ])),
       Align(alignment: Alignment.bottomRight, child: TweenAnimationBuilder<double>(
         tween: Tween(end: expanded ? 1.0 : 0.0), duration: speed, curve: Curves.easeInOutCubic,
-        builder: (_, t, __) => Stack(alignment: Alignment.bottomCenter, children: [
+        builder: (_, t, _) => Stack(alignment: Alignment.bottomCenter, children: [
           if (t > 0) IgnorePointer(ignoring: !expanded, child: Opacity(opacity: t,
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Transform.translate(offset: Offset(0, 96 * (1-t)),

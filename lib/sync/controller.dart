@@ -200,8 +200,13 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
     _lastError = null;
     _setPhase(SyncPhase.syncing);
     try {
-      await engine.run(manual: manual);
+      final report = await engine.run(manual: manual);
       if (!_valid(epoch)) return false;
+      if (report.pending) {
+        _setPhase(SyncPhase.idle);
+        _scheduleSoon();
+        return false;
+      }
       _setPhase(SyncPhase.idle);
       return true;
     } on SyncPermanentError catch (e) {
@@ -224,8 +229,8 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
       return false;
     } finally {
       if (_valid(epoch)) {
-        _busy = false;
         await _updatePending();
+        if (_valid(epoch)) _busy = false;
         _notify();
       }
     }
@@ -380,8 +385,8 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
       _lastError = null;
     } finally {
       if (_valid(epoch)) {
-        _busy = false;
         await _updatePending();
+        if (_valid(epoch)) _busy = false;
         _notify();
       }
     }
@@ -394,7 +399,8 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
       return;
     }
     try {
-      _pending = await engine.pendingCount();
+      final count = await engine.pendingCount();
+      if (_engine == engine) _pending = count;
     } catch (_) {}
   }
 

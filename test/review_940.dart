@@ -203,9 +203,13 @@ void registerReview() {
     filter.dispose();
     expect(AudioViewer.route('fixture'),isA<MaterialPageRoute<void>>());
     expect(VideoViewer.route('fixture'),isA<MaterialPageRoute<void>>());
-    final file=File('build/chat-examples/review-cam-25.png');
+    await mount(const Center(child:SizedBox(width:390,height:360,
+      child:Stack(fit:StackFit.expand,children:[art,Center(child:CortexMascot(size:120,color:Colors.white))]))));
+    await snap('art');
+    final file=File('build/chat-examples/review-art.png');
+    final context=t.element(find.byKey(key));
+    await t.runAsync(() => precacheImage(FileImage(file),context).timeout(const Duration(seconds:8)));
     await mount(PhotoViewer(imageFile:file));
-    await t.runAsync(() => precacheImage(FileImage(file),t.element(find.byType(PhotoViewer))));
     await t.pump();
     await snap('photo');
     await t.pumpWidget(const SizedBox());
