@@ -8,9 +8,8 @@
 // during playback are the USER starting to talk rather than the assistant's
 // own voice bouncing back.
 //
-// One kind of evidence alone is not enough — loud echo looks like speech,
-// and speaker bleed transcribes as confident words. The detector fires only
-// when several independent signals agree:
+// A sudden sustained jump can interrupt without waiting for a transcript.
+// Otherwise, require the following independent signals:
 //
 //   * a transcript the provider was confident about (>= [minConfidence]),
 //     with at least [minWords] words (single-word echoes are rejected),
@@ -93,6 +92,8 @@ class BargeInDetector {
       _assistantFingerprints.removeAt(0);
     }
     _assistantStoppedAt = null;
+    _transcriptEvidence = false;
+    acceptedTranscript = '';
     _surge = null;
     _previous = null;
     _echo = false;
@@ -133,6 +134,8 @@ class BargeInDetector {
       if (echoSimilarity(text, fingerprint) >= echoSimilarityLimit ||
           fingerprint.split(' ').contains(_normalize(text))) {
         _echo = true;
+        _transcriptEvidence = false;
+        acceptedTranscript = '';
         _surge = null;
         return;
       }
@@ -146,11 +149,12 @@ class BargeInDetector {
   void onLevel(double level) {
     // Require a sharp rise followed by sustained near-peak input.
     // This fast path does not wait for a remote transcript.
-    if (level < .75) {
+    if (level < .43) {
       _surge = null;
       if (level < amplitudeFloor) _echo = false;
-    } else if (!_echo && _previous != null && level - _previous! >= .42) {
-      _surge = _clock();
+    } else if (!_echo && level >= .60 && _previous != null &&
+        level - _previous! >= .32) {
+      _surge ??= _clock();
     }
     _previous = level;
     if (level > amplitudeFloor) {

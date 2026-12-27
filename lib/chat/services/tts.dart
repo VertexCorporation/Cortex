@@ -48,6 +48,8 @@ class TtsService with ChangeNotifier {
 
   int _generation = 0;
   int _playingPiece = -1;
+  Future<Uint8List?>? _nextAudio;
+  int _nextAudioIndex = -1;
   AudioPlayer? _remotePlayer;
   StreamSubscription<void>? _remoteComplete;
   StreamSubscription<Duration>? _remotePosition;
@@ -108,6 +110,7 @@ class TtsService with ChangeNotifier {
       await _flutterTts.setPitch(1.0);
 
       _flutterTts.setStartHandler(() {
+        if (_engine != _TtsEngine.device || _originalText.isEmpty) return;
         _state = TtsState.playing;
         notifyListeners();
       });
@@ -133,6 +136,7 @@ class TtsService with ChangeNotifier {
       });
 
       _flutterTts.setCancelHandler(() {
+        if (_engine != _TtsEngine.device) return;
         if (_isInterrupted || _state == TtsState.paused) return;
 
         _state = TtsState.idle;
@@ -142,6 +146,7 @@ class TtsService with ChangeNotifier {
       });
 
       _flutterTts.setErrorHandler((message) {
+        if (_engine != _TtsEngine.device) return;
         debugPrint('[TtsService] Error');
         _state = TtsState.idle;
         _progress = 0.0;
@@ -149,6 +154,7 @@ class TtsService with ChangeNotifier {
       });
 
       _flutterTts.setProgressHandler((text, start, end, word) {
+        if (_engine != _TtsEngine.device) return;
         // Calculate progress based on character position relative to ORIGINAL full text
         if (_originalText.isNotEmpty) {
           // end is relative to the current chunk being spoken
@@ -179,7 +185,12 @@ class TtsService with ChangeNotifier {
     }
 
     if (languageCode != null) {
-      await setLanguage(languageCode);
+      try {
+        await setLanguage(languageCode);
+      } catch (_) {
+        // A missing device voice must not block the selected cloud voice.
+        debugPrint('[TtsService] Device language unavailable');
+      }
     }
 
     if (generation != _generation) return;

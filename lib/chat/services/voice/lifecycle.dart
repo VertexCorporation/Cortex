@@ -49,7 +49,7 @@ extension _VoiceServiceLifecycle on VoiceService {
     //    The microphone is never muted during playback; the detector's
     //    gates (sustained amplitude + confident, non-echo transcript)
     //    decide what counts as the user talking over the audio.
-    if (_state == VoiceState.speaking && _speechService.isRemoteActive) {
+    if (_canBargeIn && (_speechService.isRemoteActive || _speechService.isListening)) {
       _bargeIn.onLevel(_speechService.soundLevel);
       if (_bargeIn.shouldBargeIn) {
         _interruptForBargeIn(gen);
@@ -72,7 +72,12 @@ extension _VoiceServiceLifecycle on VoiceService {
       );
       if (hasRecognizedText) {
         _emptyNativeRestarts = 0;
-        unawaited(_finalizeUserSpeech(gen));
+        // Native engines can stop before the user has finished a clause.
+        // Keep the existing turn deadline even if the OS ends capture early.
+        if (_silenceTimer?.isActive != true &&
+            _providerEndTurnTimer?.isActive != true) {
+          _resetSilenceTimer(gen);
+        }
       } else if (_emptyNativeRestarts >= VoiceService._maxEmptyNativeRestarts) {
         _updateState(VoiceState.failed);
         unawaited(_endSession(gen, VoiceEndReason.error));

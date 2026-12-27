@@ -38,6 +38,17 @@ class _ActivityLine extends StatelessWidget {
   Widget build(BuildContext context) {
     final reduced = MediaQuery.disableAnimationsOf(context);
     final color = _activityInk;
+    final shimmer = live && !reduced;
+    final text = Text(
+      label,
+      style: TextStyle(
+        fontFamily: 'Inter',
+        fontSize: 15 * scale,
+        height: 1.44,
+        fontWeight: FontWeight.w400,
+        color: color,
+      ),
+    );
     return Semantics(
       liveRegion: live,
       child: Padding(
@@ -61,26 +72,28 @@ class _ActivityLine extends StatelessWidget {
                 duration: reduced ? Duration.zero : const Duration(milliseconds: 170),
                 curve: Curves.easeOutCubic,
                 child: AnimatedSwitcher(
-                duration: reduced
-                    ? Duration.zero
-                    : const Duration(milliseconds: 165),
-                layoutBuilder: (child, previous) => Stack(
-                  alignment: AlignmentDirectional.centerStart,
-                  children: [...previous, ?child],
-                ),
-                child: Text(
-                  label,
-                  key: ValueKey(label),
-                  style: TextStyle(
-                    fontFamily: 'Inter',
-                    fontSize: 15 * scale,
-                    height: 1.44,
-                    fontWeight: FontWeight.w400,
-                    color: color,
+                  duration: reduced
+                      ? Duration.zero
+                      : const Duration(milliseconds: 185),
+                  layoutBuilder: (child, previous) => Stack(
+                    alignment: AlignmentDirectional.centerStart,
+                    children: [...previous, ?child],
+                  ),
+                  child: KeyedSubtree(
+                    key: ValueKey((label, shimmer)),
+                    child: shimmer
+                        ? RepaintBoundary(
+                            child: Shimmer.fromColors(
+                              baseColor: color.withValues(alpha: .48),
+                              highlightColor: color.withValues(alpha: 1),
+                              period: const Duration(milliseconds: 1100),
+                              child: text,
+                            ),
+                          )
+                        : text,
                   ),
                 ),
               ),
-            ),
             ),
             if (trailing != null) ...[const SizedBox(width: 5), trailing!],
           ],
