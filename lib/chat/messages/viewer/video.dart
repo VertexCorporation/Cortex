@@ -180,169 +180,180 @@ class _VideoViewerState extends State<VideoViewer>
     final l = AppLocalizations.of(context)!;
     final c = _controller;
     return Scaffold(
-      backgroundColor: Colors.black,
-      body: SafeArea(
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () {
-                setState(() => _showControls = !_showControls);
-                reveal();
-              },
-              child: InteractiveViewer(
-                transformationController: _transformationController,
-                onInteractionEnd: _onInteractionEnd,
-                onInteractionUpdate: _onInteractionUpdate,
-                minScale: _minScale,
-                maxScale: _maxScale,
-                child: Center(
-                  child: _isLoading
-                      ? const ActionShimmer(preview: true, color: Colors.white)
-                      : _errorText != null || c == null
-                      ? Text(
-                          l.requestFailed,
-                          style: const TextStyle(color: Colors.white),
-                        )
-                      : AspectRatio(
-                          aspectRatio: c.value.aspectRatio,
-                          child: VideoPlayer(c),
-                        ),
+      backgroundColor: AppColors.background,
+      body: MediaGlow(
+        // Both views reference the same texture, playback clock and audio.
+        frame: c == null || !c.value.isInitialized || _errorText != null
+            ? null
+            : FittedBox(
+                fit: BoxFit.cover,
+                clipBehavior: Clip.hardEdge,
+                child: SizedBox(
+                  width: 360 * c.value.aspectRatio,
+                  height: 360,
+                  child: VideoPlayer(c),
                 ),
               ),
-            ),
-            Positioned(
-              top: 8,
-              left: 12,
-              right: 12,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  IconButton.filledTonal(
-                    onPressed: () => Navigator.pop(context),
-                    icon: const VertexIcon(Icons.arrow_back),
-                  ),
-                  FilledButton(
-                    onPressed: editing
-                        ? null
-                        : () async {
-                            setState(() => editing = true);
-                            try {
-                              await c?.pause();
-                              if (context.mounted) {
-                                await _attach(context, widget.videoPath, false);
-                              }
-                            } catch (_) {
-                              if (context.mounted) {
-                                IntrovertNotificationService.show(
-                                  context,
-                                  l.requestFailed,
-                                  type: NotificationType.error,
-                                );
-                              }
-                            } finally {
-                              if (mounted) setState(() => editing = false);
-                            }
-                          },
-                    child: Text(l.edit),
-                  ),
-                ],
-              ),
-            ),
-            if (c != null)
-              Positioned(
-                bottom: 12,
-                left: 16,
-                right: 16,
-                child: IgnorePointer(
-                  ignoring: !_showControls,
-                  child: AnimatedOpacity(
-                    duration: CortexDesign.motion,
-                    opacity: _showControls ? 1 : 0,
-                    child: ValueListenableBuilder(
-                      valueListenable: c,
-                      builder: (context, v, _) => Material(
-                        color: Colors.black54,
-                        borderRadius: BorderRadius.circular(25),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 8,
+        child: SafeArea(
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () {
+                  setState(() => _showControls = !_showControls);
+                  reveal();
+                },
+                child: InteractiveViewer(
+                  transformationController: _transformationController,
+                  onInteractionEnd: _onInteractionEnd,
+                  onInteractionUpdate: _onInteractionUpdate,
+                  minScale: _minScale,
+                  maxScale: _maxScale,
+                  child: Center(
+                    child: _isLoading
+                        ? const ActionShimmer(preview: true, color: Colors.white)
+                        : _errorText != null || c == null
+                        ? Text(
+                            l.requestFailed,
+                            style: const TextStyle(color: Colors.white),
+                          )
+                        : AspectRatio(
+                            aspectRatio: c.value.aspectRatio,
+                            child: VideoPlayer(c),
                           ),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              PlaybackSlider(playing:v.isPlaying&&!v.isBuffering,unitsPerSecond:1000*v.playbackSpeed,
-                                value: v.position.inMilliseconds
-                                    .clamp(0, v.duration.inMilliseconds)
-                                    .toDouble(),
-                                max: v.duration.inMilliseconds.toDouble(),
-                                activeColor: Colors.white,
-                                onChangeStart: (_) => _hide?.cancel(),
-                                onChanged: (x) =>
-                                    c.seekTo(Duration(milliseconds: x.round())),
-                                onChangeEnd: (_) => reveal(),
-                              ),
-                              FittedBox(
-                                child: Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Text(
-                                      _formatDuration(v.position),
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                    IconButton(
-                                      color: Colors.white,
-                                      onPressed: () {
-                                        _seekBy(const Duration(seconds: -10));
-                                        reveal();
-                                      },
-                                      icon: const VertexIcon(Icons.replay_10),
-                                    ),
-                                    IconButton.filled(
-                                      onPressed: () async {
-                                        if (v.isPlaying) {
-                                          await c.pause();
-                                        } else {
-                                          await c.play();
-                                        }
-                                        if (mounted) reveal();
-                                      },
-                                      icon: VertexIcon(
-                                        v.isPlaying
-                                            ? Icons.pause
-                                            : Icons.play_arrow,
-                                      ),
-                                    ),
-                                    IconButton(
-                                      color: Colors.white,
-                                      onPressed: () {
-                                        _seekBy(const Duration(seconds: 10));
-                                        reveal();
-                                      },
-                                      icon: const VertexIcon(Icons.forward_10),
-                                    ),
-                                    Text(
-                                      _formatDuration(v.duration),
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                      ),
-                                    ),
-                                  ],
+                  ),
+                ),
+              ),
+              Positioned(
+                top: 8,
+                left: 12,
+                right: 12,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const MediaBackButton(),
+                    FilledButton(
+                      onPressed: editing
+                          ? null
+                          : () async {
+                              setState(() => editing = true);
+                              try {
+                                await c?.pause();
+                                if (context.mounted) {
+                                  await _attach(context, widget.videoPath, false);
+                                }
+                              } catch (_) {
+                                if (context.mounted) {
+                                  IntrovertNotificationService.show(
+                                    context,
+                                    l.requestFailed,
+                                    type: NotificationType.error,
+                                  );
+                                }
+                              } finally {
+                                if (mounted) setState(() => editing = false);
+                              }
+                            },
+                      child: Text(l.edit),
+                    ),
+                  ],
+                ),
+              ),
+              if (c != null)
+                Positioned(
+                  bottom: 12,
+                  left: 16,
+                  right: 16,
+                  child: IgnorePointer(
+                    ignoring: !_showControls,
+                    child: AnimatedOpacity(
+                      duration: CortexDesign.motion,
+                      opacity: _showControls ? 1 : 0,
+                      child: ValueListenableBuilder(
+                        valueListenable: c,
+                        builder: (context, v, _) => Material(
+                          color: Colors.black54,
+                          borderRadius: BorderRadius.circular(25),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 8,
+                            ),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                PlaybackSlider(playing:v.isPlaying&&!v.isBuffering,unitsPerSecond:1000*v.playbackSpeed,
+                                  value: v.position.inMilliseconds
+                                      .clamp(0, v.duration.inMilliseconds)
+                                      .toDouble(),
+                                  max: v.duration.inMilliseconds.toDouble(),
+                                  activeColor: Colors.white,
+                                  onChangeStart: (_) => _hide?.cancel(),
+                                  onChanged: (x) =>
+                                      c.seekTo(Duration(milliseconds: x.round())),
+                                  onChangeEnd: (_) => reveal(),
                                 ),
-                              ),
-                            ],
+                                FittedBox(
+                                  child: Row(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      Text(
+                                        _formatDuration(v.position),
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                      IconButton(
+                                        color: Colors.white,
+                                        onPressed: () {
+                                          _seekBy(const Duration(seconds: -10));
+                                          reveal();
+                                        },
+                                        icon: const VertexIcon(Icons.replay_10),
+                                      ),
+                                      IconButton.filled(
+                                        onPressed: () async {
+                                          if (v.isPlaying) {
+                                            await c.pause();
+                                          } else {
+                                            await c.play();
+                                          }
+                                          if (mounted) reveal();
+                                        },
+                                        icon: VertexIcon(
+                                          v.isPlaying
+                                              ? Icons.pause
+                                              : Icons.play_arrow,
+                                        ),
+                                      ),
+                                      IconButton(
+                                        color: Colors.white,
+                                        onPressed: () {
+                                          _seekBy(const Duration(seconds: 10));
+                                          reveal();
+                                        },
+                                        icon: const VertexIcon(Icons.forward_10),
+                                      ),
+                                      Text(
+                                        _formatDuration(v.duration),
+                                        style: const TextStyle(
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -311,7 +311,14 @@ class CaptureControls extends StatelessWidget {
     return Stack(alignment: Alignment.bottomCenter, children: [
       Align(alignment: Alignment.bottomLeft, child: Column(mainAxisSize: MainAxisSize.min, children: [
         if (onMode != null) button(video ? l.actionCamera : l.featureVideoShort,
-            video ? Icons.camera_alt_outlined : Icons.videocam_outlined, onMode),
+            video ? Icons.camera_alt_outlined : Icons.videocam_outlined, onMode,
+            glyph: AnimatedSwitcher(
+              duration: speed,
+              switchInCurve: Curves.easeInOut,
+              switchOutCurve: Curves.easeInOut,
+              child: VertexIcon(video ? Icons.camera_alt_outlined : Icons.videocam_outlined,
+                  key: ValueKey(video)),
+            )),
         button(m.backButtonTooltip, Icons.arrow_back, onBack),
       ])),
       Align(alignment: Alignment.bottomRight, child: TweenAnimationBuilder<double>(

@@ -345,41 +345,44 @@ class _IdentityLabelState extends State<_IdentityLabel> {
     final text = Text(label, key: ValueKey(busy), style: busy ? widget.style.copyWith(fontWeight: FontWeight.w400) : widget.style, maxLines: 1,
         overflow: TextOverflow.ellipsis);
     if (reduced) return text;
-    return ClipRect(
-      child: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 210),
-        reverseDuration: const Duration(milliseconds: 115),
-        switchInCurve: const Interval(.22, 1, curve: Curves.easeOutCubic),
-        switchOutCurve: Curves.easeIn,
+    return AnimatedSwitcher(
+        duration: const Duration(milliseconds: 260),
+        reverseDuration: const Duration(milliseconds: 165),
+        switchInCurve: const Interval(.38, 1, curve: Curves.easeOut),
+        switchOutCurve: Curves.easeInOut,
         layoutBuilder: (current, previous) => Stack(
+          clipBehavior: Clip.none,
           alignment: AlignmentDirectional.centerStart,
           children: [...previous, ?current],
         ),
         transitionBuilder: (child, animation) {
-          final direction = Directionality.of(context);
-          final slide = SlideTransition(
-            textDirection: direction,
-            position: Tween<Offset>(begin: const Offset(-1, 0), end: Offset.zero)
-                .animate(animation),
-            child: child,
-          );
+          final sign = Directionality.of(context) == TextDirection.ltr ? -1.0 : 1.0;
           return AnimatedBuilder(
             animation: animation,
-            child: slide,
-            builder: (_, moving) {
-              if (animation.isCompleted) return moving!;
+            child: child,
+            builder: (_, label) {
+              final t = animation.value;
+              if (t >= 1) return label!;
               final leaving = animation.status == AnimationStatus.reverse;
-              final t = leaving ? 1 - animation.value : animation.value;
-              final edge = t * 1.4 - .2;
-              return ShaderMask(
-                blendMode: BlendMode.dstIn,
-                shaderCallback: (bounds) => LinearGradient(
-                  colors: leaving
-                      ? const [Colors.transparent, Colors.white]
-                      : const [Colors.white, Colors.transparent],
-                  stops: [(edge - .2).clamp(0.0, 1.0).toDouble(), (edge + .2).clamp(0.0, 1.0).toDouble()],
-                ).createShader(bounds),
-                child: moving,
+              final edge = (leaving ? 1 - t : t) * 1.7 - .35;
+              // Keep the translation inside the icon gutter. Move the fade
+              // with the glyphs so neither end meets a hard clipping edge.
+              return Transform.translate(
+                offset: Offset(sign * (widget.style.fontSize ?? 14) * .25 * (1 - t), 0),
+                child: Opacity(
+                  opacity: t,
+                  child: ShaderMask(
+                    blendMode: BlendMode.dstIn,
+                    shaderCallback: (bounds) => LinearGradient(
+                      colors: leaving
+                          ? const [Colors.transparent, Colors.white]
+                          : const [Colors.white, Colors.transparent],
+                      stops: [(edge - .35).clamp(0.0, 1.0).toDouble(),
+                              (edge + .35).clamp(0.0, 1.0).toDouble()],
+                    ).createShader(bounds),
+                    child: label,
+                  ),
+                ),
               );
             },
           );
@@ -393,8 +396,6 @@ class _IdentityLabelState extends State<_IdentityLabel> {
                 child: text,
               )
             : text,
-
-      ),
     );
   }
 }

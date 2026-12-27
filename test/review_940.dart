@@ -174,21 +174,26 @@ void registerReview() {
     await snap('funds');
     await mount(Stack(children:[bar('Ayarlar'),panel('Tema',[
       for(final code in ['light','dark']) Padding(padding:const EdgeInsets.all(15),
-        child:Row(children:[Container(width:40,height:32,padding:const EdgeInsets.all(1.5),
+        child:Row(children:[Container(width:36,height:36,padding:const EdgeInsets.all(1.5),
           decoration:BoxDecoration(color:code=='light'?Colors.black:Colors.white,borderRadius:BorderRadius.circular(12)),
           child:DecoratedBox(decoration:BoxDecoration(color:AppColors.getThemeColors(code).background,borderRadius:BorderRadius.circular(9)))),
           const SizedBox(width:16),Text(code=='light'?'Açık':'Koyu')]))])]));
     await snap('theme');
     for(final audio in [true,false]) {
-      await mount(Stack(fit:StackFit.expand,children:[
+      await mount(MediaGlow(
+        frame:audio ? null : const FittedBox(fit:BoxFit.cover,clipBehavior:Clip.hardEdge,
+          child:SizedBox(height:240,width:390,child:art)),
+        child:Stack(fit:StackFit.expand,children:[
         if(!audio) const Center(child:SizedBox(height:240,width:390,child:art)),
-        Align(alignment:Alignment.topCenter,child:bar(audio?'Ses':'Video',Icons.download_outlined)),
+        if(audio) Align(alignment:Alignment.topCenter,child:bar('Ses',Icons.download_outlined))
+        else Positioned(left:12,right:12,top:8,child:Row(mainAxisAlignment:MainAxisAlignment.spaceBetween,
+          children:[const MediaBackButton(),FilledButton(onPressed:(){},child:const Text('Düzenle'))])),
         Center(child:Column(mainAxisSize:MainAxisSize.min,children:[
           if(audio) Row(mainAxisAlignment:MainAxisAlignment.center,children:[
             for(var i=0;i<48;i++) Container(margin:const EdgeInsets.all(1),width:3,height:12+(i*31%53).toDouble(),color:Colors.white70)]),
           const SizedBox(height:16),const VertexIcon(Icons.play_arrow,size:42)])),
         const Positioned(left:24,right:24,bottom:52,child:LinearProgressIndicator(value:.36,color:Colors.white)),
-      ]));
+      ])));
       await snap(audio?'audio':'video');
     }
     final filter=ValueNotifier(false);
@@ -227,6 +232,10 @@ void registerReview() {
     await t.runAsync(() => precacheImage(FileImage(file),context).timeout(const Duration(seconds:8)));
     await mount(PhotoViewer(imageFile:file));
     await t.pump();
+    Rect control(String name) => t.getRect(find.byKey(ValueKey('media-$name')));
+    final download = control('download');
+    expect(download.left - control('more').right, closeTo(control('share').left - download.right, .01));
+    expect(find.byType(MediaGlow), findsOneWidget);
     await snap('photo');
     await t.pumpWidget(const SizedBox());
     state.dispose();

@@ -9,6 +9,7 @@ import 'package:cortex/design.dart';
 // viewer.dart
 
 import 'dart:io';
+import 'dart:ui' as ui;
 import 'dart:async';
 
 import '../../main.dart' show mainScreenKey;
@@ -41,6 +42,48 @@ import '../screen/widgets/wave.dart';
 
 part 'viewer/video.dart';
 part 'viewer/audio.dart';
+
+/// Paint a muted copy behind the media without affecting gestures or zoom.
+class MediaGlow extends StatelessWidget {
+  const MediaGlow({super.key, required this.frame, required this.child});
+  final Widget? frame;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    fit: StackFit.expand,
+    children: [
+      if (frame != null)
+        IgnorePointer(child: ExcludeSemantics(child: ClipRect(
+          child: ImageFiltered(
+            imageFilter: ui.ImageFilter.blur(sigmaX: 34, sigmaY: 34, tileMode: TileMode.clamp),
+            child: frame!,
+          ),
+        ))),
+      if (frame != null)
+        IgnorePointer(child: ColoredBox(color: AppColors.background.withValues(alpha: .48))),
+      child,
+    ],
+  );
+}
+
+class MediaBackButton extends StatelessWidget {
+  const MediaBackButton({super.key});
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+    onPressed: () => Navigator.pop(context),
+    style: IconButton.styleFrom(
+      shape: const CircleBorder(),
+      minimumSize: const Size.square(44),
+      backgroundColor: AppColors.background.withValues(alpha: .68),
+      foregroundColor: CortexGlass.ink,
+      side: BorderSide(color: CortexGlass.ink.withValues(alpha: .26)),
+    ),
+    icon: const VertexIcon(Icons.arrow_back),
+  );
+}
 
 class PhotoViewer extends StatefulWidget {
   final File imageFile;
@@ -255,7 +298,7 @@ class PhotoViewerState extends State<PhotoViewer>
       side: BorderSide(color: CortexGlass.line),
     );
     final button = FilledButton.styleFrom(
-      foregroundColor: ink, backgroundColor: CortexGlass.fill,
+      foregroundColor: ink, backgroundColor: AppColors.background.withValues(alpha: .68),
       shape: shape, side: shape.side, padding: const EdgeInsets.symmetric(horizontal: 8),
       minimumSize: const Size(44, 44),
     );
@@ -283,129 +326,144 @@ class PhotoViewerState extends State<PhotoViewer>
       },
       child: Scaffold(
         backgroundColor: AppColors.background,
-        body: Theme(
-          data: Theme.of(context).copyWith(
-            filledButtonTheme: FilledButtonThemeData(style: button),
-            iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(
-              backgroundColor: CortexGlass.fill, foregroundColor: ink,
-              shape: shape, side: shape.side,
-            )),
-          ),
-          child: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              child: AnimatedSwitcher(
-                duration: duration,
-                transitionBuilder: (c, a) => FadeTransition(
-                  opacity: a,
-                  child: SlideTransition(
-                    position: Tween(
-                      begin: const Offset(0, .045),
-                      end: Offset.zero,
-                    ).animate(a),
-                    child: c,
+        body: MediaGlow(
+          frame: drawing ? null : Image.file(current, fit: BoxFit.cover, excludeFromSemantics: true),
+          child: Theme(
+            data: Theme.of(context).copyWith(
+              filledButtonTheme: FilledButtonThemeData(style: button),
+              iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(
+                backgroundColor: AppColors.background.withValues(alpha: .68), foregroundColor: ink,
+                shape: shape, side: shape.side,
+              )),
+            ),
+            child: SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                child: AnimatedSwitcher(
+                  duration: duration,
+                  transitionBuilder: (c, a) => FadeTransition(
+                    opacity: a,
+                    child: SlideTransition(
+                      position: Tween(
+                        begin: const Offset(0, .045),
+                        end: Offset.zero,
+                      ).animate(a),
+                      child: c,
+                    ),
                   ),
+                  child: drawing
+                      ? MarkupCanvas(
+                          current,
+                          _accept,
+                          remove: removing,
+                        )
+                      : Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            InteractiveViewer(
+                              transformationController: _transformationController,
+                              onInteractionEnd: _onInteractionEnd,
+                              onInteractionUpdate: _onInteractionUpdate,
+                              minScale: _minScale,
+                              maxScale: _maxScale,
+                              child: Image.file(current, fit: BoxFit.contain),
+                            ),
+                            Align(
+                              alignment: Alignment.topCenter,
+                              child: Row(
+                                children: [
+                                  const MediaBackButton(),
+                                  const Spacer(),
+                                  PopupMenuButton<int>(
+                                    key: const ValueKey('media-more'),
+                                    padding: EdgeInsets.zero,
+                                    child: Container(
+                                      width: 44, height: 44,
+                                      alignment: Alignment.center,
+                                      decoration: ShapeDecoration(color: AppColors.background.withValues(alpha: .68), shape: shape),
+                                      child: VertexIcon(Icons.more_vert, color: ink),
+                                    ),
+                                    onSelected: (i) {
+                                      if (i == 0) {
+                                        perform(resize);
+                                      } else {
+                                        perform(download);
+                                      }
+                                    },
+                                    itemBuilder: (_) => [
+                                      PopupMenuItem(
+                                        value: 0,
+                                        child: Text(l.resizeTool),
+                                      ),
+                                      PopupMenuItem(
+                                        value: 1,
+                                        child: Text(l.download),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(width: 6),
+                                  IconButton.filledTonal(
+                                    key: const ValueKey('media-download'),
+                                    style: IconButton.styleFrom(
+                                      fixedSize: const Size.square(44),
+                                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                      visualDensity: VisualDensity.standard,
+                                    ),
+                                    onPressed: () => perform(download),
+                                    icon: const VertexIcon(Icons.download_outlined),
+                                  ),
+                                  const SizedBox(width: 6),
+                                  SizedBox(
+                                    key: const ValueKey('media-share'),
+                                    width: (MediaQuery.sizeOf(context).width * .22).clamp(56.0, 100.0).toDouble(), child: FilledButton(
+                                      style: button,
+                                      onPressed: () => perform(share),
+                                      child: FittedBox(fit: BoxFit.scaleDown, child: Text(l.share, maxLines: 1, overflow: TextOverflow.visible)),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Align(
+                              alignment: Alignment.bottomCenter,
+                              child: Row(
+                                children: [
+                                  action(
+                                    Icons.edit_outlined,
+                                    l.edit,
+                                    () => perform(
+                                      () => _attach(context, current.path, true),
+                                    ),
+                                  ),
+                                  action(
+                                    Icons.gesture,
+                                    l.markupTool,
+                                    () => setState(() {
+                                      drawing = true;
+                                      removing = false;
+                                    }),
+                                  ),
+                                  action(
+                                    Icons.aspect_ratio,
+                                    l.resizeTool,
+                                    () => perform(resize),
+                                  ),
+                                  action(
+                                    Icons.auto_fix_normal,
+                                    l.removeTool,
+                                    () => setState(() {
+                                      drawing = true;
+                                      removing = true;
+                                    }),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            if (busy)
+                              Center(child: ActionShimmer(preview: true, color: ink)),
+                          ],
+                        ),
                 ),
-                child: drawing
-                    ? MarkupCanvas(
-                        current,
-                        _accept,
-                        remove: removing,
-                      )
-                    : Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          InteractiveViewer(
-                            transformationController: _transformationController,
-                            onInteractionEnd: _onInteractionEnd,
-                            onInteractionUpdate: _onInteractionUpdate,
-                            minScale: _minScale,
-                            maxScale: _maxScale,
-                            child: Image.file(current, fit: BoxFit.contain),
-                          ),
-                          Align(
-                            alignment: Alignment.topCenter,
-                            child: Row(
-                              children: [
-                                IconButton.filledTonal(
-                                  onPressed: () => Navigator.pop(context),
-                                  icon: const VertexIcon(Icons.arrow_back),
-                                ),
-                                const Spacer(),
-                                PopupMenuButton<int>(
-                                  icon: const VertexIcon(Icons.more_vert),
-                                  onSelected: (i) {
-                                    if (i == 0) {
-                                      perform(resize);
-                                    } else {
-                                      perform(download);
-                                    }
-                                  },
-                                  itemBuilder: (_) => [
-                                    PopupMenuItem(
-                                      value: 0,
-                                      child: Text(l.resizeTool),
-                                    ),
-                                    PopupMenuItem(
-                                      value: 1,
-                                      child: Text(l.download),
-                                    ),
-                                  ],
-                                ),
-                                IconButton.filledTonal(
-                                  onPressed: () => perform(download),
-                                  icon: const VertexIcon(Icons.download_outlined),
-                                ),
-                                const SizedBox(width: 6),
-                                SizedBox(
-                                  width: (MediaQuery.sizeOf(context).width * .22).clamp(56.0, 100.0).toDouble(), child: FilledButton(
-                                    style: button,
-                                    onPressed: () => perform(share),
-                                    child: FittedBox(fit: BoxFit.scaleDown, child: Text(l.share, maxLines: 1, overflow: TextOverflow.visible)),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Align(
-                            alignment: Alignment.bottomCenter,
-                            child: Row(
-                              children: [
-                                action(
-                                  Icons.edit_outlined,
-                                  l.edit,
-                                  () => perform(
-                                    () => _attach(context, current.path, true),
-                                  ),
-                                ),
-                                action(
-                                  Icons.gesture,
-                                  l.markupTool,
-                                  () => setState(() {
-                                    drawing = true;
-                                    removing = false;
-                                  }),
-                                ),
-                                action(
-                                  Icons.aspect_ratio,
-                                  l.resizeTool,
-                                  () => perform(resize),
-                                ),
-                                action(
-                                  Icons.auto_fix_normal,
-                                  l.removeTool,
-                                  () => setState(() {
-                                    drawing = true;
-                                    removing = true;
-                                  }),
-                                ),
-                              ],
-                            ),
-                          ),
-                          if (busy)
-                            Center(child: ActionShimmer(preview: true, color: ink)),
-                        ],
-                      ),
               ),
             ),
           ),
