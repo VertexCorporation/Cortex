@@ -249,6 +249,7 @@ jobs:
           set -o pipefail
           flutter pub get 2>&1 | tee build-logs/ios-pub-get.log
           flutter gen-l10n 2>&1 | tee build-logs/ios-gen-l10n.log
+          flutter analyze --no-pub --no-fatal-infos --no-fatal-warnings lib/security/passkeys.dart
           (cd ios && pod install --repo-update) 2>&1 | tee build-logs/ios-pod-install.log
 
       - name: Check iOS signing credentials
@@ -288,6 +289,7 @@ jobs:
           flutter build ipa \
             --release \
             --build-number="${IOS_BUILD_NUMBER}" \
+            --dart-define="CORTEX_DISABLE_IOS_PASSKEYS=${CORTEX_DISABLE_IOS_PASSKEYS:-false}" \
             --export-options-plist=ios/ExportOptions.plist \
             2>&1 | tee build-logs/ios-release-ipa.log
 
