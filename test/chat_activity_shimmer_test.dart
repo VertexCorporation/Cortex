@@ -38,6 +38,15 @@ void main() {
     expect(find.byType(Shimmer), findsNothing);
   });
 
+  testWidgets('requesting user approval ends the running effect', (tester) async {
+    await tester.pumpWidget(view(ActivityState.running));
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpWidget(view(ActivityState.approval));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.byType(Shimmer), findsNothing);
+    expect(find.text('Awaiting approval'), findsOneWidget);
+  });
+
   testWidgets('reduced motion uses static labels', (tester) async {
     await tester.pumpWidget(view(ActivityState.running, reduced: true));
     expect(find.byType(Shimmer), findsNothing);

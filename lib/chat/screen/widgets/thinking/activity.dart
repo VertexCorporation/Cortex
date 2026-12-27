@@ -26,12 +26,14 @@ class _ActivityLine extends StatelessWidget {
     this.label,
     this.scale, {
     this.live = false,
+    this.awaitingApproval = false,
     this.trailing,
   });
   final Widget icon;
   final String label;
   final double scale;
   final bool live;
+  final bool awaitingApproval;
   final Widget? trailing;
 
   @override
@@ -50,7 +52,7 @@ class _ActivityLine extends StatelessWidget {
       ),
     );
     return Semantics(
-      liveRegion: live,
+      liveRegion: live || awaitingApproval,
       child: Padding(
         padding: EdgeInsets.symmetric(vertical: 8 * scale),
         child: Row(
@@ -219,7 +221,8 @@ class ToolActivityWidget extends StatelessWidget {
           : VertexIcon(icon),
       label,
       scale,
-      live: active || step.state == ActivityState.approval,
+      live: active,
+      awaitingApproval: step.state == ActivityState.approval,
     );
   }
 }
