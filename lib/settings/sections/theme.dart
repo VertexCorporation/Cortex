@@ -144,9 +144,9 @@ class AppThemeSection extends StatelessWidget {
                   final resolved = ThemeProvider.resolve(code);
                   final colors = AppColors.getThemeColors(resolved);
                   return Container(
-                    width: 40,
-                    height: 32,
-                    padding: const EdgeInsets.all(3),
+                    width: 36,
+                    height: 36,
+                    padding: const EdgeInsets.all(1.5),
                     decoration: BoxDecoration(
                       color: colors.primaryColor.inverted,
                       borderRadius: BorderRadius.circular(12),

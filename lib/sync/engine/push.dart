@@ -24,7 +24,14 @@ extension _SyncEnginePush on SyncEngine {
         final entry = _OutboxEntry.fromRow(raw);
         try {
           final prep = await _prepare(db, entry, due, report);
-          if (prep == null) continue; // postponed (chat still being written)
+          if (prep == null) {
+            // Let other chats progress even when a full page is still settling.
+            await db.update('sync_outbox', {
+              'nextAttemptAt': entry.enqueuedAt + SyncEngine._openChatSettle.inMilliseconds,
+            }, where: 'kind = ? AND entityId = ? AND enqueuedAt = ?',
+              whereArgs: [entry.kind, entry.entityId, entry.enqueuedAt]);
+            continue;
+          }
           mediaDelta += prep.mediaBytesAdded;
           prepared.add(prep);
         } on SyncPermanentError {

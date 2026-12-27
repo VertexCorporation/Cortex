@@ -188,7 +188,7 @@ KARAKTERİ KOR.''';
               onChanged: onChanged,
               style:
                   TextStyle(color: AppColors.primaryColor.inverted, fontSize: 14),
-              decoration: InputDecoration(
+              decoration: panelFieldDecoration(context).copyWith(
                 counterText: '',
                 floatingLabelBehavior: FloatingLabelBehavior.never,
                 labelText: label,
@@ -197,21 +197,6 @@ KARAKTERİ KOR.''';
                 hintStyle: TextStyle(
                     color: AppColors.tertiaryColor.withValues(alpha: 0.5),
                     fontSize: 13),
-                filled: true,
-                fillColor: Theme.of(context).inputDecorationTheme.fillColor,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide(color: AppColors.border),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide: BorderSide(color: AppColors.border),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
-                  borderSide:
-                      BorderSide(color: AppColors.senaryColor, width: 1.5),
-                ),
               ),
             ),
           )
@@ -221,26 +206,11 @@ KARAKTERİ KOR.''';
             onChanged: onChanged,
             style:
                 TextStyle(color: AppColors.primaryColor.inverted, fontSize: 14),
-            decoration: InputDecoration(
+            decoration: panelFieldDecoration(context).copyWith(
               hintText: hint,
               hintStyle: TextStyle(
                   color: AppColors.tertiaryColor.withValues(alpha: 0.5),
                   fontSize: 13),
-              filled: true,
-              fillColor: Theme.of(context).inputDecorationTheme.fillColor,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide: BorderSide(color: AppColors.border),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide: BorderSide(color: AppColors.border),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide:
-                    BorderSide(color: AppColors.senaryColor, width: 1.5),
-              ),
             ),
           );
 

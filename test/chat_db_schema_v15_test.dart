@@ -247,6 +247,20 @@ void main() {
     await expectUsable(repaired);
   });
 
+  test('partial v16 keeps the inbox and restores change capture', () async {
+    final db = await open('partial-inbox');
+    await fillChat(db);
+    await db.execute('DROP TRIGGER trg_sync_msg_ins');
+    await db.execute('ALTER TABLE conversations DROP COLUMN modelTitle');
+    await db.execute('ALTER TABLE messages DROP COLUMN retryPlugins');
+    await DbHelper().bindAccount(null);
+    final repaired = await open('partial-inbox');
+    expect(await ChatStorageService.getConversationsWithLastMessage(), hasLength(1));
+    expect(await repaired.rawQuery(
+      "SELECT name FROM sqlite_master WHERE name = 'trg_sync_msg_ins'"), hasLength(1));
+    await expectUsable(repaired);
+  });
+
   final starts = {
     'v1': (1, _createV1),
     'v13': (13, _createV13),

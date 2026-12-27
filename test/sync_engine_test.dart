@@ -31,6 +31,40 @@ void main() {
     OpenConversationTracker.set(null);
   });
 
+  test('manual sync repairs missed capture and transfers history once', () async {
+    final remote = FakeRemote();
+    final a = Device('a', remote);
+    final b = Device('b', remote);
+    await a.open();
+    await b.open();
+    addTearDown(a.db.close);
+    addTearDown(b.db.close);
+    await a.db.update('sync_control', {'enabled': 0});
+    await a.saveChat('c1', [('m1', 'recovered')]);
+    expect(await a.engine.pendingCount(), 0);
+    await a.engine.run(manual: true);
+    await a.engine.run(manual: true);
+    expect(remote.writes, 2);
+    await b.engine.run();
+    expect(await b.texts('c1'), ['recovered']);
+  });
+
+  test('a settling open message cannot report successful manual upload', () async {
+    final remote = FakeRemote();
+    final a = Device('a', remote);
+    await a.open();
+    addTearDown(a.db.close);
+    OpenConversationTracker.set('c1');
+    addTearDown(() => OpenConversationTracker.set(null));
+    await a.saveChat('c1', [('m1', 'typing')]);
+    final report = await a.engine.run(manual: true);
+    expect(report.pending, isTrue);
+    expect(a.prefs.lastSuccessAt, isNull);
+    OpenConversationTracker.set(null);
+    expect((await a.engine.run(manual: true)).pending, isFalse);
+    expect(remote.cols[SyncRemote.messages]!['m1']!['text'], 'typing');
+  });
+
   test('large video retains its retry without blocking a new text revision', () async {
     final remote = FakeRemote();
     final a = Device('a', remote);

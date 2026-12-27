@@ -22,6 +22,7 @@ class CountedField extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
     final style = TextStyle(
       inherit: false,
+      fontFamily: Theme.of(context).textTheme.bodySmall?.fontFamily ?? 'Inter',
       fontSize: 11,
       height: 1.2,
       fontWeight: FontWeight.w500,

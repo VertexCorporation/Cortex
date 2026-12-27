@@ -55,15 +55,6 @@ extension _VoiceServiceRecognition on VoiceService {
     }
 
     final started = await _restartEngine(gen);
-    // Recording setup owns the first microphone permission prompt. Never
-    // request a microphone service before it succeeds or on every reconnect.
-    if (started && gen == _activeGeneration && _foregroundGeneration != gen) {
-      _foregroundGeneration = gen;
-      final promoted = await _backgroundService.start();
-      if (gen == _activeGeneration && promoted) {
-        VoiceTelemetry.mark('voice foreground lifetime requested');
-      }
-    }
     if (_startingCapture == gen) _startingCapture = null;
 
     if (gen != _activeGeneration) return;
@@ -78,6 +69,15 @@ extension _VoiceServiceRecognition on VoiceService {
       _startHealthTimer(gen);
       _armInactivityTimer(gen);
       _publishChanges();
+      // Recording setup owns the first microphone permission prompt. Never
+      // request a microphone service before it succeeds or on every reconnect.
+      if (gen == _activeGeneration && _foregroundGeneration != gen) {
+        _foregroundGeneration = gen;
+        final promoted = await _backgroundService.start();
+        if (gen == _activeGeneration && promoted) {
+          VoiceTelemetry.mark('voice foreground lifetime requested');
+        }
+      }
     } else {
       // Both engines failed: distinguish "daily allowance exhausted" (the
       // server refused the mint) from a real failure for the UI message.

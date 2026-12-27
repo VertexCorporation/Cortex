@@ -1,3 +1,4 @@
+import 'package:cortex/settings/widgets/panel.dart' show panelFieldDecoration;
 import 'package:cortex/overflow.dart';
 import 'package:cortex/notifications/introvert.dart';
 import 'package:cortex/counted_field.dart';

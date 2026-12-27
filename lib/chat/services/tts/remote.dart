@@ -36,7 +36,15 @@ extension _TtsServiceRemote on TtsService {
       current = "";
     }
 
-    for (final sentence in sentences) {
+    for (var sentence in sentences) {
+      // Start playback on a short phrase. Keep the remaining chunks large.
+      if (pieces.isEmpty && current.isEmpty && sentence.length > 135) {
+        final boundary = sentence.lastIndexOf(' ', 135);
+        if (boundary >= 48) {
+          pieces.add(sentence.substring(0, boundary).trim());
+          sentence = sentence.substring(boundary + 1);
+        }
+      }
       if (sentence.length > TtsService._remoteChunkLimit) {
         flush();
         for (var i = 0; i < sentence.length;) {
@@ -53,6 +61,7 @@ extension _TtsServiceRemote on TtsService {
       }
       if (current.length + sentence.length + 1 > TtsService._remoteChunkLimit) flush();
       current = current.isEmpty ? sentence : "$current $sentence";
+      if (pieces.isEmpty && current.length >= 48) flush();
     }
     flush();
 

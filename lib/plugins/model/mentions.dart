@@ -126,7 +126,9 @@ TextSpan pluginSpan(String text, Iterable<String> names, TextStyle? style, {
   for (final m in pluginPattern(names).allMatches(text)) {
     final token = m[1]!;
     final start = m.end - token.length;
-    if (composing != null && composing.start < m.end && composing.end > start) continue;
+    // Android keyboards can extend composition back over the selected
+    // mention when a suffix is typed. Retain its placeholder and advance.
+    final composingName = composing != null && composing.start < m.end && composing.end > start;
     plain(cursor, start);
     // A placeholder takes exactly the UTF-16 slot of @ in RenderEditable.
     if (icon != null) {
@@ -134,14 +136,21 @@ TextSpan pluginSpan(String text, Iterable<String> names, TextStyle? style, {
         alignment: PlaceholderAlignment.middle,
         child: ExcludeSemantics(child: Padding(
           padding: const EdgeInsetsDirectional.only(end: 4),
-          child: icon(token.substring(1)),
+          child: SizedBox.square(
+            dimension: style?.fontSize ?? 16,
+            child: FittedBox(child: icon(token.substring(1))),
+          ),
         )),
       ));
     }
     spans.add(
       TextSpan(
         text: icon == null ? token : token.substring(1),
-        style: TextStyle(color: icon == null ? AppColors.action : null, fontWeight: FontWeight.bold),
+        style: TextStyle(
+          color: icon == null ? AppColors.action : null,
+          fontWeight: FontWeight.bold,
+          decoration: composingName ? TextDecoration.underline : null,
+        ),
       ),
     );
     cursor = m.end;

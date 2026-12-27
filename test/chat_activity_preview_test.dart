@@ -1,3 +1,4 @@
+import 'review_940.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/brand/mascot.dart';
 import 'reveal_preview.dart';
@@ -21,6 +22,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 // Render the real activity components with synthetic content, offline.
 void main() {
+  registerReview();
   registerRevealPreview();
   testWidgets('chat activity examples render at phone width', (tester) async {
     const export = bool.fromEnvironment('EXPORT_CHAT');

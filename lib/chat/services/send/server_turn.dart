@@ -187,6 +187,11 @@ extension _ServerTurn on SendService {
     var stepNumber = 0;
     int? stepOffset;
     void setToolActivity(String name, {ActivityState state = ActivityState.running}) {
+      // Publish any queued text before taking a snapshot for a tool event.
+      // Otherwise the event can temporarily replace a newer text prefix.
+      if (_isConversationActive(targetConvId)) {
+        _conversationProvider.flushStreamUpdates();
+      }
       final completed = state != ActivityState.running && state != ActivityState.approval;
       final toolName = name.isEmpty ? '' : ChatActivity(
         pluginTurn?.activity(name) ?? name,

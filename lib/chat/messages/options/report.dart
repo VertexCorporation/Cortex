@@ -1,3 +1,4 @@
+import 'package:cortex/settings/widgets/panel.dart' show panelFieldDecoration;
 import 'package:cortex/counted_field.dart';
 import 'package:cortex/design.dart';
 import 'package:cortex/loading.dart';
@@ -250,10 +251,10 @@ class _ReportDialogState extends State<ReportDialog> {
                           maxLength: 150,
                           maxLines: 3,
                           style: TextStyle(
-                            color: AppColors.tertiaryColor,
+                            color: CortexGlass.ink,
                             fontSize: 16 * scale,
                           ),
-                          decoration: InputDecoration(
+                          decoration: panelFieldDecoration(context).copyWith(
                             counterText: '',
                             hintText: localizations.reportDescriptionLabel,
                             alignLabelWithHint: true,
@@ -261,14 +262,7 @@ class _ReportDialogState extends State<ReportDialog> {
                               color: AppColors.tertiaryColor,
                               fontSize: 16 * scale,
                             ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(18.0 * scale),
-                              borderSide: BorderSide(color: AppColors.border),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(18.0 * scale),
-                              borderSide: BorderSide(color: colors.primary),
-                            ),
+
                           ),
                         ),
                       ),

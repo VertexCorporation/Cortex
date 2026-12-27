@@ -20,7 +20,7 @@ Future<void> recoverAuthenticator(BuildContext context) async {
       FilteringTextInputFormatter.allow(RegExp('[a-fA-F0-9]')),
       LengthLimitingTextInputFormatter(32),
     ],
-    decoration: InputDecoration(labelText: label),
+    decoration: panelFieldDecoration(context).copyWith(labelText: label),
     onChanged: changed,
   );
   final api = FirebaseFunctions.instanceFor(region: 'europe-west1')
@@ -42,7 +42,7 @@ Future<void> recoverAuthenticator(BuildContext context) async {
             autocorrect: false,
             enableSuggestions: false,
             keyboardType: TextInputType.emailAddress,
-            decoration: InputDecoration(
+            decoration: panelFieldDecoration(context).copyWith(
               labelText: t('Hesap e-postası', 'Account email'),
             ),
             onChanged: (v) => refresh(() => email = v.trim()),

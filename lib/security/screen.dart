@@ -54,7 +54,10 @@ class _SecurityState extends State<SecurityPanel> {
 
   Future<void> load() async {
     final user = account;
-    if (user == null || user.isAnonymous || !mobileSecurity) return;
+    if (user == null || user.isAnonymous || !mobileSecurity || widget.page == SecurityPage.device) {
+      loading = false;
+      return;
+    }
     if (!loading) setState(() => loading = true);
     if (widget.page == SecurityPage.sessions) {
       await _sessions(user);
@@ -195,12 +198,6 @@ class _SecurityState extends State<SecurityPanel> {
     icon: icon,
     trailing: Switch.adaptive(value: value, onChanged: (_) => run(onTap)),
   );
-  Widget get progress => LinearProgressIndicator(
-    minHeight: 2,
-    color: AppColors.action,
-    backgroundColor: Colors.transparent,
-  );
-
   Widget note(String text) => Padding(
     padding: const EdgeInsets.fromLTRB(14, 8, 14, 0),
     child: Text(
@@ -226,16 +223,21 @@ class _SecurityState extends State<SecurityPanel> {
     final privacy = Pref.privacy.enabled;
     return AbsorbPointer(
       absorbing: busy,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          AnimatedSwitcher(
-            duration: MediaQuery.disableAnimationsOf(context)
-                ? Duration.zero
-                : CortexMotion.fade,
-            child: busy ? progress : const SizedBox(height: 2),
-          ),
+      child: AnimatedSize(
+        duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : CortexMotion.fade,
+        alignment: Alignment.topCenter,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            SheetBusy(busy || loading),
+            AnimatedSwitcher(
+              duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : CortexMotion.fade,
+              child: Column(
+                key: ValueKey((widget.page, loading, unavailable, passkeysSupported)),
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
           if (widget.page == SecurityPage.device) ...[
             SettingGroup([
               if (mobileSecurity)
@@ -313,7 +315,7 @@ class _SecurityState extends State<SecurityPanel> {
                 ),
               SettingLabel(t('Geçiş anahtarları', 'Passkeys')),
               if (passkeysSupported == null)
-                progress
+                const SizedBox.shrink()
               else if (passkeysSupported == false)
                 note(
                   t(
@@ -370,7 +372,6 @@ class _SecurityState extends State<SecurityPanel> {
               ],
             ],
             if (mobileSecurity && widget.page == SecurityPage.sessions) ...[
-              if (loading) progress,
               if (unavailable)
                 SettingGroup([
                   SettingRow(
@@ -470,6 +471,10 @@ class _SecurityState extends State<SecurityPanel> {
             ],
           ],
         ],
+      ),
+      ),
+      ],
+      ),
       ),
     );
   }

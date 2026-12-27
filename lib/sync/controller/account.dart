@@ -3,14 +3,16 @@ part of '../controller.dart';
 extension _SyncControllerAccount on SyncController {
   Future<void> _bindAccount(String? uid) async {
     if (_disposed || _auth.currentUser?.uid != uid) return;
-    if (uid == _uid && _engine != null) return;
+    final anonymous = _auth.currentUser?.isAnonymous ?? false;
+    if (uid == _uid && _engine != null && _boundAnonymous == anonymous) return;
+    _boundAnonymous = anonymous;
     final epoch = ++_epoch;
     _debounce?.cancel();
     _pending = 0;
     _lastError = null;
     _busy = _loadingUsage = false;
     _prefs = SyncPreferences.defaults();
-    final switching = _uid != null && _uid != uid;
+    final switching = _uid != uid;
     _engine?.dispose();
     _engine = null;
     _remote = null;

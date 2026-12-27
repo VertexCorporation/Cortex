@@ -63,7 +63,7 @@ Future<String?> _ask(
                   FilteringTextInputFormatter.digitsOnly,
                   LengthLimitingTextInputFormatter(6),
                 ],
-          decoration: InputDecoration(
+          decoration: panelFieldDecoration(ctx).copyWith(
             labelText: password
                 ? l.password
                 : securityText(ctx, '6 haneli kod', '6-digit code'),

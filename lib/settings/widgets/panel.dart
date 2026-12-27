@@ -107,7 +107,8 @@ InputDecoration panelFieldDecoration(BuildContext context, {
   return InputDecoration(
     counterText: '',
     filled: true,
-    fillColor: Theme.of(context).inputDecorationTheme.fillColor,
+    fillColor: CortexGlass.panel,
+    hintStyle: TextStyle(color: CortexGlass.ink.withValues(alpha: .65)),
     border: border(CortexGlass.line),
     enabledBorder: border(invalid ? error : CortexGlass.line),
     focusedBorder: border(invalid ? error : AppColors.action),

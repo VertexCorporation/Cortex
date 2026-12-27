@@ -64,6 +64,7 @@ class SyncRunReport {
   int skippedUnchanged = 0;
   int mediaUploaded = 0;
   int mediaDownloaded = 0;
+  bool pending = false;
 
   @override
   String toString() =>
@@ -174,7 +175,7 @@ class SyncEngine {
     );
   });
 
-  Future<void> _enqueueAllLocal() async {
+  Future<void> _enqueueAllLocal({bool recoverMissing = false}) async {
     final db = await database();
     final now = _nowMs();
     await db.transaction((txn) async {
@@ -183,8 +184,11 @@ class SyncEngine {
         INSERT OR IGNORE INTO sync_outbox (kind, entityId, op, conversationId, enqueuedAt)
         SELECT '${SyncSchema.kindConversation}', id, 'upsert', id, ? FROM conversations
         WHERE $_mayUploadSql
+          AND (? = 0 OR (NOT EXISTS (SELECT 1 FROM sync_state s
+            WHERE s.kind = '${SyncSchema.kindConversation}' AND s.entityId = conversations.id)
+            AND NOT EXISTS (SELECT 1 FROM sync_inbox i WHERE i.conversationId = conversations.id)))
       ''',
-        [now, uid],
+        [now, uid, recoverMissing ? 1 : 0],
       );
       await txn.rawInsert(
         '''
@@ -194,9 +198,13 @@ class SyncEngine {
           AND EXISTS (SELECT 1 FROM conversations c
                           WHERE c.id = messages.conversationId
                             AND ($_mayUploadSql))
+          AND (? = 0 OR (NOT EXISTS (SELECT 1 FROM sync_state s
+            WHERE s.kind = '${SyncSchema.kindMessage}' AND s.entityId = messages.uuid)
+            AND NOT EXISTS (SELECT 1 FROM sync_inbox i WHERE i.conversationId = messages.conversationId)))
       ''',
-        [now, uid],
+        [now, uid, recoverMissing ? 1 : 0],
       );
+      if (recoverMissing) return;
       // Deletions that happened while capture was off.
       await txn.rawInsert(
         '''
@@ -262,6 +270,8 @@ class SyncEngine {
     report.pulled += await _pull(SyncRemote.conversations);
     report.pulled += await _pull(SyncRemote.messages);
     if (manual) {
+      await applyCaptureFlag();
+      await _enqueueAllLocal(recoverMissing: true);
       final db = await database();
       await db.update('sync_outbox', {
         'nextAttemptAt': 0,
@@ -279,6 +289,13 @@ class SyncEngine {
       report.mediaDownloaded += await _downloadPendingMedia(limit: 40);
     }
     if (failures.isNotEmpty) throw StateError('Pending sync failures');
+    _checkActive();
+    // A settling open message or a capped batch is pending, not a failure.
+    // Do not report a new success timestamp until the queue is drained.
+    if (await pendingCount() > 0) {
+      report.pending = true;
+      return report;
+    }
     prefs.lastSuccessAt = DateTime.now();
     await prefs.save(uid);
     debugPrint('[Sync] run complete: $report');

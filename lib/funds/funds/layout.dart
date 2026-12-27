@@ -77,7 +77,7 @@ extension _FundsScreenViewStateLayout on _FundsScreenViewState {
                       planType: _planTypes[i],
                       header: Padding(
                         padding: EdgeInsets.only(
-                          top: _sheet ? 0 : topPadding,
+                          top: _sheet ? 0 : topPadding + kToolbarHeight + 10,
                           bottom: screenHeight * .015,
                         ),
                         child: ValueListenableBuilder<String>(

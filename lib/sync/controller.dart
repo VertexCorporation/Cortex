@@ -84,6 +84,7 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
   SyncPhase _phase = SyncPhase.signedOut;
   String? _lastError;
   int _pending = 0;
+  bool _boundAnonymous = false;
   bool _busy = false;
   List<ConnectivityResult> _network = const [];
 
@@ -113,7 +114,7 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
     if (_started) return;
     _started = true;
     WidgetsBinding.instance.addObserver(this);
-    _authSub = _auth.authStateChanges().listen((user) {
+    _authSub = _auth.userChanges().listen((user) {
       // Keep the chain alive even if one bind fails.
       _bindTail = _bindTail
           .then((_) => _bindAccount(user?.uid))
@@ -182,7 +183,7 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
         !_prefs.captureActive) {
       return false;
     }
-    if (_busy) return true;
+    if (_busy) return false;
     final epoch = _epoch;
     final network = await _connectivity.checkConnectivity();
     if (!_valid(epoch) || _busy || !_prefs.captureActive) return false;
@@ -199,8 +200,13 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
     _lastError = null;
     _setPhase(SyncPhase.syncing);
     try {
-      await engine.run(manual: manual);
+      final report = await engine.run(manual: manual);
       if (!_valid(epoch)) return false;
+      if (report.pending) {
+        _setPhase(SyncPhase.idle);
+        _scheduleSoon();
+        return false;
+      }
       _setPhase(SyncPhase.idle);
       return true;
     } on SyncPermanentError catch (e) {
@@ -223,8 +229,8 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
       return false;
     } finally {
       if (_valid(epoch)) {
-        _busy = false;
         await _updatePending();
+        if (_valid(epoch)) _busy = false;
         _notify();
       }
     }
@@ -379,8 +385,8 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
       _lastError = null;
     } finally {
       if (_valid(epoch)) {
-        _busy = false;
         await _updatePending();
+        if (_valid(epoch)) _busy = false;
         _notify();
       }
     }
@@ -393,7 +399,8 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
       return;
     }
     try {
-      _pending = await engine.pendingCount();
+      final count = await engine.pendingCount();
+      if (_engine == engine) _pending = count;
     } catch (_) {}
   }
 

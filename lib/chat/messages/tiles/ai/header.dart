@@ -342,56 +342,60 @@ class _IdentityLabelState extends State<_IdentityLabel> {
     final reduced = MediaQuery.disableAnimationsOf(context);
     final busy = widget.waiting && (entered || reduced);
     final label = busy ? (AppLocalizations.of(context)?.thinking ?? 'Thinking') : widget.name;
-    final text = Text(label, key: ValueKey(busy), style: widget.style, maxLines: 1,
+    final text = Text(label, key: ValueKey(busy), style: busy ? widget.style.copyWith(fontWeight: FontWeight.w400) : widget.style, maxLines: 1,
         overflow: TextOverflow.ellipsis);
     if (reduced) return text;
-    return ClipRect(
-      child: AnimatedSwitcher(
-        duration: const Duration(milliseconds: 210),
-        reverseDuration: const Duration(milliseconds: 115),
-        switchInCurve: const Interval(.22, 1, curve: Curves.easeOutCubic),
-        switchOutCurve: Curves.easeIn,
+    return AnimatedSwitcher(
+        duration: const Duration(milliseconds: 260),
+        reverseDuration: const Duration(milliseconds: 165),
+        switchInCurve: const Interval(.38, 1, curve: Curves.easeOut),
+        switchOutCurve: Curves.easeInOut,
         layoutBuilder: (current, previous) => Stack(
+          clipBehavior: Clip.none,
           alignment: AlignmentDirectional.centerStart,
-          children: [...previous, if (current != null) current],
+          children: [...previous, ?current],
         ),
         transitionBuilder: (child, animation) {
-          final direction = Directionality.of(context);
-          final slide = SlideTransition(
-            textDirection: direction,
-            position: Tween<Offset>(begin: const Offset(-1, 0), end: Offset.zero)
-                .animate(animation),
+          final sign = Directionality.of(context) == TextDirection.ltr ? -1.0 : 1.0;
+          return AnimatedBuilder(
+            animation: animation,
             child: child,
-          );
-          return FadeTransition(
-            opacity: animation,
-            // Keep the feather fixed beside the mascot while the name moves
-            // behind it. No mask on the incoming status or resting label.
-            child: child.key != const ValueKey(false)
-                ? slide
-                : AnimatedBuilder(
-                    animation: animation,
-                    child: slide,
-                    builder: (_, moving) {
-                      if (animation.status != AnimationStatus.reverse) {
-                        return moving!;
-                      }
-                      return ShaderMask(
-                        blendMode: BlendMode.dstIn,
-                        shaderCallback: (bounds) => const LinearGradient(
-                          begin: AlignmentDirectional.centerStart,
-                          end: AlignmentDirectional.centerEnd,
-                          colors: [Colors.transparent, Colors.white],
-                          stops: [0, .42],
-                        ).createShader(bounds, textDirection: direction),
-                        child: moving,
-                      );
-                    },
+            builder: (_, label) {
+              final t = animation.value;
+              if (t >= 1) return label!;
+              final leaving = animation.status == AnimationStatus.reverse;
+              final edge = (leaving ? 1 - t : t) * 1.7 - .35;
+              // Keep the translation inside the icon gutter. Move the fade
+              // with the glyphs so neither end meets a hard clipping edge.
+              return Transform.translate(
+                offset: Offset(sign * (widget.style.fontSize ?? 14) * .25 * (1 - t), 0),
+                child: Opacity(
+                  opacity: t,
+                  child: ShaderMask(
+                    blendMode: BlendMode.dstIn,
+                    shaderCallback: (bounds) => LinearGradient(
+                      colors: leaving
+                          ? const [Colors.transparent, Colors.white]
+                          : const [Colors.white, Colors.transparent],
+                      stops: [(edge - .35).clamp(0.0, 1.0).toDouble(),
+                              (edge + .35).clamp(0.0, 1.0).toDouble()],
+                    ).createShader(bounds),
+                    child: label,
                   ),
+                ),
+              );
+            },
           );
         },
-        child: text,
-      ),
+        child: busy
+            ? Shimmer.fromColors(
+                key: const ValueKey('thinking'),
+                period: const Duration(milliseconds: 1250),
+                baseColor: (widget.style.color ?? AppColors.action).withValues(alpha: .42),
+                highlightColor: (widget.style.color ?? AppColors.action).withValues(alpha: 1),
+                child: text,
+              )
+            : text,
     );
   }
 }

@@ -186,17 +186,7 @@ class _ModelSheetContentState extends State<_ModelSheetContent>
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      SizedBox(height: sw * 0.08),
-                      // Handle Bar
-                      Container(
-                        margin: const EdgeInsets.only(bottom: 12),
-                        width: sw * 0.12,
-                        height: 5,
-                        decoration: BoxDecoration(
-                          color: AppColors.quaternaryColor,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
+                      const PanelGrip(),
                       // Title
                       Padding(
                         padding: const EdgeInsets.only(bottom: 12.0),
