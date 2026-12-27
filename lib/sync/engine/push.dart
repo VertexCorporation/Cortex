@@ -149,12 +149,19 @@ extension _SyncEnginePush on SyncEngine {
     }
 
     // ---- message ----
-    final rows = await db.query(
-      'messages',
-      where: 'uuid = ?',
-      whereArgs: [entry.entityId],
-      limit: 1,
-    );
+    // Bound the SQLite cursor before transferring a large local response
+    // across Android's CursorWindow. The codec applies the final UTF-8 cap.
+    final rows = await db.rawQuery('''
+      SELECT uuid, conversationId, ts, photoPath, isUser, model, isReported,
+             includeInContext, webSearchSources, toolSteps, isIncomplete,
+             flowParticipant,
+             CASE WHEN length(CAST(text AS BLOB)) > ?
+                  THEN substr(CAST(text AS BLOB), 1, ?)
+                  ELSE text END AS text,
+             length(CAST(text AS BLOB)) > ? AS exceedsSyncLimit
+      FROM messages WHERE uuid = ? LIMIT 1
+    ''', [kMaxSyncedTextChars, kMaxSyncedTextChars + 4,
+          kMaxSyncedTextChars, entry.entityId]);
     if (entry.op == 'delete' || rows.isEmpty) {
       if (state == null || state.deleted) return _Prepared.drop(entry);
       // When the whole chat is being deleted, the chat tombstone tells other
@@ -193,7 +200,12 @@ extension _SyncEnginePush on SyncEngine {
       );
     }
 
-    final row = rows.first;
+    final row = Map<String, Object?>.of(rows.first);
+    final rawText = row['text'];
+    if (rawText is List<int>) {
+      // Four extra bytes keep any partial UTF-8 tail beyond the codec cap.
+      row['text'] = utf8.decode(rawText, allowMalformed: true);
+    }
     final convId = row['conversationId'] as String?;
     if (isFluxId(convId)) return _Prepared.drop(entry);
     // Before the attachments: _ensureUploaded sends files right away.
@@ -262,6 +274,7 @@ extension _SyncEnginePush on SyncEngine {
       media: media,
       urls: urls,
     );
+    if (row['exceedsSyncLimit'] == 1) payload['textTruncated'] = true;
     final hash = SyncCodec.hashOf(payload);
     if (state != null && !state.deleted && state.hash == hash) {
       return _Prepared.drop(entry);

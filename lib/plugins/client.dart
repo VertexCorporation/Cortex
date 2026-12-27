@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:firebase_app_check/firebase_app_check.dart';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
@@ -284,7 +285,13 @@ class PluginClient implements PluginApi, PluginPreview {
               '${trace.elapsedMilliseconds}ms');
         }
         if (status == 401) {
-          token = await user.getIdToken(true);
+          final response = e.response?.data;
+          if (response is Map && response['error'] == 'APP_CHECK_REQUIRED') {
+            await FirebaseAppCheck.instance.getToken(true);
+          } else {
+            token = await user.getIdToken(true);
+          }
+          check();
           if (token == null) throw const PluginFailure('auth');
         } else if ((status == 429 && e.response?.headers.value('retry-after') == null) ||
             status == 502 || status == 503 || status == 504 ||

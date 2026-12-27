@@ -31,7 +31,7 @@ extension _PlaybackTests on _VoiceSuite {
           const SttResult('', isFinal: true, isEndOfTurn: true),
         );
 
-        await Future<void>.delayed(const Duration(milliseconds: 260));
+        await Future<void>.delayed(const Duration(milliseconds: 1500));
 
         expect(submittedTurns, [
           'Please answer this already recognized question',
@@ -50,7 +50,7 @@ extension _PlaybackTests on _VoiceSuite {
         expect(submittedTurns, isEmpty);
         expect(voiceService.state, VoiceState.listening);
 
-        await Future<void>.delayed(const Duration(milliseconds: 500));
+        await Future<void>.delayed(const Duration(milliseconds: 1200));
         expect(submittedTurns, ['A complete thought with a delayed final frame']);
       },
     );
@@ -66,7 +66,7 @@ extension _PlaybackTests on _VoiceSuite {
         expect(submittedTurns, isEmpty);
         expect(voiceService.state, VoiceState.listening);
 
-        await Future<void>.delayed(const Duration(milliseconds: 800));
+        await Future<void>.delayed(const Duration(milliseconds: 1200));
         expect(submittedTurns, [
           'A remote transcript waiting for its final frame',
         ]);
@@ -84,7 +84,7 @@ extension _PlaybackTests on _VoiceSuite {
         expect(submittedTurns, isEmpty);
         expect(voiceService.state, VoiceState.listening);
 
-        await Future<void>.delayed(const Duration(milliseconds: 800));
+        await Future<void>.delayed(const Duration(milliseconds: 1200));
         expect(submittedTurns, [
           'A remote transcript waiting for its final frame',
         ]);

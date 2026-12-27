@@ -19,6 +19,8 @@ import 'package:cortex/chat/flux.dart';
 //   * media is content-addressed, so the same file is uploaded once.
 
 import 'dart:io';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_app_check/firebase_app_check.dart';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
@@ -179,32 +181,37 @@ class FirestoreSyncRemote implements SyncRemote {
 
     var first = true;
     for (final chunk in chunks) {
-      final batch = _db.batch();
-      for (final w in chunk) {
-        final ref = _col(w.collection).doc(w.id);
-        final data = w.data;
-        if (data == null) {
-          batch.delete(ref);
-        } else {
-          batch.set(ref, {
-            ...data,
-            'updatedAt': FieldValue.serverTimestamp(),
-            'deviceId': deviceId,
-            if (data['deleted'] == true) 'purgeAt': purgeAt,
-          });
-        }
-      }
-      // The usage counter rides along with the first batch: one extra write
-      // per push instead of one per document.
-      if (first && (docBytesDelta != 0 || mediaBytesDelta != 0)) {
-        batch.set(_stateRef, {
-          'docBytes': FieldValue.increment(docBytesDelta),
-          'mediaBytes': FieldValue.increment(mediaBytesDelta),
-        }, SetOptions(merge: true));
-      }
+      await _guard(() => _commitChunk(chunk, first, docBytesDelta, mediaBytesDelta, purgeAt));
       first = false;
-      await _guard(batch.commit);
     }
+  }
+
+  Future<void> _commitChunk(List<RemoteWrite> chunk, bool first,
+      int docBytesDelta, int mediaBytesDelta, Timestamp purgeAt) async {
+    final batch = _db.batch();
+    for (final w in chunk) {
+      final ref = _col(w.collection).doc(w.id);
+      final data = w.data;
+      if (data == null) {
+        batch.delete(ref);
+      } else {
+        batch.set(ref, {
+          ...data,
+          'updatedAt': FieldValue.serverTimestamp(),
+          'deviceId': deviceId,
+          if (data['deleted'] == true) 'purgeAt': purgeAt,
+        });
+      }
+    }
+    // The usage counter rides along with the first batch: one extra write
+    // per push instead of one per document.
+    if (first && (docBytesDelta != 0 || mediaBytesDelta != 0)) {
+      batch.set(_stateRef, {
+        'docBytes': FieldValue.increment(docBytesDelta),
+        'mediaBytes': FieldValue.increment(mediaBytesDelta),
+      }, SetOptions(merge: true));
+    }
+    await batch.commit();
   }
 
   @override
@@ -286,7 +293,23 @@ class FirestoreSyncRemote implements SyncRemote {
 
   Future<T> _guard<T>(Future<T> Function() op) async {
     try {
-      return await op();
+      try {
+        return await op();
+      } on FirebaseException catch (error) {
+        // Only explicit rejections are safe to retry. Never replay a batch
+        // after an ambiguous network failure (it contains increments).
+        if (error.code != 'permission-denied' && error.code != 'unauthenticated') rethrow;
+        final user = FirebaseAuth.instance.currentUser;
+        if (user == null || user.uid != uid || user.isAnonymous) rethrow;
+        await user.getIdToken(true);
+        try {
+          await FirebaseAppCheck.instance.getToken(true);
+        } on FirebaseException {
+          // Auth can recover even on platforms without App Check.
+        }
+        if (FirebaseAuth.instance.currentUser?.uid != uid) rethrow;
+        return await op();
+      }
     } on FirebaseException catch (e) {
       if (e.code == 'permission-denied' ||
           e.code == 'unauthenticated' ||

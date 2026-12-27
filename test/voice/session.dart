@@ -137,7 +137,7 @@ extension _SessionTests on _VoiceSuite {
       expect(voiceService.liveTranscript, 'Hello world');
 
       // The fallback endpoint finalizes after a short, natural pause.
-      await Future<void>.delayed(const Duration(milliseconds: 1650));
+      await Future<void>.delayed(const Duration(milliseconds: 2250));
 
       expect(submittedTurns, ['Hello world']);
       expect(voiceService.state, VoiceState.processing);
@@ -154,7 +154,7 @@ extension _SessionTests on _VoiceSuite {
     });
 
     test(
-      'provider end-of-turn submits after its short transcript settle window',
+      'provider end-of-turn submits after its extended transcript settle window',
       () async {
         await startTestSession();
         mockSpeechService.emitStructured(
@@ -167,7 +167,9 @@ extension _SessionTests on _VoiceSuite {
 
         expect(voiceService.liveTranscript, 'Hello from the provider');
         expect(submittedTurns, isEmpty);
-        await Future<void>.delayed(const Duration(milliseconds: 260));
+        await Future<void>.delayed(const Duration(milliseconds: 1050));
+        expect(submittedTurns, isEmpty);
+        await Future<void>.delayed(const Duration(milliseconds: 450));
 
         expect(submittedTurns, ['Hello from the provider']);
         expect(voiceService.state, VoiceState.processing);
@@ -175,7 +177,7 @@ extension _SessionTests on _VoiceSuite {
     );
 
     test(
-      'adaptive TTS waits 240 ms and keeps the unfinished last word',
+      'adaptive TTS waits 120 ms and keeps the unfinished last word',
       () async {
         await startTestSession();
         // Observe the actual timer requested by the service. Keep platform
@@ -183,7 +185,7 @@ extension _SessionTests on _VoiceSuite {
         final timers = <Duration>[];
         runZoned(
           () => voiceService.onAiStreamCallback(
-            'This is a long response clause that can be spoken before generation ends',
+            'This is a long response clause that can be spoken soon',
           ),
           zoneSpecification: ZoneSpecification(
             createTimer: (self, parent, zone, duration, callback) {
@@ -192,12 +194,12 @@ extension _SessionTests on _VoiceSuite {
             },
           ),
         );
-        expect(timers, contains(const Duration(milliseconds: 240)));
+        expect(timers, contains(const Duration(milliseconds: 120)));
         expect(mockFlutterTts.lastSpokenText, isNull);
         await Future<void>.delayed(const Duration(milliseconds: 500));
         expect(
           mockFlutterTts.lastSpokenText,
-          'This is a long response clause that can be spoken before generation',
+          'This is a long response clause that can be spoken',
         );
       },
     );
