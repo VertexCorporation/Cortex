@@ -206,7 +206,9 @@ jobs:
   build-ios:
     if: ${{ github.event_name == 'workflow_dispatch' && (inputs.ios_only || (!inputs.android_only && !inputs.aab_only)) }}
     name: Build iOS (IPA)
-    runs-on: xcode-27
+    runs-on: macos-26
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.6.app/Contents/Developer
     timeout-minutes: 110
     steps:
       - name: Checkout Code (including llama.cpp)
@@ -214,15 +216,15 @@ jobs:
         with:
           submodules: recursive
 
-      - name: Verify Xcode 27 and iOS 27 SDK
+      - name: Verify Xcode 26.6 and iOS 26 SDK
         shell: bash
         run: |
           version=$(xcodebuild -version)
           echo "$version"
-          grep -Eq '^Xcode 27([.]|$)' <<< "$version"
+          grep -Eq '^Xcode 26[.]6([.]|$)' <<< "$version"
           sdk=$(xcrun --sdk iphoneos --show-sdk-version)
           echo "iPhoneOS SDK $sdk"
-          [[ "${sdk%%.*}" == 27 ]]
+          [[ "${sdk%%.*}" == 26 ]]
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
