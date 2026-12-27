@@ -1,4 +1,3 @@
-import 'package:cortex/loading.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/settings/preferences.dart';
 // lib/chat/screen/widgets/voice.dart
@@ -15,15 +14,8 @@ import 'package:cortex/settings/preferences.dart';
 // expanded presentations share those controls; only X restores text input.
 // Orb taps change geometry without affecting composer state.
 //
-// No transcript or countdown is overlaid on the stage. A compact status and
-// live level meter make capture, thinking and playback visible while Voice
-// Mode V2 rides the NORMAL chat pipeline — STT
-// commits a real user bubble, the AI reply lands as a normal message
-// and TTS speaks it — so the conversation behind the dim IS the
-// transcript. Fullscreen keeps only the orb; tapping the orb again
-// collapses back to compact; X exits Voice Mode entirely.
-//
-// The old center-microphone / waveform overlay is intentionally GONE — the
+// The orb shows normal activity. Errors remain visible and states are
+// announced to assistive technology.
 // GPU orb (see voice_orb.dart + shaders/voice_orb.frag) is the primary
 // experience now.
 
@@ -259,7 +251,9 @@ class _VoiceSessionOverlayState extends State<VoiceSessionOverlay>
           double.infinity,
         );
         final textScale = MediaQuery.textScalerOf(context).scale(1.0);
-        final estimatedStatusHeight = 36 * textScale + 18;
+        final estimatedStatusHeight = voiceService.state == VoiceState.failed
+            ? 36 * textScale + 18
+            : 0.0;
         // In a short landscape viewport, treat the status and orb as one
         // centered stack and reserve room for both plus their spacing.
         final desiredOrbSize = math.min(
@@ -372,7 +366,6 @@ class _VoiceSessionOverlayState extends State<VoiceSessionOverlay>
                           opacity: presence,
                           child: Center(
                             child: _VoiceStatusIndicator(
-                              controller: _orb,
                               state: voiceService.state,
                               voiceLimitReached: voiceService.voiceLimitReached,
                             ),

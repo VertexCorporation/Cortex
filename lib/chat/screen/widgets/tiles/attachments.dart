@@ -311,8 +311,10 @@ Widget _buildAttachmentList({
       }
       // D. Document/File Attachment
       else {
-        return Container(
-          width: imageSize, // Keep same width as images for grid consistency
+        return GestureDetector(
+          onTap: () => _previewDocument(context, path),
+          child: Container(
+          width: imageSize,
           padding: EdgeInsets.all(screenWidth * 0.03),
           decoration: BoxDecoration(
             color: AppColors.tertiaryColor.withValues(alpha: 0.2),
@@ -331,18 +333,20 @@ Widget _buildAttachmentList({
                 size: CortexDesign.icon,
               ),
               const SizedBox(height: 6),
-              OverflowText(
-                text: p.basename(path),
+              FutureBuilder<String>(
+                future: MediaVault.loadLabel(path),
+                builder: (_, name) => OverflowText(
+                text: name.data ?? MediaVault.label(path),
                 maxLines: 2,
                 style: TextStyle(
                   color: AppColors.primaryColor.inverted,
                   fontSize: isTablet ? 14.0 : 12,
                   fontWeight: FontWeight.w500,
                 ),
-              ),
+              )),
             ],
           ),
-        );
+        ));
       }
     }).toList(),
   );
@@ -396,4 +400,27 @@ IconData _getFileIcon(String path) {
     default:
       return Icons.insert_drive_file_rounded;
   }
+}
+
+Future<void> _previewDocument(BuildContext context, String path) async {
+  final unavailable = AppLocalizations.of(context)!.spaceUnavailable;
+  final name = await MediaVault.loadLabel(path);
+  if (!context.mounted) return;
+  final Future<Widget> preview = () async {
+    if (kIsWeb || !p.isAbsolute(path)) return Text(unavailable);
+    final file = await MediaVault.open(File(path));
+    if (!await file.exists()) return Text(unavailable);
+    if (p.extension(path).toLowerCase() == '.pdf') return PdfViewer.file(file.path);
+    final text = await DocTextExtractor().extractText(file.path).timeout(const Duration(seconds: 15));
+    if (text == null || text.trim().isEmpty) return Text(unavailable);
+    return SingleChildScrollView(padding: const EdgeInsets.all(18), child: SelectableText(text));
+  }();
+  await Navigator.of(context).push<void>(MaterialPageRoute<void>(builder: (_) => Scaffold(
+    appBar: AppBar(title: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis)),
+    body: FutureBuilder<Widget>(
+      future: preview,
+      builder: (_, snapshot) => snapshot.data ?? Center(child: snapshot.hasError
+          ? Text(unavailable) : const CircularProgressIndicator()),
+    ),
+  )));
 }

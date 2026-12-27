@@ -160,6 +160,14 @@ void main() {
   // Very subtle luminance movement — internal, never a whole-sphere pulse.
   col *= 0.985 + 0.030 * fbm(p * 3.1 + w2 * 0.55 + vec2(tt * 1.15, -tt * 0.7));
 
+  // Rotate two broad color fields on the continuous motion clock.
+  float energy = smoothstep(0.015, 0.55, max(inputLevel, outputLevel));
+  vec2 axis = vec2(cos(tt * 2.4), sin(tt * 2.4));
+  float sweep = smoothstep(-0.65, 0.65, dot(uv, axis) + 0.4 * (f2 - f1));
+  col = mix(col, mix(uColorB, uColorC, sweep), 0.42 * energy);
+  vec3 neutral = vec3(dot(col, vec3(0.299, 0.587, 0.114)));
+  col = clamp(mix(neutral, col, 0.68 + 1.22 * energy), 0.0, 1.0);
+
   // Soft internal depth: a gentle center-lit falloff INSIDE the glass —
   // never an edge light, never a rim ring.
   float rim = smoothstep(edge * 0.35, edge, r);

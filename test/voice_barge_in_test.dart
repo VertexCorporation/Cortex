@@ -43,6 +43,15 @@ void main() {
     expect(detector.shouldBargeIn, isFalse);
   });
 
+  test('a gradual rise across frames interrupts before a transcript', () {
+    detector = armedWith('playing');
+    for (final level in [.08, .22, .35, .49, .51, .47, .43]) {
+      detector.onLevel(level);
+      fakeNow = fakeNow.add(const Duration(milliseconds: 40));
+    }
+    expect(detector.shouldBargeIn, isTrue);
+  });
+
   test('a single loud transient cannot cut playback', () {
     detector = armedWith('still playing');
     detector.onLevel(.1);

@@ -12,6 +12,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cortex/chat/messages/messages.dart';
 
 // ignore: depend_on_referenced_packages
+import 'package:cortex/security/media_vault.dart';
 import 'package:path/path.dart' as p; // Useful for extension checking
 
 // =================================================================************
@@ -48,7 +49,7 @@ class InputAttachment {
       final ext = _dataUrlExtension(path);
       return 'attachment.${ext.isEmpty ? 'bin' : ext}';
     }
-    return p.basename(path);
+    return MediaVault.label(path);
   }
 
   String get extension {

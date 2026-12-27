@@ -72,7 +72,17 @@ class SyncRunReport {
       'mediaUp=$mediaUploaded mediaDown=$mediaDownloaded';
 }
 
+class SyncCancelled implements Exception {}
+
 class SyncEngine {
+  int _generation = 0;
+  int? _running;
+  void cancelRun() => _generation++;
+  void _checkpoint() {
+    _checkActive();
+    if (_running != null && _running != _generation) throw SyncCancelled();
+  }
+
   SyncEngine({
     required this.uid,
     required this.remote,
@@ -253,7 +263,20 @@ class SyncEngine {
   // Full sync run
   // ===========================================================================
 
-  Future<SyncRunReport> run({bool manual = false}) => _serial(() async {
+  Future<SyncRunReport> run({bool manual = false}) {
+    final generation = _generation;
+    return _serial(() async {
+      _running = generation;
+      try {
+        _checkpoint();
+        return await _run(manual);
+      } finally {
+        _running = null;
+      }
+    });
+  }
+
+  Future<SyncRunReport> _run(bool manual) async {
     final report = SyncRunReport();
     if (_disposed || !prefs.captureActive) return report;
 
@@ -269,6 +292,7 @@ class SyncEngine {
 
     report.pulled += await _pull(SyncRemote.conversations);
     report.pulled += await _pull(SyncRemote.messages);
+    _checkpoint();
     if (manual) {
       await applyCaptureFlag();
       await _enqueueAllLocal(recoverMissing: true);
@@ -277,7 +301,9 @@ class SyncEngine {
         'nextAttemptAt': 0,
       }, where: 'nextAttemptAt > 0');
     }
+    _checkpoint();
     await _push(report);
+    _checkpoint();
     final db = await database();
     final failures = await db.query(
       'sync_outbox',
@@ -288,6 +314,7 @@ class SyncEngine {
     if (prefs.syncMedia) {
       report.mediaDownloaded += await _downloadPendingMedia(limit: 40);
     }
+    _checkpoint();
     if (failures.isNotEmpty) throw StateError('Pending sync failures');
     _checkActive();
     // A settling open message or a capped batch is pending, not a failure.
@@ -300,7 +327,7 @@ class SyncEngine {
     await prefs.save(uid);
     debugPrint('[Sync] run complete: $report');
     return report;
-  });
+  }
 
   /// Applies changes that were parked while [conversationId] was on screen.
   Future<void> applyDeferred(String conversationId) =>

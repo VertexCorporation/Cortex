@@ -65,8 +65,8 @@ void _registerFullscreen() {
       // transcript in the normal chat pipeline.
       expect(find.byKey(const ValueKey('voice_stage_dim')), findsNothing);
       expect(find.byType(VoiceOrb), findsOneWidget);
-      expect(find.text('Listening'), findsOneWidget);
-      expect(find.byKey(const ValueKey('voice_activity_bars')), findsOneWidget);
+      expect(find.text('Listening'), findsNothing);
+      expect(find.byKey(const ValueKey('voice_activity_bars')), findsNothing);
       expect(find.text('these words must never render'), findsNothing);
       expect(tester.takeException(), isNull);
     },
@@ -128,11 +128,8 @@ void _registerFullscreen() {
 
     final status = find.byKey(const ValueKey('voice_live_status'));
     final orb = find.byType(VoiceOrb);
-    expect(tester.getTopLeft(status).dy, greaterThanOrEqualTo(0));
-    expect(
-      tester.getBottomLeft(status).dy,
-      lessThanOrEqualTo(tester.getTopLeft(orb).dy),
-    );
+    expect(status, findsNothing);
+    expect(tester.getTopLeft(orb).dy, greaterThanOrEqualTo(0));
     expect(tester.getBottomRight(orb).dy, lessThanOrEqualTo(240));
     expect(tester.takeException(), isNull);
   });
@@ -157,10 +154,9 @@ void _registerFullscreen() {
     );
     await tester.pump(const Duration(milliseconds: 600));
 
-    await expectLater(
-      find.byKey(const ValueKey('voice_live_status')),
-      matchesGoldenFile('goldens/voice_live_listening.png'),
-    );
+    expect(find.byKey(const ValueKey('voice_live_status')), findsNothing);
+    expect(find.bySemanticsLabel('Listening'), findsOneWidget);
+    expect(find.byType(VoiceOrb), findsOneWidget);
   });
 
   testWidgets(

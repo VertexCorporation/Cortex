@@ -62,7 +62,7 @@ extension _VoiceServiceRecognition on VoiceService {
     if (gen != _activeGeneration) return;
     if (started) {
       _reconnecting = false;
-      if (!quiet || _state == VoiceState.connecting) {
+      if (_state == VoiceState.connecting || (!quiet && _state == VoiceState.idle)) {
         _updateState(VoiceState.listening);
         VoiceTelemetry.mark(
           quiet ? 're-listening (reconnect)' : 'listening ready',

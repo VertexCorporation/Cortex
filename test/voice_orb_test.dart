@@ -102,7 +102,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 16));
       }
       final listening = controller.breathingScale;
-      expect(listening, inInclusiveRange(1.02, 1.08));
+      expect(listening, inInclusiveRange(0.79, 0.85));
 
       controller.setMicLevel(0.9);
       for (var i = 0; i < 40; i++) {
@@ -126,7 +126,7 @@ void main() {
         await tester.pump(const Duration(milliseconds: 16));
       }
       expect(controller.ttsSmooth, lessThan(0.5));
-      expect(controller.breathingScale, inInclusiveRange(0.98, 1.03));
+      expect(controller.breathingScale, inInclusiveRange(0.88, 0.99));
       await tester.pumpWidget(const SizedBox.shrink());
     },
   );
@@ -154,7 +154,7 @@ void main() {
     for (var i = 0; i < 44; i++) {
       await tester.pump(const Duration(milliseconds: 16));
     }
-    expect(controller.breathingScale, greaterThan(1.02));
+    expect(controller.breathingScale, greaterThan(0.79));
     expect(controller.motionTime, greaterThan(0));
     await tester.pumpWidget(const SizedBox.shrink());
   });

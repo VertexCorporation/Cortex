@@ -149,29 +149,25 @@ class PhotoViewerState extends State<PhotoViewer>
     final double currentScale = _transformationController.value
         .getMaxScaleOnAxis();
 
-    if (currentScale <= 1 || currentScale > _maxScale) {
-      final target = Matrix4.identity();
-      if (currentScale > _maxScale) {
-        final ratio = _maxScale / currentScale;
-        final source = _transformationController.value;
-        target.setEntry(0, 0, _maxScale);
-        target.setEntry(1, 1, _maxScale);
-        target.setEntry(0, 3, source.entry(0, 3) * ratio);
-        target.setEntry(1, 3, source.entry(1, 3) * ratio);
-      }
-      _animation =
-          Matrix4Tween(
-            begin: _transformationController.value,
-            end: target,
-          ).animate(
-            CurvedAnimation(
-              parent: _animationController,
-              curve: Curves.easeOut,
-            ),
-          );
-      _animationController.forward(from: 0.0);
+    final source = _transformationController.value;
+    final scale = currentScale.clamp(1.0, _maxScale);
+    final target = Matrix4.identity();
+    final viewport = context.size ?? MediaQuery.sizeOf(context);
+    final ratio = scale / currentScale;
+    target.setEntry(0, 0, scale);
+    target.setEntry(1, 1, scale);
+    target.setEntry(2, 2, scale);
+    for (final axis in [0, 1]) {
+      final length = axis == 0 ? viewport.width : viewport.height;
+      final center = length / 2;
+      final translation = center + (source.entry(axis, 3) - center) * ratio;
+      target.setEntry(axis, 3, translation.clamp(length * (1 - scale), 0.0));
     }
-    // If zoomed in, image stays wherever the user left it — no snap-back.
+    if (source != target) {
+      _animation = Matrix4Tween(begin: source.clone(), end: target)
+          .animate(_animationController.drive(CurveTween(curve: Curves.easeOutCubic)));
+      _animationController.forward(from: 0);
+    }
 
     // Reset boundary hit trackers
     _didHitMinBoundary = false;
@@ -357,7 +353,7 @@ class PhotoViewerState extends State<PhotoViewer>
             ),
             child: SafeArea(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: EdgeInsets.symmetric(horizontal: drawing ? 12 : 0, vertical: 8),
                 child: AnimatedSwitcher(
                   duration: duration,
                   transitionBuilder: (c, a) => FadeTransition(
@@ -385,13 +381,15 @@ class PhotoViewerState extends State<PhotoViewer>
                               onInteractionUpdate: _onInteractionUpdate,
                               minScale: _minScale,
                               maxScale: _maxScale + .28,
-                              alignment: Alignment.center,
-                              boundaryMargin: const EdgeInsets.all(180),
+                              boundaryMargin: const EdgeInsets.all(160),
                               onInteractionStart: (_) => _animationController.stop(),
-                              child: Center(
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.circular(18),
-                                  child: Image.file(current, fit: BoxFit.contain),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 12),
+                                child: Center(
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(18),
+                                    child: Image.file(current, fit: BoxFit.contain),
+                                  ),
                                 ),
                               ),
                             ),
@@ -399,36 +397,8 @@ class PhotoViewerState extends State<PhotoViewer>
                               alignment: Alignment.topCenter,
                               child: Row(
                                 children: [
-                                  const MediaBackButton(),
+                                  const Padding(padding: EdgeInsets.only(left: 12), child: MediaBackButton()),
                                   const Spacer(),
-                                  PopupMenuButton<int>(
-                                    key: const ValueKey('media-more'),
-                                    padding: EdgeInsets.zero,
-                                    child: Container(
-                                      width: 44, height: 44,
-                                      alignment: Alignment.center,
-                                      decoration: ShapeDecoration(color: AppColors.background.withValues(alpha: .68), shape: shape),
-                                      child: VertexIcon(Icons.more_vert, color: ink),
-                                    ),
-                                    onSelected: (i) {
-                                      if (i == 0) {
-                                        perform(resize);
-                                      } else {
-                                        perform(download);
-                                      }
-                                    },
-                                    itemBuilder: (_) => [
-                                      PopupMenuItem(
-                                        value: 0,
-                                        child: Text(l.resizeTool),
-                                      ),
-                                      PopupMenuItem(
-                                        value: 1,
-                                        child: Text(l.download),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(width: 6),
                                   IconButton.filledTonal(
                                     key: const ValueKey('media-download'),
                                     style: IconButton.styleFrom(
@@ -448,6 +418,7 @@ class PhotoViewerState extends State<PhotoViewer>
                                       child: FittedBox(fit: BoxFit.scaleDown, child: Text(l.share, maxLines: 1, overflow: TextOverflow.visible)),
                                     ),
                                   ),
+                                  const SizedBox(width: 12),
                                 ],
                               ),
                             ),
@@ -455,6 +426,7 @@ class PhotoViewerState extends State<PhotoViewer>
                               alignment: Alignment.bottomCenter,
                               child: Row(
                                 children: [
+                                  const SizedBox(width: 12),
                                   action(
                                     Icons.edit_outlined,
                                     l.edit,
@@ -463,7 +435,7 @@ class PhotoViewerState extends State<PhotoViewer>
                                     ),
                                   ),
                                   action(
-                                    Icons.gesture,
+                                    Icons.draw_outlined,
                                     l.markupTool,
                                     () => setState(() {
                                       drawing = true;
@@ -483,6 +455,7 @@ class PhotoViewerState extends State<PhotoViewer>
                                       removing = true;
                                     }),
                                   ),
+                                  const SizedBox(width: 12),
                                 ],
                               ),
                             ),

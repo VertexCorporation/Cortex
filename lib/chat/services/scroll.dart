@@ -197,6 +197,7 @@ class ScrollService {
     }
     final epoch = _scrollEpoch;
     final controller = _scrollController;
+    var droveScroll = false;
     if (!force) _automaticScrollScheduled = true;
     try {
       await WidgetsBinding.instance.endOfFrame;
@@ -207,19 +208,25 @@ class ScrollService {
       if (!force && position.isScrollingNotifier.value) return;
       final targetOffset = position.maxScrollExtent;
       if ((targetOffset - position.pixels).abs() < threshold) return;
-      if (force && !Pref.motion.enabled) {
+      if (!Pref.motion.enabled) {
+        droveScroll = true;
         await position.animateTo(
           targetOffset,
-          duration: duration,
-          curve: Curves.easeOut,
+          duration: force ? duration : const Duration(milliseconds: 145),
+          curve: Curves.easeOutCubic,
         );
       } else {
-        // Follow once per frame without starting a new driven animation on
-        // every token (which would repeatedly interrupt the user's gesture).
         position.jumpTo(targetOffset);
       }
     } finally {
       if (!force) _automaticScrollScheduled = false;
+      final pos = _getSafePosition();
+      if (droveScroll && epoch == _scrollEpoch && controller == _scrollController &&
+          !_followPaused && Pref.follow.enabled && pos != null &&
+          !pos.isScrollingNotifier.value && pos.maxScrollExtent - pos.pixels > 2) {
+        // The composer, reveal and action row can grow during the animation.
+        scrollToBottom(threshold: 2);
+      }
     }
   }
 

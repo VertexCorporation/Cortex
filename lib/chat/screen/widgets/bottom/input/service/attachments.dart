@@ -34,7 +34,7 @@ extension _InputServiceAttachments on InputService {
 
   /// Validates file size and adds it to the provider if safe.
   Future<void> _validateAndAddAttachment(InputProvider inputProvider, File file,
-      {required bool isImage, String? identifier}) async {
+      {required bool isImage, String? identifier, String? originalName}) async {
     try {
       final int sizeInBytes = await file.length();
 
@@ -48,7 +48,7 @@ extension _InputServiceAttachments on InputService {
       // attachment and the chat history that references it have to survive
       // app restarts, so the file is copied into app Documents before it
       // becomes an attachment.
-      final durableFile = await _copyToDurableStorage(file);
+      final durableFile = await _copyToDurableStorage(file, originalName: originalName);
       await SpaceSource.remember(MediaVault.persistent(durableFile.path), identifier);
 
       // Add to provider
@@ -64,7 +64,7 @@ extension _InputServiceAttachments on InputService {
   /// `<appDocuments>/attachments/` so the path stored in the message stays
   /// valid across restarts. Falls back to the original path when the copy
   /// fails, so a valid pick is never lost to disk trouble.
-  Future<File> _copyToDurableStorage(File source) async {
+  Future<File> _copyToDurableStorage(File source, {String? originalName}) async {
     try {
       final owner = MediaVault.owner;
       final dir = await getApplicationDocumentsDirectory();
@@ -79,6 +79,9 @@ extension _InputServiceAttachments on InputService {
           : '';
       final target = File('${attachmentsDir.path}/${const Uuid().v4()}$ext');
       await MediaVault.store(source, target, owner);
+      if (originalName != null) {
+        await MediaVault.rememberLabel(target.path, originalName, owner);
+      }
       return await MediaVault.open(target, expected: owner);
     } catch (e) {
       if (MediaVault.enabled) rethrow;

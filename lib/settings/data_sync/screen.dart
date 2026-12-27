@@ -73,7 +73,21 @@ class _DataSyncPanelState extends State<DataSyncPanel> {
         ],
       ),
       SyncPanel.status => _StatusCard(scale: scale),
-      SyncPanel.storage => _storageCard(context, l10n, sync, scale),
+      SyncPanel.storage => AnimatedSize(
+        alignment: Alignment.topCenter,
+        duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 270),
+        curve: Curves.easeOutCubic,
+        child: AnimatedSwitcher(
+          duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 220),
+          layoutBuilder: (child, old) => Stack(alignment: Alignment.topCenter, children: [
+            for (final previous in old) IgnorePointer(child: previous), ?child,
+          ]),
+          child: KeyedSubtree(
+            key: ValueKey((sync.localUsage, sync.cloudUsage)),
+            child: _storageCard(context, l10n, sync, scale),
+          ),
+        ),
+      ),
       SyncPanel.data => _dataGroup(context, l10n, sync, scale),
     };
   }

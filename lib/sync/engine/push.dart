@@ -21,6 +21,7 @@ extension _SyncEnginePush on SyncEngine {
       final prepared = <_Prepared>[];
       var mediaDelta = 0;
       for (final raw in due) {
+        _checkpoint();
         final entry = _OutboxEntry.fromRow(raw);
         try {
           final prep = await _prepare(db, entry, due, report);
@@ -40,6 +41,7 @@ extension _SyncEnginePush on SyncEngine {
           await _backoff(db, [entry], e);
         }
       }
+      _checkpoint();
       if (prepared.isEmpty) {
         if (due.length < SyncEngine._pushBatch) return;
         continue;
