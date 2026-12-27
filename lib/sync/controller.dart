@@ -86,6 +86,14 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
   int _pending = 0;
   bool _boundAnonymous = false;
   bool _busy = false;
+  bool _cancelRequested = false;
+  bool get canCancel => _busy && phase == SyncPhase.syncing && !_cancelRequested;
+  void cancelSync() {
+    if (!canCancel) return;
+    _cancelRequested = true;
+    _engine?.cancelRun();
+    _notify();
+  }
   List<ConnectivityResult> _network = const [];
 
   StorageUsage _localUsage = StorageUsage.empty;
@@ -192,12 +200,13 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
       _setPhase(SyncPhase.offline);
       return false;
     }
-    if (_prefs.wifiOnly && !_isUnmetered(_network)) {
+    if (!manual && _prefs.wifiOnly && !_isUnmetered(_network)) {
       _setPhase(SyncPhase.waitingForWifi);
       return false;
     }
     _busy = true;
     _lastError = null;
+    _cancelRequested = false;
     _setPhase(SyncPhase.syncing);
     try {
       final report = await engine.run(manual: manual);
@@ -209,6 +218,9 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
       }
       _setPhase(SyncPhase.idle);
       return true;
+    } on SyncCancelled {
+      if (_valid(epoch)) _setPhase(SyncPhase.idle);
+      return false;
     } on SyncPermanentError catch (e) {
       if (!_valid(epoch)) return false;
       _lastError = switch (e.message) {
@@ -271,7 +283,7 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
       }
     });
     _refreshPhase();
-    if (value) unawaited(syncNow(manual: true));
+    if (value) unawaited(syncNow());
   }
 
   Future<void> setWifiOnly(bool value) async {

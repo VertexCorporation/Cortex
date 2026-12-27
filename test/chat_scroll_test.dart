@@ -40,7 +40,22 @@ void main() {
     await tester.pump();
     service.maintainScrollAtBottom(threshold: 120);
     await tester.pump();
+    await tester.pumpAndSettle();
   }
+
+  testWidgets('line growth follows through an intermediate offset', (tester) async {
+    await mount(tester);
+    final start = controller.offset;
+    rebuild(() => count++);
+    await tester.pump();
+    service.maintainScrollAtBottom(threshold: 120);
+    await tester.pump();
+    await tester.pump(); // Start the driven scroll ticker after endOfFrame.
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(controller.offset, inExclusiveRange(start, start + 60));
+    await tester.pumpAndSettle();
+    expect(controller.position.extentAfter, 0);
+  });
 
   testWidgets('reveal and token updates do not interrupt a small upward drag',
       (tester) async {

@@ -190,7 +190,7 @@ class InputService {
             '.bmp', '.heic', '.heif']
             .any((ext) => pathLower.endsWith(ext));
         await _validateAndAddAttachment(inputProvider, file,
-            isImage: isImage, identifier: platformFile.identifier);
+            isImage: isImage, originalName: platformFile.name, identifier: platformFile.identifier);
       }
     } catch (e) {
       debugPrint("Error picking file: $e");

@@ -10,12 +10,14 @@ class FadeIndexedStack extends StatefulWidget {
     required this.children,
     this.duration = CortexMotion.crossFade,
     this.cover,
+    this.backPreview,
     this.transient = const {},
   });
   final int index;
   final List<Widget> children;
   final Duration duration;
   final Animation<double>? cover;
+  final Animation<double>? backPreview;
   final Set<int> transient;
   @override
   State<FadeIndexedStack> createState() => _FadeIndexedStackState();
@@ -31,6 +33,7 @@ class _FadeIndexedStackState extends State<FadeIndexedStack>
   void initState() {
     super.initState();
     _opacity[_visible] = _make(1);
+    if (widget.backPreview != null && _visible != 0) _opacity[0] = _make(0);
     widget.cover?.addStatusListener(_settled);
   }
 
@@ -56,7 +59,7 @@ class _FadeIndexedStackState extends State<FadeIndexedStack>
 
   void _switch() {
     if (_visible == widget.index) return;
-    final duration = MediaQuery.disableAnimationsOf(context)
+    final duration = (widget.index == 0 && widget.backPreview?.value == 1) || MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : widget.duration;
     final previous = _visible;
@@ -104,8 +107,17 @@ class _FadeIndexedStackState extends State<FadeIndexedStack>
           ignoring: !active,
           child: ExcludeSemantics(
             excluding: !active,
-            child: FadeTransition(
-              opacity: opacity,
+            child: AnimatedBuilder(
+              animation: Listenable.merge([opacity, widget.backPreview]),
+              builder: (_, child) {
+                final p = _visible == 0 ? 0.0 : widget.backPreview?.value ?? 0.0;
+                final value = i == 0 ? opacity.value + (1 - opacity.value) * p
+                    : active ? opacity.value * (1 - p) : opacity.value;
+                return FractionalTranslation(
+                  translation: Offset(active ? p * .25 : 0, 0),
+                  child: FadeTransition(opacity: AlwaysStoppedAnimation(value), child: child),
+                );
+              },
               child: TickerMode(
                 enabled: active,
                 child: MediaQuery(

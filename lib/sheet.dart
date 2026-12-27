@@ -1,4 +1,5 @@
 import 'package:cortex/design.dart';
+import 'sheet_motion.dart';
 import 'package:cortex/app.dart' show InvertedColor;
 import 'package:cortex/theme.dart';
 import 'package:shimmer/shimmer.dart';
@@ -266,7 +267,7 @@ class ScaledBottomSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     AppColors.watch(context);
     final animation = ModalRoute.of(context)?.animation;
-    final panel = _SheetProgress(child: LiquidGlassPanel(child: child));
+    final panel = EdgeBack(child: _SheetProgress(child: LiquidGlassPanel(child: child)));
     if (animation == null || MediaQuery.disableAnimationsOf(context)) {
       return panel;
     }
@@ -373,7 +374,7 @@ Future<T?> showCortexDialog<T>({
         MaterialLocalizations.of(context).modalBarrierDismissLabel,
     barrierColor: barrierColor ?? Colors.black.withValues(alpha: .33),
     transitionDuration: reduce ? Duration.zero : transitionDuration,
-    pageBuilder: (ctx, animation, secondary) => Builder(
+    pageBuilder: (ctx, animation, secondary) => EdgeBack(child: Builder(
       builder: (context) {
         AppColors.watch(context);
         return builder != null
@@ -387,7 +388,7 @@ Future<T?> showCortexDialog<T>({
               )
             : pageBuilder!(context, animation, secondary);
       },
-    ),
+    )),
     transitionBuilder: (ctx, animation, secondary, child) {
       final sigma = 5.0 * animation.value;
       return BackdropFilter(

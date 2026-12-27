@@ -210,8 +210,44 @@ class MediaVault {
     }
   }
 
+  // Store picker labels under the same vault policy as the attachment.
+  // Never use a provider-supplied name as a path component.
+  static final _labels = <String,String>{};
+  static String label(String path) => _labels[persistent(path)] ?? p.basename(path);
+
+  static Future<void> rememberLabel(String path, String raw, String uid) async {
+    final name = raw.split(RegExp(r'[/\\]')).last.replaceAll(RegExp(r'[\x00-\x1f\x7f]'), '').trim();
+    if (name.isEmpty || name.length > 512 || uid != owner) return;
+    await saveBytes(Uint8List.fromList(utf8.encode(name)), File('$path.label'), uid);
+    if (uid == owner) _labels[path] = name;
+  }
+
+  static Future<String> loadLabel(String path) async {
+    final original = persistent(path);
+    final uid = owner;
+    if (!_labels.containsKey(original) && p.isAbsolute(original) &&
+        p.basename(p.dirname(original)) == 'attachments') {
+      try {
+        final sidecar = File('$original.label');
+        if (await sidecar.exists() && await sidecar.length() <= 4096) {
+          final name = await (await open(sidecar, expected: uid)).readAsString();
+          if (uid == owner && name.isNotEmpty) _labels[original] = name;
+        }
+      } catch (_) {
+        // Older attachments have no saved label.
+      }
+    }
+    return label(path);
+  }
+
   static Future<void> remove(String path) async {
     final file = File(persistent(path));
+    _labels.remove(file.path);
+    if (p.basename(file.parent.path) == 'attachments') {
+      final labelFile = File('${file.path}.label');
+      await forget(labelFile.path);
+      if (await labelFile.exists()) await labelFile.delete();
+    }
     await forget(file.path);
     if (await file.exists()) await file.delete();
   }
@@ -270,6 +306,7 @@ class MediaVault {
     visibility.value++;
     _keys.clear();
     _opening.clear();
+    _labels.clear();
     _paths.clear();
     _cleanup = _cleanup.then((_) async {
       try {

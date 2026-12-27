@@ -74,10 +74,19 @@ InlineSpan processBlockMatch(BuildContext context, MatchRange match,
         );
       case 'horizontalRule':
         return WidgetSpan(
-            child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(vertical: 8.0, horizontal: 20),
-                child: Divider(color: AppColors.border, thickness: 1)));
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: 1),
+              duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 330),
+              builder: (_, t, child) => ShaderMask(
+                blendMode: BlendMode.dstIn,
+                shaderCallback: (rect) => LinearGradient(
+                  colors: const [Colors.white, Colors.transparent],
+                  stops: [(1.25*t-.25).clamp(0.0,1.0), (1.25*t).clamp(0.0,1.0)],
+                ).createShader(rect),
+                child: child,
+              ),
+              child: Divider(height: 8, color: AppColors.border, thickness: 1),
+            ));
       case 'blockquote':
         final content = matchText
             .trimRight()

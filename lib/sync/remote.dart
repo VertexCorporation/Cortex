@@ -315,18 +315,17 @@ class FirestoreSyncRemote implements SyncRemote {
     if (_restCollections.contains(collection)) return restPage();
     late final QuerySnapshot<Map<String, dynamic>> snap;
     try {
-      Query<Map<String, dynamic>> q = _col(collection)
-          .orderBy('updatedAt')
-          .orderBy(FieldPath.documentId)
-          .limit(limit);
+      // Firestore already appends __name__ ASC for an ascending index.
+      // Only encode a document ID in the platform channel for a resume cursor.
+      Query<Map<String, dynamic>> q = _col(collection).orderBy('updatedAt');
       if (after != null) {
-        q = q.startAfter([
+        q = q.orderBy(FieldPath.documentId).startAfter([
           Timestamp.fromMicrosecondsSinceEpoch(after.updatedAtMicros),
           after.docId,
         ]);
       }
       snap = await _guard('pull',
-        () => q.get(const GetOptions(source: Source.server))
+        () => q.limit(limit).get(const GetOptions(source: Source.server))
             .timeout(const Duration(seconds: 15)),
         report: false,
       );

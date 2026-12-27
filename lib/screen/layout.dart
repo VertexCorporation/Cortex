@@ -30,6 +30,7 @@ extension _MainScreenStateLayout on MainScreenState {
     // Mount each tab on demand. Keep visited tabs alive across transitions.
     return FadeIndexedStack(
       key: _tabsKey,
+      backPreview: _backPreview,
       cover:_axonController, transient:const {8,9},
       index: _getCurrentViewIndex(),
       children: [
@@ -164,10 +165,35 @@ extension _MainScreenStateLayout on MainScreenState {
                     ],
                   )
                 : GestureDetector(
-                    onHorizontalDragStart: _onDragStart,
-                    onHorizontalDragUpdate: _onDragUpdate,
-                    onHorizontalDragEnd: _onDragEnd,
+                    onHorizontalDragStart: (details) {
+                      if (defaultTargetPlatform == TargetPlatform.iOS &&
+                          details.globalPosition.dx < 28 && _axonController.value == 0 &&
+                          _currentView != MainScreenView.chat && !_isSearchFocused) {
+                        _tabGesture = true;
+                        _backPreview.stop();
+                        return;
+                      }
+                      _onDragStart(details);
+                    },
+                    onHorizontalDragUpdate: (details) {
+                      if (_tabGesture) {
+                        _backPreview.value += details.delta.dx / screenWidth;
+                      } else {
+                        _onDragUpdate(details);
+                      }
+                    },
+                    onHorizontalDragEnd: (details) {
+                      if (_tabGesture) {
+                        _finishTabBack(_backPreview.value > .42 || details.velocity.pixelsPerSecond.dx > 720);
+                      } else {
+                        _onDragEnd(details);
+                      }
+                    },
                     onHorizontalDragCancel: () {
+                      if (_tabGesture) {
+                        _finishTabBack(false);
+                        return;
+                      }
                       if (screenWidth < CortexDesign.expanded &&
                           !_ignoreDrag &&
                           _axonController.value > 0 &&
