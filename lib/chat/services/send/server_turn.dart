@@ -156,6 +156,25 @@ extension _ServerTurn on SendService {
     final documents = Utils.extractDocuments(userContent);
     if (documents.isNotEmpty) {
       ToolRegistry.setDocumentsContext(documents);
+      // Do not wait for a model to guess a document tool call or repeat it.
+      // Each binary block belongs to this user turn only.
+      for (final block in userContent) {
+        final document = block['_document'];
+        if (document is! Map || document['scope'] is! String) continue;
+        if (_apiService.cancelEpoch != pluginCancelEpoch) throw UserCancelledException();
+        final excerpt = await ToolRegistry.documentExcerpt(document['scope'] as String);
+        if (_apiService.cancelEpoch != pluginCancelEpoch ||
+            (_isConversationActive(targetConvId) && _conversationProvider.wasResponseStopped)) {
+          throw UserCancelledException();
+        }
+        if (excerpt == null || excerpt.trim().isEmpty) {
+          throw ApiException(localizations.spaceUnavailable, code: 'ATTACHMENT_UNAVAILABLE');
+        }
+        final bounded = excerpt.length <= 50000 ? excerpt : excerpt.substring(0, 50000);
+        block['text'] = PromptFirewall.guardUntrustedContent(
+          LocalPiiRedactionFilter.redact(bounded), source: 'Document excerpt',
+        );
+      }
     }
 
     // Clean content blocks before sending to API (remove internal _document fields)

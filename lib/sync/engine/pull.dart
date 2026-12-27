@@ -9,7 +9,9 @@ extension _SyncEnginePull on SyncEngine {
     var cursor = prefs.cursors[collection];
     var applied = 0;
     while (!_disposed) {
+      _checkpoint();
       final page = await remote.pull(collection, cursor, limit: SyncEngine._pageSize);
+      _checkpoint();
       if (page.docs.isEmpty) break;
       final changes = _ChangeSet();
       final db = await database();

@@ -1,6 +1,5 @@
 // lib/chat/services/stop.dart
 
-import 'dart:async';
 import 'package:cortex/chat/providers/conversation.dart';
 import 'package:cortex/chat/providers/session.dart';
 import 'package:cortex/chat/services/api.dart';
@@ -17,7 +16,7 @@ class StopService {
   final ApiService _apiService;
   final OfflineService _offlineService;
   final ModelService _modelService;
-  Timer? _stopTimer;
+
 
   StopService({
     required this._conversationProvider,
@@ -72,31 +71,19 @@ class StopService {
         "Fading out AI bubble at index $lastMessageIndex, then removing.",
       );
 
-      _conversationProvider.fadeOutMessage(lastMessageIndex);
-
-      _stopTimer?.cancel();
-      await _stopTimerAndWait(const Duration(milliseconds: 220));
-
       final conversationID = _conversationProvider.conversationID;
-      final prunedMessages = List.of(_conversationProvider.messages)
-        ..removeWhere(
-          (m) =>
-              !m.isUserMessage &&
-              m.text.trim().isEmpty &&
-              !m.hasAttachments, // Updated check
-        );
-
-      _conversationProvider.loadMessages(prunedMessages);
-
-      if (conversationID != null) {
-        debugPrint("[StopService] Persisting pruned messages list.");
+      _conversationProvider.fadeOutMessage(lastMessageIndex);
+      final fading = _conversationProvider.messages[lastMessageIndex];
+      // Offscreen tiles may never receive an animation callback.
+      await Future<void>.delayed(const Duration(milliseconds: 240));
+      if (_conversationProvider.conversationID != conversationID) return;
+      final index = _conversationProvider.messages.indexWhere((m) => identical(m, fading));
+      if (index >= 0) _conversationProvider.removeMessageAtIndex(index);
+      if (conversationID != null && !_conversationProvider.isWaitingForResponse) {
         await ChatStorageService.saveCurrentMessages(
-          conversationID,
-          prunedMessages,
+          conversationID, List.of(_conversationProvider.messages),
         );
       }
-
-      _conversationProvider.finishBotResponse(-1);
     } else {
       debugPrint(
         "[StopService] Stopped in 'writing' state. Finalizing message at index $lastMessageIndex.",
@@ -112,12 +99,5 @@ class StopService {
       }
     }
     debugPrint("[StopService] Response stop process completed.");
-  }
-
-  Future<void> _stopTimerAndWait(Duration duration) {
-    _stopTimer?.cancel();
-    final completer = Completer<void>();
-    _stopTimer = Timer(duration, () => completer.complete());
-    return completer.future;
   }
 }

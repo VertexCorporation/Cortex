@@ -417,7 +417,9 @@ extension _SendToolLoop on SendService {
             try {
               final args = jsonDecode(argsStr);
               // Execute tool
-              result = await tool.function(args);
+              result = name == 'read_document'
+                  ? await tool.function(args).timeout(const Duration(seconds: 30))
+                  : await tool.function(args);
 
               final output = parseToolOutput(result);
               final marker = output.marker;

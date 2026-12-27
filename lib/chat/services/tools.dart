@@ -261,7 +261,7 @@ class ToolRegistry {
       final response = await dio.post(
         _executeToolUrl,
         data: requestData,
-        options: Options(headers: {
+        options: Options(sendTimeout: const Duration(seconds: 12), receiveTimeout: const Duration(seconds: 22), headers: {
           'Authorization': 'Bearer $token',
           'Content-Type': 'application/json',
         }),
@@ -276,8 +276,35 @@ class ToolRegistry {
       } else {
         return "Error executing tool: ${response.statusCode}";
       }
-    } catch (e) {
-      return "Server execution failed: $e";
+    } catch (_) {
+      return "Server execution failed.";
+    }
+  }
+
+  /// Resolve only a scope registered by the current attachment pipeline.
+  /// A tool error string must never be treated as file contents.
+  static Future<String?> documentExcerpt(String scope) async {
+    final args = <String, dynamic>{'document_scope': scope};
+    try {
+      final raw = await _executeOnServer('read_document', args)
+          .timeout(const Duration(seconds: 24));
+      final decoded = jsonDecode(raw);
+      if (decoded is Map && decoded['success'] == true && decoded['content'] is String) {
+        final text = (decoded['content'] as String).trim();
+        if (text.isNotEmpty) return text;
+      }
+    } catch (_) {
+      // A local extractor can still read supported documents.
+    }
+    final path = _documentPathForScope(scope);
+    if (path == null || path.isEmpty) return null;
+    try {
+      final file = await MediaVault.open(File(path));
+      if (await file.length() > DocumentArtifactService.maxSourceBytes) return null;
+      return await DocTextExtractor().extractText(file.path)
+          .timeout(const Duration(seconds: 12));
+    } catch (_) {
+      return null;
     }
   }
 

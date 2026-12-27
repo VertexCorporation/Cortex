@@ -32,6 +32,20 @@ Widget _host(int index) {
 }
 
 void main() {
+  testWidgets('back scrub previews chat and restores the current tab on cancellation', (tester) async {
+    final back = AnimationController(vsync: tester);
+    addTearDown(back.dispose);
+    await tester.pumpWidget(MaterialApp(home: FadeIndexedStack(
+      index: 1, backPreview: back, children: const [Text('Chat'), Text('Settings')],
+    )));
+    back.value = .45;
+    await tester.pump();
+    expect(tester.getTopLeft(find.text('Settings')).dx, greaterThan(0));
+    back.reset();
+    await tester.pump();
+    expect(tester.getTopLeft(find.text('Settings')).dx, 0);
+  });
+
   testWidgets(
     'Library to Space waits for Axon then fades on first and repeat visits',
     (tester) async {

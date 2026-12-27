@@ -1,3 +1,4 @@
+import 'package:cortex/glass.dart';
 import '../sources.dart' show Source;
 import 'package:cortex/overflow.dart';
 import 'package:cortex/brand/icon.dart';
@@ -86,18 +87,7 @@ class WebSearchSourcesWidget extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // Drag Handle
-              Padding(
-                padding: EdgeInsets.only(top: 12 * scale, bottom: 8 * scale),
-                child: Container(
-                  width: 40 * scale,
-                  height: 4 * scale,
-                  decoration: BoxDecoration(
-                    color: AppColors.secondaryColor,
-                    borderRadius: BorderRadius.circular(2 * scale),
-                  ),
-                ),
-              ),
+              const PanelGrip(),
               // Header
               Padding(
                 padding: EdgeInsets.symmetric(
@@ -149,7 +139,7 @@ class WebSearchSourcesWidget extends StatelessWidget {
                                 Navigator.pop(context);
                                 openLink(context, url);
                               },
-                              borderRadius: BorderRadius.circular(12 * scale),
+                              borderRadius: BorderRadius.circular(18 * scale),
                               splashColor: AppColors.primaryColor.inverted
                                   .withValues(alpha: 0.1),
                               highlightColor: AppColors.primaryColor.inverted
@@ -157,12 +147,10 @@ class WebSearchSourcesWidget extends StatelessWidget {
                               child: Container(
                                   padding: EdgeInsets.all(12 * scale),
                                   decoration: BoxDecoration(
-                                    color: Colors.transparent,
-                                    border: Border.all(
-                                        color: AppColors.border
-                                            .withValues(alpha: 0.5)),
+                                    color: CortexGlass.fill,
+                                    border: Border.all(color: CortexGlass.line),
                                     borderRadius:
-                                        BorderRadius.circular(12 * scale),
+                                        BorderRadius.circular(18 * scale),
                                   ),
                                   child: Row(
                                     children: [
