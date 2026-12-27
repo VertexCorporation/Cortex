@@ -29,6 +29,8 @@ import 'package:firebase_storage/firebase_storage.dart';
 
 import 'codec.dart';
 import 'preferences.dart';
+import 'query_page.dart';
+import 'package:dio/dio.dart';
 
 class RemoteDoc {
   const RemoteDoc(this.id, this.data, this.updatedAtMicros);
@@ -215,6 +217,59 @@ class FirestoreSyncRemote implements SyncRemote {
     await batch.commit();
   }
 
+  // A plugin-level query error must not permanently prevent the outbox
+  // from draining. Retry read-only pages over the same Firestore database,
+  // with the same end-user credentials and security rules. Never replay writes.
+  Future<RemotePage> _pullViaRest(
+    String collection, SyncCursor? after, int limit,
+  ) async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null || user.isAnonymous || user.uid != uid) {
+      throw SyncPermanentError('unauthenticated');
+    }
+    final page = SyncQueryPage(_db.app.options.projectId, uid, collection);
+    final token = await user.getIdToken();
+    final check = await FirebaseAppCheck.instance.getToken();
+    if (token == null || token.isEmpty || check == null || check.isEmpty ||
+        FirebaseAuth.instance.currentUser?.uid != uid) {
+      throw SyncPermanentError('unauthenticated');
+    }
+    final client = Dio(BaseOptions(
+      followRedirects: false,
+      connectTimeout: const Duration(seconds: 10),
+      receiveTimeout: const Duration(seconds: 30),
+    ));
+    try {
+      final response = await client.postUri<List<dynamic>>(
+        page.endpoint,
+        data: page.body(after, limit),
+        options: Options(headers: {
+          'Authorization': 'Bearer $token',
+          'X-Firebase-AppCheck': check,
+        }),
+      );
+      if (FirebaseAuth.instance.currentUser?.uid != uid) {
+        throw SyncPermanentError('unauthenticated');
+      }
+      final docs = [
+        for (final row in page.decode(response.data!))
+          RemoteDoc(row.id, row.data, (row.data['updatedAt'] as Timestamp).microsecondsSinceEpoch),
+      ];
+      return RemotePage(docs, hasMore: docs.length >= limit);
+    } on DioException catch (e) {
+      // Never expose a request object containing auth headers to a caller.
+      throw SyncPermanentError(switch (e.response?.statusCode) {
+        401 => 'unauthenticated',
+        403 => 'permission-denied',
+        429 => 'resource-exhausted',
+        400 => 'invalid-argument',
+        _ => 'unavailable',
+      });
+    } finally {
+      client.close(force: true);
+    }
+  }
+
   @override
   Future<RemotePage> pull(
     String collection,
@@ -231,9 +286,28 @@ class FirestoreSyncRemote implements SyncRemote {
         after.docId,
       ]);
     }
-    final snap = await _guard('pull',
-      () => q.get(const GetOptions(source: Source.server)),
-    );
+    late final QuerySnapshot<Map<String, dynamic>> snap;
+    try {
+      snap = await _guard('pull',
+        () => q.get(const GetOptions(source: Source.server)),
+        report: false,
+      );
+    } on FirebaseException catch (error) {
+      try {
+        // Firestore may surface a platform error as unknown/internal. Keep
+        // explicit rules and quota rejections on the existing guard path.
+        return await _pullViaRest(collection, after, limit);
+      } on SyncPermanentError catch (e) {
+        unawaited(reportFailure('pull', e.message));
+        rethrow;
+      } catch (_) {
+        unawaited(reportFailure('pull', error.code));
+        rethrow;
+      }
+    } on SyncPermanentError catch (e) {
+      unawaited(reportFailure('pull', e.message));
+      rethrow;
+    }
     final docs = <RemoteDoc>[];
     for (final d in snap.docs) {
       final ts = d.data()['updatedAt'];
@@ -324,7 +398,7 @@ class FirestoreSyncRemote implements SyncRemote {
     }
   }
 
-  Future<T> _guard<T>(String stage, Future<T> Function() op) async {
+  Future<T> _guard<T>(String stage, Future<T> Function() op, {bool report = true}) async {
     try {
       try {
         return await op();
@@ -344,7 +418,7 @@ class FirestoreSyncRemote implements SyncRemote {
         return await op();
       }
     } on FirebaseException catch (e) {
-      unawaited(reportFailure(stage, e.code));
+      if (report) unawaited(reportFailure(stage, e.code));
       if (e.code == 'permission-denied' ||
           e.code == 'unauthenticated' ||
           e.code == 'resource-exhausted' ||
