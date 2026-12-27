@@ -77,8 +77,12 @@ class _ActivityLine extends StatelessWidget {
                   duration: reduced
                       ? Duration.zero
                       : const Duration(milliseconds: 185),
+                  // The incoming message can wrap onto a second line.
+                  // Keep the outgoing baseline fixed as the box grows.
+                  switchInCurve: Curves.easeInQuad,
+                  switchOutCurve: Curves.easeInQuad,
                   layoutBuilder: (child, previous) => Stack(
-                    alignment: AlignmentDirectional.centerStart,
+                    alignment: AlignmentDirectional.topStart,
                     children: [...previous, ?child],
                   ),
                   child: KeyedSubtree(

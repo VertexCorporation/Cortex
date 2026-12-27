@@ -47,6 +47,29 @@ void main() {
     expect(find.text('Awaiting approval'), findsOneWidget);
   });
 
+  testWidgets('a wrapping status does not shift the outgoing line', (tester) async {
+    Widget row(String name, ActivityState state) => MaterialApp(
+      home: Scaffold(
+        body: SizedBox(
+          width: 240,
+          child: ToolActivityWidget(
+            activity: ChatActivity(name, state, id: 'step'),
+          ),
+        ),
+      ),
+    );
+
+    await tester.pumpWidget(row('calculate', ActivityState.running));
+    await tester.pump(const Duration(milliseconds: 300));
+    final origin = tester.getTopLeft(find.byType(Shimmer));
+    await tester.pumpWidget(
+      row('plugin:Gmail | Retrieve the latest messages', ActivityState.failed),
+    );
+    expect(tester.getTopLeft(find.byType(Shimmer)), origin);
+    await tester.pump(const Duration(milliseconds: 240));
+    expect(find.byType(Shimmer), findsNothing);
+  });
+
   testWidgets('reduced motion uses static labels', (tester) async {
     await tester.pumpWidget(view(ActivityState.running, reduced: true));
     expect(find.byType(Shimmer), findsNothing);
