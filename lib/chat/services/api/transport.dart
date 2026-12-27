@@ -174,6 +174,7 @@ extension _ApiTransport on ApiService {
               "featureMode": featureMode,
             "flowMode": flowMode,
             "langCode": langCode,
+            "utcOffsetMinutes": DateTime.now().timeZoneOffset.inMinutes,
           }),
           cancelToken: _cancelToken,
           options: options,

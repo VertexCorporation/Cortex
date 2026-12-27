@@ -18,7 +18,9 @@ extension _AIMessageTileStateRendering on _AIMessageTileState {
     final displayedMedia = _isRegenerating
         ? (_regenerationEmbeddedMedia ?? widget.embeddedMedia)
         : widget.embeddedMedia;
-    final headerData = _AiHeader._resolveHeaderData(context, displayedMessage);
+    final headerData = displayedMessage.flowParticipant == null
+        ? const _HeaderData(textToDisplay: 'Cortex', isCortexDynamic: true)
+        : _AiHeader._resolveHeaderData(context, displayedMessage);
     return FadeTransition(
       opacity: _entryScaleAnim,
       child: FadeTransition(

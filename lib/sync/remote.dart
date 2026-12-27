@@ -185,7 +185,16 @@ class FirestoreSyncRemote implements SyncRemote {
 
     var first = true;
     for (final chunk in chunks) {
-      await _guard('commit', () => _commitChunk(chunk, first, docBytesDelta, mediaBytesDelta, purgeAt));
+      try {
+        await _guard('commit', () => _commitChunk(chunk, first, docBytesDelta, mediaBytesDelta, purgeAt), report: false);
+      } catch (error) {
+        final code = error is FirebaseException ? error.code
+            : error is SyncPermanentError ? error.message
+            : error is PlatformException ? 'platform' : 'other';
+        unawaited(reportFailure('commit', code,
+            nativeCollection: chunk.isEmpty ? null : chunk.first.collection));
+        rethrow;
+      }
       first = false;
     }
   }
@@ -420,7 +429,7 @@ class FirestoreSyncRemote implements SyncRemote {
     String? nativeCollection,
     bool hasCursor = false,
   }) async {
-    final native = stage == 'pull' &&
+    final native = (stage == 'pull' || stage == 'commit') &&
         (nativeCollection == SyncRemote.messages ||
             nativeCollection == SyncRemote.conversations);
     final sample = native ? '$stage/$nativeCollection/$hasCursor' : stage;

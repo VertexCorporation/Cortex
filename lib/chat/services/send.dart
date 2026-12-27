@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuth;
 import 'package:cortex/notifications/introvert.dart';
 import 'package:cortex/plugins/catalog.dart';
 import 'package:cortex/plugins/client.dart';
+import 'package:cortex/plugins/implicit.dart';
 import 'package:cortex/plugins/model.dart' show Plugin, PluginCatalog;
 import 'package:cortex/plugins/turn.dart';
 import 'package:cortex/settings/preferences.dart';

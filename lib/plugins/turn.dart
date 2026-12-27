@@ -15,7 +15,7 @@ typedef PluginApproval = Future<bool> Function(
 /// Capabilities are local to one explicit send. They never enter ToolRegistry,
 /// stored chat history or the next response's model instructions.
 class PluginTurn {
-  PluginTurn(this.api, List<Plugin> selected, this.active, this.approve)
+  PluginTurn(this.api, List<Plugin> selected, this.active, this.approve, {this.implicit = false})
     : apps = {
         for (final p in selected)
           if (p.connected && p.permission != 'off') p.slug: p,
@@ -23,6 +23,7 @@ class PluginTurn {
   final PluginApi api;
   final bool Function() active;
   final PluginApproval approve;
+  final bool implicit;
   void Function(String name, bool waiting)? onApproval;
   final Map<String, Plugin> apps;
   final String id = const Uuid().v4();
@@ -207,7 +208,7 @@ class PluginTurn {
         (plugin.permission == 'read_only' && tool['readOnly'] != true)) {
       return stopped;
     }
-    final ask = plugin.permission == 'ask';
+    final ask = plugin.permission == 'ask' || (implicit && tool['readOnly'] != true);
     if (ask) {
       onApproval?.call(name, true);
       try {
