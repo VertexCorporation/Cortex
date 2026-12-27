@@ -84,6 +84,7 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
   SyncPhase _phase = SyncPhase.signedOut;
   String? _lastError;
   int _pending = 0;
+  bool _boundAnonymous = false;
   bool _busy = false;
   List<ConnectivityResult> _network = const [];
 
@@ -113,7 +114,7 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
     if (_started) return;
     _started = true;
     WidgetsBinding.instance.addObserver(this);
-    _authSub = _auth.authStateChanges().listen((user) {
+    _authSub = _auth.userChanges().listen((user) {
       // Keep the chain alive even if one bind fails.
       _bindTail = _bindTail
           .then((_) => _bindAccount(user?.uid))
@@ -182,7 +183,7 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
         !_prefs.captureActive) {
       return false;
     }
-    if (_busy) return true;
+    if (_busy) return false;
     final epoch = _epoch;
     final network = await _connectivity.checkConnectivity();
     if (!_valid(epoch) || _busy || !_prefs.captureActive) return false;

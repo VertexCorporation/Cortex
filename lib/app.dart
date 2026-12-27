@@ -204,18 +204,18 @@ class Cortex extends StatelessWidget {
           horizontal: 12,
           vertical: 12,
         ),
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(20)),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide(color: colors.quinaryColor),
+          borderRadius: BorderRadius.circular(20),
+          borderSide: BorderSide(color: foreground.withValues(alpha: .12)),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(20),
           borderSide: BorderSide(color: foreground, width: 1),
         ),
         focusColor: colors.senaryColor,
-        hintStyle: TextStyle(color: colors.tertiaryColor),
-        labelStyle: TextStyle(color: colors.tertiaryColor),
+        hintStyle: TextStyle(color: foreground.withValues(alpha: .65)),
+        labelStyle: TextStyle(color: foreground.withValues(alpha: .65)),
       ),
     );
 

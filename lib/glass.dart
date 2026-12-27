@@ -69,7 +69,7 @@ class GlassSearchSurface extends StatelessWidget {
       radius: radius,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: Theme.of(context).inputDecorationTheme.fillColor ?? CortexGlass.fill,
+          color: CortexGlass.fill,
           borderRadius: radius,
           border: Border.all(color: CortexGlass.line),
         ),

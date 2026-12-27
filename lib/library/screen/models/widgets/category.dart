@@ -69,7 +69,7 @@ class ModelCategorySection extends StatefulWidget {
 }
 
 class _ModelCategorySectionState extends State<ModelCategorySection> {
-  late final PageController _pageController;
+
 
   // Debounce
   bool _canTriggerEdgeAction = true;
@@ -82,14 +82,14 @@ class _ModelCategorySectionState extends State<ModelCategorySection> {
   @override
   void initState() {
     super.initState();
-    _pageController = PageController(viewportFraction: 0.98);
+
   }
 
   @override
   void dispose() {
     _menu?.close();
     _angle.dispose();
-    _pageController.dispose();
+
     super.dispose();
   }
 
@@ -203,8 +203,20 @@ class _ModelCategorySectionState extends State<ModelCategorySection> {
                   }
                   return false;
                 },
-                child: ScrollFogHorizontal(
-                  scrollController: _pageController,
+                child: AnimatedSwitcher(
+                  duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 225),
+                  layoutBuilder: (current, old) => Stack(
+                    fit: StackFit.expand,
+                    clipBehavior: Clip.none,
+                    children: [
+                      for (final child in old) ExcludeSemantics(child: IgnorePointer(child: child)),
+                      ?current,
+                    ],
+                  ),
+                  child: _CategoryPages(
+                    key: ValueKey(_selectedCategory),
+                    builder: (pages) => ScrollFogHorizontal(
+                  scrollController: pages,
                   // Fog genişliğini padding + ekstra içerik kadar yap
                   startFogWidth: sectionHPad + 32.0,
                   endFogWidth: sectionHPad + 32.0,
@@ -216,7 +228,7 @@ class _ModelCategorySectionState extends State<ModelCategorySection> {
                         offset: Offset(-trackShift, 0),
                         child: PageView.builder(
                           clipBehavior: Clip.none,
-                          controller: _pageController,
+                          controller: pages,
                           padEnds: true,
                           physics: const ClampingScrollPhysics(),
                           itemCount:
@@ -230,6 +242,8 @@ class _ModelCategorySectionState extends State<ModelCategorySection> {
                       ),
                     ),
                   ),
+                ),
+                ),
                 ),
               ),
             ),
@@ -377,5 +391,26 @@ class _ModelCategorySectionState extends State<ModelCategorySection> {
         ],
       ),
     );
+  }
+}
+
+class _CategoryPages extends StatefulWidget {
+  const _CategoryPages({super.key, required this.builder});
+  final Widget Function(PageController) builder;
+
+  @override
+  State<_CategoryPages> createState() => _CategoryPagesState();
+}
+
+class _CategoryPagesState extends State<_CategoryPages> {
+  final pages = PageController(viewportFraction: .98, keepPage: false);
+
+  @override
+  Widget build(BuildContext context) => widget.builder(pages);
+
+  @override
+  void dispose() {
+    pages.dispose();
+    super.dispose();
   }
 }

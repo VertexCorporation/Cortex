@@ -150,12 +150,16 @@ class _AiBodyContent extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (hasSearch && (searching || !reveal.visualComplete))
-          WebActivityWidget(
+        AnimatedSize(
+          duration: reduced ? Duration.zero : const Duration(milliseconds: 180),
+          alignment: Alignment.topLeft,
+          child: hasSearch && (searching || !reveal.visualComplete)
+            ? WebActivityWidget(
             active: searching,
             sources: message.webSearchSources ?? const [],
             scale: scale,
-          ),
+          ) : const SizedBox.shrink(),
+        ),
         if (hasMedia && mediaAboveText) mediaBlock,
         ...blocks,
         if (hasMedia && !mediaAboveText) mediaBlock,

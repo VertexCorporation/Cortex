@@ -1,3 +1,4 @@
+import 'package:cortex/settings/widgets/panel.dart' show panelFieldDecoration;
 import 'package:cortex/glass.dart';
 import 'package:cortex/app.dart';
 import 'package:flutter/material.dart';
@@ -42,22 +43,10 @@ class _ConversationRenameDialogState extends State<ConversationRenameDialog> {
           controller: _controller,
           autofocus: true,
           style: TextStyle(color: AppColors.primaryColor.inverted),
-          decoration: InputDecoration(
+          decoration: panelFieldDecoration(context).copyWith(
             hintText: l10n.conversationName,
             hintStyle: TextStyle(
               color: AppColors.primaryColor.inverted.withValues(alpha: 0.5),
-            ),
-            border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: AppColors.border),
-            ),
-            enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: AppColors.border),
-            ),
-            focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
-              borderSide: BorderSide(color: AppColors.primaryColor.inverted),
             ),
           ),
           onSubmitted: (value) {

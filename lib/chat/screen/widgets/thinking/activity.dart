@@ -56,7 +56,11 @@ class _ActivityLine extends StatelessWidget {
             ),
             SizedBox(width: 9 * scale),
             Flexible(
-              child: AnimatedSwitcher(
+              child: AnimatedSize(
+                alignment: AlignmentDirectional.topStart,
+                duration: reduced ? Duration.zero : const Duration(milliseconds: 170),
+                curve: Curves.easeOutCubic,
+                child: AnimatedSwitcher(
                 duration: reduced
                     ? Duration.zero
                     : const Duration(milliseconds: 165),
@@ -76,6 +80,7 @@ class _ActivityLine extends StatelessWidget {
                   ),
                 ),
               ),
+            ),
             ),
             if (trailing != null) ...[const SizedBox(width: 5), trailing!],
           ],

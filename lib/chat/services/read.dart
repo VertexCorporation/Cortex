@@ -100,7 +100,7 @@ class ReadService {
   /// Fetches a ConversationManager by its ID and then loads the full conversation.
   Future<void> loadConversationById(String conversationId,
       {required String languageCode}) async {
-    _loadGeneration++;
+    final request = ++_loadGeneration;
     // CRITICAL FIX: Eagerly set loading state before manager resolution (DB fetch)
     // This prevents the empty screen flash while waiting for the database!
     // By passing startLoading: true, it clears and sets loading in ONE state update.
@@ -109,6 +109,7 @@ class ReadService {
     final manager = await ConversationManager.fromId(conversationId,
         langCode: languageCode, modelService: _modelService);
 
+    if (request != _loadGeneration) return;
     if (manager != null) {
       await loadConversation(manager, languageCode: languageCode);
     } else {
@@ -219,7 +220,7 @@ class ReadService {
           );
           break;
         } on DatabaseException catch (e) {
-          if (e.toString().toLowerCase().contains('database is locked')) {
+          if (i + 1 < retries && e.toString().toLowerCase().contains('database is locked')) {
             await Future.delayed(wait);
             continue;
           }
@@ -263,14 +264,19 @@ class ReadService {
       _conversationProvider.loadMessages(healedMessages);
 
       if (needsDbUpdate) {
-        await ChatStorageService.saveCurrentMessages(convId, healedMessages);
+        try {
+          await ChatStorageService.saveCurrentMessages(convId, healedMessages);
+        } catch (_) {
+          debugPrint('[ReadService] Deferred legacy identifier update');
+        }
       }
       return true;
     } catch (_) {
       debugPrint("$logPrefix: Error loading messages");
       if (loadGeneration != _loadGeneration) return false;
-      _conversationProvider.loadMessages([]);
-      return true;
+      // Do not save an empty snapshot over a chat whose read failed.
+      _conversationProvider.clearConversation();
+      return false;
     }
   }
 

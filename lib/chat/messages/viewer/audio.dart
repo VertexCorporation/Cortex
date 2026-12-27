@@ -7,7 +7,7 @@ class AudioViewer extends StatefulWidget {
   const AudioViewer({super.key, required this.audioPath, this.onEditAudio});
 
   static Route route(String audioPath, {void Function(String)? onEditAudio}) {
-    return cortexPanelRoute<void>(
+    return MaterialPageRoute<void>(
       builder: (_) => AudioViewer(audioPath: audioPath, onEditAudio: onEditAudio),
       settings: const RouteSettings(name: 'AudioViewer'),
     );

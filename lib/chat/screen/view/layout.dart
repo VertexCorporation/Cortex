@@ -30,7 +30,13 @@ extension _ChatViewStateLayout on ChatViewState {
                 bottomPanelHeightNotifier.value +
                 MediaQuery.paddingOf(context).bottom;
             if (isLoading) {
-              return const MessageListSkeleton(key: ValueKey('skeleton'));
+              return Padding(
+                padding: EdgeInsets.only(
+                  top: MediaQuery.paddingOf(context).top + kToolbarHeight + 10,
+                  bottom: bottomPadding,
+                ),
+                child: const MessageListSkeleton(key: ValueKey('skeleton')),
+              );
             }
             if (isEmpty) {
               return ChatEmptyState(

@@ -1,3 +1,4 @@
+import 'package:cortex/settings/widgets/panel.dart' show panelFieldDecoration;
 import 'package:cortex/design.dart';
 import 'package:cortex/counted_field.dart';
 // lib/screens/models/screen/new/widgets/form.dart
@@ -35,7 +36,7 @@ class CreationFormSection extends StatelessWidget {
     // --- TABLET OPTIMIZATIONS ---
     final double titleSize = isTablet ? 26.0 : screenWidth * 0.05;
     final double descSize = isTablet ? 18.0 : screenWidth * 0.035;
-    final double borderRadius = isTablet ? 16.0 : screenWidth * 0.025;
+
     final double inputTextSize = isTablet ? 18.0 : 16.0;
 
     return Column(
@@ -71,32 +72,18 @@ class CreationFormSection extends StatelessWidget {
               color: AppColors.primaryColor.inverted,
               fontSize: inputTextSize,
             ),
-            decoration: InputDecoration(
+            decoration: panelFieldDecoration(context).copyWith(
               hintText: hintText,
               hintStyle: TextStyle(
                 color: AppColors.quinaryColor,
                 fontSize: inputTextSize,
               ),
-              filled: true,
-              fillColor: Theme.of(context).inputDecorationTheme.fillColor,
-              counterText: '',
               // Taller input field on tablet
               contentPadding: EdgeInsets.symmetric(
                 horizontal: 16,
                 vertical: isTablet ? 20 : 12,
               ),
-              border: OutlineInputBorder(
-                borderSide: BorderSide(color: AppColors.border),
-                borderRadius: BorderRadius.circular(borderRadius),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderSide: BorderSide(color: AppColors.border),
-                borderRadius: BorderRadius.circular(borderRadius),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderSide: BorderSide(color: AppColors.primaryColor.inverted),
-                borderRadius: BorderRadius.circular(borderRadius),
-              ),
+
             ),
           ),
         ),

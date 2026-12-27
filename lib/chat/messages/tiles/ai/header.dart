@@ -342,7 +342,7 @@ class _IdentityLabelState extends State<_IdentityLabel> {
     final reduced = MediaQuery.disableAnimationsOf(context);
     final busy = widget.waiting && (entered || reduced);
     final label = busy ? (AppLocalizations.of(context)?.thinking ?? 'Thinking') : widget.name;
-    final text = Text(label, key: ValueKey(busy), style: widget.style, maxLines: 1,
+    final text = Text(label, key: ValueKey(busy), style: busy ? widget.style.copyWith(fontWeight: FontWeight.w400) : widget.style, maxLines: 1,
         overflow: TextOverflow.ellipsis);
     if (reduced) return text;
     return ClipRect(
@@ -363,34 +363,37 @@ class _IdentityLabelState extends State<_IdentityLabel> {
                 .animate(animation),
             child: child,
           );
-          return FadeTransition(
-            opacity: animation,
-            // Keep the feather fixed beside the mascot while the name moves
-            // behind it. No mask on the incoming status or resting label.
-            child: child.key != const ValueKey(false)
-                ? slide
-                : AnimatedBuilder(
-                    animation: animation,
-                    child: slide,
-                    builder: (_, moving) {
-                      if (animation.status != AnimationStatus.reverse) {
-                        return moving!;
-                      }
-                      return ShaderMask(
-                        blendMode: BlendMode.dstIn,
-                        shaderCallback: (bounds) => const LinearGradient(
-                          begin: AlignmentDirectional.centerStart,
-                          end: AlignmentDirectional.centerEnd,
-                          colors: [Colors.transparent, Colors.white],
-                          stops: [0, .42],
-                        ).createShader(bounds, textDirection: direction),
-                        child: moving,
-                      );
-                    },
-                  ),
+          return AnimatedBuilder(
+            animation: animation,
+            child: slide,
+            builder: (_, moving) {
+              if (animation.isCompleted) return moving!;
+              final leaving = animation.status == AnimationStatus.reverse;
+              final t = leaving ? 1 - animation.value : animation.value;
+              final edge = t * 1.4 - .2;
+              return ShaderMask(
+                blendMode: BlendMode.dstIn,
+                shaderCallback: (bounds) => LinearGradient(
+                  colors: leaving
+                      ? const [Colors.transparent, Colors.white]
+                      : const [Colors.white, Colors.transparent],
+                  stops: [(edge - .2).clamp(0.0, 1.0).toDouble(), (edge + .2).clamp(0.0, 1.0).toDouble()],
+                ).createShader(bounds),
+                child: moving,
+              );
+            },
           );
         },
-        child: text,
+        child: busy
+            ? Shimmer.fromColors(
+                key: const ValueKey('thinking'),
+                period: const Duration(milliseconds: 1250),
+                baseColor: (widget.style.color ?? AppColors.action).withValues(alpha: .42),
+                highlightColor: (widget.style.color ?? AppColors.action).withValues(alpha: 1),
+                child: text,
+              )
+            : text,
+
       ),
     );
   }

@@ -385,9 +385,17 @@ extension _ApiServiceRequests on ApiService {
     }
 
     // Attach Tools Definition
-    final toolsJson = useTools
-        ? [...pluginTools, ...ToolRegistry.getLocalizedToolsJson(langCode, localizations)]
-        : <Map<String, dynamic>>[];
+    // Ordinary explicit searches need no client function schema. Keeping
+    // unused tools here prevents hosted search and native grounding.
+    final scoped = messages.any((m) => m['role'] == 'tool' ||
+        m['tool_calls'] != null ||
+        (m['role'] == 'user' && (m['content'].toString().contains('document_scope') ||
+          m['content'].toString().contains('[Attached:'))));
+    final toolsJson = <Map<String, dynamic>>[
+      if (useTools) ...pluginTools,
+      if (useTools && (!enableWebSearch || scoped))
+        ...ToolRegistry.getLocalizedToolsJson(langCode, localizations),
+    ];
 
     return _getResponse(
       turnKey: turnKey,

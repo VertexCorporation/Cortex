@@ -17,6 +17,7 @@ class _VoiceStatusIndicator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
+    if (state == VoiceState.connecting) return const SizedBox.shrink();
     final label = switch (state) {
       VoiceState.connecting => l10n.voiceConnecting,
       VoiceState.listening => l10n.listening,

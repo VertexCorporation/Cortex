@@ -146,7 +146,7 @@ class AppThemeSection extends StatelessWidget {
                   return Container(
                     width: 40,
                     height: 32,
-                    padding: const EdgeInsets.all(3),
+                    padding: const EdgeInsets.all(1.5),
                     decoration: BoxDecoration(
                       color: colors.primaryColor.inverted,
                       borderRadius: BorderRadius.circular(12),

@@ -1,3 +1,4 @@
+import 'package:cortex/settings/widgets/panel.dart' show panelFieldDecoration;
 import 'package:cortex/counted_field.dart';
 import 'package:cortex/dialog.dart';
 import 'package:cortex/brand/mascot.dart';
@@ -67,7 +68,7 @@ class CreationProfileHeader extends StatelessWidget {
     // Make Avatar substantially larger on tablet (180px)
     final double avatarSize = isTablet ? 180.0 : screenWidth * 0.3;
     final double spacing = isTablet ? 32.0 : screenWidth * 0.02;
-    final double borderRadius = isTablet ? 16.0 : screenWidth * 0.025;
+
     final double inputTextSize = isTablet ? 18.0 : 16.0;
 
     return Row(
@@ -109,30 +110,16 @@ class CreationProfileHeader extends StatelessWidget {
                           color: AppColors.primaryColor.inverted,
                           fontSize: inputTextSize,
                         ),
-                        decoration: InputDecoration(
+                        decoration: panelFieldDecoration(context).copyWith(
                           hintText: AppLocalizations.of(context)!.nameLabel,
                           labelStyle: TextStyle(
                             color: AppColors.primaryColor.inverted,
                             fontSize: inputTextSize,
                           ),
-                          filled: true,
-                          fillColor: Theme.of(context)
-                              .inputDecorationTheme
-                              .fillColor,
                           counterText: '',
                           contentPadding: EdgeInsets.symmetric(
                             horizontal: 16,
                             vertical: isTablet ? 16 : 8,
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderSide: BorderSide(color: AppColors.border),
-                            borderRadius: BorderRadius.circular(borderRadius),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderSide: BorderSide(
-                              color: AppColors.primaryColor.inverted,
-                            ),
-                            borderRadius: BorderRadius.circular(borderRadius),
                           ),
                         ),
                       ),
@@ -152,30 +139,16 @@ class CreationProfileHeader extends StatelessWidget {
                         color: AppColors.primaryColor.inverted,
                         fontSize: inputTextSize,
                       ),
-                      decoration: InputDecoration(
+                      decoration: panelFieldDecoration(context).copyWith(
                         hintText: AppLocalizations.of(context)!.summaryLabel,
                         labelStyle: TextStyle(
                           color: AppColors.primaryColor.inverted,
                           fontSize: inputTextSize,
                         ),
-                        filled: true,
-                        fillColor: Theme.of(context)
-                            .inputDecorationTheme
-                            .fillColor,
                         counterText: '',
                         contentPadding: EdgeInsets.symmetric(
                           horizontal: 16,
                           vertical: isTablet ? 16 : 8,
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderSide: BorderSide(color: AppColors.border),
-                          borderRadius: BorderRadius.circular(borderRadius),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderSide: BorderSide(
-                            color: AppColors.primaryColor.inverted,
-                          ),
-                          borderRadius: BorderRadius.circular(borderRadius),
                         ),
                       ),
                       maxLines: 1,

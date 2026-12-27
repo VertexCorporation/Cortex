@@ -35,6 +35,7 @@ class DbHelper {
   static const String _legacyOwnerKey = 'chat_db_legacy_owner_v1';
 
   String? _accountId;
+  String? _openingFor;
   String? _openedFor;
   bool _explicitlyBound = false;
 
@@ -93,7 +94,18 @@ class DbHelper {
 
   Future<Database> get db async {
     final requested = _resolveAccount();
-    if (_db != null && _openedFor == requested) return _db!;
+    if (_db?.isOpen == true && _openedFor == requested) return _db!;
+    final previous = _openingDb;
+    if (previous != null && _openingFor != requested) {
+      try {
+        await previous;
+      } catch (_) {
+        // The previous account's open failure is unrelated to this account.
+      }
+      if (_resolveAccount() != requested) throw StateError('Database account changed');
+      return db;
+    }
+    _openingFor = requested;
     final opening = _openingDb ??= _open().whenComplete(() {
       _openingDb = null;
     });
@@ -148,16 +160,48 @@ class DbHelper {
     return _db!;
   }
 
-  // A previously shipped database can already be at the current version.
-  // Repair only the missing column, without claiming any existing rows.
+  // A release may already report version 16 despite a partial upgrade.
+  // Repair columns and capture objects in place. Never claim legacy rows.
   Future<void> _checkOwnerColumn(Database db) async {
-    final columns = await db.rawQuery('PRAGMA table_info(conversations)');
-    if (columns.any((column) => column['name'] == 'ownerUid')) return;
+    const conversationFields = {
+      'modelTitle': "TEXT DEFAULT ''", 'modelImagePath': "TEXT DEFAULT ''",
+      'isStarred': 'INTEGER DEFAULT 0', 'starredDate': 'INTEGER DEFAULT 0',
+      'lastMessageDate': 'INTEGER DEFAULT 0', 'isArchived': 'INTEGER DEFAULT 0',
+    };
+    const messageFields = {
+      'uuid': 'TEXT', 'ts': 'INTEGER', 'webSearchSources': 'TEXT',
+      'toolSteps': 'TEXT', 'flowParticipant': 'TEXT',
+      'isIncomplete': 'INTEGER DEFAULT 0', 'isError': 'INTEGER DEFAULT 0',
+      'errorCode': 'TEXT', 'inputMode': 'TEXT', 'retryPlugins': 'TEXT',
+    };
+    Future<Set<String>> fields(String table) async => {
+      for (final c in await db.rawQuery('PRAGMA table_info($table)')) c['name'] as String,
+    };
+    final chats = await fields('conversations');
+    final messages = await fields('messages');
+    final objects = await db.rawQuery(
+      "SELECT name FROM sqlite_master WHERE type IN ('table','trigger')",
+    );
+    final names = objects.map((r) => r['name']).toSet();
+    if (chats.containsAll([...conversationFields.keys, 'ownerUid', 'createdAt', 'updatedAt']) &&
+        messages.containsAll(messageFields.keys) &&
+        names.containsAll(const ['sync_control', 'sync_outbox', 'sync_inbox',
+          'sync_state', 'media_blobs', 'remote_media', 'message_meta',
+          'trg_message_meta_ins', 'trg_message_meta_conv_del',
+          'trg_sync_conv_ins', 'trg_sync_conv_upd', 'trg_sync_conv_del',
+          'trg_sync_msg_ins', 'trg_sync_msg_upd', 'trg_sync_msg_del'])) return;
     await db.transaction((txn) async {
-      await txn.execute('ALTER TABLE conversations ADD COLUMN ownerUid TEXT');
-      for (final sql in _ownerIndexStatements) {
-        await txn.execute(sql);
+      for (final field in conversationFields.entries) {
+        if (!chats.contains(field.key)) {
+          await txn.execute('ALTER TABLE conversations ADD COLUMN ${field.key} ${field.value}');
+        }
       }
+      for (final field in messageFields.entries) {
+        if (!messages.contains(field.key)) {
+          await txn.execute('ALTER TABLE messages ADD COLUMN ${field.key} ${field.value}');
+        }
+      }
+      await _migrateTo15(txn);
     });
   }
 
@@ -316,7 +360,7 @@ class DbHelper {
   /// therefore says nothing about which parts exist, so each part is checked.
   /// Existing chats without an owner keep a NULL `ownerUid`: nothing in the
   /// database says which account wrote them.
-  Future<void> _migrateTo15(Database d) async {
+  Future<void> _migrateTo15(DatabaseExecutor d) async {
     final info = await d.rawQuery('PRAGMA table_info(conversations)');
     final columns = {for (final column in info) column['name'] as String};
     if (!columns.contains('ownerUid')) {

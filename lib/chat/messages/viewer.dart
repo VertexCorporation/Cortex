@@ -54,7 +54,7 @@ class PhotoViewer extends StatefulWidget {
   const PhotoViewer({super.key, required this.imageFile, this.onEditImage, this.onSaveCopy});
 
   static Route route(File imageFile, {void Function(File)? onEditImage, Future<File> Function(File)? onSaveCopy}) {
-    return cortexPanelRoute<void>(
+    return MaterialPageRoute<void>(
       builder: (_) => PhotoViewer(imageFile: imageFile, onEditImage: onEditImage, onSaveCopy: onSaveCopy),
       settings: const RouteSettings(name: 'PhotoViewer'),
     );
@@ -76,7 +76,7 @@ class PhotoViewerState extends State<PhotoViewer>
   bool _didHitMaxBoundary = false;
 
   static const double _minScale = 0.8;
-  static const double _maxScale = 10.0;
+  static const double _maxScale = 4.0;
 
   @override
   void initState() {
@@ -251,8 +251,7 @@ class PhotoViewerState extends State<PhotoViewer>
         ? Duration.zero
         : CortexDesign.motion;
     final ink = CortexGlass.ink;
-    final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(20),
+    final shape = StadiumBorder(
       side: BorderSide(color: CortexGlass.line),
     );
     final button = FilledButton.styleFrom(
@@ -358,11 +357,11 @@ class PhotoViewerState extends State<PhotoViewer>
                                   icon: const VertexIcon(Icons.download_outlined),
                                 ),
                                 const SizedBox(width: 6),
-                                Flexible(
-                                  child: FilledButton(
+                                SizedBox(
+                                  width: (MediaQuery.sizeOf(context).width * .22).clamp(56.0, 100.0).toDouble(), child: FilledButton(
                                     style: button,
                                     onPressed: () => perform(share),
-                                    child: FittedBox(child: Text(l.share)),
+                                    child: FittedBox(fit: BoxFit.scaleDown, child: Text(l.share, maxLines: 1, overflow: TextOverflow.visible)),
                                   ),
                                 ),
                               ],

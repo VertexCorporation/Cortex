@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:typed_data';
+import 'package:cortex/brand/icon.dart';
 
 import 'package:camera/camera.dart';
 import 'package:cortex/l10n/app_localizations.dart';
@@ -14,25 +14,26 @@ class AttachmentCamera extends StatefulWidget {
     required this.images,
     required this.video,
     required this.accept,
-    required this.record,
+    required this.acceptVideo,
     required this.back,
     this.discover = availableCameras,
   });
   final bool images, video;
   final Future<List<CameraDescription>> Function() discover;
   final Future<bool> Function(XFile) accept;
-  final VoidCallback record, back;
+  final Future<bool> Function(XFile) acceptVideo;
+  final VoidCallback back;
   @override
   State<AttachmentCamera> createState() => _CameraState();
 }
 
 class _CameraState extends State<AttachmentCamera> with WidgetsBindingObserver {
-  bool camera = true, active = true, busy = false;
+  bool active = true, busy = false, expanded = false, recording = false;
+  late bool videoMode = !widget.images && widget.video;
   CameraController? controller;
   List<CameraDescription> lenses = const [];
   CameraLensDirection lens = CameraLensDirection.back;
-  XFile? photo;
-  Uint8List? bytes;
+
   String? issue;
   int generation = 0;
   Future<void> pending = Future.value();
@@ -49,7 +50,7 @@ class _CameraState extends State<AttachmentCamera> with WidgetsBindingObserver {
     final next = state == AppLifecycleState.resumed;
     if (next == active) return;
     active = next;
-    if (camera && photo == null) _changeCamera();
+    _changeCamera();
   }
 
   // Serialize native initialization, capture and disposal, even across
@@ -59,6 +60,7 @@ class _CameraState extends State<AttachmentCamera> with WidgetsBindingObserver {
     final previous = controller;
     controller = null;
     busy = false;
+    recording = false;
     issue = null;
     if (mounted) setState(() {});
     pending = pending
@@ -66,9 +68,7 @@ class _CameraState extends State<AttachmentCamera> with WidgetsBindingObserver {
           await previous?.dispose();
           if (!mounted ||
               generation != ticket ||
-              !active ||
-              !camera ||
-              photo != null) {
+              !active) {
             return;
           }
           CameraController? candidate;
@@ -84,7 +84,7 @@ class _CameraState extends State<AttachmentCamera> with WidgetsBindingObserver {
             candidate = CameraController(
               device,
               ResolutionPreset.high,
-              enableAudio: false,
+              enableAudio: videoMode,
             );
             await candidate.initialize();
             if (!mounted || generation != ticket) return;
@@ -119,57 +119,36 @@ class _CameraState extends State<AttachmentCamera> with WidgetsBindingObserver {
 
   void _capture() {
     final current = controller;
-    if (busy || current == null) return;
+    if (busy || current == null || !active) return;
     final ticket = generation;
-    setState(() => busy = true);
+    final video = videoMode;
+    setState(() { busy = true; expanded = false; });
     pending = pending.then((_) async {
+      if (!mounted || generation != ticket) return;
       try {
-        final file = await current.takePicture();
+        if (video && !recording) {
+          await current.startVideoRecording();
+          if (mounted && ticket == generation) setState(() => recording = true);
+          return;
+        }
+        final file = video ? await current.stopVideoRecording() : await current.takePicture();
         if (!mounted || ticket != generation) return;
-        final data = await file.readAsBytes();
+        setState(() => recording = false);
+        final ok = await (video ? widget.acceptVideo : widget.accept)(file);
         if (!mounted || ticket != generation) return;
-        photo = file;
-        bytes = data;
-        _changeCamera();
+        if (ok) {
+          if (ModalRoute.of(context)?.isCurrent == true) Navigator.of(context).pop();
+        } else {
+          setState(() => issue = 'save');
+        }
       } catch (_) {
         if (mounted && ticket == generation) {
-          setState(() {
-            busy = false;
-            issue = 'failed';
-          });
+          setState(() { recording = current.value.isRecordingVideo; issue = 'failed'; });
         }
+      } finally {
+        if (mounted && ticket == generation) setState(() => busy = false);
       }
     });
-  }
-
-  Future<void> _confirm() async {
-    if (busy || photo == null) return;
-    setState(() => busy = true);
-    try {
-      if (await widget.accept(photo!)) {
-        if (mounted) Navigator.pop(context);
-        return;
-      }
-    } catch (_) {
-      // Preserve the preview and the existing draft on storage failures.
-    }
-    if (mounted) {
-      setState(() {
-        busy = false;
-        issue = 'save';
-      });
-    }
-  }
-
-  void _show(bool value) {
-    if (!value) {
-      widget.back();
-      return;
-    }
-    camera = value;
-    photo = null;
-    bytes = null;
-    _changeCamera();
   }
 
   @override
@@ -194,160 +173,48 @@ class _CameraState extends State<AttachmentCamera> with WidgetsBindingObserver {
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : const Duration(milliseconds: 260);
+    final current = controller;
     return PopScope(
-      canPop: !camera && !busy,
+      canPop: false,
       onPopInvokedWithResult: (popped, _) {
-        if (!popped && camera && !busy) _show(false);
+        if (popped || recording || busy) return;
+        if (expanded) {
+          setState(() => expanded = false);
+        } else {
+          widget.back();
+        }
       },
-      child: Center(
-        heightFactor: 1,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 600),
-          child: AspectRatio(
-            aspectRatio: .75,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(44),
-              child: ColoredBox(
-                color: Theme.of(context).colorScheme.surfaceContainerHighest,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    _preview(l, duration),
-                    SafeArea(
-                      top: false,
-                      minimum: const EdgeInsets.fromLTRB(22, 0, 22, 16),
-                      child: Stack(
-                        children: [
-                          Align(
-                            alignment: Alignment.bottomLeft,
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                if (widget.video && photo == null)
-                                  _control(
-                                    l.featureVideoShort,
-                                    Icons.videocam_outlined,
-                                    () async {
-                                      camera = false;
-                                      _changeCamera();
-                                      await pending;
-                                      if (mounted && !camera) {
-                                        _exit(widget.record);
-                                      }
-                                    },
-                                  ),
-                                _control(
-                                  MaterialLocalizations.of(context)
-                                      .backButtonTooltip,
-                                  Icons.arrow_back,
-                                  () => _show(false),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Align(
-                            alignment: Alignment.bottomRight,
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                if (photo == null && controller != null) ...[
-                                  if (lens == CameraLensDirection.back &&
-                                      !noFlash)
-                                    Semantics(
-                                      toggled:
-                                          controller!.value.flashMode ==
-                                          FlashMode.always,
-                                      child: _control(
-                                        l.cameraFlash,
-                                        controller!.value.flashMode ==
-                                                FlashMode.always
-                                            ? Icons.flash_on
-                                            : Icons.flash_off,
-                                        _toggleFlash,
-                                      ),
-                                    ),
-                                  if (lenses
-                                          .map((d) => d.lensDirection)
-                                          .toSet()
-                                          .length >
-                                      1)
-                                    _control(
-                                      l.switchCamera,
-                                      Icons.cameraswitch_outlined,
-                                      () {
-                                        lens = lenses
-                                            .firstWhere(
-                                              (d) => d.lensDirection != lens,
-                                            )
-                                            .lensDirection;
-                                        _changeCamera();
-                                      },
-                                    ),
-                                ],
-                                _control(
-                                  l.cancel,
-                                  Icons.close,
-                                  () => Navigator.pop(context),
-                                ),
-                              ],
-                            ),
-                          ),
-                          Align(
-                            alignment: Alignment.bottomCenter,
-                            child: photo != null
-                                ? Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      if (issue == 'save')
-                                        Text(l.requestFailed),
-                                      _control(
-                                        l.retry,
-                                        Icons.refresh,
-                                        () => _show(true),
-                                      ),
-                                      _control(
-                                        l.confirm,
-                                        Icons.check,
-                                        _confirm,
-                                      ),
-                                    ],
-                                  )
-                                : widget.images
-                                ? Semantics(
-                                    button: true,
-                                    label: l.actionCamera,
-                                    child: Material(
-                                      color: Colors.black45,
-                                      shape: const CircleBorder(),
-                                      child: InkWell(
-                                        customBorder: const CircleBorder(),
-                                        onTap:
-                                            busy ||
-                                                controller == null ||
-                                                issue != null
-                                            ? null
-                                            : _capture,
-                                        child: const Padding(
-                                          padding: EdgeInsets.all(6),
-                                          child: CircleAvatar(
-                                            radius: 28,
-                                            backgroundColor: Colors.white,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  )
-                                : const SizedBox.shrink(),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+      // The parent LiquidGlassPanel owns the only clip, including on tablets.
+      child: SizedBox(
+        width: double.infinity,
+        height: (MediaQuery.sizeOf(context).width / .75)
+            .clamp(0.0, MediaQuery.sizeOf(context).height * .82).toDouble(),
+        child: Stack(fit: StackFit.expand, children: [
+          ColoredBox(color: Colors.black, child: _preview(l, duration)),
+          SafeArea(
+            top: false,
+            minimum: const EdgeInsets.fromLTRB(18, 0, 18, 16),
+            child: CaptureControls(
+              video: videoMode, recording: recording, expanded: expanded,
+              ready: current != null && !busy && (issue == null || recording),
+              onCapture: _capture,
+              onBack: busy || recording ? null : widget.back,
+              onMode: widget.video && widget.images && !busy && !recording ? () {
+                videoMode = !videoMode;
+                expanded = false;
+                _changeCamera();
+              } : null,
+              onMore: busy || recording ? null : () => setState(() => expanded = !expanded),
+              onFlash: !busy && !recording && !noFlash && current != null &&
+                  lens == CameraLensDirection.back ? _toggleFlash : null,
+              flash: current != null && current.value.flashMode != FlashMode.off,
+              onFlip: !busy && !recording && lenses.any((d) => d.lensDirection != lens) ? () {
+                lens = lenses.firstWhere((d) => d.lensDirection != lens).lensDirection;
+                _changeCamera();
+              } : null,
             ),
           ),
-        ),
+        ]),
       ),
     );
   }
@@ -359,9 +226,9 @@ class _CameraState extends State<AttachmentCamera> with WidgetsBindingObserver {
     setState(() => busy = true);
     try {
       await current.setFlashMode(
-        current.value.flashMode == FlashMode.always
+        current.value.flashMode != FlashMode.off
             ? FlashMode.off
-            : FlashMode.always,
+            : videoMode ? FlashMode.torch : FlashMode.always,
       );
     } on CameraException {
       if (controller == current) noFlash = true;
@@ -370,36 +237,20 @@ class _CameraState extends State<AttachmentCamera> with WidgetsBindingObserver {
     }
   }
 
-  Widget _control(String label, IconData icon, VoidCallback callback) =>
-      IconButton.filled(
-        tooltip: label,
-        icon: Icon(icon),
-        onPressed: busy ? null : callback,
-        style: IconButton.styleFrom(
-          backgroundColor: Colors.black45,
-          foregroundColor: Colors.white,
-          minimumSize: const Size.square(40),
-          tapTargetSize: MaterialTapTargetSize.padded,
-        ),
-      );
-
   Widget _preview(AppLocalizations l, Duration duration) {
-    if (bytes != null) {
-      return Image.memory(bytes!, fit: BoxFit.contain, cacheWidth: 1280);
-    }
     if (issue != null) {
-      final denied = issue!.startsWith('CameraAccess');
+      final denied = issue!.startsWith('CameraAccess') || issue!.startsWith('AudioAccess');
       return Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              denied
+              issue == 'save' ? l.requestFailed : denied
                   ? l.cameraAccessNeeded
                   : issue == 'missing'
                   ? l.cameraMissing
                   : l.cameraBusy,
-              textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.white), textAlign: TextAlign.center,
             ),
             Wrap(
               children: [
@@ -438,8 +289,58 @@ class _CameraState extends State<AttachmentCamera> with WidgetsBindingObserver {
     );
   }
 
-  void _exit(VoidCallback action) {
-    Navigator.pop(context);
-    action();
+}
+ 
+class CaptureControls extends StatelessWidget {
+  const CaptureControls({super.key, required this.video, required this.recording,
+    required this.expanded, required this.ready, required this.flash, required this.onCapture,
+    this.onBack, this.onMode, this.onMore, this.onFlip, this.onFlash});
+  final bool video, recording, expanded, ready, flash;
+  final VoidCallback onCapture;
+  final VoidCallback? onBack, onMode, onMore, onFlip, onFlash;
+  @override
+  Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
+    final m = MaterialLocalizations.of(context);
+    final speed = MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 220);
+    Widget button(String label, IconData icon, VoidCallback? tap, {Widget? glyph}) =>
+        IconButton.filled(tooltip: label, onPressed: tap,
+          style: IconButton.styleFrom(backgroundColor: Colors.black45, foregroundColor: Colors.white,
+            disabledForegroundColor: Colors.white38, minimumSize: const Size.square(44)),
+          icon: glyph ?? VertexIcon(icon));
+    return Stack(alignment: Alignment.bottomCenter, children: [
+      Align(alignment: Alignment.bottomLeft, child: Column(mainAxisSize: MainAxisSize.min, children: [
+        if (onMode != null) button(video ? l.actionCamera : l.featureVideoShort,
+            video ? Icons.camera_alt_outlined : Icons.videocam_outlined, onMode),
+        button(m.backButtonTooltip, Icons.arrow_back, onBack),
+      ])),
+      Align(alignment: Alignment.bottomRight, child: TweenAnimationBuilder<double>(
+        tween: Tween(end: expanded ? 1.0 : 0.0), duration: speed, curve: Curves.easeInOutCubic,
+        builder: (_, t, __) => Stack(alignment: Alignment.bottomCenter, children: [
+          if (t > 0) IgnorePointer(ignoring: !expanded, child: Opacity(opacity: t,
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Transform.translate(offset: Offset(0, 96 * (1-t)),
+                child: button(l.cameraFlash, flash ? Icons.flash_on : Icons.flash_off, onFlash)),
+              Transform.translate(offset: Offset(0, 48 * (1-t)),
+                child: button(l.switchCamera, Icons.cameraswitch_outlined, onFlip)),
+              const SizedBox(height: 48),
+            ]))),
+          button(expanded ? m.closeButtonTooltip : m.moreButtonTooltip, Icons.more_horiz, onMore,
+            glyph: Transform.rotate(angle: t * 1.5708, child: Stack(children: [
+              Opacity(opacity: 1-t, child: const VertexIcon(Icons.more_horiz)),
+              Opacity(opacity: t, child: const VertexIcon(Icons.close)),
+            ]))),
+        ]),
+      )),
+      Align(alignment: Alignment.bottomCenter, child: Semantics(
+        button: true, enabled: ready, label: recording ? l.stop : video ? l.featureVideoShort : l.actionCamera,
+        child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: ready ? onCapture : null,
+          child: Container(width: 76, height: 76, alignment: Alignment.center,
+            decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 3)),
+            child: AnimatedContainer(duration: speed, curve: Curves.easeOutCubic,
+              width: recording ? 44 : 62, height: recording ? 44 : 62,
+              decoration: BoxDecoration(color: recording ? Colors.redAccent : Colors.white,
+                borderRadius: BorderRadius.circular(recording ? 12 : 32))))))),
+    ]);
   }
 }

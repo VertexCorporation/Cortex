@@ -1,3 +1,4 @@
+import 'package:cortex/settings/widgets/panel.dart' show panelFieldDecoration;
 import 'package:cortex/counted_field.dart';
 import 'package:cortex/design.dart';
 import 'package:cortex/dialog.dart';
@@ -115,7 +116,7 @@ Future<String?> showEditTitleDialog({
                                         controller: controller,
                                         autofocus: true,
                                         maxLength: 32,
-                                        decoration: InputDecoration(
+                                        decoration: panelFieldDecoration(context).copyWith(
                                           hintText: localizations.newTitle,
                                           labelStyle: TextStyle(
                                             color:
@@ -129,24 +130,6 @@ Future<String?> showEditTitleDialog({
                                                 vertical: 12,
                                                 horizontal: 12,
                                               ),
-                                          enabledBorder: OutlineInputBorder(
-                                            borderSide: BorderSide(
-                                              color: AppColors.quinaryColor,
-                                            ),
-                                            borderRadius: BorderRadius.circular(
-                                              10,
-                                            ),
-                                          ),
-                                          focusedBorder: OutlineInputBorder(
-                                            borderSide: BorderSide(
-                                              color:
-                                                  AppColors.primaryColor.inverted,
-                                              width: 1.0,
-                                            ),
-                                            borderRadius: BorderRadius.circular(
-                                              10,
-                                            ),
-                                          ),
                                         ),
                                         style: TextStyle(
                                           color: AppColors.primaryColor.inverted,

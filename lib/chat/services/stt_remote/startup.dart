@@ -127,6 +127,8 @@ extension _RemoteSttServiceStartup on RemoteSttService {
     _failedRouteProviders.clear();
 
     VoiceTelemetry.mark('STT permission check');
+    final owner = FirebaseAuth.instance.currentUser;
+    final auth = owner?.getIdToken().catchError((Object _) => null);
     final recorder = AudioRecorder();
     try {
       if (!await recorder.hasPermission()) {
@@ -154,8 +156,7 @@ extension _RemoteSttServiceStartup on RemoteSttService {
     VoiceTelemetry.mark('STT permission granted');
     // Overlap only Firebase authentication with mic setup. No provider
     // request or usage reservation until the first PCM sample arrives.
-    final owner = FirebaseAuth.instance.currentUser;
-    final auth = owner?.getIdToken().catchError((Object _) => null);
+
 
     // ── 1. A microphone that is actually recording ──
     if (!await _openMicrophone(recorder, epoch: epoch, onClosed: onClosed)) {

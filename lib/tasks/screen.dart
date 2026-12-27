@@ -1,3 +1,4 @@
+import 'package:cortex/settings/widgets/panel.dart' show panelFieldDecoration;
 import 'package:cortex/notifications/introvert.dart';
 import 'package:cortex/loading.dart';
 import 'package:cortex/brand/icon.dart';
@@ -129,27 +130,11 @@ class _TasksScreenState extends State<TasksScreen> {
                       onSubmitted: (value) =>
                           Navigator.pop(dialogContext, value),
                       style: TextStyle(color: textColor, fontFamily: 'Inter'),
-                      decoration: InputDecoration(
+                      decoration: panelFieldDecoration(context).copyWith(
                         hintText: l10n.taskInputHint,
-                        filled: true,
-                        fillColor: Theme.of(context)
-                            .inputDecorationTheme
-                            .fillColor,
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 16,
                           vertical: 14,
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(
-                            CortexDesign.radius,
-                          ),
-                          borderSide: BorderSide(color: CortexGlass.line),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(
-                            CortexDesign.radius,
-                          ),
-                          borderSide: BorderSide(color: accent, width: 1.4),
                         ),
                       ),
                     ),
@@ -346,6 +331,11 @@ class _TasksScreenState extends State<TasksScreen> {
         titleText: title,
         actions: [
           IconButton(
+            style: IconButton.styleFrom(
+              shape: const CircleBorder(),
+              backgroundColor: CortexGlass.fill,
+              side: BorderSide(color: CortexGlass.line),
+            ),
             tooltip: l10n.add,
             onPressed: _addTask,
             icon: SvgPicture.asset(
@@ -360,7 +350,9 @@ class _TasksScreenState extends State<TasksScreen> {
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 760),
-          child:CortexSwap(child: _loading
+          child: AnimatedSwitcher(
+            duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 200),
+            child: _loading
               ? const CortexSkeleton(LoadingLayout.tasks)
               : _tasks.isEmpty
               ? _buildEmptyState(inverted, l10n)

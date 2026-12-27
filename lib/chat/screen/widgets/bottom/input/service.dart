@@ -197,14 +197,14 @@ class InputService {
     }
   }
 
-  Future<bool> attachCapture(BuildContext context, XFile photo) async {
+  Future<bool> attachCapture(BuildContext context, XFile photo, {bool isImage = true}) async {
     final input = context.read<InputProvider>();
     if (!_canAddMoreAttachments(input)) return false;
     final before = input.attachments.length;
     if (kIsWeb) {
-      await _validateAndAddWebAttachment(input, photo, isImage: true);
+      await _validateAndAddWebAttachment(input, photo, isImage: isImage);
     } else {
-      await _validateAndAddAttachment(input, File(photo.path), isImage: true);
+      await _validateAndAddAttachment(input, File(photo.path), isImage: isImage);
     }
     return input.attachments.length > before;
   }

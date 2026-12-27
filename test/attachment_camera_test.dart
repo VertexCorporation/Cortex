@@ -20,7 +20,7 @@ Widget host(
       discover: discover,
       back: back,
       accept: (_) async => fail('No capture expected'),
-      record: () => fail('No recording expected'),
+      acceptVideo: (_) async => fail('No recording expected'),
     ),
   ),
 );

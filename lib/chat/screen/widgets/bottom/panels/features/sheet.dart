@@ -126,12 +126,8 @@ class _FeaturesSheetContentState extends State<_FeaturesSheetContent> {
           back: () => setState(() => _camera = false),
           accept: (photo) async => widget.parentContext.mounted &&
               await inputService.attachCapture(widget.parentContext, photo),
-          record: () {
-            if (!widget.parentContext.mounted) return;
-            inputService.pickMediaAction(widget.parentContext,
-                source: ImageSource.camera, supportImage: false,
-                supportVideo: true, onSelectionComplete: () {});
-          },
+          acceptVideo: (file) async => widget.parentContext.mounted &&
+              await inputService.attachCapture(widget.parentContext, file, isImage: false),
         ) : Container(
       constraints: BoxConstraints(
         maxHeight: screenHeight * 0.82,

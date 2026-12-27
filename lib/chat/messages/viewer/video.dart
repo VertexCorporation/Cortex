@@ -7,7 +7,7 @@ class VideoViewer extends StatefulWidget {
   const VideoViewer({super.key, required this.videoPath, this.onEditVideo});
 
   static Route route(String videoPath, {void Function(String)? onEditVideo}) {
-    return cortexPanelRoute<void>(
+    return MaterialPageRoute<void>(
       builder: (_) => VideoViewer(videoPath: videoPath, onEditVideo: onEditVideo),
       settings: const RouteSettings(name: 'VideoViewer'),
     );

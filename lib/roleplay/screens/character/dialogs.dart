@@ -303,23 +303,9 @@ class _TraitAddSheetState extends State<_TraitAddSheet> {
           TextField(
             controller: _nameCtrl,
             style: TextStyle(color: AppColors.primaryColor.inverted),
-            decoration: InputDecoration(
+            decoration: panelFieldDecoration(context).copyWith(
               hintText: 'Özellik adı (ör: Cesur, Bilge, Gizemli)',
               hintStyle: TextStyle(color: AppColors.tertiaryColor),
-              filled: true,
-              fillColor: Theme.of(context).inputDecorationTheme.fillColor,
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide: BorderSide(color: AppColors.border),
-              ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide: BorderSide(color: AppColors.border),
-              ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(14),
-                borderSide: BorderSide(color: AppColors.senaryColor),
-              ),
             ),
           ),
           const SizedBox(height: 16),

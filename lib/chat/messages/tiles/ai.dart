@@ -5,6 +5,7 @@ import 'package:cortex/design.dart';
 import 'package:cortex/brand/mascot.dart';
 
 import 'package:flutter/scheduler.dart';
+import 'package:shimmer/shimmer.dart';
 
 import 'ai/reveal_timeline.dart';
 import 'ai/reveal_text.dart';
