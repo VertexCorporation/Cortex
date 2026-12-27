@@ -111,11 +111,18 @@ void registerReview() {
       Padding(padding:const EdgeInsets.all(16),child:CortexSearchBar(controller:ctrl,hintText:'Mesaj yaz'))]));
     expect(find.descendant(of:find.byType(MessageListSkeleton),matching:find.byType(Scrollable)),findsNothing);
     await snap('history');
-    await mount(Stack(children:[bar('Güvenlik'),panel('Aktif oturumlar',[
+    final loading = ValueNotifier(false);
+    await mount(Stack(children:[bar('Güvenlik'),ValueListenableBuilder<bool>(
+      valueListenable:loading, builder: (_,busy,_)=>panel('Aktif oturumlar',[
       group(['Bu cihaz','Diğer oturumları kapat'],Icons.devices),
       label('Giriş uyarıları'),group(['Yeni cihaz bildirimi','Şüpheli giriş bildirimi'],Icons.shield_outlined)
-    ],busy:true)]));
-    await snap('sessions');
+    ],busy:busy))]));
+    for (var i=0;i<72;i++) {
+      if(i==7 || i==53) loading.value=i==7;
+      await t.pump(const Duration(microseconds:33333));
+      await snap('security-$i',ratio:1.5);
+      if(i==30) await snap('sessions');
+    }
     await mount(Stack(children:[bar('Cortex'),panel('Tüm modeller',[
       group(['Cortex','Nova 2 Lite','Nova Micro'],Icons.auto_fix_normal),
     ])]));
@@ -148,8 +155,16 @@ void registerReview() {
     }
     await mount(Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
       bar('Görevler',Icons.add),label('Bugün'),
-      group(['Sunumu hazırla','Toplantı notlarını paylaş','Takvimi kontrol et'],Icons.check_circle),
+      ValueListenableBuilder<bool>(valueListenable:loading,builder:(_,visible,_)=>
+        AnimatedSwitcher(duration:const Duration(milliseconds:200),child:visible
+          ? group(['Sunumu hazırla','Toplantı notlarını paylaş','Takvimi kontrol et'],Icons.check_circle)
+          : const SizedBox.shrink())),
     ]));
+    for (var i=0;i<36;i++) {
+      if(i==7) loading.value=true;
+      await t.pump(const Duration(microseconds:33333));
+      await snap('task-$i',ratio:1.5);
+    }
     await snap('tasks');
     await mount(Column(crossAxisAlignment:CrossAxisAlignment.stretch,children:[
       bar('Cortex',Icons.refresh),label('Cortex Plus'),
@@ -199,6 +214,7 @@ void registerReview() {
         mainAxisAlignment:MainAxisAlignment.spaceBetween,children:[Text('Flow'),VertexIcon(Icons.close)]))]));
     await snap('voice');
     await t.pumpWidget(const SizedBox());
+    loading.dispose();
     orb.dispose();
     filter.dispose();
     expect(AudioViewer.route('fixture'),isA<MaterialPageRoute<void>>());
