@@ -153,12 +153,20 @@ class _AiBodyContent extends StatelessWidget {
         AnimatedSize(
           duration: reduced ? Duration.zero : const Duration(milliseconds: 180),
           alignment: Alignment.topLeft,
-          child: hasSearch && (searching || !reveal.visualComplete)
-            ? WebActivityWidget(
-            active: searching,
-            sources: message.webSearchSources ?? const [],
-            scale: scale,
-          ) : const SizedBox.shrink(),
+          child: AnimatedSwitcher(
+            duration: reduced ? Duration.zero : const Duration(milliseconds: 185),
+            layoutBuilder: (child, previous) => Stack(
+              alignment: AlignmentDirectional.topStart,
+              children: [...previous, ?child],
+            ),
+            child: hasSearch && (searching || !reveal.visualComplete)
+                ? WebActivityWidget(
+                    active: searching,
+                    sources: message.webSearchSources ?? const [],
+                    scale: scale,
+                  )
+                : const SizedBox.shrink(),
+          ),
         ),
         if (hasMedia && mediaAboveText) mediaBlock,
         ...blocks,

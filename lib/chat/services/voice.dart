@@ -86,6 +86,11 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
   bool _flowTurnCompleted = false;
   int _consecutiveFlowFailures = 0;
   bool _firstAiChunkSeen = false;
+  bool _discardInterruptedReply = false;
+  bool get _canBargeIn =>
+      !_discardInterruptedReply &&
+      (_state == VoiceState.speaking ||
+          (_state == VoiceState.processing && _firstAiChunkSeen));
   bool _firstSentenceSeen = false;
   bool _awaitingPostTtsTranscript = false;
 
@@ -165,7 +170,7 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
 
   /// Gives the transcript callback paired with a provider endpoint event a
   /// moment to update the turn buffer before submitting it.
-  static const Duration _providerEndTurnSettle = Duration(milliseconds: 1350);
+  static const Duration _providerEndTurnSettle = Duration(milliseconds: 2100);
   static const Duration _adaptiveSegmentPause = Duration(milliseconds: 120);
   Timer? _inactivityTimer;
 

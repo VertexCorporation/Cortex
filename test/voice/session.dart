@@ -167,9 +167,9 @@ extension _SessionTests on _VoiceSuite {
 
         expect(voiceService.liveTranscript, 'Hello from the provider');
         expect(submittedTurns, isEmpty);
-        await Future<void>.delayed(const Duration(milliseconds: 1050));
+        await Future<void>.delayed(const Duration(milliseconds: 1600));
         expect(submittedTurns, isEmpty);
-        await Future<void>.delayed(const Duration(milliseconds: 450));
+        await Future<void>.delayed(const Duration(milliseconds: 700));
 
         expect(submittedTurns, ['Hello from the provider']);
         expect(voiceService.state, VoiceState.processing);

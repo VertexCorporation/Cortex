@@ -26,20 +26,33 @@ class _ActivityLine extends StatelessWidget {
     this.label,
     this.scale, {
     this.live = false,
+    this.awaitingApproval = false,
     this.trailing,
   });
   final Widget icon;
   final String label;
   final double scale;
   final bool live;
+  final bool awaitingApproval;
   final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
     final reduced = MediaQuery.disableAnimationsOf(context);
     final color = _activityInk;
+    final shimmer = live && !reduced;
+    final text = Text(
+      label,
+      style: TextStyle(
+        fontFamily: 'Inter',
+        fontSize: 15 * scale,
+        height: 1.44,
+        fontWeight: FontWeight.w400,
+        color: color,
+      ),
+    );
     return Semantics(
-      liveRegion: live,
+      liveRegion: live || awaitingApproval,
       child: Padding(
         padding: EdgeInsets.symmetric(vertical: 8 * scale),
         child: Row(
@@ -61,26 +74,32 @@ class _ActivityLine extends StatelessWidget {
                 duration: reduced ? Duration.zero : const Duration(milliseconds: 170),
                 curve: Curves.easeOutCubic,
                 child: AnimatedSwitcher(
-                duration: reduced
-                    ? Duration.zero
-                    : const Duration(milliseconds: 165),
-                layoutBuilder: (child, previous) => Stack(
-                  alignment: AlignmentDirectional.centerStart,
-                  children: [...previous, ?child],
-                ),
-                child: Text(
-                  label,
-                  key: ValueKey(label),
-                  style: TextStyle(
-                    fontFamily: 'Inter',
-                    fontSize: 15 * scale,
-                    height: 1.44,
-                    fontWeight: FontWeight.w400,
-                    color: color,
+                  duration: reduced
+                      ? Duration.zero
+                      : const Duration(milliseconds: 185),
+                  // The incoming message can wrap onto a second line.
+                  // Keep the outgoing baseline fixed as the box grows.
+                  switchInCurve: Curves.easeInQuad,
+                  switchOutCurve: Curves.easeInQuad,
+                  layoutBuilder: (child, previous) => Stack(
+                    alignment: AlignmentDirectional.topStart,
+                    children: [...previous, ?child],
+                  ),
+                  child: KeyedSubtree(
+                    key: ValueKey((label, shimmer)),
+                    child: shimmer
+                        ? RepaintBoundary(
+                            child: Shimmer.fromColors(
+                              baseColor: color.withValues(alpha: .48),
+                              highlightColor: color.withValues(alpha: 1),
+                              period: const Duration(milliseconds: 1100),
+                              child: text,
+                            ),
+                          )
+                        : text,
                   ),
                 ),
               ),
-            ),
             ),
             if (trailing != null) ...[const SizedBox(width: 5), trailing!],
           ],
@@ -206,7 +225,8 @@ class ToolActivityWidget extends StatelessWidget {
           : VertexIcon(icon),
       label,
       scale,
-      live: active || step.state == ActivityState.approval,
+      live: active,
+      awaitingApproval: step.state == ActivityState.approval,
     );
   }
 }

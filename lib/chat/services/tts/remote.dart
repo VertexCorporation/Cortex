@@ -38,9 +38,13 @@ extension _TtsServiceRemote on TtsService {
 
     for (var sentence in sentences) {
       // Start playback on a short phrase. Keep the remaining chunks large.
-      if (pieces.isEmpty && current.isEmpty && sentence.length > 135) {
-        final boundary = sentence.lastIndexOf(' ', 135);
-        if (boundary >= 48) {
+      if (pieces.isEmpty && current.isNotEmpty &&
+          current.length + sentence.length > 90) {
+        flush();
+      }
+      if (pieces.isEmpty && current.isEmpty && sentence.length > 90) {
+        final boundary = sentence.lastIndexOf(' ', 90);
+        if (boundary >= 32) {
           pieces.add(sentence.substring(0, boundary).trim());
           sentence = sentence.substring(boundary + 1);
         }
@@ -105,7 +109,12 @@ extension _TtsServiceRemote on TtsService {
     if (index < 0 || index >= _chunks.length) return false;
 
     final generation = _generation;
-    final bytes = await RemoteTtsService.instance.synthesize(_chunks[index]);
+    final prepared = _nextAudioIndex == index ? _nextAudio : null;
+    _nextAudio = null;
+    _nextAudioIndex = -1;
+    _playingPiece = -1;
+    final bytes = await (prepared ??
+        RemoteTtsService.instance.synthesize(_chunks[index]));
     if (generation != _generation) return true;
     if (bytes == null) return false;
 
@@ -118,20 +127,25 @@ extension _TtsServiceRemote on TtsService {
       await _remotePosition?.cancel();
       await _remoteDurationSub?.cancel();
 
+      if (generation != _generation) return true;
       // Duration arrives after playback starts, so progress within a piece is
       // reported only once it is known. Until then the bar sits at the piece's
       // starting offset rather than jumping around.
       _remoteDurationCache = null;
       _remoteDurationSub = player.onDurationChanged.listen((d) {
-        _remoteDurationCache = d;
+        if (generation == _generation) _remoteDurationCache = d;
       });
 
       _remotePosition = player.onPositionChanged.listen((position) {
-        _reportRemoteProgress(index, position);
+        if (generation == _generation && _playingPiece == index) {
+          _reportRemoteProgress(index, position);
+        }
       });
 
       _remoteComplete = player.onPlayerComplete.listen((_) {
-        unawaited(_advanceRemote(index));
+        if (generation == _generation && _playingPiece == index) {
+          unawaited(_advanceRemote(index));
+        }
       });
 
       if (generation != _generation) return true;
@@ -168,6 +182,13 @@ extension _TtsServiceRemote on TtsService {
 
     var within = 0.0;
     if (total != null && total.inMilliseconds > 0) {
+      // Buffer one piece near the end, not the whole paid message.
+      if (_state == TtsState.playing && !_isInterrupted &&
+          _nextAudio == null && index + 1 < _chunks.length &&
+          (total - position).inMilliseconds <= 3200 * Preferences.instance.rate) {
+        _nextAudioIndex = index + 1;
+        _nextAudio = RemoteTtsService.instance.synthesize(_chunks[index + 1]);
+      }
       within = position.inMilliseconds / total.inMilliseconds;
       if (within > 1.0) within = 1.0;
     }
@@ -184,11 +205,13 @@ extension _TtsServiceRemote on TtsService {
 
     final next = finished + 1;
     if (next < _chunks.length) {
-      if (await _playChunk(next)) return;
+      final generation = _generation;
+      if (await _playChunk(next) || generation != _generation) return;
       _currentOffset = _chunkStarts[next];
       _engine = _TtsEngine.device;
       await _flutterTts.setSpeechRate(.5 * Preferences.instance.rate);
-      if (_state == TtsState.playing && _currentOffset < _originalText.length) {
+      if (generation == _generation &&
+          _state == TtsState.playing && _currentOffset < _originalText.length) {
         await _flutterTts.speak(_originalText.substring(_currentOffset));
       }
       return;
@@ -208,6 +231,8 @@ extension _TtsServiceRemote on TtsService {
   }
 
   Future<void> _stopRemote() async {
+    _nextAudio = null;
+    _nextAudioIndex = -1;
     _playingPiece = -1;
     await _remoteComplete?.cancel();
     await _remotePosition?.cancel();

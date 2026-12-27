@@ -339,6 +339,7 @@ class ActionButtonWidget extends StatelessWidget {
       // X may have been pressed while audio teardown was pending.
       if (!inputProvider.isVoiceModeActive) return;
 
+      final responseStopper = context.read<StopService>();
       voiceService.configureFlow(
         modelIds: List.filled(
           FlowParticipant.values.length,
@@ -364,7 +365,7 @@ class ActionButtonWidget extends StatelessWidget {
           // Barge-in must cancel the active model request as well as
           // TTS; otherwise the old SendService lane can hold the
           // conversation guard when the new user turn commits.
-          unawaited(context.read<StopService>().stopResponse());
+          unawaited(responseStopper.stopResponse());
         },
       );
 

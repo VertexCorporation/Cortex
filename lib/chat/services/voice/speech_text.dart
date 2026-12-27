@@ -41,11 +41,12 @@ String splitSpeechSentences(String text, void Function(String) emit) {
 // Start a long, uninterrupted sentence without waiting for a stream pause.
 // Prefer punctuation, otherwise leave the last word for the next packet.
 int? firstSpeechBoundary(String text) {
-  if (text.length <= speechSegmentMinimum) return null;
+  const firstClauseMinimum = 24;
+  if (text.length <= firstClauseMinimum) return null;
   final limit = math.min(text.length, 58);
   final prefix = text.substring(0, limit);
   final clause = prefix.lastIndexOf(RegExp(r'[,;:،，]\s'));
-  if (clause + 1 >= speechSegmentMinimum) return clause + 1;
+  if (clause + 1 >= firstClauseMinimum) return clause + 1;
   if (text.length < 58) return null;
   final gap = prefix.lastIndexOf(_whitespace);
   return gap >= speechSegmentMinimum ? gap : null;

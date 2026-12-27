@@ -13,6 +13,8 @@ extension _VoiceServiceRecognition on VoiceService {
     if (active != null) return active;
     final gen = ++_generation;
     _activeGeneration = gen;
+    _discardInterruptedReply = false;
+    _firstAiChunkSeen = false;
     _reconnectAttempts = 0;
     _consecutiveFlowFailures = 0;
     _emptyNativeRestarts = 0;
@@ -150,7 +152,7 @@ extension _VoiceServiceRecognition on VoiceService {
   /// [BargeInDetector]). In the other states the text path alone is enough.
   void _onSttStructuredResult(int gen, SttResult result) {
     if (gen != _activeGeneration) return;
-    if (_state == VoiceState.speaking) {
+    if (_canBargeIn) {
       if (result.text.isEmpty) return;
       _bargeIn.onUserTranscript(
         text: result.text,

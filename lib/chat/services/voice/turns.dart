@@ -140,8 +140,10 @@ extension _VoiceServiceTurns on VoiceService {
       return;
     }
 
-    _updateState(VoiceState.processing);
+    _discardInterruptedReply = false;
     _firstAiChunkSeen = false;
+    _bargeIn.reset();
+    _updateState(VoiceState.processing);
     _firstSentenceSeen = false;
     _flowTurnCompleted = false;
     _aiGenerationComplete = false;
@@ -189,6 +191,7 @@ extension _VoiceServiceTurns on VoiceService {
       isFlowActive ? _flowVoiceIds[currentFlowParticipant.index] : null;
 
   void _turnsOnAiStreamCallback(String chunk) {
+    if (_discardInterruptedReply) return;
     final gen = _activeGeneration;
     if (gen == null) return; // No live session: nothing to speak into.
     if (chunk.trim().isNotEmpty) _consecutiveFlowFailures = 0;
@@ -218,6 +221,7 @@ extension _VoiceServiceTurns on VoiceService {
   }
 
   void _turnsOnAiResponseFinished() {
+    if (_discardInterruptedReply) return;
     final gen = _activeGeneration;
     if (gen == null) return;
     _adaptiveSegmentTimer?.cancel();
@@ -235,6 +239,7 @@ extension _VoiceServiceTurns on VoiceService {
   }
 
   void _turnsSetAiGenerationComplete(bool complete) {
+    if (_discardInterruptedReply) return;
     _aiGenerationComplete = complete;
     final gen = _activeGeneration;
     if (gen == null) return;

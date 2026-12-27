@@ -53,6 +53,8 @@ extension _VoiceServiceFlow on VoiceService {
     // A flow turn needs the same session identity voice turns use; create it
     // if the overlay somehow started flow without one.
     final gen = _ensureSession();
+    _discardInterruptedReply = false;
+    _firstAiChunkSeen = false;
     isFlowActive = true;
     isFlowMode = true;
     currentFlowAgentIndex = 0;
@@ -78,6 +80,8 @@ extension _VoiceServiceFlow on VoiceService {
     if (gen != _activeGeneration || !isFlowActive || _onFlowTurn == null) {
       return;
     }
+    _discardInterruptedReply = false;
+    _bargeIn.reset();
     _flowTurnCompleted = false;
     _aiGenerationComplete = false;
     _firstAiChunkSeen = false;
@@ -161,6 +165,7 @@ extension _VoiceServiceFlow on VoiceService {
     _flow.interruptForUser();
     currentFlowAgentIndex = FlowParticipant.blue.index;
     _voiceTimer?.cancel();
+    _discardInterruptedReply = true;
     _onAssistantInterrupted?.call();
     _aiGenerationComplete = false;
     _firstSentenceSeen = false;
@@ -196,8 +201,10 @@ extension _VoiceServiceFlow on VoiceService {
   /// genuine user words are not), while the previously COMMITTED turn can
   /// never be appended to — the tracker minted a fresh turn identity here.
   void _interruptForBargeIn(int gen) {
-    if (gen != _activeGeneration || _state != VoiceState.speaking) return;
+    if (gen != _activeGeneration || !_canBargeIn) return;
     debugPrint("[VoiceService] Barge-in (session $gen): cutting audio.");
+    // Close the stream gate before cancellation can deliver a final chunk.
+    _discardInterruptedReply = true;
     final interruptedText = _bargeIn.acceptedTranscript;
     _onAssistantInterrupted?.call();
     // Switch the transcript consumer synchronously so the result that triggered

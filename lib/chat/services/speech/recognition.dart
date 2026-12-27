@@ -120,6 +120,9 @@ extension _SpeechServiceRecognition on SpeechService {
       final started = await _speech
           .listen(
             localeId: localeId,
+            pauseFor: owner == SpeechOwner.dictation
+                ? null
+                : const Duration(milliseconds: 2600),
             onResult: (result) {
               if (_disposed || generation != _generation) return;
               final rawCumulative = result.recognizedWords;

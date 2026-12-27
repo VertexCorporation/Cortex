@@ -2,6 +2,34 @@ part of '../voice_test.dart';
 
 extension _PlaybackTests on _VoiceSuite {
   void _registerPlayback() {
+    test('a sustained mic surge cancels generation and drops late audio', () async {
+      await startTestSession();
+      var interruptions = 0;
+      voiceService.configureFlow(
+        modelIds: const [],
+        onFlowTurn: (_, _) async {},
+        onAssistantInterrupted: () => interruptions++,
+      );
+      voiceService.onAiStreamCallback('The assistant is explaining a plan.');
+      await Future<void>.delayed(Duration.zero);
+      mockSpeechService.remoteActive = true;
+      mockSpeechService.level = .08;
+      mockSpeechService.notifyListeners();
+      mockSpeechService.level = .65;
+      mockSpeechService.notifyListeners();
+      fakeNow = fakeNow.add(const Duration(milliseconds: 110));
+      mockSpeechService.level = .48;
+      mockSpeechService.notifyListeners();
+      expect(interruptions, 1);
+      expect(voiceService.state, VoiceState.listening);
+      mockSpeechService.emit('wait');
+      voiceService.onAiStreamCallback('Stale answer.');
+      voiceService.onAiResponseFinished();
+      await Future<void>.delayed(Duration.zero);
+      expect(voiceService.liveTranscript, 'wait');
+      expect(mockFlutterTts.lastSpokenText, isNot('Stale answer.'));
+    });
+
     test('Speaking logic queues sentences correctly', () async {
       await startTestSession();
 
@@ -31,7 +59,7 @@ extension _PlaybackTests on _VoiceSuite {
           const SttResult('', isFinal: true, isEndOfTurn: true),
         );
 
-        await Future<void>.delayed(const Duration(milliseconds: 1500));
+        await Future<void>.delayed(const Duration(milliseconds: 2300));
 
         expect(submittedTurns, [
           'Please answer this already recognized question',

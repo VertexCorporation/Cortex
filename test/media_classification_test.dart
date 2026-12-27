@@ -6,6 +6,7 @@
 // Historically MediaRouter excluded .heic/.heif/.bmp while the serializer
 // happily sent them as image_url — the MediaTrace counted image=0 for a
 // visible photo and the client-side vision intent never fired.
+import 'dart:convert';
 import 'dart:io';
 import 'package:cortex/chat/services/send/media.dart';
 import 'package:cortex/chat/services/utils.dart';
@@ -24,6 +25,20 @@ class FakeModelService implements ModelService {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('a BMP photo travels as an inline PNG without rewriting the source', () async {
+    final dir = await Directory.systemTemp.createTemp('cortex_vision_copy');
+    addTearDown(() => dir.delete(recursive: true));
+    final file = File('${dir.path}/photo.bmp');
+    final original = base64Decode('Qk06AAAAAAAAADYAAAAoAAAAAQAAAAEAAAABABgAAAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAA/wAAAA==');
+    await file.writeAsBytes(original);
+    final block = await Utils.processAttachment(file.path);
+    expect(block?['type'], 'image_url');
+    expect(block?['image_url']['url'], startsWith('data:image/png;base64,iVBOR'));
+    expect(await file.readAsBytes(), original);
+  });
+
   final router = MediaRouter(FakeModelService());
 
   group('MediaRouter.isImageFile — one image definition everywhere', () {

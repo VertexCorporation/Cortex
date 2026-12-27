@@ -2,6 +2,8 @@
 
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
 import 'package:flutter/cupertino.dart';
 import 'package:mime/mime.dart';
 import 'package:uuid/uuid.dart';
@@ -91,6 +93,53 @@ class Utils {
     return null;
   }
 
+  // Keep small, supported files intact. Convert large camera frames and
+  // platform-only formats on device, without changing the user's original.
+  static Future<String?> _visionCopy(Uint8List bytes, String mime) async {
+    const maxBytes = 3600000;
+    if (bytes.length <= maxBytes &&
+        const {'image/jpeg', 'image/png', 'image/gif', 'image/webp'}.contains(mime)) {
+      return null;
+    }
+    ui.ImmutableBuffer? buffer;
+    ui.ImageDescriptor? descriptor;
+    try {
+      buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
+      descriptor = await ui.ImageDescriptor.encoded(buffer);
+      final landscape = descriptor.width >= descriptor.height;
+      final edge = landscape ? descriptor.width : descriptor.height;
+      for (final limit in const [1800, 1200, 900]) {
+        final size = edge < limit ? edge : limit;
+        final codec = await descriptor.instantiateCodec(
+          targetWidth: landscape ? size : null,
+          targetHeight: landscape ? null : size,
+        );
+        try {
+          final frame = await codec.getNextFrame();
+          try {
+            final png = await frame.image.toByteData(format: ui.ImageByteFormat.png);
+            if (png != null && png.lengthInBytes <= maxBytes) {
+              final data = png.buffer.asUint8List(png.offsetInBytes, png.lengthInBytes);
+              return 'data:image/png;base64,${base64Encode(data)}';
+            }
+          } finally {
+            frame.image.dispose();
+          }
+        } finally {
+          codec.dispose();
+        }
+        if (edge <= 900) break;
+      }
+    } catch (_) {
+      // The device may lack a decoder. Preserve provider fallback.
+      return null;
+    } finally {
+      descriptor?.dispose();
+      buffer?.dispose();
+    }
+    return null;
+  }
+
   /// A static utility function to read a media file (image/video/audio), encode it to Base64,
   /// and format it as a data URL string.
   static Future<String?> formatBase64Media(String mediaPath) async {
@@ -113,6 +162,10 @@ class Utils {
           return null;
         }
 
+        if (mimeType.startsWith('image/')) {
+          final copy = await _visionCopy(mediaBytes, mimeType);
+          if (copy != null) return copy;
+        }
         final base64Media = base64Encode(mediaBytes);
         return 'data:$mimeType;base64,$base64Media';
       }
