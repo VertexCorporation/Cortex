@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Install target-specific profiles and use the same mapping for archive and export."""
 from pathlib import Path
+import os
 import plistlib
 import re
 import shutil
@@ -12,6 +13,22 @@ APP = "com.vertex.cortex"
 BUNDLES = (APP, APP + ".CortexQuickChatSchemaHomeWidget", APP + ".CortexTasksSchemaHomeWidget")
 SHARE = APP + ".CortexShare"
 GROUP = "group.com.vertex.cortex"
+
+
+def configure_passkeys(entitlements):
+    # Only the optional passkey domain may be omitted in the CI checkout.
+    key = "com.apple.developer.associated-domains"
+    if key in entitlements or not os.environ.get("GITHUB_ENV"):
+        return
+    path = Path("ios/Runner/Runner.entitlements")
+    runner = plistlib.loads(path.read_bytes())
+    if runner.get(key) != ["webcredentials:vertexishere.com"]:
+        raise SystemExit("Unexpected Associated Domains configuration; check the Runner profile")
+    del runner[key]
+    path.write_bytes(plistlib.dumps(runner))
+    with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
+        env.write("CORTEX_DISABLE_IOS_PASSKEYS=true\n")
+    print("::notice::iOS passkeys unavailable: distribution profile lacks Associated Domains.")
 
 
 def main(paths):
@@ -37,6 +54,7 @@ def main(paths):
         groups = entitlements.get("com.apple.security.application-groups", [])
         if bundle == APP:
             app_has_group = GROUP in groups
+            configure_passkeys(entitlements)
         if len(bundles) > 1 and GROUP not in groups:
             raise SystemExit(f"{bundle}: regenerate the distribution profile with App Group {GROUP}")
         name = profile["Name"]
