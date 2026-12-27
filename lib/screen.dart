@@ -164,6 +164,58 @@ class MainScreenState extends State<MainScreen>
   // PERF: Cache Axon widget to avoid rebuilding the entire sidebar on every frame
   // during animation, preventing massive UI lag on the conversation list.
   final _tabsKey = GlobalKey();
+  late final _backPreview = AnimationController(vsync: this, duration: const Duration(milliseconds: 180));
+  bool _axonGesture = false;
+  bool _tabGesture = false;
+
+  void _finishTabBack(bool commit) {
+    _tabGesture = false;
+    final from = _currentView;
+    _backPreview.animateTo(commit ? 1 : 0, curve: Curves.easeOutCubic).then((_) {
+      if (!mounted) return;
+      if (commit && from == _currentView && ModalRoute.isCurrentOf(context) == true) {
+        _updateCurrentView(MainScreenView.chat);
+      }
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && !_tabGesture) _backPreview.reset();
+      });
+    });
+  }
+
+  @override
+  bool handleStartBackGesture(PredictiveBackEvent backEvent) {
+    if (!mounted || ModalRoute.isCurrentOf(context) != true ||
+        backEvent.isButtonEvent || _isSearchFocused || _axonController.isAnimating ||
+        _backPreview.isAnimating || MediaQuery.viewInsetsOf(context).bottom > 0) return false;
+    _axonGesture = _axonController.isCompleted;
+    _tabGesture = !_axonGesture && _currentView != MainScreenView.chat;
+    return _axonGesture || _tabGesture;
+  }
+
+  @override
+  void handleUpdateBackGestureProgress(PredictiveBackEvent backEvent) {
+    final p = backEvent.progress.clamp(0.0, 1.0);
+    if (_axonGesture) _axonController.value = 1 - .98 * p;
+    if (_tabGesture) _backPreview.value = p;
+  }
+
+  @override
+  void handleCancelBackGesture() {
+    if (_axonGesture) _animateAxonTo(1);
+    if (_tabGesture) _finishTabBack(false);
+    _axonGesture = false;
+  }
+
+  @override
+  void handleCommitBackGesture() {
+    if (ModalRoute.isCurrentOf(context) != true) {
+      handleCancelBackGesture();
+      return;
+    }
+    if (_axonGesture) closeAxon();
+    if (_tabGesture) _finishTabBack(true);
+    _axonGesture = false;
+  }
   final _drawerKey = GlobalKey();
   bool _cachedPinned = false;
   Widget? _cachedAxonWidget;
@@ -226,6 +278,7 @@ class MainScreenState extends State<MainScreen>
   void dispose() {
     ChatActions.instance.detach(_handleChatAction);
     WidgetsBinding.instance.removeObserver(this);
+    _backPreview.dispose();
     _axonController.dispose();
     _searchModeController.dispose();
     _elasticController?.dispose();

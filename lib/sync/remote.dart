@@ -305,32 +305,41 @@ class FirestoreSyncRemote implements SyncRemote {
       }
     }
 
+    // Record the original SDK failure even when the secondary read succeeds.
+    // No exception text, document IDs or cursor values leave the device.
+    void reportNative(String code) {
+      unawaited(reportFailure('pull', code,
+          nativeCollection: collection, hasCursor: after != null));
+    }
+
     if (_restCollections.contains(collection)) return restPage();
     late final QuerySnapshot<Map<String, dynamic>> snap;
     try {
-      Query<Map<String, dynamic>> q = _col(collection)
-          .orderBy('updatedAt')
-          .orderBy(FieldPath.documentId)
-          .limit(limit);
+      // Firestore already appends __name__ ASC for an ascending index.
+      // Only encode a document ID in the platform channel for a resume cursor.
+      Query<Map<String, dynamic>> q = _col(collection).orderBy('updatedAt');
       if (after != null) {
-        q = q.startAfter([
+        q = q.orderBy(FieldPath.documentId).startAfter([
           Timestamp.fromMicrosecondsSinceEpoch(after.updatedAtMicros),
           after.docId,
         ]);
       }
       snap = await _guard('pull',
-        () => q.get(const GetOptions(source: Source.server))
+        () => q.limit(limit).get(const GetOptions(source: Source.server))
             .timeout(const Duration(seconds: 15)),
         report: false,
       );
     } on SyncPermanentError catch (e) {
-      unawaited(reportFailure('pull', e.message));
+      reportNative(e.message);
       rethrow;
-    } on FirebaseException {
+    } on FirebaseException catch (e) {
+      reportNative(e.code);
       return restPage();
     } on TimeoutException {
+      reportNative('timeout');
       return restPage();
     } on PlatformException {
+      reportNative('platform');
       return restPage();
     }
     final docs = <RemoteDoc>[];
@@ -405,18 +414,38 @@ class FirestoreSyncRemote implements SyncRemote {
 
   final _reported = <String>{};
 
-  Future<void> reportFailure(String stage, String code) async {
-    // Only one best-effort sample per stage per bound account. Never send
-    // exception strings, document IDs, file paths or conversation content.
-    if (!_reported.add(stage)) return;
+  Future<void> reportFailure(
+    String stage,
+    String code, {
+    String? nativeCollection,
+    bool hasCursor = false,
+  }) async {
+    final native = stage == 'pull' &&
+        (nativeCollection == SyncRemote.messages ||
+            nativeCollection == SyncRemote.conversations);
+    final sample = native ? '$stage/$nativeCollection/$hasCursor' : stage;
+    if (!_reported.add(sample)) return;
     try {
       if (FirebaseAuth.instance.currentUser?.uid != uid) return;
       const allowed = {'permission-denied', 'unauthenticated', 'unauthorized',
         'unavailable', 'deadline-exceeded', 'failed-precondition',
         'invalid-argument', 'resource-exhausted', 'object-not-found',
         'sqlite', 'media-size'};
+      const additionalCodes = {
+        'unknown', 'internal', 'aborted', 'cancelled', 'data-loss',
+        'not-found', 'out-of-range', 'already-exists', 'unimplemented',
+        'platform', 'timeout',
+      };
       await _functions.httpsCallable('reportSyncFailure').call<dynamic>({
         'stage': stage, 'code': allowed.contains(code) ? code : 'other',
+        if (native) ...{
+          'source': 'native',
+          'collection': nativeCollection,
+          'cursor': hasCursor,
+          'nativeCode': allowed.contains(code) || additionalCodes.contains(code)
+              ? code
+              : 'other',
+        },
       });
     } catch (_) {
       // Diagnostic availability never changes the sync result.

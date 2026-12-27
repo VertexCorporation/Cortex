@@ -83,6 +83,8 @@ class SheetBackObserver extends NavigatorObserver with WidgetsBindingObserver {
     }
     if (route is ModalBottomSheetRoute) {
       if (!route.isDismissible || !route.enableDrag) return false;
+    } else if (route is RawDialogRoute) {
+      if (!route.barrierDismissible) return false;
     } else if (route is! WelcomeRoute || route.locked) {
       return false;
     }
@@ -98,7 +100,7 @@ class SheetBackObserver extends NavigatorObserver with WidgetsBindingObserver {
     // Standard sheets apply an extra ease-out curve to their route value.
     final p = backEvent.progress.clamp(0.0, 1.0);
     route.handleUpdateBackGestureProgress(
-      progress: route is WelcomeRoute
+      progress: route is WelcomeRoute || route is RawDialogRoute
           ? 1 - .92 * p
           : 1 - Curves.easeOut.transform(p) * .9,
     );
@@ -129,5 +131,62 @@ class SheetBackObserver extends NavigatorObserver with WidgetsBindingObserver {
     final nav = route.navigator!;
     nav.pop();
     nav.didStopUserGesture();
+  }
+}
+
+/// iOS popup routes have no Cupertino page edge recognizer. Keep vertical
+/// sheet drags intact and only start at the leading screen edge.
+class EdgeBack extends StatefulWidget {
+  const EdgeBack({super.key, required this.child});
+  final Widget child;
+  @override
+  State<EdgeBack> createState() => _EdgeBackState();
+}
+
+class _EdgeBackState extends State<EdgeBack> {
+  ModalRoute<dynamic>? _route;
+  double _distance = 0;
+  double _sign = 1;
+  void _finish([double? speed]) {
+    final route = _route;
+    _route = null;
+    if (route == null || route.navigator == null) return;
+    if (speed != null && route.isCurrent && route.popDisposition == RoutePopDisposition.pop &&
+        (speed > 700 || (speed > -500 && _distance > .35))) {
+      route.handleCommitBackGesture();
+    } else {
+      route.handleCancelBackGesture();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (Theme.of(context).platform != TargetPlatform.iOS) return widget.child;
+    final width = MediaQuery.sizeOf(context).width;
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      excludeFromSemantics: true,
+      onHorizontalDragStart: (details) {
+        final x = details.globalPosition.dx;
+        if ((rtl ? width - x : x) > 44) return;
+        final route = ModalRoute.of(context);
+        if (route == null || !route.isCurrent || !route.barrierDismissible ||
+            !route.popGestureEnabled || route.popGestureInProgress ||
+            (route is ModalBottomSheetRoute && !route.enableDrag)) return;
+        _sign = rtl ? -1 : 1;
+        _route = route;
+        _distance = 0;
+        route.handleStartBackGesture(progress: 1);
+      },
+      onHorizontalDragUpdate: (details) {
+        if (_route == null) return;
+        _distance = (_distance + _sign * details.delta.dx / width).clamp(0.0, 1.0);
+        _route!.handleUpdateBackGestureProgress(progress: 1 - .97 * _distance);
+      },
+      onHorizontalDragEnd: (details) => _finish(_sign * details.velocity.pixelsPerSecond.dx),
+      onHorizontalDragCancel: () => _finish(),
+      child: widget.child,
+    );
   }
 }

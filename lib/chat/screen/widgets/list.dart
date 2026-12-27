@@ -101,13 +101,22 @@ class _ChatMessageListState extends State<ChatMessageList> {
         if (notification is ScrollNotification) {
           context.read<ScrollService>().handleScrollNotification(notification);
         }
+        if (notification is AiStreamFinishedNotification) {
+          context.read<ScrollService>().scrollToBottom(threshold: 2);
+        }
         if (notification is AiMessageRevealNotification) {
           _keepRevealedTextVisible();
           return false;
         }
         // Trigger scroll visibility update when scroll metrics (like maxScrollExtent) change
         if (notification is ScrollMetricsNotification) {
-          context.read<ScrollService>().updateButtonVisibility();
+          final scroll = context.read<ScrollService>();
+          scroll.updateButtonVisibility();
+          if (notification.depth == 0 && !conversationProvider.justFinishedLoading &&
+              messages.isNotEmpty && !messages.last.isUserMessage &&
+              !messages.last.fromHistory) {
+            scroll.scrollToBottom(threshold: 2);
+          }
         }
         return false; // let the notification bubble up
       },
@@ -127,8 +136,12 @@ class _ChatMessageListState extends State<ChatMessageList> {
           bottomPadding: widget.bottomPadding,
           onStop: context.read<StopService>().stopResponse,
           onEdit: (index) => widget.editService.startEditingMessage(index),
-          onFadeOutComplete: (index) =>
-              context.read<ConversationProvider>().removeMessageAtIndex(index),
+          onFadeOutComplete: (index) {
+            final current = conversationProvider.messages;
+            if (index < current.length && current[index].opacity == 0) {
+              conversationProvider.removeMessageAtIndex(index);
+            }
+          },
           onRegenerate: (int index, {String? newModelId}) {
             _handleRegenerate(
                 context, index, newModelId, sessionProvider.isDynamicChat);

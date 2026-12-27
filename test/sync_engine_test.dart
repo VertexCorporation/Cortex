@@ -31,6 +31,21 @@ void main() {
     OpenConversationTracker.set(null);
   });
 
+  test('cancel before a queued manual run leaves changes for the next run', () async {
+    final remote = FakeRemote();
+    final a = Device('a', remote);
+    await a.open();
+    addTearDown(a.db.close);
+    await a.saveChat('change', [('m', 'pending')]);
+    final writes = remote.writes;
+    final pending = a.engine.run(manual: true);
+    a.engine.cancelRun();
+    await expectLater(pending, throwsA(isA<SyncCancelled>()));
+    expect(remote.writes, writes);
+    await a.engine.run(manual: true);
+    expect(remote.writes, greaterThan(writes));
+  });
+
   test('large UTF-8 rows sync with truncation without changing local text', () async {
     final remote = FakeRemote();
     final a = Device('a', remote);

@@ -413,7 +413,7 @@ class _AIMessageTileState extends State<AIMessageTile>
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final tile = AnimatedCrossFade(
+        final body = AnimatedCrossFade(
           duration: const Duration(milliseconds: 300),
           crossFadeState: widget.message.isError
               ? CrossFadeState.showFirst
@@ -423,6 +423,10 @@ class _AIMessageTileState extends State<AIMessageTile>
               : const SizedBox.shrink(),
           secondChild: _buildStandardTile(context, scale),
         );
+        final tile = widget.message.opacity == 0 && widget.message.text.trim().isEmpty &&
+                !widget.message.hasAttachments
+            ? SizeTransition(sizeFactor: _fadeCtl, axisAlignment: -1, child: body)
+            : body;
         // ListView gives this tile a finite cross-axis width. Locking it here
         // prevents each newly revealed prefix from changing the tile's
         // intrinsic width and shifting the whole message horizontally.

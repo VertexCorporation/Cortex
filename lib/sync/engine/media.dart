@@ -114,7 +114,7 @@ extension _SyncEngineMedia on SyncEngine {
     var count = 0;
     Object? downloadFailure;
     for (final r in pending) {
-      if (_disposed) break;
+      _checkpoint();
       final sha = r['sha256'] as String;
       if (!RegExp(r'^[a-f0-9]{64}$').hasMatch(sha) ||
           r['remotePath'] != remote.mediaPathFor(sha)) {

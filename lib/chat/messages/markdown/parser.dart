@@ -223,7 +223,8 @@ List<InlineSpan> parseText(BuildContext context, String text,
 
     for (final blockMatch in finalBlockMatches) {
       if (blockMatch.start > currentIndex) {
-        final betweenText = text.substring(currentIndex, blockMatch.start);
+        var betweenText = text.substring(currentIndex, blockMatch.start);
+        if (blockMatch.type == 'horizontalRule') betweenText = betweenText.trimRight();
         spans.addAll(processInlineElements(
             context, betweenText, inlinePatterns, fs,
             citations: activeCitations));
@@ -253,6 +254,11 @@ List<InlineSpan> parseText(BuildContext context, String text,
       }
 
       currentIndex = blockMatch.end;
+      if (blockMatch.type == 'horizontalRule') {
+        while (currentIndex < text.length && (text[currentIndex] == '\n' || text[currentIndex] == '\r')) {
+          currentIndex++;
+        }
+      }
     }
 
     if (currentIndex < text.length) {

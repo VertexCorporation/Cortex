@@ -4,6 +4,9 @@ import 'package:cortex/brand/icon.dart';
 import 'package:cortex/design.dart';
 // lib/chat/screen/selected/tiles.dart
 
+import 'package:cortex/security/media_vault.dart';
+import 'package:cortex/rag/extractors.dart';
+import 'package:pdfrx/pdfrx.dart' show PdfViewer;
 import 'dart:convert';
 import 'dart:io';
 

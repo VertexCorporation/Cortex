@@ -36,6 +36,12 @@ class _AiBodyContent extends StatelessWidget {
         message.isIncomplete && !message.isThinking && !message.isError;
     final reduced = MediaQuery.disableAnimationsOf(context);
     final blocks = <Widget>[];
+    final events = [
+      for (final raw in message.toolSteps) ChatActivity.decode(raw),
+      if (message.toolActivity.isNotEmpty)
+        ChatActivity.decode(message.toolActivity, active: true),
+    ];
+    bool eventsAtBoundary(int end) => events.any((e) => e.offset == end);
     var cursor = 0;
 
     void paragraph(int end) {
@@ -47,14 +53,15 @@ class _AiBodyContent extends StatelessWidget {
         value = value.trimLeft();
       }
       if (value.trim().isNotEmpty) {
-        final content = _buildContent(context, scale, value);
+        final liveTail = end == text.length && !eventsAtBoundary(end);
+        final content = _buildContent(context, scale, liveTail ? value : value.trimRight(), liveTail);
         blocks.add(
           SizedBox(
             key: ValueKey('text-$cursor'),
             width: double.infinity,
             child: Padding(
               padding: EdgeInsets.only(top: 3 * scale, left: 2 * scale),
-              child: reduced
+              child: reduced || !liveTail
                   ? content
                   : AnimatedSize(
                       alignment: AlignmentDirectional.topStart,
@@ -100,11 +107,6 @@ class _AiBodyContent extends StatelessWidget {
       }
     }
 
-    final events = [
-      for (final raw in message.toolSteps) ChatActivity.decode(raw),
-      if (message.toolActivity.isNotEmpty)
-        ChatActivity.decode(message.toolActivity, active: true),
-    ];
     for (final (index, event) in events.indexed) {
       final offset = event.offset.clamp(0, text.length);
       // A partial reveal can still be catching up to the tool boundary.
@@ -180,7 +182,7 @@ class _AiBodyContent extends StatelessWidget {
     );
   }
 
-  Widget _buildContent(BuildContext context, double s, String text) {
+  Widget _buildContent(BuildContext context, double s, String text, bool liveTail) {
     PreferenceScope.watch(context);
     s *= Preferences.instance.font;
     final baseStyle = TextStyle(
@@ -197,7 +199,7 @@ class _AiBodyContent extends StatelessWidget {
       child: SelectionArea(
         child: RevealText(
           timeline: reveal,
-          anticipateWrap: true,
+          anticipateWrap: liveTail,
           text: TextSpan(style: baseStyle, children: spans),
         ),
       ),

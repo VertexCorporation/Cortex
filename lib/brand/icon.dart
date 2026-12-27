@@ -52,6 +52,7 @@ class VertexIcon extends Icon {
     Icons.replay_10: 'assets/icons/replayten.svg',
     Icons.forward_10: 'assets/icons/forwardten.svg',
     Icons.color_lens_outlined: 'assets/icons/theme.svg',
+    Icons.draw_outlined: 'assets/icons/draw.svg',
     Icons.gesture: 'assets/icons/edit.svg',
     Icons.restore: 'assets/icons/regenerate.svg',
     Icons.file_open_outlined: 'assets/icons/folder.svg',
