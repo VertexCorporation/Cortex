@@ -44,6 +44,11 @@ extension _VoiceServiceLifecycle on VoiceService {
     final gen = _activeGeneration;
     if (gen == null) return;
 
+    if (_startingCapture == gen && _state == VoiceState.connecting &&
+        _speechService.isRemoteActive) {
+      _updateState(VoiceState.listening);
+    }
+
     // 1. Barge-in sampling: the remote mic stays open while the assistant
     //    speaks, and level updates flow through here into the detector.
     //    The microphone is never muted during playback; the detector's
@@ -63,7 +68,7 @@ extension _VoiceServiceLifecycle on VoiceService {
     //    silence): finalize the captured text if there is any, otherwise
     //    restart — the session continues, but a recognizer that keeps
     //    producing nothing must not tight-loop (bounded empty restarts).
-    if (!_speechService.isListening &&
+    if (_startingCapture != gen && !_speechService.isListening &&
         !_speechService.isRemoteActive &&
         !_reconnecting &&
         _state == VoiceState.listening) {

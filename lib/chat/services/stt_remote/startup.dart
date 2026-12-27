@@ -5,6 +5,7 @@ extension _RemoteSttServiceStartup on RemoteSttService {
     required void Function(SttResult result) onResult,
     void Function(SttCloseInfo info)? onClosed,
     void Function(SttLease lease)? onLease,
+    void Function()? onCaptureReady,
     String? mode,
   }) {
     // Serialized with every other lifecycle operation: rapid repeated calls
@@ -13,6 +14,7 @@ extension _RemoteSttServiceStartup on RemoteSttService {
     return _exclusive(() async {
       try {
         return await _startInternal(
+          onCaptureReady: onCaptureReady,
           onResult: onResult,
           onClosed: onClosed,
           onLease: onLease,
@@ -84,6 +86,7 @@ extension _RemoteSttServiceStartup on RemoteSttService {
     required void Function(SttResult result) onResult,
     void Function(SttCloseInfo info)? onClosed,
     void Function(SttLease lease)? onLease,
+    void Function()? onCaptureReady,
     String? mode,
   }) async {
     // Tear down before installing new callbacks: stop invalidates the
@@ -167,6 +170,11 @@ extension _RemoteSttServiceStartup on RemoteSttService {
       unawaited(_report());
       await _stopInternal();
       return false;
+    }
+
+    // The first real PCM frame is buffered while route selection runs.
+    if (!_closing && epoch == _epoch && owner?.uid == FirebaseAuth.instance.currentUser?.uid) {
+      onCaptureReady?.call();
     }
 
     // ── 2. Ask the role-based router for a sticky provider/model route. ──

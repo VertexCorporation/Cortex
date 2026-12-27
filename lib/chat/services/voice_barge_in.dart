@@ -70,7 +70,7 @@ class BargeInDetector {
   DateTime? _loudSince;
   bool _loudNow = false;
   DateTime? _surge;
-  double? _previous;
+  double? _baseline;
   bool _echo = false;
 
   /// Whether an accepted transcript (confident, non-echo, in-window) has
@@ -95,7 +95,7 @@ class BargeInDetector {
     _transcriptEvidence = false;
     acceptedTranscript = '';
     _surge = null;
-    _previous = null;
+    _baseline = null;
     _echo = false;
     _fired = false;
   }
@@ -149,14 +149,17 @@ class BargeInDetector {
   void onLevel(double level) {
     // Require a sharp rise followed by sustained near-peak input.
     // This fast path does not wait for a remote transcript.
-    if (level < .43) {
+    if (level < .33) {
       _surge = null;
       if (level < amplitudeFloor) _echo = false;
-    } else if (!_echo && level >= .60 && _previous != null &&
-        level - _previous! >= .32) {
+    } else if (!_echo && level >= .46 && _baseline != null &&
+        level - _baseline! >= .24) {
       _surge ??= _clock();
     }
-    _previous = level;
+    // Compare a syllable with the recent noise floor, so a gradual attack
+    // across multiple microphone callbacks still registers as a rise.
+    final baseline = _baseline ?? level;
+    _baseline = level < baseline ? level : baseline + (level - baseline) * .08;
     if (level > amplitudeFloor) {
       _loudSince ??= _clock();
       _loudNow = true;
@@ -185,7 +188,7 @@ class BargeInDetector {
   /// detector no longer applies.
   void reset() {
     _surge = null;
-    _previous = null;
+    _baseline = null;
     _echo = false;
     _assistantFingerprints.clear();
     _assistantStoppedAt = null;

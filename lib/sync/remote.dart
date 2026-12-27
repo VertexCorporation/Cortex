@@ -20,6 +20,7 @@ import 'package:cortex/chat/flux.dart';
 
 import 'dart:async';
 import 'dart:io';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 
@@ -220,6 +221,10 @@ class FirestoreSyncRemote implements SyncRemote {
   // A plugin-level query error must not permanently prevent the outbox
   // from draining. Retry read-only pages over the same Firestore database,
   // with the same end-user credentials and security rules. Never replay writes.
+  // Avoid repeating a failing native query on every page of a large sync.
+  // A fresh account binding starts with the native SDK again.
+  final _restCollections = <String>{};
+
   Future<RemotePage> _pullViaRest(
     String collection, SyncCursor? after, int limit,
   ) async {
@@ -256,6 +261,10 @@ class FirestoreSyncRemote implements SyncRemote {
           RemoteDoc(row.id, row.data, (row.data['updatedAt'] as Timestamp).microsecondsSinceEpoch),
       ];
       return RemotePage(docs, hasMore: docs.length >= limit);
+    } on FormatException {
+      throw SyncPermanentError('invalid-argument');
+    } on TypeError {
+      throw SyncPermanentError('invalid-argument');
     } on DioException catch (e) {
       // Never expose a request object containing auth headers to a caller.
       throw SyncPermanentError(switch (e.response?.statusCode) {
@@ -276,37 +285,53 @@ class FirestoreSyncRemote implements SyncRemote {
     SyncCursor? after, {
     int limit = 300,
   }) async {
-    Query<Map<String, dynamic>> q = _col(collection)
-        .orderBy('updatedAt')
-        .orderBy(FieldPath.documentId)
-        .limit(limit);
-    if (after != null) {
-      q = q.startAfter([
-        Timestamp.fromMicrosecondsSinceEpoch(after.updatedAtMicros),
-        after.docId,
-      ]);
-    }
-    late final QuerySnapshot<Map<String, dynamic>> snap;
-    try {
-      snap = await _guard('pull',
-        () => q.get(const GetOptions(source: Source.server)),
-        report: false,
-      );
-    } on FirebaseException catch (error) {
+    Future<RemotePage> restPage() async {
       try {
-        // Firestore may surface a platform error as unknown/internal. Keep
-        // explicit rules and quota rejections on the existing guard path.
-        return await _pullViaRest(collection, after, limit);
+        final page = await _pullViaRest(collection, after, limit);
+        _restCollections.add(collection);
+        return page;
       } on SyncPermanentError catch (e) {
+        _restCollections.remove(collection);
         unawaited(reportFailure('pull', e.message));
         rethrow;
+      } on FirebaseException catch (e) {
+        _restCollections.remove(collection);
+        unawaited(reportFailure('pull', e.code));
+        rethrow;
       } catch (_) {
-        unawaited(reportFailure('pull', error.code));
+        _restCollections.remove(collection);
+        unawaited(reportFailure('pull', 'other'));
         rethrow;
       }
+    }
+
+    if (_restCollections.contains(collection)) return restPage();
+    late final QuerySnapshot<Map<String, dynamic>> snap;
+    try {
+      Query<Map<String, dynamic>> q = _col(collection)
+          .orderBy('updatedAt')
+          .orderBy(FieldPath.documentId)
+          .limit(limit);
+      if (after != null) {
+        q = q.startAfter([
+          Timestamp.fromMicrosecondsSinceEpoch(after.updatedAtMicros),
+          after.docId,
+        ]);
+      }
+      snap = await _guard('pull',
+        () => q.get(const GetOptions(source: Source.server))
+            .timeout(const Duration(seconds: 15)),
+        report: false,
+      );
     } on SyncPermanentError catch (e) {
       unawaited(reportFailure('pull', e.message));
       rethrow;
+    } on FirebaseException {
+      return restPage();
+    } on TimeoutException {
+      return restPage();
+    } on PlatformException {
+      return restPage();
     }
     final docs = <RemoteDoc>[];
     for (final d in snap.docs) {

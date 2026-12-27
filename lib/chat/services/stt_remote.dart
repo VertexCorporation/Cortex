@@ -395,11 +395,13 @@ class RemoteSttService {
   /// a silent microphone used to surface as a network-looking error several
   /// steps away from the actual fault.
   Future<bool> start({
+    void Function()? onCaptureReady,
     required void Function(SttResult result) onResult,
     void Function(SttCloseInfo info)? onClosed,
     void Function(SttLease lease)? onLease,
     String? mode,
   }) => _startupStart(
+    onCaptureReady: onCaptureReady,
     onResult: onResult,
     onClosed: onClosed,
     onLease: onLease,

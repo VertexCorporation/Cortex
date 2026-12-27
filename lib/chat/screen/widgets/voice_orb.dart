@@ -146,22 +146,23 @@ class VoiceOrbController extends ChangeNotifier {
     final speedTarget = _phase == VoiceOrbPhase.connecting
         ? 0.012 + 0.012 * activity
         : 0.035 +
-              0.08 * activity +
+              0.38 * activity +
               (_phase == VoiceOrbPhase.speaking
-                  ? 0.16 + 0.36 * _outputSmooth
+                  ? 0.23 + 0.54 * _outputSmooth
                   : 0) +
+              (_phase == VoiceOrbPhase.thinking ? 0.26 : 0.0) +
               (_phase == VoiceOrbPhase.flow ? 0.02 : 0.0);
-    _motionSpeed += (speedTarget - _motionSpeed) * (1 - math.exp(-dt / 0.7));
+    _motionSpeed += (speedTarget - _motionSpeed) * (1 - math.exp(-dt / 0.2));
     _motionTime += dt * _motionSpeed;
     _intensitySmooth +=
         (_intensity - _intensitySmooth) * (1 - math.exp(-dt / 0.7));
 
     final phaseScaleTarget = switch (_phase) {
       VoiceOrbPhase.connecting => 0.5,
-      VoiceOrbPhase.listening ||
-      VoiceOrbPhase.thinking ||
+      VoiceOrbPhase.listening => 0.82 + 0.13 * math.sqrt(_micSmooth),
+      VoiceOrbPhase.thinking => 0.92 + 0.035 * math.sin(_timeSec * 4),
       VoiceOrbPhase.flow => 1.04,
-      VoiceOrbPhase.speaking => 1.0,
+      VoiceOrbPhase.speaking => 0.86 + 0.18 * math.sqrt(_outputSmooth),
       VoiceOrbPhase.subdued => 0.78,
     };
     // Readiness should feel like the orb waking up rather than a size jump.

@@ -31,6 +31,13 @@ extension _SpeechServiceRecognition on SpeechService {
         languageState ?? VoiceLanguageState(currentLanguage: language),
       );
       final startedRemote = await _remote.start(
+        onCaptureReady: () {
+          if (_disposed || generation != _generation) return;
+          _usingRemote = true;
+          _isListening = true;
+          _attachRemoteLevel();
+          _notifyNow();
+        },
         onResult: (result) {
           if (_disposed || generation != _generation || !_usingRemote) return;
           // The structured frame behind the text (confidence included) —
@@ -78,6 +85,9 @@ extension _SpeechServiceRecognition on SpeechService {
         _notifyNow();
         return true;
       }
+      _usingRemote = false;
+      _isListening = false;
+      _detachRemoteLevel();
     }
 
     if (owner != SpeechOwner.dictation && _remote.fallbackBlocked) {
