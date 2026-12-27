@@ -29,6 +29,10 @@ class CortexPasskeys {
 
   static Future<bool> supported() async {
     if (!mobileSecurity) return false;
+    if (defaultTargetPlatform == TargetPlatform.iOS &&
+        const bool.fromEnvironment('CORTEX_DISABLE_IOS_PASSKEYS')) {
+      return false;
+    }
     try {
       final api = PasskeyAuthenticator().getAvailability();
       final android = defaultTargetPlatform == TargetPlatform.android;
