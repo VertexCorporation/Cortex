@@ -72,7 +72,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Would you like to use Cortex offline?'), findsOneWidget);
     await tester.tap(find.text('Continue'));
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(find.text('Choose an intelligence'), findsOneWidget);
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();

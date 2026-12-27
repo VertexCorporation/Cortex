@@ -2,6 +2,7 @@
 
 import 'package:cortex/chat/flux.dart';
 import 'dart:async';
+import 'package:uuid/uuid.dart';
 
 import 'package:cortex/chat/services/storage.dart';
 import 'package:flutter/foundation.dart';
@@ -42,6 +43,8 @@ class ConversationProvider with ChangeNotifier {
   bool _responseStopped = false;
   bool _isLoadingMessages = false;
   bool _justFinishedLoading = false;
+  final _loadClock = Stopwatch();
+  bool fadeLoadedMessages = false;
   bool _isEphemeral = false; // [NEW] Track if session is not yet saved
 
   // Persisted snapshot for deleted models
@@ -93,6 +96,7 @@ class ConversationProvider with ChangeNotifier {
   /// Marks the conversation as loading, showing skeleton UI.
   void setLoadingMessages(bool value) {
     if (_isLoadingMessages != value) {
+      if (value) _loadClock..reset()..start();
       _isLoadingMessages = value;
       notifyListeners();
     }
@@ -138,6 +142,48 @@ class ConversationProvider with ChangeNotifier {
 
   /// Clears all message and conversation data. This should be called when
   /// a chat is exited or a new one is started.
+  bool _savingFlux = false;
+  bool get savingFlux => _savingFlux;
+
+  Future<void> saveFlux({
+    required String? modelId,
+    required String? modelTitle,
+    required String? modelImagePath,
+    required VoidCallback onSaved,
+  }) async {
+    final source = _conversationID;
+    if (_savingFlux || !isFluxId(source) || _isWaitingForResponse ||
+        _messages.isEmpty) return;
+    _savingFlux = true;
+    notifyListeners();
+    try {
+      final id = const Uuid().v4();
+      final text = _messages.first.text.trim();
+      final title = text.isEmpty ? (_conversationTitle ?? 'New Chat')
+          : String.fromCharCodes(text.runes.take(80));
+      final length = _messages.length;
+      bool current() => _conversationID == source && !_isWaitingForResponse &&
+          _messages.length == length;
+      await ChatStorageService.saveFluxSnapshot(
+        source: source!, id: id, title: title, messages: _messages,
+        modelId: modelId, modelTitle: modelTitle,
+        modelImagePath: modelImagePath, stillCurrent: current,
+      );
+      CacheService.invalidateConversationCache();
+      if (!current()) return;
+      _isEphemeral = false;
+      _conversationID = id;
+      _conversationTitle = title;
+      _persistedModelId = modelId;
+      _persistedModelTitle = modelTitle;
+      _persistedModelImagePath = modelImagePath;
+      onSaved();
+    } finally {
+      _savingFlux = false;
+      notifyListeners();
+    }
+  }
+
   void updateConversationTitle(String newTitle) {
     _conversationTitle = newTitle;
     notifyListeners();
@@ -159,6 +205,7 @@ class ConversationProvider with ChangeNotifier {
     _responseStopped = false;
 
     if (startLoading) {
+      if (!_isLoadingMessages) _loadClock..reset()..start();
       _isLoadingMessages = true;
     } else if (resetLoadingState) {
       _isLoadingMessages = false;
@@ -205,6 +252,8 @@ class ConversationProvider with ChangeNotifier {
     _responseBatch.discardText();
     _messages = loadedMessages;
     _isLoadingMessages = false; // Loading complete
+    _loadClock.stop();
+    fadeLoadedMessages = _loadClock.elapsed >= const Duration(seconds: 1);
     _justFinishedLoading = true;
     notifyListeners();
   }

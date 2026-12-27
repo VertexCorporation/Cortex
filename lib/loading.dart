@@ -18,7 +18,8 @@ class CortexSkeleton extends StatelessWidget {
     final compact = layout == LoadingLayout.picker;
     final plugins = layout == LoadingLayout.plugins;
     final tasks = layout == LoadingLayout.tasks;
-    final grid = layout == LoadingLayout.grid;
+    final files = layout == LoadingLayout.files;
+    final grid = layout == LoadingLayout.grid || files;
     final count = plugins || grid ? columns : 1;
     final ink = CortexGlass.ink;
     Widget bar(double? w, double h, [double r = 6]) => Container(
@@ -118,12 +119,12 @@ class CortexSkeleton extends StatelessWidget {
           for (var i = 0; i < 12; i++)
             Padding(
               padding: EdgeInsets.only(
-                bottom: plugins ? 36 : 20,
+                bottom: files ? 14 : plugins ? 36 : 20,
               ),
               child: Row(
                 children: [
                   for (int j = 0; j < count; j++) ...[
-                    if (j > 0) const SizedBox(width: 20),
+                    if (j > 0) SizedBox(width: files ? 14 : 20),
                     Expanded(child: cell(i + j)),
                   ],
                 ],

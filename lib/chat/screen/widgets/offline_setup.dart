@@ -218,8 +218,12 @@ class _OfflineSetupSheetState extends State<OfflineSetupSheet> {
               children: [
                 Row(
                   children: [
-                    if (_page > 0)
-                      IconButton(
+                    SizedBox.square(
+                      dimension: 48,
+                      child: AnimatedSwitcher(
+                        duration: MediaQuery.disableAnimationsOf(context)
+                            ? Duration.zero : const Duration(milliseconds: 200),
+                        child: _page == 0 ? null : IconButton(
                         onPressed: downloading || _startingDownload
                             ? null
                             : () {
@@ -232,8 +236,10 @@ class _OfflineSetupSheetState extends State<OfflineSetupSheet> {
                                   _downloadFailed = false;
                                 });
                               },
-                        icon: const VertexIcon(Icons.arrow_back),
+                          icon: const VertexIcon(Icons.arrow_back),
+                        ),
                       ),
+                    ),
                     const Spacer(),
                     Text('${_page + 1} / 3'),
                   ],
@@ -313,8 +319,15 @@ class _OfflineSetupSheetState extends State<OfflineSetupSheet> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                if (_page == 1)
-                  Row(
+                SizedBox(
+                  height: 52,
+                  child: AnimatedSwitcher(
+                    duration: MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero : const Duration(milliseconds: 200),
+                    child: KeyedSubtree(
+                      key: ValueKey((_page, _loading, downloading, ready, paused)),
+                      child: _page == 1
+                          ? Row(
                     children: [
                       Expanded(
                         child: PremiumButton(
@@ -338,8 +351,8 @@ class _OfflineSetupSheetState extends State<OfflineSetupSheet> {
                       ),
                     ],
                   )
-                else if (_page == 0)
-                  SizedBox(
+                          : _page == 0
+                          ? SizedBox(
                     width: double.infinity,
                     child: FilledButton(
                       onPressed: () => setState(() {
@@ -348,9 +361,10 @@ class _OfflineSetupSheetState extends State<OfflineSetupSheet> {
                       }),
                       child: Text(l10n.offlineSetupContinue),
                     ),
-                  ),
-                if (_page == 2 && !_loading)
-                  SizedBox(
+                  )
+                          : _loading
+                          ? const SizedBox.shrink()
+                          : SizedBox(
                     width: double.infinity,
                     child: FilledButton(
                       onPressed: _startingDownload || downloading
@@ -371,6 +385,9 @@ class _OfflineSetupSheetState extends State<OfflineSetupSheet> {
                       ),
                     ),
                   ),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),

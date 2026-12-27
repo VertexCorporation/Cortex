@@ -32,6 +32,26 @@ void main() {
     detector.onLevel(0.8);
   }
 
+  test('sustained sudden rise cuts playback before transcript', () {
+    detector = armedWith('still playing');
+    detector.onLevel(.12);
+    detector.onLevel(.92);
+    expect(detector.shouldBargeIn, isFalse);
+    fakeNow = fakeNow.add(const Duration(milliseconds: 110));
+    detector.onLevel(.85);
+    expect(detector.shouldBargeIn, isTrue);
+    expect(detector.shouldBargeIn, isFalse);
+  });
+
+  test('a single loud transient cannot cut playback', () {
+    detector = armedWith('still playing');
+    detector.onLevel(.1);
+    detector.onLevel(.98);
+    fakeNow = fakeNow.add(const Duration(milliseconds: 110));
+    detector.onLevel(.2);
+    expect(detector.shouldBargeIn, isFalse);
+  });
+
   test('all gates agreeing fire barge-in exactly once', () {
     detector = armedWith('the assistant is explaining the plan');
     detector.onUserTranscript(text: 'stop right there', confidence: 0.9);

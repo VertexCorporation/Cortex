@@ -127,8 +127,9 @@ extension _ChatSessionProviderModelSelection on ChatSessionProvider {
     _publishChanges();
   }
 
-  Future<void> _modelInitializeDefaultSession() async {
+  Future<void> _modelInitializeDefaultSession([bool Function()? active]) async {
     final prefs = await _sharedPrefs;
+    if (active != null && !active()) return;
     String savedId = prefs.getString(ChatSessionProvider._prefDefaultModelKey) ?? 'cortex/auto';
     final langCode = _currentLocale.languageCode;
     try {
@@ -143,6 +144,7 @@ extension _ChatSessionProviderModelSelection on ChatSessionProvider {
 
       // Check internet explicitly for offline fallback
       final hasInternet = await InternetConnection().hasInternetAccess;
+      if (active != null && !active()) return;
       if (!hasInternet) {
         // Find if we have any downloaded offline models
         final allCachedModels = _modelService.getCachedModelsSync();
@@ -170,12 +172,14 @@ extension _ChatSessionProviderModelSelection on ChatSessionProvider {
       }
 
       final entity = await _resolveRestorableModelEntity(savedId, langCode);
+      if (active != null && !active()) return;
       if (!_canUseRestoredModel(entity)) {
         startDynamicConversation(savePreference: true);
         return;
       }
       selectModel(entity, savePreference: false);
     } catch (e) {
+      if (active != null && !active()) return;
       startDynamicConversation(savePreference: true);
     }
   }

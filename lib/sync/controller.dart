@@ -225,6 +225,10 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
       // trigger retries.
       if (!_valid(epoch)) return false;
       _lastError = e is FirebaseException ? e.code : 'sync-failed';
+      final remote = _remote;
+      if (remote is FirestoreSyncRemote && e is! FirebaseException) {
+        unawaited(remote.reportFailure('run', 'other'));
+      }
       _setPhase(SyncPhase.error);
       return false;
     } finally {
@@ -250,7 +254,10 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
         try {
           // Persist opt-in only after reading the server wipe epoch.
           await engine.enable();
-        } catch (_) {
+        } catch (error) {
+          _lastError = error is SyncPermanentError ? error.message
+              : error is FirebaseException ? error.code : 'sync-failed';
+          _setPhase(SyncPhase.error);
           // e.g. offline while reading the server state: stay off.
           prefs.enabled = false;
           await prefs.save(uid);

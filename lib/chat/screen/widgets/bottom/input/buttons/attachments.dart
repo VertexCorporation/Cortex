@@ -362,7 +362,7 @@ class ModelSelectButton extends StatelessWidget {
                         child: VertexIcon(
                           Icons.keyboard_arrow_down_rounded,
                           color: AppColors.primaryColor.inverted,
-                          size: CortexDesign.icon,
+                          size: CortexDesign.icon * .75,
                         ),
                       ),
                     ],

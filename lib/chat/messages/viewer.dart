@@ -149,12 +149,20 @@ class PhotoViewerState extends State<PhotoViewer>
     final double currentScale = _transformationController.value
         .getMaxScaleOnAxis();
 
-    if (currentScale <= _minScale + 0.01) {
-      // Snap back to identity when user zoomed back out
+    if (currentScale <= 1 || currentScale > _maxScale) {
+      final target = Matrix4.identity();
+      if (currentScale > _maxScale) {
+        final ratio = _maxScale / currentScale;
+        final source = _transformationController.value;
+        target.setEntry(0, 0, _maxScale);
+        target.setEntry(1, 1, _maxScale);
+        target.setEntry(0, 3, source.entry(0, 3) * ratio);
+        target.setEntry(1, 3, source.entry(1, 3) * ratio);
+      }
       _animation =
           Matrix4Tween(
             begin: _transformationController.value,
-            end: Matrix4.identity(),
+            end: target,
           ).animate(
             CurvedAnimation(
               parent: _animationController,
@@ -305,17 +313,28 @@ class PhotoViewerState extends State<PhotoViewer>
     Widget action(IconData icon, String label, VoidCallback tap) => Expanded(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 3),
-        child: FilledButton(
-          style: button,
-          onPressed: busy ? null : tap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              VertexIcon(icon, size: 22, color: ink),
-              const SizedBox(height: 7),
-              FittedBox(fit: BoxFit.scaleDown, child: Text(label, style: const TextStyle(fontSize: 12))),
-            ]),
-          ),
+        child: InkWell(
+          onTap: busy ? null : tap,
+          borderRadius: BorderRadius.circular(24),
+          child: Column(mainAxisSize: MainAxisSize.min, children: [
+            ClipOval(
+              child: BackdropFilter(
+                filter: CortexGlass.blur,
+                child: Container(
+                  width: 48, height: 48,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: CortexGlass.fill, shape: BoxShape.circle,
+                    border: Border.all(color: CortexGlass.line),
+                  ),
+                  child: VertexIcon(icon, size: 22, color: ink),
+                ),
+              ),
+            ),
+            const SizedBox(height: 7),
+            FittedBox(fit: BoxFit.scaleDown, child: Text(label,
+              style: TextStyle(fontSize: 12, color: ink))),
+          ]),
         ),
       ),
     );
@@ -365,8 +384,16 @@ class PhotoViewerState extends State<PhotoViewer>
                               onInteractionEnd: _onInteractionEnd,
                               onInteractionUpdate: _onInteractionUpdate,
                               minScale: _minScale,
-                              maxScale: _maxScale,
-                              child: Image.file(current, fit: BoxFit.contain),
+                              maxScale: _maxScale + .28,
+                              alignment: Alignment.center,
+                              boundaryMargin: const EdgeInsets.all(180),
+                              onInteractionStart: (_) => _animationController.stop(),
+                              child: Center(
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(18),
+                                  child: Image.file(current, fit: BoxFit.contain),
+                                ),
+                              ),
                             ),
                             Align(
                               alignment: Alignment.topCenter,

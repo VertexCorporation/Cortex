@@ -159,14 +159,6 @@ class _PluginPageState extends State<PluginPage> {
 
   void _filter({String category = '', bool typing = false}) {
     debounce?.cancel();
-    if (scroll.hasClients && scroll.offset > 0) {
-      scroll.animateTo(
-        0,
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeOut,
-      );
-    }
-
     if (catalog.loading &&
         catalog.search == search.text.trim() &&
         catalog.category == category) {
@@ -324,7 +316,17 @@ class _PluginPageState extends State<PluginPage> {
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
-                                        SingleChildScrollView(
+                                        AnimatedSwitcher(
+                                          duration: _duration(context),
+                                          layoutBuilder: (current, previous) => Stack(
+                                            alignment: AlignmentDirectional.centerStart,
+                                            children: [
+                                              for (final child in previous) IgnorePointer(child: child),
+                                              if (current != null) current,
+                                            ],
+                                          ),
+                                          child: SingleChildScrollView(
+                                          key: ValueKey((catalog.categories.entries.join('|'), catalog.category)),
                                           scrollDirection: Axis.horizontal,
                                           child: Row(
                                             children: [
@@ -347,6 +349,7 @@ class _PluginPageState extends State<PluginPage> {
                                                 ),
                                             ],
                                           ),
+                                        ),
                                         ),
                                         const SizedBox(height: 12),
                                       ],

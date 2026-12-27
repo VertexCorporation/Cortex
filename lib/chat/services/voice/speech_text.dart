@@ -42,11 +42,11 @@ String splitSpeechSentences(String text, void Function(String) emit) {
 // Prefer punctuation, otherwise leave the last word for the next packet.
 int? firstSpeechBoundary(String text) {
   if (text.length <= speechSegmentMinimum) return null;
-  final limit = math.min(text.length, 82);
+  final limit = math.min(text.length, 58);
   final prefix = text.substring(0, limit);
   final clause = prefix.lastIndexOf(RegExp(r'[,;:،，]\s'));
   if (clause + 1 >= speechSegmentMinimum) return clause + 1;
-  if (text.length < 82) return null;
+  if (text.length < 58) return null;
   final gap = prefix.lastIndexOf(_whitespace);
   return gap >= speechSegmentMinimum ? gap : null;
 }

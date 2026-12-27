@@ -156,17 +156,17 @@ class VoiceService extends ChangeNotifier with WidgetsBindingObserver {
   /// Fallback endpoint delay when the recognizer does not expose a turn-end
   /// signal. Short enough to feel conversational while tolerating a natural
   /// pause between clauses.
-  static const Duration _voiceTurnSilence = Duration(milliseconds: 1400);
+  static const Duration _voiceTurnSilence = Duration(milliseconds: 2100);
 
   /// Remote transcription can pause for network/provider jitter; keep its
   /// fallback at the historical two-second window unless the provider sends
   /// a trusted explicit end-of-turn event.
-  static const Duration _remoteVoiceTurnSilence = Duration(milliseconds: 2200);
+  static const Duration _remoteVoiceTurnSilence = Duration(milliseconds: 2600);
 
   /// Gives the transcript callback paired with a provider endpoint event a
   /// moment to update the turn buffer before submitting it.
-  static const Duration _providerEndTurnSettle = Duration(milliseconds: 180);
-  static const Duration _adaptiveSegmentPause = Duration(milliseconds: 240);
+  static const Duration _providerEndTurnSettle = Duration(milliseconds: 1350);
+  static const Duration _adaptiveSegmentPause = Duration(milliseconds: 120);
   Timer? _inactivityTimer;
 
   /// The realtime-speech window the server reserved for the CURRENT provider

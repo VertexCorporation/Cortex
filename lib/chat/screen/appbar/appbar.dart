@@ -2,6 +2,7 @@ import 'package:cortex/design.dart';
 // lib/chat/screen/appbar/appbar.dart
 
 import 'dart:async';
+import 'package:cortex/chat/flux.dart';
 
 import 'package:cortex/app.dart';
 import 'package:cortex/chat/providers/conversation.dart';
@@ -165,7 +166,8 @@ class AppbarState extends State<Appbar> {
       ),
 
       // 3. Right Action: The Dual-Action Pill
-      actionButton: DualActionPill(
+      actionButton: Row(mainAxisSize: MainAxisSize.min, children: [
+        DualActionPill(
         size: buttonSize,
         // Always dual mode now.
         isDual: false,
@@ -203,7 +205,43 @@ class AppbarState extends State<Appbar> {
             _handleFluxModeToggle(context);
           }
         },
-      ),
+        ),
+        AnimatedSwitcher(
+          duration: MediaQuery.disableAnimationsOf(context)
+              ? Duration.zero : const Duration(milliseconds: 220),
+          transitionBuilder: (child, progress) => SizeTransition(
+            axis: Axis.horizontal,
+            sizeFactor: progress,
+            child: FadeTransition(opacity: progress, child: child),
+          ),
+          child: !session.isFluxMode ? const SizedBox.shrink() : IconButton(
+            key: const ValueKey('flux-save'),
+            tooltip: MaterialLocalizations.of(context).saveButtonLabel,
+            icon: const Icon(Icons.bookmark_add_outlined),
+            onPressed: !isFluxId(conversation.conversationID) ||
+                conversation.isWaitingForResponse || conversation.savingFlux
+                ? null : () async {
+              try {
+                await conversation.saveFlux(
+                  modelId: session.modelId,
+                  modelTitle: session.modelTitle,
+                  modelImagePath: session.modelImagePath,
+                  onSaved: () {
+                    ChatStorageService.isFluxMode = false;
+                    session.setFluxMode(false);
+                  },
+                );
+              } catch (_) {
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                    content: Text(AppLocalizations.of(context)!.anErrorOccurred),
+                  ));
+                }
+              }
+            },
+          ),
+        ),
+      ]),
     );
   }
 

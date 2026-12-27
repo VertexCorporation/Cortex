@@ -108,23 +108,7 @@ Future<void> _messagesUpdateStoredMessage(
   }
 }
 
-Future<void> _messagesSaveCurrentMessages(
-  String convId,
-  List<Message> msgs,
-) async {
-  if (ChatStorageService.isFluxMode || isFluxId(convId)) return;
-  // Filter out invisible messages from the batch save
-  final visibleMsgs = msgs.where((m) => m.isVisible).toList();
-
-  try {
-    final db = await DbHelper().db;
-    final batch = db.batch();
-    batch.delete(
-      'messages',
-      where: 'conversationId = ?',
-      whereArgs: [convId],
-    );
-
+void _queueVisibleMessages(Batch batch, String convId, List<Message> visibleMsgs) {
     for (int i = 0; i < visibleMsgs.length; i++) {
       final m = visibleMsgs[i];
 
@@ -157,6 +141,26 @@ Future<void> _messagesSaveCurrentMessages(
         'flowParticipant': m.flowParticipant,
       });
     }
+}
+
+Future<void> _messagesSaveCurrentMessages(
+  String convId,
+  List<Message> msgs,
+) async {
+  if (ChatStorageService.isFluxMode || isFluxId(convId)) return;
+  // Filter out invisible messages from the batch save
+  final visibleMsgs = msgs.where((m) => m.isVisible).toList();
+
+  try {
+    final db = await DbHelper().db;
+    final batch = db.batch();
+    batch.delete(
+      'messages',
+      where: 'conversationId = ?',
+      whereArgs: [convId],
+    );
+
+    _queueVisibleMessages(batch, convId, visibleMsgs);
     await batch.commit(noResult: true);
 
     if (msgs.isNotEmpty) {
