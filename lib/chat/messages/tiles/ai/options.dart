@@ -257,6 +257,17 @@ class _InlineOptionsRowState extends State<_InlineOptionsRow>
           children: [
             for (var i = 0; i < _visibleOptions.length; i++)
               _buildIcon(_visibleOptions[i], widget.scale, i, _visibleOptions.length),
+            if (_visibleOptions.isNotEmpty)
+              FadeTransition(
+                opacity: _animCtl,
+                child: IconButton(
+                  tooltip: Localizations.localeOf(context).languageCode == 'tr'
+                      ? 'Mesaj bilgisi' : 'Message details',
+                  icon: Icon(Icons.info_outline_rounded,
+                      size: CortexDesign.iconSmall, color: AppColors.primaryColor.inverted),
+                  onPressed: () => _showDetails(context),
+                ),
+              ),
             if (_sources.isNotEmpty)
               FadeTransition(
                 opacity: _animCtl.drive(CurveTween(curve: const Interval(.45, 1))),
@@ -268,6 +279,49 @@ class _InlineOptionsRowState extends State<_InlineOptionsRow>
           ],
         ),
       ),
+    );
+  }
+
+  void _showDetails(BuildContext context) {
+    final m = widget.message;
+    final tr = Localizations.localeOf(context).languageCode == 'tr';
+    final at = m.sentAt == null ? null : DateTime.fromMillisecondsSinceEpoch(m.sentAt!);
+    final id = m.model?.trim() ?? '';
+    final model = id.isEmpty ? '—' : (id == 'cortex/auto' || id == 'dynamic')
+        ? (tr ? 'Dinamik sohbet' : 'Dynamic chat') : id;
+    final l = MaterialLocalizations.of(context);
+    final rows = [
+      (Icons.memory_rounded, 'Model', model),
+      (Icons.schedule_rounded, tr ? 'Gönderim' : 'Sent', at == null ? '—' :
+          '${l.formatMediumDate(at)} · ${l.formatTimeOfDay(TimeOfDay.fromDateTime(at), alwaysUse24HourFormat: true)}'),
+      (Icons.notes_rounded, tr ? 'Karakter' : 'Characters', '${m.displayableText.characters.length}'),
+      (Icons.language_rounded, tr ? 'Kaynak' : 'Sources', '${_sources.length}'),
+      (Icons.attach_file_rounded, tr ? 'Ek' : 'Attachments', '${m.attachmentPaths.length}'),
+    ];
+    showModalBottomSheet<void>(
+      context: context, isScrollControlled: true, useSafeArea: true,
+      showDragHandle: true, backgroundColor: AppColors.primaryColor,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
+      builder: (ctx) {
+        final ink = AppColors.primaryColor.inverted;
+        return SafeArea(top: false, child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(tr ? 'Mesaj bilgisi' : 'Message details',
+                style: TextStyle(color: ink, fontSize: 21, fontWeight: FontWeight.w600)),
+            const SizedBox(height: 14),
+            for (final row in rows)
+              Padding(padding: const EdgeInsets.symmetric(vertical: 13), child: Row(children: [
+                Icon(row.$1, size: 19, color: ink.withValues(alpha: .65)),
+                const SizedBox(width: 12),
+                Flexible(child: Text(row.$2, style: TextStyle(color: ink.withValues(alpha: .72)))),
+                const SizedBox(width: 12),
+                Expanded(flex: 2, child: Text(row.$3, textAlign: TextAlign.end,
+                    style: TextStyle(fontWeight: FontWeight.w500, color: ink))),
+              ])),
+          ]),
+        ));
+      },
     );
   }
 }

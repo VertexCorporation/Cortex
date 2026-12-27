@@ -3,7 +3,7 @@ description: "Core of Artificial Intelligence"
 
 publish_to: 'none'
 
-version: 9.0.6+932
+version: 9.0.6+933
 
 environment:
   sdk: '>=3.13.0 <4.0.0'
@@ -29,7 +29,9 @@ dependencies:
   firebase_core: ^4.1.1
   firebase_app_check: ^0.4.3
   firebase_auth: ^6.1.0
-  cloud_firestore: 6.2.0
+  cloud_firestore: 6.3.0
+  # Keep Pigeon wire tags aligned with the Android and iOS codecs.
+  cloud_firestore_platform_interface: 7.2.0
   firebase_analytics: ^12.0.2
   firebase_remote_config: ^6.0.2
   cloud_functions: ^6.0.2

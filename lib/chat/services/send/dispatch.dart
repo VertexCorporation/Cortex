@@ -107,6 +107,33 @@ extension _SendDispatch on SendService {
       );
       // Only local variants and optional remote title generation need
       // a reachability hint. Cloud chat uses the gateway's actual response.
+      final owner = PluginClient.signedIn;
+      var implicit = false;
+      if (selectedModelIsServerSide && owner != null && owner == notificationOwner &&
+          selectedPlugins.isEmpty && retryUserMessage == null && !isRegenerate &&
+          !flux && !isContinue && !flowMode && !isHidden && generationTarget == null &&
+          !_inputProvider.isVoiceModeActive && text.trim().isNotEmpty) {
+        final catalog = PluginCatalog(PluginClient(owner), langCode);
+        try {
+          await catalog.refreshAccounts().timeout(const Duration(seconds: 2));
+          final matches = matchingApps(text, catalog.installed.values);
+          if (matches.isNotEmpty && owner == PluginClient.signedIn) {
+            selectedPlugins = matches;
+            pluginOwner = owner;
+            implicit = true;
+            retryPlugins = jsonEncode({
+              for (final p in matches) p.slug: {'account': p.account, 'name': p.name, 'implicit': true},
+            });
+          }
+        } catch (_) {
+          // A failed lookup grants no capabilities. Plain chat remains available.
+        } finally {
+          catalog.dispose();
+        }
+        if (!context.mounted || _apiService.cancelEpoch != cancelEpoch ||
+            startingConversation != _conversationProvider.conversationID ||
+            owner != PluginClient.signedIn) throw UserCancelledException();
+      }
       if (retryUserMessage != null && retryPlugins != null) {
         if (pluginOwner == null) {
           throw ApiException(localizations.errorUserNotAuthenticated, code: 'NO_USER');
@@ -115,6 +142,7 @@ extension _SendDispatch on SendService {
         try {
           await catalog.refreshAccounts();
           final expected = jsonDecode(retryPlugins) as Map<String, dynamic>;
+          implicit = expected.values.any((v) => v is Map && v['implicit'] == true);
           selectedPlugins = catalog.installed.values.where((p) =>
               p.connected && (expected[p.slug] is Map ? expected[p.slug]['account'] : expected[p.slug]) == p.account && p.permission != 'off').toList();
           if (selectedPlugins.length != expected.length) {
@@ -326,8 +354,9 @@ extension _SendDispatch on SendService {
       } else {
         // Server Flow (with Tool Loop & featureReasoning)
         final String convId = targetConvId!;
+        final turnOwner = pluginOwner;
         final pluginTurn =
-            pluginOwner == null ||
+            turnOwner == null ||
                 (isRegenerate && retryUserMessage == null) ||
                 isContinue ||
                 flowMode ||
@@ -335,7 +364,7 @@ extension _SendDispatch on SendService {
                 _inputProvider.isVoiceModeActive
             ? null
             : PluginTurn(
-                PluginClient(pluginOwner),
+                PluginClient(turnOwner),
                 selectedPlugins,
                 () =>
                     context.mounted &&
@@ -347,7 +376,8 @@ extension _SendDispatch on SendService {
                     !_inputProvider.isVoiceModeActive &&
                     !_voiceService.isFlowActive,
                 (plugin, tool, args, active) =>
-                    confirmPluginAction(context, plugin, tool, args, active, uid: pluginOwner),
+                    confirmPluginAction(context, plugin, tool, args, active, uid: turnOwner),
+                implicit: implicit,
               );
         apiModelIdForSend = await _executeServerTurn(
           requestedModel: apiModelIdForSend,

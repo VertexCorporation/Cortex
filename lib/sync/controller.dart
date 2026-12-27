@@ -14,6 +14,7 @@
 
 import 'package:cortex/security/media_vault.dart';
 import 'dart:async';
+import 'package:sqflite/sqflite.dart' show DatabaseException;
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -239,7 +240,7 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
       _lastError = e is FirebaseException ? e.code : 'sync-failed';
       final remote = _remote;
       if (remote is FirestoreSyncRemote && e is! FirebaseException) {
-        unawaited(remote.reportFailure('run', 'other'));
+        unawaited(remote.reportFailure('run', e is DatabaseException ? 'sqlite' : 'other'));
       }
       _setPhase(SyncPhase.error);
       return false;
