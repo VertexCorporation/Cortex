@@ -70,6 +70,9 @@ class BargeInDetector {
   /// When the amplitude first crossed the floor in the current loud run.
   DateTime? _loudSince;
   bool _loudNow = false;
+  DateTime? _surge;
+  double? _previous;
+  bool _echo = false;
 
   /// Whether an accepted transcript (confident, non-echo, in-window) has
   /// been seen since the last reset.
@@ -90,6 +93,9 @@ class BargeInDetector {
       _assistantFingerprints.removeAt(0);
     }
     _assistantStoppedAt = null;
+    _surge = null;
+    _previous = null;
+    _echo = false;
     _fired = false;
   }
 
@@ -126,6 +132,8 @@ class BargeInDetector {
     for (final fingerprint in _assistantFingerprints) {
       if (echoSimilarity(text, fingerprint) >= echoSimilarityLimit ||
           fingerprint.split(' ').contains(_normalize(text))) {
+        _echo = true;
+        _surge = null;
         return;
       }
     }
@@ -136,6 +144,15 @@ class BargeInDetector {
 
   /// One microphone level sample (0..1) observed while the assistant speaks.
   void onLevel(double level) {
+    // Require a sharp rise followed by sustained near-peak input.
+    // This fast path does not wait for a remote transcript.
+    if (level < .75) {
+      _surge = null;
+      if (level < amplitudeFloor) _echo = false;
+    } else if (!_echo && _previous != null && level - _previous! >= .42) {
+      _surge = _clock();
+    }
+    _previous = level;
     if (level > amplitudeFloor) {
       _loudSince ??= _clock();
       _loudNow = true;
@@ -151,8 +168,11 @@ class BargeInDetector {
     if (_fired) return false;
     final loudSince = _loudSince;
     if (!_loudNow || loudSince == null) return false;
-    if (!_transcriptEvidence) return false;
-    if (_clock().difference(loudSince) < amplitudeSustain) return false;
+    final surge = _surge;
+    final fast = !_echo && surge != null &&
+        _clock().difference(surge) >= const Duration(milliseconds: 100);
+    if (!fast && (!_transcriptEvidence ||
+        _clock().difference(loudSince) < amplitudeSustain)) return false;
     _fired = true;
     return true;
   }
@@ -160,6 +180,9 @@ class BargeInDetector {
   /// Full reset — a new session, a completed interrupt, a state where the
   /// detector no longer applies.
   void reset() {
+    _surge = null;
+    _previous = null;
+    _echo = false;
     _assistantFingerprints.clear();
     _assistantStoppedAt = null;
     _loudSince = null;

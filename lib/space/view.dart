@@ -185,7 +185,16 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
                               ),
                             )
                           : _store == null
-                          ? const CortexSkeleton(LoadingLayout.files)
+                          ? Padding(
+                              padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
+                              child: LayoutBuilder(
+                                builder: (_, size) => CortexSkeleton(
+                                  LoadingLayout.files,
+                                  showHeader: false,
+                                  columns: size.maxWidth > 700 ? 4 : size.maxWidth > 490 ? 3 : 2,
+                                ),
+                              ),
+                            )
                           : files.isEmpty
                           ? Center(
                               child: SingleChildScrollView(

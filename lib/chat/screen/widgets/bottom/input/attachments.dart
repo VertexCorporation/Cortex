@@ -218,9 +218,7 @@ class _AttachmentListWithFogState extends State<_AttachmentListWithFog>
         key: const ValueKey('attachment_strip_fade'),
         opacity: _reveal,
         child: SizedBox(
-          height: widget.attachments.isNotEmpty
-              ? widget.itemSize + (widget.padding * 2)
-              : 0,
+          height: widget.itemSize + (widget.padding * 2),
           width: double.infinity,
           child: ScrollFogHorizontal(
             scrollController: _scrollController,

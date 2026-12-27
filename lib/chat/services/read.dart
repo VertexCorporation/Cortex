@@ -26,6 +26,10 @@ class ReadService {
   final BackgroundTaskService _backgroundTaskService;
   int _loadGeneration = 0;
 
+  void cancelPendingLoad() {
+    _loadGeneration++;
+  }
+
   ReadService({
     required this._conversationProvider,
     required this._sessionProvider,

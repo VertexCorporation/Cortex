@@ -31,7 +31,6 @@ class PluginPickerState extends State<PluginPicker>
   final _portal = OverlayPortalController()..show();
   PluginCatalog? catalog;
   StreamSubscription<bool>? session;
-  Timer? debounce;
   PluginMention? mention;
   String query = '';
   bool choosing = false;
@@ -104,7 +103,6 @@ class PluginPickerState extends State<PluginPicker>
         catalog?.api.current == true) {
       return;
     }
-    debounce?.cancel();
     final opening = mention == null;
     mention = next;
     animation.duration = _duration(context);
@@ -134,16 +132,8 @@ class PluginPickerState extends State<PluginPicker>
       });
     }
     final model = catalog;
-    if (model != null &&
-        (opening ||
-            model.search != query ||
-            model.displayedQuery != query ||
-            model.items.isEmpty)) {
-      if (model.search != query) model.invalidateSearch();
-      debounce = Timer(
-        query.isEmpty ? Duration.zero : const Duration(milliseconds: 200),
-        () => model.load(query: query),
-      );
+    if (model != null && !model.loading && (!model.ready || opening && model.failed)) {
+      unawaited(model.load());
     }
     animation.forward();
     setState(() {});
@@ -160,7 +150,6 @@ class PluginPickerState extends State<PluginPicker>
       return;
     }
     choosing = true;
-    debounce?.cancel();
     try {
       Plugin? selected = plugin;
       if (!model.installed.containsKey(plugin.slug) ||
@@ -208,7 +197,6 @@ class PluginPickerState extends State<PluginPicker>
     widget.controller.removeListener(_sync);
     widget.focus.removeListener(_sync);
     session?.cancel();
-    debounce?.cancel();
     catalog?.dispose();
     curve.dispose();
     animation.dispose();
@@ -260,10 +248,7 @@ class PluginPickerState extends State<PluginPicker>
                           : ListenableBuilder(
                               listenable: model,
                               builder: (context, _) {
-                                final pending =
-                                    debounce?.isActive == true ||
-                                    model.loading ||
-                                    model.search != query;
+                                final pending = model.loading && !model.ready;
                                 final results =
                                     {
                                       ...model.installed,
@@ -272,8 +257,7 @@ class PluginPickerState extends State<PluginPicker>
                                           entry.key: entry.value,
                                     }.values.where(
                                       (p) =>
-                                          p.matches(model.displayedQuery) ||
-                                          model.items.containsKey(p.slug),
+                                          p.matches(query.trim()),
                                     );
                                 if (pending &&
                                     model.items.isEmpty &&
@@ -285,7 +269,7 @@ class PluginPickerState extends State<PluginPicker>
                                 return CortexSwap(
                                   child: SearchResults(
                                     (
-                                      model.displayedQuery,
+                                      query,
                                       model.items.length,
                                       model.failed,
                                     ),
@@ -333,7 +317,7 @@ class PluginPickerState extends State<PluginPicker>
                                         if (model.failed && !model.accountsUnavailable)
                                           TextButton(
                                             onPressed: () =>
-                                                model.load(query: query),
+                                                model.load(),
                                             child: Text(l.retry),
                                           )
                                         else if (model.cursor != null)

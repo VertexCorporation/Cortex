@@ -13,7 +13,7 @@ extension _MainScreenStateConversations on MainScreenState {
 
     await context.read<AppInitializer>().onCoreServicesReady;
 
-    if (!mounted) return;
+    if (!mounted || interaction != _axonInteraction) return;
 
     AnalyticsService().logChatScreen();
     AnalyticsService().logTabSwitched('chat');
@@ -82,9 +82,7 @@ extension _MainScreenStateConversations on MainScreenState {
       // and will buffer chunks via BackgroundTaskService.
       // The explicit Stop button in the chat UI still works for the active chat.
 
-      if (restoreDefaultModel) {
-        await session.initializeDefaultSession();
-      }
+      context.read<ReadService>().cancelPendingLoad();
 
       if (!mounted || interaction != _axonInteraction) return;
       if (removalPrompt != null && FirebaseAuth.instance.currentUser?.uid != owner) return;
@@ -99,6 +97,10 @@ extension _MainScreenStateConversations on MainScreenState {
         closeAxon();
       }
 
+      if (restoreDefaultModel) {
+        await session.initializeDefaultSession();
+        if (!mounted || conv.conversationID != null || conv.isLoadingMessages) return;
+      }
       if (removalPrompt != null && imageAttachment && attachment != null) {
         final strings = AppLocalizations.of(context)!;
         final sender = context.read<SendService>();

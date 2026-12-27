@@ -76,6 +76,49 @@ class ChatStorageService {
 
   static bool isFluxMode = false;
 
+  /// Explicit promotion only. Persist a new identity and all visible rows in
+  /// one transaction. Late writes to the old flux: identity stay blocked.
+  static Future<void> saveFluxSnapshot({
+    required String source,
+    required String id,
+    required String title,
+    required List<Message> messages,
+    required String? modelId,
+    required String? modelTitle,
+    required String? modelImagePath,
+    required bool Function() stillCurrent,
+  }) async {
+    final owner = _currentOwnerUid;
+    final rows = messages.where((m) => m.isVisible).toList();
+    if (!isFluxId(source) || isFluxId(id) || rows.isEmpty) {
+      throw StateError('Invalid Flux snapshot');
+    }
+    final db = await DbHelper().db;
+    await db.transaction((txn) async {
+      void check() {
+        if (!stillCurrent() || owner != _currentOwnerUid ||
+            DbHelper().accountId != owner) {
+          throw StateError('Flux session changed');
+        }
+      }
+      check();
+      final batch = txn.batch();
+      batch.insert('conversations', {
+        'id': id,
+        'ownerUid': owner,
+        'title': title,
+        'modelId': modelId,
+        'modelTitle': modelTitle ?? '',
+        'modelImagePath': modelImagePath ?? '',
+        'lastMessageDate': DateTime.now().millisecondsSinceEpoch,
+      });
+      _queueVisibleMessages(batch, id, rows);
+      await batch.commit(noResult: true);
+      check();
+    });
+    AppDataState().markUserDataAsChanged();
+  }
+
   static Future<String?> saveConversation(
     String id,
     String title,

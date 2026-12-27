@@ -218,8 +218,12 @@ class _OfflineSetupSheetState extends State<OfflineSetupSheet> {
               children: [
                 Row(
                   children: [
-                    if (_page > 0)
-                      IconButton(
+                    SizedBox.square(
+                      dimension: 48,
+                      child: AnimatedSwitcher(
+                        duration: MediaQuery.disableAnimationsOf(context)
+                            ? Duration.zero : const Duration(milliseconds: 200),
+                        child: _page == 0 ? null : IconButton(
                         onPressed: downloading || _startingDownload
                             ? null
                             : () {
@@ -232,8 +236,10 @@ class _OfflineSetupSheetState extends State<OfflineSetupSheet> {
                                   _downloadFailed = false;
                                 });
                               },
-                        icon: const VertexIcon(Icons.arrow_back),
+                          icon: const VertexIcon(Icons.arrow_back),
+                        ),
                       ),
+                    ),
                     const Spacer(),
                     Text('${_page + 1} / 3'),
                   ],
@@ -313,6 +319,15 @@ class _OfflineSetupSheetState extends State<OfflineSetupSheet> {
                   ),
                 ),
                 const SizedBox(height: 16),
+                SizedBox(
+                  height: 48,
+                  child: AnimatedSwitcher(
+                    duration: MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero : const Duration(milliseconds: 200),
+                    child: KeyedSubtree(
+                      key: ValueKey((_page, _loading, downloading, ready, paused)),
+                      child: Row(children: [
+                        Expanded(child: Column(children: [
                 if (_page == 1)
                   Row(
                     children: [
@@ -371,6 +386,11 @@ class _OfflineSetupSheetState extends State<OfflineSetupSheet> {
                       ),
                     ),
                   ),
+                        ])),
+                      ]),
+                    ),
+                  ),
+                ),
               ],
             ),
           ),

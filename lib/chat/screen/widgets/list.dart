@@ -92,7 +92,7 @@ class _ChatMessageListState extends State<ChatMessageList> {
 
     return TweenAnimationBuilder<double>(
       key: ValueKey(conversationProvider.conversationID),
-      tween: Tween(begin: conversationProvider.justFinishedLoading ? 0.0 : 1.0, end: 1.0),
+      tween: Tween(begin: conversationProvider.justFinishedLoading && conversationProvider.fadeLoadedMessages ? 0.0 : 1.0, end: 1.0),
       duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds:200),
       curve: Curves.easeOut,
       builder: (_, t, child) => Opacity(opacity:t,child:child),
