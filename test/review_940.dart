@@ -224,9 +224,13 @@ void registerReview() {
     filter.dispose();
     expect(AudioViewer.route('fixture'),isA<MaterialPageRoute<void>>());
     expect(VideoViewer.route('fixture'),isA<MaterialPageRoute<void>>());
+    // Capture only the source image. Letterboxing the fixture itself
+    // would turn the colors sampled at the top and bottom into black.
+    t.view.physicalSize = const Size(390, 360);
     await mount(const Center(child:SizedBox(width:390,height:360,
       child:Stack(fit:StackFit.expand,children:[art,Center(child:CortexMascot(size:120,color:Colors.white))]))));
     await snap('art');
+    t.view.physicalSize = const Size(390, 780);
     final file=File('build/chat-examples/review-art.png');
     final context=t.element(find.byKey(key));
     await t.runAsync(() => precacheImage(FileImage(file),context).timeout(const Duration(seconds:8)));
