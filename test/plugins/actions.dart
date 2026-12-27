@@ -185,6 +185,13 @@ void _registerActions() {
     expect(api.calls, isEmpty);
     controller.clear();
     draft.clear();
+    await tester.enterText(find.byType(TextField), 'hi @');
+    await tester.pumpAndSettle();
+    final initialCalls = api.calls.length;
+    await tester.enterText(find.byType(TextField), 'hi @Gma');
+    await tester.pumpAndSettle();
+    expect(find.text('Gmail'), findsOneWidget);
+    expect(api.calls.length, initialCalls);
     await tester.enterText(find.byType(TextField), 'hi @gm');
     await tester.pumpAndSettle();
     expect(find.text('Gmail'), findsOneWidget);

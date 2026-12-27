@@ -82,9 +82,8 @@ extension _MainScreenStateConversations on MainScreenState {
       // and will buffer chunks via BackgroundTaskService.
       // The explicit Stop button in the chat UI still works for the active chat.
 
-      context.read<ReadService>().cancelPendingLoad();
-
       if (!mounted || interaction != _axonInteraction) return;
+      context.read<ReadService>().cancelPendingLoad();
       if (removalPrompt != null && FirebaseAuth.instance.currentUser?.uid != owner) return;
       conv.clearConversation();
       input.resetInputState();
@@ -98,7 +97,10 @@ extension _MainScreenStateConversations on MainScreenState {
       }
 
       if (restoreDefaultModel) {
-        await session.initializeDefaultSession();
+        final previous = session.selectedModel;
+        await session.restoreNewChatModel(() => mounted &&
+            conv.conversationID == null && !conv.isLoadingMessages &&
+            identical(previous, session.selectedModel));
         if (!mounted || conv.conversationID != null || conv.isLoadingMessages) return;
       }
       if (removalPrompt != null && imageAttachment && attachment != null) {

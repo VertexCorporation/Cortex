@@ -31,6 +31,21 @@ void main() {
     OpenConversationTracker.set(null);
   });
 
+  test('large UTF-8 rows sync with truncation without changing local text', () async {
+    final remote = FakeRemote();
+    final a = Device('a', remote);
+    await a.open();
+    addTearDown(a.db.close);
+    final text = 'a' + '🔵' * 550000;
+    await a.saveChat('long', [('big', text)]);
+    await a.engine.run(manual: true);
+    final row = remote.cols[SyncRemote.messages]!['big']!;
+    expect(row['textTruncated'], isTrue);
+    expect(row['text'], SyncCodec.boundedText(text, kMaxSyncedTextChars));
+    expect(await a.texts('long'), [text]);
+    expect(await a.engine.pendingCount(), 0);
+  });
+
   test('manual sync repairs missed capture and transfers history once', () async {
     final remote = FakeRemote();
     final a = Device('a', remote);

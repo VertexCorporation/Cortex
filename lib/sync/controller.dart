@@ -225,6 +225,10 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
       // trigger retries.
       if (!_valid(epoch)) return false;
       _lastError = e is FirebaseException ? e.code : 'sync-failed';
+      final remote = _remote;
+      if (remote is FirestoreSyncRemote && e is! FirebaseException) {
+        unawaited(remote.reportFailure('run', 'other'));
+      }
       _setPhase(SyncPhase.error);
       return false;
     } finally {

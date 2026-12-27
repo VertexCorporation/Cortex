@@ -345,6 +345,9 @@ class ChatSessionProvider with ChangeNotifier {
   /// This is called when the app starts or "New Chat" is clicked.
   Future<void> initializeDefaultSession() => _modelInitializeDefaultSession();
 
+  Future<void> restoreNewChatModel(bool Function() active) =>
+      _modelInitializeDefaultSession(active);
+
   /// Sets up the session for Dynamic Chat (Implicitly cortex/auto).
   /// This effectively just sets selectedModel to null.
   void startDynamicConversation({bool savePreference = true}) =>
