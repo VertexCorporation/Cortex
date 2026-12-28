@@ -263,7 +263,12 @@ class _InlineOptionsRowState extends State<_InlineOptionsRow>
                 child: IconButton(
                   tooltip: Localizations.localeOf(context).languageCode == 'tr'
                       ? 'Mesaj bilgisi' : 'Message details',
-                  icon: Icon(Icons.info_outline_rounded,
+                  style: IconButton.styleFrom(
+                    minimumSize: Size.zero,
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    padding: EdgeInsets.all(6 * widget.scale),
+                  ),
+                  icon: VertexIcon(Icons.info_outline_rounded,
                       size: CortexDesign.iconSmall, color: AppColors.primaryColor.inverted),
                   onPressed: () => _showDetails(context),
                 ),
@@ -291,17 +296,16 @@ class _InlineOptionsRowState extends State<_InlineOptionsRow>
         ? (tr ? 'Dinamik sohbet' : 'Dynamic chat') : id;
     final l = MaterialLocalizations.of(context);
     final rows = [
-      (Icons.memory_rounded, 'Model', model),
-      (Icons.schedule_rounded, tr ? 'Gönderim' : 'Sent', at == null ? '—' :
+      (Icons.memory, 'Model', model),
+      (Icons.timer_outlined, tr ? 'Gönderim' : 'Sent', at == null ? '—' :
           '${l.formatMediumDate(at)} · ${l.formatTimeOfDay(TimeOfDay.fromDateTime(at), alwaysUse24HourFormat: true)}'),
-      (Icons.notes_rounded, tr ? 'Karakter' : 'Characters', '${m.displayableText.characters.length}'),
-      (Icons.language_rounded, tr ? 'Kaynak' : 'Sources', '${_sources.length}'),
-      (Icons.attach_file_rounded, tr ? 'Ek' : 'Attachments', '${m.attachmentPaths.length}'),
+      (Icons.text_fields_rounded, tr ? 'Karakter' : 'Characters', '${m.displayableText.characters.length}'),
+      (Icons.language, tr ? 'Kaynak' : 'Sources', '${_sources.length}'),
+      (Icons.description_outlined, tr ? 'Ek' : 'Attachments', '${m.attachmentPaths.length}'),
     ];
-    showModalBottomSheet<void>(
+    showCortexSheet<void>(
       context: context, isScrollControlled: true, useSafeArea: true,
-      showDragHandle: true, backgroundColor: AppColors.primaryColor,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(26))),
+      showDragHandle: true,
       builder: (ctx) {
         final ink = AppColors.primaryColor.inverted;
         return SafeArea(top: false, child: SingleChildScrollView(
@@ -312,11 +316,11 @@ class _InlineOptionsRowState extends State<_InlineOptionsRow>
             const SizedBox(height: 14),
             for (final row in rows)
               Padding(padding: const EdgeInsets.symmetric(vertical: 13), child: Row(children: [
-                Icon(row.$1, size: 19, color: ink.withValues(alpha: .65)),
+                VertexIcon(row.$1, size: 19, color: ink.withValues(alpha: .65)),
                 const SizedBox(width: 12),
-                Flexible(child: Text(row.$2, style: TextStyle(color: ink.withValues(alpha: .72)))),
+                Expanded(child: Text(row.$2, style: TextStyle(color: ink.withValues(alpha: .72)))),
                 const SizedBox(width: 12),
-                Expanded(flex: 2, child: Text(row.$3, textAlign: TextAlign.end,
+                Expanded(flex: 2, child: Text(row.$3, textAlign: TextAlign.right,
                     style: TextStyle(fontWeight: FontWeight.w500, color: ink))),
               ])),
           ]),

@@ -197,7 +197,7 @@ class VertexIcon extends Icon {
     Icons.auto_stories_rounded: 'assets/icons/memoryupdate.svg',
     Icons.terminal_rounded: 'assets/icons/terminal.svg',
     Icons.translate_rounded: 'assets/icons/language.svg',
-    Icons.tune_rounded: 'assets/icons/settings.svg',
+    Icons.tune_rounded: 'assets/icons/on/tune.svg',
     Icons.visibility: 'assets/icons/eye.svg',
     Icons.visibility_outlined: 'assets/icons/eye.svg',
     Icons.visibility_off: 'assets/icons/hidden.svg',

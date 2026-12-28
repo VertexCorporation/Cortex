@@ -188,6 +188,10 @@ void _registerActions() {
     await tester.enterText(find.byType(TextField), 'hi @');
     await tester.pumpAndSettle();
     final initialCalls = api.calls.length;
+    await tester.enterText(find.byType(TextField), 'hi @gmai');
+    await tester.pumpAndSettle();
+    expect(find.text('Gmail'), findsOneWidget);
+    expect(find.text(AppLocalizationsEn().pluginsMore), findsNothing);
     await tester.enterText(find.byType(TextField), 'hi @Gma');
     await tester.pumpAndSettle();
     expect(find.text('Gmail'), findsOneWidget);

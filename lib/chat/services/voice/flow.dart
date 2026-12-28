@@ -206,6 +206,7 @@ extension _VoiceServiceFlow on VoiceService {
     // Close the stream gate before cancellation can deliver a final chunk.
     _discardInterruptedReply = true;
     final interruptedText = _bargeIn.acceptedTranscript;
+    unawaited(_haltAssistantSpeech(gen));
     _onAssistantInterrupted?.call();
     // Switch the transcript consumer synchronously so the result that triggered
     // interruption is accepted by SpeechService's following text callback.
@@ -219,7 +220,6 @@ extension _VoiceServiceFlow on VoiceService {
     }
     _updateState(VoiceState.listening);
     _armInactivityTimer(gen);
-    unawaited(_haltAssistantSpeech(gen));
     if (interruptedText.isNotEmpty) _onSttResult(gen, interruptedText);
   }
 

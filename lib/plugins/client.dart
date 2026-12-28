@@ -142,19 +142,6 @@ class PluginClient implements PluginApi, PluginPreview {
       });
     }
     if (body != null || query?['installedOnly'] != null) clearCatalog();
-    if (endpoint == 'getIntegrations' && body == null && active == null &&
-        query != null && query['compact'] == 1 && query['allowPartial'] == 1 &&
-        query['category'] == '' && query['cursor'] == null &&
-        query['search'] is String && (query['search'] as String).isNotEmpty) {
-      final term = (query['search'] as String).toLowerCase();
-      final page = freshPage(uid, query['lang'] as String);
-      final installed = page?['installed'];
-      if (installed is List && page != null) {
-        final matches = installed.whereType<Json>().where((row) =>
-            row['slug'] == term || row['name']?.toString().toLowerCase() == term).toList();
-        if (matches.isNotEmpty) return {'installed': installed, 'items': matches};
-      }
-    }
     if (endpoint != 'getIntegrations' ||
         body != null ||
         active != null ||

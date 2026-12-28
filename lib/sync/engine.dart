@@ -31,6 +31,8 @@ import 'package:cortex/chat/flux.dart';
 //     do not know who is signed in.
 
 import 'package:cortex/security/media_vault.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:cortex/space/source.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -189,6 +191,12 @@ class SyncEngine {
     final db = await database();
     final now = _nowMs();
     await db.transaction((txn) async {
+      // Older assistant placeholders sometimes reached SQLite without an ID.
+      await txn.rawUpdate("""
+        UPDATE messages SET uuid = lower(hex(randomblob(16)))
+        WHERE (uuid IS NULL OR uuid = '') AND conversationId IN
+          (SELECT id FROM conversations WHERE $_mayUploadSql)
+      """, [uid]);
       await txn.rawInsert(
         '''
         INSERT OR IGNORE INTO sync_outbox (kind, entityId, op, conversationId, enqueuedAt)
@@ -312,6 +320,7 @@ class SyncEngine {
       limit: 1,
     );
     if (prefs.syncMedia) {
+      await _pushSpace(db, report);
       report.mediaDownloaded += await _downloadPendingMedia(limit: 40);
     }
     _checkpoint();

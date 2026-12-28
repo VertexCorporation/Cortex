@@ -67,6 +67,7 @@ class _DataSyncPanelState extends State<DataSyncPanel> {
       SyncPanel.sync => Column(
         mainAxisSize: MainAxisSize.min,
         children: [
+          SheetBusy(sync.isBusy),
           if (!SyncController.cloudAvailable)
             _Description(text: l10n.notAvailable),
           _syncGroup(context, l10n, sync, scale, isAnonymous),

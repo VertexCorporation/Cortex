@@ -13,6 +13,8 @@ import 'package:cortex/sheet.dart';
 import 'package:cortex/settings/preferences.dart';
 
 import 'dart:async';
+import 'package:cortex/sync/controller.dart';
+import 'package:provider/provider.dart';
 
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -28,6 +30,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../chat/messages/viewer.dart';
 import '../arts/video_preview.dart';
 import '../chat/services/database.dart';
+import '../chat/services/storage.dart';
 import '../chat/services/document_artifacts.dart';
 import '../glass.dart';
 import '../l10n/app_localizations.dart';
@@ -55,6 +58,7 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
   final _search = TextEditingController();
   final _scroll = ScrollController();
   late final StreamSubscription<User?> _auth;
+  late final StreamSubscription<Set<String>> _changes;
   Timer? _timer;
   SpaceStore? _store;
   List<SpaceFile> _items = [];
@@ -78,6 +82,9 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
     super.initState();
     _tab = Pref.space.value;
     WidgetsBinding.instance.addObserver(this);
+    _changes = ChatStorageService.externalChangeStream.listen((_) {
+      if (mounted) unawaited(_reload());
+    });
     _auth = FirebaseAuth.instance.authStateChanges().listen((user) {
       if (!mounted) return;
       _version++;
@@ -95,6 +102,7 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    _changes.cancel();
     _auth.cancel();
     _timer?.cancel();
     _search.dispose();
@@ -150,7 +158,7 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
     final labels = [l.spaceSuggested, l.spaceFavorites, l.categoryAll];
     return Scaffold(
       backgroundColor: AppColors.background,
-      extendBodyBehindAppBar: true,
+      extendBodyBehindAppBar: false,
       appBar: CortexAppBar(
         scrollController: _scroll,
         leadingMode: CortexLeadingMode.axon,
@@ -186,7 +194,7 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
                             )
                           : _store == null
                           ? Padding(
-                              padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
+                              padding: EdgeInsets.zero,
                               child: LayoutBuilder(
                                 builder: (_, size) => CortexSkeleton(
                                   LoadingLayout.files,
@@ -248,9 +256,7 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
                                     physics:
                                         const AlwaysScrollableScrollPhysics(),
                                     padding: EdgeInsets.only(
-                                      top:
-                                          MediaQuery.paddingOf(context).top +
-                                          10,
+                                      top: 10,
                                       bottom: MediaQuery.paddingOf(context).bottom + 100,
                                     ),
                                     gridDelegate:

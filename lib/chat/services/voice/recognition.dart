@@ -123,6 +123,12 @@ extension _VoiceServiceRecognition on VoiceService {
   ///  * processing/connecting — ignored (the turn is already in flight).
   void _onSttResult(int gen, String text) {
     if (gen != _activeGeneration || text.isEmpty) return;
+    if (_canBargeIn && !_speechService.isRemoteActive) {
+      // Native recognizers deliver text without a structured STT frame.
+      _bargeIn.onUserTranscript(text: text);
+      if (_bargeIn.shouldBargeIn) _interruptForBargeIn(gen);
+      return;
+    }
     if (_awaitingPostTtsTranscript && _state == VoiceState.listening) {
       _awaitingPostTtsTranscript = false;
       VoiceTelemetry.mark('post-TTS user audio reached STT');
@@ -158,7 +164,12 @@ extension _VoiceServiceRecognition on VoiceService {
         text: result.text,
         confidence: result.confidence,
       );
-      if (_bargeIn.shouldBargeIn) _interruptForBargeIn(gen);
+      // Final, confident non-echo speech can arrive after the level meter
+      // has already fallen silent. The detector still vetoes playback echoes.
+      final confirmed = (result.isFinal || result.isEndOfTurn) &&
+          (result.confidence ?? 0) >= .85 &&
+          _bargeIn.acceptedTranscript == result.text;
+      if (confirmed || _bargeIn.shouldBargeIn) _interruptForBargeIn(gen);
     } else if (_state == VoiceState.listening) {
       // The structured event precedes its paired text callback in
       // SpeechService; _onSttResult consumes this flag after ingesting text.
