@@ -15,6 +15,8 @@ import 'dart:async';
 import '../../main.dart' show mainScreenKey;
 import '../../sheet.dart';
 import 'markup.dart';
+import 'viewer/zoom.dart';
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -40,6 +42,7 @@ import 'package:audioplayers/audioplayers.dart';
 
 import '../screen/widgets/wave.dart';
 
+part 'viewer/preview.dart';
 part 'viewer/video.dart';
 part 'viewer/audio.dart';
 
@@ -107,95 +110,11 @@ class PhotoViewer extends StatefulWidget {
   PhotoViewerState createState() => PhotoViewerState();
 }
 
-class PhotoViewerState extends State<PhotoViewer>
-    with SingleTickerProviderStateMixin {
-  late TransformationController _transformationController;
-  late AnimationController _animationController;
-  Animation<Matrix4>? _animation;
-
-  // Track previous scale to detect boundary hits for haptic feedback
-  double _previousScale = 1.0;
-  bool _didHitMinBoundary = false;
-  bool _didHitMaxBoundary = false;
-
-  static const double _minScale = 0.8;
-  static const double _maxScale = 4.0;
-
+class PhotoViewerState extends State<PhotoViewer> {
   @override
   void initState() {
     super.initState();
     _owner = MediaVault.owner;
-    _transformationController = TransformationController();
-    _animationController =
-        AnimationController(
-          vsync: this,
-          duration: const Duration(milliseconds: 250),
-        )..addListener(() {
-          if (_animation != null) {
-            _transformationController.value = _animation!.value;
-          }
-        });
-  }
-
-  @override
-  void dispose() {
-    _transformationController.dispose();
-    _animationController.dispose();
-    super.dispose();
-  }
-
-  /// Snaps back to identity ONLY when scale is back to (or below) 1.0.
-  void _onInteractionEnd(ScaleEndDetails details) {
-    final double currentScale = _transformationController.value
-        .getMaxScaleOnAxis();
-
-    final source = _transformationController.value;
-    final scale = currentScale.clamp(1.0, _maxScale);
-    final target = Matrix4.identity();
-    final viewport = context.size ?? MediaQuery.sizeOf(context);
-    final ratio = scale / currentScale;
-    target.setEntry(0, 0, scale);
-    target.setEntry(1, 1, scale);
-    target.setEntry(2, 2, scale);
-    for (final axis in [0, 1]) {
-      final length = axis == 0 ? viewport.width : viewport.height;
-      final center = length / 2;
-      final translation = center + (source.entry(axis, 3) - center) * ratio;
-      target.setEntry(axis, 3, translation.clamp(length * (1 - scale), 0.0));
-    }
-    if (source != target) {
-      _animation = Matrix4Tween(begin: source.clone(), end: target)
-          .animate(_animationController.drive(CurveTween(curve: Curves.easeOutCubic)));
-      _animationController.forward(from: 0);
-    }
-
-    // Reset boundary hit trackers
-    _didHitMinBoundary = false;
-    _didHitMaxBoundary = false;
-  }
-
-  void _onInteractionUpdate(ScaleUpdateDetails details) {
-    final double currentScale = _transformationController.value
-        .getMaxScaleOnAxis();
-
-    // Haptic feedback when hitting zoom boundaries
-    if (currentScale <= _minScale + 0.01 &&
-        !_didHitMinBoundary &&
-        _previousScale > _minScale + 0.05) {
-      _didHitMinBoundary = true;
-      CortexHaptics.mediumImpact();
-    } else if (currentScale >= _maxScale - 0.01 &&
-        !_didHitMaxBoundary &&
-        _previousScale < _maxScale - 0.05) {
-      _didHitMaxBoundary = true;
-      CortexHaptics.mediumImpact();
-    }
-
-    // Reset flags when moving away from boundaries
-    if (currentScale > _minScale + 0.1) _didHitMinBoundary = false;
-    if (currentScale < _maxScale - 0.1) _didHitMaxBoundary = false;
-
-    _previousScale = currentScale;
   }
 
   late File current = widget.imageFile;
@@ -236,7 +155,6 @@ class PhotoViewerState extends State<PhotoViewer>
         ? await save(file)
         : send ? await SpaceStore.savePng(file, _owner) : file;
     if (!mounted || MediaVault.owner != _owner || ModalRoute.of(context)?.isCurrent != true) return;
-    _transformationController.value = Matrix4.identity();
     setState(() {
       current = copy;
       drawing = false;
@@ -302,38 +220,115 @@ class PhotoViewerState extends State<PhotoViewer>
       side: BorderSide(color: CortexGlass.line),
     );
     final button = FilledButton.styleFrom(
-      foregroundColor: ink, backgroundColor: AppColors.background.withValues(alpha: .68),
+      foregroundColor: ThemeData.estimateBrightnessForColor(AppColors.background)
+          == Brightness.dark ? Colors.white : Colors.black,
+      backgroundColor: AppColors.background.withValues(alpha: .68),
       shape: shape, side: shape.side, padding: const EdgeInsets.symmetric(horizontal: 8),
       minimumSize: const Size(44, 44),
     );
-    Widget action(IconData icon, String label, VoidCallback tap) => Expanded(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 3),
-        child: InkWell(
-          onTap: busy ? null : tap,
-          borderRadius: BorderRadius.circular(24),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            ClipOval(
-              child: BackdropFilter(
-                filter: CortexGlass.blur,
-                child: Container(
-                  width: 48, height: 48,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: CortexGlass.fill, shape: BoxShape.circle,
-                    border: Border.all(color: CortexGlass.line),
+    Widget controls(_PhotoPreviewState preview) {
+      Widget action(IconData icon, String label, VoidCallback tap) => Expanded(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 3),
+          child: InkWell(
+            onTap: busy ? null : tap,
+            borderRadius: BorderRadius.circular(24),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              ClipOval(
+                child: BackdropFilter(
+                  filter: CortexGlass.blur,
+                  child: Container(
+                    width: 48, height: 48,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: CortexGlass.fill, shape: BoxShape.circle,
+                      border: Border.all(color: CortexGlass.line),
+                    ),
+                    child: VertexIcon(icon, size: 22, color: ink),
                   ),
-                  child: VertexIcon(icon, size: 22, color: ink),
                 ),
               ),
-            ),
-            const SizedBox(height: 7),
-            FittedBox(fit: BoxFit.scaleDown, child: Text(label,
-              style: TextStyle(fontSize: 12, color: ink))),
-          ]),
+              const SizedBox(height: 7),
+              preview.caption(icon, label),
+            ]),
+          ),
         ),
-      ),
-    );
+      );
+      return Stack(
+        fit: StackFit.expand,
+        children: [
+          Align(
+            alignment: Alignment.topCenter,
+            child: Row(
+              children: [
+                const Padding(padding: EdgeInsets.only(left: 12), child: MediaBackButton()),
+                const Spacer(),
+                IconButton.filledTonal(
+                  key: const ValueKey('media-download'),
+                  style: IconButton.styleFrom(
+                    fixedSize: const Size.square(44),
+                    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    visualDensity: VisualDensity.standard,
+                  ),
+                  onPressed: () => perform(download),
+                  icon: const VertexIcon(Icons.download_outlined),
+                ),
+                const SizedBox(width: 6),
+                SizedBox(
+                  key: const ValueKey('media-share'),
+                  width: (MediaQuery.sizeOf(context).width * .22).clamp(56.0, 100.0).toDouble(), child: FilledButton(
+                    style: button,
+                    onPressed: () => perform(share),
+                    child: preview.shareCaption(l.share),
+                  ),
+                ),
+                const SizedBox(width: 12),
+              ],
+            ),
+          ),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: Row(
+              children: [
+                const SizedBox(width: 12),
+                action(
+                  Icons.edit_outlined,
+                  l.edit,
+                  () => perform(
+                    () => _attach(context, current.path, true),
+                  ),
+                ),
+                action(
+                  Icons.draw_outlined,
+                  l.markupTool,
+                  () => setState(() {
+                    drawing = true;
+                    removing = false;
+                  }),
+                ),
+                action(
+                  Icons.aspect_ratio,
+                  l.resizeTool,
+                  () => perform(resize),
+                ),
+                action(
+                  Icons.auto_fix_normal,
+                  l.removeTool,
+                  () => setState(() {
+                    drawing = true;
+                    removing = true;
+                  }),
+                ),
+                const SizedBox(width: 12),
+              ],
+            ),
+          ),
+          if (busy)
+            Center(child: ActionShimmer(preview: true, color: ink)),
+        ],
+      );
+    }
+
     return PopScope(
       canPop: !drawing,
       onPopInvokedWithResult: (didPop, _) {
@@ -341,131 +336,36 @@ class PhotoViewerState extends State<PhotoViewer>
       },
       child: Scaffold(
         backgroundColor: AppColors.background,
-        body: MediaGlow(
-          frame: drawing ? null : Image.file(current, fit: BoxFit.cover, excludeFromSemantics: true),
-          child: Theme(
-            data: Theme.of(context).copyWith(
-              filledButtonTheme: FilledButtonThemeData(style: button),
-              iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(
-                backgroundColor: AppColors.background.withValues(alpha: .68), foregroundColor: ink,
-                shape: shape, side: shape.side,
-              )),
-            ),
-            child: SafeArea(
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: drawing ? 12 : 0, vertical: 8),
-                child: AnimatedSwitcher(
-                  duration: duration,
-                  transitionBuilder: (c, a) => FadeTransition(
-                    opacity: a,
-                    child: SlideTransition(
-                      position: Tween(
-                        begin: const Offset(0, .045),
-                        end: Offset.zero,
-                      ).animate(a),
-                      child: c,
-                    ),
-                  ),
-                  child: drawing
-                      ? MarkupCanvas(
-                          current,
-                          _accept,
-                          remove: removing,
-                        )
-                      : Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            InteractiveViewer(
-                              transformationController: _transformationController,
-                              onInteractionEnd: _onInteractionEnd,
-                              onInteractionUpdate: _onInteractionUpdate,
-                              minScale: _minScale,
-                              maxScale: _maxScale + .28,
-                              boundaryMargin: const EdgeInsets.all(160),
-                              onInteractionStart: (_) => _animationController.stop(),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 12),
-                                child: Center(
-                                  child: ClipRRect(
-                                    borderRadius: BorderRadius.circular(18),
-                                    child: Image.file(current, fit: BoxFit.contain),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            Align(
-                              alignment: Alignment.topCenter,
-                              child: Row(
-                                children: [
-                                  const Padding(padding: EdgeInsets.only(left: 12), child: MediaBackButton()),
-                                  const Spacer(),
-                                  IconButton.filledTonal(
-                                    key: const ValueKey('media-download'),
-                                    style: IconButton.styleFrom(
-                                      fixedSize: const Size.square(44),
-                                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                                      visualDensity: VisualDensity.standard,
-                                    ),
-                                    onPressed: () => perform(download),
-                                    icon: const VertexIcon(Icons.download_outlined),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  SizedBox(
-                                    key: const ValueKey('media-share'),
-                                    width: (MediaQuery.sizeOf(context).width * .22).clamp(56.0, 100.0).toDouble(), child: FilledButton(
-                                      style: button,
-                                      onPressed: () => perform(share),
-                                      child: FittedBox(fit: BoxFit.scaleDown, child: Text(l.share, maxLines: 1, overflow: TextOverflow.visible)),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                ],
-                              ),
-                            ),
-                            Align(
-                              alignment: Alignment.bottomCenter,
-                              child: Row(
-                                children: [
-                                  const SizedBox(width: 12),
-                                  action(
-                                    Icons.edit_outlined,
-                                    l.edit,
-                                    () => perform(
-                                      () => _attach(context, current.path, true),
-                                    ),
-                                  ),
-                                  action(
-                                    Icons.draw_outlined,
-                                    l.markupTool,
-                                    () => setState(() {
-                                      drawing = true;
-                                      removing = false;
-                                    }),
-                                  ),
-                                  action(
-                                    Icons.aspect_ratio,
-                                    l.resizeTool,
-                                    () => perform(resize),
-                                  ),
-                                  action(
-                                    Icons.auto_fix_normal,
-                                    l.removeTool,
-                                    () => setState(() {
-                                      drawing = true;
-                                      removing = true;
-                                    }),
-                                  ),
-                                  const SizedBox(width: 12),
-                                ],
-                              ),
-                            ),
-                            if (busy)
-                              Center(child: ActionShimmer(preview: true, color: ink)),
-                          ],
-                        ),
-                ),
+        body: Theme(
+          data: Theme.of(context).copyWith(
+            filledButtonTheme: FilledButtonThemeData(style: button),
+            iconButtonTheme: IconButtonThemeData(style: IconButton.styleFrom(
+              backgroundColor: AppColors.background.withValues(alpha: .68),
+              foregroundColor: ink,
+              shape: shape,
+              side: shape.side,
+            )),
+          ),
+          child: AnimatedSwitcher(
+            duration: duration,
+            transitionBuilder: (c, a) => FadeTransition(
+              opacity: a,
+              child: SlideTransition(
+                position: Tween(
+                  begin: const Offset(0, .045),
+                  end: Offset.zero,
+                ).animate(a),
+                child: c,
               ),
             ),
+            child: drawing
+                ? SafeArea(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      child: MarkupCanvas(current, _accept, remove: removing),
+                    ),
+                  )
+                : _PhotoPreview(current, controls),
           ),
         ),
       ),
