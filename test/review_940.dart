@@ -6,6 +6,7 @@ import 'package:cortex/brand/icon.dart';
 import 'package:cortex/brand/mascot.dart';
 import 'package:cortex/chat/messages/skeleton.dart';
 import 'package:cortex/chat/messages/viewer.dart';
+import 'package:cortex/chat/messages/viewer/zoom.dart';
 import 'package:cortex/chat/screen/widgets/bottom/panels/attachments/sheet.dart';
 import 'package:cortex/glass.dart';
 import 'package:cortex/l10n/app_localizations.dart';
@@ -238,9 +239,32 @@ void registerReview() {
     await t.pump();
     Rect control(String name) => t.getRect(find.byKey(ValueKey('media-$name')));
     final download = control('download');
-    expect(download.left - control('more').right, closeTo(control('share').left - download.right, .01));
+    final share = control('share');
+    expect(share.left - download.right, closeTo(6, .01));
+    expect(share.center.dy, closeTo(download.center.dy, .01));
     expect(find.byType(MediaGlow), findsOneWidget);
     await snap('photo');
+
+    final photo = find.descendant(
+      of: find.byType(PhotoZoom),
+      matching: find.byType(Image),
+    );
+    double displayedWidth() =>
+        (t.getTopRight(photo) - t.getTopLeft(photo)).distance;
+    final fitted = displayedWidth();
+    final left = await t.startGesture(const Offset(145, 390), pointer: 1);
+    final right = await t.startGesture(const Offset(245, 390), pointer: 2);
+    for (var i = 0; i < 5; i++) {
+      await left.moveBy(const Offset(-12, 0));
+      await right.moveBy(const Offset(12, 0));
+      await t.pump(const Duration(milliseconds: 16));
+    }
+    expect(displayedWidth(), greaterThan(fitted));
+    expect(control('download'), download);
+    expect(control('share'), share);
+    await left.up();
+    await right.up();
+    await t.pump(const Duration(milliseconds: 250));
     await t.pumpWidget(const SizedBox());
     state.dispose();
   });
