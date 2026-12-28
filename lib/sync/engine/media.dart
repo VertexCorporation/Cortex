@@ -16,7 +16,7 @@ extension _SyncEngineMedia on SyncEngine {
     final stored = File(MediaVault.persistent(localPath));
     final modified = (await stored.lastModified()).millisecondsSinceEpoch;
     final mime = lookupMimeType(localPath) ?? 'application/octet-stream';
-    final name = p.basename(localPath);
+    final name = await MediaVault.loadLabel(localPath);
 
     final known = await db.query(
       'media_blobs',
@@ -97,6 +97,64 @@ extension _SyncEngineMedia on SyncEngine {
     return null;
   }
 
+  // A standalone Space item uses the existing owner-only media transport.
+  // Reserve its ID namespace so it never appears in the chat timeline.
+  Future<void> _pushSpace(Database db, SyncRunReport report) async {
+    final local = await SharedPreferences.getInstance();
+    final prefix = 'space.v1.$uid.';
+    final hidden = local.getStringList('${prefix}hidden') ?? const <String>[];
+    for (final path in local.getStringList('${prefix}added') ?? const <String>[]) {
+      _checkpoint();
+      if (!p.isAbsolute(path) ||
+          await FileSystemEntity.type(path, followLinks: false) != FileSystemEntityType.file) continue;
+      final source = SpaceSource.uri(local, path);
+      final key = sha256.convert(utf8.encode(source ?? path)).toString();
+      if (hidden.contains(key) || source != null && !await SpaceSource.exists(source)) continue;
+      final indexed = await db.query('remote_media', columns: ['sha256'],
+          where: "messageUuid LIKE 'space-%' AND localPath = ?", whereArgs: [path], limit: 1);
+      if (indexed.isNotEmpty) continue;
+      final uploaded = await _ensureUploaded(db, path);
+      if (uploaded == null) continue;
+      final ref = uploaded.ref;
+      final id = 'space-${ref.sha256}';
+      final known = await db.query('remote_media',
+          where: 'messageUuid = ? AND sha256 = ?', whereArgs: [id, ref.sha256]);
+      if (known.isNotEmpty) continue;
+      final payload = SyncCodec.messagePayload({
+        'uuid': id, 'conversationId': '_space', 'isUser': 1, 'text': '',
+      }, createdAt: (await File(path).lastModified()).millisecondsSinceEpoch, media: [ref]);
+      _checkpoint();
+      await remote.commit([RemoteWrite.set(SyncRemote.messages, id, payload)],
+          docBytesDelta: utf8.encode(jsonEncode(payload)).length,
+          mediaBytesDelta: uploaded.newBytes);
+      await _indexSpace(db, id, ref, path);
+      report.pushed++;
+      if (uploaded.newBytes > 0) report.mediaUploaded++;
+    }
+  }
+
+  Future<void> _restoreSpacePath(String path) async {
+    _checkpoint();
+    final local = await SharedPreferences.getInstance();
+    final key = 'space.v1.$uid.restored';
+    final paths = local.getStringList(key) ?? <String>[];
+    if (!paths.contains(path) && !await local.setStringList(key, [...paths, path])) {
+      throw StateError('space-index');
+    }
+  }
+
+  Future<void> _indexSpace(DatabaseExecutor db, String id, SyncMediaRef ref, String? path) async {
+    await db.insert('remote_media', {
+      'messageUuid': id, 'sha256': ref.sha256, 'remotePath': ref.remotePath,
+      'mime': ref.mime, 'sizeBytes': ref.sizeBytes, 'localPath': path,
+    }, conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  String _mediaFile(String sha, String? mime) {
+    final ext = mime == null ? '' : (extensionFromMime(mime) ?? '');
+    return ext.isEmpty ? sha : '$sha.$ext';
+  }
+
   /// Downloads media referenced by synced messages and attaches it.
   Future<int> _downloadPendingMedia({required int limit}) async {
     final db = await database();
@@ -121,8 +179,7 @@ extension _SyncEngineMedia on SyncEngine {
         continue;
       }
       final mime = r['mime'] as String?;
-      final ext = mime == null ? '' : (extensionFromMime(mime) ?? '');
-      final dest = File(p.join(dir.path, ext.isEmpty ? sha : '$sha.$ext'));
+      final dest = File(p.join(dir.path, _mediaFile(sha, mime)));
       try {
         if (!await dest.exists()) {
           await MediaVault.download(dest, uid, (file) => remote.downloadMedia(r['remotePath'] as String, file));
@@ -133,6 +190,9 @@ extension _SyncEngineMedia on SyncEngine {
         debugPrint('[Sync] media download failed');
         continue;
       }
+      final space = await db.query('remote_media', where: 'messageUuid = ?',
+          whereArgs: ['space-$sha'], limit: 1);
+      if (space.isNotEmpty) await _restoreSpacePath(dest.path);
       await db.transaction((txn) async {
         await txn.update('sync_control', {'applying': 1}, where: 'id = 0');
         try {

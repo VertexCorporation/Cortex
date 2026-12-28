@@ -23,6 +23,48 @@ part 'sync_engine/fixtures.dart';
 /// strictly increasing `updatedAt` values.
 
 void main() {
+  test('manual recovery assigns a stable ID to a legacy assistant reply', () async {
+    final remote = FakeRemote();
+    final device = Device('legacy', remote);
+    await device.open();
+    addTearDown(device.db.close);
+    await device.saveChat('chat', [('q', 'question')]);
+    await device.db.insert('messages', {
+      'conversationId': 'chat', 'idx': 1, 'isUser': 0, 'text': 'reply', 'ts': 10,
+    });
+    await device.engine.run(manual: true);
+    final replies = remote.cols[SyncRemote.messages]!.values.where((r) => r['text'] == 'reply');
+    expect(replies.single['isUser'], false);
+    final id = replies.single['id'];
+    expect(id, isNotNull);
+    await device.engine.run(manual: true);
+    expect(replies.single['id'], id);
+  });
+
+  test('Space files respect media opt-in and restore without a chat', () async {
+    final remote = FakeRemote();
+    final a = Device('a', remote);
+    final b = Device('b', remote);
+    await a.open();
+    await b.open();
+    addTearDown(a.db.close);
+    addTearDown(b.db.close);
+    final root = await Directory.systemTemp.createTemp('space-test');
+    addTearDown(() => root.delete(recursive: true));
+    final file = await File('${root.path}/sample.txt').writeAsString('sample');
+    final local = await SharedPreferences.getInstance();
+    await local.setStringList('space.v1.u1-a.added', [file.path]);
+    await a.engine.run(manual: true);
+    expect(remote.blobs, isEmpty);
+    a.prefs.syncMedia = true;
+    b.prefs.syncMedia = true;
+    await a.engine.run(manual: true);
+    await b.engine.run(manual: true);
+    final restored = local.getStringList('space.v1.u1-b.restored')!.single;
+    expect(await File(restored).readAsString(), 'sample');
+    expect(await b.db.query('messages'), isEmpty);
+  });
+
   setUpAll(() {
     sqfliteFfiInit();
   });

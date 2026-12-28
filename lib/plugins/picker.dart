@@ -32,6 +32,26 @@ class PluginPickerState extends State<PluginPicker>
   PluginCatalog? catalog;
   StreamSubscription<bool>? session;
   PluginMention? mention;
+  Timer? _searchTimer;
+  int _limit = 10;
+  int _requestId = 0;
+  bool _searchInterrupted = false;
+
+  Future<void> _search(PluginCatalog model, String term, int request) async {
+    await model.load(query: term);
+    await _fill(model, term, request);
+  }
+
+  Future<void> _fill(PluginCatalog model, String term, int request) async {
+    final seen = <String>{};
+    while (mounted && request == _requestId && catalog == model &&
+        model.api.current && !model.failed && !model.loading &&
+        model.cursor != null && seen.add(model.cursor!) &&
+        model.items.values.where((p) => p.matches(term)).length <= _limit) {
+      await model.load(more: true);
+    }
+  }
+
   String query = '';
   bool choosing = false;
 
@@ -104,6 +124,9 @@ class PluginPickerState extends State<PluginPicker>
       return;
     }
     final opening = mention == null;
+    _searchTimer?.cancel();
+    final request = ++_requestId;
+    _limit = 10;
     mention = next;
     animation.duration = _duration(context);
     if (next == null) {
@@ -132,8 +155,23 @@ class PluginPickerState extends State<PluginPicker>
       });
     }
     final model = catalog;
-    if (model != null && !model.loading && (!model.ready || opening && model.failed)) {
-      unawaited(model.load());
+    if (model != null) {
+      final term = query.trim();
+      if (term.isNotEmpty && model.ready && !model.loading && !model.failed &&
+          model.search.isEmpty && model.displayedQuery.isEmpty && model.cursor == null &&
+          !_searchInterrupted) {
+        // The complete unfiltered catalogue is already in memory.
+      } else if (term.isNotEmpty) {
+        _searchInterrupted = true;
+        model.invalidateSearch();
+        _searchTimer = Timer(const Duration(milliseconds: 220), () {
+          if (mounted && request == _requestId) unawaited(_search(model, term, request));
+        });
+      } else if (!model.loading && (!model.ready || model.search.isNotEmpty ||
+          opening && model.failed || model.cursor == null)) {
+        _searchInterrupted = false;
+        unawaited(model.load(query: ''));
+      }
     }
     animation.forward();
     setState(() {});
@@ -194,6 +232,8 @@ class PluginPickerState extends State<PluginPicker>
 
   @override
   void dispose() {
+    _searchTimer?.cancel();
+    _requestId++;
     widget.controller.removeListener(_sync);
     widget.focus.removeListener(_sync);
     session?.cancel();
@@ -258,7 +298,7 @@ class PluginPickerState extends State<PluginPicker>
                                     }.values.where(
                                       (p) =>
                                           p.matches(query.trim()),
-                                    );
+                                    ).toList();
                                 if (pending &&
                                     model.items.isEmpty &&
                                     model.installed.isEmpty) {
@@ -284,9 +324,13 @@ class PluginPickerState extends State<PluginPicker>
                                             onPressed: () => model.load(),
                                             child: Text(l.retry),
                                           ),
-                                        for (final p in results)
+                                        for (final p in results.take(_limit))
                                           ListTile(
-                                            leading: PluginIcon(p, size: 32),
+                                            key: ValueKey(p.slug),
+                                            leading: PluginIcon(
+                                              p.logo?.isNotEmpty == true ? p : model.items[p.slug] ?? p,
+                                              size: 32,
+                                            ),
                                             minTileHeight: 50,
                                             title: OverflowText(
                                               text: p.name,
@@ -320,10 +364,19 @@ class PluginPickerState extends State<PluginPicker>
                                                 model.load(),
                                             child: Text(l.retry),
                                           )
-                                        else if (model.cursor != null)
+                                        else if (results.length > _limit ||
+                                            (query.trim().isEmpty && model.cursor != null))
                                           TextButton(
-                                            onPressed: () =>
-                                                model.load(more: true),
+                                            onPressed: () {
+                                              setState(() => _limit += 10);
+                                              if (_limit >= results.length && model.cursor != null) {
+                                                if (query.trim().isEmpty) {
+                                                  unawaited(model.load(more: true));
+                                                } else {
+                                                  unawaited(_fill(model, query.trim(), _requestId));
+                                                }
+                                              }
+                                            },
                                             child: Text(l.pluginsMore),
                                           )
                                         else if (results.isEmpty)

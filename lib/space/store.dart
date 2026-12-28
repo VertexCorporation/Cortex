@@ -17,7 +17,7 @@ class SpaceFile {
   final String path;
   final String title;
   final int timestamp;
-  String get name => p.basename(path);
+  String get name => MediaVault.label(path);
   String get extension => p.extension(path).toLowerCase();
   late final String key = sha256.convert(utf8.encode(source ?? MediaVault.persistent(path))).toString();
   bool get image => const {
@@ -93,6 +93,23 @@ class SpaceStore {
       return copy;
     } catch (_) {
       await MediaVault.remove(path);
+      rethrow;
+    }
+  }
+
+  Future<String> importDocument(File source, String name) async {
+    final owner = uid ?? '';
+    final root = await getApplicationDocumentsDirectory();
+    final folder = await Directory(p.join(root.path, 'attachments')).create(recursive: true);
+    final suffix = p.extension(name);
+    final ext = RegExp(r'^\.[a-zA-Z0-9]{1,12}$').hasMatch(suffix) ? suffix : '';
+    final target = File(p.join(folder.path, '${const Uuid().v4()}$ext'));
+    try {
+      await MediaVault.store(source, target, owner);
+      await MediaVault.rememberLabel(target.path, name, owner);
+      return target.path;
+    } catch (_) {
+      await MediaVault.remove(target.path);
       rethrow;
     }
   }
@@ -180,7 +197,7 @@ class SpaceStore {
         }
       }
     }
-    for (final path in _read('added')) {
+    for (final path in {..._read('added'), ..._read('restored')}) {
       final stat = await FileStat.stat(path);
       if (stat.type == FileSystemEntityType.file) {
         final shown = await MediaVault.display(path);
@@ -191,8 +208,11 @@ class SpaceStore {
     final candidates = files.values.where((f) => !hidden.contains(f.key)).toList();
     for (var i = 0; i < candidates.length; i += 16) {
       final batch = candidates.skip(i).take(16);
-      final found = await Future.wait(batch.map((f) async =>
-          await isVisible(f) ? f : null));
+      final found = await Future.wait(batch.map((f) async {
+        if (!await isVisible(f)) return null;
+        await MediaVault.loadLabel(f.path);
+        return f;
+      }));
       visible.addAll(found.whereType<SpaceFile>());
     }
     final seen = <String>{};

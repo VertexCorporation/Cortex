@@ -122,7 +122,7 @@ class Message {
 
   Message({
     int? sentAt,
-    this.id,
+    String? id,
     required this.text,
     required this.isUserMessage,
     this.attachmentPaths = const [],
@@ -147,7 +147,8 @@ class Message {
     this.toolActivity = '',
     this.toolSteps = const [],
     this.isIncomplete = false,
-  }) : sentAt = sentAt ?? DateTime.now().millisecondsSinceEpoch,
+  }) : id = id == null || id.isEmpty ? const Uuid().v4() : id,
+       sentAt = sentAt ?? DateTime.now().millisecondsSinceEpoch,
        notifier = ValueNotifier(text);
 
   /// Private constructor used by `copyWith` and `fromMap`.

@@ -12,6 +12,7 @@ extension _SyncEngineCleanup on SyncEngine {
       await txn.delete('sync_outbox');
       await txn.delete('sync_inbox');
       await txn.delete('sync_state');
+      await txn.delete('remote_media', where: "messageUuid LIKE 'space-%'");
       await txn.update('media_blobs', {'uploadedAt': 0, 'remotePath': null});
     });
   });
@@ -34,7 +35,10 @@ extension _SyncEngineCleanup on SyncEngine {
       where: 'photoPath IS NOT NULL AND conversationId IN (SELECT id FROM conversations WHERE ownerUid = ?)',
       whereArgs: [uid],
     );
+    final local = await SharedPreferences.getInstance();
+    final restoredKey = 'space.v1.$uid.restored';
     final files = <String>{
+      ...?local.getStringList(restoredKey),
       for (final r in mediaRows)
         ...SyncCodec.decodeAttachmentPaths(r['photoPath'])
             .where((p) => !SyncCodec.isRemoteUrl(p)),
@@ -69,6 +73,7 @@ extension _SyncEngineCleanup on SyncEngine {
         await txn.update('sync_control', {'applying': 0}, where: 'id = 0');
       }
     });
+    await local.remove(restoredKey);
     await _deleteFiles(files);
   }
 
@@ -97,7 +102,10 @@ extension _SyncEngineCleanup on SyncEngine {
       columns: ['photoPath'],
       where: 'photoPath IS NOT NULL',
     );
+    final local = await SharedPreferences.getInstance();
     final used = {
+      ...?local.getStringList('space.v1.$uid.added'),
+      ...?local.getStringList('space.v1.$uid.restored'),
       for (final row in remaining)
         ...SyncCodec.decodeAttachmentPaths(row['photoPath']),
     };

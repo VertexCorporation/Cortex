@@ -13,6 +13,22 @@ extension _SyncEnginePull on SyncEngine {
       final page = await remote.pull(collection, cursor, limit: SyncEngine._pageSize);
       _checkpoint();
       if (page.docs.isEmpty) break;
+      if (collection == SyncRemote.messages) {
+        for (final doc in page.docs) {
+          if (doc.deleted) continue;
+          for (final ref in SyncCodec.mediaOf(doc.data)) {
+            if (ref.name.isEmpty || !RegExp(r'^[a-f0-9]{64}$').hasMatch(ref.sha256) ||
+                ref.remotePath != remote.mediaPathFor(ref.sha256)) continue;
+            if (MediaVault.enabled) {
+              final dir = await mediaDirectory();
+              final path = p.join(dir.path, _mediaFile(ref.sha256, ref.mime));
+              if (await File('$path.label').exists()) continue;
+              await dir.create(recursive: true);
+              await MediaVault.rememberLabel(path, ref.name, uid);
+            }
+          }
+        }
+      }
       final changes = _ChangeSet();
       final db = await database();
       await db.transaction((txn) async {
@@ -22,7 +38,23 @@ extension _SyncEnginePull on SyncEngine {
             if (collection == SyncRemote.conversations) {
               await _applyConversation(txn, doc, changes);
             } else {
-              await _applyMessage(txn, doc, changes);
+              if (doc.data['conversationId'] == '_space') {
+                for (final ref in SyncCodec.mediaOf(doc.data)) {
+                  if (doc.deleted || doc.id != 'space-${ref.sha256}' ||
+                      !RegExp(r'^[a-f0-9]{64}$').hasMatch(ref.sha256) ||
+                      ref.remotePath != remote.mediaPathFor(ref.sha256)) continue;
+                  final path = await _localPathForSha(txn, ref.sha256);
+                  if (path != null) {
+                    final local = await SharedPreferences.getInstance();
+                    if (!(local.getStringList('space.v1.$uid.added') ?? []).contains(path)) {
+                      await _restoreSpacePath(path);
+                    }
+                  }
+                  await _indexSpace(txn, doc.id, ref, path);
+                }
+              } else {
+                await _applyMessage(txn, doc, changes);
+              }
             }
           }
           for (final conv in changes.touched) {

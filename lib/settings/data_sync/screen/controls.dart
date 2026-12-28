@@ -78,6 +78,7 @@ class _StatusCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                SheetBusy(sync.isBusy),
                 Row(
                   children: [
                     VertexIcon(

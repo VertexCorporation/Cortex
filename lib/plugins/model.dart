@@ -185,10 +185,19 @@ class PluginCatalog extends ChangeNotifier {
         },
       );
       if (_closed || version != _generation || !api.current) return;
-      if (data['items'] is! List) {
+      if (data['items'] is! List && data['installed'] is! List) {
         throw const FormatException('Missing plugin list');
       }
       final page = _read(data['items']).toList();
+      // A restored account can be valid even when catalogue discovery
+      // returns no public rows. Keep it usable without trusting disk grants.
+      if (search.isEmpty && category.isEmpty && !more &&
+          data['accountsUnavailable'] != true) {
+        final seen = page.map((p) => p.slug).toSet();
+        page.addAll(_read(data['installed']).where(
+          (p) => p.connected && seen.add(p.slug),
+        ));
+      }
       if (page.isEmpty && search.isEmpty && category.isEmpty && !more) {
         throw const FormatException('Empty default catalog');
       }
@@ -219,7 +228,6 @@ class PluginCatalog extends ChangeNotifier {
         if (api is PluginPreview && data['accountsUnavailable'] == true) {
           unawaited(_recoverAccounts(version, accounts));
         }
-        cursor = null;
         return;
       }
       if (_pages.length >= 12) _pages.remove(_pages.keys.first);
@@ -316,7 +324,7 @@ class PluginCatalog extends ChangeNotifier {
       query: {'lang': language, 'installedOnly': 1, 'compact': 1},
     );
     if (_closed || version != _accounts || !api.current) return;
-    if (data['installed'] is! List) throw const FormatException('Missing accounts');
+    if (data['accountsUnavailable'] == true || data['installed'] is! List) throw const FormatException('Missing accounts');
     _prepare(_read(data['installed']));
     if (_closed || version != _accounts || !api.current) return;
     _updateInstalled(data);

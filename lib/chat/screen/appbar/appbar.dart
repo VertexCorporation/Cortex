@@ -217,7 +217,11 @@ class AppbarState extends State<Appbar> {
           child: !session.isFluxMode ? const SizedBox.shrink() : IconButton(
             key: const ValueKey('flux-save'),
             tooltip: MaterialLocalizations.of(context).saveButtonLabel,
-            icon: const Icon(Icons.bookmark_add_outlined),
+            icon: SvgPicture.asset(
+              'assets/icons/${conversation.savingFlux ? "on" : "off"}/bookmark.svg',
+              width: 22, height: 22,
+              colorFilter: ColorFilter.mode(AppColors.primaryColor.inverted, BlendMode.srcIn),
+            ),
             onPressed: !isFluxId(conversation.conversationID) ||
                 conversation.isWaitingForResponse || conversation.savingFlux
                 ? null : () async {

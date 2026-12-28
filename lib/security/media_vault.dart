@@ -226,7 +226,8 @@ class MediaVault {
     final original = persistent(path);
     final uid = owner;
     if (!_labels.containsKey(original) && p.isAbsolute(original) &&
-        p.basename(p.dirname(original)) == 'attachments') {
+        (p.basename(p.dirname(original)) == 'attachments' ||
+            p.basename(p.dirname(p.dirname(original))) == 'synced_media')) {
       try {
         final sidecar = File('$original.label');
         if (await sidecar.exists() && await sidecar.length() <= 4096) {

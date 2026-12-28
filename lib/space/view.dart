@@ -13,6 +13,8 @@ import 'package:cortex/sheet.dart';
 import 'package:cortex/settings/preferences.dart';
 
 import 'dart:async';
+import 'package:cortex/sync/controller.dart';
+import 'package:provider/provider.dart';
 
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -150,7 +152,7 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
     final labels = [l.spaceSuggested, l.spaceFavorites, l.categoryAll];
     return Scaffold(
       backgroundColor: AppColors.background,
-      extendBodyBehindAppBar: true,
+      extendBodyBehindAppBar: false,
       appBar: CortexAppBar(
         scrollController: _scroll,
         leadingMode: CortexLeadingMode.axon,
@@ -186,7 +188,7 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
                             )
                           : _store == null
                           ? Padding(
-                              padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
+                              padding: EdgeInsets.zero,
                               child: LayoutBuilder(
                                 builder: (_, size) => CortexSkeleton(
                                   LoadingLayout.files,
@@ -248,9 +250,7 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
                                     physics:
                                         const AlwaysScrollableScrollPhysics(),
                                     padding: EdgeInsets.only(
-                                      top:
-                                          MediaQuery.paddingOf(context).top +
-                                          10,
+                                      top: 10,
                                       bottom: MediaQuery.paddingOf(context).bottom + 100,
                                     ),
                                     gridDelegate:

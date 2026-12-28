@@ -82,8 +82,9 @@ extension _SpacePageStateActions on _SpacePageState {
     for (final picked in result.files) {
       final path = picked.path;
       if (path == null) continue;
-      await SpaceSource.remember(path, picked.identifier);
-      paths.add(path);
+      final saved = await store.importDocument(File(path), picked.name);
+      await SpaceSource.remember(saved, picked.identifier);
+      paths.add(saved);
     }
     if (!mounted || store.uid != _uid) return;
     final added = await store.add(paths);
@@ -91,6 +92,10 @@ extension _SpacePageStateActions on _SpacePageState {
     if (!added) {
       _notice(l.spaceUnavailable);
       return;
+    }
+    final sync = context.read<SyncController?>();
+    if (sync != null && sync.enabled && sync.syncChats && sync.syncMedia) {
+      unawaited(sync.syncNow());
     }
     _search.clear();
     _select(2);
