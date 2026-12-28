@@ -30,6 +30,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../chat/messages/viewer.dart';
 import '../arts/video_preview.dart';
 import '../chat/services/database.dart';
+import '../chat/services/storage.dart';
 import '../chat/services/document_artifacts.dart';
 import '../glass.dart';
 import '../l10n/app_localizations.dart';
@@ -57,6 +58,7 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
   final _search = TextEditingController();
   final _scroll = ScrollController();
   late final StreamSubscription<User?> _auth;
+  late final StreamSubscription<Set<String>> _changes;
   Timer? _timer;
   SpaceStore? _store;
   List<SpaceFile> _items = [];
@@ -80,6 +82,9 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
     super.initState();
     _tab = Pref.space.value;
     WidgetsBinding.instance.addObserver(this);
+    _changes = ChatStorageService.externalChangeStream.listen((_) {
+      if (mounted) unawaited(_reload());
+    });
     _auth = FirebaseAuth.instance.authStateChanges().listen((user) {
       if (!mounted) return;
       _version++;
@@ -97,6 +102,7 @@ class _SpacePageState extends State<SpacePage> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    _changes.cancel();
     _auth.cancel();
     _timer?.cancel();
     _search.dispose();

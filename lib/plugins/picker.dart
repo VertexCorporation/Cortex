@@ -167,9 +167,10 @@ class PluginPickerState extends State<PluginPicker>
         _searchTimer = Timer(const Duration(milliseconds: 220), () {
           if (mounted && request == _requestId) unawaited(_search(model, term, request));
         });
-      } else if (!model.loading && (!model.ready || model.search.isNotEmpty ||
-          opening && model.failed || model.cursor == null)) {
+      } else if (_searchInterrupted || model.search.isNotEmpty ||
+          (!model.loading && (!model.ready || opening && model.failed))) {
         _searchInterrupted = false;
+        if (model.loading && model.search.isNotEmpty) model.invalidateSearch();
         unawaited(model.load(query: ''));
       }
     }

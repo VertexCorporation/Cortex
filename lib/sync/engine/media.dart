@@ -169,6 +169,7 @@ extension _SyncEngineMedia on SyncEngine {
     if (pending.isEmpty) return 0;
     final dir = await mediaDirectory();
     final changed = <String>{};
+    var spaceChanged = false;
     var count = 0;
     Object? downloadFailure;
     for (final r in pending) {
@@ -192,7 +193,10 @@ extension _SyncEngineMedia on SyncEngine {
       }
       final space = await db.query('remote_media', where: 'messageUuid = ?',
           whereArgs: ['space-$sha'], limit: 1);
-      if (space.isNotEmpty) await _restoreSpacePath(dest.path);
+      if (space.isNotEmpty) {
+        await _restoreSpacePath(dest.path);
+        spaceChanged = true;
+      }
       await db.transaction((txn) async {
         await txn.update('sync_control', {'applying': 1}, where: 'id = 0');
         try {
@@ -240,7 +244,7 @@ extension _SyncEngineMedia on SyncEngine {
         }
       });
     }
-    if (changed.isNotEmpty) onLocalDataChanged(changed);
+    if (spaceChanged || changed.isNotEmpty) onLocalDataChanged(changed);
     if (downloadFailure != null) throw downloadFailure;
     return count;
   }

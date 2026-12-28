@@ -113,12 +113,6 @@ class _StatusCard extends StatelessWidget {
                         ],
                       ),
                     ),
-                    if (sync.phase == SyncPhase.syncing)
-                      const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      ),
                   ],
                 ),
                 if (sync.enabled && sync.pendingChanges > 0 && sync.phase != SyncPhase.idle) ...[
