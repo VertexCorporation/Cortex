@@ -88,8 +88,6 @@ class _TextFieldSection extends StatelessWidget {
             )..layout();
             final bool labelOverflows =
                 probe.width > constraints.maxWidth - 2 * horizontalPadding + 2.0;
-            final centerInset = (constraints.maxWidth - 2 * horizontalPadding - probe.width)
-                .clamp(0.0, InputFieldState.buttonSizeFor(screenWidth) + InputFieldState.buttonGap);
             probe.dispose();
 
             // The fog belongs to the placeholder state alone: it lifts as soon
@@ -148,7 +146,6 @@ class _TextFieldSection extends StatelessWidget {
                   // Center the idle label and keep the active hint at the caret.
                   hint: showHintText
                       ? _ComposerHint(
-                          centerInset: centerInset,
                           short: localizations.messageHintShort,
                           full: localizations.messageHint,
                           expanded: isComposerExpanded,
@@ -184,11 +181,10 @@ class _TextFieldSection extends StatelessWidget {
   }
 }
 
-/// The idle label is centered in the capsule. The active label follows
+/// The idle label is centered between the add and microphone buttons. The active label follows
 /// the editable text origin, including in right-to-left locales.
 class _ComposerHint extends StatefulWidget {
   const _ComposerHint({
-    required this.centerInset,
     required this.short,
     required this.full,
     required this.expanded,
@@ -196,7 +192,6 @@ class _ComposerHint extends StatefulWidget {
     required this.color,
   });
 
-  final double centerInset;
   final String short;
   final String full;
   final bool expanded;
@@ -247,11 +242,7 @@ class _ComposerHintState extends State<_ComposerHint> {
         key: ValueKey<int>(_generation),
         alignment: widget.expanded ? AlignmentDirectional.centerStart : Alignment.center,
         heightFactor: 1,
-        child: Padding(
-          // One additional button on the right shifts the slot left.
-          padding: EdgeInsets.only(left: widget.expanded ? 0 : widget.centerInset),
-          child: Text(_label, style: style, maxLines: 1, softWrap: false),
-        ),
+        child: Text(_label, style: style, maxLines: 1, softWrap: false),
       ),
     );
   }

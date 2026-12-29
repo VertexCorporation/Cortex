@@ -413,7 +413,9 @@ void _registerDictation() {
             of: find.byType(TextField), matching: find.byType(FittedBox)),
         findsNothing);
 
-    expect(tester.getCenter(shortFinder).dx, closeTo(195, .5));
+    final plus = tester.getCenter(find.byType(AddPhotoButton));
+    final mic = tester.getCenter(find.byType(MicButton));
+    expect(tester.getCenter(shortFinder).dx, closeTo((plus.dx + mic.dx) / 2, .5));
     // The active label returns to the caret while the idle label fades.
     focus.requestFocus();
     await tester.pump(); // builds the expanded state, starts the cross-fade

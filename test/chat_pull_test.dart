@@ -1,3 +1,4 @@
+import 'package:cortex/chat/screen/widgets/bottom/input/buttons.dart' show AddPhotoButton, MicButton;
 import 'package:cortex/chat/screen/appbar/appbar.dart';
 import 'package:cortex/chat/screen/default/view.dart';
 import 'package:cortex/chat/screen/widgets/chat_fade.dart';
@@ -313,7 +314,9 @@ void main() {
       if (scroll.hasClients) scroll.jumpTo(scroll.position.maxScrollExtent);
       await t.pump(const Duration(milliseconds: 400));
       expect(t.takeException(), isNull);
-      expect(t.getCenter(find.text('Sor')).dx, closeTo(195, 1));
+      final plus = t.getCenter(find.byType(AddPhotoButton));
+      final mic = t.getCenter(find.byType(MicButton));
+      expect(t.getCenter(find.text('Sor')).dx, closeTo((plus.dx + mic.dx) / 2, .5));
       Future<void> frame(int i) async {
         await t.pump(const Duration(milliseconds: 33));
         if (!export) return;
