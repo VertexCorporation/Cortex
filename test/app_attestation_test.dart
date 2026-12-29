@@ -68,6 +68,14 @@ void main() {
     expect(events.toString(), isNot(contains('private payload')));
   });
 
+  test('classifies SDK errors using only a fixed vocabulary', () {
+    expect(classifyCheckError(StateError('Too many attempts')), CheckIssue.throttled);
+    expect(classifyCheckError(StateError('App not registered')), CheckIssue.notRegistered);
+    expect(classifyCheckError(StateError('PLAY_SERVICES_NOT_FOUND')), CheckIssue.playServices);
+    expect(classifyCheckError(StateError('Play Integrity error')), CheckIssue.integrity);
+    expect(classifyCheckError(StateError('opaque details')), CheckIssue.sdk);
+  });
+
   test('retry is bounded when the network stays down', () async {
     final sdk = client((_) async => throw StateError('network error'));
     expect(await sdk.token(), isNull);

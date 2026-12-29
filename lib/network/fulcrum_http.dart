@@ -58,7 +58,8 @@ class FulcrumAppCheckInterceptor extends Interceptor {
   Future<String?> _renew() async {
     try {
       return await _refreshToken().timeout(const Duration(seconds: 20));
-    } catch (_) {
+    } catch (error) {
+      recordCheckIssue(CheckStage.refresh, classifyCheckError(error));
       return null;
     }
   }
@@ -71,8 +72,11 @@ class FulcrumAppCheckInterceptor extends Interceptor {
 
   Future<String?> _token() {
     return _pending ??= _read()
-        .timeout(tokenWait, onTimeout: () => null)
-        .catchError((Object _) => null)
+        .timeout(tokenWait)
+        .catchError((Object error) {
+          recordCheckIssue(CheckStage.read, classifyCheckError(error));
+          return null;
+        })
         .whenComplete(() => _pending = null);
   }
 
@@ -95,7 +99,10 @@ class FulcrumAppCheckInterceptor extends Interceptor {
       }
       if (token != null && token.trim().isNotEmpty) {
         options.headers[_header] = token;
-      } else if (mobileAttestation && options.extra['requireChatAttestation'] == true) {
+      } else if (mobileAttestation &&
+          (options.extra['requireChatAttestation'] == true ||
+           options.uri.host == 'generatefasttitle-o5h7dmtija-ew.a.run.app' ||
+           options.uri.path == '/getIntegrations')) {
         handler.reject(DioException(requestOptions: options, error: const ChatAttestationMissing()));
         return;
       }
