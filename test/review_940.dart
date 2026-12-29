@@ -238,7 +238,7 @@ void registerReview() {
     await t.pump();
     Rect control(String name) => t.getRect(find.byKey(ValueKey('media-$name')));
     final download = control('download');
-    expect(download.left - control('more').right, closeTo(control('share').left - download.right, .01));
+    expect(control('share').left - download.right, closeTo(6, .01));
     expect(find.byType(MediaGlow), findsOneWidget);
     await snap('photo');
     await t.pumpWidget(const SizedBox());
