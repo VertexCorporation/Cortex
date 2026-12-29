@@ -22,7 +22,7 @@ import 'dart:async';
 import 'dart:io';
 import 'package:flutter/services.dart' show PlatformException;
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:firebase_app_check/firebase_app_check.dart';
+import 'package:cortex/network/app_attestation.dart';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
@@ -243,7 +243,7 @@ class FirestoreSyncRemote implements SyncRemote {
     }
     final page = SyncQueryPage(_db.app.options.projectId, uid, collection);
     final token = await user.getIdToken();
-    final check = await FirebaseAppCheck.instance.getToken();
+    final check = await appAttestation.token();
     if (token == null || token.isEmpty || check == null || check.isEmpty ||
         FirebaseAuth.instance.currentUser?.uid != uid) {
       throw SyncPermanentError('unauthenticated');
@@ -473,7 +473,7 @@ class FirestoreSyncRemote implements SyncRemote {
         if (user == null || user.uid != uid || user.isAnonymous) rethrow;
         await user.getIdToken(true);
         try {
-          await FirebaseAppCheck.instance.getToken(true);
+          await appAttestation.token(force: true);
         } on FirebaseException {
           // Auth can recover even on platforms without App Check.
         }

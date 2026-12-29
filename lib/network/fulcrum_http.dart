@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
-import 'package:firebase_app_check/firebase_app_check.dart';
+import 'package:cortex/network/app_attestation.dart';
 import 'package:flutter/foundation.dart';
 
 /// Exact deployed Fulcrum origins, never a shared cloud-provider suffix.
@@ -21,6 +21,17 @@ bool isFulcrumUri(Uri uri) =>
       'synthesizespeech-o5h7dmtija-ew.a.run.app',
     }.contains(uri.host);
 
+class ChatAttestationMissing {
+  const ChatAttestationMissing();
+}
+
+class ChatAccountChanged {
+  const ChatAccountChanged();
+}
+
+void reportRejectedChatAttestation() =>
+    recordCheckIssue(CheckStage.rejected, CheckIssue.serverRejected);
+
 const _header = 'X-Firebase-AppCheck';
 void _removeToken(Map<String, dynamic> headers) =>
     headers.removeWhere((key, _) => key.toLowerCase() == _header.toLowerCase());
@@ -29,8 +40,29 @@ void _removeToken(Map<String, dynamic> headers) =>
 class FulcrumAppCheckInterceptor extends Interceptor {
   FulcrumAppCheckInterceptor({
     Future<String?> Function()? readToken,
-    this.tokenWait = const Duration(seconds: 8),
-  }) : _readToken = readToken ?? (() => FirebaseAppCheck.instance.getToken());
+    Future<String?> Function()? refreshToken,
+    this.tokenWait = const Duration(seconds: 45),
+  }) : _readToken = readToken ?? (() => appAttestation.token()),
+       _refreshToken = refreshToken ?? (() => appAttestation.token(force: true));
+
+  final Future<String?> Function() _refreshToken;
+  Future<String?>? _refreshing;
+
+  // A rejected cached credential must not join a normal SDK cache read.
+  Future<String?> refresh() {
+    return _refreshing ??= _renew().whenComplete(() {
+      _refreshing = null;
+    });
+  }
+
+  Future<String?> _renew() async {
+    try {
+      return await _refreshToken().timeout(const Duration(seconds: 20));
+    } catch (error) {
+      recordCheckIssue(CheckStage.refresh, classifyCheckError(error));
+      return null;
+    }
+  }
 
   final Future<String?> Function() _readToken;
   final Duration tokenWait;
@@ -40,8 +72,11 @@ class FulcrumAppCheckInterceptor extends Interceptor {
 
   Future<String?> _token() {
     return _pending ??= _read()
-        .timeout(tokenWait, onTimeout: () => null)
-        .catchError((Object _) => null)
+        .timeout(tokenWait)
+        .catchError((Object error) {
+          recordCheckIssue(CheckStage.read, classifyCheckError(error));
+          return null;
+        })
         .whenComplete(() => _pending = null);
   }
 
@@ -51,12 +86,26 @@ class FulcrumAppCheckInterceptor extends Interceptor {
     RequestInterceptorHandler handler,
   ) async {
     // Also removes stale headers when a RequestOptions is reused for another URL.
+    final renewed = options.extra.remove('fulcrumRenewedAppCheck');
     _removeToken(options.headers);
     // Browser redirects cannot be inspected safely; Cortex's web Firebase
     // configuration is currently a placeholder, with no App Check provider.
     if (!kIsWeb && isFulcrumUri(options.uri)) {
-      final token = await _token();
-      if (token != null && token.isNotEmpty) options.headers[_header] = token;
+      final token = renewed is String ? renewed : await _token();
+      final sameAccount = options.extra.remove('fulcrumSameAccount');
+      if (sameAccount is bool Function() && !sameAccount()) {
+        handler.reject(DioException(requestOptions: options, error: const ChatAccountChanged()));
+        return;
+      }
+      if (token != null && token.trim().isNotEmpty) {
+        options.headers[_header] = token;
+      } else if (mobileAttestation &&
+          (options.extra['requireChatAttestation'] == true ||
+           options.uri.host == 'generatefasttitle-o5h7dmtija-ew.a.run.app' ||
+           options.uri.path == '/getIntegrations')) {
+        handler.reject(DioException(requestOptions: options, error: const ChatAttestationMissing()));
+        return;
+      }
     }
     handler.next(options);
   }

@@ -13,6 +13,7 @@ import 'package:cortex/l10n/app_localizations.dart';
 import 'package:cortex/l10n/app_localizations_en.dart';
 import 'package:cortex/chat/services/api.dart';
 import 'package:dio/dio.dart';
+import 'package:cortex/network/fulcrum_http.dart';
 
 import 'api_auth_test.dart' show TestAuth, TestUser;
 

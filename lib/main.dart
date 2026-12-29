@@ -27,7 +27,7 @@ import 'package:cortex/settings/services/profile.dart';
 import 'package:dio/dio.dart';
 import 'package:cortex/network/fulcrum_http.dart';
 import 'package:dio_smart_retry/dio_smart_retry.dart';
-import 'package:firebase_app_check/firebase_app_check.dart';
+import 'package:cortex/network/app_attestation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';

@@ -1,5 +1,6 @@
 import 'package:cortex/chat/services/api.dart';
 import 'package:cortex/l10n/app_localizations_en.dart';
+import 'package:cortex/network/fulcrum_http.dart';
 import 'package:dio/dio.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,14 +27,39 @@ void main() {
   late ApiService api;
   late List<String?> headers;
   late int responseStatus;
+  late List<String?> attestations;
+  late Future<String?> Function() refreshApp;
+  late bool rejectApp;
+  late Future<String?> Function() initialApp;
 
   setUp(() {
     auth = TestAuth();
     headers = [];
     responseStatus = 400;
     dio = Dio();
+    attestations = [];
+    rejectApp = false;
+    initialApp = () async => 'cached';
+    refreshApp = () async => 'fresh';
+    dio.interceptors.add(FulcrumAppCheckInterceptor(
+      readToken: () => initialApp(),
+      refreshToken: () => refreshApp(),
+    ));
     dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
       headers.add(options.headers['Authorization'] as String?);
+      attestations.add(options.headers['X-Firebase-AppCheck'] as String?);
+      if (rejectApp) {
+        handler.reject(DioException(
+          requestOptions: options,
+          type: DioExceptionType.badResponse,
+          response: Response<dynamic>(
+            requestOptions: options,
+            statusCode: 401,
+            data: ResponseBody.fromString('{"error":"APP_CHECK_REQUIRED"}', 401),
+          ),
+        ));
+        return;
+      }
       // Stop at the transport boundary: never contact the production backend.
       handler.reject(DioException(
         requestOptions: options,
@@ -132,6 +158,65 @@ void main() {
     });
     await rejectedRequest();
     expect(headers, isEmpty);
+  });
+
+  test('no chat leaves the device when attestation is missing', () async {
+    auth.user = TestUser('a', (_) async => 'token');
+    initialApp = () async => null;
+    await expectLater(request(), throwsA(isA<ApiException>().having(
+        (e) => e.code, 'code', 'APP_CHECK_REQUIRED')));
+    expect(headers, isEmpty);
+  });
+
+  test('sign-out while waiting for device verification blocks dispatch', () async {
+    auth.user = TestUser('a', (_) async => 'token');
+    initialApp = () async {
+      auth.user = null;
+      return 'cached';
+    };
+    await expectLater(request(), throwsA(isA<ApiException>().having(
+        (e) => e.code, 'code', 'USER_CHANGED')));
+    expect(headers, isEmpty);
+  });
+
+  test('App Check rejection renews attestation without changing login', () async {
+    rejectApp = true;
+    final reads = <bool>[];
+    auth.user = TestUser('a', (force) async {
+      reads.add(force);
+      return 'token';
+    });
+    refreshApp = () async {
+      rejectApp = false;
+      return 'fresh';
+    };
+    responseStatus = 429;
+    await expectLater(request(), throwsA(isA<ApiException>().having(
+        (e) => e.code, 'code', 'RATE_LIMITED')));
+    expect(attestations, ['cached', 'fresh']);
+    expect(headers, ['Bearer token', 'Bearer token']);
+    expect(reads, [false]);
+  });
+
+  test('persistent App Check rejection stops after one renewal', () async {
+    rejectApp = true;
+    auth.user = TestUser('a', (_) async => 'token');
+    await expectLater(request(), throwsA(isA<ApiException>()
+        .having((e) => e.code, 'code', 'APP_CHECK_REQUIRED')
+        .having((e) => e.message, 'copy', AppLocalizationsEn().errorServer)));
+    expect(attestations, ['cached', 'fresh']);
+  });
+
+  test('account change during attestation prevents a replay', () async {
+    rejectApp = true;
+    auth.user = TestUser('a', (_) async => 'token');
+    refreshApp = () async {
+      auth.user = null;
+      return 'fresh';
+    };
+    await expectLater(request(), throwsA(isA<ApiException>().having(
+        (e) => e.code, 'code', 'USER_CHANGED')));
+    expect(attestations, ['cached']);
   });
 
   test('401 retry refreshes only the original active account', () async {
