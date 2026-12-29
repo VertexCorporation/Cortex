@@ -190,6 +190,15 @@ void main() {
       addTearDown(t.view.reset);
       const export = bool.fromEnvironment('EXPORT_PULL');
       if (export) {
+        // Linux widget tests have no system emoji fallback by default.
+        final emoji = await t.runAsync(() async {
+          final file = File('/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf');
+          if (!await file.exists()) return null;
+          return ByteData.sublistView(await file.readAsBytes());
+        });
+        if (emoji != null) {
+          await (FontLoader('Noto Sans')..addFont(Future.value(emoji))).load();
+        }
         for (final font in {'Inter': 'assets/fonts/inter/Inter-Regular.ttf',
           'MaterialIcons': 'fonts/MaterialIcons-Regular.otf'}.entries) {
           await (FontLoader(font.key)..addFont(rootBundle.load(font.value))).load();
@@ -334,6 +343,12 @@ void main() {
         if (i == 60 && side) {
           expect(t.getRect(find.byKey(const ValueKey('sync-edge'))),
               const Rect.fromLTWH(387, 0, 3, 844));
+        }
+        if (!side && (i == 69 || i == 76)) {
+          final fadeWidget = t.widget<FadeTransition>(find.descendant(
+            of: find.byType(ChatFade), matching: find.byType(FadeTransition)).first);
+          expect(fadeWidget.opacity.value, inExclusiveRange(0, 1));
+          expect(state.value, i == 69 ? 0 : 1);
         }
         if (i == 72 && !side) expect(state.value, 1);
         if (i == 125 && side) expect(find.byKey(const ValueKey('sync-edge')), findsNothing);

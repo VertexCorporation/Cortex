@@ -136,8 +136,14 @@ class _ChatPullState extends State<ChatPull> with TickerProviderStateMixin {
         if (!mounted) return;
       }
       _busy = false;
-    } else if (commit && !_side) {
-      widget.onNew?.call();
+    } else if (commit && !_side && widget.onNew != null) {
+      // Keep the outgoing messages still during the fade. Only rewind
+      // if the session change was interrupted and the list survived.
+      _busy = true;
+      widget.onNew!();
+      if (!_still) await Future<void>.delayed(const Duration(milliseconds: 200));
+      if (!mounted) return;
+      _busy = false;
     }
     if (!mounted) return;
     _pull.animateBack(0, duration: Duration(milliseconds: _still ? 0 : (_side ? 155 : 200)),
