@@ -101,6 +101,41 @@ class AppLocalizationsId extends AppLocalizations {
   String get prefOther => 'Lainnya';
 
   @override
+  String get advancedTitle => 'Lanjutan';
+
+  @override
+  String get apiKeysTitle => 'Kunci API';
+
+  @override
+  String get apiKeysNote =>
+      'Kunci disimpan dengan aman, hanya di perangkat ini.';
+
+  @override
+  String get apiKeysAdd => 'Tambah kunci';
+
+  @override
+  String get apiKeysField => 'Kunci API';
+
+  @override
+  String get apiKeysAccountId => 'ID akun';
+
+  @override
+  String get apiKeysWorks => 'Berfungsi';
+
+  @override
+  String get apiKeysRejected => 'Penyedia tidak menerima kunci ini.';
+
+  @override
+  String get apiKeysUnavailable =>
+      'Kunci tidak dapat diperiksa. Coba lagi nanti.';
+
+  @override
+  String get apiKeysSave => 'Periksa dan simpan';
+
+  @override
+  String get apiKeysRemoveConfirm => 'Hapus kunci ini?';
+
+  @override
   String get prefGuest => 'Tidak masuk';
 
   @override

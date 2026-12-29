@@ -302,6 +302,72 @@ abstract class AppLocalizations {
   /// **'Other'**
   String get prefOther;
 
+  /// No description provided for @advancedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get advancedTitle;
+
+  /// No description provided for @apiKeysTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'API keys'**
+  String get apiKeysTitle;
+
+  /// No description provided for @apiKeysNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Keys are stored securely, only on this device.'**
+  String get apiKeysNote;
+
+  /// No description provided for @apiKeysAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add key'**
+  String get apiKeysAdd;
+
+  /// No description provided for @apiKeysField.
+  ///
+  /// In en, this message translates to:
+  /// **'API key'**
+  String get apiKeysField;
+
+  /// No description provided for @apiKeysAccountId.
+  ///
+  /// In en, this message translates to:
+  /// **'Account ID'**
+  String get apiKeysAccountId;
+
+  /// No description provided for @apiKeysWorks.
+  ///
+  /// In en, this message translates to:
+  /// **'Working'**
+  String get apiKeysWorks;
+
+  /// No description provided for @apiKeysRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'The provider did not accept this key.'**
+  String get apiKeysRejected;
+
+  /// No description provided for @apiKeysUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check the key. Try again later.'**
+  String get apiKeysUnavailable;
+
+  /// No description provided for @apiKeysSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Check and save'**
+  String get apiKeysSave;
+
+  /// No description provided for @apiKeysRemoveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this key?'**
+  String get apiKeysRemoveConfirm;
+
   /// No description provided for @prefGuest.
   ///
   /// In en, this message translates to:

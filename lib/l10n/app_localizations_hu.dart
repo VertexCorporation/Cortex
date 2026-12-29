@@ -101,6 +101,41 @@ class AppLocalizationsHu extends AppLocalizations {
   String get prefOther => 'Egyéb';
 
   @override
+  String get advancedTitle => 'Speciális';
+
+  @override
+  String get apiKeysTitle => 'API-kulcsok';
+
+  @override
+  String get apiKeysNote =>
+      'A kulcsokat biztonságosan, csak ezen az eszközön tároljuk.';
+
+  @override
+  String get apiKeysAdd => 'Kulcs hozzáadása';
+
+  @override
+  String get apiKeysField => 'API-kulcs';
+
+  @override
+  String get apiKeysAccountId => 'Fiókazonosító';
+
+  @override
+  String get apiKeysWorks => 'Működik';
+
+  @override
+  String get apiKeysRejected => 'A szolgáltató nem fogadta el ezt a kulcsot.';
+
+  @override
+  String get apiKeysUnavailable =>
+      'A kulcsot nem sikerült ellenőrizni. Próbáld újra később.';
+
+  @override
+  String get apiKeysSave => 'Ellenőrzés és mentés';
+
+  @override
+  String get apiKeysRemoveConfirm => 'Eltávolítod ezt a kulcsot?';
+
+  @override
   String get prefGuest => 'Nincs bejelentve';
 
   @override

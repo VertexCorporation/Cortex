@@ -99,6 +99,40 @@ class AppLocalizationsNo extends AppLocalizations {
   String get prefOther => 'Annet';
 
   @override
+  String get advancedTitle => 'Avansert';
+
+  @override
+  String get apiKeysTitle => 'API-nøkler';
+
+  @override
+  String get apiKeysNote => 'Nøkler lagres sikkert og bare på denne enheten.';
+
+  @override
+  String get apiKeysAdd => 'Legg til nøkkel';
+
+  @override
+  String get apiKeysField => 'API-nøkkel';
+
+  @override
+  String get apiKeysAccountId => 'Konto-ID';
+
+  @override
+  String get apiKeysWorks => 'Fungerer';
+
+  @override
+  String get apiKeysRejected => 'Leverandøren godtok ikke nøkkelen.';
+
+  @override
+  String get apiKeysUnavailable =>
+      'Nøkkelen kunne ikke kontrolleres. Prøv igjen senere.';
+
+  @override
+  String get apiKeysSave => 'Kontroller og lagre';
+
+  @override
+  String get apiKeysRemoveConfirm => 'Fjerne denne nøkkelen?';
+
+  @override
   String get prefGuest => 'Ikke logget inn';
 
   @override
