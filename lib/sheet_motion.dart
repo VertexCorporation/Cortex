@@ -139,7 +139,15 @@ class SheetBackObserver extends NavigatorObserver with WidgetsBindingObserver {
     // Reverse from the last preview frame, without restarting at full height.
     final nav = route.navigator!;
     nav.pop();
-    nav.didStopUserGesture();
+    if (route is PageRoute && !route.animation!.isDismissed) {
+      // Keep both pages on the interactive transition until the slide ends.
+      // Stopping the gesture at release would switch to the button fade.
+      route.completed.then((_) {
+        if (nav.mounted) nav.didStopUserGesture();
+      });
+    } else {
+      nav.didStopUserGesture();
+    }
   }
 }
 
