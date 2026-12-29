@@ -37,7 +37,9 @@ class ReadService {
         .map((row) => Message.fromMap(row).copyWith(isThinking: false))
         .toList());
     if (generation != _loadGeneration || !current() ||
-        _backgroundTaskService.isActive(id)) return false;
+        _backgroundTaskService.isActive(id)) {
+      return false;
+    }
     if (title == null && rows.isEmpty) {
       _conversationProvider.clearConversation();
     } else {

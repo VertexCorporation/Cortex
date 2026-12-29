@@ -80,8 +80,11 @@ class _ChatPullState extends State<ChatPull> with TickerProviderStateMixin {
 
   bool _scroll(ScrollNotification n) {
     if (widget.onNew == null || n.depth != 0 || n.metrics.axis != Axis.vertical ||
-        _side || _pointer == null) return false;
-    if (n is OverscrollNotification && n.dragDetails != null && n.overscroll > 0) {
+        _side || _pointer == null) {
+      return false;
+    }
+    if (n is OverscrollNotification && n.dragDetails != null &&
+        (n.overscroll > 0 || _distance > 0)) {
       _move(n.overscroll, false);
     } else if (n is ScrollUpdateNotification && n.dragDetails != null) {
       if (n.metrics.extentAfter > 0) {

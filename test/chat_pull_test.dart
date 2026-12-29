@@ -29,6 +29,45 @@ void main() {
     });
   }
 
+  testWidgets('right swipe reaches drawer, reversal and pointer cancel do nothing', (t) async {
+    var drawer = 0;
+    var actions = 0;
+    await t.pumpWidget(MaterialApp(home: Scaffold(body: GestureDetector(
+      onHorizontalDragStart: (_) => drawer++,
+      child: ChatPull(
+        bottom: 80, label: 'New',
+        onNew: () => actions++,
+        onSync: () async { actions++; return true; },
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(parent: ClampingScrollPhysics()),
+          children: const [Text('Short chat')],
+        ),
+      ),
+    ))));
+    const origin = Offset(320, 350);
+    await t.dragFrom(origin, const Offset(165, 0));
+    await t.pumpAndSettle();
+    expect(drawer, 1);
+    for (final step in [const Offset(-8, 0), const Offset(0, -8)]) {
+      for (final cancel in [true, false]) {
+        final gesture = await t.startGesture(origin);
+        for (var i = 0; i < 24; i++) {
+          await gesture.moveBy(step);
+        }
+        await t.pump();
+        if (cancel) {
+          await gesture.cancel();
+        } else {
+          await gesture.moveBy(step * -11);
+          await gesture.up();
+        }
+        await t.pumpAndSettle();
+        expect(actions, 0);
+      }
+    }
+    expect(drawer, 1);
+  });
+
   for (final side in [false, true]) {
     testWidgets('release once at threshold, side=$side', (t) async {
       t.view.devicePixelRatio = 1;

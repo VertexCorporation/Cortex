@@ -44,8 +44,11 @@ extension _ChatViewStateLayout on ChatViewState {
                 bottomPadding: bottomPadding,
               );
             }
-            final conversation = context.watch<ConversationProvider>();
-            final input = context.watch<InputProvider>();
+            context.select<ConversationProvider, (String?, bool, bool)>((c) =>
+                (c.conversationID, c.isWaitingForResponse, c.savingFlux));
+            context.select<InputProvider, bool>((i) => i.isEditingMode || i.isVoiceRecording);
+            final conversation = context.read<ConversationProvider>();
+            final input = context.read<InputProvider>();
             final sync = context.watch<SyncController>();
             final id = conversation.conversationID;
             bool idle() => context.mounted && conversation.conversationID == id &&
@@ -60,19 +63,21 @@ extension _ChatViewStateLayout on ChatViewState {
               bottom: bottomPadding,
               label: AppLocalizations.of(context)!.newChat,
               onNew: !idle() ? null : () {
-                if (idle()) mainScreenKey.currentState?.startNewConversation(closeSidebar: false);
+                if (idle()) mainScreenKey.currentState?.startNewConversation(closeSidebar: false, autoFocus: true);
               },
               onSync: !canSync ? null : () async {
                 final reader = context.read<ReadService>();
-                final ok = await sync.syncNow(openChat: id, stillIdle: idle);
-                if (!ok || !idle() || !sync.isSignedIn) return false;
-                return reader.refreshSnapshot(id, idle);
+                final sameAccount = sync.captureAccountGuard();
+                bool current() => idle() && sameAccount();
+                final ok = await sync.syncNow(openChat: id, stillIdle: current);
+                if (!ok || !current()) return false;
+                return reader.refreshSnapshot(id, current);
               },
               child: ChatMessageList(
-              key: const ValueKey('list'),
-              scrollController: scrollController,
-              editService: editService,
-              bottomPadding: bottomPadding,
+                key: const ValueKey('list'),
+                scrollController: scrollController,
+                editService: editService,
+                bottomPadding: bottomPadding,
               ),
             );
           },

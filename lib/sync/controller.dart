@@ -184,6 +184,12 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
       !_disposed && _epoch == epoch && _auth.currentUser?.uid == _uid;
 
   /// Runs one sync cycle if allowed. Returns false when it could not run.
+  /// Preserve account ownership across asynchronous snapshot reads.
+  bool Function() captureAccountGuard() {
+    final epoch = _epoch;
+    return () => _valid(epoch) && _prefs.captureActive && isSignedIn;
+  }
+
   Future<bool> syncNow({
     bool manual = false,
     String? openChat,
@@ -216,17 +222,17 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
     try {
       final report = await engine.run(manual: manual);
       if (!_valid(epoch)) return false;
-      if (openChat != null && stillIdle != null) {
-        bool current() => _valid(epoch) && _prefs.captureActive &&
-            OpenConversationTracker.isOpen(openChat) && stillIdle();
-        if (!current()) throw SyncCancelled();
-        await engine.refreshOpenChat(openChat, current);
-        if (!current()) throw SyncCancelled();
-      }
       if (report.pending) {
         _setPhase(SyncPhase.idle);
         _scheduleSoon();
         return false;
+      }
+      if (openChat != null && stillIdle != null) {
+        bool current() => _valid(epoch) && !_cancelRequested && _prefs.captureActive &&
+            OpenConversationTracker.isOpen(openChat) && stillIdle();
+        if (!current()) throw SyncCancelled();
+        await engine.refreshOpenChat(openChat, current);
+        if (!current()) throw SyncCancelled();
       }
       _setPhase(SyncPhase.idle);
       return true;
