@@ -2836,6 +2836,154 @@ class AppLocalizationsPt extends AppLocalizations {
   String get pluginsUse => 'Usar no chat';
 
   @override
+  String get skillsTitle => 'Habilidades';
+
+  @override
+  String get skillsDescription => 'Instruções prontas para tarefas comuns';
+
+  @override
+  String get skillsSearch => 'Buscar habilidades';
+
+  @override
+  String get skillsEmpty => 'Nenhuma habilidade encontrada';
+
+  @override
+  String get skillsExample => 'Exemplo';
+
+  @override
+  String get skillsWriting => 'Escrita';
+
+  @override
+  String get skillsLearning => 'Aprendizado';
+
+  @override
+  String get skillsWork => 'Trabalho';
+
+  @override
+  String get skillsSoftware => 'Software';
+
+  @override
+  String get skillsDaily => 'Dia a dia';
+
+  @override
+  String get skillEmailTitle => 'Escrever um e-mail';
+
+  @override
+  String get skillEmailDescription =>
+      'Transforma uma nota curta em um e-mail completo.';
+
+  @override
+  String get skillEmailExample => 'Peça ao meu chefe folga na sexta-feira.';
+
+  @override
+  String get skillPolishTitle => 'Melhorar meu texto';
+
+  @override
+  String get skillPolishDescription =>
+      'Corrige erros e deixa seu texto mais fluido.';
+
+  @override
+  String get skillPolishExample =>
+      'Melhore isto: Escrevo para perguntar sobre o vaga.';
+
+  @override
+  String get skillTranslateTitle => 'Traduzir';
+
+  @override
+  String get skillTranslateDescription =>
+      'Traduz com naturalidade e mantém o tom.';
+
+  @override
+  String get skillTranslateExample => 'Traduza esta mensagem para o alemão.';
+
+  @override
+  String get skillExplainTitle => 'Explicar de forma simples';
+
+  @override
+  String get skillExplainDescription =>
+      'Divide um tema difícil em passos fáceis.';
+
+  @override
+  String get skillExplainExample => 'Como funciona a inflação?';
+
+  @override
+  String get skillFlashcardsTitle => 'Criar cartões de estudo';
+
+  @override
+  String get skillFlashcardsDescription =>
+      'Transforma um tema ou texto em cartões de estudo.';
+
+  @override
+  String get skillFlashcardsExample =>
+      'Faça 10 cartões sobre o coração humano.';
+
+  @override
+  String get skillMeetingTitle => 'Resumo de reunião';
+
+  @override
+  String get skillMeetingDescription =>
+      'Extrai decisões e tarefas das suas notas.';
+
+  @override
+  String get skillMeetingExample =>
+      'Estas são minhas notas da reunião de hoje.';
+
+  @override
+  String get skillSummaryTitle => 'Resumir';
+
+  @override
+  String get skillSummaryDescription =>
+      'Mostra os pontos principais de um texto longo.';
+
+  @override
+  String get skillSummaryExample => 'Resuma este artigo.';
+
+  @override
+  String get skillPlanTitle => 'Fazer um plano';
+
+  @override
+  String get skillPlanDescription => 'Divide um objetivo em passos claros.';
+
+  @override
+  String get skillPlanExample => 'Quero abrir uma loja online em dois meses.';
+
+  @override
+  String get skillCodeReviewTitle => 'Revisar código';
+
+  @override
+  String get skillCodeReviewDescription => 'Encontra erros e sugere correções.';
+
+  @override
+  String get skillCodeReviewExample => 'Revise esta função.';
+
+  @override
+  String get skillDebugTitle => 'Encontrar o erro';
+
+  @override
+  String get skillDebugDescription => 'Encontra a causa provável de um erro.';
+
+  @override
+  String get skillDebugExample => 'Por que meu aplicativo mostra este erro?';
+
+  @override
+  String get skillRecipeTitle => 'Cozinhar com o que tenho';
+
+  @override
+  String get skillRecipeDescription => 'Sugere um prato com seus ingredientes.';
+
+  @override
+  String get skillRecipeExample => 'Tenho ovos, tomates e queijo.';
+
+  @override
+  String get skillTripTitle => 'Planejar uma viagem';
+
+  @override
+  String get skillTripDescription => 'Cria um roteiro de viagem dia a dia.';
+
+  @override
+  String get skillTripExample => 'Três dias em Roma com pouco dinheiro.';
+
+  @override
   String get pluginsAccess =>
       'Conexão via Composio. Detalhes e resultados das ações são enviados ao modelo.';
 

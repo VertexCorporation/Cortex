@@ -14,6 +14,7 @@ extension _SendToolLoop on SendService {
     required String? generationTarget,
     required Function(String)? onTitleReceived,
     required ChatInputMode activeMode,
+    required String? skill,
     required bool flowMode,
     required String? flowParticipant,
     required int memorySession,
@@ -250,6 +251,8 @@ extension _SendToolLoop on SendService {
                     Preferences.instance.instruction,
                   ),
                   flowInstruction,
+                  if (!isMediaModel && skillsFitModel(modelData))
+                    PromptFirewall.sanitizeCustomInstruction(skill),
                   if (pluginTurn != null && loopCount < maxLoops)
                     pluginTurn.routingHint,
                 ]

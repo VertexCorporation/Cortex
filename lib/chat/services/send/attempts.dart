@@ -22,6 +22,7 @@ extension _SendAttempts on SendService {
     required bool enableThinkingMode,
     required int cancelEpoch,
     required ChatInputMode activeMode,
+    required String? skill,
     required FirewallVerdict firewallVerdict,
     required Future<void> Function(String)? receiveMediaTitle,
     required void Function(String model) onFallback,
@@ -134,6 +135,7 @@ extension _SendAttempts on SendService {
           flowParticipant: flowParticipant,
           onTitleReceived: attempt == 1 ? receiveMediaTitle : null,
           activeMode: activeMode,
+          skill: skill,
           flowMode: flowMode,
           isContinue: isContinue,
           continuationPartial: isContinue

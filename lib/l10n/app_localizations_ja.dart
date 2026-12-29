@@ -2739,6 +2739,144 @@ class AppLocalizationsJa extends AppLocalizations {
   String get pluginsUse => 'チャットで使用';
 
   @override
+  String get skillsTitle => 'スキル';
+
+  @override
+  String get skillsDescription => 'よくある作業のための用意済みの指示';
+
+  @override
+  String get skillsSearch => 'スキルを検索';
+
+  @override
+  String get skillsEmpty => 'スキルが見つかりません';
+
+  @override
+  String get skillsExample => '例';
+
+  @override
+  String get skillsWriting => '文章';
+
+  @override
+  String get skillsLearning => '学習';
+
+  @override
+  String get skillsWork => '仕事';
+
+  @override
+  String get skillsSoftware => 'ソフトウェア';
+
+  @override
+  String get skillsDaily => '日常';
+
+  @override
+  String get skillEmailTitle => 'メールを書く';
+
+  @override
+  String get skillEmailDescription => '短いメモから完成したメールを作ります。';
+
+  @override
+  String get skillEmailExample => '金曜日に休みたいと上司に伝えるメールを書いて。';
+
+  @override
+  String get skillPolishTitle => '文章を直す';
+
+  @override
+  String get skillPolishDescription => '間違いを直し、読みやすくします。';
+
+  @override
+  String get skillPolishExample => 'これを直して：求人についてを聞きたくて書きます。';
+
+  @override
+  String get skillTranslateTitle => '翻訳する';
+
+  @override
+  String get skillTranslateDescription => '口調を保ちながら自然に翻訳します。';
+
+  @override
+  String get skillTranslateExample => 'このメッセージをドイツ語に翻訳して。';
+
+  @override
+  String get skillExplainTitle => 'やさしく説明';
+
+  @override
+  String get skillExplainDescription => '難しい話題を簡単な手順に分けます。';
+
+  @override
+  String get skillExplainExample => 'インフレの仕組みは？';
+
+  @override
+  String get skillFlashcardsTitle => '単語カードを作る';
+
+  @override
+  String get skillFlashcardsDescription => '話題や文章を学習カードにします。';
+
+  @override
+  String get skillFlashcardsExample => '人間の心臓についてカードを10枚作って。';
+
+  @override
+  String get skillMeetingTitle => '会議の要約';
+
+  @override
+  String get skillMeetingDescription => 'メモから決定事項とタスクを取り出します。';
+
+  @override
+  String get skillMeetingExample => '今日の会議のメモです。';
+
+  @override
+  String get skillSummaryTitle => '要約する';
+
+  @override
+  String get skillSummaryDescription => '長い文章の要点をまとめます。';
+
+  @override
+  String get skillSummaryExample => 'この記事を要約して。';
+
+  @override
+  String get skillPlanTitle => '計画を立てる';
+
+  @override
+  String get skillPlanDescription => '目標を明確な手順に分けます。';
+
+  @override
+  String get skillPlanExample => '2か月でネットショップを開きたい。';
+
+  @override
+  String get skillCodeReviewTitle => 'コードを確認';
+
+  @override
+  String get skillCodeReviewDescription => 'バグを見つけ、修正案を出します。';
+
+  @override
+  String get skillCodeReviewExample => 'この関数を確認して。';
+
+  @override
+  String get skillDebugTitle => 'バグを探す';
+
+  @override
+  String get skillDebugDescription => 'エラーの考えられる原因を探します。';
+
+  @override
+  String get skillDebugExample => 'アプリにこのエラーが出るのはなぜ？';
+
+  @override
+  String get skillRecipeTitle => '家にあるもので料理';
+
+  @override
+  String get skillRecipeDescription => '手元の材料で作れる料理を提案します。';
+
+  @override
+  String get skillRecipeExample => '卵とトマトとチーズがあります。';
+
+  @override
+  String get skillTripTitle => '旅行を計画';
+
+  @override
+  String get skillTripDescription => '1日ごとの旅行計画を作ります。';
+
+  @override
+  String get skillTripExample => '少ない予算でローマに3日間。';
+
+  @override
   String get pluginsAccess => 'Composio で接続します。操作の詳細と結果をモデルと共有します。';
 
   @override

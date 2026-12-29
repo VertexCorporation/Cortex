@@ -221,6 +221,7 @@ class OfflineService {
     List<String> ragDocumentIds = const [],
     String? conversationId,
     String? emptyResponseError,
+    String? skill,
   ]) async {
     // CROSS-CONVERSATION ISOLATION: the previous native generation (possibly
     // still decoding for a conversation the user already left) must be dead
@@ -305,6 +306,7 @@ class OfflineService {
       enableThinkingMode: enableThinkingMode,
       langCode: langCode,
       ragContext: ragContext,
+      skill: skill,
     );
     if (finalPrompt.isEmpty) {
       _responseService.finalizeResponse();

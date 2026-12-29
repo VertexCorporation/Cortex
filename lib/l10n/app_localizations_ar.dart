@@ -2804,6 +2804,146 @@ class AppLocalizationsAr extends AppLocalizations {
   String get pluginsUse => 'استخدام في المحادثة';
 
   @override
+  String get skillsTitle => 'المهارات';
+
+  @override
+  String get skillsDescription => 'تعليمات جاهزة للمهام الشائعة';
+
+  @override
+  String get skillsSearch => 'ابحث عن مهارة';
+
+  @override
+  String get skillsEmpty => 'لم يتم العثور على مهارات';
+
+  @override
+  String get skillsExample => 'مثال';
+
+  @override
+  String get skillsWriting => 'الكتابة';
+
+  @override
+  String get skillsLearning => 'التعلم';
+
+  @override
+  String get skillsWork => 'العمل';
+
+  @override
+  String get skillsSoftware => 'البرمجة';
+
+  @override
+  String get skillsDaily => 'الحياة اليومية';
+
+  @override
+  String get skillEmailTitle => 'كتابة بريد إلكتروني';
+
+  @override
+  String get skillEmailDescription => 'يحوّل ملاحظة قصيرة إلى رسالة كاملة.';
+
+  @override
+  String get skillEmailExample => 'اطلب من مديري إجازة يوم الجمعة.';
+
+  @override
+  String get skillPolishTitle => 'تحسين النص';
+
+  @override
+  String get skillPolishDescription => 'يصحح الأخطاء ويجعل النص أسهل قراءة.';
+
+  @override
+  String get skillPolishExample => 'حسّن هذا: أكتب إليكم لسؤال عن الوظيفه.';
+
+  @override
+  String get skillTranslateTitle => 'ترجمة';
+
+  @override
+  String get skillTranslateDescription =>
+      'يترجم بأسلوب طبيعي ويحافظ على النبرة.';
+
+  @override
+  String get skillTranslateExample => 'ترجم هذه الرسالة إلى الألمانية.';
+
+  @override
+  String get skillExplainTitle => 'شرح مبسط';
+
+  @override
+  String get skillExplainDescription => 'يقسم الموضوع الصعب إلى خطوات سهلة.';
+
+  @override
+  String get skillExplainExample => 'كيف يعمل التضخم؟';
+
+  @override
+  String get skillFlashcardsTitle => 'إنشاء بطاقات تعليمية';
+
+  @override
+  String get skillFlashcardsDescription =>
+      'يحوّل موضوعًا أو نصًا إلى بطاقات للمذاكرة.';
+
+  @override
+  String get skillFlashcardsExample => 'أنشئ 10 بطاقات عن قلب الإنسان.';
+
+  @override
+  String get skillMeetingTitle => 'ملخص اجتماع';
+
+  @override
+  String get skillMeetingDescription => 'يستخرج القرارات والمهام من ملاحظاتك.';
+
+  @override
+  String get skillMeetingExample => 'هذه ملاحظاتي من اجتماع اليوم.';
+
+  @override
+  String get skillSummaryTitle => 'تلخيص';
+
+  @override
+  String get skillSummaryDescription => 'يعرض النقاط الرئيسية لنص طويل.';
+
+  @override
+  String get skillSummaryExample => 'لخّص لي هذا المقال.';
+
+  @override
+  String get skillPlanTitle => 'وضع خطة';
+
+  @override
+  String get skillPlanDescription => 'يقسم الهدف إلى خطوات واضحة.';
+
+  @override
+  String get skillPlanExample => 'أريد فتح متجر إلكتروني خلال شهرين.';
+
+  @override
+  String get skillCodeReviewTitle => 'مراجعة الكود';
+
+  @override
+  String get skillCodeReviewDescription => 'يجد الأخطاء ويقترح حلولًا.';
+
+  @override
+  String get skillCodeReviewExample => 'راجع لي هذه الدالة.';
+
+  @override
+  String get skillDebugTitle => 'العثور على الخطأ';
+
+  @override
+  String get skillDebugDescription => 'يجد السبب المحتمل للخطأ.';
+
+  @override
+  String get skillDebugExample => 'لماذا يعرض تطبيقي هذا الخطأ؟';
+
+  @override
+  String get skillRecipeTitle => 'الطبخ بما لدي';
+
+  @override
+  String get skillRecipeDescription => 'يقترح طبقًا من المكونات المتوفرة لديك.';
+
+  @override
+  String get skillRecipeExample => 'لدي بيض وطماطم وجبن.';
+
+  @override
+  String get skillTripTitle => 'تخطيط رحلة';
+
+  @override
+  String get skillTripDescription => 'ينشئ خطة سفر يومًا بيوم.';
+
+  @override
+  String get skillTripExample => 'ثلاثة أيام في روما بميزانية صغيرة.';
+
+  @override
   String get pluginsAccess =>
       'اتصل عبر Composio. تتم مشاركة تفاصيل الإجراءات ونتائجها مع النموذج.';
 

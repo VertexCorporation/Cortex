@@ -2829,6 +2829,153 @@ class AppLocalizationsHu extends AppLocalizations {
   String get pluginsUse => 'Használat a csevegésben';
 
   @override
+  String get skillsTitle => 'Készségek';
+
+  @override
+  String get skillsDescription => 'Kész utasítások gyakori feladatokhoz';
+
+  @override
+  String get skillsSearch => 'Készségek keresése';
+
+  @override
+  String get skillsEmpty => 'Nincs találat';
+
+  @override
+  String get skillsExample => 'Példa';
+
+  @override
+  String get skillsWriting => 'Írás';
+
+  @override
+  String get skillsLearning => 'Tanulás';
+
+  @override
+  String get skillsWork => 'Munka';
+
+  @override
+  String get skillsSoftware => 'Szoftver';
+
+  @override
+  String get skillsDaily => 'Mindennapok';
+
+  @override
+  String get skillEmailTitle => 'E-mail írása';
+
+  @override
+  String get skillEmailDescription => 'Rövid jegyzetből teljes e-mailt készít.';
+
+  @override
+  String get skillEmailExample => 'Kérj a főnökömtől szabadnapot péntekre.';
+
+  @override
+  String get skillPolishTitle => 'Szöveg javítása';
+
+  @override
+  String get skillPolishDescription =>
+      'Kijavítja a hibákat és gördülékenyebbé teszi a szöveget.';
+
+  @override
+  String get skillPolishExample =>
+      'Javítsd ki: Az állás miatt írok önnek kérdezni.';
+
+  @override
+  String get skillTranslateTitle => 'Fordítás';
+
+  @override
+  String get skillTranslateDescription =>
+      'Természetesen fordít és megőrzi a hangnemet.';
+
+  @override
+  String get skillTranslateExample => 'Fordítsd le ezt az üzenetet németre.';
+
+  @override
+  String get skillExplainTitle => 'Egyszerű magyarázat';
+
+  @override
+  String get skillExplainDescription =>
+      'A nehéz témát könnyű lépésekre bontja.';
+
+  @override
+  String get skillExplainExample => 'Hogyan működik az infláció?';
+
+  @override
+  String get skillFlashcardsTitle => 'Tanulókártyák készítése';
+
+  @override
+  String get skillFlashcardsDescription =>
+      'Témából vagy szövegből tanulókártyákat készít.';
+
+  @override
+  String get skillFlashcardsExample => 'Készíts 10 kártyát az emberi szívről.';
+
+  @override
+  String get skillMeetingTitle => 'Megbeszélés összefoglalója';
+
+  @override
+  String get skillMeetingDescription =>
+      'Kigyűjti a döntéseket és feladatokat a jegyzeteidből.';
+
+  @override
+  String get skillMeetingExample => 'Itt vannak a mai megbeszélés jegyzetei.';
+
+  @override
+  String get skillSummaryTitle => 'Összefoglalás';
+
+  @override
+  String get skillSummaryDescription =>
+      'Megadja egy hosszú szöveg fő pontjait.';
+
+  @override
+  String get skillSummaryExample => 'Foglald össze nekem ezt a cikket.';
+
+  @override
+  String get skillPlanTitle => 'Terv készítése';
+
+  @override
+  String get skillPlanDescription => 'Világos lépésekre bont egy célt.';
+
+  @override
+  String get skillPlanExample =>
+      'Két hónapon belül webáruházat szeretnék nyitni.';
+
+  @override
+  String get skillCodeReviewTitle => 'Kód ellenőrzése';
+
+  @override
+  String get skillCodeReviewDescription =>
+      'Megtalálja a hibákat és javítást javasol.';
+
+  @override
+  String get skillCodeReviewExample => 'Nézd át nekem ezt a függvényt.';
+
+  @override
+  String get skillDebugTitle => 'A hiba megkeresése';
+
+  @override
+  String get skillDebugDescription => 'Megkeresi egy hiba valószínű okát.';
+
+  @override
+  String get skillDebugExample => 'Miért írja ki az alkalmazásom ezt a hibát?';
+
+  @override
+  String get skillRecipeTitle => 'Főzés abból, ami van';
+
+  @override
+  String get skillRecipeDescription => 'Ételt javasol a hozzávalóidból.';
+
+  @override
+  String get skillRecipeExample => 'Van tojásom, paradicsomom és sajtom.';
+
+  @override
+  String get skillTripTitle => 'Utazás tervezése';
+
+  @override
+  String get skillTripDescription => 'Napokra bontott útitervet készít.';
+
+  @override
+  String get skillTripExample => 'Három nap Rómában kis költségvetéssel.';
+
+  @override
   String get pluginsAccess =>
       'Kapcsolódás a Composio segítségével. A modell megkapja a részleteket és az eredményeket.';
 

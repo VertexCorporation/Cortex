@@ -2821,6 +2821,152 @@ class AppLocalizationsAz extends AppLocalizations {
   String get pluginsUse => 'Söhbətdə istifadə et';
 
   @override
+  String get skillsTitle => 'Bacarıqlar';
+
+  @override
+  String get skillsDescription => 'Tez-tez görülən işlər üçün hazır təlimatlar';
+
+  @override
+  String get skillsSearch => 'Bacarıq axtar';
+
+  @override
+  String get skillsEmpty => 'Bacarıq tapılmadı';
+
+  @override
+  String get skillsExample => 'Nümunə';
+
+  @override
+  String get skillsWriting => 'Yazı';
+
+  @override
+  String get skillsLearning => 'Öyrənmə';
+
+  @override
+  String get skillsWork => 'İş';
+
+  @override
+  String get skillsSoftware => 'Proqram təminatı';
+
+  @override
+  String get skillsDaily => 'Gündəlik həyat';
+
+  @override
+  String get skillEmailTitle => 'E-poçt yaz';
+
+  @override
+  String get skillEmailDescription => 'Qısa qeyddən tam e-poçt hazırlayır.';
+
+  @override
+  String get skillEmailExample => 'Müdirimdən cümə günü üçün icazə istə.';
+
+  @override
+  String get skillPolishTitle => 'Mətnimi yaxşılaşdır';
+
+  @override
+  String get skillPolishDescription =>
+      'Səhvləri düzəldir və mətni daha axıcı edir.';
+
+  @override
+  String get skillPolishExample =>
+      'Bunu düzəlt: İş elanı haqqında soruşmaq üçün yazıram sizə.';
+
+  @override
+  String get skillTranslateTitle => 'Tərcümə et';
+
+  @override
+  String get skillTranslateDescription =>
+      'Təbii tərcümə edir və üslubu qoruyur.';
+
+  @override
+  String get skillTranslateExample => 'Bu mesajı alman dilinə tərcümə et.';
+
+  @override
+  String get skillExplainTitle => 'Sadə izah et';
+
+  @override
+  String get skillExplainDescription => 'Çətin mövzunu asan addımlara bölür.';
+
+  @override
+  String get skillExplainExample => 'İnflyasiya necə işləyir?';
+
+  @override
+  String get skillFlashcardsTitle => 'Öyrənmə kartları hazırla';
+
+  @override
+  String get skillFlashcardsDescription =>
+      'Mövzunu və ya mətni öyrənmə kartlarına çevirir.';
+
+  @override
+  String get skillFlashcardsExample => 'İnsan ürəyi haqqında 10 kart hazırla.';
+
+  @override
+  String get skillMeetingTitle => 'İclas xülasəsi';
+
+  @override
+  String get skillMeetingDescription =>
+      'Qeydlərindən qərarları və tapşırıqları çıxarır.';
+
+  @override
+  String get skillMeetingExample => 'Bugünkü iclasın qeydləri bunlardır.';
+
+  @override
+  String get skillSummaryTitle => 'Xülasə et';
+
+  @override
+  String get skillSummaryDescription => 'Uzun mətnin əsas məqamlarını verir.';
+
+  @override
+  String get skillSummaryExample => 'Bu məqaləni mənim üçün xülasə et.';
+
+  @override
+  String get skillPlanTitle => 'Plan qur';
+
+  @override
+  String get skillPlanDescription => 'Məqsədi aydın addımlara bölür.';
+
+  @override
+  String get skillPlanExample =>
+      'İki ay ərzində onlayn mağaza açmaq istəyirəm.';
+
+  @override
+  String get skillCodeReviewTitle => 'Kodu yoxla';
+
+  @override
+  String get skillCodeReviewDescription =>
+      'Səhvləri tapır və həll təklif edir.';
+
+  @override
+  String get skillCodeReviewExample => 'Bu funksiyanı mənim üçün yoxla.';
+
+  @override
+  String get skillDebugTitle => 'Xətanı tap';
+
+  @override
+  String get skillDebugDescription => 'Xətanın ehtimal olunan səbəbini tapır.';
+
+  @override
+  String get skillDebugExample => 'Tətbiqim niyə bu xətanı göstərir?';
+
+  @override
+  String get skillRecipeTitle => 'Evdə olanlarla bişir';
+
+  @override
+  String get skillRecipeDescription =>
+      'Əlindəki məhsullardan yemək təklif edir.';
+
+  @override
+  String get skillRecipeExample => 'Yumurta, pomidor və pendirim var.';
+
+  @override
+  String get skillTripTitle => 'Səyahət planla';
+
+  @override
+  String get skillTripDescription => 'Gün-gün səyahət planı hazırlayır.';
+
+  @override
+  String get skillTripExample => 'Kiçik büdcə ilə Romada üç gün.';
+
+  @override
   String get pluginsAccess =>
       'Composio ilə qoşul. Əməliyyatın təfərrüatları və nəticələri modellə paylaşılır.';
 
