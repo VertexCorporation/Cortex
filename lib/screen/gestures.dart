@@ -26,7 +26,10 @@ extension _MainScreenStateGestures on MainScreenState {
       _beginAxonInteraction();
     }
     final mobile = MediaQuery.sizeOf(context).width < CortexDesign.expanded;
-    _axonController.animateTo(
+    final settle = target == 0
+        ? _axonController.animateBack
+        : _axonController.animateTo;
+    settle(
       target,
       duration: axonSettleDuration(
         from: _axonController.value,

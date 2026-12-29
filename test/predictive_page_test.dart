@@ -1,0 +1,79 @@
+import 'package:cortex/routes.dart';
+import 'package:cortex/sheet_motion.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+PredictiveBackEvent _edge(double progress) => PredictiveBackEvent.fromMap({
+  'progress': progress,
+  'touchOffset': [1.0, 160.0],
+  'swipeEdge': 0,
+});
+
+void main() {
+  for (final direction in TextDirection.values) {
+    testWidgets('Page tracks, cancels and resumes back in $direction', (
+      tester,
+    ) async {
+      final key = GlobalKey<NavigatorState>();
+      final observer = SheetBackObserver();
+      await tester.pumpWidget(
+        MaterialApp(
+          navigatorKey: key,
+          navigatorObservers: [observer],
+          theme: ThemeData(
+            platform: TargetPlatform.android,
+            pageTransitionsTheme: const PageTransitionsTheme(
+              builders: {
+                TargetPlatform.android: CortexAndroidPageTransitionsBuilder(),
+              },
+            ),
+          ),
+          builder: (_, child) =>
+              Directionality(textDirection: direction, child: child!),
+          home: const Scaffold(),
+        ),
+      );
+      final nav = key.currentState!;
+      expect(observer.handleStartBackGesture(_edge(0)), isFalse);
+      const page = SizedBox.expand(key: ValueKey('settings'));
+      final target = find.byWidget(page);
+      final width = tester.getSize(find.byType(Navigator)).width;
+      final sign = direction == TextDirection.ltr ? 1 : -1;
+      double offset() => sign * tester.getTopLeft(target).dx / width;
+
+      nav.push(MaterialPageRoute<void>(builder: (_) => page));
+      await tester.pumpAndSettle();
+      expect(observer.handleStartBackGesture(_edge(0)), isTrue);
+      for (final p in [.25, .72, .36]) {
+        observer.handleUpdateBackGestureProgress(_edge(p));
+        await tester.pump();
+        expect(offset(), closeTo(p, .001));
+        expect(tester.getRect(target).width, closeTo(width, .01));
+      }
+      observer.handleCancelBackGesture();
+      await tester.pumpAndSettle();
+      expect(offset(), closeTo(0, .001));
+      expect(nav.userGestureInProgress, isFalse);
+
+      expect(observer.handleStartBackGesture(_edge(0)), isTrue);
+      observer.handleUpdateBackGestureProgress(_edge(.6));
+      await tester.pump();
+      observer.handleCommitBackGesture();
+      await tester.pump();
+      expect(offset(), closeTo(.6, .001));
+      await tester.pump(const Duration(milliseconds: 40));
+      expect(offset(), greaterThan(.6));
+      await tester.pumpAndSettle();
+      expect(target, findsNothing);
+      expect(nav.canPop(), isFalse);
+      expect(nav.userGestureInProgress, isFalse);
+
+      nav.push(MaterialPageRoute<void>(
+        builder: (_) => const PopScope<void>(canPop: false, child: page),
+      ));
+      await tester.pumpAndSettle();
+      expect(observer.handleStartBackGesture(_edge(0)), isFalse);
+    });
+  }
+}

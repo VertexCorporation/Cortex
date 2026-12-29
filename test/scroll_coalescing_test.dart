@@ -30,12 +30,14 @@ void main() {
       );
       final requests = List.generate(50, (_) => service.scrollToBottom());
       expect(controller.offset, 0);
-      await tester.pump();
+      // The service animates ScrollPosition directly after endOfFrame.
+      // Advance the test clock before awaiting the animation's future.
+      await tester.pumpAndSettle();
       await Future.wait(requests);
       expect(controller.offset, controller.position.maxScrollExtent);
       controller.jumpTo(0);
       final next = service.scrollToBottom();
-      await tester.pump();
+      await tester.pumpAndSettle();
       await next;
       expect(controller.offset, controller.position.maxScrollExtent);
       expect(controller.animations, 0);

@@ -187,8 +187,8 @@ class MainScreenState extends State<MainScreen>
     if (!mounted || ModalRoute.isCurrentOf(context) != true ||
         backEvent.isButtonEvent || _isSearchFocused || _axonController.isAnimating ||
         _backPreview.isAnimating || MediaQuery.viewInsetsOf(context).bottom > 0) return false;
-    _axonGesture = _axonController.isCompleted;
-    _tabGesture = !_axonGesture && _currentView != MainScreenView.chat;
+    _axonGesture = axonOwnsBack(_axonController);
+    _tabGesture = _axonController.value == 0 && _currentView != MainScreenView.chat;
     return _axonGesture || _tabGesture;
   }
 
