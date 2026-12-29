@@ -26,6 +26,8 @@ class _Sync extends ChangeNotifier implements SyncController {
   @override
   bool get isBusy => false;
   @override
+  bool get canCancel => false;
+  @override
   bool get enabled => false;
   @override
   bool get wifiOnly => true;

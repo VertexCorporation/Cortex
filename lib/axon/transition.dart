@@ -6,6 +6,11 @@ import 'package:flutter/rendering.dart';
 
 const axonOpenDuration = Duration(milliseconds: 200);
 
+/// A completed animateTo(0) still reports AnimationStatus.completed.
+/// Only a fully visible, stationary drawer owns predictive back.
+bool axonOwnsBack(AnimationController drawer) =>
+    !drawer.isAnimating && drawer.value == drawer.upperBound;
+
 Duration axonSettleDuration({
   required double from,
   required double target,

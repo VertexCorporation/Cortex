@@ -60,7 +60,7 @@ class WelcomeRoute extends PopupRoute<void> {
   }
 }
 
-/// Only the topmost, dismissible sheet may claim Android predictive back.
+/// Drive only the top route. The first page belongs to the main shell.
 /// Native Flutter bottom sheets still own their vertical drag physics on both OSes.
 class SheetBackObserver extends NavigatorObserver with WidgetsBindingObserver {
   ModalRoute<dynamic>? _top;
@@ -81,7 +81,11 @@ class SheetBackObserver extends NavigatorObserver with WidgetsBindingObserver {
         route.popGestureInProgress) {
       return false;
     }
-    if (route is ModalBottomSheetRoute) {
+    if (route is PageRoute) {
+      if (route.isFirst || route.popDisposition != RoutePopDisposition.pop) {
+        return false;
+      }
+    } else if (route is ModalBottomSheetRoute) {
       if (!route.isDismissible || !route.enableDrag) return false;
     } else if (route is RawDialogRoute) {
       if (!route.barrierDismissible) return false;
@@ -99,6 +103,11 @@ class SheetBackObserver extends NavigatorObserver with WidgetsBindingObserver {
     if (route == null || !route.isCurrent) return;
     // Standard sheets apply an extra ease-out curve to their route value.
     final p = backEvent.progress.clamp(0.0, 1.0);
+    if (route is PageRoute) {
+      // Keep the route alive even at the end of a reversible swipe.
+      route.handleUpdateBackGestureProgress(progress: (1 - p).clamp(.001, 1.0));
+      return;
+    }
     route.handleUpdateBackGestureProgress(
       progress: route is WelcomeRoute || route is RawDialogRoute
           ? 1 - .92 * p

@@ -11,7 +11,7 @@ extension _SecurityStateSessions on _SecurityState {
         if (e.details is Map && e.details['reason'] == 'session-revoked') rethrow;
         if (e.code == 'unauthenticated') {
           await user.getIdToken(true);
-          await FirebaseAppCheck.instance.getToken(true);
+          await appAttestation.token(force: true);
         } else if (e.code == 'unavailable' || e.code == 'deadline-exceeded') {
           await Future<void>.delayed(const Duration(milliseconds: 650));
         } else {

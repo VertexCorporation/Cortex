@@ -3,7 +3,7 @@ part of '../plugins_test.dart';
 void _registerActions() {
   test('plain web queries allow native grounding and keep file tools when scoped', () async {
     final auth = TestAuth()..user = TestUser('u', (_) async => 'token');
-    final dio = Dio();
+    final dio = _attestedTestDio();
     addTearDown(() => dio.close(force: true));
     late Json request;
     dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
@@ -28,7 +28,7 @@ void _registerActions() {
     expect(turn.routingHint, contains('gmail'));
     expect(turn.routingHint, isNot(contains(gmail.account!)));
     final auth = TestAuth()..user = TestUser('u', (_) async => 'token');
-    final dio = Dio();
+    final dio = _attestedTestDio();
     addTearDown(() => dio.close(force: true));
     final batch = [
       for (final id in ['a', 'b'])
@@ -348,7 +348,7 @@ void _registerActions() {
 
   test('incomplete or unoffered SSE batches never reach the dispatcher', () async {
     final auth = TestAuth()..user = TestUser('u', (_) async => 'token');
-    final dio = Dio();
+    final dio = _attestedTestDio();
     addTearDown(() => dio.close(force: true));
     final api = ApiService(auth: auth, dio: dio);
     const done = 'event: done\ndata: {"truncated":false}\n\n';
@@ -387,7 +387,7 @@ void _registerActions() {
       (_, _, _, _) async => true,
     );
     final auth = TestAuth()..user = TestUser('u', (_) async => 'token');
-    final dio = Dio();
+    final dio = _attestedTestDio();
     addTearDown(() => dio.close(force: true));
     final bodies = <Json>[];
     dio.interceptors.add(
@@ -458,3 +458,11 @@ void _registerActions() {
     expect(client.executions, 1);
   });
 }
+
+
+// Plugin tests intercept requests locally and have no native Firebase app.
+Dio _attestedTestDio() => Dio()
+  ..interceptors.add(FulcrumAppCheckInterceptor(
+    readToken: () async => 'fixture-attestation',
+    refreshToken: () async => 'renewed-fixture-attestation',
+  ));
