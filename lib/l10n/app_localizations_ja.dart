@@ -96,6 +96,39 @@ class AppLocalizationsJa extends AppLocalizations {
   String get prefOther => 'その他:';
 
   @override
+  String get advancedTitle => '詳細設定';
+
+  @override
+  String get apiKeysTitle => 'APIキー';
+
+  @override
+  String get apiKeysNote => 'キーはこのデバイスにのみ安全に保存されます。';
+
+  @override
+  String get apiKeysAdd => 'キーを追加';
+
+  @override
+  String get apiKeysField => 'APIキー';
+
+  @override
+  String get apiKeysAccountId => 'アカウントID';
+
+  @override
+  String get apiKeysWorks => '使用可能';
+
+  @override
+  String get apiKeysRejected => 'プロバイダーがこのキーを受け付けませんでした。';
+
+  @override
+  String get apiKeysUnavailable => 'キーを確認できませんでした。後でもう一度お試しください。';
+
+  @override
+  String get apiKeysSave => '確認して保存';
+
+  @override
+  String get apiKeysRemoveConfirm => 'このキーを削除しますか？';
+
+  @override
   String get prefGuest => 'サインインされていない';
 
   @override

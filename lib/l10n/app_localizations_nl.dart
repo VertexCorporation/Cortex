@@ -101,6 +101,42 @@ class AppLocalizationsNl extends AppLocalizations {
   String get prefOther => 'Overige gevallen';
 
   @override
+  String get advancedTitle => 'Geavanceerd';
+
+  @override
+  String get apiKeysTitle => 'API-sleutels';
+
+  @override
+  String get apiKeysNote =>
+      'Sleutels worden veilig en alleen op dit apparaat bewaard.';
+
+  @override
+  String get apiKeysAdd => 'Sleutel toevoegen';
+
+  @override
+  String get apiKeysField => 'API-sleutel';
+
+  @override
+  String get apiKeysAccountId => 'Account-ID';
+
+  @override
+  String get apiKeysWorks => 'Werkt';
+
+  @override
+  String get apiKeysRejected =>
+      'De aanbieder heeft deze sleutel niet geaccepteerd.';
+
+  @override
+  String get apiKeysUnavailable =>
+      'De sleutel kon niet worden gecontroleerd. Probeer het later opnieuw.';
+
+  @override
+  String get apiKeysSave => 'Controleren en opslaan';
+
+  @override
+  String get apiKeysRemoveConfirm => 'Deze sleutel verwijderen?';
+
+  @override
   String get prefGuest => 'Niet aangemeld';
 
   @override

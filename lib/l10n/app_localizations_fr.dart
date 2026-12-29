@@ -102,6 +102,41 @@ class AppLocalizationsFr extends AppLocalizations {
   String get prefOther => 'Autres';
 
   @override
+  String get advancedTitle => 'Avancé';
+
+  @override
+  String get apiKeysTitle => 'Clés API';
+
+  @override
+  String get apiKeysNote =>
+      'Les clés sont conservées en sécurité, uniquement sur cet appareil.';
+
+  @override
+  String get apiKeysAdd => 'Ajouter une clé';
+
+  @override
+  String get apiKeysField => 'Clé API';
+
+  @override
+  String get apiKeysAccountId => 'Identifiant de compte';
+
+  @override
+  String get apiKeysWorks => 'Fonctionne';
+
+  @override
+  String get apiKeysRejected => 'Le fournisseur n’a pas accepté cette clé.';
+
+  @override
+  String get apiKeysUnavailable =>
+      'Impossible de vérifier la clé. Réessayez plus tard.';
+
+  @override
+  String get apiKeysSave => 'Vérifier et enregistrer';
+
+  @override
+  String get apiKeysRemoveConfirm => 'Supprimer cette clé ?';
+
+  @override
   String get prefGuest => 'Non connecté';
 
   @override

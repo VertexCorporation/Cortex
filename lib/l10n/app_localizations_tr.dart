@@ -100,6 +100,41 @@ class AppLocalizationsTr extends AppLocalizations {
   String get prefOther => 'Diğer';
 
   @override
+  String get advancedTitle => 'Gelişmiş';
+
+  @override
+  String get apiKeysTitle => 'API anahtarları';
+
+  @override
+  String get apiKeysNote =>
+      'Anahtarlar yalnızca bu cihazda, güvenli şekilde saklanır.';
+
+  @override
+  String get apiKeysAdd => 'Anahtar ekle';
+
+  @override
+  String get apiKeysField => 'API anahtarı';
+
+  @override
+  String get apiKeysAccountId => 'Hesap kimliği';
+
+  @override
+  String get apiKeysWorks => 'Çalışıyor';
+
+  @override
+  String get apiKeysRejected => 'Sağlayıcı bu anahtarı kabul etmedi.';
+
+  @override
+  String get apiKeysUnavailable =>
+      'Anahtar denenemedi. Daha sonra tekrar dene.';
+
+  @override
+  String get apiKeysSave => 'Dene ve kaydet';
+
+  @override
+  String get apiKeysRemoveConfirm => 'Bu anahtar silinsin mi?';
+
+  @override
   String get prefGuest => 'Oturum açılmadı';
 
   @override

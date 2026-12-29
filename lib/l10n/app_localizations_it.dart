@@ -103,6 +103,41 @@ class AppLocalizationsIt extends AppLocalizations {
   String get prefOther => 'Altri';
 
   @override
+  String get advancedTitle => 'Avanzate';
+
+  @override
+  String get apiKeysTitle => 'Chiavi API';
+
+  @override
+  String get apiKeysNote =>
+      'Le chiavi sono salvate in modo sicuro, solo su questo dispositivo.';
+
+  @override
+  String get apiKeysAdd => 'Aggiungi chiave';
+
+  @override
+  String get apiKeysField => 'Chiave API';
+
+  @override
+  String get apiKeysAccountId => 'ID account';
+
+  @override
+  String get apiKeysWorks => 'Funziona';
+
+  @override
+  String get apiKeysRejected => 'Il fornitore non ha accettato questa chiave.';
+
+  @override
+  String get apiKeysUnavailable =>
+      'Impossibile verificare la chiave. Riprova più tardi.';
+
+  @override
+  String get apiKeysSave => 'Verifica e salva';
+
+  @override
+  String get apiKeysRemoveConfirm => 'Rimuovere questa chiave?';
+
+  @override
   String get prefGuest => 'Accesso non effettuato';
 
   @override

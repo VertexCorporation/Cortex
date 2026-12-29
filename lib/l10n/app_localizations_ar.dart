@@ -97,6 +97,39 @@ class AppLocalizationsAr extends AppLocalizations {
   String get prefOther => 'مسائل أخرى';
 
   @override
+  String get advancedTitle => 'متقدم';
+
+  @override
+  String get apiKeysTitle => 'مفاتيح API';
+
+  @override
+  String get apiKeysNote => 'تُحفظ المفاتيح بأمان على هذا الجهاز فقط.';
+
+  @override
+  String get apiKeysAdd => 'إضافة مفتاح';
+
+  @override
+  String get apiKeysField => 'مفتاح API';
+
+  @override
+  String get apiKeysAccountId => 'معرّف الحساب';
+
+  @override
+  String get apiKeysWorks => 'يعمل';
+
+  @override
+  String get apiKeysRejected => 'لم يقبل المزوّد هذا المفتاح.';
+
+  @override
+  String get apiKeysUnavailable => 'تعذّر التحقق من المفتاح. حاول لاحقًا.';
+
+  @override
+  String get apiKeysSave => 'تحقق واحفظ';
+
+  @override
+  String get apiKeysRemoveConfirm => 'هل تريد إزالة هذا المفتاح؟';
+
+  @override
   String get prefGuest => 'لم تسجل الدخول';
 
   @override

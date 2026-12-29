@@ -100,6 +100,41 @@ class AppLocalizationsCs extends AppLocalizations {
   String get prefOther => 'Ostatní';
 
   @override
+  String get advancedTitle => 'Pokročilé';
+
+  @override
+  String get apiKeysTitle => 'Klíče API';
+
+  @override
+  String get apiKeysNote =>
+      'Klíče se ukládají bezpečně a jen v tomto zařízení.';
+
+  @override
+  String get apiKeysAdd => 'Přidat klíč';
+
+  @override
+  String get apiKeysField => 'Klíč API';
+
+  @override
+  String get apiKeysAccountId => 'ID účtu';
+
+  @override
+  String get apiKeysWorks => 'Funguje';
+
+  @override
+  String get apiKeysRejected => 'Poskytovatel tento klíč nepřijal.';
+
+  @override
+  String get apiKeysUnavailable =>
+      'Klíč se nepodařilo ověřit. Zkus to později.';
+
+  @override
+  String get apiKeysSave => 'Ověřit a uložit';
+
+  @override
+  String get apiKeysRemoveConfirm => 'Odebrat tento klíč?';
+
+  @override
   String get prefGuest => 'Nepřihlášení';
 
   @override

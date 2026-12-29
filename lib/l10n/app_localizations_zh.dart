@@ -95,6 +95,39 @@ class AppLocalizationsZh extends AppLocalizations {
   String get prefOther => '其他人员';
 
   @override
+  String get advancedTitle => '高级';
+
+  @override
+  String get apiKeysTitle => 'API 密钥';
+
+  @override
+  String get apiKeysNote => '密钥仅安全地保存在此设备上。';
+
+  @override
+  String get apiKeysAdd => '添加密钥';
+
+  @override
+  String get apiKeysField => 'API 密钥';
+
+  @override
+  String get apiKeysAccountId => '账户 ID';
+
+  @override
+  String get apiKeysWorks => '可用';
+
+  @override
+  String get apiKeysRejected => '服务商未接受此密钥。';
+
+  @override
+  String get apiKeysUnavailable => '无法检查密钥，请稍后重试。';
+
+  @override
+  String get apiKeysSave => '检查并保存';
+
+  @override
+  String get apiKeysRemoveConfirm => '移除此密钥？';
+
+  @override
   String get prefGuest => '未签名';
 
   @override

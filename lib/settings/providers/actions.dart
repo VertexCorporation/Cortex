@@ -7,6 +7,7 @@ import '../../initialization.dart';
 import '../../internet.dart';
 import '../../l10n/app_localizations.dart';
 import '../../notifications/introvert.dart';
+import '../advanced/keys.dart';
 import '../services/auth.dart';
 import '../services/profile.dart';
 import 'general.dart'; // Import to access freezeForLogout
@@ -231,6 +232,11 @@ class SettingsActionProvider with ChangeNotifier {
 
     try {
       await _profileService.requestAccountDeletion(expectedUid);
+      try {
+        await ApiKeys().removeAll(expectedUid);
+      } catch (_) {
+        debugPrint('SettingsActionProvider: could not remove API keys');
+      }
       if (_authService.currentUser?.uid != expectedUid) return;
       _notificationService.showNotification(
           message: localizations.accountDeletionRequested,

@@ -100,6 +100,40 @@ class AppLocalizationsAz extends AppLocalizations {
   String get prefOther => 'Digər';
 
   @override
+  String get advancedTitle => 'Qabaqcıl';
+
+  @override
+  String get apiKeysTitle => 'API açarları';
+
+  @override
+  String get apiKeysNote => 'Açarlar yalnız bu cihazda, təhlükəsiz saxlanılır.';
+
+  @override
+  String get apiKeysAdd => 'Açar əlavə et';
+
+  @override
+  String get apiKeysField => 'API açarı';
+
+  @override
+  String get apiKeysAccountId => 'Hesab ID-si';
+
+  @override
+  String get apiKeysWorks => 'İşləyir';
+
+  @override
+  String get apiKeysRejected => 'Provayder bu açarı qəbul etmədi.';
+
+  @override
+  String get apiKeysUnavailable =>
+      'Açarı yoxlamaq olmadı. Sonra yenidən cəhd et.';
+
+  @override
+  String get apiKeysSave => 'Yoxla və saxla';
+
+  @override
+  String get apiKeysRemoveConfirm => 'Bu açar silinsin?';
+
+  @override
   String get prefGuest => 'Qeyd olunub';
 
   @override

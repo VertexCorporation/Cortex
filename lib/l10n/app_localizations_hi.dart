@@ -100,6 +100,41 @@ class AppLocalizationsHi extends AppLocalizations {
   String get prefOther => 'अन्य';
 
   @override
+  String get advancedTitle => 'उन्नत';
+
+  @override
+  String get apiKeysTitle => 'API कुंजियाँ';
+
+  @override
+  String get apiKeysNote =>
+      'कुंजियाँ सुरक्षित रूप से केवल इसी डिवाइस पर रखी जाती हैं।';
+
+  @override
+  String get apiKeysAdd => 'कुंजी जोड़ें';
+
+  @override
+  String get apiKeysField => 'API कुंजी';
+
+  @override
+  String get apiKeysAccountId => 'खाता आईडी';
+
+  @override
+  String get apiKeysWorks => 'काम कर रही है';
+
+  @override
+  String get apiKeysRejected => 'प्रदाता ने यह कुंजी स्वीकार नहीं की।';
+
+  @override
+  String get apiKeysUnavailable =>
+      'कुंजी जाँची नहीं जा सकी। बाद में फिर कोशिश करें।';
+
+  @override
+  String get apiKeysSave => 'जाँचें और सहेजें';
+
+  @override
+  String get apiKeysRemoveConfirm => 'यह कुंजी हटाएँ?';
+
+  @override
   String get prefGuest => 'साइन इन नहीं';
 
   @override

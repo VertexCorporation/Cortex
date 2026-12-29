@@ -100,6 +100,39 @@ class AppLocalizationsEn extends AppLocalizations {
   String get prefOther => 'Other';
 
   @override
+  String get advancedTitle => 'Advanced';
+
+  @override
+  String get apiKeysTitle => 'API keys';
+
+  @override
+  String get apiKeysNote => 'Keys are stored securely, only on this device.';
+
+  @override
+  String get apiKeysAdd => 'Add key';
+
+  @override
+  String get apiKeysField => 'API key';
+
+  @override
+  String get apiKeysAccountId => 'Account ID';
+
+  @override
+  String get apiKeysWorks => 'Working';
+
+  @override
+  String get apiKeysRejected => 'The provider did not accept this key.';
+
+  @override
+  String get apiKeysUnavailable => 'Could not check the key. Try again later.';
+
+  @override
+  String get apiKeysSave => 'Check and save';
+
+  @override
+  String get apiKeysRemoveConfirm => 'Remove this key?';
+
+  @override
   String get prefGuest => 'Not signed in';
 
   @override

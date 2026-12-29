@@ -95,6 +95,39 @@ class AppLocalizationsKo extends AppLocalizations {
   String get prefOther => '이름 *';
 
   @override
+  String get advancedTitle => '고급';
+
+  @override
+  String get apiKeysTitle => 'API 키';
+
+  @override
+  String get apiKeysNote => '키는 이 기기에만 안전하게 저장됩니다.';
+
+  @override
+  String get apiKeysAdd => '키 추가';
+
+  @override
+  String get apiKeysField => 'API 키';
+
+  @override
+  String get apiKeysAccountId => '계정 ID';
+
+  @override
+  String get apiKeysWorks => '작동 중';
+
+  @override
+  String get apiKeysRejected => '제공업체가 이 키를 승인하지 않았습니다.';
+
+  @override
+  String get apiKeysUnavailable => '키를 확인할 수 없습니다. 나중에 다시 시도하세요.';
+
+  @override
+  String get apiKeysSave => '확인 후 저장';
+
+  @override
+  String get apiKeysRemoveConfirm => '이 키를 삭제할까요?';
+
+  @override
   String get prefGuest => '로그인하지 않음';
 
   @override

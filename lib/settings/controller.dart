@@ -21,6 +21,8 @@ import '../fog.dart';
 import '../l10n/app_localizations.dart';
 import '../theme.dart';
 import 'sections/data_sync.dart';
+import 'advanced/keys.dart';
+import 'advanced/screen.dart';
 import 'sections/delete.dart';
 import 'sections/header.dart';
 import 'sections/language.dart';
@@ -175,6 +177,7 @@ class _SettingsScreenState extends State<SettingsScreen>
       const PersonalizationSection(),
       const SecuritySection(),
       const DataSyncSection(),
+      if (advancedSettingsEnabled && !isAnonymous) const AdvancedSection(),
       SettingLabel(l10n.prefOther),
       SettingGroup([
         SettingRow(

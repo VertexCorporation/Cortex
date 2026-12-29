@@ -100,6 +100,41 @@ class AppLocalizationsSv extends AppLocalizations {
   String get prefOther => 'Andra';
 
   @override
+  String get advancedTitle => 'Avancerat';
+
+  @override
+  String get apiKeysTitle => 'API-nycklar';
+
+  @override
+  String get apiKeysNote =>
+      'Nycklar sparas säkert och bara på den här enheten.';
+
+  @override
+  String get apiKeysAdd => 'Lägg till nyckel';
+
+  @override
+  String get apiKeysField => 'API-nyckel';
+
+  @override
+  String get apiKeysAccountId => 'Konto-ID';
+
+  @override
+  String get apiKeysWorks => 'Fungerar';
+
+  @override
+  String get apiKeysRejected => 'Leverantören godkände inte nyckeln.';
+
+  @override
+  String get apiKeysUnavailable =>
+      'Nyckeln kunde inte kontrolleras. Försök igen senare.';
+
+  @override
+  String get apiKeysSave => 'Kontrollera och spara';
+
+  @override
+  String get apiKeysRemoveConfirm => 'Ta bort den här nyckeln?';
+
+  @override
   String get prefGuest => 'Inte inloggad';
 
   @override

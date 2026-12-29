@@ -361,6 +361,8 @@ Use this document to locate code: when you know a symbol but not its file, searc
 - **`lib/server/user.dart`** — Feature implementation for the server area. Declarations: `UserProvider`.
 ### `settings/`
 
+- **`lib/settings/advanced/keys.dart`** — The user's own provider API keys in secure storage, and the switch that hides Advanced (`--dart-define=ADVANCED_SETTINGS=true`). Declarations: `ApiKeys, ApiKey, KeyProvider, KeyCheck`.
+- **`lib/settings/advanced/screen.dart`** — Settings > Advanced. Declarations: `AdvancedSection, ApiKeysPanel`.
 - **`lib/settings/controller.dart`** — Controller and lifecycle/state orchestration for the settings area. Declarations: `SettingsScreen, _SettingsScreenState, _UnverifiedAccountPanel, __UnverifiedAccountPanelState`.
 - **`lib/settings/providers/actions.dart`** — Feature implementation for the settings/providers area. Declarations: `SettingsActionProvider`.
 - **`lib/settings/providers/general.dart`** — Feature implementation for the settings/providers area. Declarations: `SettingsGeneralProvider`.

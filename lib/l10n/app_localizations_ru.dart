@@ -99,6 +99,40 @@ class AppLocalizationsRu extends AppLocalizations {
   String get prefOther => 'другой';
 
   @override
+  String get advancedTitle => 'Дополнительно';
+
+  @override
+  String get apiKeysTitle => 'Ключи API';
+
+  @override
+  String get apiKeysNote => 'Ключи надёжно хранятся только на этом устройстве.';
+
+  @override
+  String get apiKeysAdd => 'Добавить ключ';
+
+  @override
+  String get apiKeysField => 'Ключ API';
+
+  @override
+  String get apiKeysAccountId => 'ID аккаунта';
+
+  @override
+  String get apiKeysWorks => 'Работает';
+
+  @override
+  String get apiKeysRejected => 'Провайдер не принял этот ключ.';
+
+  @override
+  String get apiKeysUnavailable =>
+      'Не удалось проверить ключ. Повторите позже.';
+
+  @override
+  String get apiKeysSave => 'Проверить и сохранить';
+
+  @override
+  String get apiKeysRemoveConfirm => 'Удалить этот ключ?';
+
+  @override
   String get prefGuest => 'Не подписывается';
 
   @override
