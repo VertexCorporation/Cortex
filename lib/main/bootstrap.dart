@@ -50,27 +50,9 @@ class AppBootstrap {
         Firebase.initializeApp(
           options: kIsWeb ? DefaultFirebaseOptions.web : null,
         ).then((_) async {
-          // Install providers before Firestore, auth, or callable traffic starts.
-          // Activation configures the SDK; it does not wait for attestation.
-          // Web/desktop do not have production Firebase configuration here.
-          if (!kIsWeb &&
-              (defaultTargetPlatform == TargetPlatform.android ||
-                  defaultTargetPlatform == TargetPlatform.iOS)) {
-            try {
-              await FirebaseAppCheck.instance.activate(
-                providerAndroid: kDebugMode
-                    ? const AndroidDebugProvider()
-                    : const AndroidPlayIntegrityProvider(),
-                providerApple: kDebugMode
-                    ? const AppleDebugProvider()
-                    : const AppleAppAttestWithDeviceCheckFallbackProvider(),
-              );
-            } catch (_) {
-              // Enforcement is a separate rollout. Keep startup usable if
-              // provider installation fails; never log tokens or use debug
-              // attestation as a production fallback.
-              debugPrint('[AppBootstrap] App Check activation failed.');
-            }
+          // Start attestation early without holding the splash for a token.
+          if (mobileAttestation && await appAttestation.activate()) {
+            unawaited(appAttestation.token());
           }
           try {
             FirebaseFirestore.instance.settings = const Settings(

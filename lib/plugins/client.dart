@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'package:firebase_app_check/firebase_app_check.dart';
+import 'package:cortex/network/app_attestation.dart';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show debugPrint, kDebugMode;
@@ -274,7 +274,7 @@ class PluginClient implements PluginApi, PluginPreview {
         if (status == 401) {
           final response = e.response?.data;
           if (response is Map && response['error'] == 'APP_CHECK_REQUIRED') {
-            await FirebaseAppCheck.instance.getToken(true);
+            if (await appAttestation.token(force: true) == null) rethrow;
           } else {
             token = await user.getIdToken(true);
           }

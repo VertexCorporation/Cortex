@@ -159,6 +159,8 @@ extension _ApiTransport on ApiService {
         final options = Options(
           responseType: ResponseType.stream,
           extra: {
+            'requireChatAttestation': true,
+            'fulcrumSameAccount': () => _auth.currentUser?.uid == user.uid,
             if (appCheck != null) 'fulcrumRenewedAppCheck': appCheck,
           },
           headers: {
@@ -249,6 +251,7 @@ extension _ApiTransport on ApiService {
           if (e.response?.statusCode != 401) rethrow;
           ensureCurrentUser();
           if (await appCheckRejected(e.response?.data)) {
+            reportRejectedChatAttestation();
             if (!kIsWeb && appCheck == null) {
               ensureCurrentUser();
               for (final interceptor in _dio.interceptors) {
@@ -270,6 +273,12 @@ extension _ApiTransport on ApiService {
       }
     } on DioException catch (e) {
       if (e.type == DioExceptionType.cancel) throw UserCancelledException();
+      if (e.error is ChatAccountChanged) {
+        throw ApiException(localizations.errorUserNotAuthenticated, code: 'USER_CHANGED');
+      }
+      if (e.error is ChatAttestationMissing) {
+        throw ApiException(localizations.errorServer, code: 'APP_CHECK_REQUIRED');
+      }
       final status = e.response?.statusCode;
       final (message, code) = switch (status) {
         401 => (localizations.errorUserNotAuthenticated, 'TOKEN_INVALID'),

@@ -30,6 +30,7 @@ void main() {
   late List<String?> attestations;
   late Future<String?> Function() refreshApp;
   late bool rejectApp;
+  late Future<String?> Function() initialApp;
 
   setUp(() {
     auth = TestAuth();
@@ -38,9 +39,10 @@ void main() {
     dio = Dio();
     attestations = [];
     rejectApp = false;
+    initialApp = () async => 'cached';
     refreshApp = () async => 'fresh';
     dio.interceptors.add(FulcrumAppCheckInterceptor(
-      readToken: () async => 'cached',
+      readToken: () => initialApp(),
       refreshToken: () => refreshApp(),
     ));
     dio.interceptors.add(InterceptorsWrapper(onRequest: (options, handler) {
@@ -155,6 +157,25 @@ void main() {
       return 'token-a';
     });
     await rejectedRequest();
+    expect(headers, isEmpty);
+  });
+
+  test('no chat leaves the device when attestation is missing', () async {
+    auth.user = TestUser('a', (_) async => 'token');
+    initialApp = () async => null;
+    await expectLater(request(), throwsA(isA<ApiException>().having(
+        (e) => e.code, 'code', 'APP_CHECK_REQUIRED')));
+    expect(headers, isEmpty);
+  });
+
+  test('sign-out while waiting for device verification blocks dispatch', () async {
+    auth.user = TestUser('a', (_) async => 'token');
+    initialApp = () async {
+      auth.user = null;
+      return 'cached';
+    };
+    await expectLater(request(), throwsA(isA<ApiException>().having(
+        (e) => e.code, 'code', 'USER_CHANGED')));
     expect(headers, isEmpty);
   });
 

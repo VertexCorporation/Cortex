@@ -1,5 +1,5 @@
 import 'package:cloud_functions/cloud_functions.dart';
-import 'package:firebase_app_check/firebase_app_check.dart';
+import 'package:cortex/network/app_attestation.dart';
 import '../design.dart';
 import '../glass.dart';
 import 'package:cortex/brand/icon.dart';

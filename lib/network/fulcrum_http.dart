@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
-import 'package:firebase_app_check/firebase_app_check.dart';
+import 'package:cortex/network/app_attestation.dart';
 import 'package:flutter/foundation.dart';
 
 /// Exact deployed Fulcrum origins, never a shared cloud-provider suffix.
@@ -21,6 +21,17 @@ bool isFulcrumUri(Uri uri) =>
       'synthesizespeech-o5h7dmtija-ew.a.run.app',
     }.contains(uri.host);
 
+class ChatAttestationMissing {
+  const ChatAttestationMissing();
+}
+
+class ChatAccountChanged {
+  const ChatAccountChanged();
+}
+
+void reportRejectedChatAttestation() =>
+    recordCheckIssue(CheckStage.rejected, CheckIssue.serverRejected);
+
 const _header = 'X-Firebase-AppCheck';
 void _removeToken(Map<String, dynamic> headers) =>
     headers.removeWhere((key, _) => key.toLowerCase() == _header.toLowerCase());
@@ -30,9 +41,9 @@ class FulcrumAppCheckInterceptor extends Interceptor {
   FulcrumAppCheckInterceptor({
     Future<String?> Function()? readToken,
     Future<String?> Function()? refreshToken,
-    this.tokenWait = const Duration(seconds: 8),
-  }) : _readToken = readToken ?? (() => FirebaseAppCheck.instance.getToken()),
-       _refreshToken = refreshToken ?? (() => FirebaseAppCheck.instance.getToken(true));
+    this.tokenWait = const Duration(seconds: 45),
+  }) : _readToken = readToken ?? (() => appAttestation.token()),
+       _refreshToken = refreshToken ?? (() => appAttestation.token(force: true));
 
   final Future<String?> Function() _refreshToken;
   Future<String?>? _refreshing;
@@ -77,7 +88,17 @@ class FulcrumAppCheckInterceptor extends Interceptor {
     // configuration is currently a placeholder, with no App Check provider.
     if (!kIsWeb && isFulcrumUri(options.uri)) {
       final token = renewed is String ? renewed : await _token();
-      if (token != null && token.isNotEmpty) options.headers[_header] = token;
+      final sameAccount = options.extra.remove('fulcrumSameAccount');
+      if (sameAccount is bool Function() && !sameAccount()) {
+        handler.reject(DioException(requestOptions: options, error: const ChatAccountChanged()));
+        return;
+      }
+      if (token != null && token.trim().isNotEmpty) {
+        options.headers[_header] = token;
+      } else if (mobileAttestation && options.extra['requireChatAttestation'] == true) {
+        handler.reject(DioException(requestOptions: options, error: const ChatAttestationMissing()));
+        return;
+      }
     }
     handler.next(options);
   }
