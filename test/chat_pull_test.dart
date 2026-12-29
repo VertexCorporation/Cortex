@@ -200,10 +200,13 @@ void main() {
         if (emoji != null) {
           await (FontLoader('Noto Sans')..addFont(Future.value(emoji))).load();
         }
-        for (final font in {'Inter': 'assets/fonts/inter/Inter-Regular.ttf',
-          'MaterialIcons': 'fonts/MaterialIcons-Regular.otf'}.entries) {
-          await (FontLoader(font.key)..addFont(rootBundle.load(font.value))).load();
-        }
+      }
+      // Use the same line breaks and gesture hit targets with or without video export.
+      for (final font in {
+        'Inter': 'assets/fonts/inter/Inter-Regular.ttf',
+        'MaterialIcons': 'fonts/MaterialIcons-Regular.otf',
+      }.entries) {
+        await (FontLoader(font.key)..addFont(rootBundle.load(font.value))).load();
       }
       var calls = 0;
       final key = GlobalKey();
@@ -330,7 +333,8 @@ void main() {
           image.dispose();
         });
       }
-      const from = Offset(285, 590);
+      // Start inside the list, below the message actions and above the composer.
+      const from = Offset(285, 708);
       final step = side ? const Offset(-4, 0) : const Offset(0, -4);
       await t.dragFrom(from, step * 14);
       await t.pump(const Duration(milliseconds: 400));
