@@ -44,11 +44,36 @@ extension _ChatViewStateLayout on ChatViewState {
                 bottomPadding: bottomPadding,
               );
             }
-            return ChatMessageList(
+            final conversation = context.watch<ConversationProvider>();
+            final input = context.watch<InputProvider>();
+            final sync = context.watch<SyncController>();
+            final id = conversation.conversationID;
+            bool idle() => context.mounted && conversation.conversationID == id &&
+                !conversation.isWaitingForResponse && !conversation.isLoadingMessages &&
+                !conversation.savingFlux && !input.isEditingMode &&
+                !input.isVoiceModeActive && !input.isVoiceRecording;
+            final canSync = idle() && id != null && !isFluxId(id) &&
+                SyncController.cloudAvailable && sync.isSignedIn &&
+                sync.enabled && sync.syncChats && !sync.isBusy;
+            return ChatPull(
+              key: ValueKey(id),
+              bottom: bottomPadding,
+              label: AppLocalizations.of(context)!.newChat,
+              onNew: !idle() ? null : () {
+                if (idle()) mainScreenKey.currentState?.startNewConversation(closeSidebar: false);
+              },
+              onSync: !canSync ? null : () async {
+                final reader = context.read<ReadService>();
+                final ok = await sync.syncNow(openChat: id, stillIdle: idle);
+                if (!ok || !idle() || !sync.isSignedIn) return false;
+                return reader.refreshSnapshot(id, idle);
+              },
+              child: ChatMessageList(
               key: const ValueKey('list'),
               scrollController: scrollController,
               editService: editService,
               bottomPadding: bottomPadding,
+              ),
             );
           },
         ),

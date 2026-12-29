@@ -1,0 +1,27 @@
+name: Chat gesture preview
+on:
+  push:
+    branches: [preview/cortex-chat-pull-935]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.2'
+          cache: true
+      - run: flutter pub get && flutter gen-l10n
+      - run: flutter test --no-pub --dart-define=EXPORT_PULL=true test/chat_pull_test.dart test/sync_engine_test.dart
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pull-frames
+          path: build/pull/*.png
+          retention-days: 2
+      - run: flutter analyze --no-fatal-infos --no-fatal-warnings
+        if: always()

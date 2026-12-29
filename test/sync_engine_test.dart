@@ -329,6 +329,34 @@ void main() {
     expect(remote.cols[SyncRemote.messages], isEmpty);
   });
 
+  test('manual refresh keeps the chat open and rolls back when busy', () async {
+    final remote = FakeRemote();
+    final a = Device('a', remote);
+    final b = Device('b', remote);
+    await a.open();
+    await b.open();
+
+    await a.saveChat('c1', [('m1', 'one')]);
+    await a.engine.run();
+    await b.engine.run();
+
+    await a.saveChat('c1', [('m1', 'one'), ('m2', 'two')]);
+    await a.engine.run();
+    // Both simulated devices share the tracker, so open the chat only once A
+    // has pushed (A would otherwise hold back its own still-settling write).
+    OpenConversationTracker.set('c1');
+    await b.engine.run();
+    expect(await b.texts('c1'), ['one']); // parked while open
+
+    addTearDown(() => OpenConversationTracker.set(null));
+    await expectLater(b.engine.refreshOpenChat('c1', () => false),
+        throwsA(isA<SyncCancelled>()));
+    expect(await b.texts('c1'), ['one']);
+    await b.engine.refreshOpenChat('c1', () => true);
+    expect(await b.texts('c1'), ['one', 'two']);
+    expect(OpenConversationTracker.isOpen('c1'), isTrue);
+  });
+
   test('changes to the open chat are deferred until it closes', () async {
     final remote = FakeRemote();
     final a = Device('a', remote);

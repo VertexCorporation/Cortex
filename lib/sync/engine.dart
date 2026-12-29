@@ -342,6 +342,9 @@ class SyncEngine {
   Future<void> applyDeferred(String conversationId) =>
       _pullApplyDeferred(conversationId);
 
+  Future<void> refreshOpenChat(String id, bool Function() stillIdle) =>
+      _pullApplyDeferred(id, refreshGuard: stillIdle);
+
   static const _mayUploadSql = 'ownerUid = ?';
 
   // ===========================================================================
