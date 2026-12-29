@@ -95,7 +95,7 @@ extension _ApiTransport on ApiService {
 
     // Fulcrum rejects App Check before auth, billing or generation. Dio
     // preserves the error body as a stream for SSE requests.
-    Future<bool> appCheckRejected(dynamic data) async {
+    Future<bool> appCheckRejected(Object? data) async {
       try {
         if (data is ResponseBody) {
           final bytes = await data.stream
@@ -251,10 +251,12 @@ extension _ApiTransport on ApiService {
           if (await appCheckRejected(e.response?.data)) {
             if (!kIsWeb && appCheck == null) {
               ensureCurrentUser();
-              appCheck = await _dio.interceptors
-                  .whereType<FulcrumAppCheckInterceptor>()
-                  .first
-                  .refresh();
+              for (final interceptor in _dio.interceptors) {
+                if (interceptor is FulcrumAppCheckInterceptor) {
+                  appCheck = await interceptor.refresh();
+                  break;
+                }
+              }
               ensureCurrentUser();
               if (appCheck != null && appCheck.isNotEmpty) continue;
             }
@@ -286,8 +288,9 @@ extension _ApiTransport on ApiService {
       };
       debugPrint('[ChatRequest] GenID: $generationId | Failure: $code');
       throw ApiException(message, statusCode: status, code: code);
-    } catch (e) {
+    } catch (e, stack) {
       if (e is UserCancelledException || e is ApiException) rethrow;
+      if (kDebugMode) debugPrintStack(label: 'Chat failure: ${e.runtimeType}', stackTrace: stack);
       throw ApiException(localizations.errorServer, code: 'UNEXPECTED_ERROR');
     } finally {
       _cancelToken = null;

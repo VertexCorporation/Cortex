@@ -50,7 +50,7 @@ void main() {
         handler.reject(DioException(
           requestOptions: options,
           type: DioExceptionType.badResponse,
-          response: Response(
+          response: Response<dynamic>(
             requestOptions: options,
             statusCode: 401,
             data: ResponseBody.fromString('{"error":"APP_CHECK_REQUIRED"}', 401),

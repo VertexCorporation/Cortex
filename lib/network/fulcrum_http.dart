@@ -39,10 +39,17 @@ class FulcrumAppCheckInterceptor extends Interceptor {
 
   // A rejected cached credential must not join a normal SDK cache read.
   Future<String?> refresh() {
-    return _refreshing ??= Future<String?>.sync(_refreshToken)
-        .timeout(const Duration(seconds: 20), onTimeout: () => null)
-        .catchError((Object _) => null)
-        .whenComplete(() => _refreshing = null);
+    return _refreshing ??= _renew().whenComplete(() {
+      _refreshing = null;
+    });
+  }
+
+  Future<String?> _renew() async {
+    try {
+      return await _refreshToken().timeout(const Duration(seconds: 20));
+    } catch (_) {
+      return null;
+    }
   }
 
   final Future<String?> Function() _readToken;
