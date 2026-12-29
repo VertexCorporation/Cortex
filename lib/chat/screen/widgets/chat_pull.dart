@@ -54,6 +54,7 @@ class _ChatPullState extends State<ChatPull> with TickerProviderStateMixin {
   late final _pulse = AnimationController(
     vsync: this, duration: const Duration(milliseconds: 940),
   );
+  final _edge = OverlayPortalController();
   int? _pointer;
   double _distance = 0;
   bool _side = false;
@@ -72,6 +73,7 @@ class _ChatPullState extends State<ChatPull> with TickerProviderStateMixin {
     if (_busy || _pointer == null || (_distance > 0 && side != _side)) return;
     final threshold = side ? 108.0 : 116.0;
     final armed = _pull.value == 1;
+    if (side && !_edge.isShowing) _edge.show();
     _side = side;
     _distance = (_distance + delta).clamp(0.0, threshold + 18);
     _pull.value = _distance / threshold;
@@ -102,10 +104,12 @@ class _ChatPullState extends State<ChatPull> with TickerProviderStateMixin {
       _finish(false);
       return;
     }
+    if (_edge.isShowing) _edge.hide();
     _pull.reset();
     _distance = 0;
     _side = false;
     _result = null;
+    _pulse.reset();
     _pointer = e.pointer;
   }
 
@@ -116,6 +120,7 @@ class _ChatPullState extends State<ChatPull> with TickerProviderStateMixin {
         ModalRoute.isCurrentOf(context) != false;
     if (commit && _side && widget.onSync != null) {
       _busy = true;
+      _pulse.reset();
       if (!_still) _pulse.repeat();
       try {
         _result = await widget.onSync!();
@@ -123,22 +128,60 @@ class _ChatPullState extends State<ChatPull> with TickerProviderStateMixin {
         _result = false;
       }
       if (!mounted) return;
-      _pulse.reset();
-      setState(() {});
-      await Future<void>.delayed(const Duration(milliseconds: 480));
-      if (!mounted) return;
+      _pulse.stop();
+      if (_result == false) {
+        _pulse.reset();
+        setState(() {});
+        await Future<void>.delayed(const Duration(milliseconds: 480));
+        if (!mounted) return;
+      }
       _busy = false;
     } else if (commit && !_side) {
       widget.onNew?.call();
     }
     if (!mounted) return;
-    _pull.animateBack(0, duration: Duration(milliseconds: _still ? 0 : 200),
-        curve: Curves.easeOutCubic);
+    _pull.animateBack(0, duration: Duration(milliseconds: _still ? 0 : (_side ? 155 : 200)),
+        curve: _side ? Curves.easeInCubic : Curves.easeOutCubic)
+        .whenCompleteOrCancel(() {
+          if (mounted && _pull.isDismissed && _edge.isShowing) _edge.hide();
+        });
   }
 
   @override
   Widget build(BuildContext context) {
     final ink = Theme.of(context).colorScheme.onSurface;
+    // Use the navigator overlay so neither the toolbar nor the keyboard
+    // inset applied to the message list clips the sync indicator.
+    return OverlayPortal(
+      controller: _edge,
+      overlayChildBuilder: (_) => Positioned.fill(
+        child: IgnorePointer(
+          child: AnimatedBuilder(
+            animation: Listenable.merge([_pull, _pulse]),
+            builder: (context, _) {
+              final color = _result == false ? Theme.of(context).colorScheme.error : ink;
+              final opacity = 1 - .42 * math.pow(math.sin(math.pi * _pulse.value), 2);
+              return Align(
+                alignment: Alignment.topRight,
+                child: FractionallySizedBox(
+                  alignment: Alignment.topRight,
+                  heightFactor: _pull.value,
+                  child: SizedBox(
+                    key: const ValueKey('sync-edge'),
+                    width: 3,
+                    child: ColoredBox(color: color.withValues(alpha: opacity)),
+                  ),
+                ),
+              );
+            },
+          ),
+        ),
+      ),
+      child: _gestures(ink),
+    );
+  }
+
+  Widget _gestures(Color ink) {
     return Listener(
       onPointerDown: _down,
       onPointerCancel: (e) { if (e.pointer == _pointer) _finish(false); },
@@ -163,7 +206,6 @@ class _ChatPullState extends State<ChatPull> with TickerProviderStateMixin {
           builder: (context, child) {
             final p = _pull.value;
             final offset = _side || _still ? 0.0 : -82 * p;
-            final color = _result == false ? Theme.of(context).colorScheme.error : ink;
             return Stack(clipBehavior: Clip.hardEdge, children: [
               Positioned.fill(child: Transform.translate(
                 offset: Offset(0, offset), child: child,
@@ -185,24 +227,6 @@ class _ChatPullState extends State<ChatPull> with TickerProviderStateMixin {
                     ]),
                   )),
                 ),
-              if (p > 0 && _side)
-                Positioned(
-                  right: 4, top: MediaQuery.paddingOf(context).top + 64,
-                  bottom: widget.bottom + 12,
-                  child: IgnorePointer(child: FractionallySizedBox(
-                    alignment: Alignment.topCenter, heightFactor: p,
-                    child: Container(width: 3, decoration: BoxDecoration(
-                      color: color.withValues(alpha: 1 - .48 *
-                          math.pow(math.sin(math.pi * _pulse.value), 2)),
-                      borderRadius: BorderRadius.circular(3),
-                    )),
-                  )),
-                ),
-              if (_result != null && p > 0)
-                Positioned(right: 12, bottom: widget.bottom + 12,
-                  child: IgnorePointer(child: Icon(
-                    _result! ? Icons.check_rounded : Icons.sync_problem_rounded,
-                    color: color, size: 22))),
             ]);
           },
         ),

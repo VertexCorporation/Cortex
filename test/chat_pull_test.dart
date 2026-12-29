@@ -1,3 +1,27 @@
+import 'package:cortex/chat/screen/appbar/appbar.dart';
+import 'package:cortex/chat/screen/default/view.dart';
+import 'package:cortex/chat/screen/widgets/chat_fade.dart';
+import 'package:cortex/chat/screen/widgets/tiles.dart';
+import 'package:cortex/app.dart';
+import 'package:cortex/theme.dart';
+import 'package:cortex/server/user.dart';
+import 'package:cortex/chat/messages/messages.dart';
+import 'package:cortex/chat/providers/conversation.dart';
+import 'package:cortex/library/backend/data/service.dart';
+import 'package:cortex/notifications/introvert.dart';
+import 'package:cortex/chat/providers/input.dart';
+import 'package:cortex/chat/providers/session.dart';
+import 'package:cortex/chat/services/speech.dart';
+import 'package:cortex/chat/services/voice.dart';
+import 'package:cortex/chat/screen/widgets/bottom/input/input.dart';
+import 'package:cortex/library/backend/data/entity.dart';
+import 'package:cortex/internet.dart';
+import 'package:cortex/l10n/app_localizations.dart';
+import 'package:cortex/server/credits.dart';
+import 'package:cortex/server/subscription.dart';
+import 'package:cortex/settings/preferences.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:provider/provider.dart';
 import 'dart:io';
 import 'dart:ui' as ui;
 import 'package:cortex/chat/screen/widgets/chat_pull.dart';
@@ -7,6 +31,97 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+class _Speech extends ChangeNotifier implements SpeechService {
+  @override
+  bool get isListening => false;
+  @override
+  bool get isDeviceSupported => true;
+  @override
+  double get soundLevel => 0;
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _Voice extends ChangeNotifier implements VoiceService {
+  @override
+  VoiceState get state => VoiceState.idle;
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _Models extends ChangeNotifier implements ModelService {
+  @override
+  bool hasModelInCache(String modelId) => true;
+
+  @override
+  ModelEntity getPreciseModelData(String modelId, {required String langCode}) =>
+      ModelEntity.fromMap({
+        'id': modelId.isEmpty ? 'cortex/auto' : modelId,
+        'title': modelId.isEmpty ? 'Cortex' : modelId,
+        'producer': 'Cortex',
+        'type': 'online',
+        'category': 'online',
+      }, langCode);
+
+  @override
+  List<ModelEntity> getCachedModelsSync() => [];
+
+  @override
+  String getModelImagePath(ModelEntity model) => 'assets/icons/self.svg';
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _Session extends ChangeNotifier implements ChatSessionProvider {
+  @override
+  String get modelId => 'cortex/auto';
+  @override
+  bool get isFluxMode => false;
+
+  @override
+  ModelEntity? get selectedModel => null;
+
+  @override
+  bool get isLocalModelLoaded => false;
+
+  @override
+  bool get isUserSubscribed => false;
+
+  @override
+  bool get isDynamicChat => true;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _Internet extends ChangeNotifier implements InternetProvider {
+  @override
+  bool get isConnected => true;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _Introvert implements IntrovertNotificationService {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+
+class _User extends ChangeNotifier implements UserProvider {
+  @override
+  String get username => 'Mustafa';
+  @override
+  bool get isUserStateReady => true;
+  @override
+  bool get isAnonymous => true;
+  @override
+  SubscriptionEntitlement get subscription => SubscriptionEntitlement.none;
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 void main() {
   for (final register in [false, true]) {
@@ -84,52 +199,112 @@ void main() {
       final key = GlobalKey();
       final state = ValueNotifier(0);
       addTearDown(state.dispose);
-      await t.pumpWidget(MaterialApp(
-        theme: ThemeData.dark().copyWith(scaffoldBackgroundColor: Colors.black),
-        home: RepaintBoundary(key: key, child: Scaffold(body: DefaultTextStyle(
-          style: const TextStyle(fontSize: 16, height: 1.45, fontFamily: 'Inter', color: Colors.white),
-          child: Stack(children: [
-            ValueListenableBuilder<int>(valueListenable: state, builder: (_, value, _) =>
-              value == 1 ? const Center(child: Text('Yeni Sohbet')) : ChatPull(
-                bottom: 94, label: 'Yeni Sohbet',
-                onNew: () { calls++; state.value = 1; },
-                onSync: () async {
-                  calls++;
-                  await Future<void>.delayed(const Duration(milliseconds: 1000));
-                  state.value = 2;
-                  return true;
-                },
-                child: ListView(
-                  physics: const AlwaysScrollableScrollPhysics(parent: ClampingScrollPhysics()),
-                  padding: const EdgeInsets.fromLTRB(20, 188, 20, 94),
-                  children: [
-                    Align(alignment: Alignment.centerRight, child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 12),
-                      decoration: BoxDecoration(color: Colors.white12, borderRadius: BorderRadius.circular(24)),
-                      child: const Text('Bugünkü planım neydi?'))),
-                    const SizedBox(height: 34),
-                    const Text('Bugün üç işin var.\n\n09.00    Ekiple toplantı\n\n13.30    Sunum provası\n\n17.00    Mentor görüşmesi'),
-                    const SizedBox(height: 22),
-                    const Row(children: [Icon(Icons.copy_outlined, size: 18), SizedBox(width: 20),
-                      Icon(Icons.volume_up_outlined, size: 20), SizedBox(width: 20), Icon(Icons.more_horiz)]),
-                    if (value == 2) const Text('\nGörüşme 17.30’a alındı.'),
-                  ],
-                ),
+      final fade = GlobalKey<ChatFadeState>();
+      final focus = FocusNode();
+      final text = TextEditingController();
+      final scroll = ScrollController();
+      addTearDown(focus.dispose);
+      addTearDown(text.dispose);
+      addTearDown(scroll.dispose);
+      SharedPreferences.setMockInitialValues({});
+      Preferences.instance.load(await SharedPreferences.getInstance());
+      final loc = await AppLocalizations.delegate.load(const Locale('tr'));
+      final previous = AppColors.currentTheme;
+      AppColors.currentTheme = 'dark';
+      addTearDown(() => AppColors.currentTheme = previous);
+      final messages = [
+        Message(text: 'Bugünkü planımı hatırlatır mısın?', isUserMessage: true, fromHistory: true),
+        Message(text: 'Bugün üç görüşmen var.\n\n**09.00**   Ekip toplantısı\n\n**13.30**   Sunum provası\n\n**17.00**   Mentor görüşmesi', isUserMessage: false, fromHistory: true),
+        Message(text: 'Sunum için ne hazırlamalıyım?', isUserMessage: true, fromHistory: true),
+        Message(text: 'Cortex’in çevrimdışı çalıştığını kısa bir demoyla göster. Ardından son ayın indirme sayılarını paylaş.', isUserMessage: false, fromHistory: true),
+      ];
+      final conversation = ConversationProvider()..loadMessages(messages);
+      addTearDown(conversation.dispose);
+      void open() {
+        fade.currentState!.replace(() {
+          calls++;
+          conversation.clearConversation();
+          state.value = 1;
+          focus.requestFocus();
+        });
+      }
+      await t.pumpWidget(MultiProvider(
+        providers: [
+          ChangeNotifierProvider<ThemeProvider>(create: (_) => ThemeProvider('dark')),
+          ChangeNotifierProvider<UserProvider>(create: (_) => _User()),
+          ChangeNotifierProvider<ConversationProvider>.value(value: conversation),
+          ChangeNotifierProvider<InputProvider>(create: (_) => InputProvider()),
+          ChangeNotifierProvider<SpeechService>(create: (_) => _Speech()),
+          ChangeNotifierProvider<VoiceService>(create: (_) => _Voice()),
+          ChangeNotifierProvider<ChatSessionProvider>(create: (_) => _Session()),
+          ChangeNotifierProvider<ModelService>(create: (_) => _Models()),
+          ChangeNotifierProvider<InternetProvider>(create: (_) => _Internet()),
+          Provider<IntrovertNotificationService>(create: (_) => _Introvert()),
+          Provider<CreditsManager>.value(value: CreditsManager.instance),
+        ],
+        child: MaterialApp(
+          locale: const Locale('tr'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          theme: Cortex.themeFor('dark'),
+          builder: (context, child) => RepaintBoundary(key: key, child: child),
+          home: Scaffold(
+            backgroundColor: AppColors.background,
+            extendBodyBehindAppBar: true,
+            appBar: Appbar(onNewChat: open),
+            body: Stack(children: [
+              Positioned.fill(child: ChatFade(key: fade,
+                child: ValueListenableBuilder<int>(valueListenable: state, builder: (context, value, _) =>
+                  value == 1 ? const ChatEmptyState(bottomPadding: 76) : ChatPull(
+                    bottom: 76, label: loc.newChat, onNew: open,
+                    onSync: () async {
+                      calls++;
+                      await Future<void>.delayed(const Duration(milliseconds: 1350));
+                      conversation.loadMessages([...messages,
+                        Message(text: 'Demoyu ilk sıraya aldım.', isUserMessage: true, fromHistory: true)]);
+                      state.value = 2;
+                      return true;
+                    },
+                    child: Tiles.buildMessagesList(
+                      context: context, messages: conversation.messages,
+                      scrollController: scroll, isEditingMode: false,
+                      editingMessageIndex: null, modelId: 'cortex/auto',
+                      onStop: () {}, onEdit: (_) {}, onReport: (_) {},
+                      onRegenerate: (_, {String? newModelId}) {}, bottomPadding: 76,
+                    ),
+                  )))),
+              Align(alignment: Alignment.bottomCenter, child: InputField(
+            localizations: loc,
+            isDynamicChatMode: false,
+            isLimitExceeded: false,
+            controller: text,
+            textFieldFocusNode: focus,
+            onSend: () async {},
+            onApplyEditedMessage: () async {},
+            isPhotoLoading: false,
+            isSending: false,
+            isPremiumModel: false,
+            isSubscribed: false,
+            userTier: SubscriptionTier.free,
+            isStorageSufficient: true,
+            totalCredits: 0,
+            isServerSideModel: true,
+            onStop: () {},
+            canHandleImage: false,
+            modelMissing: false,
+            onCancelEditing: () {},
+
               )),
-            const Positioned(top: 48, left: 22, right: 22, child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [Icon(Icons.menu_rounded), Text('Cortex'), Icon(Icons.edit_outlined)])),
-            Positioned(bottom: 30, left: 14, right: 14, child: Container(
-              decoration: BoxDecoration(color: const Color(0xff191919),
-                borderRadius: BorderRadius.circular(32), border: Border.all(color: Colors.white24)),
-              padding: const EdgeInsets.all(16),
-              child: const Row(children: [Icon(Icons.add), SizedBox(width: 16),
-                Expanded(child: Text('Mesaj yaz', style: TextStyle(color: Colors.white54))),
-                Icon(Icons.mic_none_rounded)]))),
-          ]),
-        ))),
+            ]),
+          ),
+        ),
       ));
-      await t.pumpAndSettle();
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 700));
+      if (scroll.hasClients) scroll.jumpTo(scroll.position.maxScrollExtent);
+      await t.pump(const Duration(milliseconds: 400));
+      expect(t.takeException(), isNull);
+      expect(t.getCenter(find.text('Sor')).dx, closeTo(195, 1));
       Future<void> frame(int i) async {
         await t.pump(const Duration(milliseconds: 33));
         if (!export) return;
@@ -146,18 +321,25 @@ void main() {
       const from = Offset(285, 590);
       final step = side ? const Offset(-4, 0) : const Offset(0, -4);
       await t.dragFrom(from, step * 14);
-      await t.pumpAndSettle();
+      await t.pump(const Duration(milliseconds: 400));
       expect(calls, 0);
       final gesture = await t.startGesture(from);
-      for (var i = 0; i < 120; i++) {
+      for (var i = 0; i < 144; i++) {
         if (i >= 12 && i < 57) await gesture.moveBy(step);
         if (i == 66) {
           expect(calls, 0);
           await gesture.up();
         }
         await frame(i);
+        if (i == 60 && side) {
+          expect(t.getRect(find.byKey(const ValueKey('sync-edge'))),
+              const Rect.fromLTWH(387, 0, 3, 844));
+        }
+        if (i == 72 && !side) expect(state.value, 1);
+        if (i == 125 && side) expect(find.byKey(const ValueKey('sync-edge')), findsNothing);
       }
-      await t.pumpAndSettle();
+      await t.pumpWidget(const SizedBox());
+      await t.pump(const Duration(seconds: 1));
       expect(calls, 1);
       expect(state.value, side ? 2 : 1);
     });

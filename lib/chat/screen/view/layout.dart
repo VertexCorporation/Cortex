@@ -63,7 +63,7 @@ extension _ChatViewStateLayout on ChatViewState {
               bottom: bottomPadding,
               label: AppLocalizations.of(context)!.newChat,
               onNew: !idle() ? null : () {
-                if (idle()) mainScreenKey.currentState?.startNewConversation(closeSidebar: false, autoFocus: true);
+                if (idle()) openNewChat();
               },
               onSync: !canSync ? null : () async {
                 final reader = context.read<ReadService>();

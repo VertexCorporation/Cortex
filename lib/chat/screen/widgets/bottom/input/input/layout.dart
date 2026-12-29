@@ -25,11 +25,6 @@ extension _InputFieldStateLayout on InputFieldState {
         final double t = _expandAnimation.value;
         // Voice Mode entry morph progress (0 = normal chat, 1 = voice).
         final double voiceT = _voiceMorphAnimation.value;
-        // The collapsed pill is drawn at the share composerCapsuleInset()
-        // computes (85% of the old share, floored on narrow phones); the
-        // expanded share is untouched, so the morph visibly grows the
-        // capsule itself. The helper is shared with the edit-mode banner,
-        // which hugs the pill exactly.
         final double capsuleInset = lerpDouble(
           composerCapsuleInset(viewportWidth, expanded: false),
           composerCapsuleInset(viewportWidth, expanded: true),
@@ -43,7 +38,7 @@ extension _InputFieldStateLayout on InputFieldState {
         // paints outside its parent simply cannot receive taps.)
         return Padding(
           padding: const EdgeInsets.only(
-            bottom: 12.0, // Daha az margin (1-2 cm aşağı çekilmiş hali)
+            bottom: 20.0,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,

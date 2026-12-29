@@ -260,11 +260,17 @@ class _ComposerHintState extends State<_ComposerHint> {
           children: <Widget>[...previousChildren, ?currentChild],
         );
       },
-      child: Text(
-        _label,
+      child: Align(
         key: ValueKey<int>(_generation),
-        style: style,
-        maxLines: 1,
+        alignment: widget.expanded ? AlignmentDirectional.centerStart : Alignment.center,
+        heightFactor: 1,
+        child: Padding(
+          // One additional button on the right shifts the slot left.
+          padding: EdgeInsets.only(left: widget.expanded ? 0 :
+              InputFieldState.buttonSizeFor(MediaQuery.sizeOf(context).width) +
+              InputFieldState.buttonGap),
+          child: Text(_label, style: style, maxLines: 1, softWrap: false),
+        ),
       ),
     );
   }

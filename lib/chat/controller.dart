@@ -176,7 +176,7 @@ class ChatControllerState extends State<ChatController>
       backgroundColor: AppColors.background,
       resizeToAvoidBottomInset: false,
       extendBodyBehindAppBar: true,
-      appBar: Appbar(key: appbarKey),
+      appBar: Appbar(key: appbarKey, onNewChat: () => chatViewKey.currentState?.openNewChat()),
       body: ChatView(
         key: chatViewKey,
       ),

@@ -1,3 +1,4 @@
+import 'widgets/chat_fade.dart';
 import 'package:cortex/chat/flux.dart';
 import 'package:cortex/chat/services/read.dart';
 import 'package:cortex/l10n/app_localizations.dart';
@@ -50,6 +51,18 @@ class ChatView extends StatefulWidget {
 
 class ChatViewState extends State<ChatView>
     with TickerProviderStateMixin, WidgetsBindingObserver {
+  final _fade = GlobalKey<ChatFadeState>();
+
+  void openNewChat() {
+    final conversation = context.read<ConversationProvider>();
+    final id = conversation.conversationID;
+    _fade.currentState?.replace(() {
+      if (mounted && conversation.conversationID == id) {
+        mainScreenKey.currentState?.startNewConversation(closeSidebar: false, autoFocus: true);
+      }
+    });
+  }
+
   // --- Core Controllers ---
   final ScrollController scrollController = ScrollController();
   final GlobalKey _bottomPanelKey = IntrovertNotificationService.composer;
@@ -316,11 +329,14 @@ class ChatViewState extends State<ChatView>
     final mainStack = Stack(
       children: [
         Positioned.fill(
-          child: _buildMainContent(
-            isLoadingMessages,
-            isMessagesEmpty,
-            isVoiceModeActive,
-            isVoiceOverlayExpanded,
+          child: ChatFade(
+            key: _fade,
+            child: _buildMainContent(
+              isLoadingMessages,
+              isMessagesEmpty,
+              isVoiceModeActive,
+              isVoiceOverlayExpanded,
+            ),
           ),
         ),
         const Positioned(top: 0, left: 0, right: 0, child: TtsPlayerOverlay()),
