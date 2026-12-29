@@ -27,6 +27,7 @@ extension _OfflineServicePrompt on OfflineService {
     bool enableThinkingMode = false,
     String langCode = 'en',
     String? ragContext,
+    String? skill,
   }) async {
     final effectiveTokens = _resolveChatFormat(model).tokens!;
     final sb = StringBuffer();
@@ -43,6 +44,7 @@ extension _OfflineServicePrompt on OfflineService {
           for (final hint in [...memory.profileHints, memory.customInstruction])
             if (hint.trim().isNotEmpty)
               ?PromptFirewall.sanitizeCustomInstruction(hint),
+      if (role.isEmpty) ?PromptFirewall.sanitizeCustomInstruction(skill),
     ].join('\n\n');
 
     // FIREWALL: user turns, history and RAG passages are untrusted. Their

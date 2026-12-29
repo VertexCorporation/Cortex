@@ -2833,6 +2833,159 @@ class AppLocalizationsNl extends AppLocalizations {
   String get pluginsUse => 'In chat gebruiken';
 
   @override
+  String get skillsTitle => 'Vaardigheden';
+
+  @override
+  String get skillsDescription =>
+      'Kant-en-klare instructies voor veelvoorkomende taken';
+
+  @override
+  String get skillsSearch => 'Vaardigheden zoeken';
+
+  @override
+  String get skillsEmpty => 'Geen vaardigheden gevonden';
+
+  @override
+  String get skillsExample => 'Voorbeeld';
+
+  @override
+  String get skillsWriting => 'Schrijven';
+
+  @override
+  String get skillsLearning => 'Leren';
+
+  @override
+  String get skillsWork => 'Werk';
+
+  @override
+  String get skillsSoftware => 'Software';
+
+  @override
+  String get skillsDaily => 'Dagelijks leven';
+
+  @override
+  String get skillEmailTitle => 'E-mail schrijven';
+
+  @override
+  String get skillEmailDescription =>
+      'Maakt van een korte notitie een complete e-mail.';
+
+  @override
+  String get skillEmailExample => 'Vraag mijn manager om vrijdag vrij.';
+
+  @override
+  String get skillPolishTitle => 'Mijn tekst verbeteren';
+
+  @override
+  String get skillPolishDescription =>
+      'Verbetert fouten en laat je tekst beter lezen.';
+
+  @override
+  String get skillPolishExample =>
+      'Verbeter dit: Ik schrijf voor vragen over de baan.';
+
+  @override
+  String get skillTranslateTitle => 'Vertalen';
+
+  @override
+  String get skillTranslateDescription =>
+      'Vertaalt natuurlijk en behoudt de toon.';
+
+  @override
+  String get skillTranslateExample => 'Vertaal dit bericht naar het Duits.';
+
+  @override
+  String get skillExplainTitle => 'Eenvoudig uitleggen';
+
+  @override
+  String get skillExplainDescription =>
+      'Deelt een lastig onderwerp op in makkelijke stappen.';
+
+  @override
+  String get skillExplainExample => 'Hoe werkt inflatie?';
+
+  @override
+  String get skillFlashcardsTitle => 'Leerkaarten maken';
+
+  @override
+  String get skillFlashcardsDescription =>
+      'Maakt leerkaarten van een onderwerp of tekst.';
+
+  @override
+  String get skillFlashcardsExample =>
+      'Maak 10 kaarten over het menselijk hart.';
+
+  @override
+  String get skillMeetingTitle => 'Vergadering samenvatten';
+
+  @override
+  String get skillMeetingDescription =>
+      'Haalt besluiten en taken uit je notities.';
+
+  @override
+  String get skillMeetingExample =>
+      'Dit zijn mijn notities van de vergadering van vandaag.';
+
+  @override
+  String get skillSummaryTitle => 'Samenvatten';
+
+  @override
+  String get skillSummaryDescription =>
+      'Geeft de hoofdpunten van een lange tekst.';
+
+  @override
+  String get skillSummaryExample => 'Vat dit artikel voor me samen.';
+
+  @override
+  String get skillPlanTitle => 'Plan maken';
+
+  @override
+  String get skillPlanDescription => 'Verdeelt een doel in duidelijke stappen.';
+
+  @override
+  String get skillPlanExample =>
+      'Ik wil over twee maanden een webwinkel openen.';
+
+  @override
+  String get skillCodeReviewTitle => 'Code controleren';
+
+  @override
+  String get skillCodeReviewDescription =>
+      'Vindt fouten en stelt oplossingen voor.';
+
+  @override
+  String get skillCodeReviewExample => 'Controleer deze functie voor me.';
+
+  @override
+  String get skillDebugTitle => 'De fout vinden';
+
+  @override
+  String get skillDebugDescription =>
+      'Vindt de waarschijnlijke oorzaak van een fout.';
+
+  @override
+  String get skillDebugExample => 'Waarom toont mijn app deze fout?';
+
+  @override
+  String get skillRecipeTitle => 'Koken met wat ik heb';
+
+  @override
+  String get skillRecipeDescription =>
+      'Stelt een gerecht voor met jouw ingrediënten.';
+
+  @override
+  String get skillRecipeExample => 'Ik heb eieren, tomaten en kaas.';
+
+  @override
+  String get skillTripTitle => 'Reis plannen';
+
+  @override
+  String get skillTripDescription => 'Maakt een reisplan per dag.';
+
+  @override
+  String get skillTripExample => 'Drie dagen Rome met een klein budget.';
+
+  @override
   String get pluginsAccess =>
       'Via Composio. Details en resultaten van acties worden met het model gedeeld.';
 

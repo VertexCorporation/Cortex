@@ -167,6 +167,9 @@ extension _InputFieldStateLayout on InputFieldState {
           ),
 
           _RagStatusChip(screenWidth: screenWidth),
+          SkillChip(
+            model: context.watch<ChatSessionProvider>().selectedModel,
+          ),
         ],
       ),
     );

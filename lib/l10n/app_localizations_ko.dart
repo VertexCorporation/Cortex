@@ -2744,6 +2744,144 @@ class AppLocalizationsKo extends AppLocalizations {
   String get pluginsUse => '채팅에서 사용';
 
   @override
+  String get skillsTitle => '스킬';
+
+  @override
+  String get skillsDescription => '자주 하는 작업을 위한 준비된 지침';
+
+  @override
+  String get skillsSearch => '스킬 검색';
+
+  @override
+  String get skillsEmpty => '스킬을 찾을 수 없습니다';
+
+  @override
+  String get skillsExample => '예시';
+
+  @override
+  String get skillsWriting => '글쓰기';
+
+  @override
+  String get skillsLearning => '학습';
+
+  @override
+  String get skillsWork => '업무';
+
+  @override
+  String get skillsSoftware => '소프트웨어';
+
+  @override
+  String get skillsDaily => '일상';
+
+  @override
+  String get skillEmailTitle => '이메일 쓰기';
+
+  @override
+  String get skillEmailDescription => '짧은 메모를 완성된 이메일로 만듭니다.';
+
+  @override
+  String get skillEmailExample => '금요일에 쉬고 싶다고 상사에게 요청해 줘.';
+
+  @override
+  String get skillPolishTitle => '글 다듬기';
+
+  @override
+  String get skillPolishDescription => '오류를 고치고 글을 읽기 좋게 만듭니다.';
+
+  @override
+  String get skillPolishExample => '이걸 고쳐 줘: 채용 공고에 대해 문의할려고 씁니다.';
+
+  @override
+  String get skillTranslateTitle => '번역하기';
+
+  @override
+  String get skillTranslateDescription => '말투를 살려 자연스럽게 번역합니다.';
+
+  @override
+  String get skillTranslateExample => '이 메시지를 독일어로 번역해 줘.';
+
+  @override
+  String get skillExplainTitle => '쉽게 설명하기';
+
+  @override
+  String get skillExplainDescription => '어려운 주제를 쉬운 단계로 나눕니다.';
+
+  @override
+  String get skillExplainExample => '인플레이션은 어떻게 작동해?';
+
+  @override
+  String get skillFlashcardsTitle => '암기 카드 만들기';
+
+  @override
+  String get skillFlashcardsDescription => '주제나 글을 학습 카드로 바꿉니다.';
+
+  @override
+  String get skillFlashcardsExample => '사람의 심장에 대한 카드 10장을 만들어 줘.';
+
+  @override
+  String get skillMeetingTitle => '회의 요약';
+
+  @override
+  String get skillMeetingDescription => '메모에서 결정 사항과 할 일을 뽑아냅니다.';
+
+  @override
+  String get skillMeetingExample => '오늘 회의 메모야.';
+
+  @override
+  String get skillSummaryTitle => '요약하기';
+
+  @override
+  String get skillSummaryDescription => '긴 글의 핵심을 알려 줍니다.';
+
+  @override
+  String get skillSummaryExample => '이 기사를 요약해 줘.';
+
+  @override
+  String get skillPlanTitle => '계획 세우기';
+
+  @override
+  String get skillPlanDescription => '목표를 명확한 단계로 나눕니다.';
+
+  @override
+  String get skillPlanExample => '두 달 안에 온라인 쇼핑몰을 열고 싶어.';
+
+  @override
+  String get skillCodeReviewTitle => '코드 검토';
+
+  @override
+  String get skillCodeReviewDescription => '버그를 찾고 해결책을 제안합니다.';
+
+  @override
+  String get skillCodeReviewExample => '이 함수를 검토해 줘.';
+
+  @override
+  String get skillDebugTitle => '버그 찾기';
+
+  @override
+  String get skillDebugDescription => '오류의 가능한 원인을 찾습니다.';
+
+  @override
+  String get skillDebugExample => '내 앱에 왜 이 오류가 나타나?';
+
+  @override
+  String get skillRecipeTitle => '있는 재료로 요리';
+
+  @override
+  String get skillRecipeDescription => '가진 재료로 만들 요리를 추천합니다.';
+
+  @override
+  String get skillRecipeExample => '달걀, 토마토, 치즈가 있어.';
+
+  @override
+  String get skillTripTitle => '여행 계획';
+
+  @override
+  String get skillTripDescription => '날짜별 여행 계획을 만듭니다.';
+
+  @override
+  String get skillTripExample => '적은 예산으로 로마에서 3일.';
+
+  @override
   String get pluginsAccess => 'Composio로 연결합니다. 작업 세부 정보와 결과를 모델과 공유합니다.';
 
   @override

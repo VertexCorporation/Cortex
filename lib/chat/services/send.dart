@@ -7,6 +7,7 @@ import 'package:cortex/plugins/client.dart';
 import 'package:cortex/plugins/implicit.dart';
 import 'package:cortex/plugins/model.dart' show Plugin, PluginCatalog;
 import 'package:cortex/plugins/turn.dart';
+import 'package:cortex/skills/scope.dart';
 import 'package:cortex/settings/preferences.dart';
 // lib/chat/services/send.dart
 
@@ -211,6 +212,14 @@ class SendService {
             (mode) => mode.name == retryUserMessage.inputMode,
             orElse: () => ChatInputMode.none,
           );
+    // Captured with the rest of the turn; see [skillsFit] for the exclusions.
+    final skill =
+        flowMode ||
+            flowParticipantTurn ||
+            _voiceService.isFlowActive ||
+            !skillsFitMode(activeMode)
+        ? null
+        : _inputProvider.skillFor(startingConversation)?.prompt;
     if (retryUserMessage != null) {
       currentAttachmentPaths = List.of(retryUserMessage.attachmentPaths);
     } else if (isRegenerate) {
@@ -266,6 +275,7 @@ class SendService {
       currentAttachmentPaths: currentAttachmentPaths,
       startingConversation: startingConversation,
       activeMode: activeMode,
+      skill: skill,
     );
   }
 

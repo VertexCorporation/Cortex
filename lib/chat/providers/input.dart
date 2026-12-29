@@ -1,4 +1,7 @@
 import 'package:cortex/plugins/model.dart';
+import 'package:cortex/skills/scope.dart';
+import 'package:cortex/skills/selection.dart';
+import 'package:cortex/skills/skills.dart';
 import 'conversation.dart';
 // lib/chat/providers/input.dart
 
@@ -90,6 +93,7 @@ class InputAttachment {
 /// A dedicated provider responsible for managing the transient state of the user input area.
 class InputProvider with ChangeNotifier {
   final pluginDraft = PluginDraft();
+  final _skills = SkillSelection();
   // ===========================================================================
   // SECTION 1: PRIVATE STATE VARIABLES
   // ===========================================================================
@@ -153,14 +157,23 @@ class InputProvider with ChangeNotifier {
         if (user == null || (previousUid != null && previousUid != sessionUid)) {
           resetForLogout();
         }
+        if (user != null) _restoreSkills(user.uid);
       });
     } catch (_) {
       // Ignore during testing
     }
   }
 
+  bool _disposed = false;
+
+  Future<void> _restoreSkills(String uid) async {
+    await _skills.load(uid);
+    if (!_disposed) notifyListeners();
+  }
+
   @override
   void dispose() {
+    _disposed = true;
     _conversations?.removeListener(_onChatChanged);
     _authSub?.cancel();
     super.dispose();
@@ -211,6 +224,25 @@ class InputProvider with ChangeNotifier {
   // ===========================================================================
   // SECTION 3: STATE MUTATION METHODS (ACTIONS)
   // ===========================================================================
+
+  // -------------------- Skills --------------------
+
+  /// The skill turned on in the open chat.
+  Skill? get skill => _skills.of(_draftId);
+
+  Skill? skillFor(String? chat) => _skills.of(chat);
+
+  void selectSkill(Skill? skill) {
+    _skills.select(_draftId, skill);
+    if (skill != null && !skillsFitMode(_featureMode)) {
+      _featureMode = ChatInputMode.none;
+    }
+    notifyListeners();
+  }
+
+  /// Keeps the skill picked before the first message on the chat it created.
+  /// Call before the conversation id changes.
+  void adoptSkill(String chat) => _skills.adopt(chat);
 
   // -------------------- Feature & Voice Modes --------------------
 
@@ -458,6 +490,7 @@ class InputProvider with ChangeNotifier {
   /// ensuring no drafts leak into another user's account.
   void resetForLogout() {
     _drafts.clear();
+    _skills.clear();
     _draftId = null;
     _globalDraft = '';
     resetInputState();

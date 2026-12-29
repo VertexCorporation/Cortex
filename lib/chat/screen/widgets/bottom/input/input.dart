@@ -1,5 +1,8 @@
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/plugins/catalog.dart';
+import 'package:cortex/skills/scope.dart';
+import 'package:cortex/skills/sheet.dart';
+import 'package:cortex/skills/skills.dart';
 import 'package:cortex/arts/video_preview.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:flutter/services.dart';
@@ -225,8 +228,12 @@ class InputFieldState extends State<InputField> with TickerProviderStateMixin {
     // not on every single keystroke. This prevents full widget tree rebuilds during typing.
     bool lastSendEnabled = isSendButtonEnabled;
     bool lastHasTypedContent = widget.controller.text.trim().isNotEmpty;
+    String lastText = widget.controller.text;
     widget.controller.addListener(() {
       if (!mounted) return;
+      final text = widget.controller.text;
+      if (text == '/' && lastText.isEmpty) _openSkills();
+      lastText = text;
       final nowEnabled = isSendButtonEnabled;
       final nowHasTypedContent = widget.controller.text.trim().isNotEmpty;
       if (nowEnabled != lastSendEnabled ||
@@ -281,6 +288,7 @@ class InputFieldState extends State<InputField> with TickerProviderStateMixin {
   // selection made outside the sheet).
   InputProvider? _featureProvider;
   ChatInputMode? _lastFeatureMode;
+  Skill? _lastSkill;
 
   @override
   void didChangeDependencies() {
@@ -296,6 +304,7 @@ class InputFieldState extends State<InputField> with TickerProviderStateMixin {
       _featureProvider?.removeListener(_onFeatureModeChanged);
       _featureProvider = newProvider;
       _lastFeatureMode = newProvider.featureMode;
+      _lastSkill = newProvider.skill;
       _featureProvider?.addListener(_onFeatureModeChanged);
     }
   }
@@ -303,8 +312,12 @@ class InputFieldState extends State<InputField> with TickerProviderStateMixin {
   void _onFeatureModeChanged() {
     final provider = _featureProvider;
     if (provider == null) return;
-    if (provider.featureMode == _lastFeatureMode) return;
+    if (provider.featureMode == _lastFeatureMode &&
+        provider.skill == _lastSkill) {
+      return;
+    }
     _lastFeatureMode = provider.featureMode;
+    _lastSkill = provider.skill;
     _rebuildComposerState();
   }
 
@@ -333,6 +346,21 @@ class InputFieldState extends State<InputField> with TickerProviderStateMixin {
     } else {
       setState(() {});
     }
+  }
+
+  /// A slash typed into an empty field opens the skills. It stays in the
+  /// field when nothing is picked, so text can still start with one.
+  Future<void> _openSkills() async {
+    final model = context.read<ChatSessionProvider>().selectedModel;
+    if (!widget.textFieldFocusNode.hasFocus ||
+        widget.isEditingMode ||
+        !skillsFitModel(model)) {
+      return;
+    }
+    final picked = await showSkillsSheet(context);
+    if (!mounted) return;
+    if (picked && widget.controller.text == '/') widget.controller.clear();
+    widget.textFieldFocusNode.requestFocus();
   }
 
   void _onFocusChange() {

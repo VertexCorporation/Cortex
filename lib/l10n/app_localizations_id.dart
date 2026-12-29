@@ -2828,6 +2828,158 @@ class AppLocalizationsId extends AppLocalizations {
   String get pluginsUse => 'Pakai di obrolan';
 
   @override
+  String get skillsTitle => 'Keahlian';
+
+  @override
+  String get skillsDescription => 'Instruksi siap pakai untuk tugas umum';
+
+  @override
+  String get skillsSearch => 'Cari keahlian';
+
+  @override
+  String get skillsEmpty => 'Keahlian tidak ditemukan';
+
+  @override
+  String get skillsExample => 'Contoh';
+
+  @override
+  String get skillsWriting => 'Menulis';
+
+  @override
+  String get skillsLearning => 'Belajar';
+
+  @override
+  String get skillsWork => 'Pekerjaan';
+
+  @override
+  String get skillsSoftware => 'Perangkat lunak';
+
+  @override
+  String get skillsDaily => 'Sehari-hari';
+
+  @override
+  String get skillEmailTitle => 'Tulis email';
+
+  @override
+  String get skillEmailDescription =>
+      'Mengubah catatan singkat menjadi email lengkap.';
+
+  @override
+  String get skillEmailExample =>
+      'Minta izin libur hari Jumat kepada atasan saya.';
+
+  @override
+  String get skillPolishTitle => 'Perbaiki teks saya';
+
+  @override
+  String get skillPolishDescription =>
+      'Memperbaiki kesalahan dan membuat teks lebih enak dibaca.';
+
+  @override
+  String get skillPolishExample =>
+      'Perbaiki ini: Saya menulis untuk tanya soal pekerjaan itu.';
+
+  @override
+  String get skillTranslateTitle => 'Terjemahkan';
+
+  @override
+  String get skillTranslateDescription =>
+      'Menerjemahkan secara alami dan menjaga nada.';
+
+  @override
+  String get skillTranslateExample => 'Terjemahkan pesan ini ke bahasa Jerman.';
+
+  @override
+  String get skillExplainTitle => 'Jelaskan dengan mudah';
+
+  @override
+  String get skillExplainDescription =>
+      'Membagi topik sulit menjadi langkah mudah.';
+
+  @override
+  String get skillExplainExample => 'Bagaimana cara kerja inflasi?';
+
+  @override
+  String get skillFlashcardsTitle => 'Buat kartu belajar';
+
+  @override
+  String get skillFlashcardsDescription =>
+      'Mengubah topik atau teks menjadi kartu belajar.';
+
+  @override
+  String get skillFlashcardsExample => 'Buat 10 kartu tentang jantung manusia.';
+
+  @override
+  String get skillMeetingTitle => 'Ringkasan rapat';
+
+  @override
+  String get skillMeetingDescription =>
+      'Mengambil keputusan dan tugas dari catatan Anda.';
+
+  @override
+  String get skillMeetingExample => 'Ini catatan saya dari rapat hari ini.';
+
+  @override
+  String get skillSummaryTitle => 'Ringkas';
+
+  @override
+  String get skillSummaryDescription =>
+      'Memberikan poin utama dari teks panjang.';
+
+  @override
+  String get skillSummaryExample => 'Ringkas artikel ini untuk saya.';
+
+  @override
+  String get skillPlanTitle => 'Buat rencana';
+
+  @override
+  String get skillPlanDescription =>
+      'Membagi tujuan menjadi langkah yang jelas.';
+
+  @override
+  String get skillPlanExample =>
+      'Saya ingin membuka toko online dalam dua bulan.';
+
+  @override
+  String get skillCodeReviewTitle => 'Tinjau kode';
+
+  @override
+  String get skillCodeReviewDescription =>
+      'Menemukan bug dan menyarankan perbaikan.';
+
+  @override
+  String get skillCodeReviewExample => 'Tinjau fungsi ini untuk saya.';
+
+  @override
+  String get skillDebugTitle => 'Temukan bug';
+
+  @override
+  String get skillDebugDescription =>
+      'Menemukan kemungkinan penyebab kesalahan.';
+
+  @override
+  String get skillDebugExample =>
+      'Mengapa aplikasi saya menampilkan kesalahan ini?';
+
+  @override
+  String get skillRecipeTitle => 'Masak dengan yang ada';
+
+  @override
+  String get skillRecipeDescription => 'Menyarankan hidangan dari bahan Anda.';
+
+  @override
+  String get skillRecipeExample => 'Saya punya telur, tomat, dan keju.';
+
+  @override
+  String get skillTripTitle => 'Rencanakan perjalanan';
+
+  @override
+  String get skillTripDescription => 'Membuat rencana perjalanan per hari.';
+
+  @override
+  String get skillTripExample => 'Tiga hari di Roma dengan anggaran kecil.';
+
+  @override
   String get pluginsAccess =>
       'Hubungkan melalui Composio. Detail dan hasil tindakan dibagikan ke model.';
 

@@ -28,6 +28,7 @@ import 'package:cortex/library/backend/data/entity.dart';
 import 'package:cortex/library/backend/data/format.dart';
 import 'package:cortex/library/backend/data/service.dart';
 import 'package:cortex/rag/chat.dart';
+import 'package:cortex/skills/skills.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -458,5 +459,25 @@ void main() {
               ['template'],
           'chatml');
     });
+  });
+
+  test('a skill reaches the system turn, but never a character', () async {
+    Future<String> prompt({String? role}) async {
+      final harness = _Harness(
+        model: offlineModel(
+            id: 'qwen3-06b', chatFormat: qwenChatFormat(), role: role),
+      );
+      await harness.conversation.startNewConversationSession('c', 'Chat',
+          'qwen3-06b', Message(text: 'Hi', isUserMessage: true));
+      await harness.offline.sendMessage(
+          'Hi', null, null, [], false, [], 'c', null, Skill.email.prompt);
+      return harness.prompts.single;
+    }
+
+    final plain = await prompt();
+    expect(plain, contains(Skill.email.instruction));
+    expect(plain.indexOf(Skill.email.instruction), lessThan(plain.indexOf(kImEnd)));
+    expect(await prompt(role: 'A pirate'),
+        isNot(contains(Skill.email.instruction)));
   });
 }

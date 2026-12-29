@@ -24,6 +24,8 @@ bool composerFeatureActive(
     inputProvider.featureMode != ChatInputMode.none ||
     inputProvider.enableWebSearch ||
     inputProvider.ragEnabled ||
+    (inputProvider.skill != null &&
+        skillsFit(inputProvider.featureMode, currentModel)) ||
     currentModel?.type == 'offline' ||
     currentModel?.outputs['image'] == true ||
     currentModel?.outputs['audio'] == true ||

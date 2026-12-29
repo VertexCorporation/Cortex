@@ -391,6 +391,13 @@ Use this document to locate code: when you know a symbol but not its file, searc
 ### `sheet.dart/`
 
 - **`lib/sheet.dart`** — Feature implementation for the  area. Declarations: `LiquidGlassPanel, ScaledBottomSheet`.
+### `skills/`
+
+- **`lib/skills/scope.dart`** — Where a skill may be used. Declarations: `skillsFit, skillsFitMode, skillsFitModel`.
+- **`lib/skills/selection.dart`** — Chosen skill per chat and account. Declarations: `SkillSelection`.
+- **`lib/skills/sheet.dart`** — Skill picker and composer chip. Declarations: `showSkillsSheet, SkillsSheet, SkillChip`.
+- **`lib/skills/skills.dart`** — Ready-made skills and their instructions. Declarations: `Skill, SkillCategory`.
+
 ### `stack.dart/`
 
 - **`lib/stack.dart`** — Feature implementation for the  area. Declarations: `FadeIndexedStack`.

@@ -2817,6 +2817,151 @@ class AppLocalizationsHi extends AppLocalizations {
   String get pluginsUse => 'चैट में उपयोग करें';
 
   @override
+  String get skillsTitle => 'कौशल';
+
+  @override
+  String get skillsDescription => 'आम कामों के लिए तैयार निर्देश';
+
+  @override
+  String get skillsSearch => 'कौशल खोजें';
+
+  @override
+  String get skillsEmpty => 'कोई कौशल नहीं मिला';
+
+  @override
+  String get skillsExample => 'उदाहरण';
+
+  @override
+  String get skillsWriting => 'लेखन';
+
+  @override
+  String get skillsLearning => 'सीखना';
+
+  @override
+  String get skillsWork => 'काम';
+
+  @override
+  String get skillsSoftware => 'सॉफ़्टवेयर';
+
+  @override
+  String get skillsDaily => 'रोज़मर्रा';
+
+  @override
+  String get skillEmailTitle => 'ईमेल लिखें';
+
+  @override
+  String get skillEmailDescription => 'छोटे नोट से पूरा ईमेल तैयार करता है।';
+
+  @override
+  String get skillEmailExample => 'मेरे मैनेजर से शुक्रवार की छुट्टी माँगें।';
+
+  @override
+  String get skillPolishTitle => 'मेरा लेख सुधारें';
+
+  @override
+  String get skillPolishDescription =>
+      'गलतियाँ ठीक करता है और लेख को सहज बनाता है।';
+
+  @override
+  String get skillPolishExample =>
+      'इसे सुधारें: मैं नौकरी के बारे में पूछने लिए लिख रहा।';
+
+  @override
+  String get skillTranslateTitle => 'अनुवाद करें';
+
+  @override
+  String get skillTranslateDescription =>
+      'स्वाभाविक अनुवाद करता है और लहजा बनाए रखता है।';
+
+  @override
+  String get skillTranslateExample => 'इस संदेश का जर्मन में अनुवाद करें।';
+
+  @override
+  String get skillExplainTitle => 'आसान भाषा में समझाएँ';
+
+  @override
+  String get skillExplainDescription =>
+      'कठिन विषय को आसान चरणों में बाँटता है।';
+
+  @override
+  String get skillExplainExample => 'महँगाई कैसे काम करती है?';
+
+  @override
+  String get skillFlashcardsTitle => 'फ़्लैशकार्ड बनाएँ';
+
+  @override
+  String get skillFlashcardsDescription =>
+      'विषय या पाठ को पढ़ाई के कार्ड में बदलता है।';
+
+  @override
+  String get skillFlashcardsExample => 'मानव हृदय पर 10 कार्ड बनाएँ।';
+
+  @override
+  String get skillMeetingTitle => 'मीटिंग का सारांश';
+
+  @override
+  String get skillMeetingDescription =>
+      'आपके नोट्स से फ़ैसले और काम निकालता है।';
+
+  @override
+  String get skillMeetingExample => 'ये आज की मीटिंग के मेरे नोट्स हैं।';
+
+  @override
+  String get skillSummaryTitle => 'सारांश बनाएँ';
+
+  @override
+  String get skillSummaryDescription => 'लंबे पाठ की मुख्य बातें बताता है।';
+
+  @override
+  String get skillSummaryExample => 'मेरे लिए इस लेख का सारांश बनाएँ।';
+
+  @override
+  String get skillPlanTitle => 'योजना बनाएँ';
+
+  @override
+  String get skillPlanDescription => 'लक्ष्य को स्पष्ट चरणों में बाँटता है।';
+
+  @override
+  String get skillPlanExample =>
+      'मैं दो महीने में ऑनलाइन दुकान खोलना चाहता हूँ।';
+
+  @override
+  String get skillCodeReviewTitle => 'कोड जाँचें';
+
+  @override
+  String get skillCodeReviewDescription => 'बग ढूँढता है और समाधान सुझाता है।';
+
+  @override
+  String get skillCodeReviewExample => 'मेरे लिए यह फ़ंक्शन जाँचें।';
+
+  @override
+  String get skillDebugTitle => 'बग ढूँढें';
+
+  @override
+  String get skillDebugDescription => 'त्रुटि का संभावित कारण ढूँढता है।';
+
+  @override
+  String get skillDebugExample => 'मेरा ऐप यह त्रुटि क्यों दिखाता है?';
+
+  @override
+  String get skillRecipeTitle => 'घर की चीज़ों से पकाएँ';
+
+  @override
+  String get skillRecipeDescription => 'आपकी सामग्री से व्यंजन सुझाता है।';
+
+  @override
+  String get skillRecipeExample => 'मेरे पास अंडे, टमाटर और चीज़ है।';
+
+  @override
+  String get skillTripTitle => 'यात्रा की योजना';
+
+  @override
+  String get skillTripDescription => 'हर दिन की यात्रा योजना बनाता है।';
+
+  @override
+  String get skillTripExample => 'कम बजट में रोम में तीन दिन।';
+
+  @override
   String get pluginsAccess =>
       'Composio से जुड़ें। कार्रवाई का विवरण और परिणाम मॉडल से साझा होता है।';
 

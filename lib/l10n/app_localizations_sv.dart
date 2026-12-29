@@ -2818,6 +2818,155 @@ class AppLocalizationsSv extends AppLocalizations {
   String get pluginsUse => 'Använd i chatten';
 
   @override
+  String get skillsTitle => 'Färdigheter';
+
+  @override
+  String get skillsDescription => 'Färdiga instruktioner för vanliga uppgifter';
+
+  @override
+  String get skillsSearch => 'Sök färdigheter';
+
+  @override
+  String get skillsEmpty => 'Inga färdigheter hittades';
+
+  @override
+  String get skillsExample => 'Exempel';
+
+  @override
+  String get skillsWriting => 'Skrivande';
+
+  @override
+  String get skillsLearning => 'Lärande';
+
+  @override
+  String get skillsWork => 'Arbete';
+
+  @override
+  String get skillsSoftware => 'Programvara';
+
+  @override
+  String get skillsDaily => 'Vardag';
+
+  @override
+  String get skillEmailTitle => 'Skriv ett mejl';
+
+  @override
+  String get skillEmailDescription =>
+      'Gör en kort anteckning till ett komplett mejl.';
+
+  @override
+  String get skillEmailExample => 'Be min chef om ledigt på fredag.';
+
+  @override
+  String get skillPolishTitle => 'Förbättra min text';
+
+  @override
+  String get skillPolishDescription =>
+      'Rättar fel och gör texten lättare att läsa.';
+
+  @override
+  String get skillPolishExample =>
+      'Förbättra detta: Jag skriver för fråga om jobbet.';
+
+  @override
+  String get skillTranslateTitle => 'Översätt';
+
+  @override
+  String get skillTranslateDescription =>
+      'Översätter naturligt och behåller tonen.';
+
+  @override
+  String get skillTranslateExample =>
+      'Översätt det här meddelandet till tyska.';
+
+  @override
+  String get skillExplainTitle => 'Förklara enkelt';
+
+  @override
+  String get skillExplainDescription =>
+      'Delar upp ett svårt ämne i enkla steg.';
+
+  @override
+  String get skillExplainExample => 'Hur fungerar inflation?';
+
+  @override
+  String get skillFlashcardsTitle => 'Skapa studiekort';
+
+  @override
+  String get skillFlashcardsDescription =>
+      'Gör ett ämne eller en text till studiekort.';
+
+  @override
+  String get skillFlashcardsExample => 'Gör 10 kort om människans hjärta.';
+
+  @override
+  String get skillMeetingTitle => 'Mötessammanfattning';
+
+  @override
+  String get skillMeetingDescription =>
+      'Plockar ut beslut och uppgifter ur dina anteckningar.';
+
+  @override
+  String get skillMeetingExample =>
+      'Här är mina anteckningar från dagens möte.';
+
+  @override
+  String get skillSummaryTitle => 'Sammanfatta';
+
+  @override
+  String get skillSummaryDescription => 'Ger huvudpunkterna i en lång text.';
+
+  @override
+  String get skillSummaryExample => 'Sammanfatta den här artikeln åt mig.';
+
+  @override
+  String get skillPlanTitle => 'Gör en plan';
+
+  @override
+  String get skillPlanDescription => 'Delar upp ett mål i tydliga steg.';
+
+  @override
+  String get skillPlanExample => 'Jag vill öppna en webbutik om två månader.';
+
+  @override
+  String get skillCodeReviewTitle => 'Granska kod';
+
+  @override
+  String get skillCodeReviewDescription =>
+      'Hittar buggar och föreslår lösningar.';
+
+  @override
+  String get skillCodeReviewExample => 'Granska den här funktionen åt mig.';
+
+  @override
+  String get skillDebugTitle => 'Hitta felet';
+
+  @override
+  String get skillDebugDescription =>
+      'Hittar den troliga orsaken till ett fel.';
+
+  @override
+  String get skillDebugExample => 'Varför visar min app det här felet?';
+
+  @override
+  String get skillRecipeTitle => 'Laga av det jag har';
+
+  @override
+  String get skillRecipeDescription => 'Föreslår en rätt av dina ingredienser.';
+
+  @override
+  String get skillRecipeExample => 'Jag har ägg, tomater och ost.';
+
+  @override
+  String get skillTripTitle => 'Planera en resa';
+
+  @override
+  String get skillTripDescription => 'Skapar en reseplan dag för dag.';
+
+  @override
+  String get skillTripExample => 'Tre dagar i Rom med liten budget.';
+
+  @override
   String get pluginsAccess =>
       'Anslut via Composio. Åtgärdsdetaljer och resultat delas med modellen.';
 

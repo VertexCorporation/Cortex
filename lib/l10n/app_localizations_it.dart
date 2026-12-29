@@ -2837,6 +2837,157 @@ class AppLocalizationsIt extends AppLocalizations {
   String get pluginsUse => 'Usa in chat';
 
   @override
+  String get skillsTitle => 'Abilità';
+
+  @override
+  String get skillsDescription =>
+      'Istruzioni pronte per le attività più comuni';
+
+  @override
+  String get skillsSearch => 'Cerca abilità';
+
+  @override
+  String get skillsEmpty => 'Nessuna abilità trovata';
+
+  @override
+  String get skillsExample => 'Esempio';
+
+  @override
+  String get skillsWriting => 'Scrittura';
+
+  @override
+  String get skillsLearning => 'Studio';
+
+  @override
+  String get skillsWork => 'Lavoro';
+
+  @override
+  String get skillsSoftware => 'Software';
+
+  @override
+  String get skillsDaily => 'Vita quotidiana';
+
+  @override
+  String get skillEmailTitle => 'Scrivi un’email';
+
+  @override
+  String get skillEmailDescription =>
+      'Trasforma una breve nota in un’email completa.';
+
+  @override
+  String get skillEmailExample => 'Chiedi al mio capo il venerdì libero.';
+
+  @override
+  String get skillPolishTitle => 'Migliora il mio testo';
+
+  @override
+  String get skillPolishDescription =>
+      'Corregge gli errori e rende il testo più scorrevole.';
+
+  @override
+  String get skillPolishExample =>
+      'Migliora questo: Scrivo per chiedere del lavoro offerta.';
+
+  @override
+  String get skillTranslateTitle => 'Traduci';
+
+  @override
+  String get skillTranslateDescription =>
+      'Traduce in modo naturale e mantiene il tono.';
+
+  @override
+  String get skillTranslateExample => 'Traduci questo messaggio in tedesco.';
+
+  @override
+  String get skillExplainTitle => 'Spiega semplicemente';
+
+  @override
+  String get skillExplainDescription =>
+      'Divide un argomento difficile in passi facili.';
+
+  @override
+  String get skillExplainExample => 'Come funziona l’inflazione?';
+
+  @override
+  String get skillFlashcardsTitle => 'Crea schede di studio';
+
+  @override
+  String get skillFlashcardsDescription =>
+      'Trasforma un argomento o un testo in schede di studio.';
+
+  @override
+  String get skillFlashcardsExample => 'Crea 10 schede sul cuore umano.';
+
+  @override
+  String get skillMeetingTitle => 'Riassunto riunione';
+
+  @override
+  String get skillMeetingDescription =>
+      'Estrae decisioni e compiti dai tuoi appunti.';
+
+  @override
+  String get skillMeetingExample =>
+      'Ecco i miei appunti della riunione di oggi.';
+
+  @override
+  String get skillSummaryTitle => 'Riassumi';
+
+  @override
+  String get skillSummaryDescription =>
+      'Dà i punti principali di un testo lungo.';
+
+  @override
+  String get skillSummaryExample => 'Riassumi questo articolo.';
+
+  @override
+  String get skillPlanTitle => 'Fai un piano';
+
+  @override
+  String get skillPlanDescription => 'Divide un obiettivo in passi chiari.';
+
+  @override
+  String get skillPlanExample =>
+      'Voglio aprire un negozio online entro due mesi.';
+
+  @override
+  String get skillCodeReviewTitle => 'Controlla il codice';
+
+  @override
+  String get skillCodeReviewDescription => 'Trova i bug e propone correzioni.';
+
+  @override
+  String get skillCodeReviewExample => 'Controlla questa funzione.';
+
+  @override
+  String get skillDebugTitle => 'Trova il bug';
+
+  @override
+  String get skillDebugDescription => 'Trova la causa probabile di un errore.';
+
+  @override
+  String get skillDebugExample => 'Perché la mia app mostra questo errore?';
+
+  @override
+  String get skillRecipeTitle => 'Cucina con quello che ho';
+
+  @override
+  String get skillRecipeDescription =>
+      'Propone un piatto con i tuoi ingredienti.';
+
+  @override
+  String get skillRecipeExample => 'Ho uova, pomodori e formaggio.';
+
+  @override
+  String get skillTripTitle => 'Pianifica un viaggio';
+
+  @override
+  String get skillTripDescription =>
+      'Crea un programma di viaggio giorno per giorno.';
+
+  @override
+  String get skillTripExample => 'Tre giorni a Roma con un budget ridotto.';
+
+  @override
   String get pluginsAccess =>
       'Connessione via Composio. I dettagli e i risultati sono condivisi con il modello.';
 

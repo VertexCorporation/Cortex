@@ -104,6 +104,15 @@ Recording entry and exit share the composer’s 600 ms controller. `RecordingLay
 
 Generation placeholders share one bordered background card with a centered localized icon/label and distributed pulsing dots; image, video, audio and document statuses use the same presentation. Reduced-motion mode freezes the dots. Document placeholders respond to the `generating_document` stream event. Status labels use bundled Inter Regular.
 
+## Skills
+
+`lib/skills/` holds ready-made instructions the user turns on for one chat, from the + sheet or by typing `/` into an empty field.
+
+- `Skill` (skills.dart) lists them. `instruction` is English and model-facing; titles, descriptions and examples are `skill*` ARB keys. The enum name is stored on the device: never rename one.
+- `SkillSelection` (selection.dart) maps chats to skills per account in SharedPreferences. It does not sync. `InputProvider.adoptSkill` moves the choice made before the first message to the new chat; call it before the conversation id changes.
+- `SendService` captures the prompt with the turn. Online it joins `customInstruction`, so Fulcrum needs no change; offline it joins the system turn. Both pass the system-slot firewall.
+- `skillsFit` (scope.dart) turns skills off for media generation, characters, study and quiz. Flow turns never get one.
+
 ## Composio plugins
 
 Axon's phone and desktop entries open `PluginPage`. The catalog and composer

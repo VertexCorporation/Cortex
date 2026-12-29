@@ -1,3 +1,4 @@
+import 'package:cortex/skills/scope.dart';
 import 'package:cortex/overflow.dart';
 import 'package:cortex/brand/icon.dart';
 import 'package:cortex/settings/preferences.dart';
