@@ -4,6 +4,43 @@ import 'package:cortex/design.dart';
 
 import 'package:flutter/material.dart';
 
+/// One horizontal transition for push, ordinary pop and Android edge drag.
+/// Use the route clock directly so reversing a drag retraces the same frames.
+class CortexAndroidPageTransitionsBuilder extends PageTransitionsBuilder {
+  const CortexAndroidPageTransitionsBuilder();
+
+  @override
+  Duration get transitionDuration => CortexMotion.slide;
+
+  @override
+  Duration get reverseTransitionDuration => CortexMotion.slide;
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    if (MediaQuery.disableAnimationsOf(context)) return child;
+    final direction = Directionality.of(context);
+    return SlideTransition(
+      textDirection: direction,
+      position: animation.drive(
+        Tween<Offset>(begin: const Offset(1, 0), end: Offset.zero),
+      ),
+      child: SlideTransition(
+        textDirection: direction,
+        position: secondaryAnimation.drive(
+          Tween<Offset>(begin: Offset.zero, end: const Offset(-.18, 0)),
+        ),
+        child: child,
+      ),
+    );
+  }
+}
+
 /// A page route that transitions by fading the new page in.
 class FadeRoute<T> extends PageRouteBuilder<T> {
   final Widget page;

@@ -1,5 +1,6 @@
 import 'package:cortex/notifications/introvert.dart' show NoticeRoutes;
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
+import 'routes.dart' show CortexAndroidPageTransitionsBuilder;
 import 'security/devices.dart';
 import 'security/lock.dart';
 import 'package:cortex/fog.dart';
@@ -67,7 +68,7 @@ class Cortex extends StatelessWidget {
       textTheme: CortexDesign.typography,
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {
-          TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
+          TargetPlatform.android: CortexAndroidPageTransitionsBuilder(),
           TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
           TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
         },

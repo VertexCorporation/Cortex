@@ -7,6 +7,26 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('Closing Axon cannot claim the next system back', (tester) async {
+    final drawer = AnimationController(
+      vsync: tester,
+      duration: axonOpenDuration,
+      value: 1,
+    );
+    addTearDown(drawer.dispose);
+    expect(axonOwnsBack(drawer), isTrue);
+    drawer.animateTo(0);
+    await tester.pumpAndSettle();
+    expect(drawer.isCompleted, isTrue);
+    expect(drawer.value, 0);
+    expect(axonOwnsBack(drawer), isFalse);
+    drawer.value = .4;
+    expect(axonOwnsBack(drawer), isFalse);
+    drawer.animateTo(1);
+    await tester.pumpAndSettle();
+    expect(axonOwnsBack(drawer), isTrue);
+  });
+
   testWidgets('Axon notices rise from the bottom above the footer', (tester) async {
     final footerKey = IntrovertNotificationService.footer;
     await tester.pumpWidget(
