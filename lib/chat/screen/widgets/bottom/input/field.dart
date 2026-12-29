@@ -77,11 +77,7 @@ class _TextFieldSection extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 2.0),
         child: LayoutBuilder(
           builder: (context, constraints) {
-            // Boolean does-the-label-fit probe: the placeholder's own text
-            // metrics against the decorator's content box. It never sizes or
-            // positions anything (the decorator owns all hint geometry) — it
-            // only decides whether the seam-covering fog strip below is needed
-            // for locales whose label outgrows the pill.
+            // Keep long labels inside the field while centering short labels.
             final TextPainter probe = TextPainter(
               text: TextSpan(
                 text: hintLabel,
@@ -92,6 +88,8 @@ class _TextFieldSection extends StatelessWidget {
             )..layout();
             final bool labelOverflows =
                 probe.width > constraints.maxWidth - 2 * horizontalPadding + 2.0;
+            final centerInset = (constraints.maxWidth - 2 * horizontalPadding - probe.width)
+                .clamp(0.0, InputFieldState.buttonSizeFor(screenWidth) + InputFieldState.buttonGap);
             probe.dispose();
 
             // The fog belongs to the placeholder state alone: it lifts as soon
@@ -147,18 +145,10 @@ class _TextFieldSection extends StatelessWidget {
                     vertical: verticalPadding,
                     horizontal: horizontalPadding,
                   ),
-                  // One layout system for hint, caret and typed text: the
-                  // placeholder lives in the decorator's own hint slot with the
-                  // field's exact responsive style, so it shares the editable's
-                  // origin, line metrics and caret geometry instead of drawing a
-                  // separately scaled twin over the field. The placeholder has
-                  // two semantic labels — the short collapsed one and the full
-                  // expanded one — cross-faded by [_ComposerHint] on a shared
-                  // start edge: no FittedBox, no scaling, no ellipsis (a label
-                  // wider than the slot clips at the slot edge and dissolves
-                  // into the fog strip above).
+                  // Center the idle label and keep the active hint at the caret.
                   hint: showHintText
                       ? _ComposerHint(
+                          centerInset: centerInset,
                           short: localizations.messageHintShort,
                           full: localizations.messageHint,
                           expanded: isComposerExpanded,
@@ -194,17 +184,11 @@ class _TextFieldSection extends StatelessWidget {
   }
 }
 
-/// The composer's two-state placeholder. Both labels render at the field's
-/// normal responsive font size — no FittedBox, no scaling, no ellipsis —
-/// and the state change is a cross-fade anchored to the shared start edge
-/// (direction-aware): the labels' common leading run occupies the same
-/// pixels in both children, so expanding reads as the trailing portion
-/// fading in beside an unmoving prefix and collapsing reverses it. Labels
-/// are capped at one line with the default clip — never
-/// [TextOverflow.ellipsis]; the slot's hard edge is dissolved by the
-/// [_TextFieldSection] fog strip when a locale's label needs it.
+/// The idle label is centered in the capsule. The active label follows
+/// the editable text origin, including in right-to-left locales.
 class _ComposerHint extends StatefulWidget {
   const _ComposerHint({
+    required this.centerInset,
     required this.short,
     required this.full,
     required this.expanded,
@@ -212,6 +196,7 @@ class _ComposerHint extends StatefulWidget {
     required this.color,
   });
 
+  final double centerInset;
   final String short;
   final String full;
   final bool expanded;
@@ -252,8 +237,6 @@ class _ComposerHintState extends State<_ComposerHint> {
       duration: const Duration(milliseconds: 250),
       switchInCurve: Curves.easeOut,
       switchOutCurve: Curves.easeIn,
-      // Both children share one start-anchored stack: the outgoing label
-      // keeps its exact position while the incoming one fades in over it.
       layoutBuilder: (Widget? currentChild, List<Widget> previousChildren) {
         return Stack(
           alignment: AlignmentDirectional.centerStart,
@@ -266,9 +249,7 @@ class _ComposerHintState extends State<_ComposerHint> {
         heightFactor: 1,
         child: Padding(
           // One additional button on the right shifts the slot left.
-          padding: EdgeInsets.only(left: widget.expanded ? 0 :
-              InputFieldState.buttonSizeFor(MediaQuery.sizeOf(context).width) +
-              InputFieldState.buttonGap),
+          padding: EdgeInsets.only(left: widget.expanded ? 0 : widget.centerInset),
           child: Text(_label, style: style, maxLines: 1, softWrap: false),
         ),
       ),

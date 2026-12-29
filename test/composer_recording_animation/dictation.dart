@@ -273,25 +273,13 @@ void _registerDictation() {
       final collapsed = tester.getRect(fieldFinder);
       expect(collapsed.width, greaterThan(0));
 
-      // The collapsed capsule is drawn at 85% of the share it used to fill
-      // (0.68 of the reading band), floored on narrow phones where the
-      // fixed control footprint — buttons, gaps, the field's own padding
-      // and a 1.2em livable field — would otherwise crush the pill. The
-      // expanded share is untouched, so the morph visibly grows the
-      // capsule itself.
-      final double available = width - 32; // readingInset is 16 at these widths
-      final double buttonSize = (width * 0.086).clamp(32.0, 38.0);
-      final double font = width >= 600 ? width * 0.025 : width * 0.04;
-      final double minShare =
-          ((8 + buttonSize + 14) + (8 + buttonSize * 2 + 4 + 14) + 6 + font * 1.2 + 12) /
-              available;
-      expect(
-          tester
-              .getRect(find.byKey(const ValueKey('composer_capsule')))
-              .width,
-          moreOrLessEquals(
-              available * (0.68 * 0.85).clamp(minShare, 1.0),
-              epsilon: 0.5));
+      final capsule = tester.getRect(find.byKey(const ValueKey('composer_capsule')));
+      expect(capsule.center.dx, closeTo(width / 2, .5));
+      expect(capsule.bottom, closeTo(1000 - 19, .5));
+      if (width == 390) {
+        final previous = (width - 32) * .68 * .85 - (3 * width * .086 + 54);
+        expect(collapsed.width, closeTo(2 * previous, .5));
+      }
       expect(find.byType(AddPhotoButton).hitTestable(), findsOneWidget);
       expect(find.byType(MicButton).hitTestable(), findsOneWidget);
       expect(
@@ -425,17 +413,15 @@ void _registerDictation() {
             of: find.byType(TextField), matching: find.byType(FittedBox)),
         findsNothing);
 
-    // Expanding cross-fades to the full label on a shared start edge:
-    // mid-transition both labels are on stage, pinned to the same left
-    // origin, so the visible effect is the trailing portion fading in
-    // beside an unmoving "Ask".
+    expect(tester.getCenter(shortFinder).dx, closeTo(195, .5));
+    // The active label returns to the caret while the idle label fades.
     focus.requestFocus();
     await tester.pump(); // builds the expanded state, starts the cross-fade
     await tester.pump(); // the cross-fade ticker's first frame (zero elapsed)
     await tester.pump(const Duration(milliseconds: 125)); // mid-fade
     final midShort = tester.getRect(shortFinder);
     final midFull = tester.getRect(fullFinder);
-    expect(midFull.left, closeTo(midShort.left, 0.5));
+    expect(midFull.left, lessThan(midShort.left));
     final fades = tester.widgetList<FadeTransition>(
         find.ancestor(of: fullFinder, matching: find.byType(FadeTransition)));
     expect(fades.any((f) => f.opacity.value > 0.0 && f.opacity.value < 1.0),

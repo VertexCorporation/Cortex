@@ -88,7 +88,9 @@ double composerCapsuleInset(double viewportWidth, {required bool expanded}) {
     final maxSlot = available * InputFieldState.expandedCapsuleShare -
         InputFieldState.inputEdgeGap - InputFieldState.edgeGap -
         buttonSize - InputFieldState.inputGap - 6;
-    final width = fixed + (slot * 2).clamp(0.0, maxSlot.clamp(0.0, available) * .96);
+    final minCentered = buttonSize + InputFieldState.buttonGap + 8 + responsiveFont * 2;
+    final target = slot * 2 < minCentered ? minCentered : slot * 2;
+    final width = fixed + target.clamp(0.0, maxSlot.clamp(0.0, available) * .96);
     share = (width / available).clamp(0.0, 1.0);
   }
   return available * (1.0 - share) / 2.0;
