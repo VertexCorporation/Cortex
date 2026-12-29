@@ -93,7 +93,28 @@ extension _ApiTransport on ApiService {
       return token;
     }
 
-    Future<String> attemptRequest(String token, String targetModel) async {
+    // Fulcrum rejects App Check before auth, billing or generation. Dio
+    // preserves the error body as a stream for SSE requests.
+    Future<bool> appCheckRejected(dynamic data) async {
+      try {
+        if (data is ResponseBody) {
+          final bytes = await data.stream
+              .expand<int>((chunk) => chunk)
+              .take(1025)
+              .toList()
+              .timeout(const Duration(seconds: 3));
+          if (bytes.length > 1024) return false;
+          data = utf8.decode(bytes);
+        }
+        if (data is String) data = jsonDecode(data);
+        return data is Map && data['error'] == 'APP_CHECK_REQUIRED';
+      } catch (_) {
+        return false;
+      }
+    }
+
+    Future<String> attemptRequest(String token, String targetModel,
+        {String? appCheck}) async {
       ensureCurrentUser();
       final completer = Completer<String>();
       final offered = {
@@ -137,6 +158,9 @@ extension _ApiTransport on ApiService {
         // preflight and every chat request failed before reaching the server.
         final options = Options(
           responseType: ResponseType.stream,
+          extra: {
+            if (appCheck != null) 'fulcrumRenewedAppCheck': appCheck,
+          },
           headers: {
             'Authorization': 'Bearer $token',
             'Content-Type': 'application/json; charset=UTF-8',
@@ -215,20 +239,39 @@ extension _ApiTransport on ApiService {
     // Fulcrum owns provider failover. Replaying a streamed or billable
     // request against a cached model can duplicate work or lose its inputs.
     try {
-      final token = await requestToken();
-      try {
-        return await attemptRequest(token, model);
-      } on DioException catch (e) {
-        if (e.response?.statusCode != 401) rethrow;
-        final refreshed = await requestToken(forceRefresh: true);
-        return await attemptRequest(refreshed, model);
+      var token = await requestToken();
+      String? appCheck;
+      var refreshedAuth = false;
+      while (true) {
+        try {
+          return await attemptRequest(token, model, appCheck: appCheck);
+        } on DioException catch (e) {
+          if (e.response?.statusCode != 401) rethrow;
+          ensureCurrentUser();
+          if (await appCheckRejected(e.response?.data)) {
+            if (!kIsWeb && appCheck == null) {
+              ensureCurrentUser();
+              appCheck = await _dio.interceptors
+                  .whereType<FulcrumAppCheckInterceptor>()
+                  .first
+                  .refresh();
+              ensureCurrentUser();
+              if (appCheck != null && appCheck.isNotEmpty) continue;
+            }
+            throw ApiException(localizations.errorServer,
+                statusCode: 401, code: 'APP_CHECK_REQUIRED');
+          }
+          if (refreshedAuth) rethrow;
+          refreshedAuth = true;
+          token = await requestToken(forceRefresh: true);
+        }
       }
     } on DioException catch (e) {
       if (e.type == DioExceptionType.cancel) throw UserCancelledException();
       final status = e.response?.statusCode;
       final (message, code) = switch (status) {
         401 => (localizations.errorUserNotAuthenticated, 'TOKEN_INVALID'),
-        403 => (localizations.errorUserNotAuthenticated, 'PERMISSION_DENIED'),
+        403 => (localizations.requestFailed, 'PERMISSION_DENIED'),
         413 => (localizations.chatAttachmentsTooLarge, 'ATTACHMENT_TOO_LARGE'),
         408 || 504 => (localizations.pluginsTimeout, 'TIMEOUT'),
         502 => (localizations.chatServiceBusy, 'PROVIDER_UNAVAILABLE'),

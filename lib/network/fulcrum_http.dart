@@ -29,8 +29,21 @@ void _removeToken(Map<String, dynamic> headers) =>
 class FulcrumAppCheckInterceptor extends Interceptor {
   FulcrumAppCheckInterceptor({
     Future<String?> Function()? readToken,
+    Future<String?> Function()? refreshToken,
     this.tokenWait = const Duration(seconds: 8),
-  }) : _readToken = readToken ?? (() => FirebaseAppCheck.instance.getToken());
+  }) : _readToken = readToken ?? (() => FirebaseAppCheck.instance.getToken()),
+       _refreshToken = refreshToken ?? (() => FirebaseAppCheck.instance.getToken(true));
+
+  final Future<String?> Function() _refreshToken;
+  Future<String?>? _refreshing;
+
+  // A rejected cached credential must not join a normal SDK cache read.
+  Future<String?> refresh() {
+    return _refreshing ??= Future<String?>.sync(_refreshToken)
+        .timeout(const Duration(seconds: 20), onTimeout: () => null)
+        .catchError((Object _) => null)
+        .whenComplete(() => _refreshing = null);
+  }
 
   final Future<String?> Function() _readToken;
   final Duration tokenWait;
@@ -51,11 +64,12 @@ class FulcrumAppCheckInterceptor extends Interceptor {
     RequestInterceptorHandler handler,
   ) async {
     // Also removes stale headers when a RequestOptions is reused for another URL.
+    final renewed = options.extra.remove('fulcrumRenewedAppCheck');
     _removeToken(options.headers);
     // Browser redirects cannot be inspected safely; Cortex's web Firebase
     // configuration is currently a placeholder, with no App Check provider.
     if (!kIsWeb && isFulcrumUri(options.uri)) {
-      final token = await _token();
+      final token = renewed is String ? renewed : await _token();
       if (token != null && token.isNotEmpty) options.headers[_header] = token;
     }
     handler.next(options);
