@@ -61,15 +61,6 @@ double composerCapsuleInset(double viewportWidth, {required bool expanded}) {
   if (expanded) {
     share = InputFieldState.expandedCapsuleShare;
   } else {
-    // The collapsed pill is drawn at 85% of the share it used to fill
-    // (0.68 -> 0.578 of the reading band), so the morph visibly grows
-    // the capsule itself; the expanded share is untouched. On narrow
-    // phones the share is floored: the three buttons, their gaps and
-    // the field's own paddings consume a fixed ~150px of the pill's
-    // interior, so the pill only shrinks as far as a livable field
-    // (a few ems of the responsive font plus padding) allows. The
-    // floor derives from the same responsive font and button sizes
-    // the row uses — no fixed pixels.
     final double buttonSize = InputFieldState.buttonSizeFor(screenWidth);
     final double collapsedControlInsets =
         (InputFieldState.edgeGap + buttonSize + InputFieldState.inputGap) +
@@ -88,10 +79,19 @@ double composerCapsuleInset(double viewportWidth, {required bool expanded}) {
     // horizontal padding, per side.
     final double minCollapsedShare =
         (collapsedControlInsets + 6.0 + minCollapsedField) / available;
-    share =
-        (InputFieldState.collapsedCapsuleShare *
-                InputFieldState.collapsedCapsuleShrink)
-            .clamp(minCollapsedShare, 1.0);
+    // Double the editable slot only. Keep the three controls unchanged
+    // and never make a tablet's idle field wider than the active field.
+    final oldWidth = available * (InputFieldState.collapsedCapsuleShare *
+        InputFieldState.collapsedCapsuleShrink).clamp(minCollapsedShare, 1.0);
+    final fixed = collapsedControlInsets + 6;
+    final slot = (oldWidth - fixed).clamp(0.0, available);
+    final maxSlot = available * InputFieldState.expandedCapsuleShare -
+        InputFieldState.inputEdgeGap - InputFieldState.edgeGap -
+        buttonSize - InputFieldState.inputGap - 6;
+    final minCentered = buttonSize + InputFieldState.buttonGap + 8 + responsiveFont * 2;
+    final target = slot * 2 < minCentered ? minCentered : slot * 2;
+    final width = fixed + target.clamp(0.0, maxSlot.clamp(0.0, available) * .96);
+    share = (width / available).clamp(0.0, 1.0);
   }
   return available * (1.0 - share) / 2.0;
 }
@@ -162,21 +162,9 @@ class InputFieldState extends State<InputField> with TickerProviderStateMixin {
   final _plugins = GlobalKey<PluginPickerState>();
   final InputService _inputService = InputService();
 
-  // Shared composer geometry. The capsule occupies a share of the
-  // available reading width: a compact pill while collapsed (every
-  // control inside), opening to a slightly wider share once expanded.
-  // The detachable bubbles float outside its border in the freed space
-  // on both sides. Collapsed share bumped from 0.6: the compact pill
-  // was starving the text field (the hint scaled to under half size),
-  // so the pill keeps a bit more width and the collapsed/expanded gap
-  // narrows. The share the collapsed pill is actually DRAWN at is
-  // derived by composerCapsuleInset(): 85% of this base, floored on
-  // narrow phones where the fixed control footprint would crush the
-  // pill's interior.
+  // Reference footprint for calculating the idle field's doubled width.
   static const double collapsedCapsuleShare = 0.68;
   static const double expandedCapsuleShare = 0.7;
-  // The collapsed pill is drawn at this fraction of the share above, so
-  // the morph visibly grows the capsule itself (expanded untouched).
   static const double collapsedCapsuleShrink = 0.85;
   // Control gaps, shared by the capsule share math in build() and the
   // row's own layout below.

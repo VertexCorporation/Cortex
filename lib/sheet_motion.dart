@@ -25,9 +25,9 @@ class WelcomeRoute extends PopupRoute<void> {
   @override
   Color? get barrierColor => compact ? Colors.black38 : null;
   @override
-  bool get barrierDismissible => false;
+  bool get barrierDismissible => compact;
   @override
-  String? get barrierLabel => null;
+  String? get barrierLabel => compact ? MaterialLocalizations.of(navigator!.context).modalBarrierDismissLabel : null;
   @override
   Duration get transitionDuration =>
       Duration(milliseconds: compact ? 200 : 320);

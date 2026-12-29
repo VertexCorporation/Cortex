@@ -78,7 +78,13 @@ extension _SyncEnginePull on SyncEngine {
     return applied;
   }
 
-  Future<void> _pullApplyDeferred(String conversationId) => _serial(() async {
+  Future<void> _pullApplyDeferred(String conversationId, {
+    bool Function()? refreshGuard,
+  }) => _serial(() async {
+    void checkCurrent() {
+      if (refreshGuard != null && !refreshGuard()) throw SyncCancelled();
+    }
+    checkCurrent();
     final db = await database();
     final rows = await db.query(
       'sync_inbox',
@@ -86,7 +92,8 @@ extension _SyncEnginePull on SyncEngine {
       whereArgs: [conversationId],
     );
     if (rows.isEmpty) return;
-    if (OpenConversationTracker.isOpen(conversationId)) return;
+    if (refreshGuard == null && OpenConversationTracker.isOpen(conversationId)) return;
+    checkCurrent();
     final changes = _ChangeSet();
     final docs =
         rows.map((r) {
@@ -112,10 +119,13 @@ extension _SyncEnginePull on SyncEngine {
       await txn.update('sync_control', {'applying': 1}, where: 'id = 0');
       try {
         for (final item in docs) {
+          checkCurrent();
           if (item.kind == SyncSchema.kindConversation) {
-            await _applyConversation(txn, item.doc, changes);
+            await _applyConversation(txn, item.doc, changes,
+                refreshing: refreshGuard == null ? null : conversationId);
           } else {
-            await _applyMessage(txn, item.doc, changes);
+            await _applyMessage(txn, item.doc, changes,
+                refreshing: refreshGuard == null ? null : conversationId);
           }
         }
         for (final conv in changes.touched) {
@@ -126,6 +136,7 @@ extension _SyncEnginePull on SyncEngine {
           where: 'conversationId = ?',
           whereArgs: [conversationId],
         );
+        checkCurrent(); // Roll back the transaction if a stream started.
       } finally {
         await txn.update('sync_control', {'applying': 0}, where: 'id = 0');
       }
@@ -156,12 +167,13 @@ extension _SyncEnginePull on SyncEngine {
   Future<void> _applyConversation(
     Transaction txn,
     RemoteDoc doc,
-    _ChangeSet changes,
-  ) async {
+    _ChangeSet changes, {
+    String? refreshing,
+  }) async {
     final id = doc.id;
     if (isFluxId(id) || await _blocked(txn, id)) return;
     final kind = SyncSchema.kindConversation;
-    if (OpenConversationTracker.isOpen(id)) {
+    if (refreshing != id && OpenConversationTracker.isOpen(id)) {
       await _defer(txn, kind, doc, id);
       return;
     }
@@ -253,8 +265,9 @@ extension _SyncEnginePull on SyncEngine {
   Future<void> _applyMessage(
     Transaction txn,
     RemoteDoc doc,
-    _ChangeSet changes,
-  ) async {
+    _ChangeSet changes, {
+    String? refreshing,
+  }) async {
     final uuid = doc.id;
     final kind = SyncSchema.kindMessage;
     final convId = doc.data['conversationId'] as String?;
@@ -268,7 +281,7 @@ extension _SyncEnginePull on SyncEngine {
       limit: 1,
     );
     if (collision.isNotEmpty) return;
-    if (OpenConversationTracker.isOpen(convId)) {
+    if (refreshing != convId && OpenConversationTracker.isOpen(convId)) {
       await _defer(txn, kind, doc, convId);
       return;
     }

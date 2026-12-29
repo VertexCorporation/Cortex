@@ -184,7 +184,17 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
       !_disposed && _epoch == epoch && _auth.currentUser?.uid == _uid;
 
   /// Runs one sync cycle if allowed. Returns false when it could not run.
-  Future<bool> syncNow({bool manual = false}) async {
+  /// Preserve account ownership across asynchronous snapshot reads.
+  bool Function() captureAccountGuard() {
+    final epoch = _epoch;
+    return () => _valid(epoch) && _prefs.captureActive && isSignedIn;
+  }
+
+  Future<bool> syncNow({
+    bool manual = false,
+    String? openChat,
+    bool Function()? stillIdle,
+  }) async {
     final engine = _engine;
     if (!cloudAvailable ||
         !isSignedIn ||
@@ -216,6 +226,13 @@ class SyncController extends ChangeNotifier with WidgetsBindingObserver {
         _setPhase(SyncPhase.idle);
         _scheduleSoon();
         return false;
+      }
+      if (openChat != null && stillIdle != null) {
+        bool current() => _valid(epoch) && !_cancelRequested && _prefs.captureActive &&
+            OpenConversationTracker.isOpen(openChat) && stillIdle();
+        if (!current()) throw SyncCancelled();
+        await engine.refreshOpenChat(openChat, current);
+        if (!current()) throw SyncCancelled();
       }
       _setPhase(SyncPhase.idle);
       return true;

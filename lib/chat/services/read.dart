@@ -26,6 +26,29 @@ class ReadService {
   final BackgroundTaskService _backgroundTaskService;
   int _loadGeneration = 0;
 
+  /// Refresh just the persisted messages, keeping the composer and session.
+  Future<bool> refreshSnapshot(String id, bool Function() current) async {
+    final generation = _loadGeneration;
+    final db = await DbHelper().db;
+    final title = await ChatStorageService.getConversationTitle(id);
+    final rows = await db.query('messages', where: 'conversationId = ?',
+        whereArgs: [id], orderBy: 'idx ASC');
+    final messages = await _healAttachmentPaths(rows
+        .map((row) => Message.fromMap(row).copyWith(isThinking: false))
+        .toList());
+    if (generation != _loadGeneration || !current() ||
+        _backgroundTaskService.isActive(id)) {
+      return false;
+    }
+    if (title == null && rows.isEmpty) {
+      _conversationProvider.clearConversation();
+    } else {
+      if (title != null) _conversationProvider.updateConversationTitle(title);
+      _conversationProvider.loadMessages(messages);
+    }
+    return true;
+  }
+
   void cancelPendingLoad() {
     _loadGeneration++;
   }

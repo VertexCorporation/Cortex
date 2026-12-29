@@ -28,7 +28,9 @@ import 'package:cortex/appbar.dart';
 import 'package:cortex/chat/screen/widgets/bottom/input/buttons.dart';
 
 class Appbar extends StatefulWidget implements PreferredSizeWidget {
+  final VoidCallback? onNewChat;
   const Appbar({
+    this.onNewChat,
     super.key,
   });
 
@@ -200,7 +202,7 @@ class AppbarState extends State<Appbar> {
               ),
         onMainTap: () {
           if (isChatActive) {
-            _handleNewChat(context);
+            (widget.onNewChat ?? () => _handleNewChat(context))();
           } else {
             _handleFluxModeToggle(context);
           }

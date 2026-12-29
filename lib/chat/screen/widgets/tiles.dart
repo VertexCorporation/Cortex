@@ -414,7 +414,7 @@ class Tiles {
         constraints: BoxConstraints(maxWidth: messageMaxWidth),
         child: ListView.separated(
           controller: scrollController,
-          physics: ChatKeyboardPhysics(View.of(context)),
+          physics: ChatKeyboardPhysics(View.of(context), parent: const AlwaysScrollableScrollPhysics(parent: ClampingScrollPhysics())),
           padding: EdgeInsets.only(
             top: totalTopPadding,
             bottom: bottomPadding + (screenHeight * 0.01),
