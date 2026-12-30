@@ -1,9 +1,6 @@
 import 'widgets/chat_fade.dart';
-import 'package:cortex/chat/flux.dart';
-import 'package:cortex/chat/services/read.dart';
 import 'package:cortex/l10n/app_localizations.dart';
 import 'package:cortex/main.dart' show mainScreenKey;
-import 'package:cortex/sync/controller.dart';
 import 'widgets/chat_pull.dart';
 import 'package:cortex/notifications/introvert.dart';
 import 'package:cortex/design.dart';
