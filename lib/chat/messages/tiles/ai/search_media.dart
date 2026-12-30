@@ -62,18 +62,14 @@ class SearchMedia extends StatelessWidget {
     if (items.isEmpty) return const SizedBox.shrink();
     return Column(children: [
       for (final item in items.values)
-        Padding(
-          key: ValueKey(item.page),
-          padding: const EdgeInsets.only(top: 14),
-          child: _Result(item),
-        ),
+        _Result(item, key: ValueKey((item.page, item.preview))),
     ]);
   }
 }
 
 class _Result extends StatelessWidget {
   final SearchPreview item;
-  const _Result(this.item);
+  const _Result(this.item, {super.key});
 
   Future<void> _source(BuildContext context) async {
     try {
@@ -133,7 +129,55 @@ class _Result extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final reduced = MediaQuery.disableAnimationsOf(context);
+    // Build the whole row on the first decoded frame, including cache hits.
+    // Pending images occupy no space and expose no invisible tap targets.
+    return Image.network(
+      item.preview.toString(),
+      fit: BoxFit.cover,
+      cacheWidth: 800,
+      excludeFromSemantics: true,
+      errorBuilder: (_, _, _) =>
+          _reveal(context, const Icon(Icons.open_in_new)),
+      frameBuilder: (_, image, frame, _) => frame == null
+          ? const SizedBox.shrink()
+          : _reveal(context, image),
+    );
+  }
+
+  Widget _reveal(BuildContext context, Widget image) {
+    final row = Padding(
+      padding: const EdgeInsets.only(top: 14),
+      child: _card(context, image),
+    );
+    if (MediaQuery.disableAnimationsOf(context)) return row;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0.0, end: 1.0),
+      duration: const Duration(milliseconds: 520),
+      child: row,
+      builder: (_, t, child) => ClipRect(
+        child: Align(
+          alignment: Alignment.topCenter,
+          heightFactor: Curves.easeOutCubic.transform(t),
+          child: ShaderMask(
+            blendMode: BlendMode.dstIn,
+            shaderCallback: (rect) => LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                for (var i = 0; i <= 8; i++)
+                  Colors.white.withValues(
+                    alpha: (t * 2 - i / 8).clamp(0.0, 1.0).toDouble(),
+                  ),
+              ],
+            ).createShader(rect),
+            child: child,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _card(BuildContext context, Widget image) {
     final theme = Theme.of(context);
     final caption = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -150,36 +194,7 @@ class _Result extends StatelessWidget {
       child: ColoredBox(
         color: theme.colorScheme.surfaceContainerHighest,
         child: Stack(fit: StackFit.expand, children: [
-          Image.network(
-            item.preview.toString(),
-            fit: BoxFit.cover,
-            cacheWidth: 800,
-            excludeFromSemantics: true,
-            errorBuilder: (_, __, ___) => const Icon(Icons.open_in_new),
-            frameBuilder: (_, child, frame, _) {
-              if (frame == null) return const SizedBox.expand();
-              if (reduced) return child;
-              return TweenAnimationBuilder<double>(
-                tween: Tween(begin: 0.0, end: 1.0),
-                duration: const Duration(milliseconds: 520),
-                child: child,
-                builder: (_, t, image) => ShaderMask(
-                  blendMode: BlendMode.dstIn,
-                  shaderCallback: (rect) => LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      for (var i = 0; i <= 8; i++)
-                        Colors.white.withValues(
-                          alpha: (t * 2 - i / 8).clamp(0.0, 1.0).toDouble(),
-                        ),
-                    ],
-                  ).createShader(rect),
-                  child: image,
-                ),
-              );
-            },
-          ),
+          image,
           if (item.videoId != null)
             const Center(child: CircleAvatar(backgroundColor: Colors.black54,
               child: Icon(Icons.play_arrow_rounded, color: Colors.white))),
