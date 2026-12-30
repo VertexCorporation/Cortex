@@ -14,6 +14,8 @@ extension _ModelServiceCache on ModelService {
   }
 
   bool _imageFileExists(String path) {
+    // dart:io File is unavailable on web; only asset/network paths apply there.
+    if (kIsWeb) return false;
     if (_imageFileChecks.isEmpty) {
       // Coalesce repeated lookups within this synchronous render/build only.
       // Do not keep stale existence results across later event-loop turns.

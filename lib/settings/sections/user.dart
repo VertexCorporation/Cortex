@@ -120,6 +120,11 @@ class SecuritySection extends StatelessWidget {
     final device = securityText(context, 'Cihaz güvenliği', 'Device security');
     final factors = securityText(context, 'Doğrulayıcı uygulama', 'Authenticator app');
     final sessions = securityText(context, 'Aktif oturumlar', 'Active sessions');
+    final apiKeys = securityText(
+      context,
+      'Cortex API anahtarları',
+      'Cortex API keys',
+    );
     return Column(
       children: [
         SettingLabel(l.security),
@@ -139,6 +144,12 @@ class SecuritySection extends StatelessWidget {
             SettingRow(sessions, () => _open(context, SecurityPage.sessions, sessions),
                 icon: Icons.devices_outlined),
           ],
+          if (signed)
+            SettingRow(
+              apiKeys,
+              () => _open(context, SecurityPage.apiKeys, apiKeys),
+              icon: Icons.key_rounded,
+            ),
           SettingRow(device, () => _open(context, SecurityPage.device, device),
               icon: Icons.shield_outlined),
         ]),

@@ -20,6 +20,8 @@ import '../selection/sheet.dart';
 import 'button.dart';
 import '../../../../../../fog.dart';
 import 'package:cortex/sheet.dart';
+import 'package:cortex/skills/scope.dart';
+import 'package:cortex/skills/sheet.dart';
 
 import 'package:image_picker/image_picker.dart';
 import '../attachments/sheet.dart';
@@ -260,6 +262,18 @@ class _FeaturesSheetContentState extends State<_FeaturesSheetContent> {
                             title: l10n.pluginsTitle,
                             description: l10n.pluginsUse,
                             onTap: () => Navigator.pop(context, true),
+                          ),
+                        if (skillsFitModel(currentModel))
+                          FeaturesSheetButton(
+                            iconPath: 'assets/icons/bolt.svg',
+                            title: l10n.skillsTitle,
+                            description: l10n.skillsDescription,
+                            isSelected: inputProvider.skill != null &&
+                                skillsFitMode(currentMode),
+                            onTap: () {
+                              Navigator.pop(context);
+                              showSkillsSheet(widget.parentContext);
+                            },
                           ),
                         // 1. USE OFFLINE
                         FeaturesSheetButton(

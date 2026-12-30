@@ -100,6 +100,41 @@ class AppLocalizationsTr extends AppLocalizations {
   String get prefOther => 'Diğer';
 
   @override
+  String get advancedTitle => 'Gelişmiş';
+
+  @override
+  String get apiKeysTitle => 'API anahtarları';
+
+  @override
+  String get apiKeysNote =>
+      'Anahtarlar yalnızca bu cihazda, güvenli şekilde saklanır.';
+
+  @override
+  String get apiKeysAdd => 'Anahtar ekle';
+
+  @override
+  String get apiKeysField => 'API anahtarı';
+
+  @override
+  String get apiKeysAccountId => 'Hesap kimliği';
+
+  @override
+  String get apiKeysWorks => 'Çalışıyor';
+
+  @override
+  String get apiKeysRejected => 'Sağlayıcı bu anahtarı kabul etmedi.';
+
+  @override
+  String get apiKeysUnavailable =>
+      'Anahtar denenemedi. Daha sonra tekrar dene.';
+
+  @override
+  String get apiKeysSave => 'Dene ve kaydet';
+
+  @override
+  String get apiKeysRemoveConfirm => 'Bu anahtar silinsin mi?';
+
+  @override
   String get prefGuest => 'Oturum açılmadı';
 
   @override
@@ -2814,6 +2849,153 @@ class AppLocalizationsTr extends AppLocalizations {
   String get pluginsUse => 'Sohbette kullan';
 
   @override
+  String get skillsTitle => 'Yetenekler';
+
+  @override
+  String get skillsDescription => 'Sık yapılan işler için hazır talimatlar';
+
+  @override
+  String get skillsSearch => 'Yetenek ara';
+
+  @override
+  String get skillsEmpty => 'Yetenek bulunamadı';
+
+  @override
+  String get skillsExample => 'Örnek';
+
+  @override
+  String get skillsWriting => 'Yazı';
+
+  @override
+  String get skillsLearning => 'Öğrenme';
+
+  @override
+  String get skillsWork => 'İş';
+
+  @override
+  String get skillsSoftware => 'Yazılım';
+
+  @override
+  String get skillsDaily => 'Günlük hayat';
+
+  @override
+  String get skillEmailTitle => 'E-posta yaz';
+
+  @override
+  String get skillEmailDescription =>
+      'Kısa bir nottan eksiksiz bir e-posta yazar.';
+
+  @override
+  String get skillEmailExample => 'Yöneticimden cuma günü için izin iste.';
+
+  @override
+  String get skillPolishTitle => 'Metnimi iyileştir';
+
+  @override
+  String get skillPolishDescription =>
+      'Hataları düzeltir, metnini daha akıcı yapar.';
+
+  @override
+  String get skillPolishExample =>
+      'Şunu düzelt: İş ilanı hakkında bilgi almak için yazıyom.';
+
+  @override
+  String get skillTranslateTitle => 'Çevir';
+
+  @override
+  String get skillTranslateDescription =>
+      'Doğal bir dille çevirir, üslubu korur.';
+
+  @override
+  String get skillTranslateExample => 'Bu mesajı Almancaya çevir.';
+
+  @override
+  String get skillExplainTitle => 'Basitçe anlat';
+
+  @override
+  String get skillExplainDescription => 'Zor bir konuyu kolay adımlara böler.';
+
+  @override
+  String get skillExplainExample => 'Enflasyon nasıl oluşur?';
+
+  @override
+  String get skillFlashcardsTitle => 'Bilgi kartı hazırla';
+
+  @override
+  String get skillFlashcardsDescription =>
+      'Bir konuyu veya metni çalışma kartlarına dönüştürür.';
+
+  @override
+  String get skillFlashcardsExample => 'İnsan kalbi hakkında 10 kart hazırla.';
+
+  @override
+  String get skillMeetingTitle => 'Toplantı özeti';
+
+  @override
+  String get skillMeetingDescription =>
+      'Notlarından kararları ve görevleri çıkarır.';
+
+  @override
+  String get skillMeetingExample => 'Bugünkü toplantının notları bunlar.';
+
+  @override
+  String get skillSummaryTitle => 'Özetle';
+
+  @override
+  String get skillSummaryDescription =>
+      'Uzun bir metnin ana noktalarını verir.';
+
+  @override
+  String get skillSummaryExample => 'Bu makaleyi benim için özetle.';
+
+  @override
+  String get skillPlanTitle => 'Plan yap';
+
+  @override
+  String get skillPlanDescription => 'Bir hedefi net adımlara böler.';
+
+  @override
+  String get skillPlanExample =>
+      'İki ay içinde internet mağazası açmak istiyorum.';
+
+  @override
+  String get skillCodeReviewTitle => 'Kodu incele';
+
+  @override
+  String get skillCodeReviewDescription => 'Hataları bulur ve çözüm önerir.';
+
+  @override
+  String get skillCodeReviewExample => 'Bu fonksiyonu benim için incele.';
+
+  @override
+  String get skillDebugTitle => 'Hatayı bul';
+
+  @override
+  String get skillDebugDescription => 'Bir hatanın olası nedenini bulur.';
+
+  @override
+  String get skillDebugExample => 'Uygulamam neden bu hatayı veriyor?';
+
+  @override
+  String get skillRecipeTitle => 'Evdekilerle pişir';
+
+  @override
+  String get skillRecipeDescription =>
+      'Elindeki malzemelere göre yemek önerir.';
+
+  @override
+  String get skillRecipeExample => 'Yumurta, domates ve peynirim var.';
+
+  @override
+  String get skillTripTitle => 'Gezi planla';
+
+  @override
+  String get skillTripDescription => 'Gün gün gezi planı hazırlar.';
+
+  @override
+  String get skillTripExample => 'Küçük bir bütçeyle Roma’da üç gün.';
+
+  @override
   String get pluginsAccess =>
       'Composio üzerinden bağlan. Eklentiyi kullandığında işlem ayrıntıları ve sonuçlar sohbet modeliyle paylaşılır.';
 
@@ -3287,4 +3469,48 @@ class AppLocalizationsTr extends AppLocalizations {
   String unlinkExplanation(String method, String remaining) {
     return '$method yöntemini kaldırırsanız bu yöntemle giriş yapamazsınız. Giriş için kullanabileceğiniz diğer yöntemler: $remaining.';
   }
+
+  @override
+  String get skillsCustom => 'Skill\'lerim';
+
+  @override
+  String get skillsAddFromGithub => 'GitHub\'dan ekle';
+
+  @override
+  String get skillsGithubLink => 'Depodan ya da bağlantıdan SKILL.md';
+
+  @override
+  String get skillsGithubHelp =>
+      'Bir deponun ya da SKILL.md dosyasının GitHub bağlantısını yapıştır. Skill\'i kullanmadan önce talimatlarını görürsün.';
+
+  @override
+  String get skillsGithubAdd => 'Skill\'i al';
+
+  @override
+  String get skillsGithubInvalid =>
+      'Depoya ya da SKILL.md dosyasına giden https GitHub bağlantısı kullan.';
+
+  @override
+  String get skillsGithubNotFound => 'Bu bağlantıda SKILL.md bulunamadı.';
+
+  @override
+  String get skillsGithubTooLarge => 'Bu skill dosyası çok büyük.';
+
+  @override
+  String get skillsGithubRejected =>
+      'Bu skill kabul edilmedi. Metni boş, çok uzun ya da güvenlik filtresine takıldı.';
+
+  @override
+  String get skillsGithubOffline =>
+      'GitHub\'a ulaşılamadı. Bağlantını kontrol edip tekrar dene.';
+
+  @override
+  String get skillsGithubLimit =>
+      'En fazla 20 içe aktarılmış skill tutabilirsin. Önce birini kaldır.';
+
+  @override
+  String get skillsDeleteConfirm => 'Bu skill kaldırılsın mı?';
+
+  @override
+  String get skillsInstructions => 'Talimatlar';
 }

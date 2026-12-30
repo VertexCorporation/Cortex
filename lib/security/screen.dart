@@ -7,6 +7,7 @@ import 'passkeys.dart';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../initialization.dart';
@@ -17,6 +18,7 @@ import '../theme.dart';
 import '../settings/preferences.dart';
 
 import '../settings/widgets/panel.dart';
+import 'api_keys.dart';
 import 'lock.dart';
 import 'identity.dart';
 import 'devices.dart';
@@ -24,7 +26,7 @@ import 'devices.dart';
 
 part 'screen/sessions.dart';
 
-enum SecurityPage { device, factors, sessions }
+enum SecurityPage { device, factors, sessions, apiKeys }
 
 class SecurityPanel extends StatefulWidget {
   const SecurityPanel({super.key, required this.account, this.page = SecurityPage.device});
@@ -41,6 +43,8 @@ class _SecurityState extends State<SecurityPanel> {
   String? sessionFailure;
   bool busy = false, unavailable = false, loading = true;
   Map? data;
+  List<Map>? apiKeys;
+  String? apiKeyError;
   bool? passkeysSupported;
   List<Map>? passkeys;
   List<int> failed = [];
@@ -54,16 +58,23 @@ class _SecurityState extends State<SecurityPanel> {
 
   Future<void> load() async {
     final user = account;
-    if (user == null || user.isAnonymous || !mobileSecurity || widget.page == SecurityPage.device) {
+    final page = widget.page;
+    if (user == null || user.isAnonymous || page == SecurityPage.device) {
+      loading = false;
+      return;
+    }
+    if (!mobileSecurity && page != SecurityPage.apiKeys) {
       loading = false;
       return;
     }
     if (!loading) setState(() => loading = true);
-    if (widget.page == SecurityPage.sessions) {
+    if (page == SecurityPage.sessions) {
       await _sessions(user);
-    } else if (widget.page == SecurityPage.factors) {
+    } else if (page == SecurityPage.factors) {
       await Future.wait([_factors(user), _keys(user)]);
       if (mounted) setState(() => loading = false);
+    } else if (page == SecurityPage.apiKeys) {
+      await _apiKeys(user);
     }
   }
 
@@ -465,6 +476,54 @@ class _SecurityState extends State<SecurityPanel> {
                   t(
                     'Başarısız e-posta girişleri yalnızca bu cihazda gösterilir.',
                     'Failed email sign-ins are shown on this device only.',
+                  ),
+                ),
+              ],
+            ],
+            if (widget.page == SecurityPage.apiKeys) ...[
+              if (apiKeyError != null)
+                SettingGroup([
+                  SettingRow(
+                    t(
+                      'Anahtarlar yüklenemedi. Tekrar dene',
+                      'API keys unavailable. Retry',
+                    ),
+                    () => run(load),
+                    icon: Icons.refresh,
+                  ),
+                ])
+              else if (apiKeys != null) ...[
+                if (apiKeys!.isEmpty)
+                  note(
+                    t(
+                      'Henüz anahtarın yok. Yeni bir anahtar oluştur.',
+                      'You have no keys yet. Create one.',
+                    ),
+                  )
+                else
+                  SettingGroup([
+                    for (final entry in apiKeys!)
+                      SettingRow(
+                        (entry['label'] as String?)?.isNotEmpty == true
+                            ? entry['label'] as String
+                            : 'Cortex',
+                        () => run(() => _revokeApiKey(user, entry)),
+                        value: '${entry['prefix']}…',
+                        icon: Icons.key_rounded,
+                        danger: true,
+                      ),
+                  ]),
+                SettingGroup([
+                  SettingRow(
+                    t('Yeni anahtar oluştur', 'Create API key'),
+                    () => run(() => _createApiKey(user)),
+                    icon: Icons.add_rounded,
+                  ),
+                ]),
+                note(
+                  t(
+                    'Anahtarı yalnızca oluşturduğunda bir kez görürsün. Kimseyle paylaşma.',
+                    'You see the key only once after you create it. Do not share it.',
                   ),
                 ),
               ],

@@ -95,6 +95,39 @@ class AppLocalizationsZh extends AppLocalizations {
   String get prefOther => '其他人员';
 
   @override
+  String get advancedTitle => '高级';
+
+  @override
+  String get apiKeysTitle => 'API 密钥';
+
+  @override
+  String get apiKeysNote => '密钥仅安全地保存在此设备上。';
+
+  @override
+  String get apiKeysAdd => '添加密钥';
+
+  @override
+  String get apiKeysField => 'API 密钥';
+
+  @override
+  String get apiKeysAccountId => '账户 ID';
+
+  @override
+  String get apiKeysWorks => '可用';
+
+  @override
+  String get apiKeysRejected => '服务商未接受此密钥。';
+
+  @override
+  String get apiKeysUnavailable => '无法检查密钥，请稍后重试。';
+
+  @override
+  String get apiKeysSave => '检查并保存';
+
+  @override
+  String get apiKeysRemoveConfirm => '移除此密钥？';
+
+  @override
   String get prefGuest => '未签名';
 
   @override
@@ -2679,6 +2712,144 @@ class AppLocalizationsZh extends AppLocalizations {
   String get pluginsUse => '在聊天中使用';
 
   @override
+  String get skillsTitle => '技能';
+
+  @override
+  String get skillsDescription => '常见任务的现成指令';
+
+  @override
+  String get skillsSearch => '搜索技能';
+
+  @override
+  String get skillsEmpty => '未找到技能';
+
+  @override
+  String get skillsExample => '示例';
+
+  @override
+  String get skillsWriting => '写作';
+
+  @override
+  String get skillsLearning => '学习';
+
+  @override
+  String get skillsWork => '工作';
+
+  @override
+  String get skillsSoftware => '软件';
+
+  @override
+  String get skillsDaily => '日常生活';
+
+  @override
+  String get skillEmailTitle => '写邮件';
+
+  @override
+  String get skillEmailDescription => '把简短的笔记变成完整的邮件。';
+
+  @override
+  String get skillEmailExample => '帮我向经理请周五的假。';
+
+  @override
+  String get skillPolishTitle => '润色文字';
+
+  @override
+  String get skillPolishDescription => '纠正错误，让文字更通顺。';
+
+  @override
+  String get skillPolishExample => '润色这句：我写信是为了问关于工作的。';
+
+  @override
+  String get skillTranslateTitle => '翻译';
+
+  @override
+  String get skillTranslateDescription => '自然翻译并保留语气。';
+
+  @override
+  String get skillTranslateExample => '把这条消息翻译成德语。';
+
+  @override
+  String get skillExplainTitle => '简单讲解';
+
+  @override
+  String get skillExplainDescription => '把难懂的主题拆成简单的步骤。';
+
+  @override
+  String get skillExplainExample => '通货膨胀是怎么回事？';
+
+  @override
+  String get skillFlashcardsTitle => '制作学习卡片';
+
+  @override
+  String get skillFlashcardsDescription => '把主题或文字变成学习卡片。';
+
+  @override
+  String get skillFlashcardsExample => '制作10张关于人类心脏的卡片。';
+
+  @override
+  String get skillMeetingTitle => '会议总结';
+
+  @override
+  String get skillMeetingDescription => '从笔记中提取决定和任务。';
+
+  @override
+  String get skillMeetingExample => '这是我今天会议的笔记。';
+
+  @override
+  String get skillSummaryTitle => '总结';
+
+  @override
+  String get skillSummaryDescription => '给出长文的要点。';
+
+  @override
+  String get skillSummaryExample => '帮我总结这篇文章。';
+
+  @override
+  String get skillPlanTitle => '制定计划';
+
+  @override
+  String get skillPlanDescription => '把目标拆成清晰的步骤。';
+
+  @override
+  String get skillPlanExample => '我想在两个月内开一家网店。';
+
+  @override
+  String get skillCodeReviewTitle => '检查代码';
+
+  @override
+  String get skillCodeReviewDescription => '找出错误并给出修改建议。';
+
+  @override
+  String get skillCodeReviewExample => '帮我检查这个函数。';
+
+  @override
+  String get skillDebugTitle => '查找错误';
+
+  @override
+  String get skillDebugDescription => '找出报错的可能原因。';
+
+  @override
+  String get skillDebugExample => '我的应用为什么显示这个错误？';
+
+  @override
+  String get skillRecipeTitle => '用现有食材做菜';
+
+  @override
+  String get skillRecipeDescription => '根据你的食材推荐菜品。';
+
+  @override
+  String get skillRecipeExample => '我有鸡蛋、番茄和奶酪。';
+
+  @override
+  String get skillTripTitle => '规划旅行';
+
+  @override
+  String get skillTripDescription => '制定每天的旅行计划。';
+
+  @override
+  String get skillTripExample => '小预算罗马三日游。';
+
+  @override
   String get pluginsAccess => '通过 Composio 连接。操作详情和结果会分享给聊天模型。';
 
   @override
@@ -3152,4 +3323,48 @@ class AppLocalizationsZh extends AppLocalizations {
   String unlinkExplanation(String method, String remaining) {
     return '移除 $method 后将无法使用该方式登录。仍可使用以下方式登录：$remaining。';
   }
+
+  @override
+  String get skillsCustom => 'My skills';
+
+  @override
+  String get skillsAddFromGithub => 'Add from GitHub';
+
+  @override
+  String get skillsGithubLink => 'SKILL.md from a repository or link';
+
+  @override
+  String get skillsGithubHelp =>
+      'Paste a GitHub link to a repository or to a SKILL.md file. You see the instructions before you use the skill.';
+
+  @override
+  String get skillsGithubAdd => 'Get skill';
+
+  @override
+  String get skillsGithubInvalid =>
+      'Use an https GitHub link to a repository or a SKILL.md file.';
+
+  @override
+  String get skillsGithubNotFound => 'No SKILL.md was found at that link.';
+
+  @override
+  String get skillsGithubTooLarge => 'That skill file is too large.';
+
+  @override
+  String get skillsGithubRejected =>
+      'This skill was not accepted. Its text is empty, too long or blocked by the safety filter.';
+
+  @override
+  String get skillsGithubOffline =>
+      'Could not reach GitHub. Check your connection and try again.';
+
+  @override
+  String get skillsGithubLimit =>
+      'You can keep up to 20 imported skills. Remove one first.';
+
+  @override
+  String get skillsDeleteConfirm => 'Remove this skill?';
+
+  @override
+  String get skillsInstructions => 'Instructions';
 }

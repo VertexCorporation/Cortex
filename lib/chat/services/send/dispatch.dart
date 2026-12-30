@@ -25,6 +25,7 @@ extension _SendDispatch on SendService {
     required List<String> currentAttachmentPaths,
     required String? startingConversation,
     required ChatInputMode activeMode,
+    required String? skill,
   }) async {
     final displayText = text;
     // _isSending guard replaced by per-conversation tracking below.
@@ -241,6 +242,7 @@ extension _SendDispatch on SendService {
         if (targetConvId == null) {
           final newConvId = chatId(_uuid.v4(),flux:flux);
           targetConvId = newConvId;
+          if (!isHidden) _inputProvider.adoptSkill(newConvId);
           final defaultTitle = initialChatTitle(displayText);
           final modelForStorage = originalUiModelId;
 
@@ -347,6 +349,7 @@ extension _SendDispatch on SendService {
             _inputProvider.ragDocumentIds,
             targetConvId,
             localizations.requestFailed,
+            skill,
           );
         } else {
           throw ApiException(localizations.errorPromptFlagged);
@@ -400,6 +403,7 @@ extension _SendDispatch on SendService {
           webSearchRequested: webSearchRequested,
           cancelEpoch: cancelEpoch,
           activeMode: activeMode,
+          skill: skill,
           firewallVerdict: firewallVerdict,
           receiveMediaTitle: receiveMediaTitle,
           onFallback: (model) => targetModelIdForSend = model,

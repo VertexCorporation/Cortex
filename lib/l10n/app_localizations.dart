@@ -302,6 +302,72 @@ abstract class AppLocalizations {
   /// **'Other'**
   String get prefOther;
 
+  /// No description provided for @advancedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get advancedTitle;
+
+  /// No description provided for @apiKeysTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'API keys'**
+  String get apiKeysTitle;
+
+  /// No description provided for @apiKeysNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Keys are stored securely, only on this device.'**
+  String get apiKeysNote;
+
+  /// No description provided for @apiKeysAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add key'**
+  String get apiKeysAdd;
+
+  /// No description provided for @apiKeysField.
+  ///
+  /// In en, this message translates to:
+  /// **'API key'**
+  String get apiKeysField;
+
+  /// No description provided for @apiKeysAccountId.
+  ///
+  /// In en, this message translates to:
+  /// **'Account ID'**
+  String get apiKeysAccountId;
+
+  /// No description provided for @apiKeysWorks.
+  ///
+  /// In en, this message translates to:
+  /// **'Working'**
+  String get apiKeysWorks;
+
+  /// No description provided for @apiKeysRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'The provider did not accept this key.'**
+  String get apiKeysRejected;
+
+  /// No description provided for @apiKeysUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not check the key. Try again later.'**
+  String get apiKeysUnavailable;
+
+  /// No description provided for @apiKeysSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Check and save'**
+  String get apiKeysSave;
+
+  /// No description provided for @apiKeysRemoveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this key?'**
+  String get apiKeysRemoveConfirm;
+
   /// No description provided for @prefGuest.
   ///
   /// In en, this message translates to:
@@ -5154,6 +5220,282 @@ abstract class AppLocalizations {
   /// **'Use in chat'**
   String get pluginsUse;
 
+  /// No description provided for @skillsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Skills'**
+  String get skillsTitle;
+
+  /// No description provided for @skillsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready-made instructions for common tasks'**
+  String get skillsDescription;
+
+  /// No description provided for @skillsSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search skills'**
+  String get skillsSearch;
+
+  /// No description provided for @skillsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No skills found'**
+  String get skillsEmpty;
+
+  /// No description provided for @skillsExample.
+  ///
+  /// In en, this message translates to:
+  /// **'Example'**
+  String get skillsExample;
+
+  /// No description provided for @skillsWriting.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing'**
+  String get skillsWriting;
+
+  /// No description provided for @skillsLearning.
+  ///
+  /// In en, this message translates to:
+  /// **'Learning'**
+  String get skillsLearning;
+
+  /// No description provided for @skillsWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Work'**
+  String get skillsWork;
+
+  /// No description provided for @skillsSoftware.
+  ///
+  /// In en, this message translates to:
+  /// **'Software'**
+  String get skillsSoftware;
+
+  /// No description provided for @skillsDaily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily life'**
+  String get skillsDaily;
+
+  /// No description provided for @skillEmailTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Write an email'**
+  String get skillEmailTitle;
+
+  /// No description provided for @skillEmailDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Turns a short note into a complete email.'**
+  String get skillEmailDescription;
+
+  /// No description provided for @skillEmailExample.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask my manager for Friday off.'**
+  String get skillEmailExample;
+
+  /// No description provided for @skillPolishTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Improve my text'**
+  String get skillPolishTitle;
+
+  /// No description provided for @skillPolishDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixes mistakes and makes your text read better.'**
+  String get skillPolishDescription;
+
+  /// No description provided for @skillPolishExample.
+  ///
+  /// In en, this message translates to:
+  /// **'Improve this: I am writing for ask about the job.'**
+  String get skillPolishExample;
+
+  /// No description provided for @skillTranslateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate'**
+  String get skillTranslateTitle;
+
+  /// No description provided for @skillTranslateDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Translates naturally and keeps the tone.'**
+  String get skillTranslateDescription;
+
+  /// No description provided for @skillTranslateExample.
+  ///
+  /// In en, this message translates to:
+  /// **'Translate this message into German.'**
+  String get skillTranslateExample;
+
+  /// No description provided for @skillExplainTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Explain simply'**
+  String get skillExplainTitle;
+
+  /// No description provided for @skillExplainDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Breaks a hard topic into easy steps.'**
+  String get skillExplainDescription;
+
+  /// No description provided for @skillExplainExample.
+  ///
+  /// In en, this message translates to:
+  /// **'How does inflation work?'**
+  String get skillExplainExample;
+
+  /// No description provided for @skillFlashcardsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Make flashcards'**
+  String get skillFlashcardsTitle;
+
+  /// No description provided for @skillFlashcardsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Turns a topic or text into study cards.'**
+  String get skillFlashcardsDescription;
+
+  /// No description provided for @skillFlashcardsExample.
+  ///
+  /// In en, this message translates to:
+  /// **'Make 10 cards about the human heart.'**
+  String get skillFlashcardsExample;
+
+  /// No description provided for @skillMeetingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Meeting summary'**
+  String get skillMeetingTitle;
+
+  /// No description provided for @skillMeetingDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Pulls decisions and tasks out of your notes.'**
+  String get skillMeetingDescription;
+
+  /// No description provided for @skillMeetingExample.
+  ///
+  /// In en, this message translates to:
+  /// **'Here are my notes from today’s meeting.'**
+  String get skillMeetingExample;
+
+  /// No description provided for @skillSummaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarize'**
+  String get skillSummaryTitle;
+
+  /// No description provided for @skillSummaryDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Gives the main points of a long text.'**
+  String get skillSummaryDescription;
+
+  /// No description provided for @skillSummaryExample.
+  ///
+  /// In en, this message translates to:
+  /// **'Summarize this article for me.'**
+  String get skillSummaryExample;
+
+  /// No description provided for @skillPlanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Make a plan'**
+  String get skillPlanTitle;
+
+  /// No description provided for @skillPlanDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Splits a goal into clear steps.'**
+  String get skillPlanDescription;
+
+  /// No description provided for @skillPlanExample.
+  ///
+  /// In en, this message translates to:
+  /// **'I want to open an online shop in two months.'**
+  String get skillPlanExample;
+
+  /// No description provided for @skillCodeReviewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review code'**
+  String get skillCodeReviewTitle;
+
+  /// No description provided for @skillCodeReviewDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Finds bugs and suggests fixes.'**
+  String get skillCodeReviewDescription;
+
+  /// No description provided for @skillCodeReviewExample.
+  ///
+  /// In en, this message translates to:
+  /// **'Review this function for me.'**
+  String get skillCodeReviewExample;
+
+  /// No description provided for @skillDebugTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Find the bug'**
+  String get skillDebugTitle;
+
+  /// No description provided for @skillDebugDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Finds the likely cause of an error.'**
+  String get skillDebugDescription;
+
+  /// No description provided for @skillDebugExample.
+  ///
+  /// In en, this message translates to:
+  /// **'Why does my app show this error?'**
+  String get skillDebugExample;
+
+  /// No description provided for @skillRecipeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Cook with what I have'**
+  String get skillRecipeTitle;
+
+  /// No description provided for @skillRecipeDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggests a dish from your ingredients.'**
+  String get skillRecipeDescription;
+
+  /// No description provided for @skillRecipeExample.
+  ///
+  /// In en, this message translates to:
+  /// **'I have eggs, tomatoes and cheese.'**
+  String get skillRecipeExample;
+
+  /// No description provided for @skillTripTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan a trip'**
+  String get skillTripTitle;
+
+  /// No description provided for @skillTripDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Creates a day-by-day travel plan.'**
+  String get skillTripDescription;
+
+  /// No description provided for @skillTripExample.
+  ///
+  /// In en, this message translates to:
+  /// **'Three days in Rome on a small budget.'**
+  String get skillTripExample;
+
   /// No description provided for @pluginsAccess.
   ///
   /// In en, this message translates to:
@@ -5999,6 +6341,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Removing {method} disables sign-in with that method. You can still sign in using {remaining}.'**
   String unlinkExplanation(String method, String remaining);
+
+  /// No description provided for @skillsCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'My skills'**
+  String get skillsCustom;
+
+  /// No description provided for @skillsAddFromGithub.
+  ///
+  /// In en, this message translates to:
+  /// **'Add from GitHub'**
+  String get skillsAddFromGithub;
+
+  /// No description provided for @skillsGithubLink.
+  ///
+  /// In en, this message translates to:
+  /// **'SKILL.md from a repository or link'**
+  String get skillsGithubLink;
+
+  /// No description provided for @skillsGithubHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste a GitHub link to a repository or to a SKILL.md file. You see the instructions before you use the skill.'**
+  String get skillsGithubHelp;
+
+  /// No description provided for @skillsGithubAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Get skill'**
+  String get skillsGithubAdd;
+
+  /// No description provided for @skillsGithubInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Use an https GitHub link to a repository or a SKILL.md file.'**
+  String get skillsGithubInvalid;
+
+  /// No description provided for @skillsGithubNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No SKILL.md was found at that link.'**
+  String get skillsGithubNotFound;
+
+  /// No description provided for @skillsGithubTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'That skill file is too large.'**
+  String get skillsGithubTooLarge;
+
+  /// No description provided for @skillsGithubRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'This skill was not accepted. Its text is empty, too long or blocked by the safety filter.'**
+  String get skillsGithubRejected;
+
+  /// No description provided for @skillsGithubOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach GitHub. Check your connection and try again.'**
+  String get skillsGithubOffline;
+
+  /// No description provided for @skillsGithubLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You can keep up to 20 imported skills. Remove one first.'**
+  String get skillsGithubLimit;
+
+  /// No description provided for @skillsDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this skill?'**
+  String get skillsDeleteConfirm;
+
+  /// No description provided for @skillsInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Instructions'**
+  String get skillsInstructions;
 }
 
 class _AppLocalizationsDelegate

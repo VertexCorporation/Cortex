@@ -101,6 +101,41 @@ class AppLocalizationsHu extends AppLocalizations {
   String get prefOther => 'Egyéb';
 
   @override
+  String get advancedTitle => 'Speciális';
+
+  @override
+  String get apiKeysTitle => 'API-kulcsok';
+
+  @override
+  String get apiKeysNote =>
+      'A kulcsokat biztonságosan, csak ezen az eszközön tároljuk.';
+
+  @override
+  String get apiKeysAdd => 'Kulcs hozzáadása';
+
+  @override
+  String get apiKeysField => 'API-kulcs';
+
+  @override
+  String get apiKeysAccountId => 'Fiókazonosító';
+
+  @override
+  String get apiKeysWorks => 'Működik';
+
+  @override
+  String get apiKeysRejected => 'A szolgáltató nem fogadta el ezt a kulcsot.';
+
+  @override
+  String get apiKeysUnavailable =>
+      'A kulcsot nem sikerült ellenőrizni. Próbáld újra később.';
+
+  @override
+  String get apiKeysSave => 'Ellenőrzés és mentés';
+
+  @override
+  String get apiKeysRemoveConfirm => 'Eltávolítod ezt a kulcsot?';
+
+  @override
   String get prefGuest => 'Nincs bejelentve';
 
   @override
@@ -2829,6 +2864,153 @@ class AppLocalizationsHu extends AppLocalizations {
   String get pluginsUse => 'Használat a csevegésben';
 
   @override
+  String get skillsTitle => 'Készségek';
+
+  @override
+  String get skillsDescription => 'Kész utasítások gyakori feladatokhoz';
+
+  @override
+  String get skillsSearch => 'Készségek keresése';
+
+  @override
+  String get skillsEmpty => 'Nincs találat';
+
+  @override
+  String get skillsExample => 'Példa';
+
+  @override
+  String get skillsWriting => 'Írás';
+
+  @override
+  String get skillsLearning => 'Tanulás';
+
+  @override
+  String get skillsWork => 'Munka';
+
+  @override
+  String get skillsSoftware => 'Szoftver';
+
+  @override
+  String get skillsDaily => 'Mindennapok';
+
+  @override
+  String get skillEmailTitle => 'E-mail írása';
+
+  @override
+  String get skillEmailDescription => 'Rövid jegyzetből teljes e-mailt készít.';
+
+  @override
+  String get skillEmailExample => 'Kérj a főnökömtől szabadnapot péntekre.';
+
+  @override
+  String get skillPolishTitle => 'Szöveg javítása';
+
+  @override
+  String get skillPolishDescription =>
+      'Kijavítja a hibákat és gördülékenyebbé teszi a szöveget.';
+
+  @override
+  String get skillPolishExample =>
+      'Javítsd ki: Az állás miatt írok önnek kérdezni.';
+
+  @override
+  String get skillTranslateTitle => 'Fordítás';
+
+  @override
+  String get skillTranslateDescription =>
+      'Természetesen fordít és megőrzi a hangnemet.';
+
+  @override
+  String get skillTranslateExample => 'Fordítsd le ezt az üzenetet németre.';
+
+  @override
+  String get skillExplainTitle => 'Egyszerű magyarázat';
+
+  @override
+  String get skillExplainDescription =>
+      'A nehéz témát könnyű lépésekre bontja.';
+
+  @override
+  String get skillExplainExample => 'Hogyan működik az infláció?';
+
+  @override
+  String get skillFlashcardsTitle => 'Tanulókártyák készítése';
+
+  @override
+  String get skillFlashcardsDescription =>
+      'Témából vagy szövegből tanulókártyákat készít.';
+
+  @override
+  String get skillFlashcardsExample => 'Készíts 10 kártyát az emberi szívről.';
+
+  @override
+  String get skillMeetingTitle => 'Megbeszélés összefoglalója';
+
+  @override
+  String get skillMeetingDescription =>
+      'Kigyűjti a döntéseket és feladatokat a jegyzeteidből.';
+
+  @override
+  String get skillMeetingExample => 'Itt vannak a mai megbeszélés jegyzetei.';
+
+  @override
+  String get skillSummaryTitle => 'Összefoglalás';
+
+  @override
+  String get skillSummaryDescription =>
+      'Megadja egy hosszú szöveg fő pontjait.';
+
+  @override
+  String get skillSummaryExample => 'Foglald össze nekem ezt a cikket.';
+
+  @override
+  String get skillPlanTitle => 'Terv készítése';
+
+  @override
+  String get skillPlanDescription => 'Világos lépésekre bont egy célt.';
+
+  @override
+  String get skillPlanExample =>
+      'Két hónapon belül webáruházat szeretnék nyitni.';
+
+  @override
+  String get skillCodeReviewTitle => 'Kód ellenőrzése';
+
+  @override
+  String get skillCodeReviewDescription =>
+      'Megtalálja a hibákat és javítást javasol.';
+
+  @override
+  String get skillCodeReviewExample => 'Nézd át nekem ezt a függvényt.';
+
+  @override
+  String get skillDebugTitle => 'A hiba megkeresése';
+
+  @override
+  String get skillDebugDescription => 'Megkeresi egy hiba valószínű okát.';
+
+  @override
+  String get skillDebugExample => 'Miért írja ki az alkalmazásom ezt a hibát?';
+
+  @override
+  String get skillRecipeTitle => 'Főzés abból, ami van';
+
+  @override
+  String get skillRecipeDescription => 'Ételt javasol a hozzávalóidból.';
+
+  @override
+  String get skillRecipeExample => 'Van tojásom, paradicsomom és sajtom.';
+
+  @override
+  String get skillTripTitle => 'Utazás tervezése';
+
+  @override
+  String get skillTripDescription => 'Napokra bontott útitervet készít.';
+
+  @override
+  String get skillTripExample => 'Három nap Rómában kis költségvetéssel.';
+
+  @override
   String get pluginsAccess =>
       'Kapcsolódás a Composio segítségével. A modell megkapja a részleteket és az eredményeket.';
 
@@ -3305,4 +3487,48 @@ class AppLocalizationsHu extends AppLocalizations {
   String unlinkExplanation(String method, String remaining) {
     return 'A(z) $method eltávolítása után ezzel a módszerrel nem jelentkezhet be. Továbbra is használható: $remaining.';
   }
+
+  @override
+  String get skillsCustom => 'My skills';
+
+  @override
+  String get skillsAddFromGithub => 'Add from GitHub';
+
+  @override
+  String get skillsGithubLink => 'SKILL.md from a repository or link';
+
+  @override
+  String get skillsGithubHelp =>
+      'Paste a GitHub link to a repository or to a SKILL.md file. You see the instructions before you use the skill.';
+
+  @override
+  String get skillsGithubAdd => 'Get skill';
+
+  @override
+  String get skillsGithubInvalid =>
+      'Use an https GitHub link to a repository or a SKILL.md file.';
+
+  @override
+  String get skillsGithubNotFound => 'No SKILL.md was found at that link.';
+
+  @override
+  String get skillsGithubTooLarge => 'That skill file is too large.';
+
+  @override
+  String get skillsGithubRejected =>
+      'This skill was not accepted. Its text is empty, too long or blocked by the safety filter.';
+
+  @override
+  String get skillsGithubOffline =>
+      'Could not reach GitHub. Check your connection and try again.';
+
+  @override
+  String get skillsGithubLimit =>
+      'You can keep up to 20 imported skills. Remove one first.';
+
+  @override
+  String get skillsDeleteConfirm => 'Remove this skill?';
+
+  @override
+  String get skillsInstructions => 'Instructions';
 }

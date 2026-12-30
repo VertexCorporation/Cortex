@@ -1,6 +1,103 @@
 part of '../screen.dart';
 
 extension _SecurityStateSessions on _SecurityState {
+  Future<void> _apiKeys(User user) async {
+    try {
+      final list = await CortexApiKeys.list(user);
+      if (!mounted) return;
+      _updateView(() {
+        apiKeys = list;
+        apiKeyError = null;
+        loading = false;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      _updateView(() {
+        apiKeys = null;
+        apiKeyError = e is FirebaseFunctionsException ? e.code : 'error';
+        loading = false;
+      });
+    }
+  }
+
+  Future<void> _createApiKey(User user) async {
+    if (!await verifyIdentity(context, expected: user) || !mounted) return;
+    final name = await showPreferencePanel<String>(
+      context,
+      t('Yeni API anahtarı', 'New API key'),
+      (_) => const _ApiKeyNameForm(),
+    );
+    if (name == null || !mounted) return;
+    final created = await CortexApiKeys.create(user, name);
+    if (!mounted) return;
+    final secret = created['key'] as String;
+    await showPreferencePanel<void>(
+      context,
+      t('API anahtarın', 'Your API key'),
+      (ctx) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(
+            securityText(
+              ctx,
+              'Bu anahtarı şimdi kopyala. Güvenli bir yerde sakla; bir daha gösterilmez.',
+              'Copy this key now. Keep it safe; it is not shown again.',
+            ),
+          ),
+          const SizedBox(height: 14),
+          SelectableText(
+            secret,
+            style: const TextStyle(
+              fontFamily: 'monospace',
+              fontSize: 13,
+              height: 1.5,
+            ),
+          ),
+          PanelButton(
+            securityText(ctx, 'Kopyala', 'Copy'),
+            () async {
+              await Clipboard.setData(ClipboardData(text: secret));
+              if (ctx.mounted && ModalRoute.of(ctx)?.isCurrent == true) {
+                Navigator.pop(ctx);
+              }
+              if (!mounted) return;
+              IntrovertNotificationService.show(
+                context,
+                securityText(context, 'Kopyalandı', 'Copied'),
+                type: NotificationType.success,
+              );
+            },
+          ),
+        ],
+      ),
+    );
+    if (mounted) await _apiKeys(user);
+  }
+
+  Future<void> _revokeApiKey(User user, Map entry) async {
+    final label = (entry['label'] as String?) ?? 'Cortex';
+    final ok = await showPreferencePanel<bool>(
+      context,
+      t('Anahtar iptal edilsin mi?', 'Revoke API key?'),
+      (ctx) => Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('$label · ${entry['prefix']}…'),
+          PanelButton(
+            securityText(ctx, 'İptal et', 'Revoke'),
+            () => Navigator.pop(ctx, true),
+            danger: true,
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    if (!await verifyIdentity(context, expected: user) || !mounted) return;
+    await CortexApiKeys.revoke(user, entry['id'] as String);
+    if (mounted) await _apiKeys(user);
+  }
+
   Future<void> _sessions(User user) async {
     try {
       failed = await Devices.failures(user.email);
@@ -145,4 +242,51 @@ extension _SecurityStateSessions on _SecurityState {
             ),
     );
   }
+}
+
+class _ApiKeyNameForm extends StatefulWidget {
+  const _ApiKeyNameForm();
+
+  @override
+  State<_ApiKeyNameForm> createState() => _ApiKeyNameFormState();
+}
+
+class _ApiKeyNameFormState extends State<_ApiKeyNameForm> {
+  final _name = TextEditingController();
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      Text(
+        securityText(
+          context,
+          'Bu anahtarı hangi uygulama kullanacak? Sonradan hatırlaman için bir ad ver.',
+          'Which app will use this key? Give it a name you will recognise later.',
+        ),
+      ),
+      const SizedBox(height: 14),
+      TextField(
+        controller: _name,
+        autofocus: true,
+        maxLength: 40,
+        autocorrect: false,
+        textCapitalization: TextCapitalization.sentences,
+        decoration: panelFieldDecoration(
+          context,
+        ).copyWith(labelText: securityText(context, 'Ad', 'Name')),
+      ),
+      PanelButton(
+        AppLocalizations.of(context)!.save,
+        () => Navigator.pop(context, _name.text.trim()),
+      ),
+    ],
+  );
 }
