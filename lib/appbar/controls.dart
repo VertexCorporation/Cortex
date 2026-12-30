@@ -1,5 +1,23 @@
 part of '../appbar.dart';
 
+/// Keep the opacity clock and width independent. On a mid-flight reversal
+/// Flutter starts both components at their current values.
+class _FluxPillTween extends Tween<Offset> {
+  _FluxPillTween(bool expanded)
+      : super(end: expanded ? const Offset(1, 1) : Offset.zero);
+
+  @override
+  Offset lerp(double t) {
+    final from = begin!;
+    final to = end!;
+    final curve = to.dy > from.dy ? Curves.easeOutCubic : Curves.easeInOutCubic;
+    return Offset(
+      from.dx + (to.dx - from.dx) * t,
+      from.dy + (to.dy - from.dy) * curve.transform(t),
+    );
+  }
+}
+
 // --- 2. DUAL ACTION PILL (The Morphing Button) ---
 class DualActionPill extends StatelessWidget {
   final Widget mainIcon;
@@ -28,13 +46,14 @@ class DualActionPill extends StatelessWidget {
     const radius = BorderRadius.all(Radius.circular(CortexDesign.radius));
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
-        : const Duration(milliseconds: 250);
+        : Duration(milliseconds: expanded ? 250 : 300);
 
-    return TweenAnimationBuilder<double>(
+    return TweenAnimationBuilder<Offset>(
       duration: duration,
-      tween: Tween(end: expanded ? 1.0 : 0.0),
-      builder: (context, t, _) {
-        final growth = Curves.easeOutCubic.transform(t);
+      tween: _FluxPillTween(expanded),
+      builder: (context, motion, _) {
+        final t = motion.dx;
+        final growth = motion.dy;
         final fade = Curves.easeInOut.transform(t);
         final reveal = const Interval(.08, 1, curve: Curves.easeOut).transform(t);
         final width = size + 1.6 + (size + 1) * growth;
