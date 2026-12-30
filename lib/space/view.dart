@@ -23,7 +23,7 @@ import 'dart:io';
 import 'package:file_picker/file_picker.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:pdfrx/pdfrx.dart' show PdfViewer;
+import 'package:cortex/chat/messages/document_viewer.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -34,7 +34,6 @@ import '../chat/services/storage.dart';
 import '../chat/services/document_artifacts.dart';
 import '../glass.dart';
 import '../l10n/app_localizations.dart';
-import '../rag/extractors.dart';
 import '../theme.dart';
 import 'store.dart';
 import 'source.dart';

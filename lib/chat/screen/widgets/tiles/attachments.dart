@@ -403,24 +403,8 @@ IconData _getFileIcon(String path) {
 }
 
 Future<void> _previewDocument(BuildContext context, String path) async {
-  final unavailable = AppLocalizations.of(context)!.spaceUnavailable;
+  final owner = MediaVault.owner;
   final name = await MediaVault.loadLabel(path);
-  if (!context.mounted) return;
-  final Future<Widget> preview = () async {
-    if (kIsWeb || !p.isAbsolute(path)) return Text(unavailable);
-    final file = await MediaVault.open(File(path));
-    if (!await file.exists()) return Text(unavailable);
-    if (p.extension(path).toLowerCase() == '.pdf') return PdfViewer.file(file.path);
-    final text = await DocTextExtractor().extractText(file.path).timeout(const Duration(seconds: 15));
-    if (text == null || text.trim().isEmpty) return Text(unavailable);
-    return SingleChildScrollView(padding: const EdgeInsets.all(18), child: SelectableText(text));
-  }();
-  await Navigator.of(context).push<void>(MaterialPageRoute<void>(builder: (_) => Scaffold(
-    appBar: AppBar(title: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis)),
-    body: FutureBuilder<Widget>(
-      future: preview,
-      builder: (_, snapshot) => snapshot.data ?? Center(child: snapshot.hasError
-          ? Text(unavailable) : const CircularProgressIndicator()),
-    ),
-  )));
+  if (!context.mounted || owner != MediaVault.owner) return;
+  await Navigator.of(context).push(DocumentViewer.route(path, name));
 }

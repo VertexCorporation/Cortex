@@ -164,12 +164,11 @@ extension _SpacePageStateActions on _SpacePageState {
         } else if (file.audio) {
           await nav.push(AudioViewer.route(file.path));
         } else {
-          await nav.push(
-            cortexPanelRoute<void>(
-              builder: (_) =>
-                  _Document(file: file, share: () => _open(file, share: true)),
-            ),
-          );
+          await nav.push(DocumentViewer.route(
+            file.path,
+            file.name,
+            onShare: () => _open(file, share: true),
+          ));
         }
         if (mounted) await _reload();
       });
