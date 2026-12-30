@@ -6,8 +6,7 @@ import 'package:cortex/design.dart';
 // lib/chat/screen/selected/tiles.dart
 
 import 'package:cortex/security/media_vault.dart';
-import 'package:cortex/rag/extractors.dart';
-import 'package:pdfrx/pdfrx.dart' show PdfViewer;
+import 'package:cortex/chat/messages/document_viewer.dart';
 import 'dart:convert';
 import 'dart:io';
 

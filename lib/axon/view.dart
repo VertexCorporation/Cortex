@@ -8,8 +8,7 @@ import 'package:cortex/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import 'package:cortex/routes.dart';
-import 'package:cortex/main.dart' show navigatorKey;
+import 'package:cortex/navigation.dart';
 import 'content.dart';
 
 class Axon extends StatefulWidget {
@@ -112,8 +111,10 @@ class _AxonState extends State<Axon> with SingleTickerProviderStateMixin {
   void _handleSettingsTap() async {
     ActionPanelController.closeCurrent(); // Close context menu
 
-    await navigatorKey.currentState?.push<void>(
-      SlideRightRoute<void>(page: const SettingsScreen()),
+    await navigateToScreen<void>(
+      const SettingsScreen(),
+      direction: const Offset(1, 0),
+      fullScreen: true,
     );
   }
 
