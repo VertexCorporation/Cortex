@@ -38,8 +38,6 @@ class DualActionPill extends StatelessWidget {
         final fade = Curves.easeInOut.transform(t);
         final reveal = const Interval(.08, 1, curve: Curves.easeOut).transform(t);
         final width = size + 1.6 + (size + 1) * growth;
-        // Keep the ghost's surface opaque. Only the extension softens in.
-        final split = (size + 1.6) / width;
         return GlassClip(
           radius: radius,
           child: SizedBox(
@@ -48,18 +46,11 @@ class DualActionPill extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                ShaderMask(
-                  blendMode: BlendMode.dstIn,
-                  shaderCallback: (bounds) => LinearGradient(
-                    colors: [Colors.white, Colors.white.withValues(alpha: fade)],
-                    stops: [split, math.min(1.0, split + .12)],
-                  ).createShader(bounds),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: backgroundColor,
-                      borderRadius: radius,
-                      border: Border.all(color: borderColor, width: .8),
-                    ),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: backgroundColor,
+                    borderRadius: radius,
+                    border: Border.all(color: borderColor, width: .8),
                   ),
                 ),
                 Material(
