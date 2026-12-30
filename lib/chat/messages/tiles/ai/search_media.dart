@@ -152,7 +152,7 @@ class _Result extends StatelessWidget {
     if (MediaQuery.disableAnimationsOf(context)) return row;
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0.0, end: 1.0),
-      duration: const Duration(milliseconds: 520),
+      duration: const Duration(milliseconds: 300),
       child: row,
       builder: (_, t, child) => ClipRect(
         child: Align(
