@@ -5,10 +5,8 @@ import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 // lib/login/upgrade.dart
 
-import 'package:cortex/app.dart';
 import 'package:cortex/l10n/app_localizations.dart';
 import 'package:cortex/theme.dart';
-import 'package:cortex/webview.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:cortex/appbar.dart';
@@ -42,7 +40,6 @@ class _UpgradeAccountScreenState extends State<UpgradeAccountScreen>
     if (!widget.showLoginFirst) {
       _controller.switchAuthMode();
     }
-    _controller.toggleAgreeToTerms();
 
     _controller.addListener(() => setState(() {}));
   }
@@ -51,20 +48,6 @@ class _UpgradeAccountScreenState extends State<UpgradeAccountScreen>
   void dispose() {
     _controller.dispose();
     super.dispose();
-  }
-
-  Future<void> _showTermsAndPolicy(BuildContext context) async {
-    final l10n = AppLocalizations.of(context)!;
-    const String termsUrl = "https://vertexishere.com/cortex-terms-of-service";
-    const String policyUrl = "https://vertexishere.com/cortex-privacy-policy";
-
-    await showAppWebViewModal(context, l10n.termsOfService, termsUrl);
-    if (!mounted) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        showAppWebViewModal(context, l10n.privacyPolicy, policyUrl);
-      }
-    });
   }
 
   // --- UI HELPERS ---
@@ -101,9 +84,7 @@ class _UpgradeAccountScreenState extends State<UpgradeAccountScreen>
     double screenHeight,
     double fontScale,
   ) {
-    final isRegisterMode = _controller.authMode == AuthMode.register;
-    final bool isDisabled =
-        _controller.isLoading || (isRegisterMode && !_controller.agreeToTerms);
+    final isDisabled = _controller.isLoading;
 
     final elegantButtonStyle = ElevatedButton.styleFrom(
       backgroundColor: CortexGlass.raised,
@@ -152,38 +133,6 @@ class _UpgradeAccountScreenState extends State<UpgradeAccountScreen>
             ],
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildTermsAndConditions(AppLocalizations l10n, double fontScale) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 4.0 * fontScale),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Expanded(
-            child: GestureDetector(
-              onTap: () => _showTermsAndPolicy(context),
-              child: ConsentLabel(l10n.iHaveReadAndAgree),
-            ),
-          ),
-          SizedBox(width: 10 * fontScale),
-          SizedBox(
-            height: 24 * fontScale,
-            width: 24 * fontScale,
-            child: Checkbox(
-              value: _controller.agreeToTerms,
-              onChanged: (bool? value) => _controller.toggleAgreeToTerms(),
-              checkColor: AppColors.primaryColor,
-              activeColor: AppColors.primaryColor.inverted,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(4),
-              ),
-              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -294,7 +243,6 @@ class _UpgradeAccountScreenState extends State<UpgradeAccountScreen>
                                   secondChild: RegisterForm(
                                     key: const ValueKey('upgrade_register_form'),
                                     isLoading: _controller.isLoading,
-                                    agreeToTerms: _controller.agreeToTerms,
                                     usernameError:
                                         _controller.registerUsernameError,
                                     emailError: _controller.registerEmailError,
@@ -325,23 +273,12 @@ class _UpgradeAccountScreenState extends State<UpgradeAccountScreen>
                                 if (bottomInset == 0)
                                   _buildSocialButtons(l10n, screenHeight, fontScale),
 
-                                // D) Terms Checkbox — Register mode only
-                                AnimatedSize(
-                                  duration: CortexMotion.of(context, CortexMotion.expansion),
-                                  curve: Curves.easeInOut,
-                                  alignment: Alignment.topCenter,
-                                  child: _controller.authMode == AuthMode.register
-                                      ? Column(
-                                          children: [
-                                            SizedBox(height: 16 * fontScale),
-                                            _buildTermsAndConditions(
-                                              l10n,
-                                              fontScale,
-                                            ),
-                                          ],
-                                        )
-                                      : const SizedBox.shrink(),
-                                ),
+                                if (_controller.authMode == AuthMode.register)
+                                  AccountLegalNotice(
+                                    onPressed: _controller.isLoading
+                                        ? null
+                                        : () => _controller.showTermsAndPolicy(context),
+                                  ),
 
                                 SizedBox(height: 12 * fontScale),
 

@@ -3,6 +3,8 @@ import 'package:cortex/counted_field.dart';
 import 'package:flutter/material.dart';
 
 import '../../brand/icon.dart';
+import '../../glass.dart';
+import '../../l10n/app_localizations.dart';
 import '../../settings/widgets/panel.dart';
 
 /// Measure at the sheet width before scaling, so fields retain bounded widths.
@@ -44,56 +46,20 @@ class ProviderLabel extends StatelessWidget {
   );
 }
 
-/// Keep short consent labels on one line. On narrow screens consider every
-/// word boundary and allow a second line only when both lines have similar ink.
-class ConsentLabel extends StatelessWidget {
-  const ConsentLabel(this.label, {super.key});
-  final String label;
+/// Shared, tappable notice for email and social account flows.
+class AccountLegalNotice extends StatelessWidget {
+  const AccountLegalNotice({super.key, required this.onPressed});
+
+  final VoidCallback? onPressed;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) {
-      final style = DefaultTextStyle.of(context).style.copyWith(fontSize: 13);
-      final painter = TextPainter(
-        textDirection: Directionality.of(context),
-        textScaler: MediaQuery.textScalerOf(context),
-        locale: Localizations.maybeLocaleOf(context),
-      );
-      double measure(String value) {
-        painter.text = TextSpan(text: value, style: style);
-        painter.layout();
-        return painter.width;
-      }
-
-      final line = label.trim().replaceAll(RegExp(r'\s+'), ' ');
-      var display = line;
-      if (measure(line) > box.maxWidth &&
-          MediaQuery.sizeOf(context).width < 360) {
-        var best = .85;
-        for (final split in RegExp(' ').allMatches(line)) {
-          final a = line.substring(0, split.start);
-          final b = line.substring(split.end);
-          final x = measure(a);
-          final y = measure(b);
-          final ratio = x < y ? x / y : y / x;
-          if (x <= box.maxWidth && y <= box.maxWidth && ratio >= best) {
-            display = '$a\n$b';
-            best = ratio;
-          }
-        }
-      }
-      painter.dispose();
-      return FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Text(
-          display,
-          style: style,
-          softWrap: false,
-          textAlign: TextAlign.center,
-          semanticsLabel: label,
-        ),
-      );
-    },
+  Widget build(BuildContext context) => TextButton(
+    onPressed: onPressed,
+    child: Text(
+      AppLocalizations.of(context)!.welcomeLegal,
+      style: TextStyle(fontSize: 11.5, color: CortexGlass.ink.withValues(alpha: .68)),
+      textAlign: TextAlign.center,
+    ),
   );
 }
 

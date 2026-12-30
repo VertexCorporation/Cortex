@@ -26,7 +26,7 @@ enum AuthMode { login, register }
 /// the UI's `BuildContext`, making it more robust and preventing "ancestor" errors.
 ///
 /// Responsibilities:
-///   1. Managing UI state: `authMode`, `isLoading`, `agreeToTerms`, and all error messages.
+///   1. Managing UI state: `authMode`, `isLoading`, and all error messages.
 ///   2. Handling user actions by accepting a `BuildContext` as a parameter when needed.
 ///   3. Interacting with backend services (`LoginBackendService`).
 ///   4. Controlling all animations for the screen.
@@ -56,7 +56,6 @@ class LoginController extends ChangeNotifier {
   // --- UI State ---
   AuthMode _authMode = AuthMode.login;
   bool _isLoading = false;
-  bool _agreeToTerms = false;
 
   // Server-side error messages
   String? _loginEmailError;
@@ -77,8 +76,6 @@ class LoginController extends ChangeNotifier {
   AuthMode get authMode => _authMode;
 
   bool get isLoading => _isLoading;
-
-  bool get agreeToTerms => _agreeToTerms;
 
   String? get loginEmailError => _loginEmailError;
 
@@ -172,11 +169,6 @@ class LoginController extends ChangeNotifier {
       _clearServerErrors();
       notifyListeners();
     }
-  }
-
-  void toggleAgreeToTerms() {
-    _agreeToTerms = !_agreeToTerms;
-    notifyListeners();
   }
 
   void switchAuthMode() {

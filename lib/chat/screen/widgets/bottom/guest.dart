@@ -1,3 +1,4 @@
+import 'package:cortex/login/view/fields.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
 import 'package:cortex/app.dart';
@@ -50,11 +51,6 @@ class _GuestLimitSheetContentState extends State<_GuestLimitSheetContent>
     super.initState();
     _controller = LoginController();
     _controller.initialize(this, context);
-
-    // Automatically agree to terms since guests have already seen onboarding
-    if (!_controller.agreeToTerms) {
-      _controller.toggleAgreeToTerms();
-    }
 
     _controller.addListener(() {
       if (mounted) setState(() {});
@@ -110,7 +106,7 @@ class _GuestLimitSheetContentState extends State<_GuestLimitSheetContent>
       clipBehavior: Clip.antiAlias,
       child: Padding(
         padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom),
-        child: Padding(
+        child: SingleChildScrollView(
           padding: EdgeInsets.symmetric(horizontal: sw * 0.06),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -248,7 +244,10 @@ class _GuestLimitSheetContentState extends State<_GuestLimitSheetContent>
                 ),
               ),
 
-              SizedBox(height: 32 * fontScale),
+              AccountLegalNotice(
+                onPressed: isDisabled ? null : () => _controller.showTermsAndPolicy(context),
+              ),
+              SizedBox(height: 12 * fontScale),
             ],
           ),
         ),

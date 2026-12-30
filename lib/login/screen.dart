@@ -109,7 +109,6 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                           secondChild: RegisterForm(
                             key: const ValueKey('register_form'),
                             isLoading: _controller.isLoading,
-                            agreeToTerms: _controller.agreeToTerms,
                             usernameError: _controller.registerUsernameError,
                             emailError: _controller.registerEmailError,
                             passwordError: _controller.registerPasswordError,
@@ -137,21 +136,12 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
                         if (bottomInset == 0)
                           _buildSocialButtons(l10n, screenHeight, fontScale),
 
-                        // 4. TERMS AND CONDITIONS (Register Only - Animated)
-                        AnimatedSize(
-                          duration: CortexMotion.of(context, CortexMotion.expansion),
-                          curve: Curves.easeInOut,
-                          alignment: Alignment.topCenter,
-                          child: _controller.authMode == AuthMode.register
-                              ? Column(
-                                  children: [
-                                    SizedBox(height: 12 * fontScale),
-                                    _buildTermsAndConditions(
-                                        l10n, fontScale, screenHeight),
-                                  ],
-                                )
-                              : const SizedBox.shrink(),
-                        ),
+                        if (_controller.authMode == AuthMode.register)
+                          AccountLegalNotice(
+                            onPressed: _controller.isLoading
+                                ? null
+                                : () => _controller.showTermsAndPolicy(context),
+                          ),
 
                         SizedBox(height: 12 * fontScale),
 
@@ -259,8 +249,7 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
   Widget _buildSocialButtons(
       AppLocalizations l10n, double screenHeight, double fontScale) {
     final isRegisterMode = _controller.authMode == AuthMode.register;
-    final isDisabled =
-        _controller.isLoading || (isRegisterMode && !_controller.agreeToTerms);
+    final isDisabled = _controller.isLoading;
 
     final elegantButtonStyle = ElevatedButton.styleFrom(
       backgroundColor: CortexGlass.raised,
@@ -321,38 +310,6 @@ class _AuthScreenState extends State<AuthScreen> with TickerProviderStateMixin {
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _buildTermsAndConditions(
-      AppLocalizations l10n, double fontScale, double screenHeight) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 10.0 * fontScale),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Expanded(
-            child: GestureDetector(
-              onTap: () {
-                CortexHaptics.lightImpact();
-                _controller.showTermsAndPolicy(context);
-              },
-              child: ConsentLabel(l10n.iHaveReadAndAgree),
-            ),
-          ),
-          SizedBox(
-            height: 20 * fontScale,
-            width: 20 * fontScale,
-            child: Checkbox(
-              value: _controller.agreeToTerms,
-              onChanged: (bool? value) => _controller.toggleAgreeToTerms(),
-              checkColor: AppColors.primaryColor,
-              activeColor: AppColors.primaryColor.inverted,
-              materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            ),
-          ),
-        ],
       ),
     );
   }

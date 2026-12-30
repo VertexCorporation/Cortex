@@ -142,7 +142,6 @@ class _WelcomeAccountState extends State<WelcomeAccount>
             .clamp(0.0, 12.0);
     final login = _auth.authMode == AuthMode.login;
     final typing = MediaQuery.viewInsetsOf(context).bottom > 0;
-    final socialEnabled = !busy && (login || _auth.agreeToTerms);
     Widget social(Widget icon, String text, VoidCallback action) => SizedBox(
       width: double.infinity,
       child: FilledButton(
@@ -154,7 +153,7 @@ class _WelcomeAccountState extends State<WelcomeAccount>
           side: BorderSide.none,
           textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
         ),
-        onPressed: socialEnabled
+        onPressed: !busy
             ? () {
                 FocusScope.of(context).unfocus();
                 action();
@@ -221,7 +220,6 @@ class _WelcomeAccountState extends State<WelcomeAccount>
               ] else ...[
                 RegisterForm(
                   isLoading: busy,
-                  agreeToTerms: _auth.agreeToTerms,
                   usernameError: _auth.registerUsernameError,
                   emailError: _auth.registerEmailError,
                   passwordError: _auth.registerPasswordError,
@@ -237,25 +235,6 @@ class _WelcomeAccountState extends State<WelcomeAccount>
                       FirebaseAuth.instance.currentUser?.isAnonymous == true
                       ? _auth.submitUpgrade(context, u, e, p)
                       : _auth.submitRegister(context, u, e, p),
-                ),
-                Row(
-                  children: [
-                    Checkbox(
-                      activeColor: ink,
-                      checkColor: AppColors.primaryColor,
-                      value: _auth.agreeToTerms,
-                      onChanged: busy
-                          ? null
-                          : (_) => _auth.toggleAgreeToTerms(),
-                    ),
-                    Expanded(
-                      child: TextButton(
-                        onPressed: () => _auth.showTermsAndPolicy(context),
-                        style: TextButton.styleFrom(padding: EdgeInsets.zero),
-                        child: ConsentLabel(l.iHaveReadAndAgree),
-                      ),
-                    ),
-                  ],
                 ),
               ],
               if (!typing) ...[
@@ -325,16 +304,9 @@ class _WelcomeAccountState extends State<WelcomeAccount>
                 ],
               ),
               SizedBox(height: gap),
-              if (login && !typing)
-                TextButton(
-                  onPressed: busy
-                      ? null
-                      : () => _auth.showTermsAndPolicy(context),
-                  child: Text(
-                    l.welcomeLegal,
-                    style: TextStyle(fontSize: 11.5, color: muted),
-                    textAlign: TextAlign.center,
-                  ),
+              if (!login || !typing)
+                AccountLegalNotice(
+                  onPressed: busy ? null : () => _auth.showTermsAndPolicy(context),
                 ),
             ],
           ),
