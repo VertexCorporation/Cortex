@@ -49,29 +49,17 @@ extension _ChatViewStateLayout on ChatViewState {
             context.select<InputProvider, bool>((i) => i.isEditingMode || i.isVoiceRecording);
             final conversation = context.read<ConversationProvider>();
             final input = context.read<InputProvider>();
-            final sync = context.watch<SyncController>();
             final id = conversation.conversationID;
             bool idle() => context.mounted && conversation.conversationID == id &&
                 !conversation.isWaitingForResponse && !conversation.isLoadingMessages &&
                 !conversation.savingFlux && !input.isEditingMode &&
                 !input.isVoiceModeActive && !input.isVoiceRecording;
-            final canSync = idle() && id != null && !isFluxId(id) &&
-                SyncController.cloudAvailable && sync.isSignedIn &&
-                sync.enabled && sync.syncChats && !sync.isBusy;
             return ChatPull(
               key: ValueKey(id),
               bottom: bottomPadding,
               label: AppLocalizations.of(context)!.newChat,
               onNew: !idle() ? null : () {
                 if (idle()) openNewChat();
-              },
-              onSync: !canSync ? null : () async {
-                final reader = context.read<ReadService>();
-                final sameAccount = sync.captureAccountGuard();
-                bool current() => idle() && sameAccount();
-                final ok = await sync.syncNow(openChat: id, stillIdle: current);
-                if (!ok || !current()) return false;
-                return reader.refreshSnapshot(id, current);
               },
               child: ChatMessageList(
                 key: const ValueKey('list'),
