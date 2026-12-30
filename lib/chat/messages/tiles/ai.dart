@@ -1,3 +1,4 @@
+import 'ai/search_media.dart';
 import 'package:cortex/sheet.dart';
 import 'package:cortex/chat/messages/activity.dart';
 import 'package:cortex/brand/icon.dart';

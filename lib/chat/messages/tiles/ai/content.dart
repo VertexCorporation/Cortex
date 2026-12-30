@@ -172,6 +172,8 @@ class _AiBodyContent extends StatelessWidget {
         ),
         if (hasMedia && mediaAboveText) mediaBlock,
         ...blocks,
+        if (hasSearch && !message.isError)
+          SearchMedia(sources: message.webSearchSources),
         if (hasMedia && !mediaAboveText) mediaBlock,
         if (hasIncompleteNotice)
           Padding(
