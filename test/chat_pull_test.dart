@@ -216,6 +216,7 @@ void main() {
     expect(await move(-30), closeTo(stretched, .1));
     await move(59);
     await drag.up();
+    await t.pump(const Duration(milliseconds: 210));
     await t.pumpAndSettle();
     expect(opened, 1);
   });
