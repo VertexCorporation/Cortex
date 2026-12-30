@@ -27,3 +27,11 @@ class PurchaseSyncQueue {
     return task;
   }
 }
+
+/// A callable may resolve with a negative or malformed result. Keep the
+/// transaction pending until the server explicitly acknowledges the receipt.
+void requireVerifiedPurchase(Object? data) {
+  if (data is! Map || data['success'] != true) {
+    throw StateError('Purchase verification not confirmed');
+  }
+}
