@@ -4,16 +4,18 @@ import 'package:cortex/design.dart';
 
 import 'package:flutter/material.dart';
 
-/// One horizontal transition for push, ordinary pop and Android edge drag.
-/// Use the route clock directly so reversing a drag retraces the same frames.
+/// Keep the original Android button transition. Only an interactive back
+/// gesture uses the full-width, reversible slide.
 class CortexAndroidPageTransitionsBuilder extends PageTransitionsBuilder {
   const CortexAndroidPageTransitionsBuilder();
 
-  @override
-  Duration get transitionDuration => CortexMotion.slide;
+  static const _ordinary = FadeForwardsPageTransitionsBuilder();
 
   @override
-  Duration get reverseTransitionDuration => CortexMotion.slide;
+  Duration get transitionDuration => _ordinary.transitionDuration;
+
+  @override
+  Duration get reverseTransitionDuration => _ordinary.reverseTransitionDuration;
 
   @override
   Widget buildTransitions<T>(
@@ -24,6 +26,11 @@ class CortexAndroidPageTransitionsBuilder extends PageTransitionsBuilder {
     Widget child,
   ) {
     if (MediaQuery.disableAnimationsOf(context)) return child;
+    if (!route.popGestureInProgress) {
+      return _ordinary.buildTransitions<T>(
+        route, context, animation, secondaryAnimation, child,
+      );
+    }
     final direction = Directionality.of(context);
     return SlideTransition(
       textDirection: direction,
