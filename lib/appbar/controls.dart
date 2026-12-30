@@ -25,94 +25,101 @@ class DualActionPill extends StatelessWidget {
     final Color borderColor = CortexGlass.line;
     final Color splashColor = invertedColor.withValues(alpha: 0.1);
 
-    // Using 16.0 to match AppBarButton's radius
-    const double radius = CortexDesign.radius;
+    const radius = BorderRadius.all(Radius.circular(CortexDesign.radius));
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : const Duration(milliseconds: 250);
 
-    return GlassClip(
-      radius: BorderRadius.circular(radius),
-      child: Container(
-        height: size,
-        decoration: BoxDecoration(
-          color: backgroundColor,
-          borderRadius: BorderRadius.circular(radius),
-          border: Border.all(color: borderColor, width: 0.8),
-        ),
-        child: Material(
-          color: Colors.transparent,
-          borderRadius: BorderRadius.circular(radius),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            textDirection: TextDirection.ltr,
-            children: [
-              SizedBox(
-                width: size,
-                height: size,
-                child: InkWell(
-                  onTap: () {
-                    CortexHaptics.lightImpact();
-                    onMainTap();
-                  },
-                  borderRadius: BorderRadius.circular(radius),
-                  splashColor: splashColor,
-                  highlightColor: splashColor.withValues(alpha: 0.05),
-                  child: Center(
-                    child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 200),
-                      transitionBuilder: (child, animation) {
-                        return ScaleTransition(
-                          scale: animation,
-                          child: FadeTransition(
-                            opacity: animation,
-                            child: child,
-                          ),
-                        );
-                      },
-                      child: mainIcon,
+    return TweenAnimationBuilder<double>(
+      duration: duration,
+      tween: Tween(end: expanded ? 1.0 : 0.0),
+      builder: (context, t, _) {
+        final growth = Curves.easeOutCubic.transform(t);
+        final fade = Curves.easeInOut.transform(t);
+        final reveal = const Interval(.08, 1, curve: Curves.easeOut).transform(t);
+        final width = size + 1.6 + (size + 1) * growth;
+        // Keep the ghost's surface opaque. Only the extension softens in.
+        final split = (size + 1.6) / width;
+        return GlassClip(
+          radius: radius,
+          child: SizedBox(
+            width: width,
+            height: size,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                ShaderMask(
+                  blendMode: BlendMode.dstIn,
+                  shaderCallback: (bounds) => LinearGradient(
+                    colors: [Colors.white, Colors.white.withValues(alpha: fade)],
+                    stops: [split, math.min(1.0, split + .12)],
+                  ).createShader(bounds),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: backgroundColor,
+                      borderRadius: radius,
+                      border: Border.all(color: borderColor, width: .8),
                     ),
                   ),
                 ),
-              ),
-              TweenAnimationBuilder<double>(
-                duration: MediaQuery.disableAnimationsOf(context)
-                    ? Duration.zero
-                    : const Duration(milliseconds: 200),
-                curve: Curves.easeOutCubic,
-                tween: Tween(end: expanded ? 1.0 : 0.0),
-                builder: (context, progress, _) {
-                  if (progress == 0) return const SizedBox.shrink();
-                  return ClipRect(
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      widthFactor: progress,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        textDirection: TextDirection.ltr,
-                        children: [
-                          Container(
-                            width: 1,
-                            height: size * .52,
-                            decoration: BoxDecoration(
-                              color: invertedColor.withValues(alpha: .24),
-                              borderRadius: BorderRadius.circular(1),
+                Material(
+                  type: MaterialType.transparency,
+                  child: Stack(
+                    clipBehavior: Clip.hardEdge,
+                    children: [
+                      Positioned(
+                        left: .8, top: 0, bottom: 0, width: size,
+                        child: InkWell(
+                          onTap: () {
+                            CortexHaptics.lightImpact();
+                            onMainTap();
+                          },
+                          borderRadius: radius,
+                          splashColor: splashColor,
+                          highlightColor: splashColor.withValues(alpha: .05),
+                          child: Center(
+                            child: AnimatedSwitcher(
+                              duration: duration,
+                              child: mainIcon,
                             ),
                           ),
-                          SizedBox.square(
-                            dimension: size,
-                            child: IgnorePointer(
-                              ignoring: !expanded || progress < 1,
-                              child: trailing,
-                            ),
-                          ),
-                        ],
+                        ),
                       ),
-                    ),
-                  );
-                },
-              ),
-            ],
+                      if (t > 0) ...[
+                        Positioned(
+                          left: size + .8, top: size * .24,
+                          width: 1, height: size * .52,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(1),
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  invertedColor.withValues(alpha: .24 * (2 * reveal).clamp(0.0, 1.0)),
+                                  invertedColor.withValues(alpha: .24 * (2 * reveal - 1).clamp(0.0, 1.0)),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          left: size + 1.8 + 8 * (1 - growth),
+                          top: 0, bottom: 0, width: size,
+                          child: IgnorePointer(
+                            ignoring: !expanded || t < 1,
+                            child: Opacity(opacity: fade, child: trailing),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
