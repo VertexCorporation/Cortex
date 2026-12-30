@@ -142,11 +142,12 @@ Future<void> _runPurchaseSync() async {
               key: key,
               verify: () async {
                 final callable = functions.httpsCallable('verifyPurchase');
-                await callable.call<dynamic>({
+                final result = await callable.call<dynamic>({
                   'receiptData': receipt,
                   'productId': purchase.productID,
                   'platform': defaultTargetPlatform.name.toLowerCase(),
                 });
+                requireVerifiedPurchase(result.data);
               },
               complete: () async {
                 if (purchase.pendingCompletePurchase) {
