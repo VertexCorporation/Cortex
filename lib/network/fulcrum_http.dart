@@ -102,6 +102,10 @@ class FulcrumAppCheckInterceptor extends Interceptor {
       } else if (mobileAttestation &&
           (options.extra['requireChatAttestation'] == true ||
            options.uri.host == 'generatefasttitle-o5h7dmtija-ew.a.run.app' ||
+           options.uri.host == 'getrealtimesttroute-o5h7dmtija-ew.a.run.app' ||
+           options.uri.host == 'synthesizespeech-o5h7dmtija-ew.a.run.app' ||
+           options.uri.path == '/getRealtimeSttRoute' ||
+           options.uri.path == '/synthesizeSpeech' ||
            options.uri.path == '/getIntegrations')) {
         handler.reject(DioException(requestOptions: options, error: const ChatAttestationMissing()));
         return;
