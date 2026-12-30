@@ -278,7 +278,8 @@ void _registerDictation() {
       expect(capsule.bottom, closeTo(1000 - 19, .5));
       if (width == 390) {
         final previous = (width - 32) * .68 * .85 - (3 * width * .086 + 54);
-        expect(collapsed.width, closeTo(2 * previous, .5));
+        // Reclaim the old 14px inset plus 6px field padding down to 4px.
+        expect(collapsed.width, closeTo(2 * previous + 16, .5));
       }
       expect(find.byType(AddPhotoButton).hitTestable(), findsOneWidget);
       expect(find.byType(MicButton).hitTestable(), findsOneWidget);
@@ -413,17 +414,16 @@ void _registerDictation() {
             of: find.byType(TextField), matching: find.byType(FittedBox)),
         findsNothing);
 
-    final plus = tester.getCenter(find.byType(AddPhotoButton));
-    final mic = tester.getCenter(find.byType(MicButton));
-    expect(tester.getCenter(shortFinder).dx, closeTo((plus.dx + mic.dx) / 2, .5));
-    // The active label returns to the caret while the idle label fades.
+    final plus = tester.getRect(find.byType(AddPhotoButton));
+    expect(tester.getRect(shortFinder).left - plus.right, closeTo(4, .5));
+    // Both labels now share the caret anchor during the cross-fade.
     focus.requestFocus();
     await tester.pump(); // builds the expanded state, starts the cross-fade
     await tester.pump(); // the cross-fade ticker's first frame (zero elapsed)
     await tester.pump(const Duration(milliseconds: 125)); // mid-fade
     final midShort = tester.getRect(shortFinder);
     final midFull = tester.getRect(fullFinder);
-    expect(midFull.left, lessThan(midShort.left));
+    expect(midFull.left, closeTo(midShort.left, .5));
     final fades = tester.widgetList<FadeTransition>(
         find.ancestor(of: fullFinder, matching: find.byType(FadeTransition)));
     expect(fades.any((f) => f.opacity.value > 0.0 && f.opacity.value < 1.0),
