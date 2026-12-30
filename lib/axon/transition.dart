@@ -240,43 +240,47 @@ class AxonBody extends StatelessWidget {
     final sigma = 4 * remaining * remaining;
     return IgnorePointer(
       ignoring: p < .5,
-      child: FractionalTranslation(
-        translation: Offset(-.30 * remaining, 0),
-        // Keep the mask in the moving body's coordinates. Its trailing
-        // edge reaches zero alpha before the translated layer ends.
-        child: ShaderMask(
-          blendMode: BlendMode.dstIn,
-          shaderCallback: (bounds) {
-            final width = .90 * remaining * (2 - remaining);
-            final opacity = p * (.42 + .58 * p);
-            final ink = Colors.white.withValues(alpha: opacity);
-            if (width == 0) {
-              return LinearGradient(colors: [ink, ink]).createShader(bounds);
-            }
-            return LinearGradient(
-              colors: [
-                ink,
-                Colors.white.withValues(alpha: opacity * .90),
-                Colors.white.withValues(alpha: opacity * .50),
-                Colors.white.withValues(alpha: opacity * .10),
-                Colors.transparent,
-              ],
-              stops: [
-                1 - width,
-                1 - .8 * width,
-                1 - .5 * width,
-                1 - .2 * width,
-                1,
-              ],
-            ).createShader(bounds);
-          },
-          child: ImageFiltered(
-            enabled: sigma > .1,
-            imageFilter: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
-            child: child,
+      child: LayoutBuilder(builder: (context, constraints) {
+        final dpr = MediaQuery.devicePixelRatioOf(context);
+        final dx = -.30 * remaining * constraints.maxWidth;
+        return Transform.translate(
+          offset: Offset((dx * dpr).roundToDouble() / dpr, 0),
+          // Keep the mask in the moving body's coordinates. Its trailing
+          // edge reaches zero alpha before the translated layer ends.
+          child: ShaderMask(
+            blendMode: BlendMode.dstIn,
+            shaderCallback: (bounds) {
+              final width = .90 * remaining * (2 - remaining);
+              final opacity = p * (.42 + .58 * p);
+              final ink = Colors.white.withValues(alpha: opacity);
+              if (width == 0) {
+                return LinearGradient(colors: [ink, ink]).createShader(bounds);
+              }
+              return LinearGradient(
+                colors: [
+                  ink,
+                  Colors.white.withValues(alpha: opacity * .90),
+                  Colors.white.withValues(alpha: opacity * .50),
+                  Colors.white.withValues(alpha: opacity * .10),
+                  Colors.transparent,
+                ],
+                stops: [
+                  1 - width,
+                  1 - .8 * width,
+                  1 - .5 * width,
+                  1 - .2 * width,
+                  1,
+                ],
+              ).createShader(bounds);
+            },
+            child: ImageFiltered(
+              enabled: sigma > .1,
+              imageFilter: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+              child: RepaintBoundary(child: child),
+            ),
           ),
-        ),
-      ),
+        );
+      }),
     );
   }
 }

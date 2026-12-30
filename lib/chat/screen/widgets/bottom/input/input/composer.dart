@@ -125,7 +125,8 @@ extension _InputFieldStateComposer on InputFieldState {
             // The text field fills the space left between the controls; the
             // compact capsule itself provides the small overall footprint.
             final double inputLeft = lerpDouble(
-              InputFieldState.edgeGap + buttonSize + InputFieldState.inputGap,
+              // The field already contributes 2 outer + 4 content pixels.
+              InputFieldState.edgeGap + buttonSize + InputFieldState.buttonGap - 6,
               InputFieldState.inputEdgeGap,
               t,
             )!;

@@ -1,3 +1,4 @@
+import 'chat_pull.dart';
 import 'package:cortex/overflow.dart';
 import '../../services/keyboard_scroll.dart';
 import 'package:cortex/brand/icon.dart';
@@ -414,7 +415,7 @@ class Tiles {
         constraints: BoxConstraints(maxWidth: messageMaxWidth),
         child: ListView.separated(
           controller: scrollController,
-          physics: ChatKeyboardPhysics(View.of(context), parent: const AlwaysScrollableScrollPhysics(parent: ClampingScrollPhysics())),
+          physics: ChatKeyboardPhysics(View.of(context), parent: ChatPull.physicsOf(context)),
           padding: EdgeInsets.only(
             top: totalTopPadding,
             bottom: bottomPadding + (screenHeight * 0.01),

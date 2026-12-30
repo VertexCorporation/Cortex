@@ -2,20 +2,18 @@ part of '../appbar.dart';
 
 // --- 2. DUAL ACTION PILL (The Morphing Button) ---
 class DualActionPill extends StatelessWidget {
-  final bool isDual;
-  final Widget mainIcon; // Right side (New Chat / Flux)
-  final Widget? secondaryIcon; // Left side (Share)
+  final Widget mainIcon;
   final VoidCallback onMainTap;
-  final VoidCallback? onSecondaryTap;
+  final Widget trailing;
+  final bool expanded;
   final double size;
 
   const DualActionPill({
     super.key,
-    required this.isDual,
+    required this.expanded,
     required this.mainIcon,
-    this.secondaryIcon,
     required this.onMainTap,
-    this.onSecondaryTap,
+    required this.trailing,
     this.size = CortexDesign.control,
   });
 
@@ -32,10 +30,7 @@ class DualActionPill extends StatelessWidget {
 
     return GlassClip(
       radius: BorderRadius.circular(radius),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 350),
-        curve: Curves.easeOutBack,
-        // Bouncy expansion
+      child: Container(
         height: size,
         decoration: BoxDecoration(
           color: backgroundColor,
@@ -47,49 +42,8 @@ class DualActionPill extends StatelessWidget {
           borderRadius: BorderRadius.circular(radius),
           child: Row(
             mainAxisSize: MainAxisSize.min,
+            textDirection: TextDirection.ltr,
             children: [
-              // --- LEFT BUTTON (Secondary / Share) ---
-              AnimatedSize(
-                duration: const Duration(milliseconds: 300),
-                curve: Curves.easeOutCubic,
-                alignment: Alignment.centerRight,
-                child: isDual
-                    ? Row(
-                        children: [
-                          SizedBox(
-                            width: size,
-                            height: size,
-                            child: InkWell(
-                              onTap: () {
-                                CortexHaptics.lightImpact();
-                                onSecondaryTap?.call();
-                              },
-                              borderRadius: const BorderRadius.only(
-                                topLeft: Radius.circular(radius),
-                                bottomLeft: Radius.circular(radius),
-                              ),
-                              splashColor: splashColor,
-                              highlightColor: splashColor.withValues(alpha: 0.05),
-                              child: Center(
-                                child: AnimatedSwitcher(
-                                  duration: const Duration(milliseconds: 200),
-                                  child: secondaryIcon ?? const SizedBox.shrink(),
-                                ),
-                              ),
-                            ),
-                          ),
-                          // --- DIVIDER ---
-                          Container(
-                            width: 1,
-                            height: size * 0.6, // Slightly shorter for elegance
-                            color: borderColor,
-                          ),
-                        ],
-                      )
-                    : const SizedBox.shrink(),
-              ),
-
-              // --- RIGHT BUTTON (Main / New Chat / Flux) ---
               SizedBox(
                 width: size,
                 height: size,
@@ -98,12 +52,7 @@ class DualActionPill extends StatelessWidget {
                     CortexHaptics.lightImpact();
                     onMainTap();
                   },
-                  borderRadius: isDual
-                      ? const BorderRadius.only(
-                          topRight: Radius.circular(radius),
-                          bottomRight: Radius.circular(radius),
-                        )
-                      : BorderRadius.circular(radius),
+                  borderRadius: BorderRadius.circular(radius),
                   splashColor: splashColor,
                   highlightColor: splashColor.withValues(alpha: 0.05),
                   child: Center(
@@ -122,6 +71,43 @@ class DualActionPill extends StatelessWidget {
                     ),
                   ),
                 ),
+              ),
+              TweenAnimationBuilder<double>(
+                duration: MediaQuery.disableAnimationsOf(context)
+                    ? Duration.zero
+                    : const Duration(milliseconds: 200),
+                curve: Curves.easeOutCubic,
+                tween: Tween(end: expanded ? 1.0 : 0.0),
+                builder: (context, progress, _) {
+                  if (progress == 0) return const SizedBox.shrink();
+                  return ClipRect(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      widthFactor: progress,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        textDirection: TextDirection.ltr,
+                        children: [
+                          Container(
+                            width: 1,
+                            height: size * .52,
+                            decoration: BoxDecoration(
+                              color: invertedColor.withValues(alpha: .24),
+                              borderRadius: BorderRadius.circular(1),
+                            ),
+                          ),
+                          SizedBox.square(
+                            dimension: size,
+                            child: IgnorePointer(
+                              ignoring: !expanded || progress < 1,
+                              child: trailing,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
               ),
             ],
           ),
