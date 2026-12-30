@@ -29,6 +29,23 @@ class _LeftDrag extends HorizontalDragGestureRecognizer {
   }
 }
 
+/// While the ring is visible, unwind the pull before scrolling history.
+/// Only attach to the conversation list, never nested message scrollables.
+class ChatPullPhysics extends ScrollPhysics {
+  const ChatPullPhysics(this._rewind, {super.parent});
+  final double Function(double) _rewind;
+
+  @override
+  ChatPullPhysics applyTo(ScrollPhysics? ancestor) =>
+      ChatPullPhysics(_rewind, parent: buildParent(ancestor));
+
+  @override
+  double applyPhysicsToUserOffset(ScrollMetrics position, double offset) {
+    final remaining = offset > 0 ? _rewind(offset) : offset;
+    return super.applyPhysicsToUserOffset(position, remaining);
+  }
+}
+
 class ChatPull extends StatefulWidget {
   const ChatPull({
     super.key,
@@ -38,6 +55,12 @@ class ChatPull extends StatefulWidget {
     required this.onNew,
     required this.onSync,
   });
+
+  static ScrollPhysics physicsOf(BuildContext context) {
+    const base = AlwaysScrollableScrollPhysics(parent: ClampingScrollPhysics());
+    final state = context.findAncestorStateOfType<_ChatPullState>();
+    return state == null ? base : ChatPullPhysics(state._rewind, parent: base);
+  }
 
   final Widget child;
   final double bottom;
@@ -50,7 +73,19 @@ class ChatPull extends StatefulWidget {
 }
 
 class _ChatPullState extends State<ChatPull> with TickerProviderStateMixin {
-  late final _pull = AnimationController(vsync: this);
+  static const _threshold = 116.0;
+  static const _extra = 54.0;
+  late final _pull = AnimationController(
+    vsync: this, upperBound: 1 + _extra / _threshold,
+  );
+  bool _ready = false;
+
+  double _rewind(double offset) {
+    if (_pointer == null || _side || _distance <= 0) return offset;
+    final used = math.min(offset, _distance);
+    _move(-used, false);
+    return offset - used;
+  }
   late final _pulse = AnimationController(
     vsync: this, duration: const Duration(milliseconds: 940),
   );
@@ -71,13 +106,15 @@ class _ChatPullState extends State<ChatPull> with TickerProviderStateMixin {
 
   void _move(double delta, bool side) {
     if (_busy || _pointer == null || (_distance > 0 && side != _side)) return;
-    final threshold = side ? 108.0 : 116.0;
-    final armed = _pull.value == 1;
+    final threshold = side ? 108.0 : _threshold;
+    final armed = _ready;
     if (side && !_edge.isShowing) _edge.show();
     _side = side;
-    _distance = (_distance + delta).clamp(0.0, threshold + 18);
-    _pull.value = _distance / threshold;
-    if (!armed && _pull.value == 1) HapticFeedback.lightImpact();
+    _distance = (_distance + delta).clamp(0.0, threshold + (side ? 18 : _extra));
+    // Small finger corrections after the haptic should not disarm the pull.
+    _ready = _distance >= threshold - (!side && armed ? 12.0 : 0.0);
+    _pull.value = side ? math.min(1.0, _distance / threshold) : _distance / threshold;
+    if (!armed && _ready) HapticFeedback.lightImpact();
   }
 
   bool _scroll(ScrollNotification n) {
@@ -90,7 +127,7 @@ class _ChatPullState extends State<ChatPull> with TickerProviderStateMixin {
       _move(n.overscroll, false);
     } else if (n is ScrollUpdateNotification && n.dragDetails != null) {
       if (n.metrics.extentAfter > 0) {
-        if (_distance > 0) _move(-_distance, false);
+        if (_distance > 0) _move(n.scrollDelta ?? 0.0, false);
       } else if (n.metrics.outOfRange) {
         _move(-n.dragDetails!.delta.dy, false);
       }
@@ -107,6 +144,7 @@ class _ChatPullState extends State<ChatPull> with TickerProviderStateMixin {
     if (_edge.isShowing) _edge.hide();
     _pull.reset();
     _distance = 0;
+    _ready = false;
     _side = false;
     _result = null;
     _pulse.reset();
@@ -116,7 +154,7 @@ class _ChatPullState extends State<ChatPull> with TickerProviderStateMixin {
   Future<void> _finish(bool released) async {
     if (_pointer == null) return;
     _pointer = null;
-    final commit = released && _pull.value == 1 &&
+    final commit = released && _ready &&
         ModalRoute.isCurrentOf(context) != false;
     if (commit && _side && widget.onSync != null) {
       _busy = true;
@@ -210,8 +248,11 @@ class _ChatPullState extends State<ChatPull> with TickerProviderStateMixin {
             onNotification: _scroll, child: widget.child,
           ),
           builder: (context, child) {
-            final p = _pull.value;
-            final offset = _side || _still ? 0.0 : -82 * p;
+            final raw = _pull.value;
+            final p = _ready && (_pointer != null || _busy) ? 1.0 : math.min(raw, 1.0);
+            final lift = 82 * math.min(raw, 1.0) +
+                0.5 * _threshold * math.max(0.0, raw - 1);
+            final offset = _side || _still ? 0.0 : -lift;
             return Stack(clipBehavior: Clip.hardEdge, children: [
               Positioned.fill(child: Transform.translate(
                 offset: Offset(0, offset), child: child,

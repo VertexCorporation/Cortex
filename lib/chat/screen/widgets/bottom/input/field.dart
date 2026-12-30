@@ -77,7 +77,7 @@ class _TextFieldSection extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 2.0),
         child: LayoutBuilder(
           builder: (context, constraints) {
-            // Keep long labels inside the field while centering short labels.
+            // Keep long labels inside the field.
             final TextPainter probe = TextPainter(
               text: TextSpan(
                 text: hintLabel,
@@ -143,7 +143,7 @@ class _TextFieldSection extends StatelessWidget {
                     vertical: verticalPadding,
                     horizontal: horizontalPadding,
                   ),
-                  // Center the idle label and keep the active hint at the caret.
+                  // Keep both labels aligned with the caret.
                   hint: showHintText
                       ? _ComposerHint(
                           short: localizations.messageHintShort,
@@ -240,7 +240,7 @@ class _ComposerHintState extends State<_ComposerHint> {
       },
       child: Align(
         key: ValueKey<int>(_generation),
-        alignment: widget.expanded ? AlignmentDirectional.centerStart : Alignment.center,
+        alignment: AlignmentDirectional.centerStart,
         heightFactor: 1,
         child: Text(_label, style: style, maxLines: 1, softWrap: false),
       ),

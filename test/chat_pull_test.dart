@@ -1,4 +1,4 @@
-import 'package:cortex/chat/screen/widgets/bottom/input/buttons.dart' show AddPhotoButton, MicButton;
+import 'package:cortex/chat/screen/widgets/bottom/input/buttons.dart' show AddPhotoButton;
 import 'package:cortex/chat/screen/appbar/appbar.dart';
 import 'package:cortex/chat/screen/default/view.dart';
 import 'package:cortex/chat/screen/widgets/chat_fade.dart';
@@ -184,6 +184,43 @@ void main() {
     expect(drawer, 1);
   });
 
+  testWidgets('pull rewinds before history and tolerates small corrections', (t) async {
+    final scroll = ScrollController(initialScrollOffset: 0);
+    addTearDown(scroll.dispose);
+    var opened = 0;
+    await t.pumpWidget(MaterialApp(home: Scaffold(body: ChatPull(
+      bottom: 60, label: 'New', onNew: () => opened++, onSync: null,
+      child: Builder(builder: (context) => ListView(
+        controller: scroll,
+        physics: ChatPull.physicsOf(context),
+        children: const [SizedBox(height: 2000), Text('Last')],
+      )),
+    ))));
+    scroll.jumpTo(scroll.position.maxScrollExtent);
+    await t.pumpAndSettle();
+    final drag = await t.startGesture(const Offset(250, 480));
+    Future<double> move(double dy) async {
+      await drag.moveBy(Offset(0, dy));
+      await t.pump();
+      return t.getTopLeft(find.text('Last')).dy;
+    }
+    await move(-30);
+    final partial = await move(-80);
+    expect(await move(25), greaterThan(partial));
+    expect(find.text('New'), findsOneWidget);
+    expect(scroll.position.extentAfter, 0);
+    expect(await move(-25), closeTo(partial, .1));
+    final ready = await move(-36);
+    final stretched = await move(-65);
+    expect(stretched, lessThan(ready));
+    expect(await move(-30), closeTo(stretched, .1));
+    await move(59);
+    await drag.up();
+    await t.pump(const Duration(milliseconds: 210));
+    await t.pumpAndSettle();
+    expect(opened, 1);
+  });
+
   for (final side in [false, true]) {
     testWidgets('release once at threshold, side=$side', (t) async {
       t.view.devicePixelRatio = 1;
@@ -317,9 +354,9 @@ void main() {
       if (scroll.hasClients) scroll.jumpTo(scroll.position.maxScrollExtent);
       await t.pump(const Duration(milliseconds: 400));
       expect(t.takeException(), isNull);
-      final plus = t.getCenter(find.byType(AddPhotoButton));
-      final mic = t.getCenter(find.byType(MicButton));
-      expect(t.getCenter(find.text('Sor')).dx, closeTo((plus.dx + mic.dx) / 2, .5));
+      final plus = t.getTopRight(find.byType(AddPhotoButton));
+      expect(t.getTopLeft(find.text('Sor')).dx - plus.dx,
+          closeTo(InputFieldState.buttonGap, .5));
       Future<void> frame(int i) async {
         await t.pump(const Duration(milliseconds: 33));
         if (!export) return;

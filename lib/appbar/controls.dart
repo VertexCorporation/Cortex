@@ -1,21 +1,37 @@
 part of '../appbar.dart';
 
+/// Keep the opacity clock and width independent. On a mid-flight reversal
+/// Flutter starts both components at their current values.
+class _FluxPillTween extends Tween<Offset> {
+  _FluxPillTween(bool expanded)
+      : super(end: expanded ? const Offset(1, 1) : Offset.zero);
+
+  @override
+  Offset lerp(double t) {
+    final from = begin!;
+    final to = end!;
+    final curve = to.dy > from.dy ? Curves.easeOutCubic : Curves.easeInOutCubic;
+    return Offset(
+      from.dx + (to.dx - from.dx) * t,
+      from.dy + (to.dy - from.dy) * curve.transform(t),
+    );
+  }
+}
+
 // --- 2. DUAL ACTION PILL (The Morphing Button) ---
 class DualActionPill extends StatelessWidget {
-  final bool isDual;
-  final Widget mainIcon; // Right side (New Chat / Flux)
-  final Widget? secondaryIcon; // Left side (Share)
+  final Widget mainIcon;
   final VoidCallback onMainTap;
-  final VoidCallback? onSecondaryTap;
+  final Widget trailing;
+  final bool expanded;
   final double size;
 
   const DualActionPill({
     super.key,
-    required this.isDual,
+    required this.expanded,
     required this.mainIcon,
-    this.secondaryIcon,
     required this.onMainTap,
-    this.onSecondaryTap,
+    required this.trailing,
     this.size = CortexDesign.control,
   });
 
@@ -27,106 +43,93 @@ class DualActionPill extends StatelessWidget {
     final Color borderColor = CortexGlass.line;
     final Color splashColor = invertedColor.withValues(alpha: 0.1);
 
-    // Using 16.0 to match AppBarButton's radius
-    const double radius = CortexDesign.radius;
+    const radius = BorderRadius.all(Radius.circular(CortexDesign.radius));
+    final duration = MediaQuery.disableAnimationsOf(context)
+        ? Duration.zero
+        : Duration(milliseconds: expanded ? 250 : 300);
 
-    return GlassClip(
-      radius: BorderRadius.circular(radius),
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 350),
-        curve: Curves.easeOutBack,
-        // Bouncy expansion
-        height: size,
-        decoration: BoxDecoration(
-          color: backgroundColor,
-          borderRadius: BorderRadius.circular(radius),
-          border: Border.all(color: borderColor, width: 0.8),
-        ),
-        child: Material(
-          color: Colors.transparent,
-          borderRadius: BorderRadius.circular(radius),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // --- LEFT BUTTON (Secondary / Share) ---
-              AnimatedSize(
-                duration: const Duration(milliseconds: 300),
-                curve: Curves.easeOutCubic,
-                alignment: Alignment.centerRight,
-                child: isDual
-                    ? Row(
-                        children: [
-                          SizedBox(
-                            width: size,
-                            height: size,
-                            child: InkWell(
-                              onTap: () {
-                                CortexHaptics.lightImpact();
-                                onSecondaryTap?.call();
-                              },
-                              borderRadius: const BorderRadius.only(
-                                topLeft: Radius.circular(radius),
-                                bottomLeft: Radius.circular(radius),
-                              ),
-                              splashColor: splashColor,
-                              highlightColor: splashColor.withValues(alpha: 0.05),
-                              child: Center(
-                                child: AnimatedSwitcher(
-                                  duration: const Duration(milliseconds: 200),
-                                  child: secondaryIcon ?? const SizedBox.shrink(),
-                                ),
+    return TweenAnimationBuilder<Offset>(
+      duration: duration,
+      tween: _FluxPillTween(expanded),
+      builder: (context, motion, _) {
+        final t = motion.dx;
+        final growth = motion.dy;
+        final fade = Curves.easeInOut.transform(t);
+        final reveal = const Interval(.08, 1, curve: Curves.easeOut).transform(t);
+        final width = size + 1.6 + (size + 1) * growth;
+        return GlassClip(
+          radius: radius,
+          child: SizedBox(
+            width: width,
+            height: size,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: backgroundColor,
+                    borderRadius: radius,
+                    border: Border.all(color: borderColor, width: .8),
+                  ),
+                ),
+                Material(
+                  type: MaterialType.transparency,
+                  child: Stack(
+                    clipBehavior: Clip.hardEdge,
+                    children: [
+                      Positioned(
+                        left: .8, top: 0, bottom: 0, width: size,
+                        child: InkWell(
+                          onTap: () {
+                            CortexHaptics.lightImpact();
+                            onMainTap();
+                          },
+                          borderRadius: radius,
+                          splashColor: splashColor,
+                          highlightColor: splashColor.withValues(alpha: .05),
+                          child: Center(
+                            child: AnimatedSwitcher(
+                              duration: duration,
+                              child: mainIcon,
+                            ),
+                          ),
+                        ),
+                      ),
+                      if (t > 0) ...[
+                        Positioned(
+                          left: size + .8, top: size * .24,
+                          width: 1, height: size * .52,
+                          child: DecoratedBox(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(1),
+                              gradient: LinearGradient(
+                                begin: Alignment.topCenter,
+                                end: Alignment.bottomCenter,
+                                colors: [
+                                  invertedColor.withValues(alpha: .24 * (2 * reveal).clamp(0.0, 1.0)),
+                                  invertedColor.withValues(alpha: .24 * (2 * reveal - 1).clamp(0.0, 1.0)),
+                                ],
                               ),
                             ),
                           ),
-                          // --- DIVIDER ---
-                          Container(
-                            width: 1,
-                            height: size * 0.6, // Slightly shorter for elegance
-                            color: borderColor,
+                        ),
+                        Positioned(
+                          left: size + 1.8 + 8 * (1 - growth),
+                          top: 0, bottom: 0, width: size,
+                          child: IgnorePointer(
+                            ignoring: !expanded || t < 1,
+                            child: Opacity(opacity: fade, child: trailing),
                           ),
-                        ],
-                      )
-                    : const SizedBox.shrink(),
-              ),
-
-              // --- RIGHT BUTTON (Main / New Chat / Flux) ---
-              SizedBox(
-                width: size,
-                height: size,
-                child: InkWell(
-                  onTap: () {
-                    CortexHaptics.lightImpact();
-                    onMainTap();
-                  },
-                  borderRadius: isDual
-                      ? const BorderRadius.only(
-                          topRight: Radius.circular(radius),
-                          bottomRight: Radius.circular(radius),
-                        )
-                      : BorderRadius.circular(radius),
-                  splashColor: splashColor,
-                  highlightColor: splashColor.withValues(alpha: 0.05),
-                  child: Center(
-                    child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 200),
-                      transitionBuilder: (child, animation) {
-                        return ScaleTransition(
-                          scale: animation,
-                          child: FadeTransition(
-                            opacity: animation,
-                            child: child,
-                          ),
-                        );
-                      },
-                      child: mainIcon,
-                    ),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }

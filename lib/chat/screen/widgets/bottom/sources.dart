@@ -263,7 +263,15 @@ class _SiteIcon extends StatelessWidget {
         width: size,
         height: size,
         excludeFromSemantics: true,
-        frameBuilder: (_, image, frame, _) => frame == null ? globe : image,
+        frameBuilder: (context, image, frame, synchronous) {
+          if (synchronous || MediaQuery.disableAnimationsOf(context)) {
+            return frame == null ? globe : image;
+          }
+          return AnimatedSwitcher(
+            duration: const Duration(milliseconds: 180),
+            child: frame == null ? globe : KeyedSubtree(key: ValueKey(icon), child: image),
+          );
+        },
         errorBuilder: (_, _, _) => globe,
       ),
     );

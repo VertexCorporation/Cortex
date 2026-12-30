@@ -167,17 +167,10 @@ class AppbarState extends State<Appbar> {
             : const SizedBox.shrink(),
       ),
 
-      // 3. Right Action: The Dual-Action Pill
-      actionButton: Row(mainAxisSize: MainAxisSize.min, children: [
-        DualActionPill(
+      actionButton: DualActionPill(
         size: buttonSize,
-        // Always dual mode now.
-        isDual: false,
-
-        // --- MAIN ICON (Right Side) ---
-        // If chat active -> New Chat Icon
-        // If chat empty -> Flux Icon (On/Off)
-        mainIcon: isChatActive
+        expanded: session.isFluxMode,
+        mainIcon: isChatActive && !session.isFluxMode
             ? SvgPicture.asset(
                 'assets/icons/new.svg',
                 key: const ValueKey('new_chat_icon'),
@@ -207,47 +200,37 @@ class AppbarState extends State<Appbar> {
             _handleFluxModeToggle(context);
           }
         },
-        ),
-        AnimatedSwitcher(
-          duration: MediaQuery.disableAnimationsOf(context)
-              ? Duration.zero : const Duration(milliseconds: 220),
-          transitionBuilder: (child, progress) => SizeTransition(
-            axis: Axis.horizontal,
-            sizeFactor: progress,
-            child: FadeTransition(opacity: progress, child: child),
+        trailing: IconButton(
+          key: const ValueKey('flux-save'),
+          tooltip: MaterialLocalizations.of(context).saveButtonLabel,
+          icon: SvgPicture.asset(
+            'assets/icons/${conversation.savingFlux ? "on" : "off"}/bookmark.svg',
+            width: 22, height: 22,
+            colorFilter: ColorFilter.mode(AppColors.primaryColor.inverted, BlendMode.srcIn),
           ),
-          child: !session.isFluxMode ? const SizedBox.shrink() : IconButton(
-            key: const ValueKey('flux-save'),
-            tooltip: MaterialLocalizations.of(context).saveButtonLabel,
-            icon: SvgPicture.asset(
-              'assets/icons/${conversation.savingFlux ? "on" : "off"}/bookmark.svg',
-              width: 22, height: 22,
-              colorFilter: ColorFilter.mode(AppColors.primaryColor.inverted, BlendMode.srcIn),
-            ),
-            onPressed: !isFluxId(conversation.conversationID) ||
-                conversation.isWaitingForResponse || conversation.savingFlux
-                ? null : () async {
-              try {
-                await conversation.saveFlux(
-                  modelId: session.modelId,
-                  modelTitle: session.modelTitle,
-                  modelImagePath: session.modelImagePath,
-                  onSaved: () {
-                    ChatStorageService.isFluxMode = false;
-                    session.setFluxMode(false);
-                  },
-                );
-              } catch (_) {
-                if (context.mounted) {
-                  ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                    content: Text(AppLocalizations.of(context)!.anErrorOccurred),
-                  ));
-                }
+          onPressed: !isFluxId(conversation.conversationID) ||
+              conversation.isWaitingForResponse || conversation.savingFlux
+              ? null : () async {
+            try {
+              await conversation.saveFlux(
+                modelId: session.modelId,
+                modelTitle: session.modelTitle,
+                modelImagePath: session.modelImagePath,
+                onSaved: () {
+                  ChatStorageService.isFluxMode = false;
+                  session.setFluxMode(false);
+                },
+              );
+            } catch (_) {
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                  content: Text(AppLocalizations.of(context)!.anErrorOccurred),
+                ));
               }
-            },
-          ),
+            }
+          },
         ),
-      ]),
+      ),
     );
   }
 
