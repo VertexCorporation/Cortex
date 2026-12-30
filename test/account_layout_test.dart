@@ -16,7 +16,7 @@ void main() {
         home: Scaffold(body: MediaQuery(
           data: MediaQueryData(size: const Size(390, 844), textScaler: TextScaler.linear(scale)),
           child: SingleChildScrollView(child: RegisterForm(
-            isLoading: false, agreeToTerms: true,
+            isLoading: false,
             usernameShakeController: shake, emailShakeController: shake, passwordShakeController: shake,
             onInputChanged: () {}, onSubmit: (_, _, _) async {},
           )),

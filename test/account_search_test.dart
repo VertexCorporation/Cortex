@@ -12,20 +12,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('Consent wraps only into balanced lines on small phones', (tester) async {
+  testWidgets('Legal notice wraps on small phones and opens without a checkbox', (tester) async {
     tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(320, 568);
     addTearDown(tester.view.reset);
-    Future<void> check(double width, String label, String expected) async {
-      tester.view.physicalSize = Size(width, 568);
-      await tester.pumpWidget(MaterialApp(
-        home: Center(child: SizedBox(width: 105, child: ConsentLabel(label))),
-      ));
-      expect(find.text(expected), findsOneWidget);
-      expect(tester.takeException(), isNull);
-    }
-    await check(320, 'aaaaaa bbbbbb', 'aaaaaa\nbbbbbb');
-    await check(320, 'a bbbbbbbb', 'a bbbbbbbb');
-    await check(390, 'aaaaaa bbbbbb', 'aaaaaa bbbbbb');
+    var opened = 0;
+    await tester.pumpWidget(MaterialApp(
+      locale: const Locale('tr'),
+      localizationsDelegates: AppLocalizations.localizationsDelegates,
+      supportedLocales: AppLocalizations.supportedLocales,
+      home: Scaffold(body: AccountLegalNotice(onPressed: () => opened++)),
+    ));
+    await tester.pumpAndSettle();
+    final l = AppLocalizations.of(tester.element(find.byType(AccountLegalNotice)))!;
+    expect(find.byType(Checkbox), findsNothing);
+    await tester.tap(find.text(l.welcomeLegal));
+    await tester.pumpAndSettle();
+    expect(opened, 1);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('Tall content fits a short fixed viewport without scrolling', (tester) async {
@@ -183,22 +187,21 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   });
 
-  testWidgets('Registration uses mention and requires consent even on IME done', (tester) async {
+  testWidgets('Registration submits by keyboard or button and blocks repeat taps while busy', (tester) async {
     final shake = AnimationController(vsync: tester);
     addTearDown(shake.dispose);
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(320, 568);
     addTearDown(tester.view.reset);
     var submitted = 0;
-    Widget form(bool consent) => MaterialApp(
+    Widget form(bool busy) => MaterialApp(
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: Scaffold(
         body: FixedAuthLayout(
           child: RegisterForm(
             initialEmail: 'a@example.org',
-            isLoading: false,
-            agreeToTerms: consent,
+            isLoading: busy,
             onSubmit: (_, _, password) async {
               expect(password, ' sample-password ');
               submitted++;
@@ -224,13 +227,16 @@ void main() {
     await tester.enterText(fields.last, ' sample-password ');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle();
-    expect(submitted, 0);
+    expect(submitted, 1);
     tester.view.resetViewInsets();
     await tester.pumpWidget(form(true));
     await tester.pumpAndSettle();
+    expect(tester.widget<FilledButton>(find.byType(FilledButton)).onPressed, isNull);
+    await tester.pumpWidget(form(false));
+    await tester.pumpAndSettle();
     await tester.tap(find.byType(FilledButton));
     await tester.pumpAndSettle();
-    expect(submitted, 1);
+    expect(submitted, 2);
     expect(tester.takeException(), isNull);
   });
 

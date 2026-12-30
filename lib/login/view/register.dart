@@ -13,7 +13,6 @@ class RegisterForm extends StatefulWidget {
   onSubmit;
   final VoidCallback onInputChanged;
   final bool isLoading;
-  final bool agreeToTerms;
   final String? usernameError;
   final String? emailError;
   final String? passwordError;
@@ -28,7 +27,6 @@ class RegisterForm extends StatefulWidget {
     required this.onSubmit,
     required this.onInputChanged,
     required this.isLoading,
-    required this.agreeToTerms,
     this.usernameError,
     this.emailError,
     this.passwordError,
@@ -73,7 +71,7 @@ class _RegisterFormState extends State<RegisterForm> {
   }
 
   void _submit() {
-    if (widget.isLoading || !widget.agreeToTerms) return;
+    if (widget.isLoading) return;
     FocusScope.of(context).unfocus();
     final l = AppLocalizations.of(context)!;
     final email = _email.text.trim();
@@ -104,7 +102,7 @@ class _RegisterFormState extends State<RegisterForm> {
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
-    final disabled = widget.isLoading || !widget.agreeToTerms;
+    final disabled = widget.isLoading;
     return AutofillGroup(
       onDisposeAction: AutofillContextAction.cancel,
       child: Column(
