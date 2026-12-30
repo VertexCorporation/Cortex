@@ -108,8 +108,10 @@ Generation placeholders share one bordered background card with a centered local
 
 `lib/skills/` holds ready-made instructions the user turns on for one chat, from the + sheet or by typing `/` into an empty field.
 
-- `Skill` (skills.dart) lists them. `instruction` is English and model-facing; titles, descriptions and examples are `skill*` ARB keys. The enum name is stored on the device: never rename one.
-- `SkillSelection` (selection.dart) maps chats to skills per account in SharedPreferences. It does not sync. `InputProvider.adoptSkill` moves the choice made before the first message to the new chat; call it before the conversation id changes.
+- `Skill` (skills.dart) lists the built-in twelve. `instruction` is English and model-facing; titles, descriptions and examples are `skill*` ARB keys. The id is stored on the device: never rename a built-in one.
+- `SkillImporter` (github.dart) fetches a SKILL.md from a GitHub repository, blob, tree or raw link over HTTPS only. Front matter supplies `name` and `description`; the body is the instruction. Files over 64 KB, empty bodies and instructions that fail the system-slot firewall are rejected. The user sees the text before using it.
+- `SkillLibrary` (library.dart) keeps imported skills per account in SharedPreferences (at most 20, not synced).
+- `SkillSelection` (selection.dart) maps chats to built-in or imported skills per account in SharedPreferences. It does not sync. Removing an imported skill clears it from every chat. `InputProvider.adoptSkill` moves the choice made before the first message to the new chat; call it before the conversation id changes.
 - `SendService` captures the prompt with the turn. Online it joins `customInstruction`, so Fulcrum needs no change; offline it joins the system turn. Both pass the system-slot firewall.
 - `skillsFit` (scope.dart) turns skills off for media generation, characters, study and quiz. Flow turns never get one.
 

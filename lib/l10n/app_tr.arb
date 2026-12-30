@@ -1321,5 +1321,18 @@
   "identity": "Kimlik",
   "accessoryColors": "Aksesuar Renkleri",
   "voicesEmpty": "Henüz kullanılabilir ses yok.",
-  "unlinkExplanation": "{method} yöntemini kaldırırsanız bu yöntemle giriş yapamazsınız. Giriş için kullanabileceğiniz diğer yöntemler: {remaining}."
+  "unlinkExplanation": "{method} yöntemini kaldırırsanız bu yöntemle giriş yapamazsınız. Giriş için kullanabileceğiniz diğer yöntemler: {remaining}.",
+  "skillsCustom": "Skill'lerim",
+  "skillsAddFromGithub": "GitHub'dan ekle",
+  "skillsGithubLink": "Depodan ya da bağlantıdan SKILL.md",
+  "skillsGithubHelp": "Bir deponun ya da SKILL.md dosyasının GitHub bağlantısını yapıştır. Skill'i kullanmadan önce talimatlarını görürsün.",
+  "skillsGithubAdd": "Skill'i al",
+  "skillsGithubInvalid": "Depoya ya da SKILL.md dosyasına giden https GitHub bağlantısı kullan.",
+  "skillsGithubNotFound": "Bu bağlantıda SKILL.md bulunamadı.",
+  "skillsGithubTooLarge": "Bu skill dosyası çok büyük.",
+  "skillsGithubRejected": "Bu skill kabul edilmedi. Metni boş, çok uzun ya da güvenlik filtresine takıldı.",
+  "skillsGithubOffline": "GitHub'a ulaşılamadı. Bağlantını kontrol edip tekrar dene.",
+  "skillsGithubLimit": "En fazla 20 içe aktarılmış skill tutabilirsin. Önce birini kaldır.",
+  "skillsDeleteConfirm": "Bu skill kaldırılsın mı?",
+  "skillsInstructions": "Talimatlar"
 }

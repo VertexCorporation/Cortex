@@ -3498,4 +3498,48 @@ class AppLocalizationsIt extends AppLocalizations {
   String unlinkExplanation(String method, String remaining) {
     return 'Rimuovendo $method non potrai più accedere con questo metodo. Potrai usare $remaining.';
   }
+
+  @override
+  String get skillsCustom => 'My skills';
+
+  @override
+  String get skillsAddFromGithub => 'Add from GitHub';
+
+  @override
+  String get skillsGithubLink => 'SKILL.md from a repository or link';
+
+  @override
+  String get skillsGithubHelp =>
+      'Paste a GitHub link to a repository or to a SKILL.md file. You see the instructions before you use the skill.';
+
+  @override
+  String get skillsGithubAdd => 'Get skill';
+
+  @override
+  String get skillsGithubInvalid =>
+      'Use an https GitHub link to a repository or a SKILL.md file.';
+
+  @override
+  String get skillsGithubNotFound => 'No SKILL.md was found at that link.';
+
+  @override
+  String get skillsGithubTooLarge => 'That skill file is too large.';
+
+  @override
+  String get skillsGithubRejected =>
+      'This skill was not accepted. Its text is empty, too long or blocked by the safety filter.';
+
+  @override
+  String get skillsGithubOffline =>
+      'Could not reach GitHub. Check your connection and try again.';
+
+  @override
+  String get skillsGithubLimit =>
+      'You can keep up to 20 imported skills. Remove one first.';
+
+  @override
+  String get skillsDeleteConfirm => 'Remove this skill?';
+
+  @override
+  String get skillsInstructions => 'Instructions';
 }

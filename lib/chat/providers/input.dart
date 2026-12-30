@@ -1,4 +1,5 @@
 import 'package:cortex/plugins/model.dart';
+import 'package:cortex/skills/library.dart';
 import 'package:cortex/skills/scope.dart';
 import 'package:cortex/skills/selection.dart';
 import 'package:cortex/skills/skills.dart';
@@ -94,6 +95,7 @@ class InputAttachment {
 class InputProvider with ChangeNotifier {
   final pluginDraft = PluginDraft();
   final _skills = SkillSelection();
+  final _library = SkillLibrary();
   // ===========================================================================
   // SECTION 1: PRIVATE STATE VARIABLES
   // ===========================================================================
@@ -167,7 +169,8 @@ class InputProvider with ChangeNotifier {
   bool _disposed = false;
 
   Future<void> _restoreSkills(String uid) async {
-    await _skills.load(uid);
+    await _library.load(uid);
+    await _skills.load(uid, _library.items);
     if (!_disposed) notifyListeners();
   }
 
@@ -231,6 +234,21 @@ class InputProvider with ChangeNotifier {
   Skill? get skill => _skills.of(_draftId);
 
   Skill? skillFor(String? chat) => _skills.of(chat);
+
+  /// Skills imported from GitHub for this account.
+  List<Skill> get customSkills => _library.items;
+
+  Future<void> addCustomSkill(Skill skill) async {
+    await _library.add(skill);
+    _skills.replaceSkill(skill);
+    notifyListeners();
+  }
+
+  Future<void> removeCustomSkill(Skill skill) async {
+    await _library.remove(skill.id);
+    _skills.removeSkill(skill.id);
+    notifyListeners();
+  }
 
   void selectSkill(Skill? skill) {
     _skills.select(_draftId, skill);
@@ -491,6 +509,7 @@ class InputProvider with ChangeNotifier {
   void resetForLogout() {
     _drafts.clear();
     _skills.clear();
+    _library.clear();
     _draftId = null;
     _globalDraft = '';
     resetInputState();

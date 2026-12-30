@@ -6341,6 +6341,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Removing {method} disables sign-in with that method. You can still sign in using {remaining}.'**
   String unlinkExplanation(String method, String remaining);
+
+  /// No description provided for @skillsCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'My skills'**
+  String get skillsCustom;
+
+  /// No description provided for @skillsAddFromGithub.
+  ///
+  /// In en, this message translates to:
+  /// **'Add from GitHub'**
+  String get skillsAddFromGithub;
+
+  /// No description provided for @skillsGithubLink.
+  ///
+  /// In en, this message translates to:
+  /// **'SKILL.md from a repository or link'**
+  String get skillsGithubLink;
+
+  /// No description provided for @skillsGithubHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste a GitHub link to a repository or to a SKILL.md file. You see the instructions before you use the skill.'**
+  String get skillsGithubHelp;
+
+  /// No description provided for @skillsGithubAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Get skill'**
+  String get skillsGithubAdd;
+
+  /// No description provided for @skillsGithubInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Use an https GitHub link to a repository or a SKILL.md file.'**
+  String get skillsGithubInvalid;
+
+  /// No description provided for @skillsGithubNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No SKILL.md was found at that link.'**
+  String get skillsGithubNotFound;
+
+  /// No description provided for @skillsGithubTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'That skill file is too large.'**
+  String get skillsGithubTooLarge;
+
+  /// No description provided for @skillsGithubRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'This skill was not accepted. Its text is empty, too long or blocked by the safety filter.'**
+  String get skillsGithubRejected;
+
+  /// No description provided for @skillsGithubOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach GitHub. Check your connection and try again.'**
+  String get skillsGithubOffline;
+
+  /// No description provided for @skillsGithubLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You can keep up to 20 imported skills. Remove one first.'**
+  String get skillsGithubLimit;
+
+  /// No description provided for @skillsDeleteConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this skill?'**
+  String get skillsDeleteConfirm;
+
+  /// No description provided for @skillsInstructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Instructions'**
+  String get skillsInstructions;
 }
 
 class _AppLocalizationsDelegate

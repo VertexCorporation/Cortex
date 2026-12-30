@@ -1495,5 +1495,18 @@
         "type": "String"
       }
     }
-  }
+  },
+  "skillsCustom": "My skills",
+  "skillsAddFromGithub": "Add from GitHub",
+  "skillsGithubLink": "SKILL.md from a repository or link",
+  "skillsGithubHelp": "Paste a GitHub link to a repository or to a SKILL.md file. You see the instructions before you use the skill.",
+  "skillsGithubAdd": "Get skill",
+  "skillsGithubInvalid": "Use an https GitHub link to a repository or a SKILL.md file.",
+  "skillsGithubNotFound": "No SKILL.md was found at that link.",
+  "skillsGithubTooLarge": "That skill file is too large.",
+  "skillsGithubRejected": "This skill was not accepted. Its text is empty, too long or blocked by the safety filter.",
+  "skillsGithubOffline": "Could not reach GitHub. Check your connection and try again.",
+  "skillsGithubLimit": "You can keep up to 20 imported skills. Remove one first.",
+  "skillsDeleteConfirm": "Remove this skill?",
+  "skillsInstructions": "Instructions"
 }

@@ -1,1 +1,289 @@
-{}
+{
+  "ar": [
+    "skillsCustom",
+    "skillsAddFromGithub",
+    "skillsGithubLink",
+    "skillsGithubHelp",
+    "skillsGithubAdd",
+    "skillsGithubInvalid",
+    "skillsGithubNotFound",
+    "skillsGithubTooLarge",
+    "skillsGithubRejected",
+    "skillsGithubOffline",
+    "skillsGithubLimit",
+    "skillsDeleteConfirm",
+    "skillsInstructions"
+  ],
+
+  "az": [
+    "skillsCustom",
+    "skillsAddFromGithub",
+    "skillsGithubLink",
+    "skillsGithubHelp",
+    "skillsGithubAdd",
+    "skillsGithubInvalid",
+    "skillsGithubNotFound",
+    "skillsGithubTooLarge",
+    "skillsGithubRejected",
+    "skillsGithubOffline",
+    "skillsGithubLimit",
+    "skillsDeleteConfirm",
+    "skillsInstructions"
+  ],
+
+  "cs": [
+    "skillsCustom",
+    "skillsAddFromGithub",
+    "skillsGithubLink",
+    "skillsGithubHelp",
+    "skillsGithubAdd",
+    "skillsGithubInvalid",
+    "skillsGithubNotFound",
+    "skillsGithubTooLarge",
+    "skillsGithubRejected",
+    "skillsGithubOffline",
+    "skillsGithubLimit",
+    "skillsDeleteConfirm",
+    "skillsInstructions"
+  ],
+
+  "de": [
+    "skillsCustom",
+    "skillsAddFromGithub",
+    "skillsGithubLink",
+    "skillsGithubHelp",
+    "skillsGithubAdd",
+    "skillsGithubInvalid",
+    "skillsGithubNotFound",
+    "skillsGithubTooLarge",
+    "skillsGithubRejected",
+    "skillsGithubOffline",
+    "skillsGithubLimit",
+    "skillsDeleteConfirm",
+    "skillsInstructions"
+  ],
+
+  "es": [
+    "skillsCustom",
+    "skillsAddFromGithub",
+    "skillsGithubLink",
+    "skillsGithubHelp",
+    "skillsGithubAdd",
+    "skillsGithubInvalid",
+    "skillsGithubNotFound",
+    "skillsGithubTooLarge",
+    "skillsGithubRejected",
+    "skillsGithubOffline",
+    "skillsGithubLimit",
+    "skillsDeleteConfirm",
+    "skillsInstructions"
+  ],
+
+  "fr": [
+    "skillsCustom",
+    "skillsAddFromGithub",
+    "skillsGithubLink",
+    "skillsGithubHelp",
+    "skillsGithubAdd",
+    "skillsGithubInvalid",
+    "skillsGithubNotFound",
+    "skillsGithubTooLarge",
+    "skillsGithubRejected",
+    "skillsGithubOffline",
+    "skillsGithubLimit",
+    "skillsDeleteConfirm",
+    "skillsInstructions"
+  ],
+
+  "hi": [
+    "skillsCustom",
+    "skillsAddFromGithub",
+    "skillsGithubLink",
+    "skillsGithubHelp",
+    "skillsGithubAdd",
+    "skillsGithubInvalid",
+    "skillsGithubNotFound",
+    "skillsGithubTooLarge",
+    "skillsGithubRejected",
+    "skillsGithubOffline",
+    "skillsGithubLimit",
+    "skillsDeleteConfirm",
+    "skillsInstructions"
+  ],
+
+  "hu": [
+    "skillsCustom",
+    "skillsAddFromGithub",
+    "skillsGithubLink",
+    "skillsGithubHelp",
+    "skillsGithubAdd",
+    "skillsGithubInvalid",
+    "skillsGithubNotFound",
+    "skillsGithubTooLarge",
+    "skillsGithubRejected",
+    "skillsGithubOffline",
+    "skillsGithubLimit",
+    "skillsDeleteConfirm",
+    "skillsInstructions"
+  ],
+
+  "id": [
+    "skillsCustom",
+    "skillsAddFromGithub",
+    "skillsGithubLink",
+    "skillsGithubHelp",
+    "skillsGithubAdd",
+    "skillsGithubInvalid",
+    "skillsGithubNotFound",
+    "skillsGithubTooLarge",
+    "skillsGithubRejected",
+    "skillsGithubOffline",
+    "skillsGithubLimit",
+    "skillsDeleteConfirm",
+    "skillsInstructions"
+  ],
+
+  "it": [
+    "skillsCustom",
+    "skillsAddFromGithub",
+    "skillsGithubLink",
+    "skillsGithubHelp",
+    "skillsGithubAdd",
+    "skillsGithubInvalid",
+    "skillsGithubNotFound",
+    "skillsGithubTooLarge",
+    "skillsGithubRejected",
+    "skillsGithubOffline",
+    "skillsGithubLimit",
+    "skillsDeleteConfirm",
+    "skillsInstructions"
+  ],
+
+  "ja": [
+    "skillsCustom",
+    "skillsAddFromGithub",
+    "skillsGithubLink",
+    "skillsGithubHelp",
+    "skillsGithubAdd",
+    "skillsGithubInvalid",
+    "skillsGithubNotFound",
+    "skillsGithubTooLarge",
+    "skillsGithubRejected",
+    "skillsGithubOffline",
+    "skillsGithubLimit",
+    "skillsDeleteConfirm",
+    "skillsInstructions"
+  ],
+
+  "ko": [
+    "skillsCustom",
+    "skillsAddFromGithub",
+    "skillsGithubLink",
+    "skillsGithubHelp",
+    "skillsGithubAdd",
+    "skillsGithubInvalid",
+    "skillsGithubNotFound",
+    "skillsGithubTooLarge",
+    "skillsGithubRejected",
+    "skillsGithubOffline",
+    "skillsGithubLimit",
+    "skillsDeleteConfirm",
+    "skillsInstructions"
+  ],
+
+  "nl": [
+    "skillsCustom",
+    "skillsAddFromGithub",
+    "skillsGithubLink",
+    "skillsGithubHelp",
+    "skillsGithubAdd",
+    "skillsGithubInvalid",
+    "skillsGithubNotFound",
+    "skillsGithubTooLarge",
+    "skillsGithubRejected",
+    "skillsGithubOffline",
+    "skillsGithubLimit",
+    "skillsDeleteConfirm",
+    "skillsInstructions"
+  ],
+
+  "no": [
+    "skillsCustom",
+    "skillsAddFromGithub",
+    "skillsGithubLink",
+    "skillsGithubHelp",
+    "skillsGithubAdd",
+    "skillsGithubInvalid",
+    "skillsGithubNotFound",
+    "skillsGithubTooLarge",
+    "skillsGithubRejected",
+    "skillsGithubOffline",
+    "skillsGithubLimit",
+    "skillsDeleteConfirm",
+    "skillsInstructions"
+  ],
+
+  "pt": [
+    "skillsCustom",
+    "skillsAddFromGithub",
+    "skillsGithubLink",
+    "skillsGithubHelp",
+    "skillsGithubAdd",
+    "skillsGithubInvalid",
+    "skillsGithubNotFound",
+    "skillsGithubTooLarge",
+    "skillsGithubRejected",
+    "skillsGithubOffline",
+    "skillsGithubLimit",
+    "skillsDeleteConfirm",
+    "skillsInstructions"
+  ],
+
+  "ru": [
+    "skillsCustom",
+    "skillsAddFromGithub",
+    "skillsGithubLink",
+    "skillsGithubHelp",
+    "skillsGithubAdd",
+    "skillsGithubInvalid",
+    "skillsGithubNotFound",
+    "skillsGithubTooLarge",
+    "skillsGithubRejected",
+    "skillsGithubOffline",
+    "skillsGithubLimit",
+    "skillsDeleteConfirm",
+    "skillsInstructions"
+  ],
+
+  "sv": [
+    "skillsCustom",
+    "skillsAddFromGithub",
+    "skillsGithubLink",
+    "skillsGithubHelp",
+    "skillsGithubAdd",
+    "skillsGithubInvalid",
+    "skillsGithubNotFound",
+    "skillsGithubTooLarge",
+    "skillsGithubRejected",
+    "skillsGithubOffline",
+    "skillsGithubLimit",
+    "skillsDeleteConfirm",
+    "skillsInstructions"
+  ],
+
+  "zh": [
+    "skillsCustom",
+    "skillsAddFromGithub",
+    "skillsGithubLink",
+    "skillsGithubHelp",
+    "skillsGithubAdd",
+    "skillsGithubInvalid",
+    "skillsGithubNotFound",
+    "skillsGithubTooLarge",
+    "skillsGithubRejected",
+    "skillsGithubOffline",
+    "skillsGithubLimit",
+    "skillsDeleteConfirm",
+    "skillsInstructions"
+  ]
+}

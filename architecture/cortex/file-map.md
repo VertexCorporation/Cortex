@@ -396,6 +396,8 @@ Use this document to locate code: when you know a symbol but not its file, searc
 ### `skills/`
 
 - **`lib/skills/scope.dart`** — Where a skill may be used. Declarations: `skillsFit, skillsFitMode, skillsFitModel`.
+- **`lib/skills/github.dart`** — GitHub SKILL.md link parsing, download, validation. Declarations: `SkillImporter, GitHubSkills, SkillImportError, SkillImportException`.
+- **`lib/skills/library.dart`** — Imported skills stored per account. Declarations: `SkillLibrary`.
 - **`lib/skills/selection.dart`** — Chosen skill per chat and account. Declarations: `SkillSelection`.
 - **`lib/skills/sheet.dart`** — Skill picker and composer chip. Declarations: `showSkillsSheet, SkillsSheet, SkillChip`.
 - **`lib/skills/skills.dart`** — Ready-made skills and their instructions. Declarations: `Skill, SkillCategory`.

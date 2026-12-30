@@ -21,15 +21,16 @@ class SkillSelection {
   Skill? of(String? chat) => _byChat[chat];
 
   /// Switches to [uid] and restores its chats. Choices made while the
-  /// storage is being read win.
-  Future<void> load(String uid) {
+  /// storage is being read win. [custom] holds the imported skills of the
+  /// account, so their ids resolve too.
+  Future<void> load(String uid, [List<Skill> custom = const []]) {
     if (_uid == uid) return _restored;
     if (_uid != null) _byChat.clear();
     _uid = uid;
-    return _restored = _restore(uid);
+    return _restored = _restore(uid, custom);
   }
 
-  Future<void> _restore(String uid) async {
+  Future<void> _restore(String uid, List<Skill> custom) async {
     try {
       final raw = (await SharedPreferences.getInstance()).getString(_key(uid));
       if (raw == null || _uid != uid) return;
@@ -38,7 +39,9 @@ class SkillSelection {
       final recent = Map.of(_byChat);
       _byChat.clear();
       for (final MapEntry(:key, :value) in saved.entries) {
-        if (Skill.byName(value) case final skill?) _byChat['$key'] = skill;
+        final skill = Skill.byName(value) ??
+            custom.where((skill) => skill.id == value).firstOrNull;
+        if (skill != null) _byChat['$key'] = skill;
       }
       _byChat.addAll(recent);
     } catch (e) {
@@ -59,6 +62,25 @@ class SkillSelection {
     if (pending != null) select(chat, pending);
   }
 
+  /// Points every chat that used a re-imported skill at the new version.
+  void replaceSkill(Skill skill) {
+    var changed = false;
+    for (final entry in _byChat.entries.toList()) {
+      if (entry.value.id == skill.id) {
+        _byChat[entry.key] = skill;
+        changed = true;
+      }
+    }
+    if (changed) _save();
+  }
+
+  /// Removes a deleted imported skill from every chat.
+  void removeSkill(String id) {
+    final changed = _byChat.values.any((skill) => skill.id == id);
+    _byChat.removeWhere((_, skill) => skill.id == id);
+    if (changed) _save();
+  }
+
   void clear() {
     _byChat.clear();
     _uid = null;
@@ -72,7 +94,7 @@ class SkillSelection {
     if (_uid != uid) return;
     final stored = [
       for (final MapEntry(:key, :value) in _byChat.entries)
-        if (key != null && !isFluxId(key)) MapEntry(key, value.name),
+        if (key != null && !isFluxId(key)) MapEntry(key, value.id),
     ];
     final data = jsonEncode(Map.fromEntries(
       stored.skip(stored.length > _limit ? stored.length - _limit : 0),

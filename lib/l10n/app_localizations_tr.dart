@@ -3469,4 +3469,48 @@ class AppLocalizationsTr extends AppLocalizations {
   String unlinkExplanation(String method, String remaining) {
     return '$method yöntemini kaldırırsanız bu yöntemle giriş yapamazsınız. Giriş için kullanabileceğiniz diğer yöntemler: $remaining.';
   }
+
+  @override
+  String get skillsCustom => 'Skill\'lerim';
+
+  @override
+  String get skillsAddFromGithub => 'GitHub\'dan ekle';
+
+  @override
+  String get skillsGithubLink => 'Depodan ya da bağlantıdan SKILL.md';
+
+  @override
+  String get skillsGithubHelp =>
+      'Bir deponun ya da SKILL.md dosyasının GitHub bağlantısını yapıştır. Skill\'i kullanmadan önce talimatlarını görürsün.';
+
+  @override
+  String get skillsGithubAdd => 'Skill\'i al';
+
+  @override
+  String get skillsGithubInvalid =>
+      'Depoya ya da SKILL.md dosyasına giden https GitHub bağlantısı kullan.';
+
+  @override
+  String get skillsGithubNotFound => 'Bu bağlantıda SKILL.md bulunamadı.';
+
+  @override
+  String get skillsGithubTooLarge => 'Bu skill dosyası çok büyük.';
+
+  @override
+  String get skillsGithubRejected =>
+      'Bu skill kabul edilmedi. Metni boş, çok uzun ya da güvenlik filtresine takıldı.';
+
+  @override
+  String get skillsGithubOffline =>
+      'GitHub\'a ulaşılamadı. Bağlantını kontrol edip tekrar dene.';
+
+  @override
+  String get skillsGithubLimit =>
+      'En fazla 20 içe aktarılmış skill tutabilirsin. Önce birini kaldır.';
+
+  @override
+  String get skillsDeleteConfirm => 'Bu skill kaldırılsın mı?';
+
+  @override
+  String get skillsInstructions => 'Talimatlar';
 }
