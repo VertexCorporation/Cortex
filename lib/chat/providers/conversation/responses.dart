@@ -85,7 +85,12 @@ extension _ConversationProviderResponses on ConversationProvider {
       // Merge with existing sources if they exist, or just use the new ones
       List<dynamic> updatedSources = [];
       if (lastMessage.webSearchSources != null) {
-        updatedSources.addAll(lastMessage.webSearchSources!);
+        // Fulcrum sends preview rows early and appends them again to each
+        // provider list. Keep numbered references in provider order.
+        final hasPreviews = sources.any((s) => s is Map && s['media'] is Map);
+        updatedSources.addAll(lastMessage.webSearchSources!.where(
+          (s) => !hasPreviews || s is! Map || s['media'] is! Map,
+        ));
       }
       for (var source in sources) {
         // Prevent duplicates
