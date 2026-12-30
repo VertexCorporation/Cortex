@@ -58,6 +58,30 @@ void main() {
     expect(adapter.requests.last.headers.containsKey('X-Firebase-AppCheck'), isFalse);
   });
 
+  test('missing App Check blocks voice payloads until token recovery', () async {
+    String? token;
+    install(() async => token);
+    const routes = [
+      'https://getrealtimesttroute-o5h7dmtija-ew.a.run.app',
+      'https://synthesizespeech-o5h7dmtija-ew.a.run.app',
+      'https://europe-west1-vertex-ai-1618.cloudfunctions.net/getRealtimeSttRoute',
+      'https://europe-west1-vertex-ai-1618.cloudfunctions.net/synthesizeSpeech',
+    ];
+    for (final route in routes) {
+      await expectLater(
+        dio.post(route),
+        throwsA(isA<DioException>().having(
+          (e) => e.error, 'cause', isA<ChatAttestationMissing>(),
+        )),
+      );
+    }
+    expect(adapter.requests, isEmpty);
+    token = 'fixture-recovered';
+    await dio.post(routes.first);
+    expect(adapter.requests, hasLength(1));
+    expect(adapter.requests.single.headers['X-Firebase-AppCheck'], token);
+  });
+
   test('exact Fulcrum origins only, including callable HTTP URLs', () {
     expect(isFulcrumUri(Uri.parse(endpoint)), isTrue);
     expect(isFulcrumUri(Uri.parse(
