@@ -27,6 +27,13 @@ extension _SendDispatch on SendService {
     required ChatInputMode activeMode,
     required String? skill,
   }) async {
+    final journey = TurnJourney(
+      isContinue ? 'continue' : isRegenerate ? 'regenerate' :
+          retryUserMessage != null ? 'retry' : flowMode ? 'flow' : 'new',
+      currentAttachmentPaths.isNotEmpty,
+      enabled: !isHidden && !flowParticipantTurn,
+    );
+    var nativePending = false;
     final displayText = text;
     // _isSending guard replaced by per-conversation tracking below.
 
@@ -350,7 +357,9 @@ extension _SendDispatch on SendService {
             targetConvId,
             localizations.requestFailed,
             skill,
+            journey,
           );
+          nativePending = journey.sent;
         } else {
           throw ApiException(localizations.errorPromptFlagged);
         }
@@ -383,6 +392,7 @@ extension _SendDispatch on SendService {
                 implicit: implicit,
               );
         apiModelIdForSend = await _executeServerTurn(
+          journey: journey,
           requestedModel: apiModelIdForSend,
           convId: convId,
           pluginTurn: pluginTurn,
@@ -417,6 +427,7 @@ extension _SendDispatch on SendService {
         );
         if (redirect != null) {
           if (!context.mounted) return false;
+          journey.finish('response_redirected');
           await sendMessage(
             messageText: redirect.prompt,
             context: context,
@@ -425,6 +436,15 @@ extension _SendDispatch on SendService {
             isRegenerate: false,
           );
           return true;
+        }
+
+        if (_apiService.cancelEpoch != cancelEpoch &&
+            _isConversationActive(convId) && _conversationProvider.wasResponseStopped) {
+          journey.finish('response_cancelled');
+        } else if (_backgroundTaskService.isTruncated(convId)) {
+          journey.finish('response_incomplete');
+        } else {
+          journey.finish('successful_answer');
         }
 
         if (_inputProvider.isVoiceModeActive && _isConversationActive(convId)) {
@@ -449,7 +469,9 @@ extension _SendDispatch on SendService {
         canPrompt: !isRegenerate && !isHidden && !flowParticipantTurn,
         onReminder: () {
           if (context.mounted && !isFluxId(targetConvId)) {
-            ExamReminderSuggestion.offer(context, text);
+            ExamReminderSuggestion.offer(context, text,
+                study: isServerSide && journey.succeeded &&
+                    journey.kind == 'new' && _conversationProvider.conversationID == targetConvId);
           }
         },
         onPrompt: () {
@@ -476,7 +498,14 @@ extension _SendDispatch on SendService {
 
       return true;
     } catch (e) {
-      if (e is UserCancelledException) return false;
+      if (e is UserCancelledException) {
+        journey.finish('response_cancelled');
+        return false;
+      }
+      final reason = e is ApiException && e.code == 'EMPTY_RESPONSE'
+          ? 'empty' : e is TimeoutException ? 'timeout' :
+          e is ApiException && e.code == 'NO_USER' ? 'auth' : 'other';
+      journey.finish(journey.sent ? 'response_failed' : 'send_blocked', reason);
 
       // CRITICAL: Only show error in UI if the user is still on this chat.
       // Otherwise the error message would corrupt a completely different chat!
@@ -511,6 +540,7 @@ extension _SendDispatch on SendService {
       }
       return false;
     } finally {
+      if (!nativePending) journey.finish('send_blocked', 'guard');
       _retryTimer?.cancel();
       if (targetConvId != null) {
         _activeSendConversations.remove(targetConvId);

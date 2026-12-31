@@ -1,3 +1,4 @@
+import 'package:cortex/analytics/journey.dart';
 import 'package:cortex/main.dart' show navigatorKey;
 import 'package:cortex/notifications/introvert.dart';
 import 'package:cortex/notifications/extrovert/service.dart';
@@ -98,7 +99,9 @@ class BackgroundNotifier {
           'conversation_id': convId,
         }),
       );
+      journeyEvent('notice_submitted', {'source': 'answer'});
     } catch (e) {
+      journeyEvent('notice_schedule_failed', {'source': 'answer'});
       debugPrint(
         '[BackgroundNotifier] Failed to send background notification: $e',
       );

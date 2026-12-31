@@ -11,6 +11,8 @@ extension _OfflineServiceEvents on OfflineService {
   /// conversation's completion would finalize the message of the NEW
   /// conversation that is about to start waiting.
   Future<void> _teardownStaleNativeStream(String reason) async {
+    _nativeJourney?.finish('response_cancelled');
+    _nativeJourney = null;
     // Close the gate FIRST: from this instant, no native event of the
     // previous generation may reach the conversation provider.
     _acceptingNativeEvents = false;
@@ -53,6 +55,8 @@ extension _OfflineServiceEvents on OfflineService {
   }
 
   Future<void> _eventsStopGeneration() async {
+    _nativeJourney?.finish('response_cancelled');
+    _nativeJourney = null;
     debugPrint("[OfflineService] Invoking 'stopGeneration'.");
     _retryTimer?.cancel();
     _isLaunchingNativeStream = false;
@@ -86,6 +90,7 @@ extension _OfflineServiceEvents on OfflineService {
         _handleFirewallOutputAbort();
       } else {
         _didEmitVisibleOutput = true;
+        if (rawToken.trim().isNotEmpty) _nativeJourney?.chunk();
         _responseService.onMessageResponse(rawToken);
       }
       return;
@@ -104,6 +109,7 @@ extension _OfflineServiceEvents on OfflineService {
     }
 
     _didEmitVisibleOutput = true;
+    if (processedToken.trim().isNotEmpty) _nativeJourney?.chunk();
     _responseService.onMessageResponse(processedToken);
   }
 
@@ -115,12 +121,22 @@ extension _OfflineServiceEvents on OfflineService {
     final tail = _currentProcessor?.finalize();
     if (tail != null && tail.isNotEmpty) {
       _didEmitVisibleOutput = true;
+      if (tail.trim().isNotEmpty) _nativeJourney?.chunk();
       _responseService.onMessageResponse(tail);
     }
 
     _responseService.finalizeResponse(
       emptyResponseError: _didEmitVisibleOutput ? null : _emptyResponseError,
     );
+    final trace = _nativeJourney;
+    _nativeJourney = null;
+    if (_forceAbortCurrentStream) {
+      trace?.finish('response_incomplete');
+    } else if (trace?.started == true) {
+      trace?.finish('successful_answer');
+    } else {
+      trace?.finish('response_failed', 'empty');
+    }
     _currentProcessor = null;
     _emptyResponseError = null;
     _didEmitVisibleOutput = false;

@@ -12,6 +12,10 @@ extension ExtrovertInteraction on ExtrovertNotificationService {
           if (reply != null) ChatActions.instance.enqueue(reply);
           return;
         }
+        if (data['review_id'] is String) {
+          await refreshReviews(open: data['review_id'] as String);
+          return;
+        }
         _handleTapLogic(data);
       } catch (e) {
         debugPrint(
@@ -43,6 +47,9 @@ extension ExtrovertInteraction on ExtrovertNotificationService {
     }
 
     final screen = finalData['screen'];
+    journeyEvent('notice_opened', {'source':
+        finalData['type'] == 'background_chat' ? 'answer' :
+        screen == 'tasks' ? 'task' : screen == 'funds' ? 'funds' : 'other'});
     if (screen == 'chat' || finalData['type'] == 'background_chat') {
       _openChatFromNotification(finalData['conversation_id']?.toString());
     } else if (screen == 'news') {

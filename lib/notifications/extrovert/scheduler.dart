@@ -14,6 +14,7 @@ extension ExtrovertScheduler on ExtrovertNotificationService {
     const int lowBatteryNotificationId = 3;
 
     if (state == AppLifecycleState.resumed) {
+      refreshReviews().ignore();
       await _localNotifications.cancel(lowBatteryNotificationId);
       debugPrint(
           "[ExtrovertNotificationService] App resumed. Canceled any pending low-battery notification (ID: $lowBatteryNotificationId).");
@@ -22,7 +23,7 @@ extension ExtrovertScheduler on ExtrovertNotificationService {
         final pendingRequests =
             await _localNotifications.pendingNotificationRequests();
         final engagementRequests = pendingRequests
-            .where((p) => p.id != lowBatteryNotificationId)
+            .where((p) => p.id == 1 || p.id == 2)
             .toList();
         if (engagementRequests.isEmpty) {
           debugPrint(
@@ -93,6 +94,18 @@ extension ExtrovertScheduler on ExtrovertNotificationService {
 
   /// The main scheduler for engagement notifications with richer content pools.
   Future<void> _scheduleNextEngagementNotification() async {
+    if (_planningEngagement) return;
+    _planningEngagement = true;
+    try {
+      await _planEngagement();
+    } catch (_) {
+      journeyEvent('notice_schedule_failed', {'source': 'engagement'});
+    } finally {
+      _planningEngagement = false;
+    }
+  }
+
+  Future<void> _planEngagement() async {
     if (!_isInitialized) return;
     if (await checkMaintenanceMode()) {
       debugPrint(
@@ -103,7 +116,10 @@ extension ExtrovertScheduler on ExtrovertNotificationService {
     }
     try {
       const int engagementNotificationId = 2;
-      await _localNotifications.cancel(engagementNotificationId);
+      // Replacing the same id is atomic from the scheduler's perspective.
+      // Never delete a valid reminder before a cooldown or a failed write.
+      final pending = await _localNotifications.pendingNotificationRequests();
+      if (pending.any((item) => item.id == 1 || item.id == 2)) return;
 
       final prefs = await SharedPreferences.getInstance();
       final now = DateTime.now();
@@ -217,6 +233,7 @@ extension ExtrovertScheduler on ExtrovertNotificationService {
     } catch (e, s) {
       debugPrint(
           "[ExtrovertNotificationService] Error during smart scheduling: $e");
+      journeyEvent('notice_schedule_failed', {'source': 'engagement'});
       FirebaseCrashlytics.instance
           .recordError(e, s, reason: "SmartSchedulingFailed");
     }
@@ -277,7 +294,7 @@ extension ExtrovertScheduler on ExtrovertNotificationService {
       'screen': 'funds'
     };
 
-    await _scheduleFinalNotification(
+    final scheduled = await _scheduleFinalNotification(
       welcomeNotificationId,
       welcomeNotification,
       scheduledTime,
@@ -285,18 +302,19 @@ extension ExtrovertScheduler on ExtrovertNotificationService {
     );
 
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('welcomeNotificationSent', true);
+    if (scheduled) await prefs.setBool('welcomeNotificationSent', true);
     debugPrint(
         "[ExtrovertNotificationService] Welcome discount notification scheduled with ID 1 for $scheduledTime.");
   }
 
   /// Helper to build and schedule a notification, centralizing the logic.
-  Future<void> _scheduleFinalNotification(
+  Future<bool> _scheduleFinalNotification(
       int id,
       Map<String, String> notificationKeys,
       DateTime scheduledTime,
       AndroidNotificationChannel channel) async {
     final dataPayload = {
+      if (notificationKeys['screen'] != null) 'screen': notificationKeys['screen']!,
       'notification_title_key': notificationKeys['title']!,
       'notification_body_key': notificationKeys['body']!,
       'channel_id': channel.id,
@@ -305,19 +323,28 @@ extension ExtrovertScheduler on ExtrovertNotificationService {
     };
     final content = await _buildLocalizedContent(dataPayload);
     if (content.isNotEmpty) {
-      await _zonedScheduleNotification(
+      return _zonedScheduleNotification(
           id, content, scheduledTime, dataPayload, channel);
     }
+    journeyEvent('notice_schedule_failed', {'source': 'localization'});
+    return false;
   }
 
   /// Performs the actual zoned scheduling with FlutterLocalNotifications.
-  Future<void> _zonedScheduleNotification(
+  Future<bool> _zonedScheduleNotification(
     int id,
     Map<String, String> content,
     DateTime scheduledDateTime,
     Map<String, dynamic> payload,
     AndroidNotificationChannel channel,
   ) async {
+    final owner = _auth.currentUser?.uid;
+    if (owner == null || !await pushAuthorized ||
+        !(await NoticePolicy.read(owner)).permits(scheduledDateTime) ||
+        owner != _auth.currentUser?.uid) {
+      journeyEvent('notice_suppressed', {'source': 'engagement'});
+      return false;
+    }
     timezone.TZDateTime timezoneScheduled;
     try {
       timezoneScheduled =
@@ -333,7 +360,7 @@ extension ExtrovertScheduler on ExtrovertNotificationService {
       } catch (innerE) {
         debugPrint(
             "[Extrovert] CRITICAL: Timezone fatal error. Cannot schedule notification.");
-        return;
+        return false;
       }
     }
 
@@ -369,9 +396,13 @@ extension ExtrovertScheduler on ExtrovertNotificationService {
     );
 
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt(
-        'lastSmartScheduleTime', DateTime.now().millisecondsSinceEpoch);
+    if (id != 3) {
+      await prefs.setInt('lastSmartScheduleTime', DateTime.now().millisecondsSinceEpoch);
+    }
+    journeyEvent('notice_scheduled', {'source': id == 1 ? 'welcome' :
+        id == 2 ? 'engagement' : 'battery'});
     debugPrint(
         "[ExtrovertNotificationService] Scheduled '${payload['notification_title_key']}' for ${timezoneScheduled.toString()}.");
+    return true;
   }
 }

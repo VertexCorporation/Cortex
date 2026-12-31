@@ -1,3 +1,5 @@
+import 'package:cortex/notifications/extrovert/service.dart';
+import 'package:cortex/analytics/journey.dart';
 import 'package:cortex/sheet.dart';
 import 'package:cortex/glass.dart';
 import 'package:cortex/space/view.dart';
@@ -263,6 +265,11 @@ class MainScreenState extends State<MainScreen>
 
     // Log initial chat screen view
     AnalyticsService().logChatScreen();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      journeyEvent('chat_frame_ready');
+      context.read<ExtrovertNotificationService?>()?.refreshReviews().ignore();
+    });
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;

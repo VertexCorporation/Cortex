@@ -1,3 +1,4 @@
+import 'package:cortex/analytics/journey.dart';
 import 'package:cortex/settings/preferences.dart';
 // lib/chat/services/offline.dart
 //
@@ -212,6 +213,8 @@ class OfflineService {
 
   Future<void> releaseModel() => _loadingReleaseModel();
 
+  TurnJourney? _nativeJourney;
+
   Future<void> sendMessage(
     String text,
     String? photoPath, [
@@ -222,6 +225,7 @@ class OfflineService {
     String? conversationId,
     String? emptyResponseError,
     String? skill,
+    TurnJourney? journey,
   ]) async {
     // CROSS-CONVERSATION ISOLATION: the previous native generation (possibly
     // still decoding for a conversation the user already left) must be dead
@@ -353,6 +357,8 @@ class OfflineService {
       ...specArgs,
     };
 
+    _nativeJourney = journey;
+    journey?.dispatch('offline');
     _isLaunchingNativeStream = true;
     _launchBufferedTokens.clear();
     _launchBufferedCompletion = false;
@@ -381,6 +387,8 @@ class OfflineService {
         await _handleAcceptedNativeCompletion();
       }
     } catch (_) {
+      journey?.finish('response_failed', 'native_launch');
+      if (identical(_nativeJourney, journey)) _nativeJourney = null;
       _isLaunchingNativeStream = false;
       _launchBufferedTokens.clear();
       _launchBufferedCompletion = false;

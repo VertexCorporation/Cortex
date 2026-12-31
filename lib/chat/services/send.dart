@@ -1,3 +1,4 @@
+import 'package:cortex/analytics/journey.dart';
 import 'package:cortex/chat/messages/activity.dart';
 import 'package:cortex/chat/flux.dart';
 import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuth;

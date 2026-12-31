@@ -76,6 +76,39 @@ class ChatStorageService {
 
   static bool isFluxMode = false;
 
+  // A stable review id makes concurrent resume and tap delivery idempotent.
+  static Future<bool> insertReview(String owner, String id, String title, String body) async {
+    final db = await DbHelper().db;
+    void guard() {
+      if (_currentOwnerUid != owner || DbHelper().accountId != owner) {
+        throw StateError('Review owner changed');
+      }
+    }
+    final created = await db.transaction((txn) async {
+      guard();
+      final found = await txn.query('conversations', columns: ['id'],
+          where: 'id = ?', whereArgs: [id], limit: 1);
+      if (found.isNotEmpty) return false;
+      final batch = txn.batch();
+      batch.insert('conversations', {
+        'id': id, 'ownerUid': owner, 'title': title, 'modelId': 'cortex/auto',
+        'modelTitle': 'Cortex', 'modelImagePath': '',
+        'lastMessageDate': DateTime.now().millisecondsSinceEpoch,
+      });
+      _queueVisibleMessages(batch, id, [
+        Message(text: body, isUserMessage: false, isThinking: false, model: 'cortex/auto'),
+      ]);
+      await batch.commit(noResult: true);
+      guard();
+      return true;
+    });
+    if (created) {
+      CacheService.invalidateConversationCache();
+      AppDataState().markUserDataAsChanged();
+    }
+    return created;
+  }
+
   /// Explicit promotion only. Persist a new identity and all visible rows in
   /// one transaction. Late writes to the old flux: identity stay blocked.
   static Future<void> saveFluxSnapshot({

@@ -124,6 +124,11 @@ class _NoticePanelState extends State<NoticePanel> {
       }, SetOptions(merge: true));
       await prefs.setString('notice.v1.$uid', jsonEncode(next));
       values = next;
+      if (key == 'push' || key == 'quiet' || key == 'start' || key == 'end') {
+        for (final id in [1, 2, 3]) {
+          await widget.service.cancelTaskReminder(id);
+        }
+      }
       if (FirebaseAuth.instance.currentUser?.uid != uid) return;
       final service = TaskService();
       final tasks = await service.load();
@@ -150,6 +155,7 @@ class _NoticePanelState extends State<NoticePanel> {
           await widget.service.scheduleTaskReminder(
             notificationId: id,
             title: task.title,
+            reviewId: task.id.startsWith('review-') ? task.id : null,
             scheduledAt: due,
           );
         }
