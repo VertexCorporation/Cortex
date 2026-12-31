@@ -3396,24 +3396,24 @@ class AppLocalizationsKo extends AppLocalizations {
   String get skillsAddFromGithub => 'GitHub에서 추가';
 
   @override
-  String get skillsGithubLink => '저장소 또는 링크의 SKILL.md';
+  String get skillsGithubLink => '저장소 또는 링크에서 SKILL.md 가져오기';
 
   @override
   String get skillsGithubHelp =>
-      '저장소나 SKILL.md 파일의 GitHub 링크를 붙여넣으세요. 스킬을 사용하기 전에 지침을 확인할 수 있습니다.';
+      'GitHub 저장소 또는 SKILL.md 파일 링크를 붙여넣으세요. 스킬을 사용하기 전에 지침을 확인할 수 있습니다.';
 
   @override
   String get skillsGithubAdd => '스킬 가져오기';
 
   @override
   String get skillsGithubInvalid =>
-      '저장소나 SKILL.md 파일로 연결되는 https GitHub 링크를 사용하세요.';
+      'GitHub 저장소 또는 SKILL.md 파일의 HTTPS 링크를 사용하세요.';
 
   @override
-  String get skillsGithubNotFound => '이 링크에서 SKILL.md를 찾을 수 없습니다.';
+  String get skillsGithubNotFound => '링크에서 SKILL.md를 찾을 수 없습니다.';
 
   @override
-  String get skillsGithubTooLarge => '이 스킬 파일이 너무 큽니다.';
+  String get skillsGithubTooLarge => '스킬 파일이 너무 큽니다.';
 
   @override
   String get skillsGithubEmpty => '이 파일에는 사용할 수 있는 지침이 없습니다.';
@@ -3437,10 +3437,10 @@ class AppLocalizationsKo extends AppLocalizations {
   String get skillsGithubOffline => 'GitHub에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.';
 
   @override
-  String get skillsGithubLimit => '가져온 스킬은 최대 20개까지 보관할 수 있습니다. 먼저 하나를 제거하세요.';
+  String get skillsGithubLimit => '가져온 스킬은 최대 20개까지 저장할 수 있습니다. 먼저 하나를 삭제하세요.';
 
   @override
-  String get skillsDeleteConfirm => '이 스킬을 제거할까요?';
+  String get skillsDeleteConfirm => '이 스킬을 삭제할까요?';
 
   @override
   String get skillsInstructions => '지침';

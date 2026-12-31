@@ -3495,24 +3495,25 @@ class AppLocalizationsHu extends AppLocalizations {
   String get skillsAddFromGithub => 'Hozzáadás a GitHubról';
 
   @override
-  String get skillsGithubLink => 'SKILL.md tárolóból vagy linkről';
+  String get skillsGithubLink => 'SKILL.md tárolóból vagy hivatkozással';
 
   @override
   String get skillsGithubHelp =>
-      'Illessz be egy GitHub-linket egy tárolóhoz vagy SKILL.md fájlhoz. Az utasításokat a készség használata előtt láthatod.';
+      'Illeszd be egy GitHub-tároló vagy SKILL.md fájl hivatkozását. Használat előtt láthatod az utasításokat.';
 
   @override
-  String get skillsGithubAdd => 'Készség lekérése';
+  String get skillsGithubAdd => 'Készség letöltése';
 
   @override
   String get skillsGithubInvalid =>
-      'Használj https GitHub-linket egy tárolóhoz vagy SKILL.md fájlhoz.';
+      'Használj GitHub-tárolóra vagy SKILL.md fájlra mutató HTTPS-hivatkozást.';
 
   @override
-  String get skillsGithubNotFound => 'Ezen a linken nem található SKILL.md.';
+  String get skillsGithubNotFound =>
+      'A hivatkozáson nem található SKILL.md fájl.';
 
   @override
-  String get skillsGithubTooLarge => 'A készség fájlja túl nagy.';
+  String get skillsGithubTooLarge => 'A készségfájl túl nagy.';
 
   @override
   String get skillsGithubEmpty => 'Ebben a fájlban nincs használható utasítás.';

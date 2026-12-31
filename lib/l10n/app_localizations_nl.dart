@@ -3502,29 +3502,27 @@ class AppLocalizationsNl extends AppLocalizations {
   String get skillsCustom => 'Mijn vaardigheden';
 
   @override
-  String get skillsAddFromGithub => 'Toevoegen vanaf GitHub';
+  String get skillsAddFromGithub => 'Toevoegen vanuit GitHub';
 
   @override
-  String get skillsGithubLink => 'SKILL.md uit een repository of link';
+  String get skillsGithubLink => 'SKILL.md uit een repository of via een link';
 
   @override
   String get skillsGithubHelp =>
-      'Plak een GitHub-link naar een repository of een SKILL.md-bestand. Je ziet de instructies voordat je de vaardigheid gebruikt.';
+      'Plak een GitHub-link naar een repository of SKILL.md-bestand. Je ziet de instructies voordat je de vaardigheid gebruikt.';
 
   @override
   String get skillsGithubAdd => 'Vaardigheid ophalen';
 
   @override
   String get skillsGithubInvalid =>
-      'Gebruik een https-link van GitHub naar een repository of een SKILL.md-bestand.';
+      'Gebruik een HTTPS-link van GitHub naar een repository of SKILL.md-bestand.';
 
   @override
-  String get skillsGithubNotFound =>
-      'Er is geen SKILL.md gevonden via die link.';
+  String get skillsGithubNotFound => 'Geen SKILL.md gevonden via deze link.';
 
   @override
-  String get skillsGithubTooLarge =>
-      'Het bestand van deze vaardigheid is te groot.';
+  String get skillsGithubTooLarge => 'Het vaardigheidsbestand is te groot.';
 
   @override
   String get skillsGithubEmpty =>

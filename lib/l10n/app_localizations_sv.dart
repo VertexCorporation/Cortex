@@ -3486,25 +3486,25 @@ class AppLocalizationsSv extends AppLocalizations {
   String get skillsAddFromGithub => 'Lägg till från GitHub';
 
   @override
-  String get skillsGithubLink => 'SKILL.md från en kodkatalog eller länk';
+  String get skillsGithubLink => 'SKILL.md från ett kodarkiv eller en länk';
 
   @override
   String get skillsGithubHelp =>
-      'Klistra in en GitHub-länk till en kodkatalog eller en SKILL.md-fil. Du ser instruktionerna innan du använder färdigheten.';
+      'Klistra in en GitHub-länk till ett kodarkiv eller en SKILL.md-fil. Du ser instruktionerna innan du använder färdigheten.';
 
   @override
   String get skillsGithubAdd => 'Hämta färdighet';
 
   @override
   String get skillsGithubInvalid =>
-      'Använd en https-länk från GitHub till en kodkatalog eller en SKILL.md-fil.';
+      'Använd en HTTPS-länk till ett kodarkiv eller en SKILL.md-fil på GitHub.';
 
   @override
-  String get skillsGithubNotFound => 'Ingen SKILL.md hittades på den länken.';
+  String get skillsGithubNotFound =>
+      'Ingen SKILL.md hittades på den här länken.';
 
   @override
-  String get skillsGithubTooLarge =>
-      'Filen för den här färdigheten är för stor.';
+  String get skillsGithubTooLarge => 'Färdighetsfilen är för stor.';
 
   @override
   String get skillsGithubEmpty =>

@@ -3523,25 +3523,26 @@ class AppLocalizationsDe extends AppLocalizations {
   String get skillsAddFromGithub => 'Von GitHub hinzufügen';
 
   @override
-  String get skillsGithubLink => 'SKILL.md aus einem Repository oder Link';
+  String get skillsGithubLink =>
+      'SKILL.md aus einem Repository oder über einen Link';
 
   @override
   String get skillsGithubHelp =>
-      'Füge einen GitHub-Link zu einem Repository oder einer SKILL.md-Datei ein. Du siehst die Anweisungen, bevor du die Fähigkeit nutzt.';
+      'Füge einen GitHub-Link zu einem Repository oder einer SKILL.md-Datei ein. Du kannst die Anweisungen vor der Nutzung prüfen.';
 
   @override
   String get skillsGithubAdd => 'Fähigkeit abrufen';
 
   @override
   String get skillsGithubInvalid =>
-      'Verwende einen https-GitHub-Link zu einem Repository oder einer SKILL.md-Datei.';
+      'Verwende einen HTTPS-Link zu einem GitHub-Repository oder einer SKILL.md-Datei.';
 
   @override
   String get skillsGithubNotFound =>
       'Unter diesem Link wurde keine SKILL.md gefunden.';
 
   @override
-  String get skillsGithubTooLarge => 'Die Datei dieser Fähigkeit ist zu groß.';
+  String get skillsGithubTooLarge => 'Die Datei ist zu groß.';
 
   @override
   String get skillsGithubEmpty =>
@@ -3569,7 +3570,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get skillsGithubLimit =>
-      'Du kannst höchstens 20 importierte Fähigkeiten behalten. Entferne zuerst eine.';
+      'Du kannst bis zu 20 importierte Fähigkeiten behalten. Entferne zuerst eine.';
 
   @override
   String get skillsDeleteConfirm => 'Diese Fähigkeit entfernen?';

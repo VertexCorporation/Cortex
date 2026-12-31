@@ -3513,15 +3513,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get skillsGithubInvalid =>
-      'Use um link https do GitHub para um repositório ou arquivo SKILL.md.';
+      'Use um link HTTPS do GitHub para um repositório ou arquivo SKILL.md.';
 
   @override
   String get skillsGithubNotFound =>
-      'Nenhum SKILL.md foi encontrado nesse link.';
+      'Nenhum arquivo SKILL.md encontrado nesse link.';
 
   @override
-  String get skillsGithubTooLarge =>
-      'O arquivo desta habilidade é grande demais.';
+  String get skillsGithubTooLarge => 'O arquivo da habilidade é grande demais.';
 
   @override
   String get skillsGithubEmpty =>

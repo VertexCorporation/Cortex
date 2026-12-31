@@ -3502,21 +3502,21 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get skillsGithubHelp =>
-      'Tempel tautan GitHub ke repositori atau file SKILL.md. Anda akan melihat instruksinya sebelum memakai keahlian ini.';
+      'Tempel tautan GitHub ke repositori atau file SKILL.md. Anda akan melihat petunjuk sebelum menggunakan keahlian.';
 
   @override
-  String get skillsGithubAdd => 'Ambil keahlian';
+  String get skillsGithubAdd => 'Dapatkan keahlian';
 
   @override
   String get skillsGithubInvalid =>
-      'Gunakan tautan GitHub https ke repositori atau file SKILL.md.';
+      'Gunakan tautan HTTPS GitHub ke repositori atau file SKILL.md.';
 
   @override
   String get skillsGithubNotFound =>
       'SKILL.md tidak ditemukan di tautan tersebut.';
 
   @override
-  String get skillsGithubTooLarge => 'File keahlian ini terlalu besar.';
+  String get skillsGithubTooLarge => 'File keahlian terlalu besar.';
 
   @override
   String get skillsGithubEmpty =>
@@ -3539,15 +3539,15 @@ class AppLocalizationsId extends AppLocalizations {
 
   @override
   String get skillsGithubOffline =>
-      'Tidak dapat menghubungi GitHub. Periksa koneksi Anda dan coba lagi.';
+      'GitHub tidak dapat diakses. Periksa koneksi dan coba lagi.';
 
   @override
   String get skillsGithubLimit =>
-      'Anda dapat menyimpan hingga 20 keahlian yang diimpor. Hapus salah satu terlebih dahulu.';
+      'Anda dapat menyimpan hingga 20 keahlian yang diimpor. Hapus satu terlebih dahulu.';
 
   @override
   String get skillsDeleteConfirm => 'Hapus keahlian ini?';
 
   @override
-  String get skillsInstructions => 'Instruksi';
+  String get skillsInstructions => 'Petunjuk';
 }

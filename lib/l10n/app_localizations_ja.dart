@@ -3388,27 +3388,27 @@ class AppLocalizationsJa extends AppLocalizations {
   String get skillsCustom => 'マイスキル';
 
   @override
-  String get skillsAddFromGithub => 'GitHubから追加';
+  String get skillsAddFromGithub => 'GitHub から追加';
 
   @override
-  String get skillsGithubLink => 'リポジトリまたはリンクのSKILL.md';
+  String get skillsGithubLink => 'リポジトリまたはリンクから SKILL.md を取得';
 
   @override
   String get skillsGithubHelp =>
-      'リポジトリまたはSKILL.mdファイルへのGitHubリンクを貼り付けてください。スキルを使う前に指示の内容を確認できます。';
+      'GitHub のリポジトリまたは SKILL.md ファイルへのリンクを貼り付けてください。スキルを使う前に指示内容を確認できます。';
 
   @override
   String get skillsGithubAdd => 'スキルを取得';
 
   @override
   String get skillsGithubInvalid =>
-      'リポジトリまたはSKILL.mdファイルへのhttpsのGitHubリンクを使ってください。';
+      'GitHub のリポジトリまたは SKILL.md ファイルへの HTTPS リンクを使用してください。';
 
   @override
-  String get skillsGithubNotFound => 'このリンクにSKILL.mdが見つかりませんでした。';
+  String get skillsGithubNotFound => 'リンク先に SKILL.md が見つかりません。';
 
   @override
-  String get skillsGithubTooLarge => 'このスキルのファイルは大きすぎます。';
+  String get skillsGithubTooLarge => 'スキルファイルが大きすぎます。';
 
   @override
   String get skillsGithubEmpty => 'このファイルには使用できる指示がありません。';
@@ -3429,14 +3429,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get skillsGithubChoose => 'スキルを選択';
 
   @override
-  String get skillsGithubOffline => 'GitHubに接続できませんでした。接続を確認して、もう一度お試しください。';
+  String get skillsGithubOffline => 'GitHub に接続できません。接続を確認してもう一度お試しください。';
 
   @override
-  String get skillsGithubLimit => 'インポートしたスキルは20個まで保存できます。先に1つ削除してください。';
+  String get skillsGithubLimit => 'インポートしたスキルは最大20件まで保存できます。先に1件削除してください。';
 
   @override
   String get skillsDeleteConfirm => 'このスキルを削除しますか？';
 
   @override
-  String get skillsInstructions => '指示';
+  String get skillsInstructions => '指示内容';
 }

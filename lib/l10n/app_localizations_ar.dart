@@ -3465,21 +3465,20 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get skillsGithubHelp =>
-      'الصق رابط GitHub لمستودع أو لملف SKILL.md. سترى التعليمات قبل استخدام المهارة.';
+      'ألصق رابطًا لمستودع أو ملف SKILL.md على GitHub. ستظهر التعليمات قبل استخدام المهارة.';
 
   @override
   String get skillsGithubAdd => 'جلب المهارة';
 
   @override
   String get skillsGithubInvalid =>
-      'استخدم رابط GitHub يبدأ بـ https لمستودع أو لملف SKILL.md.';
+      'استخدم رابط HTTPS لمستودع أو ملف SKILL.md على GitHub.';
 
   @override
-  String get skillsGithubNotFound =>
-      'لم يتم العثور على ملف SKILL.md في هذا الرابط.';
+  String get skillsGithubNotFound => 'لم يُعثر على ملف SKILL.md في هذا الرابط.';
 
   @override
-  String get skillsGithubTooLarge => 'ملف هذه المهارة كبير جدًا.';
+  String get skillsGithubTooLarge => 'ملف المهارة كبير جدًا.';
 
   @override
   String get skillsGithubEmpty =>
@@ -3502,11 +3501,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get skillsGithubOffline =>
-      'تعذر الوصول إلى GitHub. تحقق من اتصالك وحاول مرة أخرى.';
+      'تعذّر الوصول إلى GitHub. تحقّق من اتصالك وحاول مجددًا.';
 
   @override
   String get skillsGithubLimit =>
-      'يمكنك الاحتفاظ بما يصل إلى 20 مهارة مستوردة. أزل واحدة أولاً.';
+      'يمكنك الاحتفاظ بما يصل إلى 20 مهارة مستوردة. أزل إحداها أولًا.';
 
   @override
   String get skillsDeleteConfirm => 'هل تريد إزالة هذه المهارة؟';

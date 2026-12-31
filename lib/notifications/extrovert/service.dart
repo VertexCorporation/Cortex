@@ -1,3 +1,7 @@
+import 'dart:async';
+import 'package:cortex/tasks/task.dart';
+import 'package:cortex/chat/services/storage.dart';
+import 'package:cortex/analytics/journey.dart';
 import 'package:cortex/sheet.dart';
 import 'package:cortex/notifications/introvert.dart';
 import 'package:cortex/system/actions.dart';
@@ -38,6 +42,7 @@ part 'handlers.dart';
 part 'scheduler.dart';
 part 'token.dart';
 part 'interaction.dart';
+part 'reviews.dart';
 
 class ExtrovertNotificationService {
   final GlobalKey<NavigatorState> navigatorKey;
@@ -54,6 +59,8 @@ class ExtrovertNotificationService {
 
   bool _revoking = false;
   bool _listening = false;
+  Timer? _reviewTimer;
+  bool _planningEngagement = false;
   Future<bool> get pushAuthorized async =>
       _hasNotificationPermission(await _fcm.getNotificationSettings());
   bool _isInitialized = false;
@@ -196,8 +203,8 @@ class ExtrovertNotificationService {
     );
     final launch = await _localNotifications.getNotificationAppLaunchDetails();
     final response = launch?.notificationResponse;
-    if (launch?.didNotificationLaunchApp == true && response?.actionId == ChatReplies.action) {
-      _onNotificationTapped(response!);
+    if (launch?.didNotificationLaunchApp == true && response != null) {
+      _onNotificationTapped(response);
     }
   }
 
@@ -235,7 +242,12 @@ class ExtrovertNotificationService {
       }
       _canScheduleExactTaskReminders = canScheduleExactly;
     }
-    return ios ?? macos ?? android ?? true;
+    final allowed = ios ?? macos ?? android ?? true;
+    journeyEvent('notice_permission', {'source': 'task', 'allowed': allowed ? 1 : 0});
+    if (allowed && (Platform.isAndroid || Platform.isIOS)) {
+      syncTokenAfterLogin().ignore();
+    }
+    return allowed;
   }
 
   bool _canScheduleExactTaskReminders = false;
@@ -259,6 +271,7 @@ class ExtrovertNotificationService {
     required int notificationId,
     required String title,
     required DateTime scheduledAt,
+    String? reviewId,
   }) async {
     if (!_isInitialized) await initialize();
     final uid = _auth.currentUser?.uid;
@@ -287,7 +300,7 @@ class ExtrovertNotificationService {
           presentSound: true,
         ),
       ),
-      payload: jsonEncode({'screen': 'tasks'}),
+      payload: jsonEncode({'screen': 'tasks', 'review_id': ?reviewId}),
       androidScheduleMode:
           Platform.isAndroid &&
               (await _localNotifications

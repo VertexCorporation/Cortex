@@ -3536,21 +3536,22 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get skillsGithubHelp =>
-      'Collez un lien GitHub vers un dépôt ou un fichier SKILL.md. Vous verrez les instructions avant d\'utiliser la compétence.';
+      'Collez un lien GitHub vers un dépôt ou un fichier SKILL.md. Vous pourrez lire les instructions avant d’utiliser la compétence.';
 
   @override
   String get skillsGithubAdd => 'Obtenir la compétence';
 
   @override
   String get skillsGithubInvalid =>
-      'Utilisez un lien GitHub https vers un dépôt ou un fichier SKILL.md.';
+      'Utilisez un lien HTTPS GitHub vers un dépôt ou un fichier SKILL.md.';
 
   @override
-  String get skillsGithubNotFound => 'Aucun fichier SKILL.md trouvé à ce lien.';
+  String get skillsGithubNotFound =>
+      'Aucun fichier SKILL.md trouvé à cette adresse.';
 
   @override
   String get skillsGithubTooLarge =>
-      'Le fichier de cette compétence est trop volumineux.';
+      'Le fichier de compétence est trop volumineux.';
 
   @override
   String get skillsGithubEmpty =>
@@ -3574,14 +3575,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get skillsGithubOffline =>
-      'Impossible de joindre GitHub. Vérifiez votre connexion et réessayez.';
+      'GitHub est inaccessible. Vérifiez votre connexion et réessayez.';
 
   @override
   String get skillsGithubLimit =>
-      'Vous pouvez garder jusqu\'à 20 compétences importées. Retirez-en une d\'abord.';
+      'Vous pouvez conserver jusqu’à 20 compétences importées. Supprimez-en une d’abord.';
 
   @override
-  String get skillsDeleteConfirm => 'Retirer cette compétence ?';
+  String get skillsDeleteConfirm => 'Supprimer cette compétence ?';
 
   @override
   String get skillsInstructions => 'Instructions';

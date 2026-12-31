@@ -3484,20 +3484,20 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get skillsGithubHelp =>
-      'किसी रिपॉज़िटरी या SKILL.md फ़ाइल का GitHub लिंक पेस्ट करें। कौशल का उपयोग करने से पहले आप उसके निर्देश देखेंगे।';
+      'GitHub की रिपॉज़िटरी या SKILL.md फ़ाइल का लिंक पेस्ट करें। कौशल इस्तेमाल करने से पहले आपको निर्देश दिखेंगे।';
 
   @override
-  String get skillsGithubAdd => 'कौशल प्राप्त करें';
+  String get skillsGithubAdd => 'कौशल पाएँ';
 
   @override
   String get skillsGithubInvalid =>
-      'किसी रिपॉज़िटरी या SKILL.md फ़ाइल का https GitHub लिंक उपयोग करें।';
+      'GitHub की रिपॉज़िटरी या SKILL.md फ़ाइल का HTTPS लिंक इस्तेमाल करें।';
 
   @override
-  String get skillsGithubNotFound => 'इस लिंक पर कोई SKILL.md नहीं मिली।';
+  String get skillsGithubNotFound => 'इस लिंक पर SKILL.md नहीं मिली।';
 
   @override
-  String get skillsGithubTooLarge => 'इस कौशल की फ़ाइल बहुत बड़ी है।';
+  String get skillsGithubTooLarge => 'कौशल की फ़ाइल बहुत बड़ी है।';
 
   @override
   String get skillsGithubEmpty =>
@@ -3520,11 +3520,11 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get skillsGithubOffline =>
-      'GitHub से संपर्क नहीं हो सका। अपना कनेक्शन जाँचें और फिर से कोशिश करें।';
+      'GitHub से कनेक्ट नहीं हो सका। कनेक्शन जाँचें और फिर कोशिश करें।';
 
   @override
   String get skillsGithubLimit =>
-      'आप अधिकतम 20 आयातित कौशल रख सकते हैं। पहले कोई एक हटाएँ।';
+      'आप अधिकतम 20 आयात किए गए कौशल रख सकते हैं। पहले एक हटाएँ।';
 
   @override
   String get skillsDeleteConfirm => 'यह कौशल हटाएँ?';

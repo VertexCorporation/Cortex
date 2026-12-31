@@ -3466,24 +3466,24 @@ class AppLocalizationsNo extends AppLocalizations {
   String get skillsAddFromGithub => 'Legg til fra GitHub';
 
   @override
-  String get skillsGithubLink => 'SKILL.md fra et repositorium eller en lenke';
+  String get skillsGithubLink => 'SKILL.md fra et kodelager eller en lenke';
 
   @override
   String get skillsGithubHelp =>
-      'Lim inn en GitHub-lenke til et repositorium eller en SKILL.md-fil. Du ser instruksjonene før du bruker ferdigheten.';
+      'Lim inn en GitHub-lenke til et kodelager eller en SKILL.md-fil. Du ser instruksjonene før du bruker ferdigheten.';
 
   @override
   String get skillsGithubAdd => 'Hent ferdighet';
 
   @override
   String get skillsGithubInvalid =>
-      'Bruk en https-lenke fra GitHub til et repositorium eller en SKILL.md-fil.';
+      'Bruk en HTTPS-lenke til et kodelager eller en SKILL.md-fil på GitHub.';
 
   @override
-  String get skillsGithubNotFound => 'Fant ingen SKILL.md på den lenken.';
+  String get skillsGithubNotFound => 'Fant ingen SKILL.md-fil på denne lenken.';
 
   @override
-  String get skillsGithubTooLarge => 'Filen til denne ferdigheten er for stor.';
+  String get skillsGithubTooLarge => 'Ferdighetsfilen er for stor.';
 
   @override
   String get skillsGithubEmpty =>
@@ -3507,7 +3507,7 @@ class AppLocalizationsNo extends AppLocalizations {
 
   @override
   String get skillsGithubOffline =>
-      'Fikk ikke kontakt med GitHub. Sjekk tilkoblingen og prøv igjen.';
+      'Kunne ikke nå GitHub. Sjekk tilkoblingen og prøv igjen.';
 
   @override
   String get skillsGithubLimit =>

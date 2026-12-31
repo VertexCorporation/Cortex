@@ -3493,27 +3493,27 @@ class AppLocalizationsRu extends AppLocalizations {
   String get skillsCustom => 'Мои навыки';
 
   @override
-  String get skillsAddFromGithub => 'Добавить из GitHub';
+  String get skillsAddFromGithub => 'Добавить с GitHub';
 
   @override
   String get skillsGithubLink => 'SKILL.md из репозитория или по ссылке';
 
   @override
   String get skillsGithubHelp =>
-      'Вставьте ссылку GitHub на репозиторий или файл SKILL.md. Вы увидите инструкции до использования навыка.';
+      'Вставьте ссылку на репозиторий или файл SKILL.md на GitHub. Перед использованием навыка вы увидите инструкции.';
 
   @override
   String get skillsGithubAdd => 'Получить навык';
 
   @override
   String get skillsGithubInvalid =>
-      'Используйте https-ссылку GitHub на репозиторий или файл SKILL.md.';
+      'Используйте HTTPS-ссылку на репозиторий или файл SKILL.md на GitHub.';
 
   @override
   String get skillsGithubNotFound => 'По этой ссылке файл SKILL.md не найден.';
 
   @override
-  String get skillsGithubTooLarge => 'Файл этого навыка слишком большой.';
+  String get skillsGithubTooLarge => 'Файл навыка слишком большой.';
 
   @override
   String get skillsGithubEmpty => 'В этом файле нет пригодных инструкций.';
@@ -3536,11 +3536,11 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get skillsGithubOffline =>
-      'Не удалось связаться с GitHub. Проверьте подключение и попробуйте снова.';
+      'Не удалось подключиться к GitHub. Проверьте соединение и повторите попытку.';
 
   @override
   String get skillsGithubLimit =>
-      'Можно хранить до 20 импортированных навыков. Сначала удалите один из них.';
+      'Можно хранить до 20 импортированных навыков. Сначала удалите один.';
 
   @override
   String get skillsDeleteConfirm => 'Удалить этот навык?';

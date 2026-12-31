@@ -1,3 +1,6 @@
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:uuid/uuid.dart';
+import 'package:cortex/analytics/journey.dart';
 import 'package:cortex/notifications/introvert.dart';
 import 'package:cortex/l10n/app_localizations.dart';
 import 'package:cortex/notifications/extrovert/service.dart';
@@ -108,24 +111,49 @@ class ExamReminderSuggestion {
     return result;
   }
 
-  static void offer(BuildContext context, String message) {
-    if (!context.mounted || !matches(message)) return;
+  static bool isStudyRequest(String text) => RegExp(
+    r'(beni test et|konusunda test et|soru hazırla|soru hazirla|çalışma planı|konu anlatımı|quiz me|practice questions|study plan)',
+    caseSensitive: false,
+  ).hasMatch(text);
+
+  static DateTime nextReview(DateTime now) =>
+      DateTime(now.year, now.month, now.day + 1, 18);
+
+  static DateTime? _lastStudyOffer;
+
+  static void offer(BuildContext context, String message, {bool study = false}) {
+    if (!context.mounted) return;
+    final review = !matches(message);
+    final now = DateTime.now();
+    if (review) {
+      if (!study || !isStudyRequest(message) ||
+          DateUtils.isSameDay(_lastStudyOffer, now)) return;
+      _lastStudyOffer = now;
+    }
     final l10n = AppLocalizations.of(context)!;
-    final scheduledAt = suggestedTime(message);
+    final scheduledAt = review ? nextReview(now) : suggestedTime(message);
     final local = Localizations.localeOf(context).languageCode;
     final timeLabel = MaterialLocalizations.of(context)
         .formatMediumDate(scheduledAt);
     final clockLabel = MaterialLocalizations.of(context)
         .formatTimeOfDay(TimeOfDay.fromDateTime(scheduledAt));
-    final suggestion = local == 'tr'
+    final reviewText = local == 'tr'
+        ? 'Kısa bir tekrar yapalım mı? Dünkü konuyu tek cümleyle nasıl anlatırdın?'
+        : 'Ready for a quick review? How would you explain yesterday’s topic in one sentence?';
+    final suggestion = review
+        ? (local == 'tr' ? 'Yarın saat $clockLabel’de yeni bir sohbette sana tekrar sorusu göndereyim mi?'
+            : 'Send you a review question in a new chat tomorrow at $clockLabel?')
+        : local == 'tr'
         ? '$timeLabel saat $clockLabel için hatırlatma kurayım mı?'
         : 'Want me to remind you on $timeLabel at $clockLabel?';
 
+    journeyEvent('reminder_offered');
     IntrovertNotificationService.show(
       context,
       suggestion,
-      label: l10n.examReminderAction,
-      onPressed: () => _schedule(context, message, scheduledAt),
+      type: review ? NotificationType.review : NotificationType.neutral,
+      label: review ? (local == 'tr' ? 'Gönder' : 'Send') : l10n.examReminderAction,
+      onPressed: () => _schedule(context, review ? reviewText : message, scheduledAt, review),
     );
   }
 
@@ -133,9 +161,15 @@ class ExamReminderSuggestion {
     BuildContext context,
     String message,
     DateTime reminder,
+    bool review,
   ) async {
     if (!context.mounted || !reminder.isAfter(DateTime.now())) return;
     final l10n = AppLocalizations.of(context)!;
+    journeyEvent('reminder_accepted');
+    final owner = FirebaseAuth.instance.currentUser?.uid;
+    if (review && owner == null) return;
+    final taskId = review ? 'review-${const Uuid().v4()}' :
+        DateTime.now().microsecondsSinceEpoch.toString();
     final taskService = TaskService();
     final tasks = await taskService.load();
     if (!context.mounted || !allowNewTask(context, tasks)) return;
@@ -146,28 +180,38 @@ class ExamReminderSuggestion {
     try {
       if (await notifications.requestTaskReminderPermission()) {
         notificationId = DateTime.now().microsecondsSinceEpoch & 0x7fffffff;
-        await notifications.scheduleTaskReminder(
+        final scheduled = await notifications.scheduleTaskReminder(
           notificationId: notificationId,
-          title: '$title — ${l10n.examReminderNotification}',
+          title: review ? message : l10n.examReminderNotification,
           scheduledAt: reminder,
+          reviewId: review ? taskId : null,
         );
-        reminderMayBeDelayed = !await notifications
-            .canScheduleTaskReminderExactly();
+        if (!scheduled) {
+          notificationId = null;
+        } else {
+          reminderMayBeDelayed = !notifications.canScheduleExactTaskReminders;
+        }
       }
     } catch (_) {
       notificationId = null;
     }
 
+    journeyEvent(notificationId == null ? 'reminder_unscheduled' : 'reminder_scheduled');
+    if (FirebaseAuth.instance.currentUser?.uid != owner) {
+      if (notificationId != null) await notifications.cancelTaskReminder(notificationId);
+      return;
+    }
     tasks.insert(
       0,
       CortexTask(
-        id: DateTime.now().microsecondsSinceEpoch.toString(),
+        id: taskId,
         title: title,
         dueAt: reminder,
         notificationId: notificationId,
       ),
     );
     await taskService.save(tasks);
+    if (review) notifications.refreshReviews().ignore();
     if (context.mounted && notificationId == null) {
       IntrovertNotificationService.show(
         context,

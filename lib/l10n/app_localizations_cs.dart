@@ -3479,21 +3479,21 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get skillsGithubHelp =>
-      'Vložte odkaz GitHub na repozitář nebo soubor SKILL.md. Pokyny uvidíte dříve, než dovednost použijete.';
+      'Vložte odkaz na repozitář nebo soubor SKILL.md na GitHubu. Před použitím dovednosti uvidíte pokyny.';
 
   @override
   String get skillsGithubAdd => 'Získat dovednost';
 
   @override
   String get skillsGithubInvalid =>
-      'Použijte https odkaz GitHub na repozitář nebo soubor SKILL.md.';
+      'Použijte HTTPS odkaz na repozitář nebo soubor SKILL.md na GitHubu.';
 
   @override
   String get skillsGithubNotFound =>
       'Na tomto odkazu nebyl nalezen soubor SKILL.md.';
 
   @override
-  String get skillsGithubTooLarge => 'Soubor této dovednosti je příliš velký.';
+  String get skillsGithubTooLarge => 'Soubor dovednosti je příliš velký.';
 
   @override
   String get skillsGithubEmpty =>
@@ -3521,7 +3521,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get skillsGithubLimit =>
-      'Můžete mít nejvýše 20 importovaných dovedností. Nejprve jednu odeberte.';
+      'Můžete mít až 20 importovaných dovedností. Nejdřív jednu odeberte.';
 
   @override
   String get skillsDeleteConfirm => 'Odebrat tuto dovednost?';

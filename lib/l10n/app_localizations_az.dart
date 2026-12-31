@@ -3484,24 +3484,24 @@ class AppLocalizationsAz extends AppLocalizations {
   String get skillsAddFromGithub => 'GitHub-dan əlavə et';
 
   @override
-  String get skillsGithubLink => 'Repozitoriyadan və ya keçiddən SKILL.md';
+  String get skillsGithubLink => 'Repozitoriyadan və ya keçidlə SKILL.md';
 
   @override
   String get skillsGithubHelp =>
-      'Repozitoriyanın və ya SKILL.md faylının GitHub keçidini yapışdır. Bacarığı istifadə etməzdən əvvəl təlimatlarını görürsən.';
+      'GitHub repozitoriyasına və ya SKILL.md faylına keçidi yapışdırın. Bacarıqdan istifadə etməzdən əvvəl təlimatları görəcəksiniz.';
 
   @override
-  String get skillsGithubAdd => 'Bacarığı al';
+  String get skillsGithubAdd => 'Bacarığı əldə et';
 
   @override
   String get skillsGithubInvalid =>
-      'Repozitoriyaya və ya SKILL.md faylına aparan https GitHub keçidindən istifadə et.';
+      'GitHub repozitoriyasına və ya SKILL.md faylına HTTPS keçidindən istifadə edin.';
 
   @override
   String get skillsGithubNotFound => 'Bu keçiddə SKILL.md tapılmadı.';
 
   @override
-  String get skillsGithubTooLarge => 'Bu bacarığın faylı çox böyükdür.';
+  String get skillsGithubTooLarge => 'Bacarıq faylı çox böyükdür.';
 
   @override
   String get skillsGithubEmpty =>
@@ -3525,11 +3525,11 @@ class AppLocalizationsAz extends AppLocalizations {
 
   @override
   String get skillsGithubOffline =>
-      'GitHub-a qoşulmaq alınmadı. Bağlantını yoxla və yenidən cəhd et.';
+      'GitHub-a qoşulmaq olmadı. Bağlantınızı yoxlayıb yenidən cəhd edin.';
 
   @override
   String get skillsGithubLimit =>
-      'Ən çox 20 idxal edilmiş bacarıq saxlaya bilərsən. Əvvəlcə birini sil.';
+      'Ən çox 20 idxal edilmiş bacarıq saxlaya bilərsiniz. Əvvəlcə birini silin.';
 
   @override
   String get skillsDeleteConfirm => 'Bu bacarıq silinsin?';
