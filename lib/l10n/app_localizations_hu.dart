@@ -3489,46 +3489,61 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get skillsCustom => 'My skills';
+  String get skillsCustom => 'Saját készségek';
 
   @override
-  String get skillsAddFromGithub => 'Add from GitHub';
+  String get skillsAddFromGithub => 'Hozzáadás a GitHubról';
 
   @override
-  String get skillsGithubLink => 'SKILL.md from a repository or link';
+  String get skillsGithubLink => 'SKILL.md tárolóból vagy linkről';
 
   @override
   String get skillsGithubHelp =>
-      'Paste a GitHub link to a repository or to a SKILL.md file. You see the instructions before you use the skill.';
+      'Illessz be egy GitHub-linket egy tárolóhoz vagy SKILL.md fájlhoz. Az utasításokat a készség használata előtt láthatod.';
 
   @override
-  String get skillsGithubAdd => 'Get skill';
+  String get skillsGithubAdd => 'Készség lekérése';
 
   @override
   String get skillsGithubInvalid =>
-      'Use an https GitHub link to a repository or a SKILL.md file.';
+      'Használj https GitHub-linket egy tárolóhoz vagy SKILL.md fájlhoz.';
 
   @override
-  String get skillsGithubNotFound => 'No SKILL.md was found at that link.';
+  String get skillsGithubNotFound => 'Ezen a linken nem található SKILL.md.';
 
   @override
-  String get skillsGithubTooLarge => 'That skill file is too large.';
+  String get skillsGithubTooLarge => 'A készség fájlja túl nagy.';
 
   @override
-  String get skillsGithubRejected =>
-      'This skill was not accepted. Its text is empty, too long or blocked by the safety filter.';
+  String get skillsGithubEmpty => 'Ebben a fájlban nincs használható utasítás.';
+
+  @override
+  String skillsGithubTooLong(int max) {
+    return 'A készség utasításai hosszabbak $max karakternél.';
+  }
+
+  @override
+  String get skillsGithubBlocked =>
+      'A biztonsági szűrő letiltotta ezt a készséget.';
+
+  @override
+  String get skillsGithubBusy =>
+      'A GitHub elérte a kérések korlátját. Próbáld később, vagy illeszd be közvetlenül a SKILL.md fájl linkjét.';
+
+  @override
+  String get skillsGithubChoose => 'Válassz készséget';
 
   @override
   String get skillsGithubOffline =>
-      'Could not reach GitHub. Check your connection and try again.';
+      'A GitHub nem érhető el. Ellenőrizd a kapcsolatot, és próbáld újra.';
 
   @override
   String get skillsGithubLimit =>
-      'You can keep up to 20 imported skills. Remove one first.';
+      'Legfeljebb 20 importált készséged lehet. Előbb távolíts el egyet.';
 
   @override
-  String get skillsDeleteConfirm => 'Remove this skill?';
+  String get skillsDeleteConfirm => 'Eltávolítod ezt a készséget?';
 
   @override
-  String get skillsInstructions => 'Instructions';
+  String get skillsInstructions => 'Utasítások';
 }

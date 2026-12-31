@@ -58,6 +58,9 @@ class _SkillsSheetState extends State<SkillsSheet> {
   bool _busy = false;
   String? _error;
 
+  /// The skills behind a link that holds several.
+  List<SkillLink>? _choices;
+
   @override
   void dispose() {
     _search.dispose();
@@ -68,7 +71,10 @@ class _SkillsSheetState extends State<SkillsSheet> {
   void _back() {
     FocusScope.of(context).unfocus();
     setState(() {
-      if (_importing) {
+      if (_choices != null) {
+        _choices = null;
+        _error = null;
+      } else if (_importing) {
         _importing = false;
         _error = null;
       } else {
@@ -98,7 +104,9 @@ class _SkillsSheetState extends State<SkillsSheet> {
           alignment: Alignment.bottomCenter,
           duration: CortexMotion.of(context, CortexMotion.expansion),
           curve: _ease,
-          child: _importing
+          child: _choices != null
+              ? _choose(l, _choices!)
+              : _importing
               ? _import(l)
               : open == null
               ? _list(l)
@@ -324,9 +332,60 @@ class _SkillsSheetState extends State<SkillsSheet> {
     ),
   );
 
-  Future<void> _submit(AppLocalizations l) async {
+  Widget _choose(AppLocalizations l, List<SkillLink> choices) => SizedBox(
+    height: MediaQuery.sizeOf(context).height * .7,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            IconButton(
+              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+              onPressed: _busy ? null : _back,
+              icon: VertexIcon(Icons.arrow_back, color: CortexGlass.ink),
+            ),
+            Expanded(child: Text(l.skillsGithubChoose, style: _heading)),
+          ],
+        ),
+        SheetBusy(_busy),
+        Expanded(
+          child: ListView(
+            // A new message starts the list at the top, where it is shown.
+            key: ValueKey(_error),
+            padding: const EdgeInsets.only(bottom: 8),
+            children: [
+              if (_error case final error?)
+                Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      error,
+                      style: _body.copyWith(color: AppColors.septenaryColor),
+                    ),
+                  ),
+                ),
+              for (final choice in choices)
+                FeaturesSheetButton(
+                  key: ValueKey(choice.url),
+                  iconPath: 'assets/icons/world.svg',
+                  // Same-named folders need their path to be told apart.
+                  title: choices.where((c) => c.title == choice.title).length > 1
+                      ? choice.folder
+                      : choice.title,
+                  description: choice.folder,
+                  onTap: () => _submit(l, choice.url),
+                ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
+
+  Future<void> _submit(AppLocalizations l, [String? chosen]) async {
     if (_busy) return;
-    final link = _link.text.trim();
+    final link = chosen ?? _link.text.trim();
     if (link.isEmpty) return;
     FocusScope.of(context).unfocus();
     setState(() {
@@ -350,8 +409,15 @@ class _SkillsSheetState extends State<SkillsSheet> {
       setState(() {
         _busy = false;
         _importing = false;
+        _choices = null;
         _link.clear();
         _open = skill;
+      });
+    } on SkillChoice catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _busy = false;
+        _choices = e.skills;
       });
     } on SkillImportException catch (e) {
       if (!mounted) return;
@@ -361,7 +427,12 @@ class _SkillsSheetState extends State<SkillsSheet> {
           SkillImportError.invalidLink => l.skillsGithubInvalid,
           SkillImportError.notFound => l.skillsGithubNotFound,
           SkillImportError.tooLarge => l.skillsGithubTooLarge,
-          SkillImportError.rejected => l.skillsGithubRejected,
+          SkillImportError.empty => l.skillsGithubEmpty,
+          SkillImportError.tooLong => l.skillsGithubTooLong(
+            skillMaxInstruction,
+          ),
+          SkillImportError.blocked => l.skillsGithubBlocked,
+          SkillImportError.busy => l.skillsGithubBusy,
           SkillImportError.unavailable => l.skillsGithubOffline,
         };
       });

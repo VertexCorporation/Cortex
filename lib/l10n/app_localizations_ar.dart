@@ -3455,46 +3455,62 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get skillsCustom => 'My skills';
+  String get skillsCustom => 'مهاراتي';
 
   @override
-  String get skillsAddFromGithub => 'Add from GitHub';
+  String get skillsAddFromGithub => 'إضافة من GitHub';
 
   @override
-  String get skillsGithubLink => 'SKILL.md from a repository or link';
+  String get skillsGithubLink => 'ملف SKILL.md من مستودع أو رابط';
 
   @override
   String get skillsGithubHelp =>
-      'Paste a GitHub link to a repository or to a SKILL.md file. You see the instructions before you use the skill.';
+      'الصق رابط GitHub لمستودع أو لملف SKILL.md. سترى التعليمات قبل استخدام المهارة.';
 
   @override
-  String get skillsGithubAdd => 'Get skill';
+  String get skillsGithubAdd => 'جلب المهارة';
 
   @override
   String get skillsGithubInvalid =>
-      'Use an https GitHub link to a repository or a SKILL.md file.';
+      'استخدم رابط GitHub يبدأ بـ https لمستودع أو لملف SKILL.md.';
 
   @override
-  String get skillsGithubNotFound => 'No SKILL.md was found at that link.';
+  String get skillsGithubNotFound =>
+      'لم يتم العثور على ملف SKILL.md في هذا الرابط.';
 
   @override
-  String get skillsGithubTooLarge => 'That skill file is too large.';
+  String get skillsGithubTooLarge => 'ملف هذه المهارة كبير جدًا.';
 
   @override
-  String get skillsGithubRejected =>
-      'This skill was not accepted. Its text is empty, too long or blocked by the safety filter.';
+  String get skillsGithubEmpty =>
+      'لا توجد تعليمات قابلة للاستخدام في هذا الملف.';
+
+  @override
+  String skillsGithubTooLong(int max) {
+    return 'تعليمات هذه المهارة أطول من $max حرف.';
+  }
+
+  @override
+  String get skillsGithubBlocked => 'حظر مرشح الأمان هذه المهارة.';
+
+  @override
+  String get skillsGithubBusy =>
+      'وصل GitHub إلى حد الطلبات. حاول لاحقًا أو الصق رابط ملف SKILL.md نفسه.';
+
+  @override
+  String get skillsGithubChoose => 'اختر مهارة';
 
   @override
   String get skillsGithubOffline =>
-      'Could not reach GitHub. Check your connection and try again.';
+      'تعذر الوصول إلى GitHub. تحقق من اتصالك وحاول مرة أخرى.';
 
   @override
   String get skillsGithubLimit =>
-      'You can keep up to 20 imported skills. Remove one first.';
+      'يمكنك الاحتفاظ بما يصل إلى 20 مهارة مستوردة. أزل واحدة أولاً.';
 
   @override
-  String get skillsDeleteConfirm => 'Remove this skill?';
+  String get skillsDeleteConfirm => 'هل تريد إزالة هذه المهارة؟';
 
   @override
-  String get skillsInstructions => 'Instructions';
+  String get skillsInstructions => 'التعليمات';
 }
