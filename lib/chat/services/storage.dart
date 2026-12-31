@@ -103,8 +103,7 @@ class ChatStorageService {
       return true;
     });
     if (created) {
-      CacheService.invalidateConversationCache();
-      AppDataState().markUserDataAsChanged();
+      notifyExternalChange({id});
     }
     return created;
   }

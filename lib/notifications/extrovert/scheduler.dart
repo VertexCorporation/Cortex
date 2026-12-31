@@ -314,7 +314,7 @@ extension ExtrovertScheduler on ExtrovertNotificationService {
       DateTime scheduledTime,
       AndroidNotificationChannel channel) async {
     final dataPayload = {
-      if (notificationKeys['screen'] != null) 'screen': notificationKeys['screen']!,
+      'screen': ?notificationKeys['screen'],
       'notification_title_key': notificationKeys['title']!,
       'notification_body_key': notificationKeys['body']!,
       'channel_id': channel.id,

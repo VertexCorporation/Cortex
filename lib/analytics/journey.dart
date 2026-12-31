@@ -38,7 +38,7 @@ class TurnJourney {
       'has_attachment': attached ? 1 : 0,
       'elapsed_ms': _time.elapsedMilliseconds,
       'attempt_count': attempts,
-      if (reason != null) 'reason': reason,
+      'reason': ?reason,
     });
   }
 

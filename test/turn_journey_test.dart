@@ -52,6 +52,7 @@ void main() {
     expect(ExamReminderSuggestion.nextReview(DateTime(2026, 12, 31, 23)),
         DateTime(2027, 1, 1, 18));
     expect(ExamReminderSuggestion.isStudyRequest('beni test et'), isTrue);
+    expect(ExamReminderSuggestion.isStudyRequest('Beni fotosentez konusunda test et'), isTrue);
     expect(ExamReminderSuggestion.isStudyRequest('merhaba'), isFalse);
   });
 }

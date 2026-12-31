@@ -112,7 +112,7 @@ class ExamReminderSuggestion {
   }
 
   static bool isStudyRequest(String text) => RegExp(
-    r'(beni test et|soru hazırla|soru hazirla|çalışma planı|konu anlatımı|quiz me|practice questions|study plan)',
+    r'(beni test et|konusunda test et|soru hazırla|soru hazirla|çalışma planı|konu anlatımı|quiz me|practice questions|study plan)',
     caseSensitive: false,
   ).hasMatch(text);
 
@@ -151,6 +151,7 @@ class ExamReminderSuggestion {
     IntrovertNotificationService.show(
       context,
       suggestion,
+      type: review ? NotificationType.review : NotificationType.neutral,
       label: review ? (local == 'tr' ? 'Gönder' : 'Send') : l10n.examReminderAction,
       onPressed: () => _schedule(context, review ? reviewText : message, scheduledAt, review),
     );

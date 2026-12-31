@@ -300,7 +300,7 @@ class ExtrovertNotificationService {
           presentSound: true,
         ),
       ),
-      payload: jsonEncode({'screen': 'tasks', if (reviewId != null) 'review_id': reviewId}),
+      payload: jsonEncode({'screen': 'tasks', 'review_id': ?reviewId}),
       androidScheduleMode:
           Platform.isAndroid &&
               (await _localNotifications

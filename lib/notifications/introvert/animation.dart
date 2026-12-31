@@ -14,9 +14,11 @@ class _AnimatedNotification extends StatefulWidget {
   final VoidCallback onRemove;
   final VoidCallback onTap;
 
+  final double? composerHeight;
   final bool fromTop;
   final bool aboveSheet;
   const _AnimatedNotification({
+    required this.composerHeight,
     required this.fromTop,
     required this.aboveSheet,
     required this.message,
@@ -50,7 +52,10 @@ class _AnimatedNotificationState extends State<_AnimatedNotification>
     super.initState();
 
     _controller = AnimationController(
-      duration: CortexMotion.crossFade,
+      duration: widget.composerHeight == null
+          ? CortexMotion.crossFade : const Duration(milliseconds: 280),
+      reverseDuration: widget.composerHeight == null
+          ? null : const Duration(milliseconds: 200),
       vsync: this,
     );
 
@@ -107,11 +112,7 @@ class _AnimatedNotificationState extends State<_AnimatedNotification>
     const double borderRadius = 24.0;
     const double gapSize = 10.0;
 
-    return SlideTransition(
-      position: _slideAnimation,
-      child: FadeTransition(
-        opacity: _fadeAnimation,
-        child: GestureDetector(
+    final panel = GestureDetector(
           onTap: widget.label == null ? widget.onTap : dismiss,
           onPanUpdate: (details) {
             if (details.delta.distance > 10) {
@@ -135,6 +136,7 @@ class _AnimatedNotificationState extends State<_AnimatedNotification>
                   border: Border.all(color: CortexGlass.line, width: 0.5),
                 ),
                 child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   mainAxisSize: MainAxisSize.min, // Wrap content width
                   children: [
                     if (widget.icon != null) ...[
@@ -146,6 +148,7 @@ class _AnimatedNotificationState extends State<_AnimatedNotification>
                       const SizedBox(width: gapSize),
                     ],
                     Flexible(
+                      flex: widget.composerHeight == null ? 1 : 3,
                       child: SingleChildScrollView(
                         primary: false,
                         child: Text(
@@ -164,7 +167,9 @@ class _AnimatedNotificationState extends State<_AnimatedNotification>
                     if (widget.label != null)
                       Flexible(
                         child: TextButton(
-                          onPressed: widget.onTap,
+                          onPressed: () {
+                            if (!_isDismissing) widget.onTap();
+                          },
                           child: Text(widget.label!),
                         ),
                       ),
@@ -173,8 +178,55 @@ class _AnimatedNotificationState extends State<_AnimatedNotification>
               ),
             ),
           ),
-        ),
-      ),
+        );
+    final height = widget.composerHeight;
+    if (height != null) {
+      return ReviewNoticeMotion(progress: _controller, composerHeight: height, child: panel);
+    }
+    return SlideTransition(
+      position: _slideAnimation,
+      child: FadeTransition(opacity: _fadeAnimation, child: panel),
+    );
+  }
+}
+
+/// Overlay-only paint transforms. At zero progress the top edge of the
+/// panel is just below the composer, regardless of line count or font scale.
+class ReviewNoticeMotion extends StatelessWidget {
+  const ReviewNoticeMotion({
+    super.key,
+    required this.progress,
+    required this.composerHeight,
+    required this.child,
+  });
+
+  final Animation<double> progress;
+  final double composerHeight;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final reduced = MediaQuery.disableAnimationsOf(context);
+    return AnimatedBuilder(
+      animation: progress,
+      child: child,
+      builder: (context, panel) {
+        final t = progress.value;
+        final remaining = reduced ? 0.0 : 1 - Curves.easeOutCubic.transform(t);
+        return IgnorePointer(
+          ignoring: progress.status != AnimationStatus.completed,
+          child: Opacity(
+            opacity: Curves.easeInOut.transform(t),
+            child: Transform.translate(
+              offset: Offset(0, (composerHeight + 12) * remaining),
+              child: FractionalTranslation(
+                translation: Offset(0, remaining),
+                child: panel,
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }
