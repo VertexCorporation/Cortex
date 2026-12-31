@@ -1307,5 +1307,18 @@
   "identity": "Identiteit",
   "accessoryColors": "Accessoirekleuren",
   "voicesEmpty": "Nog geen stemmen beschikbaar.",
-  "unlinkExplanation": "Na het verwijderen van {method} kun je daarmee niet meer inloggen. Je kunt nog inloggen met {remaining}."
+  "unlinkExplanation": "Na het verwijderen van {method} kun je daarmee niet meer inloggen. Je kunt nog inloggen met {remaining}.",
+  "skillsCustom": "Mijn vaardigheden",
+  "skillsAddFromGithub": "Toevoegen vanuit GitHub",
+  "skillsGithubLink": "SKILL.md uit een repository of via een link",
+  "skillsGithubHelp": "Plak een GitHub-link naar een repository of SKILL.md-bestand. Je ziet de instructies voordat je de vaardigheid gebruikt.",
+  "skillsGithubAdd": "Vaardigheid ophalen",
+  "skillsGithubInvalid": "Gebruik een HTTPS-link van GitHub naar een repository of SKILL.md-bestand.",
+  "skillsGithubNotFound": "Geen SKILL.md gevonden via deze link.",
+  "skillsGithubTooLarge": "Het vaardigheidsbestand is te groot.",
+  "skillsGithubRejected": "Vaardigheid geweigerd. De tekst is leeg, te lang of geblokkeerd door het veiligheidsfilter.",
+  "skillsGithubOffline": "GitHub is niet bereikbaar. Controleer je verbinding en probeer het opnieuw.",
+  "skillsGithubLimit": "Je kunt maximaal 20 geïmporteerde vaardigheden bewaren. Verwijder er eerst een.",
+  "skillsDeleteConfirm": "Deze vaardigheid verwijderen?",
+  "skillsInstructions": "Instructies"
 }

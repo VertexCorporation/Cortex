@@ -3474,46 +3474,46 @@ class AppLocalizationsHi extends AppLocalizations {
   }
 
   @override
-  String get skillsCustom => 'My skills';
+  String get skillsCustom => 'मेरे कौशल';
 
   @override
-  String get skillsAddFromGithub => 'Add from GitHub';
+  String get skillsAddFromGithub => 'GitHub से जोड़ें';
 
   @override
-  String get skillsGithubLink => 'SKILL.md from a repository or link';
+  String get skillsGithubLink => 'रिपॉज़िटरी या लिंक से SKILL.md';
 
   @override
   String get skillsGithubHelp =>
-      'Paste a GitHub link to a repository or to a SKILL.md file. You see the instructions before you use the skill.';
+      'GitHub की रिपॉज़िटरी या SKILL.md फ़ाइल का लिंक पेस्ट करें। कौशल इस्तेमाल करने से पहले आपको निर्देश दिखेंगे।';
 
   @override
-  String get skillsGithubAdd => 'Get skill';
+  String get skillsGithubAdd => 'कौशल पाएँ';
 
   @override
   String get skillsGithubInvalid =>
-      'Use an https GitHub link to a repository or a SKILL.md file.';
+      'GitHub की रिपॉज़िटरी या SKILL.md फ़ाइल का HTTPS लिंक इस्तेमाल करें।';
 
   @override
-  String get skillsGithubNotFound => 'No SKILL.md was found at that link.';
+  String get skillsGithubNotFound => 'इस लिंक पर SKILL.md नहीं मिली।';
 
   @override
-  String get skillsGithubTooLarge => 'That skill file is too large.';
+  String get skillsGithubTooLarge => 'कौशल की फ़ाइल बहुत बड़ी है।';
 
   @override
   String get skillsGithubRejected =>
-      'This skill was not accepted. Its text is empty, too long or blocked by the safety filter.';
+      'कौशल स्वीकार नहीं हुआ। टेक्स्ट खाली है, बहुत लंबा है या सुरक्षा फ़िल्टर ने इसे रोक दिया है।';
 
   @override
   String get skillsGithubOffline =>
-      'Could not reach GitHub. Check your connection and try again.';
+      'GitHub से कनेक्ट नहीं हो सका। कनेक्शन जाँचें और फिर कोशिश करें।';
 
   @override
   String get skillsGithubLimit =>
-      'You can keep up to 20 imported skills. Remove one first.';
+      'आप अधिकतम 20 आयात किए गए कौशल रख सकते हैं। पहले एक हटाएँ।';
 
   @override
-  String get skillsDeleteConfirm => 'Remove this skill?';
+  String get skillsDeleteConfirm => 'यह कौशल हटाएँ?';
 
   @override
-  String get skillsInstructions => 'Instructions';
+  String get skillsInstructions => 'निर्देश';
 }

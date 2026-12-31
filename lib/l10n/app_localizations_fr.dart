@@ -3526,45 +3526,47 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get skillsCustom => 'My skills';
+  String get skillsCustom => 'Mes compétences';
 
   @override
-  String get skillsAddFromGithub => 'Add from GitHub';
+  String get skillsAddFromGithub => 'Ajouter depuis GitHub';
 
   @override
-  String get skillsGithubLink => 'SKILL.md from a repository or link';
+  String get skillsGithubLink => 'SKILL.md depuis un dépôt ou un lien';
 
   @override
   String get skillsGithubHelp =>
-      'Paste a GitHub link to a repository or to a SKILL.md file. You see the instructions before you use the skill.';
+      'Collez un lien GitHub vers un dépôt ou un fichier SKILL.md. Vous pourrez lire les instructions avant d’utiliser la compétence.';
 
   @override
-  String get skillsGithubAdd => 'Get skill';
+  String get skillsGithubAdd => 'Obtenir la compétence';
 
   @override
   String get skillsGithubInvalid =>
-      'Use an https GitHub link to a repository or a SKILL.md file.';
+      'Utilisez un lien HTTPS GitHub vers un dépôt ou un fichier SKILL.md.';
 
   @override
-  String get skillsGithubNotFound => 'No SKILL.md was found at that link.';
+  String get skillsGithubNotFound =>
+      'Aucun fichier SKILL.md trouvé à cette adresse.';
 
   @override
-  String get skillsGithubTooLarge => 'That skill file is too large.';
+  String get skillsGithubTooLarge =>
+      'Le fichier de compétence est trop volumineux.';
 
   @override
   String get skillsGithubRejected =>
-      'This skill was not accepted. Its text is empty, too long or blocked by the safety filter.';
+      'Compétence refusée. Le texte est vide, trop long ou bloqué par le filtre de sécurité.';
 
   @override
   String get skillsGithubOffline =>
-      'Could not reach GitHub. Check your connection and try again.';
+      'GitHub est inaccessible. Vérifiez votre connexion et réessayez.';
 
   @override
   String get skillsGithubLimit =>
-      'You can keep up to 20 imported skills. Remove one first.';
+      'Vous pouvez conserver jusqu’à 20 compétences importées. Supprimez-en une d’abord.';
 
   @override
-  String get skillsDeleteConfirm => 'Remove this skill?';
+  String get skillsDeleteConfirm => 'Supprimer cette compétence ?';
 
   @override
   String get skillsInstructions => 'Instructions';

@@ -49,12 +49,14 @@ extension ExtrovertTokenManager on ExtrovertNotificationService {
               original: msg.notification,
               foreground: (message) {
                 final context = navigatorKey.currentContext;
-                context?.read<IntrovertNotificationService>().showNotification(
+                if (context == null) throw StateError('No foreground host');
+                context.read<IntrovertNotificationService>().showNotification(
                   message: message,
                   onTap: () => _handleTapLogic(msg.data),
                 );
               },
             )) {
+              journeyEvent('notice_handled', {'source': 'foreground'});
               await _reportNotificationReceipt(msg.data);
             }
           } catch (error) {
@@ -361,6 +363,7 @@ extension ExtrovertTokenManager on ExtrovertNotificationService {
           return;
         }
         if (_auth.currentUser?.uid == user.uid) {
+          journeyEvent('push_token_saved');
           await NotificationToken.save(
             await SharedPreferences.getInstance(),
             token,
@@ -377,6 +380,7 @@ extension ExtrovertTokenManager on ExtrovertNotificationService {
           "[ExtrovertNotificationService] Attempt $attempts to save FCM token failed.",
         );
         if (attempts >= maxAttempts) {
+          journeyEvent('push_token_failed');
           debugPrint(
             "[ExtrovertNotificationService] CRITICAL: Failed to save FCM token to Firestore after $maxAttempts attempts.",
           );
@@ -428,6 +432,9 @@ extension ExtrovertTokenManager on ExtrovertNotificationService {
             ?.requestPermissions(alert: true, badge: true, sound: true);
       }
 
+      journeyEvent('notice_permission', {
+        'source': 'push', 'allowed': _hasNotificationPermission(settings) ? 1 : 0,
+      });
       if (_hasNotificationPermission(settings)) {
         await syncTokenAfterLogin();
       }

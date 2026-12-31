@@ -22,6 +22,7 @@ extension _ServerTurn on SendService {
   /// 4. Executes Tools
   /// 5. Loops back to step 1 if tools were used.
   Future<void> _sendServerSideMessageWithLoop({
+    required TurnJourney journey,
     required String turnId,
     required bool webSearchRequested,
     required String initialText,
@@ -259,6 +260,7 @@ extension _ServerTurn on SendService {
       bool flushImmediately = false,
     }) {
       if (chunk.isEmpty) return;
+      if (!journey.started && chunk.trim().isNotEmpty) journey.chunk();
       if (sendToVoice) {
         setWebSearchActive(false);
       }

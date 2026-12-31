@@ -140,19 +140,22 @@ class _SkillsSheetState extends State<SkillsSheet> {
             ).copyWith(hintText: l.skillsSearch),
           ),
           const SizedBox(height: 10),
-          FeaturesSheetButton(
-            key: const ValueKey('skills-import'),
-            iconPath: 'assets/icons/world.svg',
-            title: l.skillsAddFromGithub,
-            description: l.skillsGithubLink,
-            onTap: () {
-              FocusScope.of(context).unfocus();
-              setState(() {
-                _importing = true;
-                _error = null;
-              });
-            },
-          ),
+          // Leave the results viewport usable with long translations and
+          // large text. Clearing the query restores the import action.
+          if (query.isEmpty)
+            FeaturesSheetButton(
+              key: const ValueKey('skills-import'),
+              iconPath: 'assets/icons/world.svg',
+              title: l.skillsAddFromGithub,
+              description: l.skillsGithubLink,
+              onTap: () {
+                FocusScope.of(context).unfocus();
+                setState(() {
+                  _importing = true;
+                  _error = null;
+                });
+              },
+            ),
           Expanded(
             child: groups.isEmpty
                 ? Center(child: Text(l.skillsEmpty, style: _quiet))

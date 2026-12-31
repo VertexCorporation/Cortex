@@ -3455,46 +3455,47 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get skillsCustom => 'My skills';
+  String get skillsCustom => 'مهاراتي';
 
   @override
-  String get skillsAddFromGithub => 'Add from GitHub';
+  String get skillsAddFromGithub => 'إضافة من GitHub';
 
   @override
-  String get skillsGithubLink => 'SKILL.md from a repository or link';
+  String get skillsGithubLink => 'ملف SKILL.md من مستودع أو رابط';
 
   @override
   String get skillsGithubHelp =>
-      'Paste a GitHub link to a repository or to a SKILL.md file. You see the instructions before you use the skill.';
+      'ألصق رابطًا لمستودع أو ملف SKILL.md على GitHub. ستظهر التعليمات قبل استخدام المهارة.';
 
   @override
-  String get skillsGithubAdd => 'Get skill';
+  String get skillsGithubAdd => 'جلب المهارة';
 
   @override
   String get skillsGithubInvalid =>
-      'Use an https GitHub link to a repository or a SKILL.md file.';
+      'استخدم رابط HTTPS لمستودع أو ملف SKILL.md على GitHub.';
 
   @override
-  String get skillsGithubNotFound => 'No SKILL.md was found at that link.';
+  String get skillsGithubNotFound =>
+      'لم يُعثر على ملف SKILL.md في هذا الرابط.';
 
   @override
-  String get skillsGithubTooLarge => 'That skill file is too large.';
+  String get skillsGithubTooLarge => 'ملف المهارة كبير جدًا.';
 
   @override
   String get skillsGithubRejected =>
-      'This skill was not accepted. Its text is empty, too long or blocked by the safety filter.';
+      'رُفضت المهارة لأن النص فارغ أو طويل جدًا أو حظره فلتر الأمان.';
 
   @override
   String get skillsGithubOffline =>
-      'Could not reach GitHub. Check your connection and try again.';
+      'تعذّر الوصول إلى GitHub. تحقّق من اتصالك وحاول مجددًا.';
 
   @override
   String get skillsGithubLimit =>
-      'You can keep up to 20 imported skills. Remove one first.';
+      'يمكنك الاحتفاظ بما يصل إلى 20 مهارة مستوردة. أزل إحداها أولًا.';
 
   @override
-  String get skillsDeleteConfirm => 'Remove this skill?';
+  String get skillsDeleteConfirm => 'هل تريد إزالة هذه المهارة؟';
 
   @override
-  String get skillsInstructions => 'Instructions';
+  String get skillsInstructions => 'التعليمات';
 }

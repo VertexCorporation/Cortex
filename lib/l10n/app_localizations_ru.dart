@@ -3490,46 +3490,47 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
-  String get skillsCustom => 'My skills';
+  String get skillsCustom => 'Мои навыки';
 
   @override
-  String get skillsAddFromGithub => 'Add from GitHub';
+  String get skillsAddFromGithub => 'Добавить с GitHub';
 
   @override
-  String get skillsGithubLink => 'SKILL.md from a repository or link';
+  String get skillsGithubLink => 'SKILL.md из репозитория или по ссылке';
 
   @override
   String get skillsGithubHelp =>
-      'Paste a GitHub link to a repository or to a SKILL.md file. You see the instructions before you use the skill.';
+      'Вставьте ссылку на репозиторий или файл SKILL.md на GitHub. Перед использованием навыка вы увидите инструкции.';
 
   @override
-  String get skillsGithubAdd => 'Get skill';
+  String get skillsGithubAdd => 'Получить навык';
 
   @override
   String get skillsGithubInvalid =>
-      'Use an https GitHub link to a repository or a SKILL.md file.';
+      'Используйте HTTPS-ссылку на репозиторий или файл SKILL.md на GitHub.';
 
   @override
-  String get skillsGithubNotFound => 'No SKILL.md was found at that link.';
+  String get skillsGithubNotFound =>
+      'По этой ссылке файл SKILL.md не найден.';
 
   @override
-  String get skillsGithubTooLarge => 'That skill file is too large.';
+  String get skillsGithubTooLarge => 'Файл навыка слишком большой.';
 
   @override
   String get skillsGithubRejected =>
-      'This skill was not accepted. Its text is empty, too long or blocked by the safety filter.';
+      'Навык отклонён. Текст пуст, слишком длинный или заблокирован фильтром безопасности.';
 
   @override
   String get skillsGithubOffline =>
-      'Could not reach GitHub. Check your connection and try again.';
+      'Не удалось подключиться к GitHub. Проверьте соединение и повторите попытку.';
 
   @override
   String get skillsGithubLimit =>
-      'You can keep up to 20 imported skills. Remove one first.';
+      'Можно хранить до 20 импортированных навыков. Сначала удалите один.';
 
   @override
-  String get skillsDeleteConfirm => 'Remove this skill?';
+  String get skillsDeleteConfirm => 'Удалить этот навык?';
 
   @override
-  String get skillsInstructions => 'Instructions';
+  String get skillsInstructions => 'Инструкции';
 }

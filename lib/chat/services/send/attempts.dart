@@ -2,6 +2,7 @@ part of '../send.dart';
 
 extension _SendAttempts on SendService {
   Future<String> _executeServerTurn({
+    required TurnJourney journey,
     required String requestedModel,
     required String convId,
     required bool webSearchRequested,
@@ -118,7 +119,9 @@ extension _SendAttempts on SendService {
         final requestText = dynamicFallbackNotice == null
             ? textForApi
             : "$dynamicFallbackNotice\n\n$textForApi";
+        journey.dispatch('online');
         await _sendServerSideMessageWithLoop(
+          journey: journey,
           turnId: userMessage.id!,
           initialText: requestText,
           pluginTurn: pluginTurn,

@@ -1307,5 +1307,18 @@
   "identity": "Identität",
   "accessoryColors": "Accessoirefarben",
   "voicesEmpty": "Noch keine Stimmen verfügbar.",
-  "unlinkExplanation": "Nach dem Entfernen von {method} ist die Anmeldung damit nicht mehr möglich. Verfügbar bleiben: {remaining}."
+  "unlinkExplanation": "Nach dem Entfernen von {method} ist die Anmeldung damit nicht mehr möglich. Verfügbar bleiben: {remaining}.",
+  "skillsCustom": "Meine Fähigkeiten",
+  "skillsAddFromGithub": "Von GitHub hinzufügen",
+  "skillsGithubLink": "SKILL.md aus einem Repository oder über einen Link",
+  "skillsGithubHelp": "Füge einen GitHub-Link zu einem Repository oder einer SKILL.md-Datei ein. Du kannst die Anweisungen vor der Nutzung prüfen.",
+  "skillsGithubAdd": "Fähigkeit abrufen",
+  "skillsGithubInvalid": "Verwende einen HTTPS-Link zu einem GitHub-Repository oder einer SKILL.md-Datei.",
+  "skillsGithubNotFound": "Unter diesem Link wurde keine SKILL.md gefunden.",
+  "skillsGithubTooLarge": "Die Datei ist zu groß.",
+  "skillsGithubRejected": "Fähigkeit abgelehnt. Der Text ist leer, zu lang oder vom Sicherheitsfilter blockiert.",
+  "skillsGithubOffline": "GitHub ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.",
+  "skillsGithubLimit": "Du kannst bis zu 20 importierte Fähigkeiten behalten. Entferne zuerst eine.",
+  "skillsDeleteConfirm": "Diese Fähigkeit entfernen?",
+  "skillsInstructions": "Anweisungen"
 }

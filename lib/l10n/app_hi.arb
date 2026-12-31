@@ -1307,5 +1307,18 @@
   "identity": "पहचान",
   "accessoryColors": "एक्सेसरी के रंग",
   "voicesEmpty": "अभी कोई आवाज़ उपलब्ध नहीं है।",
-  "unlinkExplanation": "{method} हटाने पर आप इस तरीके से साइन इन नहीं कर पाएँगे। आप {remaining} से साइन इन कर सकेंगे।"
+  "unlinkExplanation": "{method} हटाने पर आप इस तरीके से साइन इन नहीं कर पाएँगे। आप {remaining} से साइन इन कर सकेंगे।",
+  "skillsCustom": "मेरे कौशल",
+  "skillsAddFromGithub": "GitHub से जोड़ें",
+  "skillsGithubLink": "रिपॉज़िटरी या लिंक से SKILL.md",
+  "skillsGithubHelp": "GitHub की रिपॉज़िटरी या SKILL.md फ़ाइल का लिंक पेस्ट करें। कौशल इस्तेमाल करने से पहले आपको निर्देश दिखेंगे।",
+  "skillsGithubAdd": "कौशल पाएँ",
+  "skillsGithubInvalid": "GitHub की रिपॉज़िटरी या SKILL.md फ़ाइल का HTTPS लिंक इस्तेमाल करें।",
+  "skillsGithubNotFound": "इस लिंक पर SKILL.md नहीं मिली।",
+  "skillsGithubTooLarge": "कौशल की फ़ाइल बहुत बड़ी है।",
+  "skillsGithubRejected": "कौशल स्वीकार नहीं हुआ। टेक्स्ट खाली है, बहुत लंबा है या सुरक्षा फ़िल्टर ने इसे रोक दिया है।",
+  "skillsGithubOffline": "GitHub से कनेक्ट नहीं हो सका। कनेक्शन जाँचें और फिर कोशिश करें।",
+  "skillsGithubLimit": "आप अधिकतम 20 आयात किए गए कौशल रख सकते हैं। पहले एक हटाएँ।",
+  "skillsDeleteConfirm": "यह कौशल हटाएँ?",
+  "skillsInstructions": "निर्देश"
 }

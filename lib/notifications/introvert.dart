@@ -13,7 +13,7 @@ import 'package:provider/provider.dart';
 
 part 'introvert/animation.dart';
 
-enum NotificationType { success, error, warning, neutral, memoryUpdated }
+enum NotificationType { success, error, warning, neutral, memoryUpdated, review }
 
 class _NotificationStyle {
   final Color backgroundColor;
@@ -23,6 +23,11 @@ class _NotificationStyle {
 
   factory _NotificationStyle.fromType(NotificationType type) {
     switch (type) {
+      case NotificationType.review:
+        return _NotificationStyle(
+          backgroundColor: CortexGlass.ink,
+          icon: Icons.notifications_none_rounded,
+        );
       case NotificationType.memoryUpdated:
         return _NotificationStyle(
           backgroundColor: CortexGlass.ink,
@@ -237,7 +242,12 @@ class IntrovertNotificationService {
     final style = _NotificationStyle.fromType(type);
 
     final route = NoticeRoutes.instance.top;
-    var placement = _placement();
+    final review = type == NotificationType.review;
+    ({bool fromTop, bool drawer, Rect? bounds}) locate() {
+      if (!review) return _placement();
+      return (fromTop: false, drawer: false, bounds: _bounds(composer));
+    }
+    var placement = locate();
     late final OverlayEntry entry;
     // Follow the keyboard while the originating panel is current. Keep
     // its last anchor through reverse animation, pop and route replacement.
@@ -245,7 +255,7 @@ class IntrovertNotificationService {
       if (!entry.mounted || placement.drawer ||
           route != NoticeRoutes.instance.top ||
           (route != null && !route.isCurrent)) return;
-      final next = _placement();
+      final next = locate();
       if (next != placement) {
         placement = next;
         entry.markNeedsBuild();
@@ -264,7 +274,7 @@ class IntrovertNotificationService {
             final top = placement.fromTop;
             final bounds = placement.bounds;
             final isAxonMode = placement.drawer;
-            final aboveSheet = bounds != null && !isAxonMode;
+            final aboveSheet = bounds != null && !isAxonMode && !review;
 
             final inset = media.viewInsets.bottom + media.padding.bottom;
             final bottomPosition = top
@@ -302,6 +312,7 @@ class IntrovertNotificationService {
                           child: Semantics(
                             liveRegion: true,
                             child: _AnimatedNotification(
+                              composerHeight: review ? (bounds?.height ?? 56.0) : null,
                               fromTop: top,
                               aboveSheet: aboveSheet,
                               label: label,

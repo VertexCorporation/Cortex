@@ -3508,46 +3508,48 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get skillsCustom => 'My skills';
+  String get skillsCustom => 'Mis habilidades';
 
   @override
-  String get skillsAddFromGithub => 'Add from GitHub';
+  String get skillsAddFromGithub => 'Añadir desde GitHub';
 
   @override
-  String get skillsGithubLink => 'SKILL.md from a repository or link';
+  String get skillsGithubLink => 'SKILL.md desde un repositorio o enlace';
 
   @override
   String get skillsGithubHelp =>
-      'Paste a GitHub link to a repository or to a SKILL.md file. You see the instructions before you use the skill.';
+      'Pega un enlace de GitHub a un repositorio o archivo SKILL.md. Verás las instrucciones antes de usar la habilidad.';
 
   @override
-  String get skillsGithubAdd => 'Get skill';
+  String get skillsGithubAdd => 'Obtener habilidad';
 
   @override
   String get skillsGithubInvalid =>
-      'Use an https GitHub link to a repository or a SKILL.md file.';
+      'Usa un enlace HTTPS de GitHub a un repositorio o archivo SKILL.md.';
 
   @override
-  String get skillsGithubNotFound => 'No SKILL.md was found at that link.';
+  String get skillsGithubNotFound =>
+      'No se encontró ningún archivo SKILL.md en ese enlace.';
 
   @override
-  String get skillsGithubTooLarge => 'That skill file is too large.';
+  String get skillsGithubTooLarge =>
+      'El archivo de la habilidad es demasiado grande.';
 
   @override
   String get skillsGithubRejected =>
-      'This skill was not accepted. Its text is empty, too long or blocked by the safety filter.';
+      'Habilidad rechazada. El texto está vacío, es demasiado largo o lo ha bloqueado el filtro de seguridad.';
 
   @override
   String get skillsGithubOffline =>
-      'Could not reach GitHub. Check your connection and try again.';
+      'No se pudo acceder a GitHub. Comprueba la conexión e inténtalo de nuevo.';
 
   @override
   String get skillsGithubLimit =>
-      'You can keep up to 20 imported skills. Remove one first.';
+      'Puedes tener hasta 20 habilidades importadas. Elimina una primero.';
 
   @override
-  String get skillsDeleteConfirm => 'Remove this skill?';
+  String get skillsDeleteConfirm => '¿Eliminar esta habilidad?';
 
   @override
-  String get skillsInstructions => 'Instructions';
+  String get skillsInstructions => 'Instrucciones';
 }

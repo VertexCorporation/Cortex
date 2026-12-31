@@ -1307,5 +1307,18 @@
   "identity": "Identitas",
   "accessoryColors": "Warna aksesori",
   "voicesEmpty": "Belum ada suara yang tersedia.",
-  "unlinkExplanation": "Jika {method} dihapus, Anda tidak dapat masuk dengan metode ini lagi. Anda masih dapat menggunakan {remaining}."
+  "unlinkExplanation": "Jika {method} dihapus, Anda tidak dapat masuk dengan metode ini lagi. Anda masih dapat menggunakan {remaining}.",
+  "skillsCustom": "Keahlian saya",
+  "skillsAddFromGithub": "Tambahkan dari GitHub",
+  "skillsGithubLink": "SKILL.md dari repositori atau tautan",
+  "skillsGithubHelp": "Tempel tautan GitHub ke repositori atau file SKILL.md. Anda akan melihat petunjuk sebelum menggunakan keahlian.",
+  "skillsGithubAdd": "Dapatkan keahlian",
+  "skillsGithubInvalid": "Gunakan tautan HTTPS GitHub ke repositori atau file SKILL.md.",
+  "skillsGithubNotFound": "SKILL.md tidak ditemukan di tautan tersebut.",
+  "skillsGithubTooLarge": "File keahlian terlalu besar.",
+  "skillsGithubRejected": "Keahlian ditolak. Teks kosong, terlalu panjang, atau diblokir oleh filter keamanan.",
+  "skillsGithubOffline": "GitHub tidak dapat diakses. Periksa koneksi dan coba lagi.",
+  "skillsGithubLimit": "Anda dapat menyimpan hingga 20 keahlian yang diimpor. Hapus satu terlebih dahulu.",
+  "skillsDeleteConfirm": "Hapus keahlian ini?",
+  "skillsInstructions": "Petunjuk"
 }

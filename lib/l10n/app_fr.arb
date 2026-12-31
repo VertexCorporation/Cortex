@@ -1307,5 +1307,18 @@
   "identity": "Identité",
   "accessoryColors": "Couleurs des accessoires",
   "voicesEmpty": "Aucune voix disponible.",
-  "unlinkExplanation": "Après la suppression de {method}, vous ne pourrez plus vous connecter avec cette méthode. Vous pourrez utiliser {remaining}."
+  "unlinkExplanation": "Après la suppression de {method}, vous ne pourrez plus vous connecter avec cette méthode. Vous pourrez utiliser {remaining}.",
+  "skillsCustom": "Mes compétences",
+  "skillsAddFromGithub": "Ajouter depuis GitHub",
+  "skillsGithubLink": "SKILL.md depuis un dépôt ou un lien",
+  "skillsGithubHelp": "Collez un lien GitHub vers un dépôt ou un fichier SKILL.md. Vous pourrez lire les instructions avant d’utiliser la compétence.",
+  "skillsGithubAdd": "Obtenir la compétence",
+  "skillsGithubInvalid": "Utilisez un lien HTTPS GitHub vers un dépôt ou un fichier SKILL.md.",
+  "skillsGithubNotFound": "Aucun fichier SKILL.md trouvé à cette adresse.",
+  "skillsGithubTooLarge": "Le fichier de compétence est trop volumineux.",
+  "skillsGithubRejected": "Compétence refusée. Le texte est vide, trop long ou bloqué par le filtre de sécurité.",
+  "skillsGithubOffline": "GitHub est inaccessible. Vérifiez votre connexion et réessayez.",
+  "skillsGithubLimit": "Vous pouvez conserver jusqu’à 20 compétences importées. Supprimez-en une d’abord.",
+  "skillsDeleteConfirm": "Supprimer cette compétence ?",
+  "skillsInstructions": "Instructions"
 }

@@ -1090,5 +1090,18 @@
   "identity": "Identitet",
   "accessoryColors": "Tilbehørsfarger",
   "voicesEmpty": "Ingen stemmer tilgjengelig.",
-  "unlinkExplanation": "Fjerner du {method}, kan du ikke lenger logge inn med denne metoden. Du kan fortsatt bruke {remaining}."
+  "unlinkExplanation": "Fjerner du {method}, kan du ikke lenger logge inn med denne metoden. Du kan fortsatt bruke {remaining}.",
+  "skillsCustom": "Mine ferdigheter",
+  "skillsAddFromGithub": "Legg til fra GitHub",
+  "skillsGithubLink": "SKILL.md fra et kodelager eller en lenke",
+  "skillsGithubHelp": "Lim inn en GitHub-lenke til et kodelager eller en SKILL.md-fil. Du ser instruksjonene før du bruker ferdigheten.",
+  "skillsGithubAdd": "Hent ferdighet",
+  "skillsGithubInvalid": "Bruk en HTTPS-lenke til et kodelager eller en SKILL.md-fil på GitHub.",
+  "skillsGithubNotFound": "Fant ingen SKILL.md-fil på denne lenken.",
+  "skillsGithubTooLarge": "Ferdighetsfilen er for stor.",
+  "skillsGithubRejected": "Ferdigheten ble avvist. Teksten er tom, for lang eller blokkert av sikkerhetsfilteret.",
+  "skillsGithubOffline": "Kunne ikke nå GitHub. Sjekk tilkoblingen og prøv igjen.",
+  "skillsGithubLimit": "Du kan ha opptil 20 importerte ferdigheter. Fjern en først.",
+  "skillsDeleteConfirm": "Fjerne denne ferdigheten?",
+  "skillsInstructions": "Instruksjoner"
 }

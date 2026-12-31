@@ -3385,46 +3385,44 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get skillsCustom => 'My skills';
+  String get skillsCustom => 'マイスキル';
 
   @override
-  String get skillsAddFromGithub => 'Add from GitHub';
+  String get skillsAddFromGithub => 'GitHub から追加';
 
   @override
-  String get skillsGithubLink => 'SKILL.md from a repository or link';
+  String get skillsGithubLink => 'リポジトリまたはリンクから SKILL.md を取得';
 
   @override
   String get skillsGithubHelp =>
-      'Paste a GitHub link to a repository or to a SKILL.md file. You see the instructions before you use the skill.';
+      'GitHub のリポジトリまたは SKILL.md ファイルへのリンクを貼り付けてください。スキルを使う前に指示内容を確認できます。';
 
   @override
-  String get skillsGithubAdd => 'Get skill';
+  String get skillsGithubAdd => 'スキルを取得';
 
   @override
   String get skillsGithubInvalid =>
-      'Use an https GitHub link to a repository or a SKILL.md file.';
+      'GitHub のリポジトリまたは SKILL.md ファイルへの HTTPS リンクを使用してください。';
 
   @override
-  String get skillsGithubNotFound => 'No SKILL.md was found at that link.';
+  String get skillsGithubNotFound => 'リンク先に SKILL.md が見つかりません。';
 
   @override
-  String get skillsGithubTooLarge => 'That skill file is too large.';
+  String get skillsGithubTooLarge => 'スキルファイルが大きすぎます。';
 
   @override
   String get skillsGithubRejected =>
-      'This skill was not accepted. Its text is empty, too long or blocked by the safety filter.';
+      'スキルを追加できません。テキストが空か、長すぎるか、安全フィルターでブロックされています。';
 
   @override
-  String get skillsGithubOffline =>
-      'Could not reach GitHub. Check your connection and try again.';
+  String get skillsGithubOffline => 'GitHub に接続できません。接続を確認してもう一度お試しください。';
 
   @override
-  String get skillsGithubLimit =>
-      'You can keep up to 20 imported skills. Remove one first.';
+  String get skillsGithubLimit => 'インポートしたスキルは最大20件まで保存できます。先に1件削除してください。';
 
   @override
-  String get skillsDeleteConfirm => 'Remove this skill?';
+  String get skillsDeleteConfirm => 'このスキルを削除しますか？';
 
   @override
-  String get skillsInstructions => 'Instructions';
+  String get skillsInstructions => '指示内容';
 }

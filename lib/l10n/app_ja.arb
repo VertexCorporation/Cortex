@@ -1307,5 +1307,18 @@
   "identity": "アイデンティティ",
   "accessoryColors": "アクセサリーの色",
   "voicesEmpty": "利用できる音声はまだありません。",
-  "unlinkExplanation": "{method} を削除すると、この方法でログインできなくなります。引き続き {remaining} でログインできます。"
+  "unlinkExplanation": "{method} を削除すると、この方法でログインできなくなります。引き続き {remaining} でログインできます。",
+  "skillsCustom": "マイスキル",
+  "skillsAddFromGithub": "GitHub から追加",
+  "skillsGithubLink": "リポジトリまたはリンクから SKILL.md を取得",
+  "skillsGithubHelp": "GitHub のリポジトリまたは SKILL.md ファイルへのリンクを貼り付けてください。スキルを使う前に指示内容を確認できます。",
+  "skillsGithubAdd": "スキルを取得",
+  "skillsGithubInvalid": "GitHub のリポジトリまたは SKILL.md ファイルへの HTTPS リンクを使用してください。",
+  "skillsGithubNotFound": "リンク先に SKILL.md が見つかりません。",
+  "skillsGithubTooLarge": "スキルファイルが大きすぎます。",
+  "skillsGithubRejected": "スキルを追加できません。テキストが空か、長すぎるか、安全フィルターでブロックされています。",
+  "skillsGithubOffline": "GitHub に接続できません。接続を確認してもう一度お試しください。",
+  "skillsGithubLimit": "インポートしたスキルは最大20件まで保存できます。先に1件削除してください。",
+  "skillsDeleteConfirm": "このスキルを削除しますか？",
+  "skillsInstructions": "指示内容"
 }
