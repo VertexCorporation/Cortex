@@ -6390,11 +6390,35 @@ abstract class AppLocalizations {
   /// **'That skill file is too large.'**
   String get skillsGithubTooLarge;
 
-  /// No description provided for @skillsGithubRejected.
+  /// No description provided for @skillsGithubEmpty.
   ///
   /// In en, this message translates to:
-  /// **'This skill was not accepted. Its text is empty, too long or blocked by the safety filter.'**
-  String get skillsGithubRejected;
+  /// **'This file has no instructions to use.'**
+  String get skillsGithubEmpty;
+
+  /// No description provided for @skillsGithubTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'This skill\'s instructions are longer than {max} characters.'**
+  String skillsGithubTooLong(int max);
+
+  /// No description provided for @skillsGithubBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'The safety filter blocked this skill.'**
+  String get skillsGithubBlocked;
+
+  /// No description provided for @skillsGithubBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'GitHub\'s request limit was reached. Try again later, or paste the link to the SKILL.md file itself.'**
+  String get skillsGithubBusy;
+
+  /// No description provided for @skillsGithubChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a skill'**
+  String get skillsGithubChoose;
 
   /// No description provided for @skillsGithubOffline.
   ///

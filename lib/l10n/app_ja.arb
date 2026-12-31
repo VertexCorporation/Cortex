@@ -1316,9 +1316,13 @@
   "skillsGithubInvalid": "GitHub のリポジトリまたは SKILL.md ファイルへの HTTPS リンクを使用してください。",
   "skillsGithubNotFound": "リンク先に SKILL.md が見つかりません。",
   "skillsGithubTooLarge": "スキルファイルが大きすぎます。",
-  "skillsGithubRejected": "スキルを追加できません。テキストが空か、長すぎるか、安全フィルターでブロックされています。",
   "skillsGithubOffline": "GitHub に接続できません。接続を確認してもう一度お試しください。",
   "skillsGithubLimit": "インポートしたスキルは最大20件まで保存できます。先に1件削除してください。",
   "skillsDeleteConfirm": "このスキルを削除しますか？",
-  "skillsInstructions": "指示内容"
+  "skillsInstructions": "指示内容",
+  "skillsGithubEmpty": "このファイルには使用できる指示がありません。",
+  "skillsGithubTooLong": "このスキルの指示は{max}文字を超えています。",
+  "skillsGithubBlocked": "安全フィルターがこのスキルをブロックしました。",
+  "skillsGithubBusy": "GitHubのリクエスト上限に達しました。後でもう一度試すか、SKILL.mdファイルへの直接リンクを貼り付けてください。",
+  "skillsGithubChoose": "スキルを選択"
 }

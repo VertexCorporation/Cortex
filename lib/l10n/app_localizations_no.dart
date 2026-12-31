@@ -3480,15 +3480,30 @@ class AppLocalizationsNo extends AppLocalizations {
       'Bruk en HTTPS-lenke til et kodelager eller en SKILL.md-fil på GitHub.';
 
   @override
-  String get skillsGithubNotFound =>
-      'Fant ingen SKILL.md-fil på denne lenken.';
+  String get skillsGithubNotFound => 'Fant ingen SKILL.md-fil på denne lenken.';
 
   @override
   String get skillsGithubTooLarge => 'Ferdighetsfilen er for stor.';
 
   @override
-  String get skillsGithubRejected =>
-      'Ferdigheten ble avvist. Teksten er tom, for lang eller blokkert av sikkerhetsfilteret.';
+  String get skillsGithubEmpty =>
+      'Denne filen har ingen brukbare instruksjoner.';
+
+  @override
+  String skillsGithubTooLong(int max) {
+    return 'Instruksjonene til denne ferdigheten er lengre enn $max tegn.';
+  }
+
+  @override
+  String get skillsGithubBlocked =>
+      'Sikkerhetsfilteret blokkerte denne ferdigheten.';
+
+  @override
+  String get skillsGithubBusy =>
+      'Grensen for forespørsler til GitHub er nådd. Prøv igjen senere, eller lim inn lenken direkte til SKILL.md-filen.';
+
+  @override
+  String get skillsGithubChoose => 'Velg en ferdighet';
 
   @override
   String get skillsGithubOffline =>

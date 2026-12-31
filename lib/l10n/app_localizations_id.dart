@@ -3519,8 +3519,23 @@ class AppLocalizationsId extends AppLocalizations {
   String get skillsGithubTooLarge => 'File keahlian terlalu besar.';
 
   @override
-  String get skillsGithubRejected =>
-      'Keahlian ditolak. Teks kosong, terlalu panjang, atau diblokir oleh filter keamanan.';
+  String get skillsGithubEmpty =>
+      'File ini tidak berisi instruksi yang dapat digunakan.';
+
+  @override
+  String skillsGithubTooLong(int max) {
+    return 'Instruksi keahlian ini lebih dari $max karakter.';
+  }
+
+  @override
+  String get skillsGithubBlocked => 'Filter keamanan memblokir keahlian ini.';
+
+  @override
+  String get skillsGithubBusy =>
+      'Batas permintaan GitHub tercapai. Coba lagi nanti atau tempel tautan langsung ke file SKILL.md.';
+
+  @override
+  String get skillsGithubChoose => 'Pilih keahlian';
 
   @override
   String get skillsGithubOffline =>

@@ -1316,9 +1316,13 @@
   "skillsGithubInvalid": "Gebruik een HTTPS-link van GitHub naar een repository of SKILL.md-bestand.",
   "skillsGithubNotFound": "Geen SKILL.md gevonden via deze link.",
   "skillsGithubTooLarge": "Het vaardigheidsbestand is te groot.",
-  "skillsGithubRejected": "Vaardigheid geweigerd. De tekst is leeg, te lang of geblokkeerd door het veiligheidsfilter.",
   "skillsGithubOffline": "GitHub is niet bereikbaar. Controleer je verbinding en probeer het opnieuw.",
   "skillsGithubLimit": "Je kunt maximaal 20 geïmporteerde vaardigheden bewaren. Verwijder er eerst een.",
   "skillsDeleteConfirm": "Deze vaardigheid verwijderen?",
-  "skillsInstructions": "Instructies"
+  "skillsInstructions": "Instructies",
+  "skillsGithubEmpty": "Dit bestand bevat geen bruikbare instructies.",
+  "skillsGithubTooLong": "De instructies van deze vaardigheid zijn langer dan {max} tekens.",
+  "skillsGithubBlocked": "Het veiligheidsfilter heeft deze vaardigheid geblokkeerd.",
+  "skillsGithubBusy": "De aanvraaglimiet van GitHub is bereikt. Probeer het later opnieuw of plak de link rechtstreeks naar het SKILL.md-bestand.",
+  "skillsGithubChoose": "Kies een vaardigheid"
 }

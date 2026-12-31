@@ -1069,9 +1069,13 @@
   "skillsGithubInvalid": "Použijte HTTPS odkaz na repozitář nebo soubor SKILL.md na GitHubu.",
   "skillsGithubNotFound": "Na tomto odkazu nebyl nalezen soubor SKILL.md.",
   "skillsGithubTooLarge": "Soubor dovednosti je příliš velký.",
-  "skillsGithubRejected": "Dovednost nebyla přijata. Text je prázdný, příliš dlouhý nebo ho zablokoval bezpečnostní filtr.",
   "skillsGithubOffline": "GitHub není dostupný. Zkontrolujte připojení a zkuste to znovu.",
   "skillsGithubLimit": "Můžete mít až 20 importovaných dovedností. Nejdřív jednu odeberte.",
   "skillsDeleteConfirm": "Odebrat tuto dovednost?",
-  "skillsInstructions": "Pokyny"
+  "skillsInstructions": "Pokyny",
+  "skillsGithubEmpty": "V tomto souboru nejsou žádné použitelné pokyny.",
+  "skillsGithubTooLong": "Pokyny této dovednosti jsou delší než {max} znaků.",
+  "skillsGithubBlocked": "Bezpečnostní filtr tuto dovednost zablokoval.",
+  "skillsGithubBusy": "Byl dosažen limit požadavků GitHubu. Zkuste to později nebo vložte odkaz přímo na soubor SKILL.md.",
+  "skillsGithubChoose": "Vyberte dovednost"
 }

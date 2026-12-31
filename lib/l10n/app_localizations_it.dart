@@ -3527,8 +3527,24 @@ class AppLocalizationsIt extends AppLocalizations {
   String get skillsGithubTooLarge => 'Il file dell’abilità è troppo grande.';
 
   @override
-  String get skillsGithubRejected =>
-      'Abilità rifiutata. Il testo è vuoto, troppo lungo o bloccato dal filtro di sicurezza.';
+  String get skillsGithubEmpty =>
+      'Questo file non contiene istruzioni utilizzabili.';
+
+  @override
+  String skillsGithubTooLong(int max) {
+    return 'Le istruzioni di questa abilità superano i $max caratteri.';
+  }
+
+  @override
+  String get skillsGithubBlocked =>
+      'Il filtro di sicurezza ha bloccato questa abilità.';
+
+  @override
+  String get skillsGithubBusy =>
+      'È stato raggiunto il limite di richieste di GitHub. Riprova più tardi o incolla il link diretto al file SKILL.md.';
+
+  @override
+  String get skillsGithubChoose => 'Scegli un\'abilità';
 
   @override
   String get skillsGithubOffline =>

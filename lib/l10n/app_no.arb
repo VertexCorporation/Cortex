@@ -1099,9 +1099,13 @@
   "skillsGithubInvalid": "Bruk en HTTPS-lenke til et kodelager eller en SKILL.md-fil på GitHub.",
   "skillsGithubNotFound": "Fant ingen SKILL.md-fil på denne lenken.",
   "skillsGithubTooLarge": "Ferdighetsfilen er for stor.",
-  "skillsGithubRejected": "Ferdigheten ble avvist. Teksten er tom, for lang eller blokkert av sikkerhetsfilteret.",
   "skillsGithubOffline": "Kunne ikke nå GitHub. Sjekk tilkoblingen og prøv igjen.",
   "skillsGithubLimit": "Du kan ha opptil 20 importerte ferdigheter. Fjern en først.",
   "skillsDeleteConfirm": "Fjerne denne ferdigheten?",
-  "skillsInstructions": "Instruksjoner"
+  "skillsInstructions": "Instruksjoner",
+  "skillsGithubEmpty": "Denne filen har ingen brukbare instruksjoner.",
+  "skillsGithubTooLong": "Instruksjonene til denne ferdigheten er lengre enn {max} tegn.",
+  "skillsGithubBlocked": "Sikkerhetsfilteret blokkerte denne ferdigheten.",
+  "skillsGithubBusy": "Grensen for forespørsler til GitHub er nådd. Prøv igjen senere, eller lim inn lenken direkte til SKILL.md-filen.",
+  "skillsGithubChoose": "Velg en ferdighet"
 }

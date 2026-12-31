@@ -1316,9 +1316,13 @@
   "skillsGithubInvalid": "Gunakan tautan HTTPS GitHub ke repositori atau file SKILL.md.",
   "skillsGithubNotFound": "SKILL.md tidak ditemukan di tautan tersebut.",
   "skillsGithubTooLarge": "File keahlian terlalu besar.",
-  "skillsGithubRejected": "Keahlian ditolak. Teks kosong, terlalu panjang, atau diblokir oleh filter keamanan.",
   "skillsGithubOffline": "GitHub tidak dapat diakses. Periksa koneksi dan coba lagi.",
   "skillsGithubLimit": "Anda dapat menyimpan hingga 20 keahlian yang diimpor. Hapus satu terlebih dahulu.",
   "skillsDeleteConfirm": "Hapus keahlian ini?",
-  "skillsInstructions": "Petunjuk"
+  "skillsInstructions": "Petunjuk",
+  "skillsGithubEmpty": "File ini tidak berisi instruksi yang dapat digunakan.",
+  "skillsGithubTooLong": "Instruksi keahlian ini lebih dari {max} karakter.",
+  "skillsGithubBlocked": "Filter keamanan memblokir keahlian ini.",
+  "skillsGithubBusy": "Batas permintaan GitHub tercapai. Coba lagi nanti atau tempel tautan langsung ke file SKILL.md.",
+  "skillsGithubChoose": "Pilih keahlian"
 }

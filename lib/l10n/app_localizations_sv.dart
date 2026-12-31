@@ -3507,8 +3507,24 @@ class AppLocalizationsSv extends AppLocalizations {
   String get skillsGithubTooLarge => 'Färdighetsfilen är för stor.';
 
   @override
-  String get skillsGithubRejected =>
-      'Färdigheten avvisades. Texten är tom, för lång eller blockerad av säkerhetsfiltret.';
+  String get skillsGithubEmpty =>
+      'Den här filen har inga användbara instruktioner.';
+
+  @override
+  String skillsGithubTooLong(int max) {
+    return 'Instruktionerna för den här färdigheten är längre än $max tecken.';
+  }
+
+  @override
+  String get skillsGithubBlocked =>
+      'Säkerhetsfiltret blockerade den här färdigheten.';
+
+  @override
+  String get skillsGithubBusy =>
+      'GitHubs gräns för förfrågningar har nåtts. Försök igen senare eller klistra in länken direkt till SKILL.md-filen.';
+
+  @override
+  String get skillsGithubChoose => 'Välj en färdighet';
 
   @override
   String get skillsGithubOffline =>

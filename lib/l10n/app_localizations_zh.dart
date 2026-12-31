@@ -3349,7 +3349,21 @@ class AppLocalizationsZh extends AppLocalizations {
   String get skillsGithubTooLarge => '技能文件过大。';
 
   @override
-  String get skillsGithubRejected => '技能未通过审核。文本为空、过长或被安全过滤器拦截。';
+  String get skillsGithubEmpty => '此文件中没有可用的指令。';
+
+  @override
+  String skillsGithubTooLong(int max) {
+    return '此技能的指令超过 $max 个字符。';
+  }
+
+  @override
+  String get skillsGithubBlocked => '安全过滤器已阻止此技能。';
+
+  @override
+  String get skillsGithubBusy => '已达到 GitHub 的请求上限。请稍后重试，或直接粘贴 SKILL.md 文件的链接。';
+
+  @override
+  String get skillsGithubChoose => '选择技能';
 
   @override
   String get skillsGithubOffline => '无法连接到 GitHub。请检查网络连接后重试。';

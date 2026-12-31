@@ -3497,8 +3497,23 @@ class AppLocalizationsTr extends AppLocalizations {
   String get skillsGithubTooLarge => 'Bu skill dosyası çok büyük.';
 
   @override
-  String get skillsGithubRejected =>
-      'Bu skill kabul edilmedi. Metni boş, çok uzun ya da güvenlik filtresine takıldı.';
+  String get skillsGithubEmpty =>
+      'Bu dosyada kullanılabilecek bir talimat yok.';
+
+  @override
+  String skillsGithubTooLong(int max) {
+    return 'Bu skill\'in talimatları $max karakterden uzun.';
+  }
+
+  @override
+  String get skillsGithubBlocked => 'Güvenlik filtresi bu skill\'i engelledi.';
+
+  @override
+  String get skillsGithubBusy =>
+      'GitHub\'ın istek sınırı doldu. Sonra tekrar dene ya da doğrudan SKILL.md dosyasının bağlantısını yapıştır.';
+
+  @override
+  String get skillsGithubChoose => 'Bir skill seç';
 
   @override
   String get skillsGithubOffline =>

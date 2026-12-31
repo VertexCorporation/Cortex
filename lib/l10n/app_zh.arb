@@ -1316,9 +1316,13 @@
   "skillsGithubInvalid": "请使用指向 GitHub 仓库或 SKILL.md 文件的 HTTPS 链接。",
   "skillsGithubNotFound": "该链接下未找到 SKILL.md。",
   "skillsGithubTooLarge": "技能文件过大。",
-  "skillsGithubRejected": "技能未通过审核。文本为空、过长或被安全过滤器拦截。",
   "skillsGithubOffline": "无法连接到 GitHub。请检查网络连接后重试。",
   "skillsGithubLimit": "最多可保留 20 个导入的技能。请先移除一个。",
   "skillsDeleteConfirm": "移除此技能？",
-  "skillsInstructions": "指令"
+  "skillsInstructions": "指令",
+  "skillsGithubEmpty": "此文件中没有可用的指令。",
+  "skillsGithubTooLong": "此技能的指令超过 {max} 个字符。",
+  "skillsGithubBlocked": "安全过滤器已阻止此技能。",
+  "skillsGithubBusy": "已达到 GitHub 的请求上限。请稍后重试，或直接粘贴 SKILL.md 文件的链接。",
+  "skillsGithubChoose": "选择技能"
 }

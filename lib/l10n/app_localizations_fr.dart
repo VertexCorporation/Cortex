@@ -3554,8 +3554,24 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le fichier de compétence est trop volumineux.';
 
   @override
-  String get skillsGithubRejected =>
-      'Compétence refusée. Le texte est vide, trop long ou bloqué par le filtre de sécurité.';
+  String get skillsGithubEmpty =>
+      'Ce fichier ne contient aucune instruction utilisable.';
+
+  @override
+  String skillsGithubTooLong(int max) {
+    return 'Les instructions de cette compétence dépassent $max caractères.';
+  }
+
+  @override
+  String get skillsGithubBlocked =>
+      'Le filtre de sécurité a bloqué cette compétence.';
+
+  @override
+  String get skillsGithubBusy =>
+      'La limite de requêtes de GitHub est atteinte. Réessayez plus tard ou collez le lien direct vers le fichier SKILL.md.';
+
+  @override
+  String get skillsGithubChoose => 'Choisir une compétence';
 
   @override
   String get skillsGithubOffline =>

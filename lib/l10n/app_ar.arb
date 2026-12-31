@@ -1316,9 +1316,13 @@
   "skillsGithubInvalid": "استخدم رابط HTTPS لمستودع أو ملف SKILL.md على GitHub.",
   "skillsGithubNotFound": "لم يُعثر على ملف SKILL.md في هذا الرابط.",
   "skillsGithubTooLarge": "ملف المهارة كبير جدًا.",
-  "skillsGithubRejected": "رُفضت المهارة لأن النص فارغ أو طويل جدًا أو حظره فلتر الأمان.",
   "skillsGithubOffline": "تعذّر الوصول إلى GitHub. تحقّق من اتصالك وحاول مجددًا.",
   "skillsGithubLimit": "يمكنك الاحتفاظ بما يصل إلى 20 مهارة مستوردة. أزل إحداها أولًا.",
   "skillsDeleteConfirm": "هل تريد إزالة هذه المهارة؟",
-  "skillsInstructions": "التعليمات"
+  "skillsInstructions": "التعليمات",
+  "skillsGithubEmpty": "لا توجد تعليمات قابلة للاستخدام في هذا الملف.",
+  "skillsGithubTooLong": "تعليمات هذه المهارة أطول من {max} حرف.",
+  "skillsGithubBlocked": "حظر مرشح الأمان هذه المهارة.",
+  "skillsGithubBusy": "وصل GitHub إلى حد الطلبات. حاول لاحقًا أو الصق رابط ملف SKILL.md نفسه.",
+  "skillsGithubChoose": "اختر مهارة"
 }

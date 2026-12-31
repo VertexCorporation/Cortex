@@ -3520,12 +3520,27 @@ class AppLocalizationsPt extends AppLocalizations {
       'Nenhum arquivo SKILL.md encontrado nesse link.';
 
   @override
-  String get skillsGithubTooLarge =>
-      'O arquivo da habilidade é grande demais.';
+  String get skillsGithubTooLarge => 'O arquivo da habilidade é grande demais.';
 
   @override
-  String get skillsGithubRejected =>
-      'Habilidade recusada. O texto está vazio, é longo demais ou foi bloqueado pelo filtro de segurança.';
+  String get skillsGithubEmpty =>
+      'Este arquivo não tem instruções utilizáveis.';
+
+  @override
+  String skillsGithubTooLong(int max) {
+    return 'As instruções desta habilidade passam de $max caracteres.';
+  }
+
+  @override
+  String get skillsGithubBlocked =>
+      'O filtro de segurança bloqueou esta habilidade.';
+
+  @override
+  String get skillsGithubBusy =>
+      'O limite de solicitações do GitHub foi atingido. Tente mais tarde ou cole o link direto do arquivo SKILL.md.';
+
+  @override
+  String get skillsGithubChoose => 'Escolha uma habilidade';
 
   @override
   String get skillsGithubOffline =>

@@ -3411,8 +3411,22 @@ class AppLocalizationsJa extends AppLocalizations {
   String get skillsGithubTooLarge => 'スキルファイルが大きすぎます。';
 
   @override
-  String get skillsGithubRejected =>
-      'スキルを追加できません。テキストが空か、長すぎるか、安全フィルターでブロックされています。';
+  String get skillsGithubEmpty => 'このファイルには使用できる指示がありません。';
+
+  @override
+  String skillsGithubTooLong(int max) {
+    return 'このスキルの指示は$max文字を超えています。';
+  }
+
+  @override
+  String get skillsGithubBlocked => '安全フィルターがこのスキルをブロックしました。';
+
+  @override
+  String get skillsGithubBusy =>
+      'GitHubのリクエスト上限に達しました。後でもう一度試すか、SKILL.mdファイルへの直接リンクを貼り付けてください。';
+
+  @override
+  String get skillsGithubChoose => 'スキルを選択';
 
   @override
   String get skillsGithubOffline => 'GitHub に接続できません。接続を確認してもう一度お試しください。';

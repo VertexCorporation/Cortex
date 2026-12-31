@@ -3504,8 +3504,24 @@ class AppLocalizationsAz extends AppLocalizations {
   String get skillsGithubTooLarge => 'Bacarıq faylı çox böyükdür.';
 
   @override
-  String get skillsGithubRejected =>
-      'Bacarıq qəbul edilmədi. Mətn boşdur, çox uzundur və ya təhlükəsizlik filtri onu bloklayıb.';
+  String get skillsGithubEmpty =>
+      'Bu faylda istifadə oluna bilən təlimat yoxdur.';
+
+  @override
+  String skillsGithubTooLong(int max) {
+    return 'Bu bacarığın təlimatları $max simvoldan uzundur.';
+  }
+
+  @override
+  String get skillsGithubBlocked =>
+      'Təhlükəsizlik filtri bu bacarığı blokladı.';
+
+  @override
+  String get skillsGithubBusy =>
+      'GitHub sorğu limiti dolub. Sonra yenidən cəhd et və ya birbaşa SKILL.md faylının keçidini yapışdır.';
+
+  @override
+  String get skillsGithubChoose => 'Bacarıq seç';
 
   @override
   String get skillsGithubOffline =>

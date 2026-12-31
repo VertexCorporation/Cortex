@@ -3516,8 +3516,23 @@ class AppLocalizationsHu extends AppLocalizations {
   String get skillsGithubTooLarge => 'A készségfájl túl nagy.';
 
   @override
-  String get skillsGithubRejected =>
-      'A készség elutasítva. A szöveg üres, túl hosszú vagy a biztonsági szűrő letiltotta.';
+  String get skillsGithubEmpty => 'Ebben a fájlban nincs használható utasítás.';
+
+  @override
+  String skillsGithubTooLong(int max) {
+    return 'A készség utasításai hosszabbak $max karakternél.';
+  }
+
+  @override
+  String get skillsGithubBlocked =>
+      'A biztonsági szűrő letiltotta ezt a készséget.';
+
+  @override
+  String get skillsGithubBusy =>
+      'A GitHub elérte a kérések korlátját. Próbáld később, vagy illeszd be közvetlenül a SKILL.md fájl linkjét.';
+
+  @override
+  String get skillsGithubChoose => 'Válassz készséget';
 
   @override
   String get skillsGithubOffline =>

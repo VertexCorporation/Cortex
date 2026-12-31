@@ -1316,9 +1316,13 @@
   "skillsGithubInvalid": "Usa un enlace HTTPS de GitHub a un repositorio o archivo SKILL.md.",
   "skillsGithubNotFound": "No se encontró ningún archivo SKILL.md en ese enlace.",
   "skillsGithubTooLarge": "El archivo de la habilidad es demasiado grande.",
-  "skillsGithubRejected": "Habilidad rechazada. El texto está vacío, es demasiado largo o lo ha bloqueado el filtro de seguridad.",
   "skillsGithubOffline": "No se pudo acceder a GitHub. Comprueba la conexión e inténtalo de nuevo.",
   "skillsGithubLimit": "Puedes tener hasta 20 habilidades importadas. Elimina una primero.",
   "skillsDeleteConfirm": "¿Eliminar esta habilidad?",
-  "skillsInstructions": "Instrucciones"
+  "skillsInstructions": "Instrucciones",
+  "skillsGithubEmpty": "Este archivo no contiene instrucciones utilizables.",
+  "skillsGithubTooLong": "Las instrucciones de esta habilidad superan los {max} caracteres.",
+  "skillsGithubBlocked": "El filtro de seguridad bloqueó esta habilidad.",
+  "skillsGithubBusy": "Se alcanzó el límite de solicitudes de GitHub. Inténtalo más tarde o pega el enlace directo al archivo SKILL.md.",
+  "skillsGithubChoose": "Elige una habilidad"
 }

@@ -3475,15 +3475,29 @@ class AppLocalizationsAr extends AppLocalizations {
       'استخدم رابط HTTPS لمستودع أو ملف SKILL.md على GitHub.';
 
   @override
-  String get skillsGithubNotFound =>
-      'لم يُعثر على ملف SKILL.md في هذا الرابط.';
+  String get skillsGithubNotFound => 'لم يُعثر على ملف SKILL.md في هذا الرابط.';
 
   @override
   String get skillsGithubTooLarge => 'ملف المهارة كبير جدًا.';
 
   @override
-  String get skillsGithubRejected =>
-      'رُفضت المهارة لأن النص فارغ أو طويل جدًا أو حظره فلتر الأمان.';
+  String get skillsGithubEmpty =>
+      'لا توجد تعليمات قابلة للاستخدام في هذا الملف.';
+
+  @override
+  String skillsGithubTooLong(int max) {
+    return 'تعليمات هذه المهارة أطول من $max حرف.';
+  }
+
+  @override
+  String get skillsGithubBlocked => 'حظر مرشح الأمان هذه المهارة.';
+
+  @override
+  String get skillsGithubBusy =>
+      'وصل GitHub إلى حد الطلبات. حاول لاحقًا أو الصق رابط ملف SKILL.md نفسه.';
+
+  @override
+  String get skillsGithubChoose => 'اختر مهارة';
 
   @override
   String get skillsGithubOffline =>

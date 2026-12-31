@@ -3510,15 +3510,29 @@ class AppLocalizationsRu extends AppLocalizations {
       'Используйте HTTPS-ссылку на репозиторий или файл SKILL.md на GitHub.';
 
   @override
-  String get skillsGithubNotFound =>
-      'По этой ссылке файл SKILL.md не найден.';
+  String get skillsGithubNotFound => 'По этой ссылке файл SKILL.md не найден.';
 
   @override
   String get skillsGithubTooLarge => 'Файл навыка слишком большой.';
 
   @override
-  String get skillsGithubRejected =>
-      'Навык отклонён. Текст пуст, слишком длинный или заблокирован фильтром безопасности.';
+  String get skillsGithubEmpty => 'В этом файле нет пригодных инструкций.';
+
+  @override
+  String skillsGithubTooLong(int max) {
+    return 'Длина инструкций этого навыка превышает $max символов.';
+  }
+
+  @override
+  String get skillsGithubBlocked =>
+      'Фильтр безопасности заблокировал этот навык.';
+
+  @override
+  String get skillsGithubBusy =>
+      'Достигнут лимит запросов GitHub. Попробуйте позже или вставьте прямую ссылку на файл SKILL.md.';
+
+  @override
+  String get skillsGithubChoose => 'Выберите навык';
 
   @override
   String get skillsGithubOffline =>

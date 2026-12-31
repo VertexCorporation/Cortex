@@ -3505,8 +3505,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get skillsAddFromGithub => 'Toevoegen vanuit GitHub';
 
   @override
-  String get skillsGithubLink =>
-      'SKILL.md uit een repository of via een link';
+  String get skillsGithubLink => 'SKILL.md uit een repository of via een link';
 
   @override
   String get skillsGithubHelp =>
@@ -3526,8 +3525,24 @@ class AppLocalizationsNl extends AppLocalizations {
   String get skillsGithubTooLarge => 'Het vaardigheidsbestand is te groot.';
 
   @override
-  String get skillsGithubRejected =>
-      'Vaardigheid geweigerd. De tekst is leeg, te lang of geblokkeerd door het veiligheidsfilter.';
+  String get skillsGithubEmpty =>
+      'Dit bestand bevat geen bruikbare instructies.';
+
+  @override
+  String skillsGithubTooLong(int max) {
+    return 'De instructies van deze vaardigheid zijn langer dan $max tekens.';
+  }
+
+  @override
+  String get skillsGithubBlocked =>
+      'Het veiligheidsfilter heeft deze vaardigheid geblokkeerd.';
+
+  @override
+  String get skillsGithubBusy =>
+      'De aanvraaglimiet van GitHub is bereikt. Probeer het later opnieuw of plak de link rechtstreeks naar het SKILL.md-bestand.';
+
+  @override
+  String get skillsGithubChoose => 'Kies een vaardigheid';
 
   @override
   String get skillsGithubOffline =>

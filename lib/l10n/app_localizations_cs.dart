@@ -3496,8 +3496,24 @@ class AppLocalizationsCs extends AppLocalizations {
   String get skillsGithubTooLarge => 'Soubor dovednosti je příliš velký.';
 
   @override
-  String get skillsGithubRejected =>
-      'Dovednost nebyla přijata. Text je prázdný, příliš dlouhý nebo ho zablokoval bezpečnostní filtr.';
+  String get skillsGithubEmpty =>
+      'V tomto souboru nejsou žádné použitelné pokyny.';
+
+  @override
+  String skillsGithubTooLong(int max) {
+    return 'Pokyny této dovednosti jsou delší než $max znaků.';
+  }
+
+  @override
+  String get skillsGithubBlocked =>
+      'Bezpečnostní filtr tuto dovednost zablokoval.';
+
+  @override
+  String get skillsGithubBusy =>
+      'Byl dosažen limit požadavků GitHubu. Zkuste to později nebo vložte odkaz přímo na soubor SKILL.md.';
+
+  @override
+  String get skillsGithubChoose => 'Vyberte dovednost';
 
   @override
   String get skillsGithubOffline =>

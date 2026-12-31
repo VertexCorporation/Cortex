@@ -3416,15 +3416,28 @@ class AppLocalizationsKo extends AppLocalizations {
   String get skillsGithubTooLarge => '스킬 파일이 너무 큽니다.';
 
   @override
-  String get skillsGithubRejected =>
-      '스킬이 거부되었습니다. 텍스트가 비어 있거나 너무 길거나 안전 필터에 의해 차단되었습니다.';
+  String get skillsGithubEmpty => '이 파일에는 사용할 수 있는 지침이 없습니다.';
+
+  @override
+  String skillsGithubTooLong(int max) {
+    return '이 스킬의 지침이 $max자를 초과합니다.';
+  }
+
+  @override
+  String get skillsGithubBlocked => '안전 필터가 이 스킬을 차단했습니다.';
+
+  @override
+  String get skillsGithubBusy =>
+      'GitHub 요청 한도에 도달했습니다. 나중에 다시 시도하거나 SKILL.md 파일의 링크를 직접 붙여넣으세요.';
+
+  @override
+  String get skillsGithubChoose => '스킬 선택';
 
   @override
   String get skillsGithubOffline => 'GitHub에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.';
 
   @override
-  String get skillsGithubLimit =>
-      '가져온 스킬은 최대 20개까지 저장할 수 있습니다. 먼저 하나를 삭제하세요.';
+  String get skillsGithubLimit => '가져온 스킬은 최대 20개까지 저장할 수 있습니다. 먼저 하나를 삭제하세요.';
 
   @override
   String get skillsDeleteConfirm => '이 스킬을 삭제할까요?';

@@ -1316,9 +1316,13 @@
   "skillsGithubInvalid": "GitHub की रिपॉज़िटरी या SKILL.md फ़ाइल का HTTPS लिंक इस्तेमाल करें।",
   "skillsGithubNotFound": "इस लिंक पर SKILL.md नहीं मिली।",
   "skillsGithubTooLarge": "कौशल की फ़ाइल बहुत बड़ी है।",
-  "skillsGithubRejected": "कौशल स्वीकार नहीं हुआ। टेक्स्ट खाली है, बहुत लंबा है या सुरक्षा फ़िल्टर ने इसे रोक दिया है।",
   "skillsGithubOffline": "GitHub से कनेक्ट नहीं हो सका। कनेक्शन जाँचें और फिर कोशिश करें।",
   "skillsGithubLimit": "आप अधिकतम 20 आयात किए गए कौशल रख सकते हैं। पहले एक हटाएँ।",
   "skillsDeleteConfirm": "यह कौशल हटाएँ?",
-  "skillsInstructions": "निर्देश"
+  "skillsInstructions": "निर्देश",
+  "skillsGithubEmpty": "इस फ़ाइल में उपयोग करने योग्य निर्देश नहीं हैं।",
+  "skillsGithubTooLong": "इस कौशल के निर्देश {max} वर्णों से लंबे हैं।",
+  "skillsGithubBlocked": "सुरक्षा फ़िल्टर ने इस कौशल को रोक दिया।",
+  "skillsGithubBusy": "GitHub की अनुरोध सीमा पूरी हो गई है। बाद में कोशिश करें या सीधे SKILL.md फ़ाइल का लिंक पेस्ट करें।",
+  "skillsGithubChoose": "कौशल चुनें"
 }
