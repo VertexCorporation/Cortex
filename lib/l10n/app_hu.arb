@@ -1060,5 +1060,18 @@
   "identity": "Identitás",
   "accessoryColors": "Kiegészítők színei",
   "voicesEmpty": "Nincs elérhető hang.",
-  "unlinkExplanation": "A(z) {method} eltávolítása után ezzel a módszerrel nem jelentkezhet be. Továbbra is használható: {remaining}."
+  "unlinkExplanation": "A(z) {method} eltávolítása után ezzel a módszerrel nem jelentkezhet be. Továbbra is használható: {remaining}.",
+  "skillsCustom": "Saját készségek",
+  "skillsAddFromGithub": "Hozzáadás a GitHubról",
+  "skillsGithubLink": "SKILL.md tárolóból vagy hivatkozással",
+  "skillsGithubHelp": "Illeszd be egy GitHub-tároló vagy SKILL.md fájl hivatkozását. Használat előtt láthatod az utasításokat.",
+  "skillsGithubAdd": "Készség letöltése",
+  "skillsGithubInvalid": "Használj GitHub-tárolóra vagy SKILL.md fájlra mutató HTTPS-hivatkozást.",
+  "skillsGithubNotFound": "A hivatkozáson nem található SKILL.md fájl.",
+  "skillsGithubTooLarge": "A készségfájl túl nagy.",
+  "skillsGithubRejected": "A készség elutasítva. A szöveg üres, túl hosszú vagy a biztonsági szűrő letiltotta.",
+  "skillsGithubOffline": "A GitHub nem érhető el. Ellenőrizd a kapcsolatot, és próbáld újra.",
+  "skillsGithubLimit": "Legfeljebb 20 importált készséged lehet. Előbb távolíts el egyet.",
+  "skillsDeleteConfirm": "Eltávolítod ezt a készséget?",
+  "skillsInstructions": "Utasítások"
 }

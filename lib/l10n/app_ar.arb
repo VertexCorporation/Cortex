@@ -1307,5 +1307,18 @@
   "identity": "الهوية",
   "accessoryColors": "ألوان الملحقات",
   "voicesEmpty": "لا توجد أصوات متاحة حاليًا.",
-  "unlinkExplanation": "بعد إزالة {method} لن تتمكن من تسجيل الدخول بهذه الطريقة. يمكنك استخدام {remaining}."
+  "unlinkExplanation": "بعد إزالة {method} لن تتمكن من تسجيل الدخول بهذه الطريقة. يمكنك استخدام {remaining}.",
+  "skillsCustom": "مهاراتي",
+  "skillsAddFromGithub": "إضافة من GitHub",
+  "skillsGithubLink": "ملف SKILL.md من مستودع أو رابط",
+  "skillsGithubHelp": "ألصق رابطًا لمستودع أو ملف SKILL.md على GitHub. ستظهر التعليمات قبل استخدام المهارة.",
+  "skillsGithubAdd": "جلب المهارة",
+  "skillsGithubInvalid": "استخدم رابط HTTPS لمستودع أو ملف SKILL.md على GitHub.",
+  "skillsGithubNotFound": "لم يُعثر على ملف SKILL.md في هذا الرابط.",
+  "skillsGithubTooLarge": "ملف المهارة كبير جدًا.",
+  "skillsGithubRejected": "رُفضت المهارة لأن النص فارغ أو طويل جدًا أو حظره فلتر الأمان.",
+  "skillsGithubOffline": "تعذّر الوصول إلى GitHub. تحقّق من اتصالك وحاول مجددًا.",
+  "skillsGithubLimit": "يمكنك الاحتفاظ بما يصل إلى 20 مهارة مستوردة. أزل إحداها أولًا.",
+  "skillsDeleteConfirm": "هل تريد إزالة هذه المهارة؟",
+  "skillsInstructions": "التعليمات"
 }

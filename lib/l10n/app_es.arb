@@ -1307,5 +1307,18 @@
   "identity": "Identidad",
   "accessoryColors": "Colores de accesorios",
   "voicesEmpty": "Aún no hay voces disponibles.",
-  "unlinkExplanation": "Si eliminas {method}, no podrás iniciar sesión con ese método. Podrás seguir usando {remaining}."
+  "unlinkExplanation": "Si eliminas {method}, no podrás iniciar sesión con ese método. Podrás seguir usando {remaining}.",
+  "skillsCustom": "Mis habilidades",
+  "skillsAddFromGithub": "Añadir desde GitHub",
+  "skillsGithubLink": "SKILL.md desde un repositorio o enlace",
+  "skillsGithubHelp": "Pega un enlace de GitHub a un repositorio o archivo SKILL.md. Verás las instrucciones antes de usar la habilidad.",
+  "skillsGithubAdd": "Obtener habilidad",
+  "skillsGithubInvalid": "Usa un enlace HTTPS de GitHub a un repositorio o archivo SKILL.md.",
+  "skillsGithubNotFound": "No se encontró ningún archivo SKILL.md en ese enlace.",
+  "skillsGithubTooLarge": "El archivo de la habilidad es demasiado grande.",
+  "skillsGithubRejected": "Habilidad rechazada. El texto está vacío, es demasiado largo o lo ha bloqueado el filtro de seguridad.",
+  "skillsGithubOffline": "No se pudo acceder a GitHub. Comprueba la conexión e inténtalo de nuevo.",
+  "skillsGithubLimit": "Puedes tener hasta 20 habilidades importadas. Elimina una primero.",
+  "skillsDeleteConfirm": "¿Eliminar esta habilidad?",
+  "skillsInstructions": "Instrucciones"
 }

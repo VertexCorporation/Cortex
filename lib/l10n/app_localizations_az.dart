@@ -3478,46 +3478,46 @@ class AppLocalizationsAz extends AppLocalizations {
   }
 
   @override
-  String get skillsCustom => 'My skills';
+  String get skillsCustom => 'Bacarıqlarım';
 
   @override
-  String get skillsAddFromGithub => 'Add from GitHub';
+  String get skillsAddFromGithub => 'GitHub-dan əlavə et';
 
   @override
-  String get skillsGithubLink => 'SKILL.md from a repository or link';
+  String get skillsGithubLink => 'Repozitoriyadan və ya keçidlə SKILL.md';
 
   @override
   String get skillsGithubHelp =>
-      'Paste a GitHub link to a repository or to a SKILL.md file. You see the instructions before you use the skill.';
+      'GitHub repozitoriyasına və ya SKILL.md faylına keçidi yapışdırın. Bacarıqdan istifadə etməzdən əvvəl təlimatları görəcəksiniz.';
 
   @override
-  String get skillsGithubAdd => 'Get skill';
+  String get skillsGithubAdd => 'Bacarığı əldə et';
 
   @override
   String get skillsGithubInvalid =>
-      'Use an https GitHub link to a repository or a SKILL.md file.';
+      'GitHub repozitoriyasına və ya SKILL.md faylına HTTPS keçidindən istifadə edin.';
 
   @override
-  String get skillsGithubNotFound => 'No SKILL.md was found at that link.';
+  String get skillsGithubNotFound => 'Bu keçiddə SKILL.md tapılmadı.';
 
   @override
-  String get skillsGithubTooLarge => 'That skill file is too large.';
+  String get skillsGithubTooLarge => 'Bacarıq faylı çox böyükdür.';
 
   @override
   String get skillsGithubRejected =>
-      'This skill was not accepted. Its text is empty, too long or blocked by the safety filter.';
+      'Bacarıq qəbul edilmədi. Mətn boşdur, çox uzundur və ya təhlükəsizlik filtri onu bloklayıb.';
 
   @override
   String get skillsGithubOffline =>
-      'Could not reach GitHub. Check your connection and try again.';
+      'GitHub-a qoşulmaq olmadı. Bağlantınızı yoxlayıb yenidən cəhd edin.';
 
   @override
   String get skillsGithubLimit =>
-      'You can keep up to 20 imported skills. Remove one first.';
+      'Ən çox 20 idxal edilmiş bacarıq saxlaya bilərsiniz. Əvvəlcə birini silin.';
 
   @override
-  String get skillsDeleteConfirm => 'Remove this skill?';
+  String get skillsDeleteConfirm => 'Bu bacarıq silinsin?';
 
   @override
-  String get skillsInstructions => 'Instructions';
+  String get skillsInstructions => 'Təlimatlar';
 }

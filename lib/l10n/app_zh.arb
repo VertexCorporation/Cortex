@@ -1307,5 +1307,18 @@
   "identity": "身份",
   "accessoryColors": "配饰颜色",
   "voicesEmpty": "暂无可用语音。",
-  "unlinkExplanation": "移除 {method} 后将无法使用该方式登录。仍可使用以下方式登录：{remaining}。"
+  "unlinkExplanation": "移除 {method} 后将无法使用该方式登录。仍可使用以下方式登录：{remaining}。",
+  "skillsCustom": "我的技能",
+  "skillsAddFromGithub": "从 GitHub 添加",
+  "skillsGithubLink": "从仓库或链接获取 SKILL.md",
+  "skillsGithubHelp": "粘贴 GitHub 仓库或 SKILL.md 文件的链接。使用技能前可查看指令。",
+  "skillsGithubAdd": "获取技能",
+  "skillsGithubInvalid": "请使用指向 GitHub 仓库或 SKILL.md 文件的 HTTPS 链接。",
+  "skillsGithubNotFound": "该链接下未找到 SKILL.md。",
+  "skillsGithubTooLarge": "技能文件过大。",
+  "skillsGithubRejected": "技能未通过审核。文本为空、过长或被安全过滤器拦截。",
+  "skillsGithubOffline": "无法连接到 GitHub。请检查网络连接后重试。",
+  "skillsGithubLimit": "最多可保留 20 个导入的技能。请先移除一个。",
+  "skillsDeleteConfirm": "移除此技能？",
+  "skillsInstructions": "指令"
 }

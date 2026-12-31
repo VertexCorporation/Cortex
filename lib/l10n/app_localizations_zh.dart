@@ -3325,46 +3325,41 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get skillsCustom => 'My skills';
+  String get skillsCustom => '我的技能';
 
   @override
-  String get skillsAddFromGithub => 'Add from GitHub';
+  String get skillsAddFromGithub => '从 GitHub 添加';
 
   @override
-  String get skillsGithubLink => 'SKILL.md from a repository or link';
+  String get skillsGithubLink => '从仓库或链接获取 SKILL.md';
 
   @override
-  String get skillsGithubHelp =>
-      'Paste a GitHub link to a repository or to a SKILL.md file. You see the instructions before you use the skill.';
+  String get skillsGithubHelp => '粘贴 GitHub 仓库或 SKILL.md 文件的链接。使用技能前可查看指令。';
 
   @override
-  String get skillsGithubAdd => 'Get skill';
+  String get skillsGithubAdd => '获取技能';
 
   @override
-  String get skillsGithubInvalid =>
-      'Use an https GitHub link to a repository or a SKILL.md file.';
+  String get skillsGithubInvalid => '请使用指向 GitHub 仓库或 SKILL.md 文件的 HTTPS 链接。';
 
   @override
-  String get skillsGithubNotFound => 'No SKILL.md was found at that link.';
+  String get skillsGithubNotFound => '该链接下未找到 SKILL.md。';
 
   @override
-  String get skillsGithubTooLarge => 'That skill file is too large.';
+  String get skillsGithubTooLarge => '技能文件过大。';
 
   @override
-  String get skillsGithubRejected =>
-      'This skill was not accepted. Its text is empty, too long or blocked by the safety filter.';
+  String get skillsGithubRejected => '技能未通过审核。文本为空、过长或被安全过滤器拦截。';
 
   @override
-  String get skillsGithubOffline =>
-      'Could not reach GitHub. Check your connection and try again.';
+  String get skillsGithubOffline => '无法连接到 GitHub。请检查网络连接后重试。';
 
   @override
-  String get skillsGithubLimit =>
-      'You can keep up to 20 imported skills. Remove one first.';
+  String get skillsGithubLimit => '最多可保留 20 个导入的技能。请先移除一个。';
 
   @override
-  String get skillsDeleteConfirm => 'Remove this skill?';
+  String get skillsDeleteConfirm => '移除此技能？';
 
   @override
-  String get skillsInstructions => 'Instructions';
+  String get skillsInstructions => '指令';
 }

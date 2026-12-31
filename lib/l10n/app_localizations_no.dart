@@ -3460,46 +3460,47 @@ class AppLocalizationsNo extends AppLocalizations {
   }
 
   @override
-  String get skillsCustom => 'My skills';
+  String get skillsCustom => 'Mine ferdigheter';
 
   @override
-  String get skillsAddFromGithub => 'Add from GitHub';
+  String get skillsAddFromGithub => 'Legg til fra GitHub';
 
   @override
-  String get skillsGithubLink => 'SKILL.md from a repository or link';
+  String get skillsGithubLink => 'SKILL.md fra et kodelager eller en lenke';
 
   @override
   String get skillsGithubHelp =>
-      'Paste a GitHub link to a repository or to a SKILL.md file. You see the instructions before you use the skill.';
+      'Lim inn en GitHub-lenke til et kodelager eller en SKILL.md-fil. Du ser instruksjonene før du bruker ferdigheten.';
 
   @override
-  String get skillsGithubAdd => 'Get skill';
+  String get skillsGithubAdd => 'Hent ferdighet';
 
   @override
   String get skillsGithubInvalid =>
-      'Use an https GitHub link to a repository or a SKILL.md file.';
+      'Bruk en HTTPS-lenke til et kodelager eller en SKILL.md-fil på GitHub.';
 
   @override
-  String get skillsGithubNotFound => 'No SKILL.md was found at that link.';
+  String get skillsGithubNotFound =>
+      'Fant ingen SKILL.md-fil på denne lenken.';
 
   @override
-  String get skillsGithubTooLarge => 'That skill file is too large.';
+  String get skillsGithubTooLarge => 'Ferdighetsfilen er for stor.';
 
   @override
   String get skillsGithubRejected =>
-      'This skill was not accepted. Its text is empty, too long or blocked by the safety filter.';
+      'Ferdigheten ble avvist. Teksten er tom, for lang eller blokkert av sikkerhetsfilteret.';
 
   @override
   String get skillsGithubOffline =>
-      'Could not reach GitHub. Check your connection and try again.';
+      'Kunne ikke nå GitHub. Sjekk tilkoblingen og prøv igjen.';
 
   @override
   String get skillsGithubLimit =>
-      'You can keep up to 20 imported skills. Remove one first.';
+      'Du kan ha opptil 20 importerte ferdigheter. Fjern en først.';
 
   @override
-  String get skillsDeleteConfirm => 'Remove this skill?';
+  String get skillsDeleteConfirm => 'Fjerne denne ferdigheten?';
 
   @override
-  String get skillsInstructions => 'Instructions';
+  String get skillsInstructions => 'Instruksjoner';
 }

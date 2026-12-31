@@ -1060,5 +1060,18 @@
   "identity": "Identitet",
   "accessoryColors": "Tillbehörsfärger",
   "voicesEmpty": "Inga röster tillgängliga.",
-  "unlinkExplanation": "Om du tar bort {method} kan du inte längre logga in med den metoden. Du kan använda {remaining}."
+  "unlinkExplanation": "Om du tar bort {method} kan du inte längre logga in med den metoden. Du kan använda {remaining}.",
+  "skillsCustom": "Mina färdigheter",
+  "skillsAddFromGithub": "Lägg till från GitHub",
+  "skillsGithubLink": "SKILL.md från ett kodarkiv eller en länk",
+  "skillsGithubHelp": "Klistra in en GitHub-länk till ett kodarkiv eller en SKILL.md-fil. Du ser instruktionerna innan du använder färdigheten.",
+  "skillsGithubAdd": "Hämta färdighet",
+  "skillsGithubInvalid": "Använd en HTTPS-länk till ett kodarkiv eller en SKILL.md-fil på GitHub.",
+  "skillsGithubNotFound": "Ingen SKILL.md hittades på den här länken.",
+  "skillsGithubTooLarge": "Färdighetsfilen är för stor.",
+  "skillsGithubRejected": "Färdigheten avvisades. Texten är tom, för lång eller blockerad av säkerhetsfiltret.",
+  "skillsGithubOffline": "Det gick inte att nå GitHub. Kontrollera anslutningen och försök igen.",
+  "skillsGithubLimit": "Du kan ha upp till 20 importerade färdigheter. Ta bort en först.",
+  "skillsDeleteConfirm": "Ta bort den här färdigheten?",
+  "skillsInstructions": "Instruktioner"
 }

@@ -3489,46 +3489,47 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get skillsCustom => 'My skills';
+  String get skillsCustom => 'Saját készségek';
 
   @override
-  String get skillsAddFromGithub => 'Add from GitHub';
+  String get skillsAddFromGithub => 'Hozzáadás a GitHubról';
 
   @override
-  String get skillsGithubLink => 'SKILL.md from a repository or link';
+  String get skillsGithubLink => 'SKILL.md tárolóból vagy hivatkozással';
 
   @override
   String get skillsGithubHelp =>
-      'Paste a GitHub link to a repository or to a SKILL.md file. You see the instructions before you use the skill.';
+      'Illeszd be egy GitHub-tároló vagy SKILL.md fájl hivatkozását. Használat előtt láthatod az utasításokat.';
 
   @override
-  String get skillsGithubAdd => 'Get skill';
+  String get skillsGithubAdd => 'Készség letöltése';
 
   @override
   String get skillsGithubInvalid =>
-      'Use an https GitHub link to a repository or a SKILL.md file.';
+      'Használj GitHub-tárolóra vagy SKILL.md fájlra mutató HTTPS-hivatkozást.';
 
   @override
-  String get skillsGithubNotFound => 'No SKILL.md was found at that link.';
+  String get skillsGithubNotFound =>
+      'A hivatkozáson nem található SKILL.md fájl.';
 
   @override
-  String get skillsGithubTooLarge => 'That skill file is too large.';
+  String get skillsGithubTooLarge => 'A készségfájl túl nagy.';
 
   @override
   String get skillsGithubRejected =>
-      'This skill was not accepted. Its text is empty, too long or blocked by the safety filter.';
+      'A készség elutasítva. A szöveg üres, túl hosszú vagy a biztonsági szűrő letiltotta.';
 
   @override
   String get skillsGithubOffline =>
-      'Could not reach GitHub. Check your connection and try again.';
+      'A GitHub nem érhető el. Ellenőrizd a kapcsolatot, és próbáld újra.';
 
   @override
   String get skillsGithubLimit =>
-      'You can keep up to 20 imported skills. Remove one first.';
+      'Legfeljebb 20 importált készséged lehet. Előbb távolíts el egyet.';
 
   @override
-  String get skillsDeleteConfirm => 'Remove this skill?';
+  String get skillsDeleteConfirm => 'Eltávolítod ezt a készséget?';
 
   @override
-  String get skillsInstructions => 'Instructions';
+  String get skillsInstructions => 'Utasítások';
 }

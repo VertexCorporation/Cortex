@@ -1307,5 +1307,18 @@
   "identity": "Идентичность",
   "accessoryColors": "Цвета аксессуаров",
   "voicesEmpty": "Пока нет доступных голосов.",
-  "unlinkExplanation": "После удаления {method} войти этим способом будет нельзя. Доступные способы входа: {remaining}."
+  "unlinkExplanation": "После удаления {method} войти этим способом будет нельзя. Доступные способы входа: {remaining}.",
+  "skillsCustom": "Мои навыки",
+  "skillsAddFromGithub": "Добавить с GitHub",
+  "skillsGithubLink": "SKILL.md из репозитория или по ссылке",
+  "skillsGithubHelp": "Вставьте ссылку на репозиторий или файл SKILL.md на GitHub. Перед использованием навыка вы увидите инструкции.",
+  "skillsGithubAdd": "Получить навык",
+  "skillsGithubInvalid": "Используйте HTTPS-ссылку на репозиторий или файл SKILL.md на GitHub.",
+  "skillsGithubNotFound": "По этой ссылке файл SKILL.md не найден.",
+  "skillsGithubTooLarge": "Файл навыка слишком большой.",
+  "skillsGithubRejected": "Навык отклонён. Текст пуст, слишком длинный или заблокирован фильтром безопасности.",
+  "skillsGithubOffline": "Не удалось подключиться к GitHub. Проверьте соединение и повторите попытку.",
+  "skillsGithubLimit": "Можно хранить до 20 импортированных навыков. Сначала удалите один.",
+  "skillsDeleteConfirm": "Удалить этот навык?",
+  "skillsInstructions": "Инструкции"
 }

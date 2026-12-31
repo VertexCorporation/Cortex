@@ -3469,46 +3469,47 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get skillsCustom => 'My skills';
+  String get skillsCustom => 'Moje dovednosti';
 
   @override
-  String get skillsAddFromGithub => 'Add from GitHub';
+  String get skillsAddFromGithub => 'Přidat z GitHubu';
 
   @override
-  String get skillsGithubLink => 'SKILL.md from a repository or link';
+  String get skillsGithubLink => 'SKILL.md z repozitáře nebo odkazu';
 
   @override
   String get skillsGithubHelp =>
-      'Paste a GitHub link to a repository or to a SKILL.md file. You see the instructions before you use the skill.';
+      'Vložte odkaz na repozitář nebo soubor SKILL.md na GitHubu. Před použitím dovednosti uvidíte pokyny.';
 
   @override
-  String get skillsGithubAdd => 'Get skill';
+  String get skillsGithubAdd => 'Získat dovednost';
 
   @override
   String get skillsGithubInvalid =>
-      'Use an https GitHub link to a repository or a SKILL.md file.';
+      'Použijte HTTPS odkaz na repozitář nebo soubor SKILL.md na GitHubu.';
 
   @override
-  String get skillsGithubNotFound => 'No SKILL.md was found at that link.';
+  String get skillsGithubNotFound =>
+      'Na tomto odkazu nebyl nalezen soubor SKILL.md.';
 
   @override
-  String get skillsGithubTooLarge => 'That skill file is too large.';
+  String get skillsGithubTooLarge => 'Soubor dovednosti je příliš velký.';
 
   @override
   String get skillsGithubRejected =>
-      'This skill was not accepted. Its text is empty, too long or blocked by the safety filter.';
+      'Dovednost nebyla přijata. Text je prázdný, příliš dlouhý nebo ho zablokoval bezpečnostní filtr.';
 
   @override
   String get skillsGithubOffline =>
-      'Could not reach GitHub. Check your connection and try again.';
+      'GitHub není dostupný. Zkontrolujte připojení a zkuste to znovu.';
 
   @override
   String get skillsGithubLimit =>
-      'You can keep up to 20 imported skills. Remove one first.';
+      'Můžete mít až 20 importovaných dovedností. Nejdřív jednu odeberte.';
 
   @override
-  String get skillsDeleteConfirm => 'Remove this skill?';
+  String get skillsDeleteConfirm => 'Odebrat tuto dovednost?';
 
   @override
-  String get skillsInstructions => 'Instructions';
+  String get skillsInstructions => 'Pokyny';
 }

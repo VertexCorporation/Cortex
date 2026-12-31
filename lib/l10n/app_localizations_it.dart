@@ -3500,46 +3500,47 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get skillsCustom => 'My skills';
+  String get skillsCustom => 'Le mie abilità';
 
   @override
-  String get skillsAddFromGithub => 'Add from GitHub';
+  String get skillsAddFromGithub => 'Aggiungi da GitHub';
 
   @override
-  String get skillsGithubLink => 'SKILL.md from a repository or link';
+  String get skillsGithubLink => 'SKILL.md da un repository o da un link';
 
   @override
   String get skillsGithubHelp =>
-      'Paste a GitHub link to a repository or to a SKILL.md file. You see the instructions before you use the skill.';
+      'Incolla un link GitHub a un repository o a un file SKILL.md. Vedrai le istruzioni prima di usare l’abilità.';
 
   @override
-  String get skillsGithubAdd => 'Get skill';
+  String get skillsGithubAdd => 'Ottieni abilità';
 
   @override
   String get skillsGithubInvalid =>
-      'Use an https GitHub link to a repository or a SKILL.md file.';
+      'Usa un link HTTPS di GitHub a un repository o a un file SKILL.md.';
 
   @override
-  String get skillsGithubNotFound => 'No SKILL.md was found at that link.';
+  String get skillsGithubNotFound =>
+      'Nessun file SKILL.md trovato a questo indirizzo.';
 
   @override
-  String get skillsGithubTooLarge => 'That skill file is too large.';
+  String get skillsGithubTooLarge => 'Il file dell’abilità è troppo grande.';
 
   @override
   String get skillsGithubRejected =>
-      'This skill was not accepted. Its text is empty, too long or blocked by the safety filter.';
+      'Abilità rifiutata. Il testo è vuoto, troppo lungo o bloccato dal filtro di sicurezza.';
 
   @override
   String get skillsGithubOffline =>
-      'Could not reach GitHub. Check your connection and try again.';
+      'GitHub non è raggiungibile. Controlla la connessione e riprova.';
 
   @override
   String get skillsGithubLimit =>
-      'You can keep up to 20 imported skills. Remove one first.';
+      'Puoi conservare fino a 20 abilità importate. Prima rimuovine una.';
 
   @override
-  String get skillsDeleteConfirm => 'Remove this skill?';
+  String get skillsDeleteConfirm => 'Rimuovere questa abilità?';
 
   @override
-  String get skillsInstructions => 'Instructions';
+  String get skillsInstructions => 'Istruzioni';
 }
