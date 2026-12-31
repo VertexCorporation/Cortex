@@ -391,6 +391,7 @@ class SkillImporter {
   Future<String> _download(
     Uri uri, [
     int maxBytes = GitHubSkills.maxBytes,
+    int redirects = 3,
   ]) async {
     Response<dynamic> response;
     try {
@@ -415,6 +416,17 @@ class SkillImporter {
     }
     if (status == 429 || (status == 403 && uri.host == 'api.github.com')) {
       throw const SkillImportException(SkillImportError.busy);
+    }
+    // The API redirects the old name of a renamed or moved repository.
+    if (const {301, 302, 307, 308}.contains(status) && redirects > 0) {
+      final target = Uri.tryParse(response.headers.value('location') ?? '');
+      if (target != null &&
+          uri.host == 'api.github.com' &&
+          target.scheme == 'https' &&
+          target.host == uri.host &&
+          target.port == uri.port) {
+        return _download(target, maxBytes, redirects - 1);
+      }
     }
     if (status != 200) {
       throw const SkillImportException(SkillImportError.unavailable);

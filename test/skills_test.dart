@@ -509,6 +509,34 @@ Write release notes from the changes the user shares. Group them into new featur
     );
   });
 
+  test('a renamed repository is followed, but only inside the GitHub API',
+      () async {
+    final git = _Git();
+    final importer = SkillImporter(dio: Dio()..httpClientAdapter = git);
+    const old = 'https://api.github.com/repos/acme/old';
+    const moved = 'https://api.github.com/repositories/7';
+    git.redirects[old] = moved;
+    git.routes[moved] = (200, '{"default_branch":"main"}');
+    git.routes['https://raw.githubusercontent.com/acme/old/main/SKILL.md'] =
+        (200, 'Answer in rhymes.');
+    final skill = await importer.fetch('https://github.com/acme/old');
+    expect(skill.instruction, 'Answer in rhymes.');
+
+    Future<void> refuses(String target) async {
+      git.redirects[old] = target;
+      git.routes[target] = (200, '{"default_branch":"main"}');
+      await expectLater(
+        importer.fetch('https://github.com/acme/old'),
+        throwsA(isA<SkillImportException>()
+            .having((e) => e.code, 'code', SkillImportError.unavailable)),
+      );
+    }
+
+    await refuses('https://example.com/repositories/7');
+    await refuses('http://api.github.com/repositories/7');
+    await refuses(old);
+  });
+
   group('a link without its own SKILL.md', () {
     const raw = 'https://raw.githubusercontent.com/acme/skills/main';
     late _Git git;
@@ -790,6 +818,7 @@ Write release notes from the changes the user shares. Group them into new featur
 
 class _Git implements HttpClientAdapter {
   final routes = <String, (int, String)>{};
+  final redirects = <String, String>{};
   final seen = <String>[];
 
   @override
@@ -800,6 +829,11 @@ class _Git implements HttpClientAdapter {
   ) async {
     final url = options.uri.toString();
     seen.add(url);
+    if (redirects[url] case final target?) {
+      return ResponseBody.fromString('{}', 301, headers: {
+        'location': [target],
+      });
+    }
     final route = routes[url];
     if (route == null) return ResponseBody.fromString('{}', 404);
     return ResponseBody.fromString(route.$2, route.$1);
