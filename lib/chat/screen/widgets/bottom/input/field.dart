@@ -214,10 +214,10 @@ class _ComposerHint extends StatelessWidget {
       textScaler: MediaQuery.textScalerOf(context),
       maxLines: 1,
     )..layout();
-    final boxes = offset < 0 ? const <dynamic>[] : painter.getBoxesForSelection(
+    final boxes = offset < 0 ? null : painter.getBoxesForSelection(
       TextSelection(baseOffset: offset, extentOffset: offset + short.length),
     );
-    final double dx = boxes.isEmpty ? 0.0 : direction == TextDirection.rtl
+    final double dx = boxes == null || boxes.isEmpty ? 0.0 : direction == TextDirection.rtl
         ? boxes.first.right - painter.width : boxes.first.left;
     painter.dispose();
     final blend = const Interval(.72, 1).transform(progress);
@@ -225,7 +225,7 @@ class _ComposerHint extends StatelessWidget {
       child: Stack(
         alignment: AlignmentDirectional.centerStart,
         children: [
-          Opacity(opacity: blend, child: label(full)),
+          FadeTransition(opacity: AlwaysStoppedAnimation(blend), child: label(full)),
           Transform.translate(
             offset: Offset(dx * progress, 0),
             child: Opacity(opacity: 1 - blend, child: label(short)),

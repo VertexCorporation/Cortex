@@ -277,9 +277,8 @@ void _registerDictation() {
       expect(capsule.center.dx, closeTo(width / 2, .5));
       expect(capsule.bottom, closeTo(1000 - 19, .5));
       if (width == 390) {
-        final previous = (width - 32) * .68 * .85 - (3 * width * .086 + 54);
-        // Reclaim the old 14px inset plus 6px field padding down to 4px.
-        expect(collapsed.width, closeTo(2 * previous + 16, .5));
+        expect(capsule.width, closeTo((width - 32) * .64, .5));
+        expect(collapsed.width, greaterThan(70));
       }
       expect(find.byType(AddPhotoButton).hitTestable(), findsOneWidget);
       expect(find.byType(MicButton).hitTestable(), findsOneWidget);

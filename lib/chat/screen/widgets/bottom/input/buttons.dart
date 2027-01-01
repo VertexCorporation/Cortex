@@ -134,8 +134,8 @@ class ActionButtonWidget extends StatelessWidget {
           FadeTransition(opacity: animation, child: child),
       child: KeyedSubtree(
         key: ValueKey((rightButtonKey, isEnabled, isActionPermitted, isConnected,
-          inputProvider.featureMode, context.watch<ChatSessionProvider>().modelId)),
-        child: rightButton,
+          inputProvider.featureMode, context.watch<ChatSessionProvider?>()?.selectedModel?.id)),
+        child: KeyedSubtree(key: rightButtonKey, child: rightButton),
       ),
     );
 

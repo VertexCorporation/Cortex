@@ -17,7 +17,7 @@ class CortexApiKeys {
 
     validate();
     final result = await FirebaseFunctions.instanceFor(region: 'europe-west1')
-         .httpsCallable('cortexApiKeys', options: HttpsCallableOptions(
+        .httpsCallable('cortexApiKeys', options: HttpsCallableOptions(
           timeout: const Duration(seconds: 20),
         ))
         .call({'action': action, if (user != null) 'owner': user.uid, ...args});

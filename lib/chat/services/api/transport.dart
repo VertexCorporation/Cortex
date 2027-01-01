@@ -231,7 +231,7 @@ extension _ApiTransport on ApiService {
           onWebSearchActive: onWebSearchActive,
           onTitleReceived: onTitleReceived,
           onResponseModel: onResponseModel,
-    onServerFallback: onServerFallback,
+          onServerFallback: onServerFallback,
         );
 
         return await completer.future;

@@ -431,7 +431,7 @@ extension _ApiServiceRequests on ApiService {
       onWebSearchActive: onWebSearchActive,
       onTitleReceived: onTitleReceived,
       onResponseModel: onResponseModel,
-    onServerFallback: onServerFallback,
+      onServerFallback: onServerFallback,
       customInstruction: customInstruction,
       userMemory: userMemory,
       characterRole: characterRole,

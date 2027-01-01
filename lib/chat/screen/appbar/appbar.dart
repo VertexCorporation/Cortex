@@ -1,7 +1,6 @@
 import 'package:cortex/design.dart';
 // lib/chat/screen/appbar/appbar.dart
 
-
 import 'package:cortex/chat/flux.dart';
 
 import 'package:cortex/app.dart';
