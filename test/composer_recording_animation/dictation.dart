@@ -415,7 +415,7 @@ void _registerDictation() {
 
     final plus = tester.getRect(find.byType(AddPhotoButton));
     expect(tester.getRect(shortFinder).left - plus.right, closeTo(4, .5));
-    // Both labels now share the caret anchor during the cross-fade.
+    // The English anchor stays at the caret while the labels trade places.
     focus.requestFocus();
     // Focus is delivered first, then layout schedules the shared capsule
     // controller after the frame. Start timing from its first ticker frame.
@@ -424,6 +424,10 @@ void _registerDictation() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 125));
     final midShort = tester.getRect(shortFinder);
+    final outgoing = tester.widgetList<Opacity>(
+      find.ancestor(of: shortFinder, matching: find.byType(Opacity)),
+    );
+    expect(outgoing.any((o) => o.opacity == 0), isTrue);
     final midFull = tester.getRect(fullFinder);
     expect(midFull.left, closeTo(midShort.left, .5));
     final fades = tester.widgetList<FadeTransition>(

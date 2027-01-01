@@ -220,15 +220,17 @@ class _ComposerHint extends StatelessWidget {
     final double dx = boxes == null || boxes.isEmpty ? 0.0 : direction == TextDirection.rtl
         ? boxes.first.right - painter.width : boxes.first.left;
     painter.dispose();
-    final blend = const Interval(.72, 1).transform(progress);
+    // Retire the moving label before the full line paints its own copy.
+    final outgoing = 1 - const Interval(0, .62).transform(progress);
+    final incoming = const Interval(.62, 1).transform(progress);
     return ExcludeSemantics(
       child: Stack(
         alignment: AlignmentDirectional.centerStart,
         children: [
-          FadeTransition(opacity: AlwaysStoppedAnimation(blend), child: label(full)),
+          FadeTransition(opacity: AlwaysStoppedAnimation(incoming), child: label(full)),
           Transform.translate(
             offset: Offset(dx * progress, 0),
-            child: Opacity(opacity: 1 - blend, child: label(short)),
+            child: Opacity(opacity: outgoing, child: label(short)),
           ),
         ],
       ),
