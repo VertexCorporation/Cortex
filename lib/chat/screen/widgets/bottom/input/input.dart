@@ -94,7 +94,10 @@ double composerCapsuleInset(double viewportWidth, {required bool expanded}) {
     final width = fixed + (slot * 1.85).clamp(0.0, maxSlot);
     share = (width / available).clamp(0.0, 1.0);
   }
-  return available * (1.0 - share) / 2.0;
+  final inset = available * (1.0 - share) / 2.0;
+  // The platform caret snaps to physical pixels. Align the active text origin
+  // to a whole logical pixel as well so the first glyph stays clear of it.
+  return expanded ? inset.roundToDouble() : inset;
 }
 
 class InputField extends StatefulWidget {

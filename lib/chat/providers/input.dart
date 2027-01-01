@@ -368,9 +368,6 @@ class InputProvider with ChangeNotifier {
   // -------------------- Attachment Management --------------------
 
   void addAttachment(File file, {required bool isImage}) {
-    debugPrint(
-      "InputProvider: addAttachment called. Current count: ${_attachments.length}. New file: ${file.path}",
-    );
     if (_attachments.length >= 9) {
       debugPrint("InputProvider: Attachment limit reached. Ignoring.");
       return;
@@ -381,9 +378,6 @@ class InputProvider with ChangeNotifier {
         file: file,
         type: isImage ? AttachmentType.image : AttachmentType.document,
       ),
-    );
-    debugPrint(
-      "InputProvider: Attachment added. New count: ${_attachments.length}. Notifying listeners.",
     );
     notifyListeners();
   }

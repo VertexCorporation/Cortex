@@ -417,9 +417,12 @@ void _registerDictation() {
     expect(tester.getRect(shortFinder).left - plus.right, closeTo(4, .5));
     // Both labels now share the caret anchor during the cross-fade.
     focus.requestFocus();
-    await tester.pump(); // builds the expanded state, starts the cross-fade
-    await tester.pump(); // the cross-fade ticker's first frame (zero elapsed)
-    await tester.pump(const Duration(milliseconds: 125)); // mid-fade
+    // Focus is delivered first, then layout schedules the shared capsule
+    // controller after the frame. Start timing from its first ticker frame.
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 125));
     final midShort = tester.getRect(shortFinder);
     final midFull = tester.getRect(fullFinder);
     expect(midFull.left, closeTo(midShort.left, .5));
@@ -435,8 +438,8 @@ void _registerDictation() {
     expect(fullText.style!.fontSize, fontSize);
     expect(fullText.overflow, isNot(TextOverflow.ellipsis));
 
-    // Collapsing reverses the transition back to the short label.
-    focus.unfocus();
+    // Tapping empty space must also collapse the editor on touch devices.
+    await tester.tapAt(const Offset(20, 200));
     await tester.pumpAndSettle();
     expect(shortFinder, findsOneWidget);
     expect(fullFinder, findsNothing);

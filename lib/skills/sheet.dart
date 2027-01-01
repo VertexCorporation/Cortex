@@ -143,7 +143,8 @@ class _SkillsSheetState extends State<SkillsSheet> {
           (category, foundCustom)
         else
           (category, found.where((s) => s.category == category).toList()),
-    ].where((group) => group.$2.isNotEmpty).toList();
+    ].where((group) => group.$2.isNotEmpty ||
+        (group.$1 == SkillCategory.learning && modes.isNotEmpty)).toList();
     return SizedBox(
       height: MediaQuery.sizeOf(context).height * .7,
       child: Column(
@@ -185,14 +186,6 @@ class _SkillsSheetState extends State<SkillsSheet> {
                 : ListView(
                     padding: const EdgeInsets.only(bottom: 8),
                     children: [
-                      for (final mode in modes)
-                        FeaturesSheetButton(
-                          iconPath: 'assets/icons/${mode.$4}.svg',
-                          title: mode.$2,
-                          description: mode.$3,
-                          isSelected: widget.input?.featureMode == mode.$1,
-                          onTap: () => Navigator.pop(context, mode.$1),
-                        ),
                       for (var i = 0; i < groups.length; i++) ...[
                         if (i > 0)
                           Divider(
@@ -209,6 +202,15 @@ class _SkillsSheetState extends State<SkillsSheet> {
                             style: _quiet,
                           ),
                         ),
+                        if (groups[i].$1 == SkillCategory.learning)
+                          for (final mode in modes)
+                            FeaturesSheetButton(
+                              iconPath: 'assets/icons/${mode.$4}.svg',
+                              title: mode.$2,
+                              description: mode.$3,
+                              isSelected: widget.input?.featureMode == mode.$1,
+                              onTap: () => Navigator.pop(context, mode.$1),
+                            ),
                         for (final skill in groups[i].$2)
                           FeaturesSheetButton(
                             key: ValueKey(skill),
