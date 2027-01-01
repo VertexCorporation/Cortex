@@ -21,6 +21,8 @@ import '../../notifications/introvert.dart';
 import '../../server/subscription.dart';
 import '../../server/user.dart';
 
+import 'store_catalog.dart';
+
 part 'receipt.dart';
 
 part 'offer.dart';
@@ -396,6 +398,11 @@ class FundsBackend with ChangeNotifier {
     }
   }
 
+  Future<void>? _loadingProducts;
+
+  Future<void> _fetchProductDetails() => _loadingProducts ??=
+      _loadProductDetails().whenComplete(() => _loadingProducts = null);
+
   Future<bool>? _refreshingCatalog;
 
   /// Refresh only product metadata, never reattach purchase listeners,
@@ -404,7 +411,8 @@ class FundsBackend with ChangeNotifier {
       _reloadCatalog().whenComplete(() => _refreshingCatalog = null);
 
   Future<bool> _reloadCatalog() async {
-    if (isPurchasePending || isRestoringPurchases || isLoading) return false;
+    if (isPurchasePending || isRestoringPurchases || isLoading ||
+        _loadingProducts != null) return false;
     try {
       if (!kReleaseMode) {
         _products = _mockProducts;

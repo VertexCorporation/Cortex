@@ -69,7 +69,7 @@ TrialInfo? getTrialInfo(ProductDetails? product) {
 }
 
 extension FundsProducts on FundsBackend {
-  Future<void> _fetchProductDetails() async {
+  Future<void> _loadProductDetails() async {
     if (AppDataState().needsRefresh) {
       CacheService.invalidate(CacheKey.premiumProducts);
     }
@@ -109,50 +109,57 @@ extension FundsProducts on FundsBackend {
       return;
     }
 
-    if (!await InternetService().hasInternet()) {
-      _setError(_localizations?.noInternetConnection ?? 'noInternetConnection');
-      return;
-    }
-
-    if (!await _inAppPurchase.isAvailable()) {
-      _setError(_localizations?.anErrorOccurred ?? 'anErrorOccurred');
-      return;
-    }
-
+    String? failure;
     try {
-      final allProductIds = {...FundsBackend._subscriptionIds};
-      final response = await _inAppPurchase.queryProductDetails(allProductIds);
-
-      if (response.error != null) {
-        throw Exception('Store error: ${response.error!.message}');
+      const limit = Duration(seconds: 10);
+      if (!await InternetService().hasInternet().timeout(limit)) {
+        failure = _localizations?.noInternetConnection ?? 'noInternetConnection';
+        return;
       }
+      if (_disposed) return;
+      if (!await _inAppPurchase.isAvailable().timeout(limit)) {
+        failure = _localizations?.anErrorOccurred ?? 'anErrorOccurred';
+        return;
+      }
+      if (_disposed) return;
 
+      final response = await queryStoreCatalog(
+        () => _inAppPurchase.queryProductDetails(FundsBackend._subscriptionIds),
+      );
+      if (_disposed) return;
+      final error = response.error;
+      if (error != null) {
+        log('Catalog unavailable: ${error.source}/${error.code}',
+            name: FundsBackend._logName);
+        failure = _localizations?.anErrorOccurred ?? 'anErrorOccurred';
+        return;
+      }
       if (response.productDetails.isEmpty) {
-        log('Store returned zero products.', name: FundsBackend._logName);
-        throw Exception(
-            "Store returned no products. This implies a Store connection issue.");
+        failure = _localizations?.noProductsFound ?? 'noProductsFound';
+        return;
       }
 
       _products = response.productDetails;
       CacheService.set(CacheKey.premiumProducts, _products);
-      _errorMessage = null;
     } catch (e, stack) {
-      log('Error fetching product details: $e',
-          name: FundsBackend._logName, error: e);
-
-      if (e.toString().contains("Store returned no products")) {
-        _setError(_localizations?.noProductsFound ?? 'noProductsFound');
-      } else {
+      failure = _localizations?.anErrorOccurred ?? 'anErrorOccurred';
+      try {
         await _crashlytics.recordError(
           e,
           stack,
-          reason: 'Failed in _fetchProductDetails catch block.',
-          fatal: true,
+          reason: 'Store catalog lookup failed',
+          fatal: false,
         );
-        _setError(_localizations?.anErrorOccurred ?? 'anErrorOccurred');
+      } catch (reportError) {
+        log('Catalog error reporting failed', error: reportError,
+            name: FundsBackend._logName);
       }
     } finally {
-      _setLoading(false);
+      if (!_disposed) {
+        // A failed background refresh must not hide usable cached prices.
+        _errorMessage = _products.isEmpty ? failure : null;
+        _setLoading(false);
+      }
     }
   }
 }
