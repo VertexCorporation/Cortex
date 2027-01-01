@@ -99,6 +99,12 @@ class BackgroundTaskService extends ChangeNotifier {
     return _activeTasks[conversationID]?.toolSteps ?? const [];
   }
 
+  void setResponseModel(String id, String model) {
+    _ensureTask(id).responseModel = model;
+  }
+
+  String? responseModel(String id) => _activeTasks[id]?.responseModel;
+
   /// Records the explicit completion status reported by the server's
   /// terminal `done` SSE event. Set when the stream ends, read once at
   /// finalization; cleared by [resetBuffer] for retries.
@@ -146,6 +152,7 @@ class BackgroundTaskService extends ChangeNotifier {
     if (task != null) {
       task.textBuffer = StringBuffer();
       task.isTruncated = false;
+      task.responseModel = null;
       // Keep media attachments intact — only text gets reset for retries
     }
   }
@@ -174,6 +181,7 @@ class _BackgroundTaskState {
   List<String> mediaAttachments = [];
   MediaGenerationType pendingMediaType = MediaGenerationType.none;
   bool isWebSearchActive = false;
+  String? responseModel;
   bool isTruncated = false;
   final List<String> toolSteps = [];
 }

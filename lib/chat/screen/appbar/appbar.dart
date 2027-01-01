@@ -1,7 +1,7 @@
 import 'package:cortex/design.dart';
 // lib/chat/screen/appbar/appbar.dart
 
-import 'dart:async';
+
 import 'package:cortex/chat/flux.dart';
 
 import 'package:cortex/app.dart';
@@ -42,30 +42,6 @@ class Appbar extends StatefulWidget implements PreferredSizeWidget {
 }
 
 class AppbarState extends State<Appbar> {
-  bool _premiumDelayed = false;
-  Timer? _premiumTimer;
-  String? _lastModelId;
-
-  @override
-  void initState() {
-    super.initState();
-    _premiumDelayed = false;
-  }
-
-  @override
-  void dispose() {
-    _premiumTimer?.cancel();
-    super.dispose();
-  }
-
-  void _resetPremiumDelay() {
-    _premiumTimer?.cancel();
-    setState(() => _premiumDelayed = false);
-    _premiumTimer = Timer(const Duration(seconds: 8), () {
-      if (mounted) setState(() => _premiumDelayed = true);
-    });
-  }
-
   // --- LOGIC: Flux Mode Toggle ---
   void _handleFluxModeToggle(BuildContext context) {
     final session = context.read<ChatSessionProvider>();
@@ -110,19 +86,6 @@ class AppbarState extends State<Appbar> {
     final bool showCenterButton =
         isUserStateReady && !isChatActive && (isAnonymous || !isSubscribed);
 
-    final currentId = session.modelId;
-    if (currentId != _lastModelId) {
-      _lastModelId = currentId;
-      if (session.selectedModel?.type == 'offline') {
-        _resetPremiumDelay();
-      } else {
-        _premiumTimer?.cancel();
-        _premiumDelayed = true;
-      }
-    }
-
-    final bool effectiveShowCenter = showCenterButton && _premiumDelayed;
-
     // --- GLOBAL APP BAR IMPLEMENTATION ---
     return CortexAppBar(
       // Hide leading button on desktop since sidebar is fixed
@@ -151,7 +114,7 @@ class AppbarState extends State<Appbar> {
             child: ScaleTransition(scale: animation, child: child),
           );
         },
-        child: effectiveShowCenter
+        child: showCenterButton
             ? (isAnonymous
                 ? LoginBubbleButton(
                     key: const ValueKey('LoginBtn'),

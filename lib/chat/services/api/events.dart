@@ -19,6 +19,7 @@ extension _ApiEvents on ApiService {
     Function(List<dynamic> citations)? onCitations,
     Function(bool active)? onWebSearchActive,
     Function(String title)? onTitleReceived,
+    void Function(String)? onResponseModel,
     Function()? onServerFallback,
   }) {
     final finalContent = StringBuffer();
@@ -375,6 +376,11 @@ extension _ApiEvents on ApiService {
                 break;
 
               case 'done':
+                final model = data is Map ? data['responseModel'] : null;
+                if (model is String && model.trim().isNotEmpty && model.length <= 200 &&
+                    model != 'cortex/auto' && model != 'dynamic') {
+                  onResponseModel?.call(model.trim());
+                }
                 // Terminal completion event (explicit completion
                 // contract). The server states whether the generation
                 // actually finished; the client no longer has to guess

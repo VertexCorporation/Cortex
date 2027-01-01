@@ -22,16 +22,25 @@ const _ease = Cubic(.18, .78, .23, 1);
 
 /// Lets the user pick the skill of the open chat. Returns true when one was
 /// picked.
-Future<bool> showSkillsSheet(BuildContext context) async {
+Future<bool> showSkillsSheet(BuildContext context, {ValueChanged<ChatInputMode>? onMode}) async {
   final input = context.read<InputProvider>();
-  final skill = await showCortexSheet<Skill>(
+  final skill = await showCortexSheet<Object>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
     builder: (_) => SkillsSheet(selected: input.skill, input: input),
   );
-  if (skill == null) return false;
+  if (!context.mounted) return false;
+  if (skill is ChatInputMode) {
+    if (onMode != null) {
+      onMode(skill);
+    } else {
+      input.setFeatureMode(input.featureMode == skill ? ChatInputMode.none : skill);
+    }
+    return true;
+  }
+  if (skill is! Skill) return false;
   input.selectSkill(skill);
   return true;
 }
@@ -98,11 +107,17 @@ class _SkillsSheetState extends State<SkillsSheet> {
           alignment: Alignment.bottomCenter,
           duration: CortexMotion.of(context, CortexMotion.expansion),
           curve: _ease,
-          child: _importing
+          child: AnimatedSwitcher(
+            duration: CortexMotion.of(context, CortexMotion.crossFade),
+            child: KeyedSubtree(
+              key: ValueKey((_importing, open)),
+              child: _importing
               ? _import(l)
               : open == null
               ? _list(l)
               : _details(l, open),
+            ),
+          ),
         ),
       ),
     );
@@ -115,6 +130,10 @@ class _SkillsSheetState extends State<SkillsSheet> {
         skill.title(l).toLowerCase().contains(query) ||
         skill.description(l).toLowerCase().contains(query) ||
         skill.instruction.toLowerCase().contains(query);
+    final modes = [
+      (ChatInputMode.study, l.featureStudyTitle, l.featureStudyDescription, 'study'),
+      (ChatInputMode.quiz, l.featureQuizzesTitle, l.featureQuizzesDescription, 'test'),
+    ].where((m) => '${m.$2} ${m.$3}'.toLowerCase().contains(query)).toList();
     final custom = widget.input?.customSkills ?? const <Skill>[];
     final found = Skill.values.where(matches).toList();
     final foundCustom = custom.where(matches).toList();
@@ -157,11 +176,23 @@ class _SkillsSheetState extends State<SkillsSheet> {
               },
             ),
           Expanded(
-            child: groups.isEmpty
+            child: AnimatedSwitcher(
+              duration: CortexMotion.of(context, CortexMotion.crossFade),
+              child: KeyedSubtree(
+                key: ValueKey(query),
+                child: groups.isEmpty && modes.isEmpty
                 ? Center(child: Text(l.skillsEmpty, style: _quiet))
                 : ListView(
                     padding: const EdgeInsets.only(bottom: 8),
                     children: [
+                      for (final mode in modes)
+                        FeaturesSheetButton(
+                          iconPath: 'assets/icons/${mode.$4}.svg',
+                          title: mode.$2,
+                          description: mode.$3,
+                          isSelected: widget.input?.featureMode == mode.$1,
+                          onTap: () => Navigator.pop(context, mode.$1),
+                        ),
                       for (var i = 0; i < groups.length; i++) ...[
                         if (i > 0)
                           Divider(
@@ -193,6 +224,8 @@ class _SkillsSheetState extends State<SkillsSheet> {
                       ],
                     ],
                   ),
+              ),
+            ),
           ),
         ],
       ),

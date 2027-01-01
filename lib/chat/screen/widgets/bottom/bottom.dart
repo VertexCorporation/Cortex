@@ -239,7 +239,10 @@ class _ChatInputPanelState extends State<ChatInputPanel>
               ValueListenableBuilder<int?>(
                 valueListenable: creditsManager.totalCreditsNotifier,
                 builder: (context, totalCredits, _) {
-                  return InputField(
+                  final id = context.select<ConversationProvider, String?>(
+                    (value) => value.conversationID,
+                  );
+                  return _ConversationFade(id: id, child: InputField(
                     key: _inputFieldKey,
                     localizations: localizations,
                     isDynamicChatMode: isDynamicChat,
@@ -306,7 +309,7 @@ class _ChatInputPanelState extends State<ChatInputPanel>
                       widget.editService.cancelEditingMode();
                       widget.scrollService.updateButtonVisibility();
                     },
-                  );
+                  ));
                 },
               ),
             ],
@@ -405,4 +408,38 @@ class _ChatInputPanelState extends State<ChatInputPanel>
     };
     conversationProvider.addListener(listener);
   }
+}
+
+/// Keep one editor and focus node mounted through rapid chat switches.
+class _ConversationFade extends StatefulWidget {
+  const _ConversationFade({required this.id, required this.child});
+  final String? id;
+  final Widget child;
+
+  @override
+  State<_ConversationFade> createState() => _ConversationFadeState();
+}
+
+class _ConversationFadeState extends State<_ConversationFade> with SingleTickerProviderStateMixin {
+  late final _opacity = AnimationController(
+    vsync: this, value: 1, duration: const Duration(milliseconds: 300),
+  );
+
+  @override
+  void didUpdateWidget(_ConversationFade oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.id != widget.id) _opacity.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _opacity.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => FadeTransition(
+    opacity: _opacity.drive(CurveTween(curve: Curves.easeOut)),
+    child: widget.child,
+  );
 }

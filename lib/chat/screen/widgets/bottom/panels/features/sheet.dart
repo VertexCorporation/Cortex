@@ -117,12 +117,11 @@ class _FeaturesSheetContentState extends State<_FeaturesSheetContent> {
       alignment: Alignment.bottomCenter,
       duration: duration,
       curve: Curves.easeOutCubic,
-      child: TweenAnimationBuilder<double>(
-        key: ValueKey(_camera),
-        tween: Tween(begin: .25, end: 1.0),
+      child: AnimatedSwitcher(
         duration: duration,
-        builder: (_, opacity, child) => Opacity(opacity: opacity, child: child),
-        child: _camera ? AttachmentCamera(
+        child: KeyedSubtree(
+          key: ValueKey(_camera),
+          child: _camera ? AttachmentCamera(
           images: canHandleImages,
           video: canHandleVideo,
           back: () => setState(() => _camera = false),
@@ -271,8 +270,13 @@ class _FeaturesSheetContentState extends State<_FeaturesSheetContent> {
                             isSelected: inputProvider.skill != null &&
                                 skillsFitMode(currentMode),
                             onTap: () {
+                              final parent = widget.parentContext;
                               Navigator.pop(context);
-                              showSkillsSheet(widget.parentContext);
+                              showSkillsSheet(parent, onMode: (mode) {
+                                if (!parent.mounted) return;
+                                _prepareForTextFeature(parent);
+                                _handleFeatureSelection(parent, mode);
+                              });
                             },
                           ),
                         // 1. USE OFFLINE
@@ -322,32 +326,6 @@ class _FeaturesSheetContentState extends State<_FeaturesSheetContent> {
                           },
                         ),
 
-                        // 5. STUDY & LEARN
-                        FeaturesSheetButton(
-                          iconPath: 'assets/icons/study.svg',
-                          title: l10n.featureStudyTitle,
-                          description: l10n.featureStudyDescription,
-                          isSelected: currentMode == ChatInputMode.study,
-                          onTap: () {
-                            _prepareForTextFeature(context);
-                            Navigator.pop(context);
-                            _handleFeatureSelection(widget.parentContext, ChatInputMode.study);
-                          },
-                        ),
-
-                        // 6. QUIZZES
-                        FeaturesSheetButton(
-                          iconPath: 'assets/icons/test.svg',
-                          title: l10n.featureQuizzesTitle,
-                          description: l10n.featureQuizzesDescription,
-                          isSelected: currentMode == ChatInputMode.quiz,
-                          onTap: () {
-                            _prepareForTextFeature(context);
-                            Navigator.pop(context);
-                            _handleFeatureSelection(widget.parentContext, ChatInputMode.quiz);
-                          },
-                        ),
-
                         // 7. EXPLORE
                         if (userProvider.subscription.isActive)
                           FeaturesSheetButton(
@@ -392,7 +370,7 @@ class _FeaturesSheetContentState extends State<_FeaturesSheetContent> {
           ),
         ],
       ),
-    )),
+    ))),
     );
   }
 }

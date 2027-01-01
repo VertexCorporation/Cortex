@@ -30,6 +30,7 @@ extension _ApiTransport on ApiService {
     Function(List<dynamic> citations)? onCitations,
     Function(bool active)? onWebSearchActive,
     Function(String title)? onTitleReceived,
+    void Function(String)? onResponseModel,
     Function()? onServerFallback,
     required AppLocalizations localizations,
     // Delegated behavioral metadata – owned by Fulcrum/Synapse, not localized here
@@ -229,7 +230,8 @@ extension _ApiTransport on ApiService {
           onCitations: onCitations,
           onWebSearchActive: onWebSearchActive,
           onTitleReceived: onTitleReceived,
-          onServerFallback: onServerFallback,
+          onResponseModel: onResponseModel,
+    onServerFallback: onServerFallback,
         );
 
         return await completer.future;

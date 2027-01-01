@@ -82,7 +82,7 @@ double composerCapsuleInset(double viewportWidth, {required bool expanded}) {
     // horizontal padding, per side.
     final double minCollapsedShare =
         (collapsedControlInsets + 6.0 + minCollapsedField) / available;
-    // Double the editable slot only. Keep the three controls unchanged
+    // Grow the editable slot only. Keep the three controls unchanged
     // and never make a tablet's idle field wider than the active field.
     final oldWidth = available * (InputFieldState.collapsedCapsuleShare *
         InputFieldState.collapsedCapsuleShrink).clamp(minCollapsedShare, 1.0);
@@ -92,7 +92,7 @@ double composerCapsuleInset(double viewportWidth, {required bool expanded}) {
         InputFieldState.inputEdgeGap - InputFieldState.edgeGap -
         buttonSize - InputFieldState.inputGap - 6;
     final minCentered = buttonSize + InputFieldState.buttonGap + 8 + responsiveFont * 2;
-    final target = slot * 2 < minCentered ? minCentered : slot * 2;
+    final target = slot * 1.85 < minCentered ? minCentered : slot * 1.85;
     final width = fixed + target.clamp(0.0, maxSlot.clamp(0.0, available) * .96);
     share = (width / available).clamp(0.0, 1.0);
   }
@@ -167,7 +167,7 @@ class InputFieldState extends State<InputField> with TickerProviderStateMixin {
 
   // Reference footprint for calculating the idle field's doubled width.
   static const double collapsedCapsuleShare = 0.68;
-  static const double expandedCapsuleShare = 0.7;
+  static const double expandedCapsuleShare = 0.67;
   static const double collapsedCapsuleShrink = 0.85;
   // Control gaps, shared by the capsule share math in build() and the
   // row's own layout below.

@@ -15,6 +15,7 @@ class _TextFieldSection extends StatelessWidget {
   /// state that drives the capsule morph, so label and geometry move
   /// together.
   final bool isComposerExpanded;
+  final double progress;
 
   /// Whether dictation is covering the field with the live waveform. The
   /// placeholder — and therefore its overflow fog — is not on stage then.
@@ -36,6 +37,7 @@ class _TextFieldSection extends StatelessWidget {
     required this.onEnterPressed,
     this.showHintText = true,
     this.isComposerExpanded = false,
+    this.progress = 0,
     this.isDictating = false,
     this.isVoiceLocked = false,
   });
@@ -115,6 +117,7 @@ class _TextFieldSection extends StatelessWidget {
                 scrollController: scroll,
                 key: const ValueKey('chat_input_field'),
                 focusNode: focusNode,
+                onTapOutside: (_) => focusNode.unfocus(),
                 cursorColor: AppColors.action,
                 controller: controller,
                 // The caret stroke is a dynamic fraction of the field's responsive
@@ -148,7 +151,7 @@ class _TextFieldSection extends StatelessWidget {
                       ? _ComposerHint(
                           short: localizations.messageHintShort,
                           full: localizations.messageHint,
-                          expanded: isComposerExpanded,
+                          progress: progress,
                           fontSize: fontSize,
                           color: Colors.grey[600]!,
                         )
@@ -181,68 +184,53 @@ class _TextFieldSection extends StatelessWidget {
   }
 }
 
-/// The idle label is centered between the add and microphone buttons. The active label follows
-/// the editable text origin, including in right-to-left locales.
-class _ComposerHint extends StatefulWidget {
+/// Follow the shared word using the same clock as the capsule. Measure the
+/// shaped run (including bidi and text scaling), never character counts.
+class _ComposerHint extends StatelessWidget {
   const _ComposerHint({
     required this.short,
     required this.full,
-    required this.expanded,
+    required this.progress,
     required this.fontSize,
     required this.color,
   });
-
   final String short;
   final String full;
-  final bool expanded;
+  final double progress;
   final double fontSize;
   final Color color;
 
   @override
-  State<_ComposerHint> createState() => _ComposerHintState();
-}
-
-class _ComposerHintState extends State<_ComposerHint> {
-  // Monotonic arrival counter: every label change produces a brand-new
-  // key, so a rapid expand→collapse→expand can never collide with a
-  // previous child that is still fading out (the duplicate-key crash that
-  // destabilised the whole composer), while label-preserving rebuilds —
-  // the morph's animation ticks — keep the same key and never restart
-  // the fade.
-  int _generation = 0;
-
-  String get _label => widget.expanded ? widget.full : widget.short;
-
-  @override
-  void didUpdateWidget(_ComposerHint oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    final String oldLabel = oldWidget.expanded
-        ? oldWidget.full
-        : oldWidget.short;
-    if (_label != oldLabel) _generation++;
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final TextStyle style = TextStyle(
-      color: widget.color,
-      fontSize: widget.fontSize,
+    final style = DefaultTextStyle.of(context).style.copyWith(color: color, fontSize: fontSize);
+    Widget label(String text) => Text(text, style: style, maxLines: 1, softWrap: false);
+    if (progress == 0) return label(short);
+    if (progress == 1) return label(full);
+    final direction = Directionality.of(context);
+    final offset = full.toLowerCase().indexOf(short.toLowerCase());
+    final painter = TextPainter(
+      text: TextSpan(text: full, style: style),
+      textDirection: direction,
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    final boxes = offset < 0 ? const <dynamic>[] : painter.getBoxesForSelection(
+      TextSelection(baseOffset: offset, extentOffset: offset + short.length),
     );
-    return AnimatedSwitcher(
-      duration: const Duration(milliseconds: 250),
-      switchInCurve: Curves.easeOut,
-      switchOutCurve: Curves.easeIn,
-      layoutBuilder: (Widget? currentChild, List<Widget> previousChildren) {
-        return Stack(
-          alignment: AlignmentDirectional.centerStart,
-          children: <Widget>[...previousChildren, ?currentChild],
-        );
-      },
-      child: Align(
-        key: ValueKey<int>(_generation),
+    final double dx = boxes.isEmpty ? 0.0 : direction == TextDirection.rtl
+        ? boxes.first.right - painter.width : boxes.first.left;
+    painter.dispose();
+    final blend = const Interval(.72, 1).transform(progress);
+    return ExcludeSemantics(
+      child: Stack(
         alignment: AlignmentDirectional.centerStart,
-        heightFactor: 1,
-        child: Text(_label, style: style, maxLines: 1, softWrap: false),
+        children: [
+          Opacity(opacity: blend, child: label(full)),
+          Transform.translate(
+            offset: Offset(dx * progress, 0),
+            child: Opacity(opacity: 1 - blend, child: label(short)),
+          ),
+        ],
       ),
     );
   }

@@ -3,7 +3,22 @@ part of '../screen.dart';
 extension _SecurityStateSessions on _SecurityState {
   Future<void> _apiKeys(User user) async {
     try {
-      final list = await CortexApiKeys.list(user);
+      List<Map> list;
+      try {
+        list = await CortexApiKeys.list(user);
+      } on FirebaseFunctionsException catch (e) {
+        if (e.details is Map && e.details['reason'] == 'session-revoked') rethrow;
+        if (e.code == 'unauthenticated') {
+          await user.getIdToken(true);
+          await appAttestation.token(force: true);
+        } else if (e.code == 'unavailable' || e.code == 'deadline-exceeded') {
+          await Future<void>.delayed(const Duration(milliseconds: 650));
+        } else {
+          rethrow;
+        }
+        if (!mounted || account?.uid != user.uid) return;
+        list = await CortexApiKeys.list(user);
+      }
       if (!mounted) return;
       _updateView(() {
         apiKeys = list;
