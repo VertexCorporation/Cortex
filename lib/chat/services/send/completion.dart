@@ -37,8 +37,9 @@ extension _SendServiceCompletion on SendService {
         attachmentPaths: mergedAttachments,
       );
     }
-    if (updatedMessage.model == null) {
-      updatedMessage = updatedMessage.copyWith(model: modelId);
+    final actual = _backgroundTaskService.responseModel(convId);
+    if (actual != null || updatedMessage.model == null) {
+      updatedMessage = updatedMessage.copyWith(model: actual ?? modelId);
     }
 
     if (updatedMessage != currentMessage) {

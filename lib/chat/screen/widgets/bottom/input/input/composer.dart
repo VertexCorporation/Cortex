@@ -165,6 +165,7 @@ extension _InputFieldStateComposer on InputFieldState {
                             isTablet: isTablet,
                             showHintText: true,
                             isComposerExpanded: isComposerExpanded,
+                            progress: t,
                             isDictating: isDictating,
                             isVoiceLocked: isVoiceMode,
                             onEnterPressed: () {

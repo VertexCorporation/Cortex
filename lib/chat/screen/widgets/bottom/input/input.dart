@@ -82,21 +82,22 @@ double composerCapsuleInset(double viewportWidth, {required bool expanded}) {
     // horizontal padding, per side.
     final double minCollapsedShare =
         (collapsedControlInsets + 6.0 + minCollapsedField) / available;
-    // Double the editable slot only. Keep the three controls unchanged
+    // Grow the editable slot only. Keep the three controls unchanged
     // and never make a tablet's idle field wider than the active field.
     final oldWidth = available * (InputFieldState.collapsedCapsuleShare *
         InputFieldState.collapsedCapsuleShrink).clamp(minCollapsedShare, 1.0);
     final fixed = collapsedControlInsets + 6;
     final slot = (oldWidth - fixed).clamp(0.0, available);
-    final maxSlot = available * InputFieldState.expandedCapsuleShare -
-        InputFieldState.inputEdgeGap - InputFieldState.edgeGap -
-        buttonSize - InputFieldState.inputGap - 6;
-    final minCentered = buttonSize + InputFieldState.buttonGap + 8 + responsiveFont * 2;
-    final target = slot * 2 < minCentered ? minCentered : slot * 2;
-    final width = fixed + target.clamp(0.0, maxSlot.clamp(0.0, available) * .96);
+    // Keep the compact shell narrower even when the controls reach their
+    // minimum size. The editable area grows further when the bubbles detach.
+    final maxSlot = (available * .64 - fixed).clamp(0.0, available);
+    final width = fixed + (slot * 1.85).clamp(0.0, maxSlot);
     share = (width / available).clamp(0.0, 1.0);
   }
-  return available * (1.0 - share) / 2.0;
+  final inset = available * (1.0 - share) / 2.0;
+  // The platform caret snaps to physical pixels. Align the active text origin
+  // to a whole logical pixel as well so the first glyph stays clear of it.
+  return expanded ? inset.roundToDouble() : inset;
 }
 
 class InputField extends StatefulWidget {
@@ -165,9 +166,9 @@ class InputFieldState extends State<InputField> with TickerProviderStateMixin {
   final _plugins = GlobalKey<PluginPickerState>();
   final InputService _inputService = InputService();
 
-  // Reference footprint for calculating the idle field's doubled width.
+  // Reference footprint for calculating the idle field's width.
   static const double collapsedCapsuleShare = 0.68;
-  static const double expandedCapsuleShare = 0.7;
+  static const double expandedCapsuleShare = 0.67;
   static const double collapsedCapsuleShrink = 0.85;
   // Control gaps, shared by the capsule share math in build() and the
   // row's own layout below.

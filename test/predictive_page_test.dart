@@ -49,7 +49,7 @@ void main() {
     await tester.pumpAndSettle();
     key.currentState!.pop();
     await tester.pump();
-    await tester.pump(original.reverseTransitionDuration ~/ 10);
+    await tester.pump(original.reverseTransitionDuration ~/ 2);
     checkFade();
     await tester.pumpAndSettle();
     expect(target, findsNothing);
@@ -84,6 +84,8 @@ void main() {
       final target = find.byWidget(page);
       final width = tester.getSize(find.byType(Navigator)).width;
       final sign = direction == TextDirection.ltr ? 1 : -1;
+      double expected(double p) =>
+          .25 * (1 - Curves.easeInOutCubicEmphasized.transform(1 - p));
       double offset() => sign * tester.getTopLeft(target).dx / width;
 
       nav.push(MaterialPageRoute<void>(builder: (_) => page));
@@ -92,7 +94,7 @@ void main() {
       for (final p in [.25, .72, .36]) {
         observer.handleUpdateBackGestureProgress(_edge(p));
         await tester.pump();
-        expect(offset(), closeTo(p, .001));
+        expect(offset(), closeTo(expected(p), .001));
         expect(tester.getRect(target).width, closeTo(width, .01));
       }
       observer.handleCancelBackGesture();
@@ -105,9 +107,9 @@ void main() {
       await tester.pump();
       observer.handleCommitBackGesture();
       await tester.pump();
-      expect(offset(), closeTo(.6, .001));
+      expect(offset(), closeTo(expected(.6), .001));
       await tester.pump(const Duration(milliseconds: 40));
-      expect(offset(), greaterThan(.6));
+      expect(offset(), greaterThan(expected(.6)));
       await tester.pumpAndSettle();
       expect(target, findsNothing);
       expect(nav.canPop(), isFalse);

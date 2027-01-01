@@ -51,6 +51,22 @@ class SystemInfoChartState extends State<SystemInfoChart>
   }
 
   @override
+  void didUpdateWidget(SystemInfoChart oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.usedStorage == oldWidget.usedStorage &&
+        widget.usedMemory == oldWidget.usedMemory) return;
+    final curve = _animationController.drive(CurveTween(curve: Curves.easeOut));
+    _storageAnimation = Tween<double>(
+      begin: _storageAnimation.value, end: widget.usedStorage.toDouble(),
+    ).animate(curve);
+    _memoryAnimation = Tween<double>(
+      begin: _memoryAnimation.value, end: widget.usedMemory.toDouble(),
+    ).animate(curve);
+    _animationController.duration = const Duration(milliseconds: 180);
+    _animationController.forward(from: 0);
+  }
+
+  @override
   void dispose() {
     _animationController.dispose();
     super.dispose();

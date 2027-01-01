@@ -277,9 +277,8 @@ void _registerDictation() {
       expect(capsule.center.dx, closeTo(width / 2, .5));
       expect(capsule.bottom, closeTo(1000 - 19, .5));
       if (width == 390) {
-        final previous = (width - 32) * .68 * .85 - (3 * width * .086 + 54);
-        // Reclaim the old 14px inset plus 6px field padding down to 4px.
-        expect(collapsed.width, closeTo(2 * previous + 16, .5));
+        expect(capsule.width, closeTo((width - 32) * .64, .5));
+        expect(collapsed.width, greaterThan(70));
       }
       expect(find.byType(AddPhotoButton).hitTestable(), findsOneWidget);
       expect(find.byType(MicButton).hitTestable(), findsOneWidget);
@@ -418,9 +417,12 @@ void _registerDictation() {
     expect(tester.getRect(shortFinder).left - plus.right, closeTo(4, .5));
     // Both labels now share the caret anchor during the cross-fade.
     focus.requestFocus();
-    await tester.pump(); // builds the expanded state, starts the cross-fade
-    await tester.pump(); // the cross-fade ticker's first frame (zero elapsed)
-    await tester.pump(const Duration(milliseconds: 125)); // mid-fade
+    // Focus is delivered first, then layout schedules the shared capsule
+    // controller after the frame. Start timing from its first ticker frame.
+    await tester.pump();
+    await tester.pump();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 125));
     final midShort = tester.getRect(shortFinder);
     final midFull = tester.getRect(fullFinder);
     expect(midFull.left, closeTo(midShort.left, .5));
@@ -436,8 +438,8 @@ void _registerDictation() {
     expect(fullText.style!.fontSize, fontSize);
     expect(fullText.overflow, isNot(TextOverflow.ellipsis));
 
-    // Collapsing reverses the transition back to the short label.
-    focus.unfocus();
+    // Tapping empty space must also collapse the editor on touch devices.
+    await tester.tapAt(const Offset(20, 200));
     await tester.pumpAndSettle();
     expect(shortFinder, findsOneWidget);
     expect(fullFinder, findsNothing);

@@ -4,8 +4,7 @@ import 'package:cortex/design.dart';
 
 import 'package:flutter/material.dart';
 
-/// Keep the original Android button transition. Only an interactive back
-/// gesture uses the full-width, reversible slide.
+/// Use the same transition for gesture progress, cancellation and button pops.
 class CortexAndroidPageTransitionsBuilder extends PageTransitionsBuilder {
   const CortexAndroidPageTransitionsBuilder();
 
@@ -26,23 +25,27 @@ class CortexAndroidPageTransitionsBuilder extends PageTransitionsBuilder {
     Widget child,
   ) {
     if (MediaQuery.disableAnimationsOf(context)) return child;
-    if (!route.popGestureInProgress) {
-      return _ordinary.buildTransitions<T>(
-        route, context, animation, secondaryAnimation, child,
-      );
-    }
-    final direction = Directionality.of(context);
-    return SlideTransition(
-      textDirection: direction,
-      position: animation.drive(
-        Tween<Offset>(begin: const Offset(1, 0), end: Offset.zero),
-      ),
+    // Material's forward translation and fade, evaluated directly at route
+    // progress. No direction switch at gesture start, commit or cancellation.
+    final travel = CurveTween(curve: Curves.easeInOutCubicEmphasized);
+    final fade = CurveTween(curve: const Interval(0, .75));
+    return FadeTransition(
+      opacity: animation.drive(fade),
       child: SlideTransition(
-        textDirection: direction,
-        position: secondaryAnimation.drive(
-          Tween<Offset>(begin: Offset.zero, end: const Offset(-.18, 0)),
+        textDirection: Directionality.of(context),
+        position: animation.drive(Tween<Offset>(
+          begin: const Offset(.25, 0), end: Offset.zero,
+        ).chain(travel)),
+        child: FadeTransition(
+          opacity: ReverseAnimation(secondaryAnimation).drive(fade),
+          child: SlideTransition(
+            textDirection: Directionality.of(context),
+            position: secondaryAnimation.drive(Tween<Offset>(
+              begin: Offset.zero, end: const Offset(-.25, 0),
+            ).chain(travel)),
+            child: child,
+          ),
         ),
-        child: child,
       ),
     );
   }

@@ -10,6 +10,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../screen.dart';
+import '../../../main.dart' show mainScreenKey;
 import 'widgets/search.dart';
 import '../../providers/catalog.dart';
 import '../../providers/local.dart';
@@ -46,6 +47,16 @@ class LibraryScreenState extends State<LibraryScreen>
   late final AnimationController _pulseController;
   late final Animation<double> _pulseAnimation;
 
+  Timer? _samples;
+  late final AppLifecycleListener _lifecycle;
+
+  void _sample() {
+    if (!mounted || mainScreenKey.currentState?.libraryVisible == false ||
+        ModalRoute.of(context)?.isCurrent == false ||
+        WidgetsBinding.instance.lifecycleState != AppLifecycleState.resumed) return;
+    _localStateProvider?.refreshSystemInfo();
+  }
+
   bool _showLocalizationWarning = false;
   bool _isInitialized = false;
 
@@ -55,6 +66,8 @@ class LibraryScreenState extends State<LibraryScreen>
   @override
   void initState() {
     super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _sample);
+    _samples = Timer.periodic(const Duration(milliseconds: 500), (_) => _sample());
     _searchFocusNode = FocusNode();
     _searchFocusNode.addListener(_onSearchFocusChanged);
     _scrollController = ScrollController();
@@ -237,6 +250,8 @@ class LibraryScreenState extends State<LibraryScreen>
 
   @override
   void dispose() {
+    _samples?.cancel();
+    _lifecycle.dispose();
     _searchCtrl?.dispose();
     _searchFocusNode.removeListener(_onSearchFocusChanged);
     _searchFocusNode.dispose();
@@ -363,6 +378,7 @@ class _CatalogState {
       other is _CatalogState &&
           isLoading == other.isLoading &&
           hasError == other.hasError &&
+          (systemInfo == null) == (other.systemInfo == null) &&
           models.length == other.models.length &&
           mapEquals(downloadedStates, other.downloadedStates) &&
           downloadUpdateVersion == other.downloadUpdateVersion;
@@ -371,6 +387,7 @@ class _CatalogState {
   int get hashCode => Object.hash(
         isLoading,
         hasError,
+        systemInfo == null,
         models.length,
         Object.hashAll(downloadedStates.keys),
         downloadUpdateVersion,

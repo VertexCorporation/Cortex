@@ -292,8 +292,17 @@ class _InlineOptionsRowState extends State<_InlineOptionsRow>
     final tr = Localizations.localeOf(context).languageCode == 'tr';
     final at = m.sentAt == null ? null : DateTime.fromMillisecondsSinceEpoch(m.sentAt!);
     final id = m.model?.trim() ?? '';
-    final model = id.isEmpty ? '—' : (id == 'cortex/auto' || id == 'dynamic')
-        ? (tr ? 'Dinamik sohbet' : 'Dynamic chat') : id;
+    var model = '—';
+    if (id.isNotEmpty && id != 'dynamic' && id != 'cortex/auto') {
+      final title = context.read<ModelService>().getPreciseModelData(
+        id, langCode: Localizations.localeOf(context).languageCode,
+      ).displayTitle.trim();
+      model = title.isNotEmpty && title != 'Unknown Model' && title != id
+          ? title
+          : id.split('/').last.split(RegExp(r'[-_ ]+')).where((s) => s.isNotEmpty)
+              .map((s) => s.toLowerCase() == 'gpt' ? 'GPT' : s[0].toUpperCase() + s.substring(1))
+              .join(' ');
+    }
     final l = MaterialLocalizations.of(context);
     final rows = [
       (Icons.memory, 'Model', model),

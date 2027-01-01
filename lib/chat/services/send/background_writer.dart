@@ -72,7 +72,7 @@ class BackgroundWriter {
         isThinking: false,
         includeInContext: true,
         attachmentPaths: mergedAttachments,
-        model: existingMsg?.model ?? modelId,
+        model: _backgroundTaskService.responseModel(convId) ?? existingMsg?.model ?? modelId,
         flowParticipant: existingMsg?.flowParticipant,
         webSearchSources: existingMsg?.webSearchSources,
         // Durable tool trace: steps recorded before the conversation went to
@@ -146,7 +146,7 @@ class BackgroundWriter {
         isError: true,
         includeInContext: false,
         attachmentPaths: mergedAttachments,
-        model: existingMsg?.model ?? modelId,
+        model: _backgroundTaskService.responseModel(convId) ?? existingMsg?.model ?? modelId,
         flowParticipant: existingMsg?.flowParticipant,
       );
 

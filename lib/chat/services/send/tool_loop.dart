@@ -340,6 +340,19 @@ extension _SendToolLoop on SendService {
             }
           },
           onWebSearchActive: setWebSearchActive,
+          onResponseModel: (id) {
+            _backgroundTaskService.setResponseModel(targetConvId, id);
+            if (!_isConversationActive(targetConvId)) return;
+            _conversationProvider.flushStreamUpdates();
+            final messages = _conversationProvider.messages;
+            if (aiMessageIndex < 0 || aiMessageIndex >= messages.length) return;
+            final reply = messages[aiMessageIndex];
+            if (!reply.isUserMessage) {
+              _conversationProvider.updateMessageAtIndex(
+                aiMessageIndex, reply.copyWith(model: id),
+              );
+            }
+          },
           onServerFallback: () {
             if (!_isConversationActive(targetConvId)) return;
             final messages = _conversationProvider.messages;

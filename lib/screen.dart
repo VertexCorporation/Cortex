@@ -106,6 +106,7 @@ class MainScreenState extends State<MainScreen>
   final GlobalKey<LibraryScreenState> libraryScreenKey =
       GlobalKey<LibraryScreenState>();
 
+  bool get libraryVisible => _currentView == MainScreenView.library;
   bool get chatVisible => _currentView == MainScreenView.chat;
   bool get noticesFromTop => _currentView.noticesFromTop;
   GlobalKey? get noticeAnchor => _currentView.noticeAnchor;

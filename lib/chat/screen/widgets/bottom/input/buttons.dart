@@ -132,7 +132,11 @@ class ActionButtonWidget extends StatelessWidget {
       switchOutCurve: Curves.easeInQuad,
       transitionBuilder: (child, animation) =>
           FadeTransition(opacity: animation, child: child),
-      child: KeyedSubtree(key: rightButtonKey, child: rightButton),
+      child: KeyedSubtree(
+        key: ValueKey((rightButtonKey, isEnabled, isActionPermitted, isConnected,
+          inputProvider.featureMode, context.watch<ChatSessionProvider?>()?.selectedModel?.id)),
+        child: KeyedSubtree(key: rightButtonKey, child: rightButton),
+      ),
     );
 
     if (!includeMic) {

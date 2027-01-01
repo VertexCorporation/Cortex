@@ -99,6 +99,24 @@ class ModelLocalStateProvider extends ChangeNotifier
   // Public Getters for UI consumption
   //================================================================================
 
+  bool _sampling = false;
+
+  Future<void> refreshSystemInfo() async {
+    if (_sampling || _disposed) return;
+    _sampling = true;
+    try {
+      final next = await SystemInfoProvider.fetchSystemInfo();
+      final old = _systemInfo;
+      if (_disposed || next.freeStorage < 0 || next.usedMemory < 0) return;
+      if (old?.freeStorage == next.freeStorage && old?.usedMemory == next.usedMemory &&
+          old?.totalStorage == next.totalStorage && old?.deviceMemory == next.deviceMemory) return;
+      _systemInfo = next;
+      notifyListeners();
+    } finally {
+      _sampling = false;
+    }
+  }
+
   SystemInfoData? get systemInfo => _systemInfo;
   Map<String, bool> get downloadCompleted =>
       Map.unmodifiable(_downloadCompleted);

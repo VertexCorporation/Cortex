@@ -1,4 +1,6 @@
 import 'package:cortex/search_results.dart';
+import 'package:provider/provider.dart';
+import '../../../providers/local.dart';
 import 'package:cortex/glass.dart';
 import 'package:cortex/settings/preferences.dart';
 import 'package:cortex/design.dart';
@@ -349,12 +351,18 @@ class ModelsBody extends StatelessWidget {
                 padding: EdgeInsets.symmetric(
                   horizontal: isTablet ? screenWidth * 0.1 : screenWidth * 0.04,
                 ),
-                child: SystemInfoChart(
-                    totalStorage: systemInfo!.totalStorage,
-                    usedStorage:
-                        systemInfo!.totalStorage - systemInfo!.freeStorage,
-                    totalMemory: systemInfo!.deviceMemory,
-                    usedMemory: systemInfo!.usedMemory),
+                child: Selector<ModelLocalStateProvider, SystemInfoData?>(
+                  selector: (_, local) => local.systemInfo,
+                  builder: (_, latest, _) {
+                    final sample = latest ?? systemInfo!;
+                    return SystemInfoChart(
+                      totalStorage: sample.totalStorage,
+                      usedStorage: sample.totalStorage - sample.freeStorage,
+                      totalMemory: sample.deviceMemory,
+                      usedMemory: sample.usedMemory,
+                    );
+                  },
+                ),
               ),
             ],
             SizedBox(height: isTablet ? 40.0 : screenWidth * 0.04),
