@@ -18,6 +18,7 @@ extension _InputFieldStateComposer on InputFieldState {
     // Voice Mode V2: locks the text field (the voice session owns the
     // input path) and drives the fullscreen outward control shift.
     required bool isVoiceMode,
+    required double toolbar,
   }) {
     final inputProvider = context.read<InputProvider>();
     // Dictation expands the capsule as well, so the speech transcript
@@ -87,7 +88,7 @@ extension _InputFieldStateComposer on InputFieldState {
             // The detachable bubbles swell slowly along with the expansion.
             final double normalScale = lerpDouble(1.0, InputFieldState.expandedButtonGrow, t)!;
             final double buttonScale = lerpDouble(
-              normalScale,
+              normalScale * (1 - .14 * toolbar),
               InputFieldState.expandedButtonGrow * 1.08,
               voiceT,
             )!;
@@ -113,7 +114,6 @@ extension _InputFieldStateComposer on InputFieldState {
             // Grow around each existing center, with no extra translation.
             final growthInset = buttonSize * (buttonScale - normalScale) / 2;
             final double plusLeft = controlOffset - growthInset;
-            final double actionRight = controlOffset - growthInset;
             // The microphone never detaches; it slides to the interior right
             // edge once the action button vacates its collapsed slot.
             final double micRight = lerpDouble(
@@ -136,13 +136,21 @@ extension _InputFieldStateComposer on InputFieldState {
               t,
             )!;
 
+            final dock = Alignment(0, toolbar);
+            final slot = (grownButtonSize + 4).clamp(48.0, 54.0);
+            final insetY = toolbar * (slot - buttonSize * buttonScale) / 2;
+            final bottomInset = toolbar * slot;
+            final edge = lerpDouble(plusLeft, 6, toolbar)!;
+            final microphone = lerpDouble(micRight, 10 + grownButtonSize, toolbar)!;
+
             return Stack(
               clipBehavior: Clip.none,
               children: [
                 Padding(
                   padding: EdgeInsets.only(
-                    left: base + inputLeft,
-                    right: base + inputRight,
+                    left: base + lerpDouble(inputLeft, 10, toolbar)!,
+                    right: base + lerpDouble(inputRight, 10, toolbar)!,
+                    bottom: bottomInset,
                   ),
                   // The text field dissolves with the capsule in the
                   // fullscreen voice stage (the orb owns the interaction),
@@ -156,6 +164,7 @@ extension _InputFieldStateComposer on InputFieldState {
                       child: Stack(
                         children: [
                           _TextFieldSection(
+                            expansion: _editor.value,
                             scroll: _textScroll,
                             key: const ValueKey('textfield'),
                             controller: widget.controller,
@@ -206,10 +215,11 @@ extension _InputFieldStateComposer on InputFieldState {
                   ),
                 ),
                 Positioned(
-                  left: base + plusLeft,
+                  left: base + edge,
                   top: 0,
-                  bottom: 0,
-                  child: Center(
+                  bottom: insetY,
+                  child: Align(
+                    alignment: dock,
                     child: AddPhotoButton(
                       onPlugins:
                           (widget.isDynamicChatMode ||
@@ -226,15 +236,57 @@ extension _InputFieldStateComposer on InputFieldState {
                       hasSelectedFeature: hasSelectedFeature,
                       isDimmed: isDictating,
                       bubbleProgress: t,
+                      detachedFraction:
+                          (-edge / (buttonSize * buttonScale)).clamp(0.0, 1.0),
                       bubbleScale: buttonScale,
                     ),
                   ),
                 ),
+                if (toolbar > 0 && !isDictating && !isVoiceMode)
+                  Positioned(
+                    left: base + edge + buttonSize * buttonScale + 3,
+                    bottom: 0,
+                    child: IgnorePointer(
+                      ignoring: toolbar < .95,
+                      child: Opacity(
+                        opacity: const Interval(.6, 1).transform(toolbar),
+                        child: TextFieldTapRegion(
+                          child: IconButton(
+                            key: const ValueKey('draft_resize'),
+                            tooltip: _enlarged
+                                ? widget.localizations.closeButton
+                                : widget.localizations.edit,
+                            onPressed: () => _setEditor(!_enlarged),
+                            icon: SizedBox.square(
+                              dimension: 20,
+                              child: Stack(
+                                children: [
+                                  for (final shrink in [false, true])
+                                    Opacity(
+                                      opacity: shrink ? _editor.value : 1 - _editor.value,
+                                      child: SvgPicture.asset(
+                                        shrink ? 'assets/icons/shrink.svg' : 'assets/icons/expand.svg',
+                                        width: 20,
+                                        height: 20,
+                                        colorFilter: ColorFilter.mode(
+                                          AppColors.primaryColor.inverted, BlendMode.srcIn,
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 Positioned(
-                  right: base + micRight,
+                  right: base + microphone,
                   top: 0,
-                  bottom: 0,
-                  child: Center(
+                  bottom: toolbar * (slot - buttonSize) / 2,
+                  child: Align(
+                    alignment: dock,
                     child: MicButton(
                       controller: widget.controller,
                       isSending: widget.isSending,
@@ -243,10 +295,11 @@ extension _InputFieldStateComposer on InputFieldState {
                   ),
                 ),
                 Positioned(
-                  right: base + actionRight,
+                  right: base + edge,
                   top: 0,
-                  bottom: 0,
-                  child: Center(
+                  bottom: insetY,
+                  child: Align(
+                    alignment: dock,
                     child: _SendButtonSection(
                       screenWidth: screenWidth,
                       isTablet: isTablet,
