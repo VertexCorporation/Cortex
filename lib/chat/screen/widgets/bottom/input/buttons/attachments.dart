@@ -45,6 +45,7 @@ class AddPhotoButton extends StatefulWidget {
   final TextEditingController controller;
   final bool hasSelectedFeature;
   final double bubbleProgress;
+  final double detachedFraction;
   final double bubbleScale;
 
   /// Inactive state used while dictation is running: the bubble stays
@@ -61,6 +62,7 @@ class AddPhotoButton extends StatefulWidget {
     required this.controller,
     this.hasSelectedFeature = false,
     this.bubbleProgress = 1.0,
+    this.detachedFraction = 1.0,
     this.bubbleScale = 1.0,
     this.isDimmed = false,
   });
@@ -99,11 +101,15 @@ class _AddPhotoButtonState extends State<AddPhotoButton> {
         ? 1.0
         : widget.bubbleProgress.clamp(0.0, 1.0);
     final bool visualActive = flowStage ? flowOn : isFeatureActive;
-    final Color rawBackgroundColor = visualActive
-        ? AppColors.action
-        : CortexGlass.panel;
+    // Inside the capsule the glass is already painted behind the button.
+    // Fade in its own matching surface only as it leaves the capsule.
+    final useGlass = !flowStage && !visualActive;
+    final rawBackgroundColor = useGlass
+        ? CortexGlass.fill
+        : (visualActive ? AppColors.action : CortexGlass.panel);
+    final fillProgress = useGlass ? progress * widget.detachedFraction : progress;
     final Color backgroundColor = rawBackgroundColor.withValues(
-      alpha: rawBackgroundColor.a * progress,
+      alpha: rawBackgroundColor.a * fillProgress,
     );
     final Color rawBorderColor = visualActive
         ? AppColors.action
@@ -233,7 +239,11 @@ class _AddPhotoButtonState extends State<AddPhotoButton> {
     // semantics trees untouched while dimming exactly as before.
     return Opacity(
       opacity: widget.isDimmed && !flowStage ? 0.4 : 1.0,
-      child: bubble,
+      child: GlassClip(
+        enabled: useGlass && fillProgress > 0,
+        radius: BorderRadius.circular(size / 2),
+        child: bubble,
+      ),
     );
   }
 }

@@ -236,6 +236,8 @@ extension _InputFieldStateComposer on InputFieldState {
                       hasSelectedFeature: hasSelectedFeature,
                       isDimmed: isDictating,
                       bubbleProgress: t,
+                      detachedFraction:
+                          (-edge / (buttonSize * buttonScale)).clamp(0.0, 1.0),
                       bubbleScale: buttonScale,
                     ),
                   ),
