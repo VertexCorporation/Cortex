@@ -168,6 +168,14 @@ extension _MainScreenStateLayout on MainScreenState {
                 : GestureDetector(
                     onHorizontalDragStart: (details) {
                       if (defaultTargetPlatform == TargetPlatform.iOS &&
+                          _currentView == MainScreenView.chat &&
+                          !_isSearchFocused && _axonController.value == 0 &&
+                          details.globalPosition.dx < 32) {
+                        _edgeDraft = context.read<InputProvider>().draftBack;
+                        _edgeProgress = 0;
+                        if (_edgeDraft != null) return;
+                      }
+                      if (defaultTargetPlatform == TargetPlatform.iOS &&
                           details.globalPosition.dx < 28 && _axonController.value == 0 &&
                           _currentView != MainScreenView.chat && !_isSearchFocused) {
                         _tabGesture = true;
@@ -177,6 +185,12 @@ extension _MainScreenStateLayout on MainScreenState {
                       _onDragStart(details);
                     },
                     onHorizontalDragUpdate: (details) {
+                      if (_edgeDraft != null) {
+                        _edgeProgress = (_edgeProgress + details.delta.dx / screenWidth)
+                            .clamp(0.0, 1.0);
+                        _edgeDraft?.previewDraftBack(_edgeProgress);
+                        return;
+                      }
                       if (_tabGesture) {
                         _backPreview.value += details.delta.dx / screenWidth;
                       } else {
@@ -184,6 +198,12 @@ extension _MainScreenStateLayout on MainScreenState {
                       }
                     },
                     onHorizontalDragEnd: (details) {
+                      if (_edgeDraft != null) {
+                        _edgeDraft?.finishDraftBack(_edgeProgress > .42 ||
+                            details.velocity.pixelsPerSecond.dx > 720);
+                        _edgeDraft = null;
+                        return;
+                      }
                       if (_tabGesture) {
                         _finishTabBack(_backPreview.value > .42 || details.velocity.pixelsPerSecond.dx > 720);
                       } else {
@@ -191,6 +211,11 @@ extension _MainScreenStateLayout on MainScreenState {
                       }
                     },
                     onHorizontalDragCancel: () {
+                      if (_edgeDraft != null) {
+                        _edgeDraft?.finishDraftBack(false);
+                        _edgeDraft = null;
+                        return;
+                      }
                       if (_tabGesture) {
                         _finishTabBack(false);
                         return;

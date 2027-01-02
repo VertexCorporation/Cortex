@@ -138,6 +138,11 @@ void main() {
       addTearDown(focus.dispose);
       await _pumpComposer(tester, input: input, text: text, focus: focus);
       await tester.pumpAndSettle();
+      final strip = find.byKey(const ValueKey('attachment_strip_reveal'));
+      if (size.width == 320) {
+        input.addAttachment(File('${Directory.systemTemp.path}/draft.png'), isImage: true);
+        await tester.pumpAndSettle();
+      }
       final capsule = find.byKey(const ValueKey('composer_capsule'));
       final resize = find.byKey(const ValueKey('draft_resize'));
       final field = find.byKey(const ValueKey('chat_input_field'));
@@ -150,6 +155,12 @@ void main() {
       expect(large.bottom, closeTo(small.bottom, 1));
       expect(large.height, greaterThan(small.height));
       expect(tester.state(field), same(state));
+      if (size.width == 320) {
+        final attachment = tester.getRect(strip);
+        expect(attachment.height, greaterThan(0));
+        expect(attachment.top, closeTo(large.top + 5, 1));
+        expect(attachment.bottom, lessThanOrEqualTo(tester.getRect(field).top));
+      }
       input.draftBack!.previewDraftBack(.5);
       await tester.pump();
       final preview = tester.getRect(capsule);

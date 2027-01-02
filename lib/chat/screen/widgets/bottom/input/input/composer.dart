@@ -157,65 +157,59 @@ extension _InputFieldStateComposer on InputFieldState {
                   // and in compact voice mode it is read-only: the voice
                   // session owns the input path and the keyboard may never
                   // reopen over it.
-                  child: AnimatedSize(
-                    alignment: Alignment.bottomCenter,
-                    duration: _enlarged || _editor.value > 0
-                        ? Duration.zero : const Duration(milliseconds: 150),
-                    curve: Curves.easeOutCubic,
-                    child: Opacity(
-                      opacity: 1.0 - voiceT,
-                      child: IgnorePointer(
-                        ignoring: isVoiceMode,
-                        child: Stack(
-                          children: [
-                            _TextFieldSection(
-                              expansion: _editor.value,
-                              scroll: _textScroll,
-                              key: const ValueKey('textfield'),
-                              controller: widget.controller,
-                              focusNode: widget.textFieldFocusNode,
-                              localizations: widget.localizations,
-                              screenWidth: screenWidth,
-                              isTablet: isTablet,
-                              showHintText: true,
-                              isComposerExpanded: isComposerExpanded,
-                              progress: t,
-                              isDictating: isDictating,
-                              isVoiceLocked: isVoiceMode,
-                              onEnterPressed: () {
-                                if (isSendButtonEnabled) {
-                                  widget.onSend();
-                                }
-                              },
-                            ),
-                            // While dictation runs the field is covered by the
-                            // animated waveform — the takeover the retired
-                            // recording layout used to perform, now confined to
-                            // the field slot so the capsule, the dimmed "+" and
-                            // Stop all stay where they were. The switcher gives
-                            // the sheet its fade in/out; the wave itself
-                            // undulates with the detected sound level.
-                            Positioned.fill(
-                              child: AnimatedSwitcher(
-                                duration: const Duration(milliseconds: 250),
-                                switchInCurve: Curves.easeOutQuad,
-                                switchOutCurve: Curves.easeInQuad,
-                                transitionBuilder: (child, animation) =>
-                                    FadeTransition(
-                                      opacity: animation,
-                                      child: child,
+                  child: Opacity(
+                    opacity: 1.0 - voiceT,
+                    child: IgnorePointer(
+                      ignoring: isVoiceMode,
+                      child: Stack(
+                        children: [
+                          _TextFieldSection(
+                            expansion: _editor.value,
+                            scroll: _textScroll,
+                            key: const ValueKey('textfield'),
+                            controller: widget.controller,
+                            focusNode: widget.textFieldFocusNode,
+                            localizations: widget.localizations,
+                            screenWidth: screenWidth,
+                            isTablet: isTablet,
+                            showHintText: true,
+                            isComposerExpanded: isComposerExpanded,
+                            progress: t,
+                            isDictating: isDictating,
+                            isVoiceLocked: isVoiceMode,
+                            onEnterPressed: () {
+                              if (isSendButtonEnabled) {
+                                widget.onSend();
+                              }
+                            },
+                          ),
+                          // While dictation runs the field is covered by the
+                          // animated waveform — the takeover the retired
+                          // recording layout used to perform, now confined to
+                          // the field slot so the capsule, the dimmed "+" and
+                          // Stop all stay where they were. The switcher gives
+                          // the sheet its fade in/out; the wave itself
+                          // undulates with the detected sound level.
+                          Positioned.fill(
+                            child: AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 250),
+                              switchInCurve: Curves.easeOutQuad,
+                              switchOutCurve: Curves.easeInQuad,
+                              transitionBuilder: (child, animation) =>
+                                  FadeTransition(
+                                    opacity: animation,
+                                    child: child,
+                                  ),
+                              child: isDictating
+                                  ? const _DictationWave(
+                                      key: ValueKey('dictation_wave'),
+                                    )
+                                  : const SizedBox.shrink(
+                                      key: ValueKey('dictation_idle'),
                                     ),
-                                child: isDictating
-                                    ? const _DictationWave(
-                                        key: ValueKey('dictation_wave'),
-                                      )
-                                    : const SizedBox.shrink(
-                                        key: ValueKey('dictation_idle'),
-                                      ),
-                              ),
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -254,29 +248,31 @@ extension _InputFieldStateComposer on InputFieldState {
                       ignoring: toolbar < .95,
                       child: Opacity(
                         opacity: const Interval(.6, 1).transform(toolbar),
-                        child: IconButton(
-                          key: const ValueKey('draft_resize'),
-                          tooltip: _enlarged
-                              ? widget.localizations.closeButton
-                              : widget.localizations.edit,
-                          onPressed: () => _setEditor(!_enlarged),
-                          icon: SizedBox.square(
-                            dimension: 20,
-                            child: Stack(
-                              children: [
-                                for (final shrink in [false, true])
-                                  Opacity(
-                                    opacity: shrink ? _editor.value : 1 - _editor.value,
-                                    child: SvgPicture.asset(
-                                      shrink ? 'assets/icons/shrink.svg' : 'assets/icons/expand.svg',
-                                      width: 20,
-                                      height: 20,
-                                      colorFilter: ColorFilter.mode(
-                                        AppColors.primaryColor.inverted, BlendMode.srcIn,
+                        child: TextFieldTapRegion(
+                          child: IconButton(
+                            key: const ValueKey('draft_resize'),
+                            tooltip: _enlarged
+                                ? widget.localizations.closeButton
+                                : widget.localizations.edit,
+                            onPressed: () => _setEditor(!_enlarged),
+                            icon: SizedBox.square(
+                              dimension: 20,
+                              child: Stack(
+                                children: [
+                                  for (final shrink in [false, true])
+                                    Opacity(
+                                      opacity: shrink ? _editor.value : 1 - _editor.value,
+                                      child: SvgPicture.asset(
+                                        shrink ? 'assets/icons/shrink.svg' : 'assets/icons/expand.svg',
+                                        width: 20,
+                                        height: 20,
+                                        colorFilter: ColorFilter.mode(
+                                          AppColors.primaryColor.inverted, BlendMode.srcIn,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -286,7 +282,7 @@ extension _InputFieldStateComposer on InputFieldState {
                 Positioned(
                   right: base + microphone,
                   top: 0,
-                  bottom: insetY,
+                  bottom: toolbar * (slot - buttonSize) / 2,
                   child: Align(
                     alignment: dock,
                     child: MicButton(

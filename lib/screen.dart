@@ -169,6 +169,9 @@ class MainScreenState extends State<MainScreen>
   final _tabsKey = GlobalKey();
   late final _backPreview = AnimationController(vsync: this, duration: const Duration(milliseconds: 180));
   DraftBackTarget? _draftGesture;
+  DraftBackTarget? _edgeDraft;
+  double _edgeProgress = 0;
+
   bool _axonGesture = false;
   bool _tabGesture = false;
 

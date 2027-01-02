@@ -132,81 +132,89 @@ class _TextFieldSection extends StatelessWidget {
             }
             return SizedBox(
               height: height,
-              child: EdgeFog(
-              showStart: false,
-              showEnd: showFog,
-              endFogWidth: fontSize * 0.75,
-              child: ScrollFog(
-                scrollController: scroll,
-                topFogHeight: fontSize,
-                bottomFogHeight: fontSize,
-                scrollThreshold: .5,
-                child: TextField(
-                scrollController: scroll,
-                key: const ValueKey('chat_input_field'),
-                focusNode: focusNode,
-                onTapOutside: (_) => focusNode.unfocus(),
-                cursorColor: AppColors.action,
-                controller: controller,
-                // The caret stroke is a dynamic fraction of the field's responsive
-                // font size — never a fixed pixel width. The hairline, plus the
-                // framework's own caret anchoring, stays inside the first glyph's
-                // natural left side bearing, so the blinking bar reads as sitting
-                // immediately before the hint/typed glyph instead of painting over
-                // its ink.
-                cursorWidth: fontSize * 0.04,
-                cursorRadius: Radius.circular(fontSize * 0.02),
-                maxLength: 4000,
-                expands: height != null,
-                textAlignVertical: TextAlignVertical.top,
-                minLines: height == null ? 1 : null,
-                maxLines: height == null ? 6 : null,
-                keyboardType: TextInputType.multiline,
-                textInputAction: Pref.enter.enabled
-                    ? TextInputAction.send : TextInputAction.newline,
-                // Voice Mode: the session owns the input path — read-only and
-                // focus-immune for the whole voice session so the IME can never
-                // reopen over the orb experience.
-                readOnly: isVoiceLocked,
-                canRequestFocus: !isVoiceLocked,
-                decoration: InputDecoration(
-                  filled: false,
-                  isDense: true,
-                  contentPadding: const EdgeInsets.symmetric(
-                    vertical: verticalPadding,
-                    horizontal: horizontalPadding,
-                  ),
-                  // Keep both labels aligned with the caret.
-                  hint: showHintText
-                      ? _ComposerHint(
-                          short: localizations.messageHintShort,
-                          full: localizations.messageHint,
-                          progress: progress,
+              width: constraints.maxWidth,
+              // Tight dimensions let the editor controller own every preview
+              // frame. Only natural line-height changes use implicit sizing.
+              child: AnimatedSize(
+                duration: const Duration(milliseconds: 150),
+                alignment: Alignment.bottomCenter,
+                curve: Curves.easeOutCubic,
+                child: EdgeFog(
+                  showStart: false,
+                  showEnd: showFog,
+                  endFogWidth: fontSize * 0.75,
+                  child: ScrollFog(
+                    scrollController: scroll,
+                    topFogHeight: fontSize,
+                    bottomFogHeight: fontSize,
+                    scrollThreshold: .5,
+                    child: TextField(
+                      scrollController: scroll,
+                      key: const ValueKey('chat_input_field'),
+                      focusNode: focusNode,
+                      onTapOutside: (_) => focusNode.unfocus(),
+                      cursorColor: AppColors.action,
+                      controller: controller,
+                      // The caret stroke is a dynamic fraction of the field's responsive
+                      // font size — never a fixed pixel width. The hairline, plus the
+                      // framework's own caret anchoring, stays inside the first glyph's
+                      // natural left side bearing, so the blinking bar reads as sitting
+                      // immediately before the hint/typed glyph instead of painting over
+                      // its ink.
+                      cursorWidth: fontSize * 0.04,
+                      cursorRadius: Radius.circular(fontSize * 0.02),
+                      maxLength: 4000,
+                      expands: height != null,
+                      textAlignVertical: TextAlignVertical.top,
+                      minLines: height == null ? 1 : null,
+                      maxLines: height == null ? 6 : null,
+                      keyboardType: TextInputType.multiline,
+                      textInputAction: Pref.enter.enabled
+                          ? TextInputAction.send : TextInputAction.newline,
+                      // Voice Mode: the session owns the input path — read-only and
+                      // focus-immune for the whole voice session so the IME can never
+                      // reopen over the orb experience.
+                      readOnly: isVoiceLocked,
+                      canRequestFocus: !isVoiceLocked,
+                      decoration: InputDecoration(
+                        filled: false,
+                        isDense: true,
+                        contentPadding: const EdgeInsets.symmetric(
+                          vertical: verticalPadding,
+                          horizontal: horizontalPadding,
+                        ),
+                        // Keep both labels aligned with the caret.
+                        hint: showHintText
+                            ? _ComposerHint(
+                                short: localizations.messageHintShort,
+                                full: localizations.messageHint,
+                                progress: progress,
+                                fontSize: fontSize,
+                                color: Colors.grey[600]!,
+                              )
+                            : null,
+                        hintStyle: TextStyle(
+                          color: Colors.grey[600],
                           fontSize: fontSize,
-                          color: Colors.grey[600]!,
-                        )
-                      : null,
-                  hintStyle: TextStyle(
-                    color: Colors.grey[600],
-                    fontSize: fontSize,
+                        ),
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                        errorBorder: InputBorder.none,
+                        disabledBorder: InputBorder.none,
+                        counterText: '',
+                      ),
+                      style: TextStyle(
+                        color: AppColors.primaryColor.inverted,
+                        fontSize: fontSize,
+                      ),
+                      onSubmitted: (_) {
+                        if (Pref.enter.enabled && !isDictating && !isVoiceLocked) onEnterPressed();
+                      },
                   ),
-                  border: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                  errorBorder: InputBorder.none,
-                  disabledBorder: InputBorder.none,
-                  counterText: '',
+                  ),
                 ),
-                style: TextStyle(
-                  color: AppColors.primaryColor.inverted,
-                  fontSize: fontSize,
-                ),
-                onSubmitted: (_) {
-                  if (Pref.enter.enabled && !isDictating && !isVoiceLocked) onEnterPressed();
-                },
               ),
-              ),
-            ),
             );
           },
         ),
