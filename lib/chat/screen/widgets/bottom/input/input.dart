@@ -161,7 +161,41 @@ class InputField extends StatefulWidget {
   InputFieldState createState() => InputFieldState();
 }
 
-class InputFieldState extends State<InputField> with TickerProviderStateMixin {
+class InputFieldState extends State<InputField> with TickerProviderStateMixin implements DraftBackTarget {
+  late final _editor = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 300),
+  );
+  bool _enlarged = false;
+
+  void _setEditor(bool open) {
+    if (!mounted || _enlarged == open) return;
+    final provider = _featureProvider;
+    if (open) {
+      provider?.draftBack = this;
+    } else if (provider?.draftBack == this) {
+      provider?.draftBack = null;
+    }
+    setState(() => _enlarged = open);
+    _editor.animateTo(open ? 1 : 0, curve: Curves.easeOutCubic);
+  }
+
+  @override
+  void previewDraftBack(double progress) {
+    if (!mounted || !_enlarged) return;
+    _editor.value = 1 - progress.clamp(0.0, 1.0);
+  }
+
+  @override
+  void finishDraftBack(bool commit) {
+    if (!mounted || !_enlarged) return;
+    if (commit) {
+      _setEditor(false);
+    } else {
+      _editor.animateTo(1, curve: Curves.easeOutCubic);
+    }
+  }
+
   final _textScroll = ScrollController();
   final _plugins = GlobalKey<PluginPickerState>();
   final InputService _inputService = InputService();
@@ -249,6 +283,9 @@ class InputFieldState extends State<InputField> with TickerProviderStateMixin {
   @override
   void didUpdateWidget(covariant InputField oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (_enlarged && (widget.isSending || oldWidget.controller != widget.controller)) {
+      _setEditor(false);
+    }
     if (oldWidget.textFieldFocusNode != widget.textFieldFocusNode) {
       oldWidget.textFieldFocusNode.removeListener(_onFocusChange);
       widget.textFieldFocusNode.addListener(_onFocusChange);
@@ -267,6 +304,8 @@ class InputFieldState extends State<InputField> with TickerProviderStateMixin {
 
   @override
   void dispose() {
+    if (_featureProvider?.draftBack == this) _featureProvider?.draftBack = null;
+    _editor.dispose();
     _textScroll.dispose();
     _expandController.dispose();
     _voiceMorphController.dispose();
@@ -303,7 +342,9 @@ class InputFieldState extends State<InputField> with TickerProviderStateMixin {
     final newProvider = context.read<InputProvider>();
     if (_featureProvider != newProvider) {
       _featureProvider?.removeListener(_onFeatureModeChanged);
+      if (_featureProvider?.draftBack == this) _featureProvider?.draftBack = null;
       _featureProvider = newProvider;
+      if (_enlarged) newProvider.draftBack = this;
       _lastFeatureMode = newProvider.featureMode;
       _lastSkill = newProvider.skill;
       _featureProvider?.addListener(_onFeatureModeChanged);

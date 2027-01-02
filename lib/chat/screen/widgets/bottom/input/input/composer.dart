@@ -1,38 +1,6 @@
 part of '../input.dart';
 
 extension _InputFieldStateComposer on InputFieldState {
-  Future<void> _openDraftEditor() async {
-    final draft = TextEditingController.fromValue(widget.controller.value);
-    final route = MaterialPageRoute<void>(
-      fullscreenDialog: true,
-      builder: (context) => Scaffold(
-        appBar: AppBar(leading: const CloseButton()),
-        body: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18),
-            child: TextField(
-              controller: draft,
-              autofocus: true,
-              expands: true,
-              minLines: null,
-              maxLines: null,
-              maxLength: 4000,
-              textAlignVertical: TextAlignVertical.top,
-              decoration: const InputDecoration(border: InputBorder.none),
-            ),
-          ),
-        ),
-      ),
-    );
-    await Navigator.of(context).push(route);
-    if (mounted) {
-      widget.controller.value = draft.value.copyWith(composing: TextRange.empty);
-      widget.textFieldFocusNode.requestFocus();
-    }
-    await route.completed;
-    draft.dispose();
-  }
-
   Widget _buildExpandingComposerRow(
     BuildContext context,
     double screenWidth,
@@ -120,7 +88,7 @@ extension _InputFieldStateComposer on InputFieldState {
             // The detachable bubbles swell slowly along with the expansion.
             final double normalScale = lerpDouble(1.0, InputFieldState.expandedButtonGrow, t)!;
             final double buttonScale = lerpDouble(
-              normalScale,
+              normalScale * (1 - .14 * toolbar),
               InputFieldState.expandedButtonGrow * 1.08,
               voiceT,
             )!;
@@ -169,7 +137,9 @@ extension _InputFieldStateComposer on InputFieldState {
             )!;
 
             final dock = Alignment(0, toolbar);
-            final slot = grownButtonSize + 4;
+            final slot = (grownButtonSize + 4).clamp(48.0, 54.0);
+            final insetY = toolbar * (slot - buttonSize * buttonScale) / 2;
+            final bottomInset = toolbar * slot;
             final edge = lerpDouble(plusLeft, 6, toolbar)!;
             final microphone = lerpDouble(micRight, 10 + grownButtonSize, toolbar)!;
 
@@ -180,7 +150,7 @@ extension _InputFieldStateComposer on InputFieldState {
                   padding: EdgeInsets.only(
                     left: base + lerpDouble(inputLeft, 10, toolbar)!,
                     right: base + lerpDouble(inputRight, 10, toolbar)!,
-                    bottom: toolbar * slot,
+                    bottom: bottomInset,
                   ),
                   // The text field dissolves with the capsule in the
                   // fullscreen voice stage (the orb owns the interaction),
@@ -189,7 +159,8 @@ extension _InputFieldStateComposer on InputFieldState {
                   // reopen over it.
                   child: AnimatedSize(
                     alignment: Alignment.bottomCenter,
-                    duration: const Duration(milliseconds: 150),
+                    duration: _enlarged || _editor.value > 0
+                        ? Duration.zero : const Duration(milliseconds: 150),
                     curve: Curves.easeOutCubic,
                     child: Opacity(
                       opacity: 1.0 - voiceT,
@@ -198,6 +169,7 @@ extension _InputFieldStateComposer on InputFieldState {
                         child: Stack(
                           children: [
                             _TextFieldSection(
+                              expansion: _editor.value,
                               scroll: _textScroll,
                               key: const ValueKey('textfield'),
                               controller: widget.controller,
@@ -251,7 +223,7 @@ extension _InputFieldStateComposer on InputFieldState {
                 Positioned(
                   left: base + edge,
                   top: 0,
-                  bottom: 0,
+                  bottom: insetY,
                   child: Align(
                     alignment: dock,
                     child: AddPhotoButton(
@@ -276,16 +248,37 @@ extension _InputFieldStateComposer on InputFieldState {
                 ),
                 if (toolbar > 0 && !isDictating && !isVoiceMode)
                   Positioned(
-                    left: base + edge + slot,
+                    left: base + edge + buttonSize * buttonScale + 3,
                     bottom: 0,
                     child: IgnorePointer(
                       ignoring: toolbar < .95,
                       child: Opacity(
                         opacity: const Interval(.6, 1).transform(toolbar),
                         child: IconButton(
-                          tooltip: widget.localizations.edit,
-                          icon: const Icon(Icons.open_in_full_rounded, size: 19),
-                          onPressed: _openDraftEditor,
+                          key: const ValueKey('draft_resize'),
+                          tooltip: _enlarged
+                              ? widget.localizations.closeButton
+                              : widget.localizations.edit,
+                          onPressed: () => _setEditor(!_enlarged),
+                          icon: SizedBox.square(
+                            dimension: 20,
+                            child: Stack(
+                              children: [
+                                for (final shrink in [false, true])
+                                  Opacity(
+                                    opacity: shrink ? _editor.value : 1 - _editor.value,
+                                    child: SvgPicture.asset(
+                                      shrink ? 'assets/icons/shrink.svg' : 'assets/icons/expand.svg',
+                                      width: 20,
+                                      height: 20,
+                                      colorFilter: ColorFilter.mode(
+                                        AppColors.primaryColor.inverted, BlendMode.srcIn,
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
                         ),
                       ),
                     ),
@@ -293,7 +286,7 @@ extension _InputFieldStateComposer on InputFieldState {
                 Positioned(
                   right: base + microphone,
                   top: 0,
-                  bottom: 0,
+                  bottom: insetY,
                   child: Align(
                     alignment: dock,
                     child: MicButton(
@@ -306,7 +299,7 @@ extension _InputFieldStateComposer on InputFieldState {
                 Positioned(
                   right: base + edge,
                   top: 0,
-                  bottom: 0,
+                  bottom: insetY,
                   child: Align(
                     alignment: dock,
                     child: _SendButtonSection(

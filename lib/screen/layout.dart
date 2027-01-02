@@ -113,6 +113,7 @@ extension _MainScreenStateLayout on MainScreenState {
             return;
           }
 
+          if (context.read<InputProvider>().collapseDraft()) return;
           if (MediaQuery.viewInsetsOf(context).bottom > 0) {
             _forceCloseKeyboard();
             return;

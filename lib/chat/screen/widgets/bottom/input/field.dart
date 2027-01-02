@@ -9,6 +9,7 @@ class _TextFieldSection extends StatelessWidget {
   final bool isTablet;
   final VoidCallback onEnterPressed;
   final bool showHintText;
+  final double expansion;
 
   /// Whether the composer is in the expanded capsule state. Selects which
   /// of the two semantic placeholder labels the field shows — the same
@@ -36,6 +37,7 @@ class _TextFieldSection extends StatelessWidget {
     required this.isTablet,
     required this.onEnterPressed,
     this.showHintText = true,
+    this.expansion = 0,
     this.isComposerExpanded = false,
     this.progress = 0,
     this.isDictating = false,
@@ -104,7 +106,33 @@ class _TextFieldSection extends StatelessWidget {
                 controller.text.isEmpty &&
                 !isDictating;
 
-            return EdgeFog(
+            // The parent Flex already subtracted the live attachment strip,
+            // edit banner, plugin suggestions, keyboard and toolbar.
+            double? height;
+            if (expansion > 0 && constraints.hasBoundedHeight) {
+              final maximum = constraints.maxHeight;
+              height = maximum;
+              if (expansion < 1) {
+                final width = constraints.maxWidth - 2 * horizontalPadding -
+                    fontSize * .04 - 1;
+                final lines = TextPainter(
+                  text: TextSpan(
+                    text: controller.text.isEmpty ? ' ' : controller.text,
+                    style: Theme.of(context).textTheme.bodyLarge!.copyWith(fontSize: fontSize),
+                  ),
+                  textDirection: Directionality.of(context),
+                  textScaler: MediaQuery.textScalerOf(context),
+                  locale: Localizations.maybeLocaleOf(context),
+                  maxLines: 6,
+                )..layout(maxWidth: width < 1 ? 1 : width);
+                final compact = (lines.height + verticalPadding * 2).clamp(0.0, maximum);
+                lines.dispose();
+                height = lerpDouble(compact, maximum, expansion);
+              }
+            }
+            return SizedBox(
+              height: height,
+              child: EdgeFog(
               showStart: false,
               showEnd: showFog,
               endFogWidth: fontSize * 0.75,
@@ -129,8 +157,10 @@ class _TextFieldSection extends StatelessWidget {
                 cursorWidth: fontSize * 0.04,
                 cursorRadius: Radius.circular(fontSize * 0.02),
                 maxLength: 4000,
-                minLines: 1,
-                maxLines: 6,
+                expands: height != null,
+                textAlignVertical: TextAlignVertical.top,
+                minLines: height == null ? 1 : null,
+                maxLines: height == null ? 6 : null,
                 keyboardType: TextInputType.multiline,
                 textInputAction: Pref.enter.enabled
                     ? TextInputAction.send : TextInputAction.newline,
@@ -176,6 +206,7 @@ class _TextFieldSection extends StatelessWidget {
                 },
               ),
               ),
+            ),
             );
           },
         ),

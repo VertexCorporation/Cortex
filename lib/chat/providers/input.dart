@@ -92,7 +92,22 @@ class InputAttachment {
 }
 
 /// A dedicated provider responsible for managing the transient state of the user input area.
+abstract interface class DraftBackTarget {
+  void previewDraftBack(double progress);
+  void finishDraftBack(bool commit);
+}
+
 class InputProvider with ChangeNotifier {
+  // Only the currently enlarged composer owns system back.
+  DraftBackTarget? draftBack;
+
+  bool collapseDraft() {
+    final target = draftBack;
+    if (target == null) return false;
+    target.finishDraftBack(true);
+    return true;
+  }
+
   final pluginDraft = PluginDraft();
   final _skills = SkillSelection();
   final _library = SkillLibrary();

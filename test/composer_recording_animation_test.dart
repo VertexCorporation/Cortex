@@ -126,7 +126,52 @@ Future<void> _pumpComposer(
 }
 
 void main() {
-  testWidgets('seven lines and vertical fog track hidden text on each side', (tester) async {
+  for (final size in const [Size(320, 568), Size(844, 390), Size(1024, 768)]) {
+    testWidgets('inline resize, back preview and cancel at $size', (tester) async {
+      await tester.binding.setSurfaceSize(size);
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      final input = InputProvider();
+      final text = TextEditingController(text: 'one\ntwo\nthree');
+      final focus = FocusNode();
+      addTearDown(input.dispose);
+      addTearDown(text.dispose);
+      addTearDown(focus.dispose);
+      await _pumpComposer(tester, input: input, text: text, focus: focus);
+      await tester.pumpAndSettle();
+      final capsule = find.byKey(const ValueKey('composer_capsule'));
+      final resize = find.byKey(const ValueKey('draft_resize'));
+      final field = find.byKey(const ValueKey('chat_input_field'));
+      final state = tester.state(field);
+      final small = tester.getRect(capsule);
+      await tester.tap(resize);
+      await tester.pumpAndSettle();
+      final large = tester.getRect(capsule);
+      expect(large.top, closeTo(kToolbarHeight + 21, 2));
+      expect(large.bottom, closeTo(small.bottom, 1));
+      expect(large.height, greaterThan(small.height));
+      expect(tester.state(field), same(state));
+      input.draftBack!.previewDraftBack(.5);
+      await tester.pump();
+      final preview = tester.getRect(capsule);
+      expect(preview.height, greaterThan(small.height));
+      expect(preview.height, lessThan(large.height));
+      input.draftBack!.finishDraftBack(false);
+      await tester.pumpAndSettle();
+      expect(tester.getRect(capsule), large);
+      expect(input.collapseDraft(), isTrue);
+      await tester.pumpAndSettle();
+      expect(tester.getRect(capsule), small);
+      expect(input.draftBack, isNull);
+      expect(text.text, 'one\ntwo\nthree');
+      await tester.tap(resize);
+      await tester.pumpAndSettle();
+      await tester.tap(resize);
+      await tester.pumpAndSettle();
+      expect(tester.getRect(capsule), small);
+    });
+  }
+
+  testWidgets('six lines and vertical fog track hidden text on each side', (tester) async {
     final input = InputProvider();
     final text = TextEditingController();
     final focus = FocusNode();
@@ -136,7 +181,7 @@ void main() {
     await _pumpComposer(tester, input: input, text: text, focus: focus);
     final finder = find.byKey(const ValueKey('chat_input_field'));
     final field = tester.widget<TextField>(finder);
-    expect(field.maxLines, 7);
+    expect(field.maxLines, 6);
     final scroll = field.scrollController!;
     Offset fog() {
       final root = tester.element(finder);

@@ -168,6 +168,7 @@ class MainScreenState extends State<MainScreen>
   // during animation, preventing massive UI lag on the conversation list.
   final _tabsKey = GlobalKey();
   late final _backPreview = AnimationController(vsync: this, duration: const Duration(milliseconds: 180));
+  DraftBackTarget? _draftGesture;
   bool _axonGesture = false;
   bool _tabGesture = false;
 
@@ -188,8 +189,13 @@ class MainScreenState extends State<MainScreen>
   @override
   bool handleStartBackGesture(PredictiveBackEvent backEvent) {
     if (!mounted || ModalRoute.isCurrentOf(context) != true ||
-        backEvent.isButtonEvent || _isSearchFocused || _axonController.isAnimating ||
-        _backPreview.isAnimating || MediaQuery.viewInsetsOf(context).bottom > 0) return false;
+        _isSearchFocused || _axonController.isAnimating ||
+        _backPreview.isAnimating) return false;
+    if (_currentView == MainScreenView.chat && _axonController.value == 0) {
+      _draftGesture = context.read<InputProvider>().draftBack;
+      if (_draftGesture != null) return true;
+    }
+    if (backEvent.isButtonEvent || MediaQuery.viewInsetsOf(context).bottom > 0) return false;
     _axonGesture = axonOwnsBack(_axonController);
     _tabGesture = _axonController.value == 0 && _currentView != MainScreenView.chat;
     return _axonGesture || _tabGesture;
@@ -198,12 +204,15 @@ class MainScreenState extends State<MainScreen>
   @override
   void handleUpdateBackGestureProgress(PredictiveBackEvent backEvent) {
     final p = backEvent.progress.clamp(0.0, 1.0);
+    _draftGesture?.previewDraftBack(p);
     if (_axonGesture) _axonController.value = 1 - .98 * p;
     if (_tabGesture) _backPreview.value = p;
   }
 
   @override
   void handleCancelBackGesture() {
+    _draftGesture?.finishDraftBack(false);
+    _draftGesture = null;
     if (_axonGesture) _animateAxonTo(1);
     if (_tabGesture) _finishTabBack(false);
     _axonGesture = false;
@@ -215,6 +224,8 @@ class MainScreenState extends State<MainScreen>
       handleCancelBackGesture();
       return;
     }
+    _draftGesture?.finishDraftBack(true);
+    _draftGesture = null;
     if (_axonGesture) closeAxon();
     if (_tabGesture) _finishTabBack(true);
     _axonGesture = false;
