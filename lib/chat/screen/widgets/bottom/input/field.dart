@@ -130,7 +130,7 @@ class _TextFieldSection extends StatelessWidget {
                 cursorRadius: Radius.circular(fontSize * 0.02),
                 maxLength: 4000,
                 minLines: 1,
-                maxLines: 7,
+                maxLines: 6,
                 keyboardType: TextInputType.multiline,
                 textInputAction: Pref.enter.enabled
                     ? TextInputAction.send : TextInputAction.newline,

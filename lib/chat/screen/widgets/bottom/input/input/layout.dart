@@ -2,6 +2,32 @@ part of '../input.dart';
 
 extension _InputFieldStateLayout on InputFieldState {
   Widget _layoutBuild(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    final screen = width.clamp(0.0, CortexDesign.readingWidth);
+    final font = screen * (screen >= CortexDesign.medium ? .025 : .04);
+    final voice = context.select<InputProvider, bool>((p) => p.isVoiceModeActive);
+    return ValueListenableBuilder<TextEditingValue>(
+      valueListenable: widget.controller,
+      builder: (context, value, _) {
+        final multiline = !voice && composerNeedsToolbar(
+          value.text,
+          width,
+          Theme.of(context).textTheme.bodyLarge!.copyWith(fontSize: font),
+          Directionality.of(context),
+          MediaQuery.textScalerOf(context),
+          Localizations.maybeLocaleOf(context),
+        );
+        return TweenAnimationBuilder<double>(
+          tween: Tween<double>(begin: 0, end: multiline ? 1 : 0),
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOutCubic,
+          builder: (context, progress, _) => _buildAt(context, progress),
+        );
+      },
+    );
+  }
+
+  Widget _buildAt(BuildContext context, double progress) {
     AppColors.watch(context);
     final viewportWidth = MediaQuery.of(context).size.width;
     final screenWidth = viewportWidth.clamp(0.0, CortexDesign.readingWidth);
@@ -16,7 +42,7 @@ extension _InputFieldStateLayout on InputFieldState {
     // Voice activation owns this clock; orb expansion cannot reverse it.
     _syncVoiceMorphAnimation(isVoiceMode);
 
-    final double radius = CortexDesign.cardRadius;
+    final radius = lerpDouble(CortexDesign.cardRadius, 24, progress)!;
 
     // Keep layout and side-control hit regions mounted as the capsule fades.
     return AnimatedBuilder(
@@ -25,11 +51,12 @@ extension _InputFieldStateLayout on InputFieldState {
         final double t = _expandAnimation.value;
         // Voice Mode entry morph progress (0 = normal chat, 1 = voice).
         final double voiceT = _voiceMorphAnimation.value;
-        final double capsuleInset = lerpDouble(
+        final double normalInset = lerpDouble(
           composerCapsuleInset(viewportWidth, expanded: false),
           composerCapsuleInset(viewportWidth, expanded: true),
           t,
         )!;
+        final capsuleInset = normalInset * (1 - progress);
         // The capsule is a painted backdrop: the interactive row beneath
         // it spans the full bar width so the detached "+" and action
         // bubbles stay inside the hit-test bounds of every ancestor.
@@ -144,6 +171,7 @@ extension _InputFieldStateLayout on InputFieldState {
                           isActionPermitted,
                           0.0,
                           capsuleInset,
+                          toolbar: progress,
                           isVoiceMode: isVoiceMode,
                         ),
                       ],
@@ -174,4 +202,27 @@ extension _InputFieldStateLayout on InputFieldState {
       ),
     );
   }
+}
+
+// Always measure the focused single-row geometry. Measuring the animated
+// width would make a three-line draft oscillate as soon as it reflows.
+bool composerNeedsToolbar(String text, double width, TextStyle style,
+    TextDirection direction, TextScaler scaler, Locale? locale) {
+  if (text.isEmpty) return false;
+  final screen = width.clamp(0.0, CortexDesign.readingWidth);
+  final inset = CortexDesign.readingInset(width) +
+      composerCapsuleInset(width, expanded: true) + 1;
+  final available = width - 2 * inset - InputFieldState.inputEdgeGap -
+      InputFieldState.edgeGap - InputFieldState.buttonSizeFor(screen) -
+      InputFieldState.inputGap - 12 - style.fontSize! * .04 - 1;
+  final probe = TextPainter(
+    text: TextSpan(text: text, style: style),
+    textDirection: direction,
+    textScaler: scaler,
+    locale: locale,
+    maxLines: 2,
+  )..layout(maxWidth: available < 1 ? 1 : available);
+  final overflow = probe.didExceedMaxLines;
+  probe.dispose();
+  return overflow;
 }

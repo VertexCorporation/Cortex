@@ -38,18 +38,24 @@ extension _ChatEmptyStateStateLayout on _ChatEmptyStateState {
 
     return LayoutBuilder(
       builder: (context, constraints) {
+        final room = constraints.maxHeight - widget.bottomPadding - topPadding;
+        final scale = MediaQuery.textScalerOf(context).scale(16) / 16;
+        final space = room / scale.clamp(1.0, 2.5);
         return AnimatedBuilder(
           animation: _modeAnimation,
           builder: (context, child) {
-            return CustomScrollView(
+            return Padding(
+              padding: EdgeInsets.only(bottom: widget.bottomPadding),
+              child: AnimatedOpacity(
+                duration: const Duration(milliseconds: 160),
+                opacity: space < 145 ? 0 : 1,
+                child: CustomScrollView(
               physics: const ClampingScrollPhysics(),
               slivers: [
                 SliverFillRemaining(
                   hasScrollBody: false,
-                  child: AnimatedPadding(
-                    duration: const Duration(milliseconds: 200),
-                    curve: Curves.easeOutCubic,
-                    padding: EdgeInsets.only(bottom: widget.bottomPadding),
+                  child: IgnorePointer(
+                    ignoring: space < 145,
                     child: Column(
                       children: [
                         const Spacer(),
@@ -186,7 +192,9 @@ extension _ChatEmptyStateStateLayout on _ChatEmptyStateState {
                                                         height:
                                                             verticalSpacing *
                                                                 0.25),
-                                                    Text(
+                                                    _GreetingSection(
+                                                      visible: space >= 205,
+                                                      child: Text(
                                                       _getSubtitleText(context),
                                                       style: TextStyle(
                                                         fontSize:
@@ -200,13 +208,16 @@ extension _ChatEmptyStateStateLayout on _ChatEmptyStateState {
                                                       textAlign:
                                                           TextAlign.center,
                                                     ),
+                                                    ),
                                                   ],
                                                 )),
                                             SizedBox(
                                                 height: verticalSpacing * 0.3),
 
                                             // Description <-> Buttons (Timed, smooth crossfade, same position)
-                                            Container(
+                                            _GreetingSection(
+                                              visible: space >= 355,
+                                              child: Container(
                                               constraints: BoxConstraints(
                                                   minHeight: buttonsAreaHeight),
                                               child: AnimatedBuilder(
@@ -317,6 +328,7 @@ extension _ChatEmptyStateStateLayout on _ChatEmptyStateState {
                                                 },
                                               ),
                                             ),
+                                            ),
                                           ],
                                         ),
                                       ),
@@ -383,10 +395,34 @@ extension _ChatEmptyStateStateLayout on _ChatEmptyStateState {
                   ),
                 ),
               ],
+                ),
+              ),
             );
           },
         );
       },
+    );
+  }
+}
+
+class _GreetingSection extends StatelessWidget {
+  const _GreetingSection({required this.visible, required this.child});
+  final bool visible;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      duration: const Duration(milliseconds: 200),
+      curve: Curves.easeOutCubic,
+      tween: Tween(end: visible ? 1.0 : 0.0),
+      child: IgnorePointer(ignoring: !visible, child: child),
+      builder: (context, t, child) => ClipRect(
+        child: Align(
+          heightFactor: t,
+          child: Opacity(opacity: t, child: child),
+        ),
+      ),
     );
   }
 }

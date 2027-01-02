@@ -1,6 +1,38 @@
 part of '../input.dart';
 
 extension _InputFieldStateComposer on InputFieldState {
+  Future<void> _openDraftEditor() async {
+    final draft = TextEditingController.fromValue(widget.controller.value);
+    final route = MaterialPageRoute<void>(
+      fullscreenDialog: true,
+      builder: (context) => Scaffold(
+        appBar: AppBar(leading: const CloseButton()),
+        body: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            child: TextField(
+              controller: draft,
+              autofocus: true,
+              expands: true,
+              minLines: null,
+              maxLines: null,
+              maxLength: 4000,
+              textAlignVertical: TextAlignVertical.top,
+              decoration: const InputDecoration(border: InputBorder.none),
+            ),
+          ),
+        ),
+      ),
+    );
+    await Navigator.of(context).push(route);
+    if (mounted) {
+      widget.controller.value = draft.value.copyWith(composing: TextRange.empty);
+      widget.textFieldFocusNode.requestFocus();
+    }
+    await route.completed;
+    draft.dispose();
+  }
+
   Widget _buildExpandingComposerRow(
     BuildContext context,
     double screenWidth,
@@ -18,6 +50,7 @@ extension _InputFieldStateComposer on InputFieldState {
     // Voice Mode V2: locks the text field (the voice session owns the
     // input path) and drives the fullscreen outward control shift.
     required bool isVoiceMode,
+    required double toolbar,
   }) {
     final inputProvider = context.read<InputProvider>();
     // Dictation expands the capsule as well, so the speech transcript
@@ -113,7 +146,6 @@ extension _InputFieldStateComposer on InputFieldState {
             // Grow around each existing center, with no extra translation.
             final growthInset = buttonSize * (buttonScale - normalScale) / 2;
             final double plusLeft = controlOffset - growthInset;
-            final double actionRight = controlOffset - growthInset;
             // The microphone never detaches; it slides to the interior right
             // edge once the action button vacates its collapsed slot.
             final double micRight = lerpDouble(
@@ -136,80 +168,92 @@ extension _InputFieldStateComposer on InputFieldState {
               t,
             )!;
 
+            final dock = Alignment(0, toolbar);
+            final slot = grownButtonSize + 4;
+            final edge = lerpDouble(plusLeft, 6, toolbar)!;
+            final microphone = lerpDouble(micRight, 10 + grownButtonSize, toolbar)!;
+
             return Stack(
               clipBehavior: Clip.none,
               children: [
                 Padding(
                   padding: EdgeInsets.only(
-                    left: base + inputLeft,
-                    right: base + inputRight,
+                    left: base + lerpDouble(inputLeft, 10, toolbar)!,
+                    right: base + lerpDouble(inputRight, 10, toolbar)!,
+                    bottom: toolbar * slot,
                   ),
                   // The text field dissolves with the capsule in the
                   // fullscreen voice stage (the orb owns the interaction),
                   // and in compact voice mode it is read-only: the voice
                   // session owns the input path and the keyboard may never
                   // reopen over it.
-                  child: Opacity(
-                    opacity: 1.0 - voiceT,
-                    child: IgnorePointer(
-                      ignoring: isVoiceMode,
-                      child: Stack(
-                        children: [
-                          _TextFieldSection(
-                            scroll: _textScroll,
-                            key: const ValueKey('textfield'),
-                            controller: widget.controller,
-                            focusNode: widget.textFieldFocusNode,
-                            localizations: widget.localizations,
-                            screenWidth: screenWidth,
-                            isTablet: isTablet,
-                            showHintText: true,
-                            isComposerExpanded: isComposerExpanded,
-                            progress: t,
-                            isDictating: isDictating,
-                            isVoiceLocked: isVoiceMode,
-                            onEnterPressed: () {
-                              if (isSendButtonEnabled) {
-                                widget.onSend();
-                              }
-                            },
-                          ),
-                          // While dictation runs the field is covered by the
-                          // animated waveform — the takeover the retired
-                          // recording layout used to perform, now confined to
-                          // the field slot so the capsule, the dimmed "+" and
-                          // Stop all stay where they were. The switcher gives
-                          // the sheet its fade in/out; the wave itself
-                          // undulates with the detected sound level.
-                          Positioned.fill(
-                            child: AnimatedSwitcher(
-                              duration: const Duration(milliseconds: 250),
-                              switchInCurve: Curves.easeOutQuad,
-                              switchOutCurve: Curves.easeInQuad,
-                              transitionBuilder: (child, animation) =>
-                                  FadeTransition(
-                                    opacity: animation,
-                                    child: child,
-                                  ),
-                              child: isDictating
-                                  ? const _DictationWave(
-                                      key: ValueKey('dictation_wave'),
-                                    )
-                                  : const SizedBox.shrink(
-                                      key: ValueKey('dictation_idle'),
-                                    ),
+                  child: AnimatedSize(
+                    alignment: Alignment.bottomCenter,
+                    duration: const Duration(milliseconds: 150),
+                    curve: Curves.easeOutCubic,
+                    child: Opacity(
+                      opacity: 1.0 - voiceT,
+                      child: IgnorePointer(
+                        ignoring: isVoiceMode,
+                        child: Stack(
+                          children: [
+                            _TextFieldSection(
+                              scroll: _textScroll,
+                              key: const ValueKey('textfield'),
+                              controller: widget.controller,
+                              focusNode: widget.textFieldFocusNode,
+                              localizations: widget.localizations,
+                              screenWidth: screenWidth,
+                              isTablet: isTablet,
+                              showHintText: true,
+                              isComposerExpanded: isComposerExpanded,
+                              progress: t,
+                              isDictating: isDictating,
+                              isVoiceLocked: isVoiceMode,
+                              onEnterPressed: () {
+                                if (isSendButtonEnabled) {
+                                  widget.onSend();
+                                }
+                              },
                             ),
-                          ),
-                        ],
+                            // While dictation runs the field is covered by the
+                            // animated waveform — the takeover the retired
+                            // recording layout used to perform, now confined to
+                            // the field slot so the capsule, the dimmed "+" and
+                            // Stop all stay where they were. The switcher gives
+                            // the sheet its fade in/out; the wave itself
+                            // undulates with the detected sound level.
+                            Positioned.fill(
+                              child: AnimatedSwitcher(
+                                duration: const Duration(milliseconds: 250),
+                                switchInCurve: Curves.easeOutQuad,
+                                switchOutCurve: Curves.easeInQuad,
+                                transitionBuilder: (child, animation) =>
+                                    FadeTransition(
+                                      opacity: animation,
+                                      child: child,
+                                    ),
+                                child: isDictating
+                                    ? const _DictationWave(
+                                        key: ValueKey('dictation_wave'),
+                                      )
+                                    : const SizedBox.shrink(
+                                        key: ValueKey('dictation_idle'),
+                                      ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
                 Positioned(
-                  left: base + plusLeft,
+                  left: base + edge,
                   top: 0,
                   bottom: 0,
-                  child: Center(
+                  child: Align(
+                    alignment: dock,
                     child: AddPhotoButton(
                       onPlugins:
                           (widget.isDynamicChatMode ||
@@ -230,11 +274,28 @@ extension _InputFieldStateComposer on InputFieldState {
                     ),
                   ),
                 ),
+                if (toolbar > 0 && !isDictating && !isVoiceMode)
+                  Positioned(
+                    left: base + edge + slot,
+                    bottom: 0,
+                    child: IgnorePointer(
+                      ignoring: toolbar < .95,
+                      child: Opacity(
+                        opacity: const Interval(.6, 1).transform(toolbar),
+                        child: IconButton(
+                          tooltip: widget.localizations.edit,
+                          icon: const Icon(Icons.open_in_full_rounded, size: 19),
+                          onPressed: _openDraftEditor,
+                        ),
+                      ),
+                    ),
+                  ),
                 Positioned(
-                  right: base + micRight,
+                  right: base + microphone,
                   top: 0,
                   bottom: 0,
-                  child: Center(
+                  child: Align(
+                    alignment: dock,
                     child: MicButton(
                       controller: widget.controller,
                       isSending: widget.isSending,
@@ -243,10 +304,11 @@ extension _InputFieldStateComposer on InputFieldState {
                   ),
                 ),
                 Positioned(
-                  right: base + actionRight,
+                  right: base + edge,
                   top: 0,
                   bottom: 0,
-                  child: Center(
+                  child: Align(
+                    alignment: dock,
                     child: _SendButtonSection(
                       screenWidth: screenWidth,
                       isTablet: isTablet,
